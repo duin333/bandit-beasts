@@ -1,0 +1,13 @@
+{
+  "name": "bandit-beasts",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @bb/server & npm run dev -w @bb/web",
+    "dev:server": "npm run dev -w @bb/server",
+    "dev:web": "npm run dev -w @bb/web",
+    "build": "npm run build -w @bb/web",
+    "typecheck": "npm run typecheck -w @bb/server && npm run typecheck -w @bb/web",
+    "test": "npm test -w @bb/server"
+  }
+}
