@@ -23,6 +23,7 @@ Chơi với bạn: gửi mã phòng 6 ký tự, hoặc link `?room=MÃ`. Cùng m
 | Chuột trái / J | Đấm (3 cú trong 2s → choáng, rơi 60% xu) |
 | Chuột phải / K | Giữ để tóm, thả để ném |
 | Ctrl / C | Lặn (húc) |
+| M | Bật/tắt âm thanh |
 | Giữ E ở két địch | Đột nhập 3s, cướp 15% két |
 | 1–5 · 7–9 | Vote Lõi · Vote Sự kiện |
 

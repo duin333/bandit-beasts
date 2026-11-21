@@ -1,6 +1,8 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
-import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type Fx, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { Vfx } from "./vfx";
+import { sfx } from "./audio";
 
 const INTERP_DELAY = 100; // ms (2 snapshot @20Hz)
 
@@ -32,6 +34,8 @@ interface AnimalView {
   labelText: string;
   stars: THREE.Mesh;
   ring: THREE.Mesh;
+  body: THREE.Mesh;
+  flashUntil: number;
 }
 
 function makeLabel(text: string, color: string) {
@@ -112,7 +116,7 @@ function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
   root.add(ring);
   const label = makeLabel(name, TEAM_COLORS[team]);
   root.add(label);
-  return { root, head, armR, armL, bag, label, labelText: name, stars, ring };
+  return { root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0 };
 }
 
 export class GameScene {
@@ -128,6 +132,7 @@ export class GameScene {
   private water: THREE.Mesh;
   private fogTarget = 0.004;
   bigHead = false;
+  vfx: Vfx;
   myId = "";
   latest: Snapshot | null = null;
 
@@ -186,6 +191,7 @@ export class GameScene {
       this.scene.add(v, pad);
       this.vaults.push(v);
     });
+    this.vfx = new Vfx(this.scene, matchMedia("(pointer:coarse)").matches);
     this.resize();
     addEventListener("resize", () => this.resize());
   }
@@ -198,6 +204,7 @@ export class GameScene {
 
   pushSnapshot(s: Snapshot) {
     this.latest = s;
+    for (const f of s.fx ?? []) this.playFx(f);
     this.snaps.push({ at: performance.now(), s });
     if (this.snaps.length > 30) this.snaps.shift();
   }
@@ -211,6 +218,57 @@ export class GameScene {
     this.latest = null;
     this.bigHead = false;
     this.setFog(false);
+  }
+
+  /** Phát hiệu ứng + âm thanh, âm lượng giảm theo khoảng cách tới camera */
+  playFx(f: Fx) {
+    const d = this.camera.position.distanceTo(new THREE.Vector3(...f.p));
+    const vol = Math.max(0.1, 1 - d / 40);
+    const mine = f.id === this.myId;
+    const v = this.vfx;
+    const view = f.id ? this.animals.get(f.id) : undefined;
+    switch (f.k) {
+      case "hit":
+        v.burst(f.p, "#ffffff", 10, 5, { up: 2, life: 0.35 });
+        v.burst(f.p, "#ffe066", 5, 3, { up: 4, life: 0.5, size: 0.7 });
+        if (view) view.flashUntil = performance.now() + 120;
+        if (mine) this.vfx.shake = Math.max(this.vfx.shake, 0.35);
+        sfx.hit(vol);
+        break;
+      case "daze":
+        v.burst([f.p[0], f.p[1] + 1, f.p[2]], "#ffee55", 14, 2, { up: 3, grav: -4, life: 0.9 });
+        if (mine) this.vfx.shake = 0.8;
+        sfx.daze(vol);
+        break;
+      case "pickup":
+        v.burst(f.p, "#ffcc33", 6, 1.5, { up: 5, life: 0.4, size: 0.8 });
+        if (mine) sfx.pickup(1);
+        break;
+      case "deposit":
+        v.burst([f.p[0], f.p[1] + 1, f.p[2]], "#ffcc33", 30, 4, { up: 7, life: 0.9 });
+        sfx.deposit(mine ? 1 : vol * 0.6);
+        break;
+      case "steal":
+        v.burst([f.p[0], f.p[1] + 1, f.p[2]], "#4cd97b", 24, 5, { up: 6, life: 0.8 });
+        sfx.steal(vol);
+        break;
+      case "ringout":
+        v.burst([f.p[0], -2.8, f.p[2]], "#bfe6ff", 30, 4, { up: 9, life: 1 });
+        sfx.ringout(vol);
+        break;
+      case "throw":
+        v.burst(f.p, "#ffffff", 8, 3, { up: 2, life: 0.4 });
+        sfx.throw(vol);
+        break;
+      case "jump":
+        if (mine) sfx.jump(0.6);
+        v.burst([f.p[0], f.p[1] - 0.9, f.p[2]], "#d9b38c", 5, 2, { up: 1, life: 0.35, size: 0.8 });
+        break;
+      case "shield":
+        v.burst(f.p, "#7fe7ff", 20, 4, { up: 3, life: 0.6 });
+        sfx.shield(vol);
+        break;
+    }
   }
 
   setFog(on: boolean) { this.fogTarget = on ? 0.06 : 0.004; }
@@ -257,6 +315,12 @@ export class GameScene {
     );
     this.camera.position.lerp(target.clone().add(off), Math.min(1, dt * 12));
     this.camera.lookAt(target.x, target.y + 1.2, target.z);
+    if (this.vfx.shake > 0) {
+      const k = this.vfx.shake * 0.25;
+      this.camera.position.x += (Math.random() - 0.5) * k;
+      this.camera.position.y += (Math.random() - 0.5) * k;
+    }
+    this.vfx.update(dt);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.density += (this.fogTarget - fog.density) * Math.min(1, dt * 2);
     this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
@@ -275,7 +339,9 @@ export class GameScene {
     v.root.position.set(a.p[0] + (b.p[0] - a.p[0]) * k, a.p[1] + (b.p[1] - a.p[1]) * k, a.p[2] + (b.p[2] - a.p[2]) * k);
     const qa = new THREE.Quaternion(...a.q), qb = new THREE.Quaternion(...b.q);
     v.root.quaternion.copy(qa.slerp(qb, k));
-    v.root.scale.setScalar(b.scale);
+    const flashing = performance.now() < v.flashUntil;
+    (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : "#000000");
+    v.root.scale.set(b.scale * (flashing ? 1.15 : 1), b.scale * (flashing ? 0.85 : 1), b.scale * (flashing ? 1.15 : 1));
     v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
     v.head.position.y = this.bigHead ? 0.9 : 0.55;
     // tay: đấm duỗi tay phải; tóm giơ 2 tay

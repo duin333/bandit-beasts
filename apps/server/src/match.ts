@@ -6,7 +6,7 @@ import {
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_COUNT, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
   derive, resolveStats, rng,
   type AnimalId, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
-  type ModeId, type Modifier, type S2C, type StatKey, type Tier,
+  type Fx, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
@@ -82,6 +82,11 @@ export class Match {
   private evIdx = 0;
   private usedSigs = new Set<string>();
   activeEvents = new Map<EventId, number>(); // id → hết hạn
+  private fx: Fx[] = [];
+  private emit(k: Fx["k"], at: { x: number; y: number; z: number } | [number, number, number], id?: string, v?: number) {
+    const p: [number, number, number] = Array.isArray(at) ? at : [+at.x.toFixed(2), +at.y.toFixed(2), +at.z.toFixed(2)];
+    if (this.fx.length < 64) this.fx.push({ k, p, id, v });
+  }
   stats = { steals: 0, dazes: 0, deposits: 0, ringOuts: 0, punches: 0, grabs: 0, throws: 0 }; // telemetry
   private nextCoinWave = 0;
   private nextWind = 0;
@@ -299,6 +304,7 @@ export class Match {
     // Ring-out
     if (t.y < PHYS.ringOutY) {
       this.stats.ringOuts++;
+      this.emit("ringout", t, p.id, p.carry);
       if (p.carry > 0) this.toastAll(`💦 ${p.name} rơi xuống biển, mất ${p.carry} xu!`);
       p.carry = 0;
       this.releaseGrab(p, false);
@@ -342,6 +348,7 @@ export class Match {
         p.jumpsUsed++;
         const jv = (6 + 0.35 * a.jump) * st.jumpMul; // quy đổi chỉ số Jump → vận tốc nhảy
         body.setLinvel({ x: body.linvel().x, y: jv, z: body.linvel().z }, true);
+        this.emit("jump", t, p.id);
       }
     }
 
@@ -419,6 +426,7 @@ export class Match {
     const dv = force / m;
     const v = b.linvel();
     b.setLinvel({ x: v.x + dir.x * dv, y: Math.max(v.y, 0) + 2.5 * up, z: v.z + dir.z * dv }, true);
+    this.emit("hit", b.translation(), to.id, Math.round(force));
     if (from.team === to.team) return; // đồng đội: đẩy được nhưng không gây daze
     to.dmgLog.push({ t: this.time, f: force });
     to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
@@ -432,11 +440,13 @@ export class Match {
     if (st.dazeShield && !p.shieldUsed) {
       p.shieldUsed = true;
       p.dmgLog = [];
+      this.emit("shield", p.body!.translation(), p.id);
       if (!p.bot) p.send({ t: "toast", msg: "🛡️ Khiên Bất Khuất đã chặn 1 lần choáng!", kind: "good" });
       return;
     }
     p.dazedUntil = this.time + PHYS.dazeTime * st.dazeTimeMul;
     this.stats.dazes++;
+    this.emit("daze", p.body!.translation(), p.id);
     p.dmgLog = [];
     p.stealProgress = 0;
     this.releaseGrab(p, false);
@@ -466,6 +476,7 @@ export class Match {
     o.grabbedBy = null;
     if (throwIt && o.body) {
       this.stats.throws++;
+      this.emit("throw", o.body.translation(), o.id);
       const yaw = p.input.yaw;
       const grip = ANIMALS[p.animal].grip;
       const sp = PHYS.throwSpeed * (grip / 6) * (p.animal === "croc" ? 1.2 : 1);
@@ -512,6 +523,7 @@ export class Match {
           const take = Math.min(c.v, cap - p.carry);
           c.v -= take;
           p.carry += take;
+          if (take > 0) this.emit("pickup", c.p, p.id, take);
         }
       }
       // gửi két đội mình
@@ -519,6 +531,7 @@ export class Match {
       if (p.carry > 0 && dist2(t, { x: vx, z: vz }) < ECON.depositRadius ** 2) {
         this.vaults[p.team].bank += p.carry;
         this.stats.deposits++;
+        this.emit("deposit", t, p.id, p.carry);
         if (!p.bot) p.send({ t: "toast", msg: `🏦 Gửi ${p.carry} xu vào két!`, kind: "good" });
         p.carry = 0;
         this.checkWin();
@@ -577,6 +590,7 @@ export class Match {
       vault.bank -= amount;
       p.carry += amount;
       this.stats.steals++;
+      this.emit("steal", t, p.id, amount);
       vault.crackedUntil = this.time + ECON.vaultCrackCooldown;
       p.markedUntil = this.time + ECON.thiefMarkSec;
       p.stealProgress = 0;
@@ -861,10 +875,12 @@ export class Match {
     });
     const coins = this.coins.map((c) => ({ id: c.id, p: c.p, v: c.v }));
     const vaults = this.vaults.map((v) => ({ team: v.team, bank: Math.floor(v.bank), cracked: this.time < v.crackedUntil }));
+    const fx = this.fx;
+    this.fx = [];
     for (const p of this.players.values()) {
       if (p.bot) continue;
-      p.send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, ackSeq: p.input.seq });
+      p.send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ackSeq: p.input.seq });
     }
-    for (const send of this.spectators.values()) send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, ackSeq: 0 });
+    for (const send of this.spectators.values()) send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ackSeq: 0 });
   }
 }

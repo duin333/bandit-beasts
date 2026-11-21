@@ -49,12 +49,17 @@ export interface PlayerSnap {
   bot: boolean;
 }
 
+export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield";
+/** Sự kiện hình ảnh/âm thanh một lần (client phát hiệu ứng) */
+export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number }
+
 export interface Snapshot {
   t: "snap";
   time: number; // giây trận đã trôi
   players: PlayerSnap[];
   coins: { id: number; p: [number, number, number]; v: number }[];
   vaults: { team: number; bank: number; cracked: boolean }[];
+  fx: Fx[];
   ackSeq: number;
 }
 

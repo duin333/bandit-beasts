@@ -6,6 +6,7 @@ import {
 import { GameScene } from "./scene";
 import { Input } from "./input";
 import { Net } from "./net";
+import { sfx, toggleMute } from "./audio";
 import { airdropDevnet, connectWallet, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -36,6 +37,7 @@ function toast(msg: string, kind: "info" | "warn" | "good" = "info") {
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
   el.textContent = msg;
+  if (kind === "warn" && msg.includes("🚨")) sfx.alarm();
   $("toasts").prepend(el);
   setTimeout(() => el.remove(), 3500);
   while ($("toasts").children.length > 5) $("toasts").lastChild!.remove();
@@ -168,6 +170,7 @@ net.on(async (m: S2C) => {
       document.exitPointerLock?.();
       only("end");
       const win = m.winner === myTeam && !spectator;
+      (win ? sfx.win : sfx.lose)();
       $("endTitle").textContent = spectator ? `🏆 Đội ${TEAM_NAMES[m.winner]} thắng!` : win ? "🏆 ĐỘI BẠN THẮNG!" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
       $("endBanks").innerHTML = m.banks.map((b, t) => `<div class="team" style="border-color:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${b} xu</div></div>`).join("");
       // Commit–reveal: kiểm chứng seed roll lõi là công bằng
@@ -233,6 +236,7 @@ function voteCard(id: string) {
   if (!c) return;
   if (c.scope === "team") aug.s = id; else aug.m = id;
   net.send({ t: "voteAug", cardId: id });
+  sfx.vote();
   renderVote();
 }
 
@@ -264,6 +268,7 @@ function voteEvent(o: EventId) {
 }
 
 addEventListener("keydown", (e) => {
+  if (e.code === "KeyM" && (e.target as HTMLElement)?.tagName !== "INPUT") toast(toggleMute() ? "🔇 Tắt tiếng" : "🔊 Bật tiếng");
   if (!playing) return;
   const n = Number(e.key);
   if (aug && n >= 1 && n <= 5) voteCard(aug.cards[n - 1]?.id);
