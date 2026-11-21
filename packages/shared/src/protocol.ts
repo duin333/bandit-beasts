@@ -1,0 +1,83 @@
+// "Hợp đồng" giữa client và server. Hai bạn chốt file này trước rồi làm song song.
+import type { AnimalId } from "./animals";
+import type { ModeId } from "./constants";
+import type { EventId } from "./events";
+import type { FeatureProfile } from "./profiles";
+
+export interface InputState {
+  seq: number;
+  mx: number; // -1..1 trục ngang (đã xoay theo camera ở client)
+  mz: number;
+  yaw: number; // hướng nhìn
+  jump: boolean;
+  run: boolean;
+  punch: boolean;
+  grab: boolean; // giữ để tóm, thả để ném
+  dive: boolean;
+  interact: boolean; // E: gửi/đột nhập két
+}
+
+// ===== Client → Server =====
+export type C2S =
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean }
+  | { t: "join"; code: string; name: string; animal: AnimalId }
+  | { t: "spectate"; code: string }
+  | { t: "start" }
+  | { t: "input"; i: InputState }
+  | { t: "voteAug"; cardId: string }
+  | { t: "voteEvent"; option: EventId }
+  | { t: "paidVote"; signature: string; option: EventId; qty: number }
+  | { t: "siwsNonce" }
+  | { t: "siwsVerify"; pubkey: string; message: string; signature: string };
+
+// ===== Server → Client =====
+export interface PlayerSnap {
+  id: string;
+  name: string;
+  team: number;
+  animal: AnimalId;
+  p: [number, number, number];
+  q: [number, number, number, number];
+  carry: number;
+  dazed: boolean;
+  dead: boolean;
+  grabbing: string | null;
+  punching: boolean;
+  stealing: number; // 0..1 tiến độ đột nhập
+  marked: boolean; // bị đánh dấu là kẻ trộm
+  scale: number;
+  bot: boolean;
+}
+
+export interface Snapshot {
+  t: "snap";
+  time: number; // giây trận đã trôi
+  players: PlayerSnap[];
+  coins: { id: number; p: [number, number, number]; v: number }[];
+  vaults: { team: number; bank: number; cracked: boolean }[];
+  ackSeq: number;
+}
+
+export interface CardView {
+  id: string;
+  name: string;
+  tier: string;
+  scope: "team" | "map";
+  desc: string;
+}
+
+export type S2C =
+  | { t: "welcome"; id: string; profile: FeatureProfile }
+  | { t: "lobby"; code: string; mode: ModeId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean }[] }
+  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: string }
+  | Snapshot
+  | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
+  | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }
+  | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null }
+  | { t: "eventResult"; window: number; option: EventId; tally: Record<string, number> }
+  | { t: "eventEnd"; option: EventId }
+  | { t: "toast"; msg: string; kind?: "info" | "warn" | "good" }
+  | { t: "end"; winner: number; banks: number[]; seedReveal: string }
+  | { t: "siwsNonce"; nonce: string; message: string }
+  | { t: "siwsOk"; pubkey: string; token: string }
+  | { t: "error"; code: string; msg: string };
