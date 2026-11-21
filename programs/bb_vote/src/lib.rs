@@ -7,7 +7,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
 
-declare_id!("BBvote1111111111111111111111111111111111111");
+declare_id!("HEGTerpvuc4cmGgatfbHTjYFnrCPm9BQFGMEpCaxYLL1");
 
 pub const MAX_OPTIONS: usize = 4;
 pub const MAX_PAID_PER_WALLET: u16 = 10;

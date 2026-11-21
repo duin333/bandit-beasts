@@ -2,6 +2,7 @@
 name = "bb_vote"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.79"
 description = "Bandit Beasts – vote Sự kiện Hỗn loạn on-chain (quadratic), chạy devnet"
 
 [lib]

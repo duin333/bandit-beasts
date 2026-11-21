@@ -33,6 +33,8 @@ export async function signSiws(template: string, pubkey: string) {
 }
 
 const DEVNET = "https://api.devnet.solana.com";
+/** RPC client: VITE_SOLANA_RPC (vd http://127.0.0.1:8899 khi test localnet), mặc định devnet */
+const rpcUrl = () => import.meta.env.VITE_SOLANA_RPC ?? DEVNET;
 const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 
 async function web3() {
@@ -41,13 +43,27 @@ async function web3() {
   return import("@solana/web3.js");
 }
 
-/** Gửi phiếu trả phí: chuyển phí quadratic vào kho bạc + memo "bb:<match>:<window>:<option>:<qty>" */
+/** Phiếu trả phí qua program bb_vote: cast_vote(option, qty), phí quadratic chuyển vào VoteRound PDA */
+export async function castVoteOnchain(opts: { program: string; round: string; optionIndex: number; qty: number }) {
+  const { Connection, PublicKey, Transaction } = await web3();
+  const { castVoteIx } = await import("@bb/shared/src/bbvote.ts");
+  const p = getProvider()!;
+  const voter = new PublicKey(p.publicKey!.toString());
+  const conn = new Connection(rpcUrl(), "confirmed");
+  const tx = new Transaction().add(castVoteIx(new PublicKey(opts.program), voter, new PublicKey(opts.round), opts.optionIndex, opts.qty));
+  tx.feePayer = voter;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  const { signature } = await p.signAndSendTransaction(tx);
+  return signature;
+}
+
+/** Gửi phiếu trả phí (chế độ dự phòng khi chưa deploy program): chuyển phí quadratic vào kho bạc + memo "bb:<match>:<window>:<option>:<qty>" */
 export async function sendPaidVote(opts: { treasury: string; matchId: string; window: number; option: string; qty: number }) {
   const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
   const { Buffer } = await import("buffer");
   const p = getProvider()!;
   const from = new PublicKey(p.publicKey!.toString());
-  const conn = new Connection(DEVNET, "confirmed");
+  const conn = new Connection(rpcUrl(), "confirmed");
   const memo = `bb:${opts.matchId}:${opts.window}:${opts.option}:${opts.qty}`;
   const tx = new Transaction().add(
     SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.treasury), lamports: quadraticCost(opts.qty) }),
@@ -62,7 +78,7 @@ export async function sendPaidVote(opts: { treasury: string; matchId: string; wi
 /** Nút "Nhận SOL devnet" cho giám khảo */
 export async function airdropDevnet(pubkey: string) {
   const { Connection, PublicKey, LAMPORTS_PER_SOL } = await web3();
-  const conn = new Connection(DEVNET, "confirmed");
+  const conn = new Connection(rpcUrl(), "confirmed");
   try {
     const sig = await conn.requestAirdrop(new PublicKey(pubkey), LAMPORTS_PER_SOL);
     return sig;

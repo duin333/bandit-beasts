@@ -10,6 +10,7 @@ import {
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
+import { chain } from "./chain.js";
 
 type Vec3 = { x: number; y: number; z: number };
 type Stats = Record<StatKey, number>;
@@ -89,7 +90,7 @@ export class Match {
   private usedAug = new Set<string>();
   private aug: null | { phase: 1 | 2 | 3; cards: AugmentDef[]; endsAt: number; votes: Map<string, { s?: string; m?: string }> } = null;
   private phaseIdx = 0;
-  private ev: null | { window: number; options: EventId[]; endsAt: number; free: Map<string, EventId>; paid: Map<EventId, number> } = null;
+  private ev: null | { window: number; options: EventId[]; endsAt: number; free: Map<string, EventId>; paid: Map<EventId, number>; closing?: boolean } = null;
   private evIdx = 0;
   private usedSigs = new Set<string>();
   activeEvents = new Map<EventId, number>(); // id → hết hạn
@@ -697,7 +698,7 @@ export class Match {
     if (!this.aug && this.phaseIdx < 3 && this.time >= PHASE_TIMES_SEC[this.phaseIdx]) this.openAugVote((this.phaseIdx + 1) as 1 | 2 | 3);
     if (this.aug && this.time >= this.aug.endsAt) this.closeAugVote();
     if (!this.ev && this.evIdx < EVENT_TIMES_SEC.length && this.time >= EVENT_TIMES_SEC[this.evIdx]) this.openEventVote();
-    if (this.ev && this.time >= this.ev.endsAt) this.closeEventVote();
+    if (this.ev && !this.ev.closing && this.time >= this.ev.endsAt) void this.closeEventVote();
   }
 
   private rollTier(phase: 1 | 2 | 3): Tier {
@@ -802,9 +803,15 @@ export class Match {
     this.evIdx++;
     const options = this.pick(this.map.allowedEvents.filter((e) => !this.activeEvents.has(e)), 3);
     this.ev = { window: this.evIdx, options, endsAt: this.time + EVENT_VOTE_SEC, free: new Map(), paid: new Map() };
+    // On-chain: dùng program bb_vote nếu đã cấu hình, không thì dùng giao dịch chuyển SOL + memo
+    const onchain = this.profile.chaosVote.onchain;
+    const useProgram = onchain && chain.enabled;
+    if (useProgram) void chain.openRound(this.id, this.evIdx, options.length, Math.floor(Date.now() / 1000) + EVENT_VOTE_SEC + 5);
     this.broadcast({
       t: "eventVote", window: this.evIdx, options, endsAt: EVENT_VOTE_SEC, matchId: this.id,
-      treasury: this.profile.chaosVote.onchain ? process.env.TREASURY_PUBKEY ?? null : null,
+      treasury: onchain && !useProgram ? process.env.TREASURY_PUBKEY ?? null : null,
+      program: useProgram ? chain.programId!.toBase58() : null,
+      round: useProgram ? chain.round(this.id, this.evIdx).toBase58() : null,
     });
     for (const p of this.players.values()) if (p.bot) this.voteEvent(p.id, this.pick(options, 1)[0]);
   }
@@ -829,6 +836,11 @@ export class Match {
     const ev = this.ev;
     if (!ev || !ev.options.includes(option) || this.usedSigs.has(signature)) return;
     this.usedSigs.add(signature);
+    if (chain.enabled) {
+      // phiếu đã nằm trong VoteRound on-chain → server đọc lúc chốt, ở đây chỉ báo cho mọi người
+      this.toastAll(`🗳️ Khán giả mua ${qty} phiếu cho "${EVENTS[option].name}" (on-chain)`);
+      return;
+    }
     const ok = await verifyPaidVote({ signature, memo: `bb:${this.id}:${ev.window}:${option}:${qty}`, qty });
     if (ok && this.ev === ev) {
       ev.paid.set(option, (ev.paid.get(option) ?? 0) + qty);
@@ -836,17 +848,26 @@ export class Match {
     }
   }
 
-  private closeEventVote() {
+  private async closeEventVote() {
     const ev = this.ev!;
+    ev.closing = true;
+    // Phiếu trả phí đọc thẳng từ VoteRound trên chain (trận vẫn chạy trong lúc chờ, tối đa 2s)
+    const onchainPaid = chain.enabled && this.profile.chaosVote.onchain ? await chain.readPaid(this.id, ev.window) : null;
+    if (this.state !== "playing" || this.ev !== ev) return;
     this.ev = null;
     const tally: Record<string, number> = {};
     for (const o of ev.options) tally[o] = 0;
     for (const o of ev.free.values()) tally[o]++;
     for (const [o, n] of ev.paid) tally[o] += n;
+    if (onchainPaid) ev.options.forEach((o, i) => (tally[o] += onchainPaid[i] ?? 0));
     const max = Math.max(...Object.values(tally));
     const top = ev.options.filter((o) => tally[o] === max);
     const option = this.pick(top, 1)[0];
     this.broadcast({ t: "eventResult", window: ev.window, option, tally });
+    if (chain.enabled && this.profile.chaosVote.onchain) {
+      const free = ev.options.map((o) => [...ev.free.values()].filter((x) => x === o).length);
+      void chain.finalize(this.id, ev.window, free, [...ev.free].map(([pid, o]) => `${pid}:${o}`), ev.options.indexOf(option));
+    }
     this.activateEvent(option);
   }
 

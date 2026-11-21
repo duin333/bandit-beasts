@@ -9,7 +9,7 @@ import { Net } from "./net";
 import { sfx, toggleMute } from "./audio";
 import { loadModels } from "./models";
 import { Predictor } from "./predict";
-import { airdropDevnet, connectWallet, sendPaidVote, signSiws } from "./wallet";
+import { airdropDevnet, castVoteOnchain, connectWallet, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const show = (id: string, on = true) => $(id).classList.toggle("hidden", !on);
@@ -36,7 +36,7 @@ let duration = 600;
 let seedCommit = "";
 let myTeam = 0;
 let aug: { cards: CardView[]; endsAt: number; s?: string; m?: string } | null = null;
-let ev: { options: EventId[]; endsAt: number; pick?: EventId; matchId: string; window: number; treasury: string | null } | null = null;
+let ev: { options: EventId[]; endsAt: number; pick?: EventId; matchId: string; window: number; treasury: string | null; program: string | null; round: string | null } | null = null;
 const activeEffects = new Map<string, string>();
 
 // ---------- Toast ----------
@@ -162,7 +162,7 @@ net.on(async (m: S2C) => {
       break;
     }
     case "eventVote":
-      ev = { options: m.options, endsAt: performance.now() + m.endsAt * 1000, matchId: m.matchId, window: m.window, treasury: m.treasury };
+      ev = { options: m.options, endsAt: performance.now() + m.endsAt * 1000, matchId: m.matchId, window: m.window, treasury: m.treasury, program: m.program, round: m.round };
       toast("🌀 Vote Sự kiện Hỗn loạn!", "info");
       renderEventVote();
       break;
@@ -263,7 +263,7 @@ function voteCard(id: string) {
 function renderEventVote() {
   if (!ev) return;
   show("eventVote");
-  const paid = spectator && profile?.chaosVote.paid && ev.treasury && wallet;
+  const paid = spectator && profile?.chaosVote.paid && (ev.treasury || ev.program) && wallet;
   $("eventVote").innerHTML = `<div class="vhead"><span>🌀 Sự kiện Hỗn loạn</span><span class="cd"></span></div>
     <div class="small">Phiếu miễn phí (phím 7/8/9)${paid ? " · Khán giả có thể mua thêm phiếu (devnet, quadratic)" : ""}</div>` +
     ev.options.map((o, i) => `<div class="card ${ev!.pick === o ? "on" : ""}" data-id="${o}"><kbd>${7 + i}</kbd><div><b>${EVENTS[o].name}</b><div class="small">${EVENTS[o].desc}</div>
@@ -271,10 +271,12 @@ function renderEventVote() {
   $("eventVote").querySelectorAll<HTMLElement>(".card").forEach((el) => el.onclick = () => voteEvent(el.dataset.id as EventId));
   $("eventVote").querySelectorAll<HTMLButtonElement>(".buy").forEach((b) => b.onclick = async (e) => {
     e.stopPropagation();
-    if (!ev?.treasury) return;
+    if (!ev || !(ev.treasury || ev.program)) return;
     try {
       b.textContent = "Đang ký…";
-      const signature = await sendPaidVote({ treasury: ev.treasury, matchId: ev.matchId, window: ev.window, option: b.dataset.id!, qty: 3 });
+      const signature = ev.program && ev.round
+        ? await castVoteOnchain({ program: ev.program, round: ev.round, optionIndex: ev.options.indexOf(b.dataset.id as EventId), qty: 3 })
+        : await sendPaidVote({ treasury: ev.treasury!, matchId: ev.matchId, window: ev.window, option: b.dataset.id!, qty: 3 });
       net.send({ t: "paidVote", signature, option: b.dataset.id as EventId, qty: 3 });
       b.textContent = "✅ Đã gửi";
     } catch (err) { b.textContent = "Lỗi"; toast((err as Error).message, "warn"); }

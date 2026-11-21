@@ -89,7 +89,7 @@ export type S2C =
   | { t: "roster"; entries: RosterEntry[] }
   | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
   | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }
-  | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null }
+  | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null; program: string | null; round: string | null }
   | { t: "eventResult"; window: number; option: EventId; tally: Record<string, number> }
   | { t: "eventEnd"; option: EventId }
   | { t: "toast"; msg: string; kind?: "info" | "warn" | "good" }

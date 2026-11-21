@@ -5,7 +5,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-bb_vote = "BBvote1111111111111111111111111111111111111"
+bb_vote = "HEGTerpvuc4cmGgatfbHTjYFnrCPm9BQFGMEpCaxYLL1"
 
 [provider]
 cluster = "devnet"
