@@ -1,9 +1,10 @@
 // Mã hóa snapshot nhị phân (mục 5.3): vị trí 16 bit/trục, quaternion 4×int16, cờ bitfield.
 // Phần hiếm (fx, hazards, zone…) để JSON ở đuôi gói. Danh tính người chơi gửi riêng qua message "roster".
 import type { AnimalId } from "./animals";
+import type { SkinId } from "./skins";
 import type { PlayerSnap, Snapshot } from "./protocol";
 
-export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean }
+export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId }
 
 const POS_RANGE = 128; // ±128m → bước ~3.9mm
 const qp = (v: number) => Math.max(-32767, Math.min(32767, Math.round((v / POS_RANGE) * 32767)));
@@ -77,7 +78,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     const scale = v.getUint8(o) / 50; o += 1;
     if (!r) continue;
     players.push({
-      id: r.id, name: r.name, team: r.team, animal: r.animal, p, q, carry,
+      id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, p, q, carry,
       dazed: !!(f & F.dazed), dead: !!(f & F.dead), punching: !!(f & F.punching), marked: !!(f & F.marked),
       invis: !!(f & F.invis), weapon: !!(f & F.weapon), bot: !!(f & F.bot),
       grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale,

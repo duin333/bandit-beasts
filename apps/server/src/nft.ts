@@ -1,0 +1,110 @@
+// NFT Metaplex Core (devnet): huy hiệu vô địch (soulbound, đóng băng vĩnh viễn) và skin (chuyển nhượng được, royalty 5%).
+// Server trả phí mint bằng SERVER_KEYPAIR. Chỉ bật khi profile cho phép (solana.enabled).
+import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
+import { generateSigner, keypairIdentity, publicKey, type Umi } from "@metaplex-foundation/umi";
+import { create, fetchAsset, mplCore } from "@metaplex-foundation/mpl-core";
+import bs58 from "bs58";
+import { SKINS, type SkinId } from "@bb/shared";
+import { chain } from "./chain.js";
+import { RPC_URL } from "./solana.js";
+
+const PUBLIC_URL = () => process.env.PUBLIC_URL ?? "http://localhost:2567";
+
+let umi: Umi | null = null;
+function getUmi(): Umi | null {
+  if (umi) return umi;
+  if (!chain.authority) return null;
+  umi = createUmi(RPC_URL, "confirmed").use(mplCore());
+  umi.use(keypairIdentity(umi.eddsa.createKeypairFromSecretKey(chain.authority.secretKey)));
+  return umi;
+}
+export const nftEnabled = () => !!chain.authority;
+
+export interface Minted { asset: string; signature: string }
+
+/** Huy hiệu vô địch: không chuyển nhượng được (PermanentFreezeDelegate frozen) */
+export async function mintBadge(owner: string, info: { matchId: string; code: string; mode: string; map: string; team: string }): Promise<Minted | null> {
+  const u = getUmi();
+  if (!u) return null;
+  try {
+    const asset = generateSigner(u);
+    const res = await create(u, {
+      asset,
+      owner: publicKey(owner),
+      name: `Bandit Beasts – Vô địch ${info.code}`,
+      uri: `${PUBLIC_URL()}/meta/badge/${info.matchId}.json?team=${encodeURIComponent(info.team)}&mode=${info.mode}&map=${info.map}`,
+      plugins: [{ type: "PermanentFreezeDelegate", frozen: true, authority: { type: "UpdateAuthority" } }],
+    }).sendAndConfirm(u);
+    return { asset: asset.publicKey.toString(), signature: bs58.encode(res.signature) };
+  } catch (e) {
+    console.warn("[nft] mint huy hiệu lỗi:", (e as Error).message);
+    return null;
+  }
+}
+
+/** Skin: chuyển nhượng được, royalty 5% cho kho bạc */
+export async function mintSkin(owner: string, skin: SkinId): Promise<Minted | null> {
+  const u = getUmi();
+  if (!u) return null;
+  try {
+    const asset = generateSigner(u);
+    const royaltyTo = process.env.TREASURY_PUBKEY ?? u.identity.publicKey.toString();
+    const res = await create(u, {
+      asset,
+      owner: publicKey(owner),
+      name: `Bandit Beasts Skin – ${SKINS[skin].name}`,
+      uri: `${PUBLIC_URL()}/meta/skin/${skin}.json`,
+      plugins: [{ type: "Royalties", basisPoints: 500, creators: [{ address: publicKey(royaltyTo), percentage: 100 }], ruleSet: { type: "None" } }],
+    }).sendAndConfirm(u);
+    return { asset: asset.publicKey.toString(), signature: bs58.encode(res.signature) };
+  } catch (e) {
+    console.warn("[nft] mint skin lỗi:", (e as Error).message);
+    return null;
+  }
+}
+
+/** Kiểm tra ví có thật sự sở hữu asset skin (đọc on-chain) → chống khai man skin */
+export async function verifySkinOwnership(owner: string, asset: string, skin: SkinId): Promise<boolean> {
+  const u = getUmi();
+  if (!u) return false;
+  try {
+    const a = await fetchAsset(u, publicKey(asset));
+    return a.owner.toString() === owner && a.uri.endsWith(`/meta/skin/${skin}.json`) && a.updateAuthority.address?.toString() === u.identity.publicKey.toString();
+  } catch {
+    return false;
+  }
+}
+
+// ---------- Metadata JSON + ảnh SVG phục vụ qua HTTP ----------
+export function badgeMetadata(matchId: string, q: URLSearchParams) {
+  return {
+    name: "Bandit Beasts – Huy hiệu Vô địch",
+    symbol: "BBEAST",
+    description: "Huy hiệu không chuyển nhượng cho đội thắng một trận Bandit Beasts (devnet, không có giá trị).",
+    image: `${PUBLIC_URL()}/meta/badge.svg`,
+    attributes: [
+      { trait_type: "Trận", value: matchId },
+      { trait_type: "Đội", value: q.get("team") ?? "?" },
+      { trait_type: "Chế độ", value: q.get("mode") ?? "?" },
+      { trait_type: "Bản đồ", value: q.get("map") ?? "?" },
+    ],
+  };
+}
+
+export function skinMetadata(skin: SkinId) {
+  const s = SKINS[skin];
+  return {
+    name: `Bandit Beasts Skin – ${s.name}`,
+    symbol: "BBSKIN",
+    description: "Skin trang trí, dùng được cho mọi thú. Không thay đổi chỉ số (không pay-to-win). Devnet, không có giá trị.",
+    image: `${PUBLIC_URL()}/meta/skin/${skin}.svg`,
+    attributes: [{ trait_type: "Độ hiếm", value: s.rarity }, { trait_type: "Màu", value: s.body }],
+  };
+}
+
+export const badgeSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="g"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient></defs><rect width="400" height="400" fill="#1d1430"/><circle cx="200" cy="190" r="140" fill="url(#g)" stroke="#fff" stroke-width="10"/><text x="200" y="215" font-size="110" text-anchor="middle">🏆</text><text x="200" y="370" font-size="34" font-family="Arial Black,Arial" fill="#fff" text-anchor="middle">VÔ ĐỊCH</text></svg>`;
+
+export const skinSvg = (skin: SkinId) => {
+  const s = SKINS[skin];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${s.glow ?? "#2b1d3a"}"/><rect x="130" y="90" width="140" height="230" rx="70" fill="${s.body}" stroke="#1a1020" stroke-width="10"/><circle cx="175" cy="160" r="12" fill="#111"/><circle cx="225" cy="160" r="12" fill="#111"/><rect x="125" y="215" width="150" height="26" rx="13" fill="${s.accent}"/><text x="200" y="375" font-size="30" font-family="Arial Black,Arial" fill="#fff" text-anchor="middle">${s.name}</text></svg>`;
+};

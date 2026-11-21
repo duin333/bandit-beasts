@@ -1,6 +1,6 @@
 import "./style.css";
 import {
-  ANIMALS, AUGMENTS, EVENTS, MAPS, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  ANIMALS, AUGMENTS, EVENTS, MAPS, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./scene";
@@ -9,7 +9,7 @@ import { Net } from "./net";
 import { sfx, toggleMute } from "./audio";
 import { loadModels } from "./models";
 import { Predictor } from "./predict";
-import { airdropDevnet, castVoteOnchain, connectWallet, sendPaidVote, signSiws } from "./wallet";
+import { airdropDevnet, castVoteOnchain, connectWallet, explorerUrl, payWithMemo, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const show = (id: string, on = true) => $(id).classList.toggle("hidden", !on);
@@ -29,6 +29,8 @@ let myId = "";
 let profile: FeatureProfile | null = null;
 let animal: AnimalId = (localStorage.getItem("bb.animal") as AnimalId) || "bear";
 let wallet: string | null = null;
+let treasury: string | null = null;
+let cluster = "devnet";
 let spectator = false;
 let playing = false;
 let target = 1000;
@@ -70,10 +72,43 @@ const myName = () => {
   localStorage.setItem("bb.name", n);
   return n;
 };
+// ---------- Skin NFT ----------
+const ownedKey = () => `bb.skins.${wallet}`;
+const owned = (): EquipSkin[] => { try { return JSON.parse(localStorage.getItem(ownedKey()) ?? "[]"); } catch { return []; } };
+let equipped: SkinId | null = (localStorage.getItem("bb.equip") as SkinId) || null;
+const equipSkin = (): EquipSkin | undefined => (wallet && equipped ? owned().find((o) => o.id === equipped) : undefined);
+function renderShop() {
+  show("shop", !!wallet && !!profile?.shop.paid);
+  const mine = owned();
+  $("skins").innerHTML = (Object.keys(SKINS) as SkinId[]).map((id) => {
+    const s = SKINS[id], has = mine.find((o) => o.id === id);
+    return `<div class="skin ${equipped === id && has ? "on" : ""}"><div class="sw" style="background:linear-gradient(90deg,${s.body} 70%,${s.accent} 70%)"></div><b>${s.name}</b><div class="small">${s.rarity}</div>
+      ${has ? `<button data-equip="${id}">${equipped === id ? "Đang dùng" : "Dùng"}</button>` : `<button data-buy="${id}">${s.priceLamports / 1e9} SOL</button>`}</div>`;
+  }).join("");
+  $("skins").querySelectorAll<HTMLButtonElement>("[data-equip]").forEach((b) => b.onclick = () => {
+    equipped = equipped === b.dataset.equip ? null : (b.dataset.equip as SkinId);
+    localStorage.setItem("bb.equip", equipped ?? "");
+    renderShop();
+  });
+  $("skins").querySelectorAll<HTMLButtonElement>("[data-buy]").forEach((b) => b.onclick = async () => {
+    const id = b.dataset.buy as SkinId;
+    if (!treasury) return toast("Server chưa cấu hình kho bạc (TREASURY_PUBKEY)", "warn");
+    try {
+      b.textContent = "Đang ký…";
+      const nonce = Math.random().toString(36).slice(2, 10);
+      const signature = await payWithMemo(treasury, SKINS[id].priceLamports, skinMemo(id, nonce));
+      b.textContent = "Đang mint…";
+      net.send({ t: "buySkin", skin: id, nonce, signature });
+    } catch (e) { b.textContent = "Lỗi"; toast((e as Error).message, "warn"); }
+  });
+  const badges: string[] = JSON.parse(localStorage.getItem(`bb.badges.${wallet}`) ?? "[]");
+  $("collection").innerHTML = badges.length ? `🏆 Huy hiệu vô địch: ${badges.map((a, i) => `<a href="${explorerUrl("address", a, cluster)}" target="_blank">#${i + 1}</a>`).join(" ")}` : "";
+}
+
 const mode = () => (document.querySelector<HTMLInputElement>("input[name=mode]:checked")!.value as ModeId);
 
-$("btnCreate").onclick = () => net.send({ t: "create", name: myName(), animal, mode: mode(), bots: ($("bots") as HTMLInputElement).checked, map: ($("map") as HTMLSelectElement).value as MapId });
-$("btnJoin").onclick = () => { spectator = false; net.send({ t: "join", code: ($("code") as HTMLInputElement).value.trim(), name: myName(), animal }); };
+$("btnCreate").onclick = () => net.send({ t: "create", name: myName(), animal, mode: mode(), bots: ($("bots") as HTMLInputElement).checked, map: ($("map") as HTMLSelectElement).value as MapId, skin: equipSkin() });
+$("btnJoin").onclick = () => { spectator = false; net.send({ t: "join", code: ($("code") as HTMLInputElement).value.trim(), name: myName(), animal, skin: equipSkin() }); };
 $("btnSpectate").onclick = () => { spectator = true; net.send({ t: "spectate", code: ($("code") as HTMLInputElement).value.trim() }); };
 $("btnStart").onclick = () => net.send({ t: "start" });
 $("btnAgain").onclick = () => location.reload();
@@ -100,6 +135,8 @@ net.on(async (m: S2C) => {
       myId = m.id;
       gs.myId = m.id;
       profile = m.profile;
+      treasury = m.treasury;
+      cluster = m.explorerCluster;
       $("banner").textContent = m.profile.banner;
       show("banner");
       show("walletBox", m.profile.wallet.connect);
@@ -210,7 +247,25 @@ net.on(async (m: S2C) => {
       $("walletInfo").textContent = `✅ ${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`;
       $("btnWallet").textContent = "Nhận SOL devnet";
       localStorage.setItem("bb.token", m.token);
+      renderShop();
       break;
+    case "nftMinted": {
+      const link = explorerUrl("address", m.asset, m.cluster);
+      if (m.kind === "skin" && m.skin) {
+        localStorage.setItem(ownedKey(), JSON.stringify([...owned().filter((o) => o.id !== m.skin), { id: m.skin, asset: m.asset }]));
+        equipped = m.skin;
+        localStorage.setItem("bb.equip", m.skin);
+        toast(`🎨 Đã mint skin ${SKINS[m.skin].name}! Vào phòng mới để dùng`, "good");
+      } else {
+        const k = `bb.badges.${wallet}`;
+        localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k) ?? "[]"), m.asset]));
+        toast("🏆 Đã mint huy hiệu vô địch vào ví của bạn!", "good");
+        $("endSeed").insertAdjacentHTML("afterend", `<p class="small">🏆 Huy hiệu NFT: <a href="${link}" target="_blank">xem trên Explorer</a></p>`);
+      }
+      console.info("[nft]", m.kind, link);
+      renderShop();
+      break;
+    }
     case "error":
       toast(`⚠️ ${m.msg}`, "warn");
       break;

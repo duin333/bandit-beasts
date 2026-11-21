@@ -7,6 +7,7 @@ export * from "./profiles";
 export * from "./protocol";
 export * from "./sim";
 export * from "./codec";
+export * from "./skins";
 
 /** RNG có seed (mulberry32) — dùng cho roll lõi/sự kiện để commit-reveal kiểm chứng được */
 export function rng(seed: number) {

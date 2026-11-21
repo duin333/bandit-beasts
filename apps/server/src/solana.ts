@@ -26,25 +26,34 @@ interface ParsedTx {
   transaction: { message: { instructions: ParsedIx[] } };
 }
 
-/** Kiểm tra: tx thành công, có memo đúng và chuyển >= phí quadratic vào kho bạc */
-export function checkParsedTx(tx: ParsedTx | null, memo: string, qty: number, treasury: string): boolean {
+/** Kiểm tra: tx thành công, có memo đúng và chuyển >= minLamports vào kho bạc (từ đúng ví `from` nếu có) */
+export function checkPayment(tx: ParsedTx | null, memo: string, minLamports: number, treasury: string, from?: string): boolean {
   if (!tx || tx.meta?.err) return false;
   const ixs = tx.transaction.message.instructions;
   const hasMemo = ixs.some((ix) => MEMO_PROGRAMS.has(ix.programId) && ix.parsed === memo);
   const paid = ixs.some((ix) => {
-    const p = ix.parsed as { type?: string; info?: { destination?: string; lamports?: number } } | undefined;
-    return ix.program === "system" && p?.type === "transfer" && p.info?.destination === treasury && (p.info?.lamports ?? 0) >= quadraticCost(qty);
+    const p = ix.parsed as { type?: string; info?: { source?: string; destination?: string; lamports?: number } } | undefined;
+    return ix.program === "system" && p?.type === "transfer" && p.info?.destination === treasury && (p.info?.lamports ?? 0) >= minLamports && (!from || p.info?.source === from);
   });
-  return hasMemo && paid && qty >= 1 && qty <= 10;
+  return hasMemo && paid;
 }
 
+/** Phiếu Hỗn Loạn (chế độ memo): phí quadratic */
+export const checkParsedTx = (tx: ParsedTx | null, memo: string, qty: number, treasury: string) =>
+  qty >= 1 && qty <= 10 && checkPayment(tx, memo, quadraticCost(qty), treasury);
+
 export async function verifyPaidVote({ signature, memo, qty }: { signature: string; memo: string; qty: number }): Promise<boolean> {
+  if (qty < 1 || qty > 10) return false;
+  return verifyPayment({ signature, memo, minLamports: quadraticCost(qty) });
+}
+
+export async function verifyPayment({ signature, memo, minLamports, from }: { signature: string; memo: string; minLamports: number; from?: string }): Promise<boolean> {
   const treasury = process.env.TREASURY_PUBKEY;
   if (!treasury) return false;
   for (let i = 0; i < 6; i++) {
     try {
       const tx = await rpc<ParsedTx | null>("getTransaction", [signature, { encoding: "jsonParsed", commitment: "confirmed", maxSupportedTransactionVersion: 0 }]);
-      if (tx) return checkParsedTx(tx, memo, qty, treasury);
+      if (tx) return checkPayment(tx, memo, minLamports, treasury, from);
     } catch (e) {
       console.warn("[solana] rpc error", e);
     }

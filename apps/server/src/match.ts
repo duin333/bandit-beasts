@@ -11,6 +11,7 @@ import {
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
 import { chain } from "./chain.js";
+import { mintBadge, nftEnabled } from "./nft.js";
 
 type Vec3 = { x: number; y: number; z: number };
 type Stats = Record<StatKey, number>;
@@ -55,6 +56,8 @@ export interface Player {
   weaponHits: number;
   floatUntil: number;
   cloneCd: number;
+  wallet?: string; // pubkey đã xác thực SIWS
+  skin?: import("@bb/shared").SkinId; // skin NFT đã kiểm tra sở hữu on-chain
 }
 
 interface Decoy { id: string; src: Player; x: number; y: number; z: number; until: number }
@@ -186,7 +189,7 @@ export class Match {
     if (this.state !== "lobby") return;
     this.broadcast({
       t: "lobby", code: this.code, mode: this.mode, map: this.map.id, host: this.hostId,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin })),
     });
   }
 
@@ -689,6 +692,15 @@ export class Match {
     this.broadcast({ t: "end", winner, banks: this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}` });
     if (this.loop) clearInterval(this.loop);
     this.loop = undefined;
+    // Huy hiệu vô địch (cNFT/Core soulbound) cho người thắng đã liên kết ví — chỉ khi profile cho phép
+    if (this.profile.solana.enabled && nftEnabled()) {
+      for (const p of this.players.values()) {
+        if (p.bot || p.team !== winner || !p.wallet) continue;
+        void mintBadge(p.wallet, { matchId: this.id, code: this.code, mode: this.mode, map: this.map.name, team: TEAM_NAMES[winner] }).then((r) => {
+          if (r) p.send({ t: "nftMinted", kind: "badge", ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
+        });
+      }
+    }
   }
 
   toastAll(msg: string, kind: "info" | "warn" | "good" = "info") { this.broadcast({ t: "toast", msg, kind }); }
@@ -1043,7 +1055,7 @@ export class Match {
       const t = p.body?.translation() ?? { x: 0, y: -50, z: 0 };
       const q = p.body?.rotation() ?? { x: 0, y: 0, z: 0, w: 1 };
       return {
-        id: p.id, name: p.name, team: p.team, animal: p.animal,
+        id: p.id, name: p.name, team: p.team, animal: p.animal, skin: p.skin,
         p: [+t.x.toFixed(3), +t.y.toFixed(3), +t.z.toFixed(3)] as [number, number, number],
         q: [+q.x.toFixed(4), +q.y.toFixed(4), +q.z.toFixed(4), +q.w.toFixed(4)] as [number, number, number, number],
         carry: Math.floor(p.carry), dazed: this.isDazed(p), dead: this.isDead(p), grabbing: p.grabTarget,
@@ -1065,8 +1077,8 @@ export class Match {
     const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));
     const snap: Snapshot = { t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0 };
     // Gói nhị phân (mặc định) — NET_JSON=1 để quay về JSON khi debug
-    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot }));
-    const key = roster.map((r) => `${r.id}:${r.name}`).join("|");
+    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin }));
+    const key = roster.map((r) => `${r.id}:${r.name}:${r.skin ?? ""}`).join("|");
     const bin = process.env.NET_JSON ? null : encodeSnapshot(snap, roster);
     const deliver = (id: string, send: (m: S2C) => void, sendBin: ((b: Uint8Array) => void) | undefined, ack: number) => {
       if (bin && sendBin) {

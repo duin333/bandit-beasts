@@ -1,6 +1,6 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
-import { ANIMALS, HARBOR_MAP, type MapDef, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMALS, HARBOR_MAP, SKINS, type MapDef, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { instantiate, playAnim, type ModelInstance } from "./models";
@@ -43,6 +43,7 @@ interface AnimalView {
   stars: THREE.Mesh;
   ring: THREE.Mesh;
   body: THREE.Mesh;
+  skin?: SkinId;
   flashUntil: number;
   model: ModelInstance | null;
   feet: THREE.Mesh[];
@@ -70,15 +71,18 @@ function makeLabel(text: string, color: string) {
   return s;
 }
 
-function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
-  const def = ANIMALS[animal];
+function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId): AnimalView {
+  const skin = skinId ? SKINS[skinId] : undefined;
+  const def = skin ? { ...ANIMALS[animal], color: skin.body } : ANIMALS[animal];
   const root = new THREE.Group();
-  const body = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.0, 6, 14), toon(def.color)));
+  const bodyMat = toon(def.color);
+  if (skin?.glow) bodyMat.emissive.set(skin.glow);
+  const body = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.0, 6, 14), bodyMat));
   body.castShadow = true;
   root.add(body);
   // bụng
   const bellyColor: Partial<Record<AnimalId, string>> = { croc: "#b9d98a", pig: "#f9c6d2", duck: "#fff3b0", fox: "#fff1e0" };
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 10), toon(bellyColor[animal] ?? "#f6e6cf"));
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 10), toon(skin?.accent ?? bellyColor[animal] ?? "#f6e6cf"));
   belly.scale.set(1, 1.3, 0.5);
   belly.position.set(0, -0.15, 0.27);
   root.add(belly);
@@ -167,7 +171,7 @@ function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
   }
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
-    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0, model, feet, fish,
+    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, skin: skinId, flashUntil: 0, model, feet, fish,
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };
 }
@@ -439,9 +443,9 @@ export class GameScene {
 
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
     let v = this.animals.get(b.id);
-    if (!v || v.labelText !== b.name) {
+    if (!v || v.labelText !== b.name || v.skin !== b.skin) {
       if (v) this.scene.remove(v.root);
-      v = makeAnimal(b.animal, b.team, b.name);
+      v = makeAnimal(b.animal, b.team, b.name, b.skin);
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }
@@ -464,7 +468,7 @@ export class GameScene {
       v.root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ov.yaw);
     }
     const flashing = performance.now() < v.flashUntil;
-    (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : "#000000");
+    (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : (b.skin && SKINS[b.skin].glow) || "#000000");
     v.root.scale.set(b.scale * (flashing ? 1.15 : 1), b.scale * (flashing ? 0.85 : 1), b.scale * (flashing ? 1.15 : 1));
     v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
     v.head.position.y = this.bigHead ? 0.9 : 0.55;

@@ -5,6 +5,9 @@ import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
 import type { RosterEntry } from "./codec";
+import type { SkinId } from "./skins";
+
+export interface EquipSkin { id: SkinId; asset: string }
 
 export interface InputState {
   seq: number;
@@ -21,8 +24,9 @@ export interface InputState {
 
 // ===== Client → Server =====
 export type C2S =
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId }
-  | { t: "join"; code: string; name: string; animal: AnimalId }
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin }
+  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin }
+  | { t: "buySkin"; skin: SkinId; nonce: string; signature: string }
   | { t: "spectate"; code: string }
   | { t: "start" }
   | { t: "input"; i: InputState }
@@ -38,6 +42,7 @@ export interface PlayerSnap {
   name: string;
   team: number;
   animal: AnimalId;
+  skin?: SkinId;
   p: [number, number, number];
   q: [number, number, number, number];
   carry: number;
@@ -82,8 +87,8 @@ export interface CardView {
 }
 
 export type S2C =
-  | { t: "welcome"; id: string; profile: FeatureProfile }
-  | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean }[] }
+  | { t: "welcome"; id: string; profile: FeatureProfile; treasury: string | null; explorerCluster: string }
+  | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId }[] }
   | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId }
   | Snapshot
   | { t: "roster"; entries: RosterEntry[] }
@@ -96,4 +101,5 @@ export type S2C =
   | { t: "end"; winner: number; banks: number[]; seedReveal: string }
   | { t: "siwsNonce"; nonce: string; message: string }
   | { t: "siwsOk"; pubkey: string; token: string }
+  | { t: "nftMinted"; kind: "badge" | "skin"; asset: string; signature: string; skin?: SkinId; cluster: string }
   | { t: "error"; code: string; msg: string };

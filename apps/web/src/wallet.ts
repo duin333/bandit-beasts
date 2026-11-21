@@ -75,6 +75,27 @@ export async function sendPaidVote(opts: { treasury: string; matchId: string; wi
   return signature;
 }
 
+/** Thanh toán chung: chuyển SOL vào kho bạc kèm memo (server kiểm tra memo + số tiền + ví gửi) */
+export async function payWithMemo(treasury: string, lamports: number, memo: string) {
+  const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
+  const { Buffer } = await import("buffer");
+  const p = getProvider()!;
+  const from = new PublicKey(p.publicKey!.toString());
+  const conn = new Connection(rpcUrl(), "confirmed");
+  const tx = new Transaction().add(
+    SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(treasury), lamports }),
+    new TransactionInstruction({ programId: new PublicKey(MEMO), keys: [{ pubkey: from, isSigner: true, isWritable: false }], data: Buffer.from(memo) }),
+  );
+  tx.feePayer = from;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  const { signature } = await p.signAndSendTransaction(tx);
+  await conn.confirmTransaction(signature, "confirmed");
+  return signature;
+}
+
+export const explorerUrl = (kind: "address" | "tx", id: string, cluster: string) =>
+  cluster.startsWith("http") ? `https://explorer.solana.com/${kind}/${id}?cluster=custom&customUrl=${encodeURIComponent(cluster)}` : `https://explorer.solana.com/${kind}/${id}?cluster=${cluster}`;
+
 /** Nút "Nhận SOL devnet" cho giám khảo */
 export async function airdropDevnet(pubkey: string) {
   const { Connection, PublicKey, LAMPORTS_PER_SOL } = await web3();

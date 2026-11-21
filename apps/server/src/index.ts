@@ -4,9 +4,12 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { PROFILES, type C2S, type FeatureProfile, type ProfileId, type S2C } from "@bb/shared";
+import { PROFILES, SKINS, skinMemo, type C2S, type EquipSkin, type FeatureProfile, type ProfileId, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./match.js";
 import { makeNonce, siwsMessage, verifySiws } from "./siws.js";
+import { badgeMetadata, badgeSvg, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./nft.js";
+import { verifyPayment } from "./solana.js";
+import type { Player } from "./match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
 const matches = new Map<string, Match>();
@@ -36,6 +39,14 @@ const http = createServer((req, res) => {
   };
   if (url.pathname === "/health") return json(200, { ok: true, matches: matches.size });
   if (url.pathname === "/api/profile") return json(200, profile);
+  // Metadata NFT (Metaplex Core trỏ uri về đây)
+  let mm: RegExpMatchArray | null;
+  if ((mm = url.pathname.match(/^\/meta\/badge\/([\w-]+)\.json$/))) return json(200, badgeMetadata(mm[1], url.searchParams));
+  if ((mm = url.pathname.match(/^\/meta\/skin\/(\w+)\.json$/)) && mm[1] in SKINS) return json(200, skinMetadata(mm[1] as SkinId));
+  if (url.pathname === "/meta/badge.svg" || ((mm = url.pathname.match(/^\/meta\/skin\/(\w+)\.svg$/)) && mm[1] in SKINS)) {
+    res.writeHead(200, { "content-type": "image/svg+xml", "access-control-allow-origin": "*" });
+    return res.end(url.pathname === "/meta/badge.svg" ? badgeSvg() : skinSvg(mm![1] as SkinId));
+  }
   // Server-side enforcement: không chỉ ẩn nút ở client
   const gated: Record<string, boolean> = {
     "/api/shop/buy": profile.shop.paid,
@@ -76,6 +87,18 @@ wss.on("connection", (ws: WebSocket, req) => {
   let match: Match | null = null;
   let spectating = false;
   let siws: { nonce: string; issuedAt: number } | null = null;
+  let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
+  const usedSigs = new Set<string>();
+  /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
+  const attach = (p: Player, mm: Match, skin?: EquipSkin) => {
+    p.sendBin = sendBin;
+    if (wallet) p.wallet = wallet;
+    if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
+      void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
+        if (ok) { p.skin = skin.id; mm.broadcastLobby(); } else send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
+      });
+    }
+  };
   let msgCount = 0;
   const rate = setInterval(() => (msgCount = 0), 1000);
   // NET_LAG_MS=150: giả lập ping (mỗi chiều một nửa) để test client prediction / nội suy
@@ -85,7 +108,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   const sendBin = (b: Uint8Array) => later(() => ws.readyState === ws.OPEN && ws.send(b));
   const err = (code: string, msg: string) => send({ t: "error", code, msg });
   log(id, profile, "connect");
-  send({ t: "welcome", id, profile });
+  send({ t: "welcome", id, profile, treasury: profile.solana.enabled ? process.env.TREASURY_PUBKEY ?? null : null, explorerCluster: process.env.SOLANA_CLUSTER ?? "devnet" });
 
   ws.on("message", (raw) => later(() => onMessage(raw)));
   const onMessage = (raw: unknown) => {
@@ -100,7 +123,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         matches.set(code, mm);
         const r = mm.addPlayer(id, m.name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
-        r.sendBin = sendBin;
+        attach(r, mm, m.skin);
         match = mm;
         break;
       }
@@ -110,7 +133,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
         const r = mm.addPlayer(id, m.name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
-        r.sendBin = sendBin;
+        attach(r, mm, m.skin);
         match = mm;
         break;
       }
@@ -146,7 +169,28 @@ wss.on("connection", (ws: WebSocket, req) => {
         siws = null;
         if (!token) return err("SIWS_FAILED", "Chữ ký không hợp lệ");
         log(id, profile, `siws ok ${m.pubkey}`);
+        wallet = m.pubkey;
+        const me = match?.players.get(id);
+        if (me) me.wallet = wallet;
         send({ t: "siwsOk", pubkey: m.pubkey, token });
+        break;
+      }
+      case "buySkin": {
+        if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked buySkin"); return err("FEATURE_RESTRICTED_REGION", "Cửa hàng không khả dụng ở chế độ này"); }
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        if (!(m.skin in SKINS) || !nftEnabled()) return err("SHOP_OFF", "Shop chưa được cấu hình (SERVER_KEYPAIR)");
+        const sig = String(m.signature);
+        if (usedSigs.has(sig)) return;
+        usedSigs.add(sig);
+        const buyer = wallet;
+        void (async () => {
+          const paid = await verifyPayment({ signature: sig, memo: skinMemo(m.skin, String(m.nonce)), minLamports: SKINS[m.skin].priceLamports, from: buyer });
+          if (!paid) return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ");
+          const r = await mintSkin(buyer, m.skin);
+          if (!r) return err("MINT_FAILED", "Mint skin thất bại, thử lại sau");
+          log(id, profile, `skin ${m.skin} → ${buyer} asset=${r.asset}`);
+          send({ t: "nftMinted", kind: "skin", skin: m.skin, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
+        })();
         break;
       }
     }

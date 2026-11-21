@@ -24,6 +24,12 @@ button.primary { background: #ff8a3d; width: 100%; margin: 8px 0; font-size: 18p
 .team { border-radius: 12px; padding: 8px 10px; background: #ffffff10; border-left: 6px solid; min-height: 60px; }
 .team div { font-size: 14px; }
 
+h3 { margin: 12px 0 6px; font-size: 16px; } h3 small { font-weight: 400; opacity: .7; font-size: 11px; }
+.skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.skin { background: #ffffff12; border-radius: 12px; padding: 6px; text-align: center; font-size: 11px; border: 2px solid transparent; }
+.skin.on { border-color: #ffd23f; } .skin .sw { height: 26px; border-radius: 8px; margin-bottom: 4px; border: 2px solid #0006; }
+.skin button { padding: 4px 6px; font-size: 11px; margin-top: 4px; width: 100%; }
+.small a { color: #ffd23f; }
 #banner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; background: #ffd23f; color: #1d1430; font-weight: 800; padding: 4px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; }
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 #scores { position: absolute; top: 38px; left: 12px; display: flex; flex-direction: column; gap: 6px; width: 220px; }
