@@ -1,0 +1,6 @@
+[workspace]
+members = ["bb_vote"]
+resolver = "2"
+
+[profile.release]
+overflow-checks = true
