@@ -65,6 +65,8 @@ export const sfx = {
   jump: (v = 1) => tone(320, 0.12, "sine", 0.1 * v, 640),
   throw: (v = 1) => { noise(0.25, 0.25 * v, 2500); tone(500, 0.25, "triangle", 0.12 * v, 200); },
   shield: (v = 1) => tone(1500, 0.3, "sine", 0.2 * v, 2200),
+  pop: (v = 1) => { noise(0.08, 0.4 * v, 4000); tone(900, 0.1, "sine", 0.15 * v, 300); },
+  lightning: (v = 1) => { noise(0.6, 0.6 * v, 3000); tone(80, 0.6, "sawtooth", 0.25 * v, 40); },
   vote: () => tone(660, 0.1, "triangle", 0.15),
   win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.35, "triangle", 0.2, undefined, i * 0.12)),
   lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.4, "triangle", 0.18, undefined, i * 0.18)),

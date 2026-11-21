@@ -108,6 +108,7 @@ net.on(async (m: S2C) => {
       $("lobbyTeams").innerHTML = [0, 1, 2, 3].map((t) =>
         `<div class="team" style="border-color:${TEAM_COLORS[t]}"><b>Đội ${TEAM_NAMES[t]}</b>${m.players.filter((p) => p.team === t).map((p) => `<div>${p.id === myId ? "⭐ " : ""}${p.name} · ${ANIMALS[p.animal].name}</div>`).join("")}</div>`).join("");
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
+      gs.myTeam = myTeam;
       history.replaceState(null, "", `?room=${m.code}`);
       break;
     }
@@ -142,6 +143,7 @@ net.on(async (m: S2C) => {
       if (m.mapPick) toast(`🌍 Lõi môi trường: ${nm(m.mapPick)}`, "info");
       for (const id of all) activeEffects.set(`aug-${id}`, `🃏 ${AUGMENTS.find((a) => a.id === id)?.name ?? id}`);
       if (m.mapPick === "M01") gs.setFog(true);
+      if (mine === "S07") gs.xray = true;
       break;
     }
     case "eventVote":

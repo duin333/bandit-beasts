@@ -44,6 +44,7 @@ Biến môi trường server:
 |---|---|
 | `PROFILE` | `vn_demo` hoặc `hackathon_full`. Không đặt thì tự chọn: header `CF-IPCountry: VN` → `vn_demo`, còn lại → `hackathon_full` |
 | `MATCH_SECONDS` | Rút ngắn trận khi test (vd `90`) |
+| `DEBUG_AUGS` | Bật sẵn lõi từ đầu trận để test, vd `M04,M13,S10` |
 | `TREASURY_PUBKEY` | Ví devnet nhận phí "Phiếu Hỗn Loạn" (bắt buộc để bật vote trả phí) |
 | `SOLANA_RPC` | RPC devnet (mặc định api.devnet.solana.com, server chặn mọi URL mainnet) |
 | `AUTH_SECRET`, `PUBLIC_DOMAIN` | Ký token SIWS, domain trong message đăng nhập |
@@ -55,7 +56,7 @@ Biến môi trường server:
 packages/shared/src/      ← "hợp đồng" chung, sửa cân bằng ở đây
   constants.ts            thông số luật & physics (mục 6.3, 14)
   animals.ts              4 thú + công thức quy đổi chỉ số
-  augments.ts             15 lõi (3 bậc × 3S+2M) + StatStack
+  augments.ts             30 lõi (Bạc 12, Vàng 10, Kim cương 8) + StatStack
   events.ts               6 Sự kiện Hỗn loạn
   map.ts                  Cảng Cá greybox, đối xứng xoay 90°
   profiles.ts             vn_demo / hackathon_full + phí quadratic

@@ -1,6 +1,6 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
-import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type Fx, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { instantiate, playAnim, type ModelInstance } from "./models";
@@ -48,6 +48,7 @@ interface AnimalView {
   feet: THREE.Mesh[];
   prevPos: THREE.Vector3 | null;
   vel: THREE.Vector3;
+  fish: THREE.Mesh;
   sp: { armR: Spring; armL: Spring; armOut: Spring; head: Spring; headSide: Spring; lean: Spring };
   phase: number;
 }
@@ -155,6 +156,10 @@ function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
     return f;
   });
   // Model glTF thật (nếu có) thay phần thân dựng khối
+  const fish = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.6, 4, 8), toon("#ff8f3d")));
+  fish.position.set(0, -0.35, 0);
+  fish.visible = false;
+  armR.add(fish);
   const model = instantiate(animal);
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
@@ -162,7 +167,7 @@ function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
   }
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
-    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0, model, feet,
+    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0, model, feet, fish,
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };
 }
@@ -176,6 +181,11 @@ export class GameScene {
   private animals = new Map<string, AnimalView>();
   private coins = new Map<number, THREE.Group>();
   private vaults: THREE.Mesh[] = [];
+  private hazards = new Map<number, THREE.Object3D>();
+  private collapsible: THREE.Mesh[] = [];
+  private zoneLine: THREE.LineLoop;
+  myTeam = 0;
+  xray = false; // S07 Giác Quan Thú
   private snaps: { at: number; s: Snapshot }[] = [];
   private water: THREE.Mesh;
   private fogTarget = 0.004;
@@ -214,6 +224,7 @@ export class GameScene {
       m.castShadow = b.kind !== "dock";
       m.receiveShadow = true;
       if (b.kind !== "dock") withOutline(m, 1.02);
+      if (b.kind === "platform" || b.kind === "bridge") this.collapsible.push(m);
       this.scene.add(m);
     }
     // Ván cầu tàu (sọc trang trí)
@@ -239,6 +250,9 @@ export class GameScene {
       this.scene.add(v, pad);
       this.vaults.push(v);
     });
+    this.zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x, 0.06, z))), new THREE.LineBasicMaterial({ color: 0x33ccff }));
+    this.zoneLine.visible = false;
+    this.scene.add(this.zoneLine);
     this.vfx = new Vfx(this.scene, matchMedia("(pointer:coarse)").matches);
     this.resize();
     addEventListener("resize", () => this.resize());
@@ -260,6 +274,9 @@ export class GameScene {
   reset() {
     for (const a of this.animals.values()) this.scene.remove(a.root);
     for (const c of this.coins.values()) this.scene.remove(c);
+    for (const h of this.hazards.values()) this.scene.remove(h);
+    this.hazards.clear();
+    this.xray = false;
     this.animals.clear();
     this.coins.clear();
     this.snaps = [];
@@ -312,6 +329,19 @@ export class GameScene {
         if (mine) sfx.jump(0.6);
         v.burst([f.p[0], f.p[1] - 0.9, f.p[2]], "#d9b38c", 5, 2, { up: 1, life: 0.35, size: 0.8 });
         break;
+      case "pop":
+        v.burst(f.p, "#ff5a5f", 16, 4, { up: 3, life: 0.5 });
+        sfx.pop(vol);
+        break;
+      case "crate":
+        v.burst(f.p, "#a8794f", 18, 4, { up: 5, life: 0.6 });
+        sfx.pickup(vol);
+        break;
+      case "lightning":
+        v.burst([f.p[0], f.p[1] + 3, f.p[2]], "#fff7a8", 40, 2, { up: -14, grav: 0, life: 0.3, size: 1.4 });
+        sfx.lightning(vol);
+        if (mine) this.vfx.shake = 1;
+        break;
       case "shield":
         v.burst(f.p, "#7fe7ff", 20, 4, { up: 3, life: 0.6 });
         sfx.shield(vol);
@@ -346,6 +376,11 @@ export class GameScene {
       }
       for (const [id, v] of this.animals) if (!seen.has(id)) { this.scene.remove(v.root); this.animals.delete(id); }
       this.drawCoins(smp.b, time);
+      this.drawHazards(smp.b.hazards ?? [], time);
+      const z = smp.b.zone;
+      this.zoneLine.visible = z != null;
+      if (z != null) this.zoneLine.scale.set(z, 1, z);
+      for (const m of this.collapsible) m.visible = !smp.b.collapsed || Math.sin(time * 20) > 0.6;
       smp.b.vaults.forEach((v, i) => {
         const m = this.vaults[i];
         m.scale.y = 0.9 + Math.min(0.5, v.bank / 2000);
@@ -383,7 +418,16 @@ export class GameScene {
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }
-    v.root.visible = !b.dead;
+    const hidden = b.invis && b.team !== this.myTeam;
+    v.root.visible = !b.dead && !hidden;
+    v.fish.visible = !!b.weapon;
+    // S07: thấy địch mang tiền xuyên tường trong 15m
+    const xr = this.xray && b.team !== this.myTeam && b.carry > 0 && this.latest && (() => {
+      const me = this.latest.players.find((x) => x.id === this.myId);
+      return me ? Math.hypot(me.p[0] - b.p[0], me.p[2] - b.p[2]) < 15 : false;
+    })();
+    (v.bag.material as THREE.Material).depthTest = !xr;
+    v.bag.renderOrder = xr ? 999 : 0;
     v.root.position.set(a.p[0] + (b.p[0] - a.p[0]) * k, a.p[1] + (b.p[1] - a.p[1]) * k, a.p[2] + (b.p[2] - a.p[2]) * k);
     const qa = new THREE.Quaternion(...a.q), qb = new THREE.Quaternion(...b.q);
     v.root.quaternion.copy(qa.slerp(qb, k));
@@ -448,6 +492,38 @@ export class GameScene {
       playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle");
       v.model.root.rotation.x = sp.lean.x;
     }
+  }
+
+  private drawHazards(list: Hazard[], time: number) {
+    const seen = new Set<number>();
+    for (const h of list) {
+      seen.add(h.id);
+      let o = this.hazards.get(h.id);
+      if (!o) {
+        o = new THREE.Group();
+        if (h.k === "balloon") {
+          const b = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), toon("#ff5a5f")));
+          b.scale.y = 1.2;
+          const str = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          str.position.y = -1;
+          o.add(b, str);
+        } else if (h.k === "crate") {
+          o.add(withOutline(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), toon("#b07a3e"))));
+        } else {
+          for (let i = 0; i < 4; i++) {
+            const c = new THREE.Mesh(new THREE.ConeGeometry(1.2 + i * 0.5, 2.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xd8e4ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+            c.rotation.x = Math.PI;
+            c.position.y = 1 + i * 1.6;
+            o.add(c);
+          }
+        }
+        this.hazards.set(h.id, o);
+        this.scene.add(o);
+      }
+      o.position.set(...h.p);
+      o.rotation.y = h.k === "tornado" ? time * 6 : time;
+    }
+    for (const [id, o] of this.hazards) if (!seen.has(id)) { this.scene.remove(o); this.hazards.delete(id); }
   }
 
   private drawCoins(s: Snapshot, time: number) {

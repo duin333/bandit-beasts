@@ -6,7 +6,7 @@ import {
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_COUNT, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
   derive, resolveStats, rng,
   type AnimalId, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
-  type Fx, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
+  type Fx, type Hazard, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
@@ -49,7 +49,14 @@ export interface Player {
   shieldUsed: boolean;
   botMem: Record<string, unknown>;
   lastInputAt: number;
+  invisUntil: number;
+  weaponHits: number;
+  floatUntil: number;
+  cloneCd: number;
 }
+
+interface Decoy { id: string; src: Player; x: number; y: number; z: number; until: number }
+interface HazardState extends Hazard { heading?: number; born: number }
 
 interface Coin { id: number; p: [number, number, number]; v: number }
 
@@ -95,6 +102,21 @@ export class Match {
   private nextLightning = 0;
   private lightningAt = 0;
   private suddenDeath = false;
+  private decoys: Decoy[] = [];
+  private hazards: HazardState[] = [];
+  private hazardSeq = 1;
+  private nextBalloon = 0;
+  private nextCrate = 0;
+  private collapsibles: RAPIER.Collider[] = [];
+  private nextCollapse = 0;
+  private collapseUntil = 0;
+  private collapseWarned = false;
+  private nextFlip = 0;
+  private flipUntil = 0;
+  private flipWarned = false;
+  private tideStart = 0;
+  zone: number | null = null;
+  map = HARBOR_MAP;
   private loop?: NodeJS.Timeout;
   private snapAcc = 0;
   private durationSec: number;
@@ -129,7 +151,7 @@ export class Match {
       input: { ...EMPTY_INPUT }, prev: { ...EMPTY_INPUT }, colliderScale: 1, carry: 0, stamina: 100, dazedUntil: 0,
       dmgLog: [], deadUntil: 0, punchCd: 0, punchAnimUntil: 0, diveCd: 0, diveUntil: 0, diveHit: new Set(), jumpsUsed: 0,
       grabTarget: null, grabbedBy: null, grabStart: 0, stealProgress: 0, stealVault: -1, stealWarned: false, markedUntil: 0,
-      shieldUsed: false, botMem: {}, lastInputAt: 0,
+      shieldUsed: false, botMem: {}, lastInputAt: 0, invisUntil: 0, weaponHits: 0, floatUntil: 0, cloneCd: 0,
     };
     this.players.set(id, p);
     this.broadcastLobby();
@@ -187,7 +209,8 @@ export class Match {
     this.world.timestep = 1 / TICK_HZ;
     for (const b of HARBOR_MAP.boxes) {
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(...b.pos));
-      this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
+      const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
+      if (b.kind === "platform" || b.kind === "bridge") this.collapsibles.push(col);
     }
     let idx = 0;
     for (const p of this.players.values()) this.spawn(p, idx++);
@@ -195,6 +218,16 @@ export class Match {
     this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: this.durationSec, seedCommit: this.seedCommit, mapId: HARBOR_MAP.id });
     this.spawnCoinWave();
     this.nextCoinWave = ECON.coinWaveEverySec;
+    // Test nhanh: DEBUG_AUGS=M04,M13,S10 → bật sẵn các lõi này cho mọi đội từ đầu trận
+    const dbg = (process.env.DEBUG_AUGS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    for (const id of dbg) {
+      const a = AUGMENTS.find((x) => x.id === id);
+      if (!a) continue;
+      if (a.scope === "map") this.mapMods.push(...a.modifiers);
+      else for (let t = 0; t < TEAM_COUNT; t++) this.teamMods[t].push(...a.modifiers);
+      this.usedAug.add(id);
+    }
+    if (dbg.length) { this.recomputeStats(); console.log("[debug] bật sẵn lõi:", dbg.join(",")); }
     let last = performance.now();
     this.loop = setInterval(() => {
       const now = performance.now();
@@ -227,11 +260,13 @@ export class Match {
       p.body.lockRotations(true, true);
       p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
     }
-    p.stamina = derive(ANIMALS[p.animal]).staminaMax;
+    p.stamina = this.staminaMax(p);
     p.dazedUntil = 0;
     p.shieldUsed = false;
     p.dmgLog = [];
   }
+
+  staminaMax(p: Player) { return derive(ANIMALS[p.animal]).staminaMax * this.teamStats[p.team].staminaMul; }
 
   private rebuildCollider(p: Player) {
     const st = this.teamStats[p.team];
@@ -246,7 +281,7 @@ export class Match {
   private tick(dt: number) {
     if (this.state !== "playing") return;
     this.time += dt;
-    const g = PHYS.gravity * this.mapStats.gravityMul * (this.activeEvents.has("low_grav") ? 0.5 : 1);
+    const g = this.time < this.flipUntil ? 5 : PHYS.gravity * this.mapStats.gravityMul * (this.activeEvents.has("low_grav") ? 0.5 : 1);
     this.world.gravity = { x: 0, y: g, z: 0 };
 
     for (const p of this.players.values()) {
@@ -256,6 +291,7 @@ export class Match {
     }
     this.updateGrabs(dt);
     this.updateEvents(dt);
+    this.updateAugmentMechanics(dt);
     this.world.step();
     this.updateEconomy(dt);
     this.updateVotes();
@@ -319,8 +355,12 @@ export class Match {
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
       body.setTranslation({ x: t.x, y: t.y + 0.4, z: t.z }, true);
     }
+    if (this.time < p.floatUntil) {
+      const fv = body.linvel();
+      body.setLinvel({ x: fv.x, y: Math.max(fv.y, 2.5), z: fv.z }, true);
+    }
     if (this.isDazed(p) || p.grabbedBy) {
-      p.stamina = Math.min(d.staminaMax, p.stamina + STAMINA.regen * dt);
+      p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * dt);
       return;
     }
 
@@ -329,11 +369,12 @@ export class Match {
     if (grounded) p.jumpsUsed = 0;
     const running = inp.run && p.stamina > 5 && (inp.mx || inp.mz);
     if (running) p.stamina -= STAMINA.run * dt;
-    else if (!p.grabTarget) p.stamina = Math.min(d.staminaMax, p.stamina + STAMINA.regen * dt);
+    else if (!p.grabTarget) p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * dt);
     const carryPenalty = Math.min(ECON.slowMax, Math.floor(p.carry / 5) * ECON.slowPer5) * st.carryPenaltyMul;
-    const speed = d.runSpeed * (running ? 1.35 : 1) * st.speedMul * (1 - Math.min(0.5, carryPenalty));
+    const herd = st.herd && [...this.players.values()].some((o) => o !== p && o.team === p.team && o.body && !this.isDead(o) && dist2(this.pos(o), t) < 36) ? 1.15 : 1;
+    const speed = d.runSpeed * (running ? 1.35 : 1) * st.speedMul * herd * (1 - Math.min(0.5, carryPenalty));
     const v = body.linvel();
-    const k = grounded ? 0.3 : 0.08; // điều khiển trên không yếu hơn
+    const k = grounded ? (this.mapStats.slippery ? 0.05 : 0.3) : 0.08; // trên không / sàn trơn: khó đổi hướng
     let tvx = inp.mx * speed, tvz = inp.mz * speed;
     if (this.time < p.diveUntil) { tvx = v.x; tvz = v.z; }
     body.setLinvel({ x: v.x + (tvx - v.x) * k, y: v.y, z: v.z + (tvz - v.z) * k }, true);
@@ -358,7 +399,9 @@ export class Match {
       p.punchCd = PHYS.punchCooldown;
       p.punchAnimUntil = this.time + 0.2;
       const still = Math.abs(inp.mx) + Math.abs(inp.mz) < 0.1;
-      const mul = st.knockbackMul * (p.animal === "bear" && still ? 1.1 : 1);
+      let mul = st.knockbackMul * (p.animal === "bear" && still ? 1.1 : 1);
+      if (p.weaponHits > 0) { mul *= 1.6; p.weaponHits--; } // cá khô từ Thùng Gỗ Rơi
+      p.invisUntil = 0; // đấm thì lộ (Bóng Đêm)
       const target = this.findInFront(p, fwd, PHYS.punchRange * p.colliderScale);
       this.stats.punches++;
       if (target) this.hit(p, target, fwd, PHYS.punchImpulse * mul, 1);
@@ -371,7 +414,7 @@ export class Match {
       p.diveUntil = this.time + 0.5;
       p.diveHit.clear();
       p.stamina -= 10;
-      const sp = 10 * PHYS.diveImpulseMul * (p.animal === "pig" ? 1.3 : 1);
+      const sp = 10 * PHYS.diveImpulseMul * st.diveMul * (p.animal === "pig" ? 1.3 : 1);
       body.setLinvel({ x: fwd.x * sp, y: 3, z: fwd.z * sp }, true);
     }
     if (this.time < p.diveUntil) {
@@ -429,6 +472,11 @@ export class Match {
     b.setLinvel({ x: v.x + dir.x * dv, y: Math.max(v.y, 0) + 2.5 * up, z: v.z + dir.z * dv }, true);
     this.emit("hit", b.translation(), to.id, Math.round(force));
     if (from.team === to.team) return; // đồng đội: đẩy được nhưng không gây daze
+    if (this.teamStats[to.team].clone && to.carry > 0 && this.time >= to.cloneCd) {
+      to.cloneCd = this.time + 30;
+      const tp = this.pos(to);
+      this.decoys.push({ id: `decoy-${to.id}-${Math.floor(this.time)}`, src: to, x: tp.x + 0.8, y: tp.y, z: tp.z + 0.8, until: this.time + 6 });
+    }
     to.dmgLog.push({ t: this.time, f: force });
     to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
     const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
@@ -482,7 +530,7 @@ export class Match {
       this.emit("throw", o.body.translation(), o.id);
       const yaw = p.input.yaw;
       const grip = ANIMALS[p.animal].grip;
-      const sp = PHYS.throwSpeed * (grip / 6) * (p.animal === "croc" ? 1.2 : 1);
+      const sp = PHYS.throwSpeed * (grip / 6) * (p.animal === "croc" ? 1.2 : 1) * this.teamStats[p.team].throwMul;
       o.body.setLinvel({ x: Math.sin(yaw) * sp, y: 5, z: Math.cos(yaw) * sp }, true);
     }
   }
@@ -491,7 +539,7 @@ export class Match {
     for (const p of this.players.values()) {
       if (!p.grabTarget) continue;
       const o = this.players.get(p.grabTarget);
-      const maxT = PHYS.grabMaxTime * (p.animal === "croc" ? 1.5 : 1);
+      const maxT = PHYS.grabMaxTime * (p.animal === "croc" ? 1.5 : 1) * this.teamStats[p.team].gripTimeMul;
       if (!o || this.isDead(o) || this.isDead(p) || this.time - p.grabStart > maxT || p.stamina <= 0) {
         this.releaseGrab(p, false);
         continue;
@@ -596,6 +644,7 @@ export class Match {
       this.emit("steal", t, p.id, amount);
       vault.crackedUntil = this.time + ECON.vaultCrackCooldown;
       if (p.animal !== "fox") p.markedUntil = this.time + ECON.thiefMarkSec;
+      if (this.teamStats[p.team].stealth) p.invisUntil = this.time + 3;
       p.stealProgress = 0;
       this.toastTeam(near, `💸 ${p.name} (đội ${TEAM_NAMES[p.team]}) cướp ${amount} xu! Đuổi theo!`, "warn");
       if (!p.bot) p.send({ t: "toast", msg: `💰 Cướp được ${amount} xu! Chạy về két!`, kind: "good" });
@@ -808,12 +857,14 @@ export class Match {
     }
     const live = [...this.players.values()].filter((p) => p.body && !this.isDead(p));
     // Gió Lốc
-    if (this.activeEvents.has("wind")) {
+    const evWind = this.activeEvents.has("wind");
+    if (evWind || this.mapStats.wind) {
+      if (!this.nextWind) this.nextWind = this.time + 3;
       if (this.time >= this.nextWind) {
         const a = this.rand() * Math.PI * 2;
         this.windDir = { x: Math.cos(a), z: Math.sin(a) };
-        this.windUntil = this.time + 2.5;
-        this.nextWind = this.time + 8;
+        this.windUntil = this.time + (evWind ? 2.5 : 4);
+        this.nextWind = this.time + (evWind ? 8 : 25);
         this.toastAll("🌪️ Gió nổi!");
       }
       if (this.time < this.windUntil) for (const p of live) {
@@ -842,6 +893,7 @@ export class Match {
       if (this.lightningAt && this.time >= this.lightningAt) {
         this.lightningAt = 0;
         for (const p of live.filter((p) => p.carry > 100)) {
+          this.emit("lightning", this.pos(p), p.id);
           const sh = p.shieldUsed;
           p.shieldUsed = true; // sét bỏ qua khiên
           this.daze(p);
@@ -849,6 +901,97 @@ export class Match {
         }
       }
     }
+  }
+
+  // ---------- Cơ chế của lõi Môi trường + lõi đặc biệt ----------
+  private updateAugmentMechanics(dt: number) {
+    const ms = this.mapStats;
+    const live = [...this.players.values()].filter((p) => p.body && !this.isDead(p));
+    const near = (p: Player, h: { p: [number, number, number] }, r: number) => {
+      const t = this.pos(p);
+      return dist2(t, { x: h.p[0], z: h.p[2] }) < r * r && Math.abs(t.y - h.p[1]) < 2.2;
+    };
+    // M04 Bóng bay
+    if (ms.balloons && this.time >= this.nextBalloon) {
+      this.nextBalloon = this.time + 30;
+      for (const dp of this.map.dropPoints) this.hazards.push({ id: this.hazardSeq++, k: "balloon", p: [dp[0], 1.8, dp[2]], born: this.time });
+    }
+    // M05 Thùng gỗ
+    if (ms.crates && this.time >= this.nextCrate) {
+      this.nextCrate = this.time + 40;
+      for (const sp of this.map.coinSpawns.slice(4, 8)) this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [sp[0], sp[1] + 0.2, sp[2]], born: this.time });
+    }
+    // M13 Lốc xoáy kép
+    if (ms.tornado && !this.hazards.some((h) => h.k === "tornado")) {
+      for (const s of [-1, 1]) this.hazards.push({ id: this.hazardSeq++, k: "tornado", p: [12 * s, 0, 12 * s], heading: this.rand() * Math.PI * 2, born: this.time });
+    }
+    for (const h of this.hazards) {
+      if (h.k === "balloon") {
+        h.p[1] = 1.8 + Math.sin((this.time - h.born) * 2) * 0.3;
+        const p = live.find((p) => !this.isDazed(p) && near(p, h, 1.4));
+        if (p) { p.floatUntil = this.time + 3; this.emit("pop", h.p, p.id); h.born = -1; }
+      } else if (h.k === "crate") {
+        const p = live.find((p) => !this.isDazed(p) && near(p, h, 1.4));
+        if (p) { p.weaponHits = 3; this.emit("crate", h.p, p.id); h.born = -1; if (!p.bot) p.send({ t: "toast", msg: "🐟 Cầm cá khô: 3 cú đấm cực mạnh!", kind: "good" }); }
+      } else if (h.k === "tornado") {
+        if (this.rand() < dt * 0.5) h.heading! += (this.rand() - 0.5) * 2;
+        h.p[0] += Math.cos(h.heading!) * 3 * dt;
+        h.p[2] += Math.sin(h.heading!) * 3 * dt;
+        const lim = this.map.half - 6;
+        if (Math.abs(h.p[0]) > lim || Math.abs(h.p[2]) > lim) { h.heading! += Math.PI; h.p[0] = Math.max(-lim, Math.min(lim, h.p[0])); h.p[2] = Math.max(-lim, Math.min(lim, h.p[2])); }
+        for (const p of live) {
+          if (!near(p, { p: [h.p[0], this.pos(p).y, h.p[2]] }, 2.5)) continue;
+          const t = this.pos(p);
+          const a = Math.atan2(t.z - h.p[2], t.x - h.p[0]) + 1.2;
+          p.body!.setLinvel({ x: Math.cos(a) * 9, y: 11, z: Math.sin(a) * 9 }, true);
+        }
+      }
+    }
+    this.hazards = this.hazards.filter((h) => h.born >= 0 && (h.k === "tornado" || this.time - h.born < 25));
+
+    // M08 Cầu sập
+    if (ms.bridgeCollapse && this.collapsibles.length) {
+      if (!this.nextCollapse) this.nextCollapse = this.time + 15;
+      if (!this.collapseWarned && this.time >= this.nextCollapse - 3) { this.collapseWarned = true; this.toastAll("⚠️ Bục giữa sắp sập!", "warn"); }
+      if (this.time >= this.nextCollapse) {
+        this.nextCollapse = this.time + 40;
+        this.collapseUntil = this.time + 6;
+        this.collapseWarned = false;
+        for (const c of this.collapsibles) c.setEnabled(false);
+      }
+      if (this.collapseUntil && this.time >= this.collapseUntil) {
+        this.collapseUntil = 0;
+        for (const c of this.collapsibles) c.setEnabled(true);
+      }
+    }
+    // M10 Đảo ngược trọng lực
+    if (ms.gravityFlip) {
+      if (!this.nextFlip) this.nextFlip = this.time + 20;
+      if (!this.flipWarned && this.time >= this.nextFlip - 3) { this.flipWarned = true; this.toastAll("🙃 Trọng lực sắp đảo ngược!", "warn"); }
+      if (this.time >= this.nextFlip) { this.nextFlip = this.time + 60; this.flipUntil = this.time + 2.5; this.flipWarned = false; }
+    }
+    // M11 Thủy triều dâng: vùng an toàn thu hẹp 3 bậc (không nhỏ hơn két)
+    if (ms.tideRise) {
+      if (!this.tideStart) { this.tideStart = this.time; this.toastAll("🌊 Thủy triều đang dâng, tránh xa mép cảng!", "warn"); }
+      const step = Math.min(3, 1 + Math.floor((this.time - this.tideStart) / 30));
+      this.zone = this.map.half - 2 * step;
+      for (const p of live) {
+        const t = this.pos(p);
+        if ((Math.abs(t.x) > this.zone || Math.abs(t.z) > this.zone) && !this.isDazed(p) && t.y < 3) {
+          this.daze(p, undefined, 1.2);
+          const l = Math.hypot(t.x, t.z) || 1;
+          p.body!.setLinvel({ x: (-t.x / l) * 6, y: 4, z: (-t.z / l) * 6 }, true);
+        }
+      }
+    }
+    // S17 Bản sao giả chạy về két
+    for (const d of this.decoys) {
+      const [vx, , vz] = this.map.vaults[d.src.team];
+      const dx = vx - d.x, dz = vz - d.z;
+      const l = Math.hypot(dx, dz);
+      if (l > 1) { const sp = derive(ANIMALS[d.src.animal]).runSpeed * dt; d.x += (dx / l) * sp; d.z += (dz / l) * sp; }
+    }
+    this.decoys = this.decoys.filter((d) => this.time < d.until);
   }
 
   // ---------- Input & snapshot ----------
@@ -873,17 +1016,26 @@ export class Match {
         q: [+q.x.toFixed(4), +q.y.toFixed(4), +q.z.toFixed(4), +q.w.toFixed(4)] as [number, number, number, number],
         carry: Math.floor(p.carry), dazed: this.isDazed(p), dead: this.isDead(p), grabbing: p.grabTarget,
         punching: this.time < p.punchAnimUntil, stealing: +p.stealProgress.toFixed(2), marked: this.time < p.markedUntil,
-        scale: p.colliderScale, bot: p.bot,
+        scale: p.colliderScale, bot: p.bot, invis: this.time < p.invisUntil, weapon: p.weaponHits > 0,
       };
     });
+    for (const d of this.decoys) {
+      const src = players.find((x) => x.id === d.src.id);
+      if (!src) continue;
+      const [vx, , vz] = this.map.vaults[d.src.team];
+      const yaw = Math.atan2(vx - d.x, vz - d.z);
+      players.push({ ...src, id: d.id, p: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)], q: [0, +Math.sin(yaw / 2).toFixed(4), 0, +Math.cos(yaw / 2).toFixed(4)], dazed: false, dead: false, grabbing: null, punching: false, stealing: 0, marked: false, invis: false });
+    }
     const coins = this.coins.map((c) => ({ id: c.id, p: c.p, v: c.v }));
     const vaults = this.vaults.map((v) => ({ team: v.team, bank: Math.floor(v.bank), cracked: this.time < v.crackedUntil }));
     const fx = this.fx;
     this.fx = [];
+    const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));
+    const extra = { hazards, zone: this.zone, collapsed: this.collapseUntil > 0 };
     for (const p of this.players.values()) {
       if (p.bot) continue;
-      p.send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ackSeq: p.input.seq });
+      p.send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ...extra, ackSeq: p.input.seq });
     }
-    for (const send of this.spectators.values()) send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ackSeq: 0 });
+    for (const send of this.spectators.values()) send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ...extra, ackSeq: 0 });
   }
 }

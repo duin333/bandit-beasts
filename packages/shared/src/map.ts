@@ -4,7 +4,7 @@ import type { EventId } from "./events";
 export interface BoxDef {
   pos: [number, number, number];
   size: [number, number, number]; // full extents
-  kind: "dock" | "crate" | "platform" | "wall";
+  kind: "dock" | "crate" | "platform" | "wall" | "bridge" | "island";
 }
 
 const rot90 = ([x, y, z]: [number, number, number], k: number): [number, number, number] => {

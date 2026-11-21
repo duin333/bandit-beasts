@@ -47,9 +47,14 @@ export interface PlayerSnap {
   marked: boolean; // bị đánh dấu là kẻ trộm
   scale: number;
   bot: boolean;
+  invis?: boolean; // S10 Bóng Đêm
+  weapon?: boolean; // M05 cầm cá khô
+  decoy?: boolean; // S17 bản sao giả (chỉ server biết là giả, client hiển thị như thường)
 }
 
-export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield";
+export interface Hazard { id: number; k: "balloon" | "crate" | "tornado"; p: [number, number, number] }
+
+export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate";
 /** Sự kiện hình ảnh/âm thanh một lần (client phát hiệu ứng) */
 export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number }
 
@@ -60,6 +65,9 @@ export interface Snapshot {
   coins: { id: number; p: [number, number, number]; v: number }[];
   vaults: { team: number; bank: number; cracked: boolean }[];
   fx: Fx[];
+  hazards: Hazard[];
+  zone: number | null; // M11: nửa cạnh vùng an toàn
+  collapsed: boolean; // M08: bục/cầu đang sập
   ackSeq: number;
 }
 

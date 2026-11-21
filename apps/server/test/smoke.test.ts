@@ -69,4 +69,33 @@ assert.ok(end, "trận phải kết thúc");
 assert.ok(m.stats.deposits > 0 && m.stats.dazes > 0, "phải có gửi két và hạ gục");
 assert.ok(ms < 4, "tick phải ≤ 4ms (mục 5.5)");
 console.log("✅ smoke test OK");
+
+// --- stress: bật đồng thời cả 30 lõi trong 3 phút sim, không crash / NaN ---
+{
+  const { AUGMENTS } = await import("@bb/shared");
+  const m2 = new Match("TEST02", "duo", "h", true, PROFILES.hackathon_full, () => {});
+  const got2: S2C[] = [];
+  m2.addPlayer("h", "H", "goat", false, (x) => got2.push(x));
+  await m2.start("h");
+  clearInterval((m2 as any).loop);
+  for (let t = 0; t < 4; t++) m2.teamMods[t].push(...AUGMENTS.filter((a) => a.scope === "team").flatMap((a) => a.modifiers));
+  m2.mapMods.push(...AUGMENTS.filter((a) => a.scope === "map").flatMap((a) => a.modifiers));
+  (m2 as any).recomputeStats();
+  let seenHaz = new Set<string>(), zone = false, collapsed = false, decoy = false, invis = false;
+  for (let i = 0; i < 60 * 180 && m2.state === "playing"; i++) {
+    (m2 as any).tick(1 / 60);
+    if (i % 600 === 0) for (const p of m2.players.values()) {
+      const t = p.body!.translation();
+      assert.ok(Number.isFinite(t.x + t.y + t.z), "NaN khi bật cả 30 lõi");
+    }
+  }
+  for (const x of got2) if (x.t === "snap") {
+    x.hazards.forEach((h) => seenHaz.add(h.k));
+    zone ||= x.zone !== null; collapsed ||= x.collapsed;
+    decoy ||= x.players.some((p) => p.id.startsWith("decoy-")); invis ||= x.players.some((p) => p.invis);
+  }
+  console.log("30 lõi:", { hazards: [...seenHaz], zone, collapsed, decoy, invis, stats: m2.stats });
+  assert.ok(seenHaz.has("balloon") && seenHaz.has("crate") && seenHaz.has("tornado") && zone && collapsed, "cơ chế lõi Môi trường phải chạy");
+  console.log("✅ stress 30 lõi OK");
+}
 process.exit(0);
