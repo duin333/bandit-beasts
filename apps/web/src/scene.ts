@@ -1,6 +1,6 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
-import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMALS, HARBOR_MAP, type MapDef, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { instantiate, playAnim, type ModelInstance } from "./models";
@@ -187,7 +187,9 @@ export class GameScene {
   myTeam = 0;
   xray = false; // S07 Giác Quan Thú
   private snaps: { at: number; s: Snapshot }[] = [];
-  private water: THREE.Mesh;
+  private water: THREE.Mesh | null = null;
+  private mapGroup = new THREE.Group();
+  mapDef: MapDef = HARBOR_MAP;
   private fogTarget = 0.004;
   bigHead = false;
   vfx: Vfx;
@@ -210,31 +212,60 @@ export class GameScene {
     Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
     this.scene.add(sun);
 
-    // Biển
-    this.water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1), new THREE.MeshToonMaterial({ color: "#2f7fb8", gradientMap: GRAD, transparent: true, opacity: 0.92 }));
-    this.water.rotation.x = -Math.PI / 2;
-    this.water.position.y = -3;
-    this.scene.add(this.water);
+    this.buildMap(HARBOR_MAP);
+    this.zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x, 0.06, z))), new THREE.LineBasicMaterial({ color: 0x33ccff }));
+    this.zoneLine.visible = false;
+    this.scene.add(this.zoneLine);
+    this.vfx = new Vfx(this.scene, matchMedia("(pointer:coarse)").matches);
+    this.resize();
+    addEventListener("resize", () => this.resize());
+  }
 
-    // Map greybox → toon
-    const colors: Record<string, string> = { dock: "#a8794f", platform: "#e0b25a", crate: "#c9783a", wall: "#6c8ea8" };
-    for (const b of HARBOR_MAP.boxes) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(colors[b.kind]));
+  /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
+  buildMap(def: MapDef) {
+    this.mapDef = def;
+    this.scene.remove(this.mapGroup);
+    this.mapGroup = new THREE.Group();
+    this.scene.add(this.mapGroup);
+    this.vaults = [];
+    this.collapsible = [];
+    this.water = null;
+    const g = this.mapGroup;
+    (this.scene.background as THREE.Color).set(def.theme.sky);
+    (this.scene.fog as THREE.FogExp2).color.set(def.theme.fog);
+    if (def.theme.water) {
+      this.water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshToonMaterial({ color: def.theme.water, gradientMap: GRAD, transparent: true, opacity: 0.92 }));
+      this.water.rotation.x = -Math.PI / 2;
+      this.water.position.y = -3;
+      g.add(this.water);
+    } else {
+      // biển mây bên dưới các đảo
+      const cloudM = toon("#ffffff");
+      for (let i = 0; i < 60; i++) {
+        const c = new THREE.Mesh(new THREE.SphereGeometry(3 + Math.random() * 5, 10, 8), cloudM);
+        const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 70;
+        c.position.set(Math.cos(a) * r, -14 - Math.random() * 6, Math.sin(a) * r);
+        c.scale.y = 0.5;
+        g.add(c);
+      }
+    }
+    for (const b of def.boxes) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(def.theme.colors[b.kind] ?? "#999999"));
       m.position.set(...b.pos);
       m.castShadow = b.kind !== "dock";
       m.receiveShadow = true;
       if (b.kind !== "dock") withOutline(m, 1.02);
       if (b.kind === "platform" || b.kind === "bridge") this.collapsible.push(m);
-      this.scene.add(m);
+      g.add(m);
     }
-    // Ván cầu tàu (sọc trang trí)
-    for (let i = -28; i <= 28; i += 4) {
-      const plank = new THREE.Mesh(new THREE.BoxGeometry(60, 0.02, 0.15), new THREE.MeshBasicMaterial({ color: "#8a6040" }));
-      plank.position.set(0, 0.011, i);
-      this.scene.add(plank);
+    if (def.id === "harbor_sunset") {
+      for (let i = -28; i <= 28; i += 4) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(60, 0.02, 0.15), new THREE.MeshBasicMaterial({ color: "#8a6040" }));
+        plank.position.set(0, 0.011, i);
+        g.add(plank);
+      }
     }
-    // Két 4 đội
-    HARBOR_MAP.vaults.forEach(([x, y, z], team) => {
+    def.vaults.forEach(([x, y, z], team) => {
       const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
       v.position.set(x, y + 1.2, z);
       v.castShadow = true;
@@ -246,16 +277,10 @@ export class GameScene {
       v.add(door);
       const pad = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.2, 32), new THREE.MeshBasicMaterial({ color: TEAM_COLORS[team], transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
       pad.rotation.x = -Math.PI / 2;
-      pad.position.set(x, 0.03, z);
-      this.scene.add(v, pad);
+      pad.position.set(x, y + 0.03, z);
+      g.add(v, pad);
       this.vaults.push(v);
     });
-    this.zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x, 0.06, z))), new THREE.LineBasicMaterial({ color: 0x33ccff }));
-    this.zoneLine.visible = false;
-    this.scene.add(this.zoneLine);
-    this.vfx = new Vfx(this.scene, matchMedia("(pointer:coarse)").matches);
-    this.resize();
-    addEventListener("resize", () => this.resize());
   }
 
   resize() {
@@ -406,7 +431,7 @@ export class GameScene {
     this.vfx.update(dt);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.density += (this.fogTarget - fog.density) * Math.min(1, dt * 2);
-    this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
+    if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
     this.renderer.render(this.scene, this.camera);
   }
 

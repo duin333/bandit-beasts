@@ -8,7 +8,7 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 h1 { margin: 0 0 4px; font-size: 34px; } h2 { margin: 0 0 6px; }
 .sub { opacity: .8; margin: 4px 0 12px; } .help { font-size: 12px; opacity: .65; margin-top: 14px; }
 label { display: inline-flex; gap: 6px; align-items: center; margin: 6px 12px 6px 0; }
-input { font: inherit; padding: 9px 12px; border-radius: 10px; border: 2px solid #ffffff33; background: #0006; color: #fff; }
+select, input { font: inherit; padding: 9px 12px; border-radius: 10px; border: 2px solid #ffffff33; background: #0006; color: #fff; }
 #name { flex: 1; } #code { width: 130px; text-transform: uppercase; letter-spacing: 3px; }
 button { font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 12px; border: 0; background: #ffffff22; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #0005; }
 button:hover { filter: brightness(1.15); } button:active { transform: translateY(2px); box-shadow: 0 2px 0 #0005; }

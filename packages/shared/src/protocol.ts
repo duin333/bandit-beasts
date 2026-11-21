@@ -3,6 +3,7 @@ import type { AnimalId } from "./animals";
 import type { ModeId } from "./constants";
 import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
+import type { MapId } from "./map";
 
 export interface InputState {
   seq: number;
@@ -19,7 +20,7 @@ export interface InputState {
 
 // ===== Client → Server =====
 export type C2S =
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean }
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId }
   | { t: "join"; code: string; name: string; animal: AnimalId }
   | { t: "spectate"; code: string }
   | { t: "start" }
@@ -81,8 +82,8 @@ export interface CardView {
 
 export type S2C =
   | { t: "welcome"; id: string; profile: FeatureProfile }
-  | { t: "lobby"; code: string; mode: ModeId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean }[] }
-  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: string }
+  | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean }[] }
+  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId }
   | Snapshot
   | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
   | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }

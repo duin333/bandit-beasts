@@ -98,4 +98,33 @@ console.log("✅ smoke test OK");
   assert.ok(seenHaz.has("balloon") && seenHaz.has("crate") && seenHaz.has("tornado") && zone && collapsed, "cơ chế lõi Môi trường phải chạy");
   console.log("✅ stress 30 lõi OK");
 }
+
+// --- kiểm tra hình học map: mọi cạnh nav phải đi trên sàn liền (không khe hở) ---
+{
+  const { MAPS } = await import("@bb/shared");
+  for (const map of Object.values(MAPS)) {
+    if (!map.nav) continue;
+    const floor = map.boxes.filter((b) => b.kind === "island" || b.kind === "bridge" || b.kind === "dock");
+    const onFloor = (x: number, z: number) => floor.some((b) => Math.abs(x - b.pos[0]) <= b.size[0] / 2 && Math.abs(z - b.pos[2]) <= b.size[2] / 2);
+    for (const [a, b] of map.nav.edges) {
+      const A = map.nav.nodes[a], B = map.nav.nodes[b];
+      for (let k = 0; k <= 1; k += 0.02) assert.ok(onFloor(A[0] + (B[0] - A[0]) * k, A[2] + (B[2] - A[2]) * k), `${map.id}: khe hở trên cạnh ${a}-${b} tại k=${k.toFixed(2)}`);
+    }
+    for (const v of [...map.vaults, ...map.spawns, ...map.coinSpawns]) assert.ok(onFloor(v[0], v[2]), `${map.id}: điểm ${v} không nằm trên sàn`);
+  }
+  console.log("✅ hình học map OK");
+}
+
+// --- map 2: Ngân Hàng Trên Mây — bot phải đi theo cầu, gửi được xu, không rơi liên tục ---
+{
+  const m3 = new Match("TEST03", "solo", "h", true, PROFILES.hackathon_full, () => {}, "sky_bank");
+  m3.addPlayer("h", "H", "duck", false, () => {});
+  await m3.start("h");
+  clearInterval((m3 as any).loop);
+  for (let i = 0; i < 60 * 240 && m3.state === "playing"; i++) (m3 as any).tick(1 / 60);
+  console.log("sky_bank 4 phút:", m3.stats, "banks:", m3.vaults.map((v) => Math.floor(v.bank)));
+  assert.ok(m3.stats.deposits >= 5, "bot phải gửi được xu trên map đảo");
+  assert.ok(m3.stats.ringOuts < 40, "bot rơi khỏi đảo quá nhiều → nav lỗi");
+  console.log("✅ map sky_bank OK");
+}
 process.exit(0);

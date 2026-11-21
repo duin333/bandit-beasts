@@ -1,7 +1,7 @@
 import "./style.css";
 import {
-  ANIMALS, AUGMENTS, EVENTS, HARBOR_MAP, TEAM_COLORS, TEAM_NAMES, quadraticCost,
-  type AnimalId, type CardView, type EventId, type FeatureProfile, type ModeId, type S2C,
+  ANIMALS, AUGMENTS, EVENTS, MAPS, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./scene";
 import { Input } from "./input";
@@ -66,7 +66,7 @@ const myName = () => {
 };
 const mode = () => (document.querySelector<HTMLInputElement>("input[name=mode]:checked")!.value as ModeId);
 
-$("btnCreate").onclick = () => net.send({ t: "create", name: myName(), animal, mode: mode(), bots: ($("bots") as HTMLInputElement).checked });
+$("btnCreate").onclick = () => net.send({ t: "create", name: myName(), animal, mode: mode(), bots: ($("bots") as HTMLInputElement).checked, map: ($("map") as HTMLSelectElement).value as MapId });
 $("btnJoin").onclick = () => { spectator = false; net.send({ t: "join", code: ($("code") as HTMLInputElement).value.trim(), name: myName(), animal }); };
 $("btnSpectate").onclick = () => { spectator = true; net.send({ t: "spectate", code: ($("code") as HTMLInputElement).value.trim() }); };
 $("btnStart").onclick = () => net.send({ t: "start" });
@@ -102,6 +102,8 @@ net.on(async (m: S2C) => {
       only("lobby");
       $("lobbyCode").textContent = m.code;
       $("lobbyMode").textContent = m.mode === "solo" ? "Solo 4×1" : "Duo 4×2";
+      $("lobbyMap").textContent = MAPS[m.map].name;
+      if (gs.mapDef.id !== m.map) gs.buildMap(MAPS[m.map]);
       const isHost = m.host === myId;
       show("btnStart", isHost);
       show("lobbyWait", !isHost);
@@ -114,6 +116,7 @@ net.on(async (m: S2C) => {
     }
     case "start":
       gs.reset();
+      if (gs.mapDef.id !== m.mapId) gs.buildMap(MAPS[m.mapId]);
       playing = true;
       input.enabled = !spectator;
       target = m.target;
@@ -121,7 +124,7 @@ net.on(async (m: S2C) => {
       seedCommit = m.seedCommit;
       only("hud", ...(input.isTouch && !spectator ? ["touch"] : []));
       show("clickToPlay", !input.isTouch && !spectator);
-      gs.camYaw = Math.atan2(-HARBOR_MAP.vaults[myTeam][0], -HARBOR_MAP.vaults[myTeam][2]); // nhìn từ két về tâm map
+      gs.camYaw = Math.atan2(-gs.mapDef.vaults[myTeam][0], -gs.mapDef.vaults[myTeam][2]); // nhìn từ két về tâm map
       toast(spectator ? "Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn!" : "Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
       break;
     case "snap":

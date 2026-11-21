@@ -58,7 +58,7 @@ packages/shared/src/      ← "hợp đồng" chung, sửa cân bằng ở đây
   animals.ts              4 thú + công thức quy đổi chỉ số
   augments.ts             30 lõi (Bạc 12, Vàng 10, Kim cương 8) + StatStack
   events.ts               6 Sự kiện Hỗn loạn
-  map.ts                  Cảng Cá greybox, đối xứng xoay 90°
+  map.ts                  2 map: Cảng Cá + Ngân Hàng Trên Mây (đảo + cầu, có nav graph cho bot)
   profiles.ts             vn_demo / hackathon_full + phí quadratic
   protocol.ts             message client ↔ server
 apps/server/src/

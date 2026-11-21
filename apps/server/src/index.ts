@@ -91,7 +91,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "create": {
         if (match) return;
         const code = newCode();
-        const mm = new Match(code, m.mode === "duo" ? "duo" : "solo", id, m.bots !== false, profile, () => matches.delete(code));
+        const mm = new Match(code, m.mode === "duo" ? "duo" : "solo", id, m.bots !== false, profile, () => matches.delete(code), m.map);
         matches.set(code, mm);
         const r = mm.addPlayer(id, m.name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);

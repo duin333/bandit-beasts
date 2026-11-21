@@ -24,6 +24,14 @@
           <label><input type="radio" name="mode" value="duo" /> Duo 4×2</label>
           <label><input type="checkbox" id="bots" checked /> Thêm bot</label>
         </div>
+        <div class="row">
+          <label>Bản đồ
+            <select id="map">
+              <option value="harbor_sunset">Cảng Cá Hoàng Hôn</option>
+              <option value="sky_bank">Ngân Hàng Trên Mây</option>
+            </select>
+          </label>
+        </div>
         <button id="btnCreate" class="primary">Tạo phòng</button>
         <div class="row">
           <input id="code" maxlength="6" placeholder="MÃ PHÒNG" />
@@ -42,7 +50,7 @@
     <section id="lobby" class="screen hidden">
       <div class="panel">
         <h2>Phòng <span id="lobbyCode" class="code"></span></h2>
-        <p class="sub">Gửi mã này cho bạn bè. Chế độ: <b id="lobbyMode"></b></p>
+        <p class="sub">Gửi mã này cho bạn bè. Chế độ: <b id="lobbyMode"></b> · Bản đồ: <b id="lobbyMap"></b></p>
         <div id="lobbyTeams" class="teams"></div>
         <button id="btnStart" class="primary">Bắt đầu</button>
         <p id="lobbyWait" class="sub hidden">Đợi chủ phòng bắt đầu…</p>

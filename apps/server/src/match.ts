@@ -2,11 +2,11 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
-  ANIMALS, AUGMENTS, AUGMENT_VOTE_SEC, ECON, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, HARBOR_MAP, MODES,
+  ANIMALS, AUGMENTS, AUGMENT_VOTE_SEC, ECON, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAPS, MODES,
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_COUNT, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
   derive, resolveStats, rng,
   type AnimalId, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
-  type Fx, type Hazard, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
+  type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
@@ -116,7 +116,7 @@ export class Match {
   private flipWarned = false;
   private tideStart = 0;
   zone: number | null = null;
-  map = HARBOR_MAP;
+  map: MapDef;
   private loop?: NodeJS.Timeout;
   private snapAcc = 0;
   private durationSec: number;
@@ -129,7 +129,9 @@ export class Match {
     public readonly fillBots: boolean,
     public readonly profile: FeatureProfile,
     private onEmpty: () => void,
+    mapId: MapId = "harbor_sunset",
   ) {
+    this.map = MAPS[mapId] ?? MAPS.harbor_sunset;
     this.durationSec = Number(process.env.MATCH_SECONDS) || MODES[mode].durationSec;
     this.target = MODES[mode].target;
     this.seedCommit = createHash("sha256").update(`${this.salt}:${this.seed}`).digest("hex");
@@ -177,7 +179,7 @@ export class Match {
   broadcastLobby() {
     if (this.state !== "lobby") return;
     this.broadcast({
-      t: "lobby", code: this.code, mode: this.mode, host: this.hostId,
+      t: "lobby", code: this.code, mode: this.mode, map: this.map.id, host: this.hostId,
       players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot })),
     });
   }
@@ -207,7 +209,7 @@ export class Match {
     await RAPIER.init();
     this.world = new RAPIER.World({ x: 0, y: PHYS.gravity, z: 0 });
     this.world.timestep = 1 / TICK_HZ;
-    for (const b of HARBOR_MAP.boxes) {
+    for (const b of this.map.boxes) {
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(...b.pos));
       const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
       if (b.kind === "platform" || b.kind === "bridge") this.collapsibles.push(col);
@@ -215,7 +217,7 @@ export class Match {
     let idx = 0;
     for (const p of this.players.values()) this.spawn(p, idx++);
     this.state = "playing";
-    this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: this.durationSec, seedCommit: this.seedCommit, mapId: HARBOR_MAP.id });
+    this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: this.durationSec, seedCommit: this.seedCommit, mapId: this.map.id });
     this.spawnCoinWave();
     this.nextCoinWave = ECON.coinWaveEverySec;
     // Test nhanh: DEBUG_AUGS=M04,M13,S10 → bật sẵn các lõi này cho mọi đội từ đầu trận
@@ -246,7 +248,7 @@ export class Match {
   }
 
   private spawn(p: Player, slot = 0) {
-    const [sx, sy, sz] = HARBOR_MAP.spawns[p.team];
+    const [sx, sy, sz] = this.map.spawns[p.team];
     const off = (slot % 2) * 1.5;
     if (!p.body) {
       p.body = this.world.createRigidBody(
@@ -556,7 +558,7 @@ export class Match {
   // ---------- Kinh tế: xu, két, cướp ----------
   private spawnCoinWave() {
     const v = Math.round(15 * this.mapStats.coinRainMul);
-    for (const sp of HARBOR_MAP.coinSpawns) this.coins.push({ id: this.coinSeq++, p: [...sp], v });
+    for (const sp of this.map.coinSpawns) this.coins.push({ id: this.coinSeq++, p: [...sp], v });
   }
 
   private carryCap(p: Player) { return ECON.carryCap + this.teamStats[p.team].carryCap; }
@@ -578,7 +580,7 @@ export class Match {
         }
       }
       // gửi két đội mình
-      const [vx, , vz] = HARBOR_MAP.vaults[p.team];
+      const [vx, , vz] = this.map.vaults[p.team];
       if (p.carry > 0 && dist2(t, { x: vx, z: vz }) < ECON.depositRadius ** 2) {
         this.vaults[p.team].bank += p.carry;
         this.stats.deposits++;
@@ -609,7 +611,7 @@ export class Match {
     let near = -1;
     for (let team = 0; team < TEAM_COUNT; team++) {
       if (team === p.team) continue;
-      const [vx, , vz] = HARBOR_MAP.vaults[team];
+      const [vx, , vz] = this.map.vaults[team];
       if (dist2(t, { x: vx, z: vz }) < ECON.stealRadius ** 2) near = team;
     }
     if (!p.input.interact || near < 0 || p.carry >= this.carryCap(p)) {
@@ -789,7 +791,7 @@ export class Match {
   // ---------- Sự kiện Hỗn loạn ----------
   private openEventVote() {
     this.evIdx++;
-    const options = this.pick(HARBOR_MAP.allowedEvents.filter((e) => !this.activeEvents.has(e)), 3);
+    const options = this.pick(this.map.allowedEvents.filter((e) => !this.activeEvents.has(e)), 3);
     this.ev = { window: this.evIdx, options, endsAt: this.time + EVENT_VOTE_SEC, free: new Map(), paid: new Map() };
     this.broadcast({
       t: "eventVote", window: this.evIdx, options, endsAt: EVENT_VOTE_SEC, matchId: this.id,
@@ -843,7 +845,7 @@ export class Match {
     const def = EVENTS[id];
     this.activeEvents.set(id, this.time + def.durationSec);
     if (id === "coin_rain") {
-      for (const dp of HARBOR_MAP.dropPoints) this.coins.push({ id: this.coinSeq++, p: [...dp], v: 40 });
+      for (const dp of this.map.dropPoints) this.coins.push({ id: this.coinSeq++, p: [...dp], v: 40 });
     }
     if (id === "wind") this.nextWind = this.time;
   }
