@@ -4,9 +4,9 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   ANIMALS, AUGMENTS, AUGMENT_VOTE_SEC, ECON, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAPS, MODES,
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_COUNT, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
-  derive, resolveStats, rng,
+  derive, encodeSnapshot, jumpVelocity, moveSpeed, resolveStats, rng, steerK, withAck,
   type AnimalId, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
-  type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type S2C, type StatKey, type Tier,
+  type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { verifyPaidVote } from "./solana.js";
@@ -23,6 +23,7 @@ export interface Player {
   animal: AnimalId;
   bot: boolean;
   send: (m: S2C) => void;
+  sendBin?: (b: Uint8Array) => void;
   input: InputState;
   prev: InputState;
   body?: RAPIER.RigidBody;
@@ -69,6 +70,9 @@ export class Match {
   state: "lobby" | "playing" | "ended" = "lobby";
   players = new Map<string, Player>();
   spectators = new Map<string, (m: S2C) => void>(); // khán giả: xem + vote trả phí
+  spectatorBin = new Map<string, (b: Uint8Array) => void>();
+  private rosterSent = new Map<string, string>();
+  netBytes = { bin: 0, json: 0 };
   world!: RAPIER.World;
   time = 0;
   coins: Coin[] = [];
@@ -168,6 +172,7 @@ export class Match {
       p.bot = true;
       p.name = `${p.name} (bot)`;
       p.send = () => {};
+      p.sendBin = undefined;
     } else {
       this.players.delete(id);
     }
@@ -252,7 +257,7 @@ export class Match {
     const off = (slot % 2) * 1.5;
     if (!p.body) {
       p.body = this.world.createRigidBody(
-        RAPIER.RigidBodyDesc.dynamic().setTranslation(sx + off, sy, sz + off).lockRotations().setLinearDamping(0.2).setAngularDamping(1).setCcdEnabled(true),
+        RAPIER.RigidBodyDesc.dynamic().setTranslation(sx + off, sy, sz + off).lockRotations().setLinearDamping(0).setAngularDamping(1).setCcdEnabled(true),
       );
       this.rebuildCollider(p);
     } else {
@@ -275,7 +280,11 @@ export class Match {
     const s = st.scale;
     if (p.collider) this.world.removeCollider(p.collider, true);
     const mass = derive(ANIMALS[p.animal]).massKg * st.massMul;
-    p.collider = this.world.createCollider(RAPIER.ColliderDesc.capsule(HH * s, R * s).setMass(mass).setFriction(0.1), p.body!);
+    // ma sát 0: vận tốc do code điều khiển (khớp công thức dự đoán ở client); khi choáng dùng damping để dừng trượt
+    p.collider = this.world.createCollider(
+      RAPIER.ColliderDesc.capsule(HH * s, R * s).setMass(mass).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min),
+      p.body!,
+    );
     p.colliderScale = s;
   }
 
@@ -361,6 +370,7 @@ export class Match {
       const fv = body.linvel();
       body.setLinvel({ x: fv.x, y: Math.max(fv.y, 2.5), z: fv.z }, true);
     }
+    body.setLinearDamping(this.isDazed(p) ? 1.5 : 0);
     if (this.isDazed(p) || p.grabbedBy) {
       p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * dt);
       return;
@@ -372,11 +382,10 @@ export class Match {
     const running = inp.run && p.stamina > 5 && (inp.mx || inp.mz);
     if (running) p.stamina -= STAMINA.run * dt;
     else if (!p.grabTarget) p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * dt);
-    const carryPenalty = Math.min(ECON.slowMax, Math.floor(p.carry / 5) * ECON.slowPer5) * st.carryPenaltyMul;
     const herd = st.herd && [...this.players.values()].some((o) => o !== p && o.team === p.team && o.body && !this.isDead(o) && dist2(this.pos(o), t) < 36) ? 1.15 : 1;
-    const speed = d.runSpeed * (running ? 1.35 : 1) * st.speedMul * herd * (1 - Math.min(0.5, carryPenalty));
+    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd); // công thức dùng chung với client
     const v = body.linvel();
-    const k = grounded ? (this.mapStats.slippery ? 0.05 : 0.3) : 0.08; // trên không / sàn trơn: khó đổi hướng
+    const k = steerK(grounded, !!this.mapStats.slippery); // trên không / sàn trơn: khó đổi hướng
     let tvx = inp.mx * speed, tvz = inp.mz * speed;
     if (this.time < p.diveUntil) { tvx = v.x; tvz = v.z; }
     body.setLinvel({ x: v.x + (tvx - v.x) * k, y: v.y, z: v.z + (tvz - v.z) * k }, true);
@@ -389,7 +398,7 @@ export class Match {
       if (grounded || p.jumpsUsed < maxJumps) {
         if (!grounded && p.jumpsUsed === 0) p.jumpsUsed = 1;
         p.jumpsUsed++;
-        const jv = (6 + 0.35 * a.jump) * st.jumpMul; // quy đổi chỉ số Jump → vận tốc nhảy
+        const jv = jumpVelocity(p.animal, st.jumpMul);
         body.setLinvel({ x: body.linvel().x, y: jv, z: body.linvel().z }, true);
         this.emit("jump", t, p.id);
       }
@@ -1033,11 +1042,23 @@ export class Match {
     const fx = this.fx;
     this.fx = [];
     const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));
-    const extra = { hazards, zone: this.zone, collapsed: this.collapseUntil > 0 };
-    for (const p of this.players.values()) {
-      if (p.bot) continue;
-      p.send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ...extra, ackSeq: p.input.seq });
-    }
-    for (const send of this.spectators.values()) send({ t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, ...extra, ackSeq: 0 });
+    const snap: Snapshot = { t: "snap", time: +this.time.toFixed(2), players, coins, vaults, fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0 };
+    // Gói nhị phân (mặc định) — NET_JSON=1 để quay về JSON khi debug
+    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot }));
+    const key = roster.map((r) => `${r.id}:${r.name}`).join("|");
+    const bin = process.env.NET_JSON ? null : encodeSnapshot(snap, roster);
+    const deliver = (id: string, send: (m: S2C) => void, sendBin: ((b: Uint8Array) => void) | undefined, ack: number) => {
+      if (bin && sendBin) {
+        if (this.rosterSent.get(id) !== key) { this.rosterSent.set(id, key); send({ t: "roster", entries: roster }); }
+        sendBin(withAck(bin, ack));
+        this.netBytes.bin += bin.length;
+      } else {
+        const m = { ...snap, ackSeq: ack };
+        this.netBytes.json += JSON.stringify(m).length;
+        send(m);
+      }
+    };
+    for (const p of this.players.values()) if (!p.bot) deliver(p.id, p.send, p.sendBin, p.input.seq);
+    for (const [id, send] of this.spectators) deliver(id, send, this.spectatorBin.get(id), 0);
   }
 }

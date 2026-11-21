@@ -4,6 +4,7 @@ import type { ModeId } from "./constants";
 import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
+import type { RosterEntry } from "./codec";
 
 export interface InputState {
   seq: number;
@@ -85,6 +86,7 @@ export type S2C =
   | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean }[] }
   | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId }
   | Snapshot
+  | { t: "roster"; entries: RosterEntry[] }
   | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
   | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }
   | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null }

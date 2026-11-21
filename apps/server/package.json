@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx test/smoke.test.ts"
+    "test": "tsx test/smoke.test.ts && tsx test/predict.test.ts"
   },
   "dependencies": {
     "@bb/shared": "*",

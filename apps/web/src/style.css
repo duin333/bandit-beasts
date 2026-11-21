@@ -56,3 +56,4 @@ button.primary { background: #ff8a3d; width: 100%; margin: 8px 0; font-size: 18p
 .tb { position: absolute; pointer-events: auto; width: 72px; height: 72px; border-radius: 50%; font-size: 13px; background: #ff8a3dcc; }
 .tb[data-k=punch] { right: 120px; bottom: 110px; } .tb[data-k=grab] { right: 30px; bottom: 150px; }
 .tb[data-k=jump] { right: 30px; bottom: 60px; } .tb[data-k=dive] { right: 120px; bottom: 25px; } .tb[data-k=interact] { right: 210px; bottom: 60px; background: #ffd23fcc; color: #000; }
+#netstats { position: fixed; bottom: 4px; left: 4px; z-index: 50; font: 12px monospace; background: #000b; padding: 3px 8px; border-radius: 6px; pointer-events: none; }

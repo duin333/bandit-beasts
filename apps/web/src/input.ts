@@ -80,6 +80,14 @@ export class Input {
     this.canvas.addEventListener("touchend", () => (this.lastTouchCam = null));
   }
 
+  /** input hiện tại mà không tăng seq (dùng cho dự đoán mỗi frame) */
+  peek(): InputState {
+    const i = this.read();
+    this.seq--;
+    i.seq = this.seq;
+    return i;
+  }
+
   read(): InputState {
     const k = this.keys, tb = this.touch.btn;
     let f = (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) + this.touch.mz;

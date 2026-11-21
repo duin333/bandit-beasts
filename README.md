@@ -43,6 +43,8 @@ Biến môi trường server:
 | Biến | Ý nghĩa |
 |---|---|
 | `PROFILE` | `vn_demo` hoặc `hackathon_full`. Không đặt thì tự chọn: header `CF-IPCountry: VN` → `vn_demo`, còn lại → `hackathon_full` |
+| `NET_LAG_MS` | Giả lập ping (vd `150`) để test độ mượt |
+| `NET_JSON=1` | Gửi snapshot dạng JSON thay vì nhị phân (debug) |
 | `MATCH_SECONDS` | Rút ngắn trận khi test (vd `90`) |
 | `DEBUG_AUGS` | Bật sẵn lõi từ đầu trận để test, vd `M04,M13,S10` |
 | `TREASURY_PUBKEY` | Ví devnet nhận phí "Phiếu Hỗn Loạn" (bắt buộc để bật vote trả phí) |

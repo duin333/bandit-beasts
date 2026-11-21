@@ -78,12 +78,17 @@ wss.on("connection", (ws: WebSocket, req) => {
   let siws: { nonce: string; issuedAt: number } | null = null;
   let msgCount = 0;
   const rate = setInterval(() => (msgCount = 0), 1000);
-  const send = (m: S2C) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
+  // NET_LAG_MS=150: giả lập ping (mỗi chiều một nửa) để test client prediction / nội suy
+  const half = Number(process.env.NET_LAG_MS ?? 0) / 2;
+  const later = (fn: () => void) => (half > 0 ? setTimeout(fn, half) : fn());
+  const send = (m: S2C) => { const s = JSON.stringify(m); later(() => ws.readyState === ws.OPEN && ws.send(s)); };
+  const sendBin = (b: Uint8Array) => later(() => ws.readyState === ws.OPEN && ws.send(b));
   const err = (code: string, msg: string) => send({ t: "error", code, msg });
   log(id, profile, "connect");
   send({ t: "welcome", id, profile });
 
-  ws.on("message", (raw) => {
+  ws.on("message", (raw) => later(() => onMessage(raw)));
+  const onMessage = (raw: unknown) => {
     if (++msgCount > 150) return; // rate-limit
     let m: C2S;
     try { m = JSON.parse(String(raw)); } catch { return; }
@@ -95,6 +100,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         matches.set(code, mm);
         const r = mm.addPlayer(id, m.name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
+        r.sendBin = sendBin;
         match = mm;
         break;
       }
@@ -104,6 +110,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
         const r = mm.addPlayer(id, m.name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
+        r.sendBin = sendBin;
         match = mm;
         break;
       }
@@ -112,6 +119,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         const mm = matches.get(String(m.code).toUpperCase());
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
         mm.spectators.set(id, send);
+        mm.spectatorBin.set(id, sendBin);
         match = mm;
         spectating = true;
         mm.broadcastLobby();
@@ -142,13 +150,14 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
     }
-  });
+  };
 
   ws.on("close", () => {
     clearInterval(rate);
     if (!match) return;
     if (spectating) {
       match.spectators.delete(id);
+      match.spectatorBin.delete(id);
       if (match.humans().length === 0 && match.spectators.size === 0) match.destroy();
     } else match.removePlayer(id);
   });

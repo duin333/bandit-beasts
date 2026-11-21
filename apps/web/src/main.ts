@@ -8,6 +8,7 @@ import { Input } from "./input";
 import { Net } from "./net";
 import { sfx, toggleMute } from "./audio";
 import { loadModels } from "./models";
+import { Predictor } from "./predict";
 import { airdropDevnet, connectWallet, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -18,6 +19,11 @@ const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s
 const gs = new GameScene($("game") as HTMLCanvasElement);
 const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
 const net = new Net();
+const pred = new Predictor();
+gs.override = () => {
+  const pos = pred.renderPos();
+  return pos ? { pos, yaw: gs.camYaw } : null;
+};
 
 let myId = "";
 let profile: FeatureProfile | null = null;
@@ -110,6 +116,7 @@ net.on(async (m: S2C) => {
       $("lobbyTeams").innerHTML = [0, 1, 2, 3].map((t) =>
         `<div class="team" style="border-color:${TEAM_COLORS[t]}"><b>Đội ${TEAM_NAMES[t]}</b>${m.players.filter((p) => p.team === t).map((p) => `<div>${p.id === myId ? "⭐ " : ""}${p.name} · ${ANIMALS[p.animal].name}</div>`).join("")}</div>`).join("");
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
+      pred.animal = m.players.find((p) => p.id === myId)?.animal ?? animal;
       gs.myTeam = myTeam;
       history.replaceState(null, "", `?room=${m.code}`);
       break;
@@ -117,6 +124,8 @@ net.on(async (m: S2C) => {
     case "start":
       gs.reset();
       if (gs.mapDef.id !== m.mapId) gs.buildMap(MAPS[m.mapId]);
+      pred.reset();
+      pred.mapId = m.mapId;
       playing = true;
       input.enabled = !spectator;
       target = m.target;
@@ -128,6 +137,7 @@ net.on(async (m: S2C) => {
       toast(spectator ? "Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn!" : "Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
       break;
     case "snap":
+      if (!spectator) pred.onSnapshot(m, myId);
       gs.pushSnapshot(m);
       renderHud();
       break;
@@ -147,6 +157,8 @@ net.on(async (m: S2C) => {
       for (const id of all) activeEffects.set(`aug-${id}`, `🃏 ${AUGMENTS.find((a) => a.id === id)?.name ?? id}`);
       if (m.mapPick === "M01") gs.setFog(true);
       if (mine === "S07") gs.xray = true;
+      pred.teamMods.push(...(AUGMENTS.find((a) => a.id === mine)?.modifiers ?? []));
+      pred.mapMods.push(...(AUGMENTS.find((a) => a.id === m.mapPick)?.modifiers ?? []));
       break;
     }
     case "eventVote":
@@ -161,11 +173,13 @@ net.on(async (m: S2C) => {
       activeEffects.set(`ev-${m.option}`, `🌀 ${EVENTS[m.option].name}`);
       if (m.option === "fog") gs.setFog(true);
       if (m.option === "big_head") gs.bigHead = true;
+      if (m.option === "low_grav") pred.lowGrav = true;
       break;
     case "eventEnd":
       activeEffects.delete(`ev-${m.option}`);
       if (m.option === "fog" && !activeEffects.has("aug-M01")) gs.setFog(false);
       if (m.option === "big_head") gs.bigHead = false;
+      if (m.option === "low_grav") pred.lowGrav = false;
       break;
     case "toast":
       toast(m.msg, m.kind);
@@ -284,14 +298,30 @@ addEventListener("keydown", (e) => {
 // ---------- Vòng lặp ----------
 let last = performance.now();
 let inputAcc = 0;
+let netStatsOn = false, netLast = 0, netBytes = 0, netFrames = 0;
+addEventListener("keydown", (e) => {
+  if (e.code === "F3") { e.preventDefault(); netStatsOn = !netStatsOn; show("netstats", netStatsOn); }
+  if (e.code === "F4") { e.preventDefault(); pred.enabled = !pred.enabled; localStorage.setItem("bb.predict", pred.enabled ? "1" : "0"); toast(`Client prediction: ${pred.enabled ? "BẬT" : "TẮT"}`); }
+});
 function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (playing && input.enabled) {
+    pred.step(dt, input.peek()); // dự đoán mỗi frame → phản hồi phím tức thì
     inputAcc += dt;
     if (inputAcc >= 1 / 30) { // gửi input 30Hz
       inputAcc = 0;
-      net.send({ t: "input", i: input.read() });
+      const i = input.read();
+      pred.markSent(i.seq);
+      net.send({ t: "input", i });
+    }
+  }
+  // F3: thông số mạng để kiểm tra
+  if (netStatsOn) {
+    netFrames++;
+    if (now - netLast > 1000) {
+      $("netstats").textContent = `FPS ${netFrames} · ping ~${Math.round(pred.rtt)}ms · tải xuống ${((net.bytesIn - netBytes) * 8 / 1000).toFixed(0)} kbps · dự đoán ${pred.enabled ? (pred.active ? "BẬT" : "chờ") : "TẮT"} (lệch ${pred.lastError.toFixed(2)}m)`;
+      netBytes = net.bytesIn; netLast = now; netFrames = 0;
     }
   }
   gs.render(dt);

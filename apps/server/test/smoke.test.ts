@@ -70,6 +70,31 @@ assert.ok(m.stats.deposits > 0 && m.stats.dazes > 0, "phải có gửi két và 
 assert.ok(ms < 4, "tick phải ≤ 4ms (mục 5.5)");
 console.log("✅ smoke test OK");
 
+// --- codec nhị phân: round-trip + kích thước ---
+{
+  const { encodeSnapshot, decodeSnapshot } = await import("@bb/shared");
+  const snaps = got.filter((x) => x.t === "snap") as any[];
+  let jsonBytes = 0, binBytes = 0;
+  for (const sn of snaps.slice(0, 2000)) {
+    const roster = sn.players.map((p: any) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot }));
+    const bin = encodeSnapshot(sn, roster);
+    const back = decodeSnapshot(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength) as ArrayBuffer, roster);
+    jsonBytes += JSON.stringify(sn).length; binBytes += bin.length;
+    for (let i = 0; i < sn.players.length; i++) {
+      const a = sn.players[i], b = back.players[i];
+      assert.equal(a.id, b.id); assert.equal(a.carry, b.carry); assert.equal(a.dazed, b.dazed); assert.equal(a.grabbing, b.grabbing);
+      for (let k = 0; k < 3; k++) assert.ok(Math.abs(a.p[k] - b.p[k]) < 0.01, "sai số vị trí > 1cm");
+      for (let k = 0; k < 4; k++) assert.ok(Math.abs(a.q[k] - b.q[k]) < 0.001);
+    }
+    assert.deepEqual(back.vaults.map((v) => v.bank), sn.vaults.map((v: any) => v.bank));
+    assert.equal(back.coins.length, sn.coins.length);
+  }
+  const kbps = (bytes: number) => ((bytes / Math.min(2000, snaps.length)) * 20 * 8 / 1000).toFixed(1);
+  console.log(`codec: JSON ${kbps(jsonBytes)} kbps → nhị phân ${kbps(binBytes)} kbps (${((binBytes / jsonBytes) * 100).toFixed(0)}%) cho trận Duo 8 người`);
+  assert.ok(binBytes < jsonBytes * 0.4, "gói nhị phân phải nhỏ hơn 40% JSON");
+  console.log("✅ codec OK");
+}
+
 // --- stress: bật đồng thời cả 30 lõi trong 3 phút sim, không crash / NaN ---
 {
   const { AUGMENTS } = await import("@bb/shared");

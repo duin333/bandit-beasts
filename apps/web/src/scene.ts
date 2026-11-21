@@ -194,6 +194,8 @@ export class GameScene {
   bigHead = false;
   vfx: Vfx;
   myId = "";
+  /** vị trí dự đoán của mình (client prediction), null = dùng nội suy server */
+  override: (() => { pos: [number, number, number]; yaw: number } | null) | null = null;
   latest: Snapshot | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -456,6 +458,11 @@ export class GameScene {
     v.root.position.set(a.p[0] + (b.p[0] - a.p[0]) * k, a.p[1] + (b.p[1] - a.p[1]) * k, a.p[2] + (b.p[2] - a.p[2]) * k);
     const qa = new THREE.Quaternion(...a.q), qb = new THREE.Quaternion(...b.q);
     v.root.quaternion.copy(qa.slerp(qb, k));
+    const ov = b.id === this.myId && !b.dazed ? this.override?.() : null;
+    if (ov) {
+      v.root.position.set(...ov.pos);
+      v.root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ov.yaw);
+    }
     const flashing = performance.now() < v.flashUntil;
     (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : "#000000");
     v.root.scale.set(b.scale * (flashing ? 1.15 : 1), b.scale * (flashing ? 0.85 : 1), b.scale * (flashing ? 1.15 : 1));
