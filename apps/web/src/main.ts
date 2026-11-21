@@ -7,6 +7,7 @@ import { GameScene } from "./scene";
 import { Input } from "./input";
 import { Net } from "./net";
 import { sfx, toggleMute } from "./audio";
+import { loadModels } from "./models";
 import { airdropDevnet, connectWallet, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -295,6 +296,7 @@ requestAnimationFrame(frame);
 
 // ---------- Khởi động ----------
 (async () => {
+  void loadModels(); // model glTF tùy chọn (public/models/manifest.json)
   try {
     await net.connect();
   } catch (e) {

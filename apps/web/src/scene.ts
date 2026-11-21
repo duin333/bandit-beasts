@@ -3,6 +3,14 @@ import * as THREE from "three";
 import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type Fx, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
+import { instantiate, playAnim, type ModelInstance } from "./models";
+
+/** Lò xo tắt dần 1 chiều: dùng cho tay/đầu "ragdoll hình ảnh" */
+interface Spring { x: number; v: number }
+const stepSpring = (s: Spring, target: number, k: number, c: number, dt: number) => {
+  s.v += (k * (target - s.x) - c * s.v) * dt;
+  s.x += s.v * dt;
+};
 
 const INTERP_DELAY = 100; // ms (2 snapshot @20Hz)
 
@@ -36,6 +44,12 @@ interface AnimalView {
   ring: THREE.Mesh;
   body: THREE.Mesh;
   flashUntil: number;
+  model: ModelInstance | null;
+  feet: THREE.Mesh[];
+  prevPos: THREE.Vector3 | null;
+  vel: THREE.Vector3;
+  sp: { armR: Spring; armL: Spring; armOut: Spring; head: Spring; headSide: Spring; lean: Spring };
+  phase: number;
 }
 
 function makeLabel(text: string, color: string) {
@@ -116,7 +130,26 @@ function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
   root.add(ring);
   const label = makeLabel(name, TEAM_COLORS[team]);
   root.add(label);
-  return { root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0 };
+  // chân
+  const footM = toon(animal === "croc" ? "#2f6b37" : "#3a2a20");
+  const feet = [-1, 1].map((s) => {
+    const f = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), footM));
+    f.scale.set(1, 0.6, 1.4);
+    f.position.set(0.2 * s, -0.9, 0.05);
+    root.add(f);
+    return f;
+  });
+  // Model glTF thật (nếu có) thay phần thân dựng khối
+  const model = instantiate(animal);
+  if (model) {
+    for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
+    root.add(model.root);
+  }
+  const z = (): Spring => ({ x: 0, v: 0 });
+  return {
+    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, flashUntil: 0, model, feet,
+    prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
+  };
 }
 
 export class GameScene {
@@ -294,7 +327,7 @@ export class GameScene {
       for (const pb of smp.b.players) {
         const pa = prev.get(pb.id) ?? pb;
         seen.add(pb.id);
-        this.drawPlayer(pa, pb, smp.k, time);
+        this.drawPlayer(pa, pb, smp.k, time, dt);
       }
       for (const [id, v] of this.animals) if (!seen.has(id)) { this.scene.remove(v.root); this.animals.delete(id); }
       this.drawCoins(smp.b, time);
@@ -327,7 +360,7 @@ export class GameScene {
     this.renderer.render(this.scene, this.camera);
   }
 
-  private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number) {
+  private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
     let v = this.animals.get(b.id);
     if (!v || v.labelText !== b.name) {
       if (v) this.scene.remove(v.root);
@@ -344,17 +377,62 @@ export class GameScene {
     v.root.scale.set(b.scale * (flashing ? 1.15 : 1), b.scale * (flashing ? 0.85 : 1), b.scale * (flashing ? 1.15 : 1));
     v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
     v.head.position.y = this.bigHead ? 0.9 : 0.55;
-    // tay: đấm duỗi tay phải; tóm giơ 2 tay
-    const punch = b.punching ? 1 : 0;
-    v.armR.position.z = 0.05 + punch * 0.55;
-    v.armR.rotation.x = b.grabbing ? -1.4 : punch ? -1.5 : Math.sin(time * 8) * 0.3;
-    v.armL.rotation.x = b.grabbing ? -1.4 : -Math.sin(time * 8) * 0.3;
+    this.animateBody(v, b, time, dt);
     v.bag.visible = b.carry > 0;
     v.bag.scale.setScalar(0.5 + Math.min(1.2, b.carry / 120));
     v.stars.visible = b.dazed;
     v.stars.rotation.z = time * 4;
     v.ring.visible = b.marked;
     v.label.material.depthTest = false;
+  }
+
+  /**
+   * "Ragdoll hình ảnh": tay, đầu, thân là lò xo phản ứng theo gia tốc; khi choáng lò xo mềm hẳn → tay chân rũ, lắc lư.
+   * Chỉ để nhìn, không ảnh hưởng gameplay (đúng mục 5.3: phần chi do client tự mô phỏng).
+   */
+  private animateBody(v: AnimalView, b: PlayerSnap, time: number, dt: number) {
+    if (dt <= 0) return;
+    const pos = v.root.position;
+    const newVel = v.prevPos ? pos.clone().sub(v.prevPos).divideScalar(dt) : new THREE.Vector3();
+    const acc = newVel.clone().sub(v.vel).divideScalar(dt);
+    v.vel.lerp(newVel, 0.5);
+    v.prevPos = pos.clone();
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(v.root.quaternion);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(v.root.quaternion);
+    const aF = THREE.MathUtils.clamp(acc.dot(fwd), -60, 60);
+    const aR = THREE.MathUtils.clamp(acc.dot(right), -60, 60);
+    const speed = Math.hypot(v.vel.x, v.vel.z);
+    const grounded = Math.abs(v.vel.y) < 1.5;
+    v.phase += dt * (4 + speed * 2.2) * (speed > 0.5 && grounded ? 1 : 0);
+    const swing = Math.sin(v.phase) * Math.min(1, speed / 5);
+    const dazed = b.dazed;
+    const [kk, cc] = dazed ? [18, 1.8] : [160, 14];
+    const sp = v.sp;
+    const wob = dazed ? Math.sin(time * 7) * 0.4 : 0;
+    stepSpring(sp.armR, b.grabbing ? -1.4 : b.punching ? -1.55 : swing * 0.9 - aF * 0.012 + wob, kk, cc, dt);
+    stepSpring(sp.armL, b.grabbing ? -1.4 : -swing * 0.9 - aF * 0.012 - wob, kk, cc, dt);
+    stepSpring(sp.armOut, dazed ? 1.2 : b.carry > 80 ? 0.3 : 0.05 + Math.abs(aR) * 0.005, kk, cc, dt);
+    stepSpring(sp.head, dazed ? 0.5 + wob * 0.5 : -aF * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
+    stepSpring(sp.headSide, dazed ? Math.sin(time * 3) * 0.5 : aR * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
+    stepSpring(sp.lean, dazed ? 0 : THREE.MathUtils.clamp(speed * 0.03 + aF * 0.004, -0.25, 0.3), 90, 12, dt);
+
+    v.armR.rotation.x = sp.armR.x;
+    v.armL.rotation.x = sp.armL.x;
+    v.armR.rotation.z = -sp.armOut.x;
+    v.armL.rotation.z = sp.armOut.x;
+    v.armR.position.z = 0.05 + (b.punching ? 0.55 : 0);
+    v.head.rotation.x = sp.head.x;
+    v.head.rotation.z = sp.headSide.x;
+    v.body.rotation.x = sp.lean.x;
+    v.feet[0].position.z = 0.05 + swing * 0.3;
+    v.feet[1].position.z = 0.05 - swing * 0.3;
+    v.feet[0].position.y = -0.9 + Math.max(0, Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
+    v.feet[1].position.y = -0.9 + Math.max(0, -Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
+    if (v.model) {
+      v.model.mixer?.update(dt);
+      playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle");
+      v.model.root.rotation.x = sp.lean.x;
+    }
   }
 
   private drawCoins(s: Snapshot, time: number) {
