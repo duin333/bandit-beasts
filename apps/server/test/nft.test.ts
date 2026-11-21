@@ -49,5 +49,22 @@ assert.ok(!(await verifySkinOwnership(player.publicKey.toBase58(), badge.asset, 
 // skin chuyển nhượng được
 await transferV1(umi, { asset: publicKey(skin.asset), newOwner: publicKey(other.publicKey.toBase58()) }).sendAndConfirm(umi);
 assert.ok(await verifySkinOwnership(other.publicKey.toBase58(), skin.asset, "neon"), "sau khi chuyển, chủ mới dùng được skin");
+// 3) Hết trận: người thắng đã liên kết ví tự nhận huy hiệu
+{
+  const { Match } = await import("../src/match.ts");
+  const { PROFILES } = await import("@bb/shared");
+  const msgs: any[] = [];
+  const m = new Match("WIN001", "solo", "h", true, PROFILES.hackathon_full, () => {});
+  const p = m.addPlayer("h", "H", "cat", false, (x) => msgs.push(x)) as any;
+  p.wallet = player.publicKey.toBase58();
+  await m.start("h");
+  clearInterval((m as any).loop);
+  (m as any).end(p.team);
+  for (let i = 0; i < 60 && !msgs.some((x) => x.t === "nftMinted"); i++) await new Promise((r) => setTimeout(r, 500));
+  const minted = msgs.find((x) => x.t === "nftMinted");
+  assert.ok(minted && minted.kind === "badge", "người thắng phải nhận huy hiệu khi hết trận");
+  assert.equal((await fetchAsset(umi, publicKey(minted.asset))).owner.toString(), player.publicKey.toBase58());
+  console.log("✅ hết trận tự mint huy hiệu cho người thắng");
+}
 console.log("✅ skin NFT OK (thanh toán, mint, royalty 5%, chuyển nhượng, chống khai man)", skin.asset);
 process.exit(0);
