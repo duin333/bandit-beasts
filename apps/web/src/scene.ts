@@ -189,6 +189,7 @@ export class GameScene {
   private collapsible: THREE.Mesh[] = [];
   private zoneLine: THREE.LineLoop;
   myTeam = 0;
+  spectateIdx = 0;
   xray = false; // S07 Giác Quan Thú
   private snaps: { at: number; s: Snapshot }[] = [];
   private water: THREE.Mesh | null = null;
@@ -419,7 +420,9 @@ export class GameScene {
       });
     }
     // Camera bám người chơi
-    const me = this.animals.get(this.myId);
+    // Khán giả: camera theo người chơi đang được chọn (Tab để đổi)
+    const followId = this.animals.has(this.myId) ? this.myId : [...this.animals.keys()].filter((id) => !id.startsWith("decoy"))[this.spectateIdx % Math.max(1, this.animals.size)];
+    const me = followId ? this.animals.get(followId) : undefined;
     const target = me ? me.root.position.clone() : new THREE.Vector3();
     const dist = 7.5;
     const off = new THREE.Vector3(

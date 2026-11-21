@@ -5,3 +5,4 @@ target
 .anchor
 test-ledger
 programs/vendor/*.so
+keys/

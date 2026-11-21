@@ -1,3 +1,4 @@
+import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
 // Entry: HTTP (profile, API bị chặn theo vùng, phục vụ bản build web) + WebSocket game.
 import { createServer, type IncomingMessage } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";

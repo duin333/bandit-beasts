@@ -706,10 +706,14 @@ export class Match {
   toastAll(msg: string, kind: "info" | "warn" | "good" = "info") { this.broadcast({ t: "toast", msg, kind }); }
 
   // ---------- Lõi (augment) ----------
+  // DEMO_FAST=1: dồn timeline cho buổi demo 3 phút (lõi ở 5s/25s/45s, sự kiện ở 12s/35s/55s)
+  private phaseTimes = process.env.DEMO_FAST ? [5, 25, 45] : PHASE_TIMES_SEC;
+  private eventTimes = process.env.DEMO_FAST ? [12, 35, 55] : EVENT_TIMES_SEC;
+
   private updateVotes() {
-    if (!this.aug && this.phaseIdx < 3 && this.time >= PHASE_TIMES_SEC[this.phaseIdx]) this.openAugVote((this.phaseIdx + 1) as 1 | 2 | 3);
+    if (!this.aug && this.phaseIdx < 3 && this.time >= this.phaseTimes[this.phaseIdx]) this.openAugVote((this.phaseIdx + 1) as 1 | 2 | 3);
     if (this.aug && this.time >= this.aug.endsAt) this.closeAugVote();
-    if (!this.ev && this.evIdx < EVENT_TIMES_SEC.length && this.time >= EVENT_TIMES_SEC[this.evIdx]) this.openEventVote();
+    if (!this.ev && this.evIdx < this.eventTimes.length && this.time >= this.eventTimes[this.evIdx]) this.openEventVote();
     if (this.ev && !this.ev.closing && this.time >= this.ev.endsAt) void this.closeEventVote();
   }
 

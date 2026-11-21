@@ -46,6 +46,7 @@ Biến môi trường server:
 | `NET_LAG_MS` | Giả lập ping (vd `150`) để test độ mượt |
 | `NET_JSON=1` | Gửi snapshot dạng JSON thay vì nhị phân (debug) |
 | `MATCH_SECONDS` | Rút ngắn trận khi test (vd `90`) |
+| `DEMO_FAST=1` | Dồn timeline cho demo: lõi ở 5s/25s/45s, Sự kiện Hỗn loạn ở 12s/35s/55s |
 | `DEBUG_AUGS` | Bật sẵn lõi từ đầu trận để test, vd `M04,M13,S10` |
 | `TREASURY_PUBKEY` | Ví devnet nhận phí "Phiếu Hỗn Loạn" (bắt buộc để bật vote trả phí) |
 | `SOLANA_RPC` | RPC devnet (mặc định api.devnet.solana.com, server chặn mọi URL mainnet) |

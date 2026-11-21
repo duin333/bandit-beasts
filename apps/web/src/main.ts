@@ -207,6 +207,7 @@ net.on(async (m: S2C) => {
       ev = null;
       show("eventVote", false);
       toast(`🌀 Sự kiện: ${EVENTS[m.option].name}!`, "warn");
+      console.info("[event] kết quả", m.option, JSON.stringify(m.tally));
       activeEffects.set(`ev-${m.option}`, `🌀 ${EVENTS[m.option].name}`);
       if (m.option === "fog") gs.setFog(true);
       if (m.option === "big_head") gs.bigHead = true;
@@ -291,8 +292,9 @@ function renderHud() {
     $("carry").textContent = "👀 Đang xem";
   }
   $("effects").innerHTML = [...activeEffects.values()].map((e) => `<span>${e}</span>`).join("");
-  if (aug) $("vote").querySelector(".cd")!.textContent = `${Math.max(0, Math.ceil((aug.endsAt - performance.now()) / 1000))}s`;
-  if (ev) $("eventVote").querySelector(".cd")!.textContent = `${Math.max(0, Math.ceil((ev.endsAt - performance.now()) / 1000))}s`;
+  const cdA = $("vote").querySelector(".cd"), cdE = $("eventVote").querySelector(".cd");
+  if (aug && cdA) cdA.textContent = `${Math.max(0, Math.ceil((aug.endsAt - performance.now()) / 1000))}s`;
+  if (ev && cdE) cdE.textContent = `${Math.max(0, Math.ceil((ev.endsAt - performance.now()) / 1000))}s`;
 }
 
 function renderVote() {
@@ -357,6 +359,7 @@ let last = performance.now();
 let inputAcc = 0;
 let netStatsOn = false, netLast = 0, netBytes = 0, netFrames = 0;
 addEventListener("keydown", (e) => {
+  if (e.code === "Tab" && spectator && playing) { e.preventDefault(); gs.spectateIdx++; }
   if (e.code === "F3") { e.preventDefault(); netStatsOn = !netStatsOn; show("netstats", netStatsOn); }
   if (e.code === "F4") { e.preventDefault(); pred.enabled = !pred.enabled; localStorage.setItem("bb.predict", pred.enabled ? "1" : "0"); toast(`Client prediction: ${pred.enabled ? "BẬT" : "TẮT"}`); }
 });

@@ -1,6 +1,7 @@
 // Kết nối Solana phía server: mở/đọc/chốt VoteRound của program bb_vote.
 // Mọi lỗi chain đều bị nuốt + log: trận không bao giờ bị kẹt vì chain (mục 10.2).
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import bs58 from "bs58";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
@@ -12,7 +13,7 @@ function loadKeypair(): Keypair | null {
   if (!v) return null;
   try {
     if (v.trim().startsWith("[")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(v)));
-    if (v.endsWith(".json")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(v, "utf8"))));
+    if (v.endsWith(".json")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(resolve(import.meta.dirname, "../../..", v), "utf8"))));
     return Keypair.fromSecretKey(bs58.decode(v));
   } catch (e) {
     console.warn("[chain] SERVER_KEYPAIR không hợp lệ", e);
