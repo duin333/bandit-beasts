@@ -172,11 +172,11 @@ export class Match {
   async start(by: string) {
     if (this.state !== "lobby" || by !== this.hostId) return;
     if (this.fillBots) {
-      const animals: AnimalId[] = ["bear", "cat", "rabbit", "croc"];
+      const animals = Object.keys(ANIMALS) as AnimalId[];
       let n = 1;
       for (let team = 0; team < TEAM_COUNT; team++) {
         while ([...this.players.values()].filter((p) => p.team === team).length < this.teamSize) {
-          const p = this.addPlayer(`bot-${n}`, `Bot ${n}`, animals[(n + team) % 4], true, () => {}) as Player;
+          const p = this.addPlayer(`bot-${n}`, `Bot ${n}`, animals[(n * 3 + team) % animals.length], true, () => {}) as Player;
           p.team = team;
           n++;
         }
@@ -371,7 +371,7 @@ export class Match {
       p.diveUntil = this.time + 0.5;
       p.diveHit.clear();
       p.stamina -= 10;
-      const sp = 10 * PHYS.diveImpulseMul;
+      const sp = 10 * PHYS.diveImpulseMul * (p.animal === "pig" ? 1.3 : 1);
       body.setLinvel({ x: fwd.x * sp, y: 3, z: fwd.z * sp }, true);
     }
     if (this.time < p.diveUntil) {
@@ -380,6 +380,7 @@ export class Match {
         if (dist2(this.pos(o), t) < (1.3 * p.colliderScale) ** 2 && Math.abs(this.pos(o).y - t.y) < 1.5) {
           p.diveHit.add(o.id);
           this.hit(p, o, fwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8);
+          if (p.animal === "goat") this.daze(o, p, 0.8);
         }
       }
     }
@@ -434,7 +435,7 @@ export class Match {
     if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
   }
 
-  daze(p: Player, by?: Player) {
+  daze(p: Player, by?: Player, duration?: number) {
     if (this.isDazed(p)) return;
     const st = this.teamStats[p.team];
     if (st.dazeShield && !p.shieldUsed) {
@@ -444,7 +445,9 @@ export class Match {
       if (!p.bot) p.send({ t: "toast", msg: "🛡️ Khiên Bất Khuất đã chặn 1 lần choáng!", kind: "good" });
       return;
     }
-    p.dazedUntil = this.time + PHYS.dazeTime * st.dazeTimeMul;
+    // Vịt: đồng đội trong 8m hồi choáng nhanh 30%
+    const duckNear = [...this.players.values()].some((d) => d !== p && d.animal === "duck" && d.team === p.team && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
+    p.dazedUntil = this.time + (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (duckNear ? 0.7 : 1);
     this.stats.dazes++;
     this.emit("daze", p.body!.translation(), p.id);
     p.dmgLog = [];
@@ -523,7 +526,7 @@ export class Match {
           const take = Math.min(c.v, cap - p.carry);
           c.v -= take;
           p.carry += take;
-          if (take > 0) this.emit("pickup", c.p, p.id, take);
+          if (take > 0 && p.animal !== "fox") this.emit("pickup", c.p, p.id, take);
         }
       }
       // gửi két đội mình
@@ -592,7 +595,7 @@ export class Match {
       this.stats.steals++;
       this.emit("steal", t, p.id, amount);
       vault.crackedUntil = this.time + ECON.vaultCrackCooldown;
-      p.markedUntil = this.time + ECON.thiefMarkSec;
+      if (p.animal !== "fox") p.markedUntil = this.time + ECON.thiefMarkSec;
       p.stealProgress = 0;
       this.toastTeam(near, `💸 ${p.name} (đội ${TEAM_NAMES[p.team]}) cướp ${amount} xu! Đuổi theo!`, "warn");
       if (!p.bot) p.send({ t: "toast", msg: `💰 Cướp được ${amount} xu! Chạy về két!`, kind: "good" });
