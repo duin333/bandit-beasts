@@ -1,0 +1,316 @@
+// Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
+import * as THREE from "three";
+import { ANIMALS, HARBOR_MAP, TEAM_COLORS, type AnimalId, type PlayerSnap, type Snapshot } from "@bb/shared";
+
+const INTERP_DELAY = 100; // ms (2 snapshot @20Hz)
+
+function toonGradient() {
+  const data = new Uint8Array([90, 170, 255]);
+  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
+  tex.minFilter = tex.magFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+const GRAD = toonGradient();
+const toon = (color: string | number) => new THREE.MeshToonMaterial({ color, gradientMap: GRAD });
+const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1a1020, side: THREE.BackSide });
+
+function withOutline(mesh: THREE.Mesh, k = 1.07) {
+  const o = new THREE.Mesh(mesh.geometry, OUTLINE);
+  o.scale.setScalar(k);
+  mesh.add(o);
+  return mesh;
+}
+
+interface AnimalView {
+  root: THREE.Group;
+  head: THREE.Group;
+  armR: THREE.Mesh;
+  armL: THREE.Mesh;
+  bag: THREE.Mesh;
+  label: THREE.Sprite;
+  labelText: string;
+  stars: THREE.Mesh;
+  ring: THREE.Mesh;
+}
+
+function makeLabel(text: string, color: string) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 64;
+  const g = c.getContext("2d")!;
+  g.font = "bold 30px Segoe UI, sans-serif";
+  g.textAlign = "center";
+  g.lineWidth = 6;
+  g.strokeStyle = "#000a";
+  g.strokeText(text, 128, 42);
+  g.fillStyle = color;
+  g.fillText(text, 128, 42);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.scale.set(2.4, 0.6, 1);
+  s.position.y = 1.65;
+  return s;
+}
+
+function makeAnimal(animal: AnimalId, team: number, name: string): AnimalView {
+  const def = ANIMALS[animal];
+  const root = new THREE.Group();
+  const body = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.0, 6, 14), toon(def.color)));
+  body.castShadow = true;
+  root.add(body);
+  // bụng
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 10), toon(animal === "croc" ? "#b9d98a" : "#f6e6cf"));
+  belly.scale.set(1, 1.3, 0.5);
+  belly.position.set(0, -0.15, 0.27);
+  root.add(belly);
+  // khăn đội
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.09, 8, 20), toon(TEAM_COLORS[team]));
+  scarf.rotation.x = Math.PI / 2;
+  scarf.position.y = 0.2;
+  root.add(scarf);
+
+  const head = new THREE.Group();
+  head.position.y = 0.55;
+  root.add(head);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), eyeM);
+    eye.position.set(0.16 * s, 0.05, 0.4);
+    head.add(eye);
+  }
+  const earM = toon(def.color);
+  if (animal === "bear") {
+    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), earM)); e.position.set(0.3 * s, 0.38, 0); head.add(e); }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), toon("#f3d2a8")); nose.position.set(0, -0.08, 0.42); head.add(nose);
+  } else if (animal === "cat") {
+    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), earM)); e.position.set(0.25 * s, 0.42, 0); head.add(e); }
+    const tail = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.7, 4, 6), earM)); tail.position.set(0, -0.5, -0.5); tail.rotation.x = -0.9; root.add(tail);
+  } else if (animal === "rabbit") {
+    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.5, 4, 8), earM)); e.position.set(0.15 * s, 0.6, -0.05); e.rotation.z = -0.15 * s; head.add(e); }
+  } else {
+    const snout = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.45), toon(def.color))); snout.position.set(0, -0.1, 0.5); head.add(snout);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), toon(def.color)); e.position.set(0.16 * s, 0.17, 0.33); head.add(e); }
+  }
+  const armM = toon(def.color);
+  const arm = () => withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.35, 4, 8), armM));
+  const armR = arm(), armL = arm();
+  armR.position.set(-0.52, -0.05, 0.05);
+  armL.position.set(0.52, -0.05, 0.05);
+  root.add(armR, armL);
+  const bag = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), toon("#ffd23f")));
+  bag.position.set(0, 0.1, -0.5);
+  bag.visible = false;
+  root.add(bag);
+  const stars = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 6, 16), new THREE.MeshBasicMaterial({ color: 0xffee55 }));
+  stars.rotation.x = Math.PI / 2;
+  stars.position.y = 1.15;
+  stars.visible = false;
+  root.add(stars);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 24), new THREE.MeshBasicMaterial({ color: 0xff3344, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = -0.92;
+  ring.visible = false;
+  root.add(ring);
+  const label = makeLabel(name, TEAM_COLORS[team]);
+  root.add(label);
+  return { root, head, armR, armL, bag, label, labelText: name, stars, ring };
+}
+
+export class GameScene {
+  renderer: THREE.WebGLRenderer;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
+  camYaw = 0;
+  camPitch = 0.35;
+  private animals = new Map<string, AnimalView>();
+  private coins = new Map<number, THREE.Group>();
+  private vaults: THREE.Mesh[] = [];
+  private snaps: { at: number; s: Snapshot }[] = [];
+  private water: THREE.Mesh;
+  private fogTarget = 0.004;
+  bigHead = false;
+  myId = "";
+  latest: Snapshot | null = null;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2 });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.25 : 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene.background = new THREE.Color("#f6a46b");
+    this.scene.fog = new THREE.FogExp2("#f6a46b", this.fogTarget);
+
+    this.scene.add(new THREE.HemisphereLight("#ffe2c4", "#4a3a6a", 1.2));
+    const sun = new THREE.DirectionalLight("#fff1d6", 2.2);
+    sun.position.set(30, 50, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
+    this.scene.add(sun);
+
+    // Biển
+    this.water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1), new THREE.MeshToonMaterial({ color: "#2f7fb8", gradientMap: GRAD, transparent: true, opacity: 0.92 }));
+    this.water.rotation.x = -Math.PI / 2;
+    this.water.position.y = -3;
+    this.scene.add(this.water);
+
+    // Map greybox → toon
+    const colors: Record<string, string> = { dock: "#a8794f", platform: "#e0b25a", crate: "#c9783a", wall: "#6c8ea8" };
+    for (const b of HARBOR_MAP.boxes) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(colors[b.kind]));
+      m.position.set(...b.pos);
+      m.castShadow = b.kind !== "dock";
+      m.receiveShadow = true;
+      if (b.kind !== "dock") withOutline(m, 1.02);
+      this.scene.add(m);
+    }
+    // Ván cầu tàu (sọc trang trí)
+    for (let i = -28; i <= 28; i += 4) {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(60, 0.02, 0.15), new THREE.MeshBasicMaterial({ color: "#8a6040" }));
+      plank.position.set(0, 0.011, i);
+      this.scene.add(plank);
+    }
+    // Két 4 đội
+    HARBOR_MAP.vaults.forEach(([x, y, z], team) => {
+      const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
+      v.position.set(x, y + 1.2, z);
+      v.castShadow = true;
+      // Ổ khóa két quay về phía tâm map
+      const door = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 10), toon("#dddddd"));
+      door.scale.set(1, 1, 0.3);
+      door.position.copy(new THREE.Vector3(-x, 0, -z).normalize().multiplyScalar(1.2));
+      door.lookAt(0, door.position.y, 0);
+      v.add(door);
+      const pad = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.2, 32), new THREE.MeshBasicMaterial({ color: TEAM_COLORS[team], transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.set(x, 0.03, z);
+      this.scene.add(v, pad);
+      this.vaults.push(v);
+    });
+    this.resize();
+    addEventListener("resize", () => this.resize());
+  }
+
+  resize() {
+    this.renderer.setSize(innerWidth, innerHeight, false);
+    this.camera.aspect = innerWidth / innerHeight;
+    this.camera.updateProjectionMatrix();
+  }
+
+  pushSnapshot(s: Snapshot) {
+    this.latest = s;
+    this.snaps.push({ at: performance.now(), s });
+    if (this.snaps.length > 30) this.snaps.shift();
+  }
+
+  reset() {
+    for (const a of this.animals.values()) this.scene.remove(a.root);
+    for (const c of this.coins.values()) this.scene.remove(c);
+    this.animals.clear();
+    this.coins.clear();
+    this.snaps = [];
+    this.latest = null;
+    this.bigHead = false;
+    this.setFog(false);
+  }
+
+  setFog(on: boolean) { this.fogTarget = on ? 0.06 : 0.004; }
+
+  /** Nội suy giữa 2 snapshot quanh thời điểm (now - 100ms) */
+  private sample(): { a: Snapshot; b: Snapshot; k: number } | null {
+    if (!this.snaps.length) return null;
+    const t = performance.now() - INTERP_DELAY;
+    for (let i = this.snaps.length - 1; i > 0; i--) {
+      const A = this.snaps[i - 1], B = this.snaps[i];
+      if (A.at <= t && t <= B.at) return { a: A.s, b: B.s, k: (t - A.at) / Math.max(1, B.at - A.at) };
+    }
+    const last = this.snaps[this.snaps.length - 1].s;
+    return { a: last, b: last, k: 0 };
+  }
+
+  render(dt: number) {
+    const smp = this.sample();
+    const time = performance.now() / 1000;
+    if (smp) {
+      const prev = new Map(smp.a.players.map((p) => [p.id, p]));
+      const seen = new Set<string>();
+      for (const pb of smp.b.players) {
+        const pa = prev.get(pb.id) ?? pb;
+        seen.add(pb.id);
+        this.drawPlayer(pa, pb, smp.k, time);
+      }
+      for (const [id, v] of this.animals) if (!seen.has(id)) { this.scene.remove(v.root); this.animals.delete(id); }
+      this.drawCoins(smp.b, time);
+      smp.b.vaults.forEach((v, i) => {
+        const m = this.vaults[i];
+        m.scale.y = 0.9 + Math.min(0.5, v.bank / 2000);
+        (m.material as THREE.MeshToonMaterial).emissive.set(v.cracked && Math.sin(time * 10) > 0 ? "#ff0000" : "#000000");
+      });
+    }
+    // Camera bám người chơi
+    const me = this.animals.get(this.myId);
+    const target = me ? me.root.position.clone() : new THREE.Vector3();
+    const dist = 7.5;
+    const off = new THREE.Vector3(
+      -Math.sin(this.camYaw) * Math.cos(this.camPitch) * dist,
+      Math.sin(this.camPitch) * dist + 1.5,
+      -Math.cos(this.camYaw) * Math.cos(this.camPitch) * dist,
+    );
+    this.camera.position.lerp(target.clone().add(off), Math.min(1, dt * 12));
+    this.camera.lookAt(target.x, target.y + 1.2, target.z);
+    const fog = this.scene.fog as THREE.FogExp2;
+    fog.density += (this.fogTarget - fog.density) * Math.min(1, dt * 2);
+    this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number) {
+    let v = this.animals.get(b.id);
+    if (!v || v.labelText !== b.name) {
+      if (v) this.scene.remove(v.root);
+      v = makeAnimal(b.animal, b.team, b.name);
+      this.animals.set(b.id, v);
+      this.scene.add(v.root);
+    }
+    v.root.visible = !b.dead;
+    v.root.position.set(a.p[0] + (b.p[0] - a.p[0]) * k, a.p[1] + (b.p[1] - a.p[1]) * k, a.p[2] + (b.p[2] - a.p[2]) * k);
+    const qa = new THREE.Quaternion(...a.q), qb = new THREE.Quaternion(...b.q);
+    v.root.quaternion.copy(qa.slerp(qb, k));
+    v.root.scale.setScalar(b.scale);
+    v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
+    v.head.position.y = this.bigHead ? 0.9 : 0.55;
+    // tay: đấm duỗi tay phải; tóm giơ 2 tay
+    const punch = b.punching ? 1 : 0;
+    v.armR.position.z = 0.05 + punch * 0.55;
+    v.armR.rotation.x = b.grabbing ? -1.4 : punch ? -1.5 : Math.sin(time * 8) * 0.3;
+    v.armL.rotation.x = b.grabbing ? -1.4 : -Math.sin(time * 8) * 0.3;
+    v.bag.visible = b.carry > 0;
+    v.bag.scale.setScalar(0.5 + Math.min(1.2, b.carry / 120));
+    v.stars.visible = b.dazed;
+    v.stars.rotation.z = time * 4;
+    v.ring.visible = b.marked;
+    v.label.material.depthTest = false;
+  }
+
+  private drawCoins(s: Snapshot, time: number) {
+    const seen = new Set<number>();
+    for (const c of s.coins) {
+      seen.add(c.id);
+      let g = this.coins.get(c.id);
+      if (!g) {
+        g = new THREE.Group();
+        const n = Math.min(6, Math.ceil(c.v / 10));
+        for (let i = 0; i < n; i++) {
+          const coin = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14), toon("#ffcc33")), 1.08);
+          coin.position.set((i % 2) * 0.25 - 0.12, 0.05 + i * 0.12, ((i >> 1) % 2) * 0.2 - 0.1);
+          g.add(coin);
+        }
+        g.position.set(...c.p);
+        this.coins.set(c.id, g);
+        this.scene.add(g);
+      }
+      g.rotation.y = time * 2;
+      g.position.y = c.p[1] + 0.15 + Math.sin(time * 3 + c.id) * 0.1;
+    }
+    for (const [id, g] of this.coins) if (!seen.has(id)) { this.scene.remove(g); this.coins.delete(id); }
+  }
+}
