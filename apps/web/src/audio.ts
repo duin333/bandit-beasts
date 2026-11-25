@@ -1,73 +1,114 @@
-// Âm thanh tổng hợp bằng WebAudio: không cần file, tải 0 KB. Thay bằng file .ogg sau nếu muốn.
+// Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án), phát qua WebAudio.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let musicGain: GainNode | null = null;
 let muted = localStorage.getItem("bb.mute") === "1";
+let volumes = { master: 0.8, sfx: 0.9, music: 0.6 };
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+const NAMES = ["ui_click", "ui_hover", "ui_back", "ui_open", "ui_ok", "ui_error", "ui_toggle", "ui_select", "hit", "hit_heavy", "daze", "ringout", "shield", "pop", "lightning", "land", "step", "pickup", "deposit", "steal", "jump", "throw", "chest", "win", "lose", "alarm"];
+
+export function setVolumes(m: number, s: number, mu?: number) {
+  volumes = { master: m, sfx: s, music: mu ?? volumes.music };
+  if (master) master.gain.value = muted ? 0 : volumes.master;
+  if (musicGain) musicGain.gain.value = volumes.music * 0.55;
+}
+
+function load(name: string): Promise<AudioBuffer | null> {
+  const hit = loading.get(name);
+  if (hit) return hit;
+  const p = (async () => {
+    if (!ctx) return null;
+    try {
+      const res = await fetch(`/assets/audio/${name}.ogg`);
+      const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      buffers.set(name, buf);
+      return buf;
+    } catch { return null; }
+  })();
+  loading.set(name, p);
+  return p;
+}
+
+/** Tab ẩn: tạm dừng âm thanh; quay lại thì phát tiếp */
+export function setAudioPaused(p: boolean) { if (!ctx) return; if (p) void ctx.suspend(); else void ctx.resume(); }
 
 /** iOS/Chrome yêu cầu unlock AudioContext ở lần chạm/click đầu tiên */
 export function unlockAudio() {
   if (ctx) return void ctx.resume();
   ctx = new AudioContext();
   master = ctx.createGain();
-  master.gain.value = muted ? 0 : 0.5;
+  master.gain.value = muted ? 0 : volumes.master;
   master.connect(ctx.destination);
+  musicGain = ctx.createGain();
+  musicGain.gain.value = volumes.music * 0.55;
+  musicGain.connect(master);
+  NAMES.forEach((n) => void load(n));
+  if (wantMusic) startMusic();
 }
-addEventListener("pointerdown", unlockAudio, { once: false });
+addEventListener("pointerdown", unlockAudio);
 addEventListener("keydown", unlockAudio);
 
 export function toggleMute() {
   muted = !muted;
   localStorage.setItem("bb.mute", muted ? "1" : "0");
-  if (master) master.gain.value = muted ? 0 : 0.5;
+  if (master) master.gain.value = muted ? 0 : volumes.master;
   return muted;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = "sine", vol = 0.3, slideTo?: number, delay = 0) {
+function play(name: string, vol = 1, rate = 1) {
   if (!ctx || !master) return;
-  const t = ctx.currentTime + delay;
-  const o = ctx.createOscillator();
+  const b = buffers.get(name);
+  if (!b) { void load(name); return; }
+  const src = ctx.createBufferSource();
+  src.buffer = b;
+  src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
   const g = ctx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t);
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(master);
-  o.start(t);
-  o.stop(t + dur + 0.02);
+  g.gain.value = vol * volumes.sfx;
+  src.connect(g).connect(master);
+  src.start();
 }
 
-function noise(dur: number, vol = 0.3, lowpass = 1200) {
-  if (!ctx || !master) return;
-  const len = Math.floor(ctx.sampleRate * dur);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+// ---- nhạc nền menu (lặp) ----
+let wantMusic = false;
+let musicSrc: AudioBufferSourceNode | null = null;
+async function startMusic() {
+  if (!ctx || !musicGain || musicSrc) return;
+  const b = await load("menu");
+  if (!b || !wantMusic || musicSrc || !ctx || !musicGain) return;
   const src = ctx.createBufferSource();
-  src.buffer = buf;
-  const f = ctx.createBiquadFilter();
-  f.type = "lowpass";
-  f.frequency.value = lowpass;
-  const g = ctx.createGain();
-  g.gain.value = vol;
-  src.connect(f).connect(g).connect(master);
-  src.start();
+  src.buffer = b; src.loop = true;
+  src.connect(musicGain); src.start();
+  musicSrc = src;
+}
+export function menuMusic(on: boolean) {
+  wantMusic = on;
+  if (on) void startMusic();
+  else if (musicSrc) { try { musicSrc.stop(); } catch { /* đã dừng */ } musicSrc = null; }
 }
 
 /** vol theo khoảng cách tới camera (0..1) */
 export const sfx = {
-  hit: (v = 1) => { noise(0.12, 0.5 * v, 900); tone(140, 0.15, "sine", 0.5 * v, 60); },
-  daze: (v = 1) => { tone(700, 0.5, "triangle", 0.25 * v, 180); tone(900, 0.35, "sine", 0.12 * v, 1300, 0.1); },
-  pickup: (v = 1) => { tone(1100, 0.07, "square", 0.08 * v); tone(1650, 0.1, "square", 0.08 * v, undefined, 0.06); },
-  deposit: (v = 1) => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, "triangle", 0.18 * v, undefined, i * 0.07)),
-  steal: (v = 1) => { tone(300, 0.25, "sawtooth", 0.15 * v, 900); [880, 1175].forEach((f, i) => tone(f, 0.12, "square", 0.1 * v, undefined, 0.2 + i * 0.1)); },
-  alarm: () => [0, 0.25].forEach((d) => tone(880, 0.18, "square", 0.12, 660, d)),
-  ringout: (v = 1) => { noise(0.5, 0.35 * v, 500); tone(400, 0.4, "sine", 0.2 * v, 80); },
-  jump: (v = 1) => tone(320, 0.12, "sine", 0.1 * v, 640),
-  throw: (v = 1) => { noise(0.25, 0.25 * v, 2500); tone(500, 0.25, "triangle", 0.12 * v, 200); },
-  shield: (v = 1) => tone(1500, 0.3, "sine", 0.2 * v, 2200),
-  pop: (v = 1) => { noise(0.08, 0.4 * v, 4000); tone(900, 0.1, "sine", 0.15 * v, 300); },
-  lightning: (v = 1) => { noise(0.6, 0.6 * v, 3000); tone(80, 0.6, "sawtooth", 0.25 * v, 40); },
-  vote: () => tone(660, 0.1, "triangle", 0.15),
-  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.35, "triangle", 0.2, undefined, i * 0.12)),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.4, "triangle", 0.18, undefined, i * 0.18)),
+  hit: (v = 1) => play(v > 0.8 ? "hit_heavy" : "hit", 0.9 * v),
+  daze: (v = 1) => play("daze", 0.7 * v),
+  pickup: (v = 1) => play("pickup", 0.8 * v),
+  deposit: (v = 1) => { play("deposit", 0.9 * v); play("chest", 0.6 * v); },
+  steal: (v = 1) => play("steal", 0.9 * v),
+  alarm: () => play("alarm", 0.7),
+  ringout: (v = 1) => play("ringout", 0.9 * v),
+  jump: (v = 1) => play("jump", 0.6 * v),
+  throw: (v = 1) => play("throw", 0.8 * v),
+  shield: (v = 1) => play("shield", 0.8 * v),
+  pop: (v = 1) => play("pop", 0.8 * v),
+  lightning: (v = 1) => play("lightning", 1 * v),
+  land: (v = 1) => play("land", 0.8 * v),
+  step: (v = 1) => play("step", 0.4 * v),
+  vote: () => play("ui_select", 0.8),
+  win: () => play("win", 0.9),
+  lose: () => play("lose", 0.9),
+  ui: {
+    click: () => play("ui_click", 0.7), hover: () => play("ui_hover", 0.35), back: () => play("ui_back", 0.7),
+    open: () => play("ui_open", 0.7), ok: () => play("ui_ok", 0.8), error: () => play("ui_error", 0.7),
+    toggle: () => play("ui_toggle", 0.7), select: () => play("ui_select", 0.7),
+  },
 };

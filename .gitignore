@@ -6,3 +6,4 @@ target
 test-ledger
 programs/vendor/*.so
 keys/
+apps/server/data/

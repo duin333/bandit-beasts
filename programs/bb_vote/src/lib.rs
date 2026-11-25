@@ -18,6 +18,16 @@ pub fn quadratic_cost(already: u16, qty: u16) -> u64 {
     (already + 1..=already + qty).map(|n| (n as u64) * (n as u64)).sum::<u64>() * UNIT_LAMPORTS
 }
 
+/// Giá gói donate (lamports), cùng thứ tự với DONATE.packs trong packages/shared: pháo hoa, gọi sự kiện, sự kiện ngay, treo thưởng
+pub const DONATE_PACKS: [u64; 4] = [1_000_000, 5_000_000, 20_000_000, 10_000_000];
+
+/// Chia tiền donate: phần host làm tròn xuống, kho bạc nhận phần còn lại (không có host: 100% kho bạc)
+pub fn donate_split(total: u64, host_pct: u8, has_host: bool) -> (u64, u64) {
+    if !has_host { return (0, total); }
+    let host = total * (host_pct.min(100) as u64) / 100;
+    (host, total - host)
+}
+
 #[program]
 pub mod bb_vote {
     use super::*;
@@ -54,6 +64,23 @@ pub mod bb_vote {
         ballot.count += qty;
         r.paid[option as usize] += qty as u32;
         emit!(VoteCast { round: r.key(), voter: ctx.accounts.voter.key(), option, qty, cost });
+        Ok(())
+    }
+
+    /// Donate on-chain (K9): chia tiền cho host/kho bạc ngay trong chương trình và phát sự kiện `Donated`.
+    /// Server nghe log (logsSubscribe), kiểm treasury/host/số tiền trong sự kiện rồi áp hiệu ứng; nonce do server cấp, dùng một lần.
+    pub fn donate(ctx: Context<Donate>, match_id: [u8; 16], pack: u8, nonce: [u8; 8], host_pct: u8) -> Result<()> {
+        require!((pack as usize) < DONATE_PACKS.len(), VoteError::BadPack);
+        require!(host_pct <= 100, VoteError::BadPct);
+        let total = DONATE_PACKS[pack as usize];
+        let has_host = ctx.accounts.host.is_some();
+        let (host_amt, treasury_amt) = donate_split(total, host_pct, has_host);
+        let sys = ctx.accounts.system_program.to_account_info();
+        transfer(CpiContext::new(sys.clone(), Transfer { from: ctx.accounts.donor.to_account_info(), to: ctx.accounts.treasury.to_account_info() }), treasury_amt)?;
+        if let Some(h) = &ctx.accounts.host {
+            if host_amt > 0 { transfer(CpiContext::new(sys, Transfer { from: ctx.accounts.donor.to_account_info(), to: h.to_account_info() }), host_amt)?; }
+        }
+        emit!(Donated { match_id, donor: ctx.accounts.donor.key(), pack, nonce, host: ctx.accounts.host.as_ref().map(|h| h.key()).unwrap_or_default(), treasury: ctx.accounts.treasury.key(), host_amt, treasury_amt });
         Ok(())
     }
 
@@ -128,6 +155,19 @@ pub struct CastVote<'info> {
 }
 
 #[derive(Accounts)]
+pub struct Donate<'info> {
+    #[account(mut)]
+    pub donor: Signer<'info>,
+    /// CHECK: kho bạc dự án; server đối chiếu với TREASURY_PUBKEY khi đọc sự kiện
+    #[account(mut)]
+    pub treasury: UncheckedAccount<'info>,
+    /// CHECK: ví host/streamer (tuỳ chọn); server đối chiếu với ví host của phòng
+    #[account(mut)]
+    pub host: Option<UncheckedAccount<'info>>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
 pub struct Finalize<'info> {
     #[account(mut, has_one = authority)]
     pub round: Account<'info, VoteRound>,
@@ -147,6 +187,8 @@ pub struct Withdraw<'info> {
 #[event]
 pub struct VoteCast { pub round: Pubkey, pub voter: Pubkey, pub option: u8, pub qty: u16, pub cost: u64 }
 #[event]
+pub struct Donated { pub match_id: [u8; 16], pub donor: Pubkey, pub pack: u8, pub nonce: [u8; 8], pub host: Pubkey, pub treasury: Pubkey, pub host_amt: u64, pub treasury_amt: u64 }
+#[event]
 pub struct RoundFinalized { pub round: Pubkey, pub winner: u8 }
 
 #[error_code]
@@ -156,6 +198,8 @@ pub enum VoteError {
     #[msg("Chưa chốt vòng vote")] NotFinalized,
     #[msg("Hết thời gian vote")] Closed,
     #[msg("Vượt trần phiếu trả phí mỗi ví")] Cap,
+    #[msg("Gói donate không hợp lệ")] BadPack,
+    #[msg("Tỉ lệ chia phải từ 0 đến 100")] BadPct,
 }
 
 #[cfg(test)]
@@ -165,5 +209,11 @@ mod tests {
     fn quadratic() {
         assert_eq!(quadratic_cost(0, 3), 14 * UNIT_LAMPORTS);
         assert_eq!(quadratic_cost(3, 1), 16 * UNIT_LAMPORTS);
+    }
+    #[test]
+    fn donate_split_sums() {
+        for &t in DONATE_PACKS.iter() { for pct in [0u8, 30, 70, 100, 200] { let (h, tr) = donate_split(t, pct, true); assert_eq!(h + tr, t); } }
+        assert_eq!(donate_split(1001, 70, true), (700, 301));
+        assert_eq!(donate_split(1000, 70, false), (0, 1000));
     }
 }

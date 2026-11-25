@@ -1,11 +1,93 @@
 // "Hợp đồng" giữa client và server. Hai bạn chốt file này trước rồi làm song song.
+import type { PingKind, QuickChatId } from "./social";
+import type { Album, ChCounters, PeriodProg } from "./challenges";
+import type { CustomMapSpec } from "./maps/custom";
 import type { AnimalId } from "./animals";
-import type { ModeId } from "./constants";
+import type { DonatePack, ModeId } from "./constants";
 import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
 import type { RosterEntry } from "./codec";
 import type { SkinId } from "./skins";
+import type { FrameId, FxId } from "./cosmetics";
+import type { EmoteId } from "./emotes";
+
+export type Visibility = "public" | "private";
+export type MapMode = "random" | "pick";
+
+/** Cài đặt phòng (không bao giờ chứa mật khẩu) */
+export interface RoomSettings {
+  name: string;
+  visibility: Visibility;
+  mapMode: MapMode;
+  map: MapId;
+  /** Bản đồ host chọn (1–3). Trận đầu = maps[0]; hết trận cả phòng vote trong nhóm này */
+  maps: MapId[];
+  mode: ModeId;
+  bots: boolean;
+  postMatchVote: boolean;
+  /** Biến thể đêm: trời tối, đèn quanh két */
+  night: boolean;
+  /** Thời gian trận (giây). 0 = không giới hạn, chơi đến khi có đội thắng. Mặc định 600 */
+  durationSec: number;
+  /** Chế độ Đại tiệc: 3 hiệp × 3 phút, đội thấp nhất bị loại sau hiệp 1 và 2 */
+  party?: boolean;
+  /** Bản đồ do người chơi tạo (spec 1/4 map, server đã kiểm hợp lệ) — thiếu = dùng map gốc */
+  customMap?: CustomMapSpec | null;
+  /** Donate (K7/K8): host bật/tắt, tỉ lệ chia cho host (0–100), hiện tên người donate, hiện tin nhắn kèm */
+  donate?: boolean;
+  donatePct?: number;
+  donateName?: boolean;
+  donateMsg?: boolean;
+}
+
+export interface RoomInfo {
+  code: string;
+  name: string;
+  host: string;
+  map: MapId | "random";
+  mode: ModeId;
+  humans: number;
+  maxHumans: number;
+  state: "lobby" | "playing";
+  locked: boolean;
+  visibility: Visibility;
+}
+
+/** Trận đang diễn ra cho màn "Xem trận" (không chứa snapshot, chỉ số liệu tóm tắt) */
+export interface LiveInfo {
+  code: string; name: string; host: string; map: MapId; mode: ModeId;
+  timeLeft: number; banks: number[]; viewers: number; hype: number; hypeMax: number;
+  donate: boolean; region: string; humans: number; locked: boolean;
+}
+
+export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; ready: boolean }
+
+export type WeaponKind = "fish" | "bat" | "pan" | "balloon";
+export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon"];
+export type TreasureKind = "normal" | "cursed" | "heavy";
+export const TREASURE_KINDS: TreasureKind[] = ["normal", "cursed", "heavy"];
+export type TreasureState = "incoming" | "ground" | "carried" | "selling" | "thrown";
+export interface TreasureSnap {
+  id: number;
+  state: TreasureState;
+  p: [number, number, number];
+  carrier: string | null;
+  sellTeam: number; // -1 = không
+  sellProgress: number; // 0..1
+  value: number;
+  landAt: number; // giờ server khi chạm đất (state incoming)
+  stolenFrom: number; // -1 = kho thả dù
+  kind?: TreasureKind; // thiếu = normal
+}
+
+export interface TreasureEvent {
+  k: "incoming" | "picked" | "dropped" | "selling" | "sold" | "stolen" | "respawn" | "passed" | "cursed";
+  team?: number;
+  by?: string;
+  p?: [number, number, number];
+  from?: number;
+}
 
 export interface EquipSkin { id: SkinId; asset: string }
 
@@ -13,25 +95,56 @@ export interface InputState {
   seq: number;
   mx: number; // -1..1 trục ngang (đã xoay theo camera ở client)
   mz: number;
-  yaw: number; // hướng nhìn
+  yaw: number; // hướng nhìn / ngắm của camera (đấm, chộp, lao dùng hướng này)
+  by?: number; // hướng thân thú (quay theo hướng chạy); thiếu thì dùng yaw
   jump: boolean;
   run: boolean;
   punch: boolean;
   grab: boolean; // giữ để tóm, thả để ném
   dive: boolean;
   interact: boolean; // E: gửi/đột nhập két
+  /** "đã nhấn kể từ lần gửi trước" (latch): không mất cú bấm nhanh hơn chu kỳ gửi 30Hz */
+  jp?: boolean; pp?: boolean; gp?: boolean; dp?: boolean;
+  vt?: number; // thời điểm server mà client đang nhìn thấy (lag compensation)
 }
 
 // ===== Client → Server =====
 export type C2S =
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin }
-  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin }
+  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId }
+  | { t: "practice"; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId }
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
+  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; password?: string }
+  | { t: "listRooms" }
+  | { t: "setRoom"; patch: Partial<RoomSettings> & { password?: string | null } }
+  | { t: "kick"; playerId: string }
+  | { t: "setTeam"; playerId: string; team: number }
+  | { t: "ready"; on: boolean }
+  | { t: "pickAnimal"; animal: AnimalId }
+  | { t: "likeMap"; id: string }
+  | { t: "voteMap"; map: MapId }
+  | { t: "leaveRoom" }
+  | { t: "inputs"; l: InputState[] } // lô các bước input 60Hz (mỗi bước = 1 tick server)
+  | { t: "resume"; code: string; token: string } // vào lại trận sau khi rớt mạng (N5)
+  | { t: "payNonce" } // xin nonce thanh toán do server cấp (cần đã SIWS)
   | { t: "buySkin"; skin: SkinId; nonce: string; signature: string }
-  | { t: "spectate"; code: string }
+  | { t: "buyCos"; kind: "frame" | "fx" | "emote"; id: string; nonce: string; signature: string }
+  | { t: "listLive" }
+  | { t: "spectate"; code: string; fid?: string } // fid: mã ẩn danh lưu cục bộ để giữ Điểm Fan khi không có ví
+  | { t: "cheer"; team: number }
+  | { t: "overlaySub"; code: string; key: string }
+  | { t: "donateIntent"; pack: DonatePack; nonce: string; msg?: string; event?: EventId }
+  | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId }
+  | { t: "hostCmd"; cmd: "pauseDonate" | "resumeDonate" | "cancelPredict" | "overlayLink" }
+  | { t: "predict"; qid: string; option: number; points: number }
+  | { t: "specAct" } // khán giả báo còn đang xem (chống treo máy lấy Điểm Fan)
   | { t: "start" }
   | { t: "input"; i: InputState }
   | { t: "voteAug"; cardId: string }
   | { t: "voteEvent"; option: EventId }
+  | { t: "chat"; text: string }
+  | { t: "emote"; id: EmoteId }
+  | { t: "ping"; k: PingKind; p: [number, number, number] }
+  | { t: "qc"; code: QuickChatId }
   | { t: "paidVote"; signature: string; option: EventId; qty: number }
   | { t: "siwsNonce" }
   | { t: "siwsVerify"; pubkey: string; message: string; signature: string };
@@ -43,8 +156,11 @@ export interface PlayerSnap {
   team: number;
   animal: AnimalId;
   skin?: SkinId;
+  frame?: FrameId;
+  fx?: FxId;
   p: [number, number, number];
   q: [number, number, number, number];
+  v?: [number, number, number]; // vận tốc (m/s): dự đoán phía client dùng để đồng bộ lại chính xác
   carry: number;
   dazed: boolean;
   dead: boolean;
@@ -55,15 +171,23 @@ export interface PlayerSnap {
   scale: number;
   bot: boolean;
   invis?: boolean; // S10 Bóng Đêm
-  weapon?: boolean; // M05 cầm cá khô
+  weapon?: boolean; // đang cầm vũ khí nhặt trên map
+  wk?: WeaponKind; // loại vũ khí (thiếu = cá khô)
+  hang?: boolean; // đang bám mép bục (V4 §3.5)
+  stam?: number; // thể lực hiện tại (0..255, làm tròn) cho dự đoán bám mép
+  treasure?: boolean; // đang ôm kho báu
   decoy?: boolean; // S17 bản sao giả (chỉ server biết là giả, client hiển thị như thường)
 }
+
+export type PredKind = "winner" | "nextSold" | "vaultRaid" | "event";
+/** Câu hỏi dự đoán (chỉ dùng Điểm Fan). lockIn: số giây còn lại trước khi khoá (≤0 = đã khoá) */
+export interface PredictionQ { id: string; kind: PredKind; title: string; options: string[]; state: "open" | "locked" | "resolved" | "void"; lockIn: number; pool: number[]; result?: number; team?: number }
 
 export interface Hazard { id: number; k: "balloon" | "crate" | "tornado"; p: [number, number, number] }
 
 export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate";
 /** Sự kiện hình ảnh/âm thanh một lần (client phát hiệu ứng) */
-export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number }
+export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number; by?: string }
 
 export interface Snapshot {
   t: "snap";
@@ -73,6 +197,7 @@ export interface Snapshot {
   vaults: { team: number; bank: number; cracked: boolean }[];
   fx: Fx[];
   hazards: Hazard[];
+  treasures: TreasureSnap[];
   zone: number | null; // M11: nửa cạnh vùng an toàn
   collapsed: boolean; // M08: bục/cầu đang sập
   ackSeq: number;
@@ -88,18 +213,51 @@ export interface CardView {
 
 export type S2C =
   | { t: "welcome"; id: string; profile: FeatureProfile; treasury: string | null; explorerCluster: string }
-  | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId }[] }
-  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId }
+  | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: LobbyPlayer[]; room: RoomSettings; locked: boolean; spectators: number }
+  | { t: "rooms"; public: RoomInfo[]; lan: RoomInfo[] }
+  | { t: "live"; matches: LiveInfo[] }
+  | { t: "kicked" }
+  | { t: "left" }
+  | { t: "mapVote"; options: MapId[]; endsAt: number; tally: Record<string, number>; auto: boolean }
+  | { t: "nextMatch"; map: MapId }
+  | { t: "levers"; mask: number }
+  | { t: "foam"; guns: [number, number, number][]; proj: [number, number, number][]; held: { id: string; ammo: number }[] }
+  | { t: "chat"; from: string; name: string; team: number; text: string }
+  | { t: "emote"; from: string; id: EmoteId }
+  | { t: "party"; round: number; rounds: number; banks: number[]; eliminated: number[]; out?: number; next?: MapId; champion?: number }
+  | { t: "bounty"; ids: string[] } // người đang bị treo thưởng (rỗng = hết)
+  | { t: "ping"; from: string; name: string; team: number; k: PingKind; p: [number, number, number] }
+  | { t: "qc"; from: string; name: string; team: number; code: QuickChatId }
+  | { t: "treasureEvent"; e: TreasureEvent }
+  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec }
   | Snapshot
   | { t: "roster"; entries: RosterEntry[] }
   | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
   | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }
   | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null; program: string | null; round: string | null }
+  | { t: "hype"; v: number; max: number }
+  | { t: "donateCfg"; matchId: string; open: boolean; hostPct: number; hasHost: boolean; host: string | null; treasury: string | null; program: string | null; cdLeft: number }
+  | { t: "topFans"; list: { who: string; points: number }[] }
+  | { t: "overlayKey"; code: string; key: string }
+  | { t: "donated"; who: string; pack: DonatePack; msg?: string; sig: string; ev?: EventId }
+  | { t: "prediction"; q: PredictionQ }
+  | { t: "predResult"; qid: string; correct: number; stake: number; payout: number }
+  | { t: "crowdEvent"; option: EventId; by: "hype" }
+  | { t: "fan"; points: number }
+  | { t: "crowd"; n: number; cheers: number[] }
   | { t: "eventResult"; window: number; option: EventId; tally: Record<string, number> }
   | { t: "eventEnd"; option: EventId }
   | { t: "toast"; msg: string; kind?: "info" | "warn" | "good" }
-  | { t: "end"; winner: number; banks: number[]; seedReveal: string }
+  | { t: "end"; replayId?: string; partyMid?: boolean; winner: number; banks: number[]; seedReveal: string; telemetry?: { drops: number; sold: number[]; stolen: number } }
   | { t: "siwsNonce"; nonce: string; message: string }
   | { t: "siwsOk"; pubkey: string; token: string }
+  | { t: "resumeToken"; code: string; token: string }
+  | { t: "resumed"; id: string }
+  | { t: "payNonce"; nonce: string }
+  | { t: "stats"; stats: Record<"matches" | "wins" | "sold" | "emotes" | "challenges", number> }
+  | { t: "mstats"; animal: AnimalId; s: Partial<ChCounters> } // số liệu của riêng bạn trong trận vừa xong (thử thách/album)
+  | { t: "prog"; prog: PeriodProg; album: Album } // tiến trình thử thách + album lưu theo ví
+  | { t: "skinsOwned"; items: { skin: SkinId; asset: string }[] }
+  | { t: "cosOwned"; kind: "frame" | "fx" | "emote"; id: string }
   | { t: "nftMinted"; kind: "badge" | "skin"; asset: string; signature: string; skin?: SkinId; cluster: string }
   | { t: "error"; code: string; msg: string };

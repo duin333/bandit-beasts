@@ -1,0 +1,238 @@
+// Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán kiểu pari-mutuel (chỉ bằng Điểm Fan).
+// Server là nguồn sự thật: client chỉ hiển thị. Gắn vào Match (tick, sự kiện rương, vote sự kiện, kết thúc trận).
+import { CROWD, DONATE, EVENTS, EVENT_VOTE_SEC, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
+import { addFan, getFan } from "./fanstore.js";
+import type { Match } from "./match.js";
+
+interface Bet { id: string; key: string; option: number; stake: number }
+interface Q extends PredictionQ { lockAt: number; resolveAt?: number; bets: Bet[]; raided?: boolean; opened: number }
+interface Member { key: string; send: (m: S2C) => void; lastAct: number; watchedAt: number; cheers: number; cheerAt: number }
+
+export class Crowd {
+  hype = 0;
+  cheers = [0, 0, 0, 0];
+  events = 0;
+  private lastEventAt = -1e9;
+  private qs: Q[] = [];
+  private qSeq = 0;
+  private members = new Map<string, Member>();
+  private lastDecay = 0;
+  private lastSent = { hype: -1, crowd: "" };
+  private nextRaidAt = 0;
+  private lastTop = -1e9;
+  private donEvents = 0;
+  private donEventAt = -1e9;
+  private nowBy = new Map<string, number>();
+  private winnerOpened = false;
+  /** Số giây trễ của snapshot gửi khán giả */
+  delaySec = process.env.SPECTATOR_DELAY_SEC !== undefined ? Number(process.env.SPECTATOR_DELAY_SEC) : CROWD.delaySec;
+  constructor(private m: Match) {}
+
+  get count() { return this.members.size; }
+  private now() { return this.m.time; }
+
+  join(id: string, key: string, send: (m: S2C) => void) {
+    this.members.set(id, { key, send, lastAct: this.now(), watchedAt: this.now(), cheers: 0, cheerAt: -1e9 });
+    this.addHype(CROWD.joinHype);
+    send({ t: "fan", points: getFan(key) });
+    send(this.donateCfg());
+    for (const q of this.qs) if (q.state === "open" || q.state === "locked") send({ t: "prediction", q: this.view(q) });
+    this.pushCrowd(true);
+  }
+  /** Overlay OBS: nhận trạng thái hiện tại rồi các thay đổi (qua Match.broadcast / pushQ) */
+  joinOverlay(send: (m: S2C) => void) {
+    send({ t: "hype", v: Math.round(this.hype), max: CROWD.hypeMax });
+    send({ t: "crowd", n: this.members.size, cheers: [...this.cheers] });
+    send(this.donateCfg());
+    send(this.topFans());
+    for (const q of this.qs) if (q.state === "open" || q.state === "locked") send({ t: "prediction", q: this.view(q) });
+  }
+  topFans(): S2C {
+    const list = [...this.members.values()].map((mb) => ({ who: mb.key.startsWith("w:") ? `${mb.key.slice(2, 6)}…${mb.key.slice(-4)}` : "Khán giả", points: getFan(mb.key) })).sort((a, b) => b.points - a.points).slice(0, 5);
+    return { t: "topFans", list };
+  }
+  keyOf(id: string) { return this.members.get(id)?.key; }
+  leave(id: string) { this.members.delete(id); this.pushCrowd(true); }
+  act(id: string) { const mb = this.members.get(id); if (mb) mb.lastAct = this.now(); }
+
+  private addHype(n: number) { this.hype = Math.min(CROWD.hypeMax, this.hype + n); }
+
+  cheer(id: string, team: number) {
+    const mb = this.members.get(id);
+    if (!mb || this.m.state !== "playing" || !Number.isInteger(team) || team < 0 || team > 3) return;
+    if (this.now() - mb.cheerAt < CROWD.cheerCdSec || mb.cheers >= CROWD.cheerMaxPerMatch) return;
+    mb.cheerAt = this.now(); mb.cheers++; mb.lastAct = this.now();
+    this.cheers[team]++;
+    this.addHype(CROWD.cheerHype);
+    mb.send({ t: "fan", points: addFan(mb.key, CROWD.cheerFan) });
+    this.pushCrowd(true);
+  }
+
+  // ---------- Donate (K7) ----------
+  donateOpen() { return this.m.donate.on && !this.m.donate.paused && this.m.state === "playing"; }
+  /** Người đang chơi (theo kết nối hoặc theo ví) không được donate trong chính trận (chống pay-to-win) */
+  isPlayerWallet(wallet: string) { return [...this.m.players.values()].some((p) => !p.bot && p.wallet === wallet); }
+  donateCfg(): S2C {
+    const hw = this.m.hostWallet();
+    return { t: "donateCfg", matchId: this.m.id, open: this.donateOpen(), hostPct: this.m.donate.pct, hasHost: !!hw, host: hw, treasury: process.env.TREASURY_PUBKEY ?? null, program: process.env.BB_VOTE_PROGRAM_ID ?? null, cdLeft: Math.max(0, Math.ceil(this.donEventAt + DONATE.eventCdSec - this.now())) };
+  }
+  pushDonateCfg() { const c = this.donateCfg(); for (const mb of this.members.values()) mb.send(c); for (const o of this.m.overlays.values()) o(c); }
+  /** Áp dụng gói sau khi giao dịch đã được xác minh. Trả về sự kiện đã kích hoạt (nếu có) */
+  applyDonation(id: string, wallet: string, pack: DonatePack, rawMsg: string | undefined, event: EventId | undefined, sig: string): EventId | undefined {
+    const mb = this.members.get(id), def = DONATE.packs[pack], t = this.now();
+    const who = this.m.donate.showName ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Ẩn danh";
+    let fired: EventId | undefined;
+    this.addHype(def.hype);
+    const cdOk = t - this.donEventAt >= DONATE.eventCdSec && this.donEvents < DONATE.maxEvents && t < this.m.durationSec - CROWD.endGuardSec;
+    if (pack === "call" && event && this.m.donateVote(event, DONATE.callVotes)) fired = undefined; // chỉ cộng phiếu
+    if (pack === "now" && this.hype >= CROWD.hypeMax && cdOk && (this.nowBy.get(wallet) ?? 0) < DONATE.maxNowPerWallet) {
+      const pool = this.m.map.allowedEvents.filter((e) => !this.m.activeEvents.has(e));
+      const pick = event && pool.includes(event) ? event : pool[Math.floor(this.m.rand() * pool.length)];
+      if (pick) { fired = pick; this.donEvents++; this.donEventAt = t; this.hype = 0; this.nowBy.set(wallet, (this.nowBy.get(wallet) ?? 0) + 1); this.m.activateEvent(pick); this.m.broadcast({ t: "crowdEvent", option: pick, by: "hype" }); this.m.toastAll(`${who} gọi "${EVENTS[pick].name}"!`, "warn"); }
+    }
+    if (pack === "bounty") this.m.donateBounty(who);
+    const text = this.m.donate.showMsg && rawMsg ? String(rawMsg).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, DONATE.msgMax) : "";
+    this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig, ev: fired });
+    if (mb) mb.lastAct = t;
+    this.pushCrowd(true); this.pushDonateCfg();
+    return fired;
+  }
+
+  // ---------- Dự đoán ----------
+  private view(q: Q): PredictionQ {
+    return { id: q.id, kind: q.kind, title: q.title, options: q.options, state: q.state, lockIn: Math.max(0, +(q.lockAt - this.now()).toFixed(1)), pool: q.pool, result: q.result, team: q.team };
+  }
+  private open(kind: PredictionQ["kind"], title: string, options: string[], lockAt: number, extra: Partial<Q> = {}): Q {
+    const q: Q = { id: `q${++this.qSeq}`, kind, title, options, state: "open", lockIn: 0, pool: options.map(() => 0), lockAt, bets: [], opened: this.now(), ...extra };
+    this.qs.push(q);
+    this.pushQ(q);
+    return q;
+  }
+  private pushQ(q: Q) { const m = { t: "prediction", q: this.view(q) } as const; for (const mb of this.members.values()) mb.send(m); for (const o of this.m.overlays.values()) o(m); }
+
+  predict(id: string, qid: string, option: number, points: number) {
+    const mb = this.members.get(id);
+    const q = this.qs.find((x) => x.id === qid);
+    if (!mb || !q || q.state !== "open" || this.now() >= q.lockAt || !Number.isInteger(option) || option < 0 || option >= q.options.length) return;
+    let pts = Math.floor(points);
+    if (!(pts >= 1)) return;
+    const mine = q.bets.filter((b) => b.id === id);
+    if (mine.length && mine[0].option !== option) return; // một câu chỉ đặt một lựa chọn
+    pts = Math.min(pts, CROWD.maxStake - mine.reduce((s, b) => s + b.stake, 0), getFan(mb.key));
+    if (pts < 1) return;
+    mb.send({ t: "fan", points: addFan(mb.key, -pts) });
+    const ex = mine[0];
+    if (ex) ex.stake += pts; else q.bets.push({ id, key: mb.key, option, stake: pts });
+    q.pool[option] += pts;
+    mb.lastAct = this.now();
+    this.addHype(CROWD.predictHype);
+    this.pushQ(q);
+  }
+
+  /** Host huỷ mọi dự đoán đang mở/khoá: hoàn điểm */
+  cancelAll() { for (const q of this.qs) if (q.state === "open" || q.state === "locked") this.resolve(q, null); }
+  private resolve(q: Q, result: number | null) {
+    if (q.state === "resolved" || q.state === "void") return;
+    const total = q.pool.reduce((a, b) => a + b, 0);
+    const winTotal = result === null ? 0 : q.pool[result] ?? 0;
+    const sides = q.pool.filter((p) => p > 0).length;
+    if (result === null || winTotal === 0 || sides < 2) { // không ai đúng hoặc chỉ một phía đặt: hoàn điểm
+      q.state = "void";
+      for (const b of q.bets) { const mb = this.members.get(b.id); const pts = addFan(b.key, b.stake); mb?.send({ t: "fan", points: pts }); mb?.send({ t: "predResult", qid: q.id, correct: result ?? -1, stake: b.stake, payout: b.stake }); }
+    } else {
+      q.state = "resolved"; q.result = result;
+      for (const b of q.bets) {
+        const mb = this.members.get(b.id);
+        const payout = b.option === result ? Math.floor((b.stake * total) / winTotal) : 0;
+        if (payout) { const pts = addFan(b.key, payout); mb?.send({ t: "fan", points: pts }); }
+        mb?.send({ t: "predResult", qid: q.id, correct: result, stake: b.stake, payout });
+      }
+    }
+    this.pushQ(q);
+    // dọn câu cũ
+    setTimeout(() => { this.qs = this.qs.filter((x) => x !== q); }, 15000).unref?.();
+  }
+
+  /** Câu hỏi theo trạng thái trận */
+  private updateQuestions() {
+    const t = this.now();
+    if (!this.winnerOpened) {
+      this.winnerOpened = true;
+      this.open("winner", "Đội nào thắng trận?", TEAM_NAMES.slice(0, 4), CROWD.winnerLockSec);
+    }
+    for (const q of this.qs) {
+      if (q.state === "open" && t >= q.lockAt) { q.state = "locked"; this.pushQ(q); }
+      if (q.kind === "vaultRaid" && q.resolveAt && t >= q.resolveAt && (q.state === "locked" || q.state === "open")) this.resolve(q, q.raided ? 0 : 1);
+    }
+    // Két đội dẫn bị cướp trong 60s tới?
+    if (t >= this.nextRaidAt && !this.qs.some((q) => q.kind === "vaultRaid" && (q.state === "open" || q.state === "locked"))) {
+      const banks = this.m.vaults.map((v) => Math.floor(v.bank));
+      const top = Math.max(...banks), second = [...banks].sort((a, b) => b - a)[1];
+      if (top >= 2 && top - second >= 2 && banks.filter((b) => b === top).length === 1) {
+        const team = banks.indexOf(top);
+        this.open("vaultRaid", `Két đội ${TEAM_NAMES[team]} có bị cướp trong ${CROWD.raidWindowSec} giây tới?`, ["Có", "Không"], t + CROWD.raidLockSec, { team, resolveAt: t + CROWD.raidWindowSec });
+        this.nextRaidAt = t + CROWD.raidWindowSec + 30;
+      }
+    }
+  }
+
+  onTreasure(e: TreasureEvent) {
+    const t = this.now();
+    if (e.k === "incoming" && !this.qs.some((q) => q.kind === "nextSold" && (q.state === "open" || q.state === "locked"))) {
+      this.open("nextSold", "Đội nào bán Kho Báu kế tiếp?", TEAM_NAMES.slice(0, 4), t + 8 + CROWD.soldLockAfterLandSec);
+    } else if (e.k === "sold" && e.team !== undefined) {
+      for (const q of this.qs) if (q.kind === "nextSold" && (q.state === "open" || q.state === "locked")) this.resolve(q, e.team);
+    } else if (e.k === "stolen" && e.from !== undefined) {
+      for (const q of this.qs) if (q.kind === "vaultRaid" && q.team === e.from && t >= q.opened) q.raided = true;
+    }
+  }
+  onEventVote(options: EventId[]) {
+    this.open("event", "Sự kiện nào sẽ được chọn?", options.map((o) => EVENTS[o].name), this.now() + EVENT_VOTE_SEC - CROWD.eventLockBeforeEndSec, { opts: options } as Partial<Q>);
+    (this.qs[this.qs.length - 1] as Q & { opts?: EventId[] }).opts = options;
+  }
+  onEventResult(option: EventId) {
+    for (const q of this.qs as (Q & { opts?: EventId[] })[]) if (q.kind === "event" && q.opts && (q.state === "open" || q.state === "locked")) this.resolve(q, q.opts.indexOf(option));
+  }
+  onEnd(winner: number) {
+    for (const q of this.qs) {
+      if (q.kind === "winner") {
+        this.resolve(q, winner);
+        for (const b of q.bets) if (b.option === winner) { const mb = this.members.get(b.id); const pts = addFan(b.key, CROWD.winnerBonusFan); mb?.send({ t: "fan", points: pts }); }
+      } else this.resolve(q, null);
+    }
+  }
+
+  // ---------- Tick ----------
+  tick() {
+    const t = this.now();
+    if (t - this.lastDecay >= CROWD.hypeDecayEverySec) { this.lastDecay = t; this.hype = Math.max(0, this.hype - 1); }
+    this.updateQuestions();
+    // Điểm Fan theo phút xem (chỉ khi còn tương tác trong 5 phút gần nhất)
+    for (const mb of this.members.values()) {
+      if (t - mb.watchedAt >= CROWD.watchEverySec) {
+        mb.watchedAt = t;
+        if (t - mb.lastAct <= CROWD.activeWindowSec) mb.send({ t: "fan", points: addFan(mb.key, CROWD.watchFan) });
+      }
+    }
+    // Thanh Hype đầy → Sự kiện Khán giả (đối xứng, tối đa 2 lần/trận, cách ≥ 90s, không trong 60s cuối)
+    if (this.hype >= CROWD.hypeMax && this.events < CROWD.maxCrowdEvents && t - this.lastEventAt >= CROWD.crowdEventGapSec && t < this.m.durationSec - CROWD.endGuardSec) {
+      const pool = this.m.map.allowedEvents.filter((e) => !this.m.activeEvents.has(e));
+      if (pool.length) {
+        const option = pool[Math.floor(this.m.rand() * pool.length)];
+        this.events++; this.lastEventAt = t; this.hype = 0;
+        this.m.activateEvent(option);
+        this.m.broadcast({ t: "crowdEvent", option, by: "hype" });
+        this.m.toastAll(`Khán giả gọi "${EVENTS[option].name}"!`, "warn");
+      }
+    }
+    if (this.m.overlays.size && t - this.lastTop >= 10) { this.lastTop = t; const f = this.topFans(); for (const o of this.m.overlays.values()) o(f); }
+    this.pushCrowd(false);
+  }
+
+  private pushCrowd(force: boolean) {
+    const h = Math.round(this.hype);
+    if (force || h !== this.lastSent.hype) { this.lastSent.hype = h; this.m.broadcast({ t: "hype", v: h, max: CROWD.hypeMax }); }
+    const c = `${this.members.size}:${this.cheers.join(",")}`;
+    if (force || c !== this.lastSent.crowd) { this.lastSent.crowd = c; this.m.broadcast({ t: "crowd", n: this.members.size, cheers: [...this.cheers] }); }
+  }
+}

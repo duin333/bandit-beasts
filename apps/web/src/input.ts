@@ -1,6 +1,7 @@
 // Input trừu tượng (InputAction) → bàn phím/chuột, cảm ứng. Gamepad thêm sau cùng chỗ này.
 import type { InputState } from "@bb/shared";
 import type { GameScene } from "./scene";
+import { settings } from "./settings";
 
 export class Input {
   keys = new Set<string>();
@@ -8,6 +9,8 @@ export class Input {
   mouseR = false;
   touch = { mx: 0, mz: 0, btn: new Set<string>() };
   seq = 0;
+  /** nhấn-từ-lần-gửi-trước (latch) cho nhảy/đấm/tóm/lặn: không mất cú bấm ngắn hơn chu kỳ gửi */
+  private latch = { jump: false, punch: false, grab: false, dive: false };
   isTouch = matchMedia("(pointer:coarse)").matches;
   enabled = false;
   private lastTouchCam: { id: number; x: number; y: number } | null = null;
@@ -15,6 +18,7 @@ export class Input {
   constructor(private canvas: HTMLCanvasElement, private gs: GameScene, private onPointerLockHint: (show: boolean) => void) {
     addEventListener("keydown", (e) => {
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      if (!e.repeat) { if (e.code === "Space") this.latch.jump = true; else if (e.code === "KeyJ") this.latch.punch = true; else if (e.code === "KeyK") this.latch.grab = true; else if (e.code === "ControlLeft" || e.code === "KeyC") this.latch.dive = true; }
       this.keys.add(e.code);
       if (["Space", "ControlLeft", "Tab"].includes(e.code) && this.enabled) e.preventDefault();
     });
@@ -24,8 +28,8 @@ export class Input {
     canvas.addEventListener("mousedown", (e) => {
       if (!this.enabled) return;
       if (document.pointerLockElement !== canvas && !this.isTouch) canvas.requestPointerLock?.();
-      if (e.button === 0) this.mouseL = true;
-      if (e.button === 2) this.mouseR = true;
+      if (e.button === 0) { this.mouseL = true; this.latch.punch = true; }
+      if (e.button === 2) { this.mouseR = true; this.latch.grab = true; }
     });
     addEventListener("mouseup", (e) => {
       if (e.button === 0) this.mouseL = false;
@@ -33,9 +37,11 @@ export class Input {
     });
     addEventListener("mousemove", (e) => {
       if (document.pointerLockElement !== canvas) return;
-      gs.camYaw -= e.movementX * 0.0035;
-      gs.camPitch = Math.max(-0.2, Math.min(1.2, gs.camPitch + e.movementY * 0.0035));
+      const sens = 0.0035 * settings.sensitivity;
+      gs.camYaw -= e.movementX * sens;
+      gs.camPitch = Math.max(-0.2, Math.min(1.2, gs.camPitch + e.movementY * sens * (settings.invertY ? -1 : 1)));
     });
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); gs.camZoom = Math.max(0.45, Math.min(1.5, gs.camZoom * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
     document.addEventListener("pointerlockchange", () => this.onPointerLockHint(this.enabled && !this.isTouch && document.pointerLockElement !== canvas));
     if (this.isTouch) this.setupTouch();
   }
@@ -61,7 +67,7 @@ export class Input {
     stick.addEventListener("touchcancel", endStick);
     document.querySelectorAll<HTMLButtonElement>(".tb").forEach((b) => {
       const k = b.dataset.k!;
-      b.addEventListener("touchstart", (e) => { this.touch.btn.add(k); e.preventDefault(); });
+      b.addEventListener("touchstart", (e) => { if (k === "grab" && settings.grabToggle) { this.grabLock = !this.grabLock; b.classList.toggle("on", this.grabLock); if (this.grabLock) this.latch.grab = true; e.preventDefault(); return; } this.touch.btn.add(k); if (k === "jump") this.latch.jump = true; else if (k === "punch") this.latch.punch = true; else if (k === "grab") this.latch.grab = true; else if (k === "dive") this.latch.dive = true; e.preventDefault(); });
       b.addEventListener("touchend", (e) => { this.touch.btn.delete(k); e.preventDefault(); });
     });
     // Vuốt nửa phải màn hình để xoay camera
@@ -70,6 +76,13 @@ export class Input {
       if (t.clientX > innerWidth / 2) this.lastTouchCam = { id: t.identifier, x: t.clientX, y: t.clientY };
     });
     this.canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length >= 2) { // chụm 2 ngón để zoom camera
+        const a = e.touches[0], b = e.touches[1], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (this.pinchD > 0) this.gs.camZoom = Math.max(0.45, Math.min(1.5, this.gs.camZoom * (this.pinchD / d)));
+        this.pinchD = d;
+        return;
+      }
+      this.pinchD = 0;
       for (const t of e.changedTouches) if (this.lastTouchCam && t.identifier === this.lastTouchCam.id) {
         this.gs.camYaw -= (t.clientX - this.lastTouchCam.x) * 0.008;
         this.gs.camPitch = Math.max(-0.2, Math.min(1.2, this.gs.camPitch + (t.clientY - this.lastTouchCam.y) * 0.006));
@@ -77,36 +90,75 @@ export class Input {
         this.lastTouchCam.y = t.clientY;
       }
     });
-    this.canvas.addEventListener("touchend", () => (this.lastTouchCam = null));
+    this.canvas.addEventListener("touchend", () => { this.lastTouchCam = null; this.pinchD = 0; });
   }
 
   /** input hiện tại mà không tăng seq (dùng cho dự đoán mỗi frame) */
+  private pinchD = 0;
+  private bodyYaw = 0; private bodyInit = false;
+  /** hướng thân thú hiện tại (cho hiển thị dự đoán) */
+  bodyYawNow() { return this.bodyInit ? this.bodyYaw : this.gs.camYaw; }
   peek(): InputState {
-    const i = this.read();
+    const i = this.read(false);
     this.seq--;
     i.seq = this.seq;
     return i;
   }
 
-  read(): InputState {
+  /** cảm ứng: Chộp đang được "khoá giữ" (chạm một lần để giữ, chạm lại để thả) */
+  private grabLock = false;
+  clearLocks() { this.grabLock = false; document.querySelectorAll(".tb.on").forEach((b) => b.classList.remove("on")); }
+  private padPrev: boolean[] = [];
+  /**
+   * Tay cầm (Standard Gamepad): cần trái = di chuyển, cần phải = xoay camera,
+   * A = nhảy · X = đấm · Y = chộp · B = lao · LB = tương tác (E) · RB/L3/RT = chạy.
+   */
+  private pad(consume: boolean) {
+    const g = navigator.getGamepads?.().find((x) => x && x.connected && x.mapping === "standard") ?? null;
+    if (!g) { this.padPrev = []; return { f: 0, r: 0, run: false, jump: false, punch: false, grab: false, dive: false, interact: false }; }
+    const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
+    const down = g.buttons.map((b) => b.pressed || b.value > 0.5);
+    if (consume) {
+      const rx = dz(g.axes[2] ?? 0), ry = dz(g.axes[3] ?? 0), sens = settings.sensitivity;
+      this.gs.camYaw -= rx * 2.6 * sens / 60;
+      this.gs.camPitch = Math.max(-0.2, Math.min(1.2, this.gs.camPitch + ry * 1.8 * sens / 60 * (settings.invertY ? -1 : 1)));
+      const edge = (i: number) => down[i] && !this.padPrev[i];
+      if (edge(0)) this.latch.jump = true; if (edge(2)) this.latch.punch = true; if (edge(3)) this.latch.grab = true; if (edge(1)) this.latch.dive = true;
+      this.padPrev = down;
+    }
+    return { f: -dz(g.axes[1] ?? 0), r: dz(g.axes[0] ?? 0), run: !!(down[5] || down[10] || down[7]), jump: !!down[0], punch: !!down[2], grab: !!down[3], dive: !!down[1], interact: !!down[4] };
+  }
+
+  read(consume = true): InputState {
     const k = this.keys, tb = this.touch.btn;
-    let f = (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) + this.touch.mz;
-    let r = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0) + this.touch.mx;
+    const pd = this.pad(consume);
+    let f = (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) + this.touch.mz + pd.f;
+    let r = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0) + this.touch.mx + pd.r;
     const l = Math.hypot(f, r);
     if (l > 1) { f /= l; r /= l; }
     const yaw = this.gs.camYaw;
     // tiến = (sin yaw, cos yaw); phải = (-cos yaw, sin yaw)
     const mx = Math.sin(yaw) * f - Math.cos(yaw) * r;
     const mz = Math.cos(yaw) * f + Math.sin(yaw) * r;
+    // M4: thân thú quay dần về hướng chạy (14 rad/s); đang đấm/chộp/lao thì quay về hướng ngắm
+    if (consume) {
+      const aiming = this.mouseL || this.mouseR || this.latch.punch || this.latch.grab || this.latch.dive || k.has("KeyJ") || k.has("KeyK") || tb.has("punch") || tb.has("grab") || tb.has("dive") || pd.punch || pd.grab || pd.dive || this.grabLock;
+      const want = aiming ? yaw : Math.hypot(mx, mz) > 0.1 ? Math.atan2(mx, mz) : this.bodyYaw;
+      let d = want - this.bodyYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      this.bodyYaw += Math.max(-14 / 60, Math.min(14 / 60, d));
+      if (!this.bodyInit) { this.bodyYaw = yaw; this.bodyInit = true; }
+    }
     const touchRun = Math.hypot(this.touch.mx, this.touch.mz) > 0.95;
+    const L = this.latch, jp = L.jump, pp = L.punch, gp = L.grab, dp = L.dive;
+    if (consume) L.jump = L.punch = L.grab = L.dive = false;
     return {
-      seq: ++this.seq, mx, mz, yaw,
-      jump: k.has("Space") || tb.has("jump"),
-      run: k.has("ShiftLeft") || k.has("ShiftRight") || touchRun,
-      punch: this.mouseL || k.has("KeyJ") || tb.has("punch"),
-      grab: this.mouseR || k.has("KeyK") || tb.has("grab"),
-      dive: k.has("ControlLeft") || k.has("KeyC") || tb.has("dive"),
-      interact: k.has("KeyE") || tb.has("interact"),
+      seq: ++this.seq, mx, mz, yaw, by: this.bodyYaw, jp, pp, gp, dp,
+      jump: k.has("Space") || tb.has("jump") || pd.jump,
+      run: k.has("ShiftLeft") || k.has("ShiftRight") || touchRun || pd.run,
+      punch: this.mouseL || k.has("KeyJ") || tb.has("punch") || pd.punch,
+      grab: this.mouseR || k.has("KeyK") || tb.has("grab") || pd.grab || this.grabLock,
+      dive: k.has("ControlLeft") || k.has("KeyC") || tb.has("dive") || pd.dive,
+      interact: k.has("KeyE") || tb.has("interact") || pd.interact,
     };
   }
 }

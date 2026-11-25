@@ -1,0 +1,39 @@
+{
+ "rabbit": {
+  "rot": {
+   "hips": 1,
+   "spine": 1,
+   "head": 1,
+   "arm": 1
+  },
+  "foot": 1,
+  "root": 1,
+  "pivot": {},
+  "clip": {
+   "Walk_Loop": {
+    "rot": {
+     "arm": 1
+    },
+    "foot": 0.3
+   },
+   "Jump_Start": {
+    "foot": 0.1
+   },
+   "Jump_Loop": {
+    "foot": 0.2
+   },
+   "Dance_Loop": {
+    "foot": 0.05
+   },
+   "Death01": {
+    "foot": 0
+   },
+   "Push_Loop": {
+    "foot": 0
+   },
+   "Swim_Idle_Loop": {
+    "foot": 0.15
+   }
+  }
+ }
+}

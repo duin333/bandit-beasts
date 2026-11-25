@@ -7,7 +7,9 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx test/smoke.test.ts && tsx test/predict.test.ts"
+    "test": "node test/run-all.mjs",
+    "test:slow": "node test/run-all.mjs --slow",
+    "test:stress": "tsx test/stress.test.ts"
   },
   "dependencies": {
     "@bb/shared": "*",

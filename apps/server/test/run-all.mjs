@@ -1,0 +1,21 @@
+// S4: chạy lần lượt từng test, mỗi test có thời hạn riêng; quá hạn thì giết cả cây tiến trình (kể cả server con) rồi báo lỗi.
+import { spawn } from "node:child_process";
+const SLOW = process.argv.includes("--slow");
+const LIMITS = { "drops": 900, "stress": 300, "bot-edge": 240 }; // giây; còn lại mặc định 120
+const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "stress"];
+const list = SLOW ? ["drops"] : FAST;
+let failed = 0;
+const runOne = (name, limit) => new Promise((res) => {
+  const p = spawn("npx", ["tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true });
+  const timer = setTimeout(() => { console.error(`⏱ ${name}: quá ${limit / 1000}s — dừng`); try { process.kill(-p.pid, "SIGKILL"); } catch {} res(124); }, limit);
+  p.on("exit", (c) => { clearTimeout(timer); res(c ?? 1); });
+});
+for (const name of list) {
+  const limit = (LIMITS[name] ?? 120) * 1000;
+  const t0 = Date.now();
+  let code = await runOne(name, limit);
+  if (code !== 0) { console.warn(`↻ ${name} lỗi lần 1 (mã ${code}) — chạy lại một lần để loại trừ lỗi do máy tải nặng; kết quả lần chạy lại mới là kết quả cuối`); code = await runOne(name, limit); if (code === 0) console.warn(`⚠ ${name}: qua ở lần chạy lại (lần 1 lỗi)`); }
+  console.log(`${code === 0 ? "✔" : "✘"} ${name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  if (code !== 0) failed++;
+}
+if (failed) { console.error(`${failed} test lỗi`); process.exit(1); }

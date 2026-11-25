@@ -57,16 +57,17 @@ const types = (t: string) => got.filter((x) => x.t === t);
 const toasts = types("toast").map((x: any) => x.msg as string);
 const end = types("end")[0] as any;
 console.log(`ticks=${ticks} (${(ticks / 60).toFixed(0)}s sim), avg tick ${ms.toFixed(3)} ms`);
-console.log("banks:", m.vaults.map((v) => Math.floor(v.bank)), "winner:", end?.winner);
+console.log("banks:", m.vaults.map((v) => Math.floor(v.bank)), "winner:", end?.winner, "telemetry:", m.tr.telemetry.drops, m.tr.telemetry.sold, m.tr.telemetry.stolen);
 console.log("augVotes:", types("augVote").length, "augResults:", types("augResult").map((x: any) => [x.teamPicks.join(","), x.mapPick]));
 console.log("events:", types("eventResult").map((x: any) => x.option), "snapshots:", types("snap").length);
 console.log("stats:", m.stats);
 console.log("steal toasts:", toasts.filter((t) => t.includes("cướp")).length, "| sample:", toasts.slice(0, 6));
 
-assert.ok(m.vaults.some((v) => v.bank > 0) || end, "phải có đội gửi được xu");
+assert.ok(m.tr.telemetry.drops >= 3, "phải có ≥3 lần thả Kho Báu");
+assert.ok(m.tr.telemetry.sold.some((x) => x > 0) || end, "phải có đội bán được Kho Báu");
 assert.equal(types("augResult").length >= 1, true, "phải có vote lõi");
 assert.ok(end, "trận phải kết thúc");
-assert.ok(m.stats.deposits > 0 && m.stats.dazes > 0, "phải có gửi két và hạ gục");
+assert.ok(m.stats.deposits > 0 && m.stats.dazes > 0, "phải có bán kho báu và hạ gục");
 assert.ok(ms < 4, "tick phải ≤ 4ms (mục 5.5)");
 console.log("✅ smoke test OK");
 
@@ -87,6 +88,9 @@ console.log("✅ smoke test OK");
       for (let k = 0; k < 4; k++) assert.ok(Math.abs(a.q[k] - b.q[k]) < 0.001);
     }
     assert.deepEqual(back.vaults.map((v) => v.bank), sn.vaults.map((v: any) => v.bank));
+    assert.equal(back.treasures.length, sn.treasures.length);
+    sn.treasures.forEach((t: any, i: number) => { const b = back.treasures[i]; assert.equal(b.state, t.state); assert.equal(b.carrier, t.carrier); assert.equal(b.stolenFrom, t.stolenFrom); assert.ok(Math.abs(b.sellProgress - t.sellProgress) < 0.005); for (let k = 0; k < 3; k++) assert.ok(Math.abs(b.p[k] - t.p[k]) < 0.01); });
+    sn.players.forEach((p: any, i: number) => assert.equal(back.players[i].treasure, !!p.treasure));
     assert.equal(back.coins.length, sn.coins.length);
   }
   const kbps = (bytes: number) => ((bytes / Math.min(2000, snaps.length)) * 20 * 8 / 1000).toFixed(1);
@@ -100,7 +104,7 @@ console.log("✅ smoke test OK");
   const { AUGMENTS } = await import("@bb/shared");
   const m2 = new Match("TEST02", "duo", "h", true, PROFILES.hackathon_full, () => {});
   const got2: S2C[] = [];
-  m2.addPlayer("h", "H", "goat", false, (x) => got2.push(x));
+  m2.addPlayer("h", "H", "bull", false, (x) => got2.push(x));
   await m2.start("h");
   clearInterval((m2 as any).loop);
   for (let t = 0; t < 4; t++) m2.teamMods[t].push(...AUGMENTS.filter((a) => a.scope === "team").flatMap((a) => a.modifiers));
@@ -124,31 +128,27 @@ console.log("✅ smoke test OK");
   console.log("✅ stress 30 lõi OK");
 }
 
-// --- kiểm tra hình học map: mọi cạnh nav phải đi trên sàn liền (không khe hở) ---
+// --- kiểm tra hình học 11 map: spawn/kho/xu nằm trên sàn, điểm thả đủ ứng viên ---
 {
-  const { MAPS } = await import("@bb/shared");
+  const { MAPS, groundY, buildDropGrid } = await import("@bb/shared");
+  assert.equal(Object.keys(MAPS).length, 11);
   for (const map of Object.values(MAPS)) {
-    if (!map.nav) continue;
-    const floor = map.boxes.filter((b) => b.kind === "island" || b.kind === "bridge" || b.kind === "dock");
-    const onFloor = (x: number, z: number) => floor.some((b) => Math.abs(x - b.pos[0]) <= b.size[0] / 2 && Math.abs(z - b.pos[2]) <= b.size[2] / 2);
-    for (const [a, b] of map.nav.edges) {
-      const A = map.nav.nodes[a], B = map.nav.nodes[b];
-      for (let k = 0; k <= 1; k += 0.02) assert.ok(onFloor(A[0] + (B[0] - A[0]) * k, A[2] + (B[2] - A[2]) * k), `${map.id}: khe hở trên cạnh ${a}-${b} tại k=${k.toFixed(2)}`);
-    }
-    for (const v of [...map.vaults, ...map.spawns, ...map.coinSpawns]) assert.ok(onFloor(v[0], v[2]), `${map.id}: điểm ${v} không nằm trên sàn`);
+    for (const v of [...map.vaults, ...map.spawns, ...map.coinSpawns]) assert.ok(groundY(map, v[0], v[2]) !== null, `${map.id}: điểm ${v} không nằm trên sàn`);
+    const g = buildDropGrid(map);
+    assert.ok(g.cand.length > 40, `${map.id}: ít ứng viên thả (${g.cand.length})`);
   }
-  console.log("✅ hình học map OK");
+  console.log("✅ hình học 11 map OK");
 }
 
 // --- map 2: Ngân Hàng Trên Mây — bot phải đi theo cầu, gửi được xu, không rơi liên tục ---
 {
   const m3 = new Match("TEST03", "solo", "h", true, PROFILES.hackathon_full, () => {}, "sky_bank");
-  m3.addPlayer("h", "H", "duck", false, () => {});
+  m3.addPlayer("h", "H", "panda", false, () => {});
   await m3.start("h");
   clearInterval((m3 as any).loop);
-  for (let i = 0; i < 60 * 240 && m3.state === "playing"; i++) (m3 as any).tick(1 / 60);
+  for (let i = 0; i < 60 * 600 && m3.state === "playing"; i++) (m3 as any).tick(1 / 60);
   console.log("sky_bank 4 phút:", m3.stats, "banks:", m3.vaults.map((v) => Math.floor(v.bank)));
-  assert.ok(m3.stats.deposits >= 5, "bot phải gửi được xu trên map đảo");
+  assert.ok(m3.tr.telemetry.drops >= 2 && m3.stats.deposits >= 1, "bot phải ôm và bán được Kho Báu trên map đảo");
   assert.ok(m3.stats.ringOuts < 40, "bot rơi khỏi đảo quá nhiều → nav lỗi");
   console.log("✅ map sky_bank OK");
 }

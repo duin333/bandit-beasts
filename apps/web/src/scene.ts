@@ -1,181 +1,21 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
-import { ANIMALS, HARBOR_MAP, SKINS, type MapDef, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { FRAMES, FX, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
-import { instantiate, playAnim, type ModelInstance } from "./models";
+import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
+import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
+import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
+import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "./menudata";
+import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./assets";
+import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "./settings";
+import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
+import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
+import { ARM, HEAD_Y } from "./rigconst";
 
-/** Lò xo tắt dần 1 chiều: dùng cho tay/đầu "ragdoll hình ảnh" */
-interface Spring { x: number; v: number }
-const stepSpring = (s: Spring, target: number, k: number, c: number, dt: number) => {
-  s.v += (k * (target - s.x) - c * s.v) * dt;
-  s.x += s.v * dt;
-};
-
-const INTERP_DELAY = 100; // ms (2 snapshot @20Hz)
-
-function toonGradient() {
-  const data = new Uint8Array([90, 170, 255]);
-  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
-  tex.minFilter = tex.magFilter = THREE.NearestFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
-const GRAD = toonGradient();
-const toon = (color: string | number) => new THREE.MeshToonMaterial({ color, gradientMap: GRAD });
-const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1a1020, side: THREE.BackSide });
-
-function withOutline(mesh: THREE.Mesh, k = 1.07) {
-  const o = new THREE.Mesh(mesh.geometry, OUTLINE);
-  o.scale.setScalar(k);
-  mesh.add(o);
-  return mesh;
-}
-
-interface AnimalView {
-  root: THREE.Group;
-  head: THREE.Group;
-  armR: THREE.Mesh;
-  armL: THREE.Mesh;
-  bag: THREE.Mesh;
-  label: THREE.Sprite;
-  labelText: string;
-  stars: THREE.Mesh;
-  ring: THREE.Mesh;
-  body: THREE.Mesh;
-  skin?: SkinId;
-  flashUntil: number;
-  model: ModelInstance | null;
-  feet: THREE.Mesh[];
-  prevPos: THREE.Vector3 | null;
-  vel: THREE.Vector3;
-  fish: THREE.Mesh;
-  sp: { armR: Spring; armL: Spring; armOut: Spring; head: Spring; headSide: Spring; lean: Spring };
-  phase: number;
-}
-
-function makeLabel(text: string, color: string) {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 64;
-  const g = c.getContext("2d")!;
-  g.font = "bold 30px Segoe UI, sans-serif";
-  g.textAlign = "center";
-  g.lineWidth = 6;
-  g.strokeStyle = "#000a";
-  g.strokeText(text, 128, 42);
-  g.fillStyle = color;
-  g.fillText(text, 128, 42);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-  s.scale.set(2.4, 0.6, 1);
-  s.position.y = 1.65;
-  return s;
-}
-
-function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId): AnimalView {
-  const skin = skinId ? SKINS[skinId] : undefined;
-  const def = skin ? { ...ANIMALS[animal], color: skin.body } : ANIMALS[animal];
-  const root = new THREE.Group();
-  const bodyMat = toon(def.color);
-  if (skin?.glow) bodyMat.emissive.set(skin.glow);
-  const body = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1.0, 6, 14), bodyMat));
-  body.castShadow = true;
-  root.add(body);
-  // bụng
-  const bellyColor: Partial<Record<AnimalId, string>> = { croc: "#b9d98a", pig: "#f9c6d2", duck: "#fff3b0", fox: "#fff1e0" };
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 10), toon(skin?.accent ?? bellyColor[animal] ?? "#f6e6cf"));
-  belly.scale.set(1, 1.3, 0.5);
-  belly.position.set(0, -0.15, 0.27);
-  root.add(belly);
-  // khăn đội
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.09, 8, 20), toon(TEAM_COLORS[team]));
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.2;
-  root.add(scarf);
-
-  const head = new THREE.Group();
-  head.position.y = 0.55;
-  root.add(head);
-  const eyeM = new THREE.MeshBasicMaterial({ color: 0x111111 });
-  for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), eyeM);
-    eye.position.set(0.16 * s, 0.05, 0.4);
-    head.add(eye);
-  }
-  const earM = toon(def.color);
-  if (animal === "bear") {
-    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), earM)); e.position.set(0.3 * s, 0.38, 0); head.add(e); }
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), toon("#f3d2a8")); nose.position.set(0, -0.08, 0.42); head.add(nose);
-  } else if (animal === "cat") {
-    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), earM)); e.position.set(0.25 * s, 0.42, 0); head.add(e); }
-    const tail = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.7, 4, 6), earM)); tail.position.set(0, -0.5, -0.5); tail.rotation.x = -0.9; root.add(tail);
-  } else if (animal === "rabbit") {
-    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.5, 4, 8), earM)); e.position.set(0.15 * s, 0.6, -0.05); e.rotation.z = -0.15 * s; head.add(e); }
-  } else if (animal === "pig") {
-    const snout = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 14), toon("#e88aa0")));
-    snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.08, 0.45); head.add(snout);
-    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 3), earM)); e.position.set(0.26 * s, 0.38, 0.05); e.rotation.z = -0.5 * s; head.add(e); }
-  } else if (animal === "goat") {
-    for (const s of [-1, 1]) { const h = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 8), toon("#8c7b62"))); h.position.set(0.14 * s, 0.48, -0.05); h.rotation.set(-0.5, 0, -0.3 * s); head.add(h); }
-    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 6), toon("#d8d4c8")); beard.position.set(0, -0.32, 0.36); beard.rotation.x = Math.PI; head.add(beard);
-  } else if (animal === "fox") {
-    for (const s of [-1, 1]) { const e = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), earM)); e.position.set(0.24 * s, 0.44, 0); head.add(e); }
-    const snout = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 8), toon("#fff1e0")); snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.08, 0.5); head.add(snout);
-    const tail = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.5, 4, 8), earM)); tail.position.set(0, -0.5, -0.55); tail.rotation.x = -1.1; root.add(tail);
-  } else if (animal === "duck") {
-    const beak = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.3), toon("#ff9a2e"))); beak.position.set(0, -0.06, 0.52); head.add(beak);
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 5), earM); tuft.position.set(0, 0.5, 0); head.add(tuft);
-  } else {
-    const snout = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.45), toon(def.color))); snout.position.set(0, -0.1, 0.5); head.add(snout);
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), toon(def.color)); e.position.set(0.16 * s, 0.17, 0.33); head.add(e); }
-  }
-  const armM = toon(def.color);
-  const arm = () => withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.35, 4, 8), armM));
-  const armR = arm(), armL = arm();
-  armR.position.set(-0.52, -0.05, 0.05);
-  armL.position.set(0.52, -0.05, 0.05);
-  root.add(armR, armL);
-  const bag = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), toon("#ffd23f")));
-  bag.position.set(0, 0.1, -0.5);
-  bag.visible = false;
-  root.add(bag);
-  const stars = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 6, 16), new THREE.MeshBasicMaterial({ color: 0xffee55 }));
-  stars.rotation.x = Math.PI / 2;
-  stars.position.y = 1.15;
-  stars.visible = false;
-  root.add(stars);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 24), new THREE.MeshBasicMaterial({ color: 0xff3344, side: THREE.DoubleSide }));
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = -0.92;
-  ring.visible = false;
-  root.add(ring);
-  const label = makeLabel(name, TEAM_COLORS[team]);
-  root.add(label);
-  // chân
-  const footM = toon(animal === "croc" ? "#2f6b37" : "#3a2a20");
-  const feet = [-1, 1].map((s) => {
-    const f = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), footM));
-    f.scale.set(1, 0.6, 1.4);
-    f.position.set(0.2 * s, -0.9, 0.05);
-    root.add(f);
-    return f;
-  });
-  // Model glTF thật (nếu có) thay phần thân dựng khối
-  const fish = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.6, 4, 8), toon("#ff8f3d")));
-  fish.position.set(0, -0.35, 0);
-  fish.visible = false;
-  armR.add(fish);
-  const model = instantiate(animal);
-  if (model) {
-    for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
-    root.add(model.root);
-  }
-  const z = (): Spring => ({ x: 0, v: 0 });
-  return {
-    root, head, armR, armL, bag, label, labelText: name, stars, ring, body, skin: skinId, flashUntil: 0, model, feet, fish,
-    prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
-  };
-}
-
+import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, stepSpring, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
+export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
@@ -183,7 +23,12 @@ export class GameScene {
   camYaw = 0;
   camPitch = 0.35;
   private animals = new Map<string, AnimalView>();
-  private coins = new Map<number, THREE.Group>();
+  /** R4: toàn bộ xu = 2 InstancedMesh (thân + viền) thay cho hàng trăm Group/Mesh */
+  private coinInst = (() => {
+    const mk = (mat: THREE.Material) => { const m = new THREE.InstancedMesh(COIN_GEO, mat, 1400); m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m; };
+    return { body: mk(COIN_MAT), hull: mk(OUTLINE) };
+  })();
+  private coinDummy = new THREE.Object3D();
   private vaults: THREE.Mesh[] = [];
   private hazards = new Map<number, THREE.Object3D>();
   private collapsible: THREE.Mesh[] = [];
@@ -193,8 +38,68 @@ export class GameScene {
   xray = false; // S07 Giác Quan Thú
   private snaps: { at: number; s: Snapshot }[] = [];
   private water: THREE.Mesh | null = null;
+  private waterH: WaterHandle | null = null;
+  private waterColor = "#3a8fd0";
+  /** Dựng/đổi mặt biển theo chất lượng nước trong Cài đặt */
+  private buildWater() {
+    if (this.water) { this.mapGroup.remove(this.water); this.water.geometry.dispose(); (this.water.material as THREE.Material).dispose(); this.water = null; this.waterH = null; }
+    if (this.mapDef.below !== "water" || !this.waterColor) return;
+    if (settings.water === "simple") {
+      this.water = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshToonMaterial({ color: this.waterColor, gradientMap: GRAD, transparent: true, opacity: 0.92 }));
+      this.water.rotation.x = -Math.PI / 2; this.water.position.y = -3;
+    } else { this.waterH = makeWater(this.waterColor, settings.water); this.water = this.waterH.mesh; }
+    this.mapGroup.add(this.water);
+  }
+  private post: PostFx | null = null;
+  private ambient: Ambient | null = null;
+  private lastWaterQ = "";
+  private tickWater(time: number) {
+    if (this.waterH) this.waterH.update(time, (this.scene.fog as THREE.FogExp2).color, this.night, this.sun.position);
+  }
+  /** Render 1 khung: qua hậu kỳ (bloom/chỉnh màu) nếu bật, ngược lại vẽ thẳng. Cập nhật bụi/nước. */
+  private renderFrame(time = performance.now() / 1000) {
+    this.tickWater(time);
+    if (this.ambient) { this.ambient.visible = settings.ambient; if (settings.ambient) this.ambient.update(time, this.camera.position, this.night); }
+    const gl = this.renderer.getContext() as WebGL2RenderingContext, tm = this.timer;
+    // đo GPU bằng EXT_disjoint_timer_query khi trình duyệt cho phép; kết quả của khung trước đọc ở khung sau (không chặn)
+    if (tm && this.gpuQ) { if (gl.getQueryParameter(this.gpuQ, gl.QUERY_RESULT_AVAILABLE) && !gl.getParameter(tm.GPU_DISJOINT_EXT)) { this.gpuMs += ((gl.getQueryParameter(this.gpuQ, gl.QUERY_RESULT) as number) / 1e6 - this.gpuMs) * 0.1; gl.deleteQuery(this.gpuQ); this.gpuQ = null; } }
+    const startQ = tm && !this.gpuQ ? gl.createQuery() : null;
+    if (startQ) gl.beginQuery(tm!.TIME_ELAPSED_EXT, startQ);
+    const p0 = performance.now();
+    if (this.post && this.post.active) this.post.render(); else this.renderer.render(this.scene, this.camera);
+    this.postMs += (performance.now() - p0 - this.postMs) * 0.1;
+    if (startQ) { gl.endQuery(tm!.TIME_ELAPSED_EXT); this.gpuQ = startQ; }
+  }
   private mapGroup = new THREE.Group();
-  mapDef: MapDef = HARBOR_MAP;
+  // R9: tái dùng cấu trúc tạm mỗi frame (tránh rác GC)
+  private _seenN = new Set<number>(); private _seenS = new Set<string>(); private _prevMap = new Map<string, PlayerSnap>();
+  private camFocus = new THREE.Vector3(); private camInit = false;
+  /** hệ số zoom camera (cuộn chuột / chụm 2 ngón), 0.45..1.5 */
+  camZoom = 1;
+  private camLen = 7.5; // khoảng cách camera hiện tại (đã tính vật chắn, kéo vào nhanh – nới ra chậm)
+  private camBoxes: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }[] = [];
+  private _mbTmp = new THREE.Vector3();
+  private mbYaw = 0; private mbPitch = 0; private mbPos = new THREE.Vector3(); private mbInit = false; private mbDir = new THREE.Vector2(); private mbZoom = 0;
+  /** Motion blur nhẹ: mờ theo hướng xoay camera + mờ tia khi chạy tới; làm mượt để không nhấp nháy. Tắt trong Cài đặt. */
+  private updateMotionBlur(dt: number) {
+    const on = settings.motionBlur && dt > 0;
+    if (!on) { this.mbInit = false; this.mbDir.set(0, 0); this.mbZoom = 0; this.post?.setMotion(false, 0, 0, 0); return; }
+    const fwd = _v4.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    if (!this.mbInit) { this.mbInit = true; this.mbYaw = this.camYaw; this.mbPitch = this.camPitch; this.mbPos.copy(this.camera.position); }
+    let dy = this.camYaw - this.mbYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const dp = this.camPitch - this.mbPitch;
+    const vf = (this._mbTmp.copy(this.camera.position).sub(this.mbPos).dot(fwd)) / dt;
+    this.mbYaw = this.camYaw; this.mbPitch = this.camPitch; this.mbPos.copy(this.camera.position);
+    const fovV = THREE.MathUtils.degToRad(this.camera.fov), asp = this.camera.aspect || 1.6, shutter = 1 / 70;
+    const amt = THREE.MathUtils.clamp(settings.motionBlurAmt ?? 0.35, 0.05, 1), cap = 0.02 * amt;
+    const tx = THREE.MathUtils.clamp((dy / dt) * shutter / (fovV * asp) * amt, -cap, cap);
+    const ty = THREE.MathUtils.clamp((dp / dt) * shutter / fovV * amt, -cap, cap);
+    const tz = THREE.MathUtils.clamp(vf * 0.001 * amt, -cap, cap);
+    const k = 1 - Math.exp(-dt * 18);
+    this.mbDir.x += (tx - this.mbDir.x) * k; this.mbDir.y += (ty - this.mbDir.y) * k; this.mbZoom += (tz - this.mbZoom) * k;
+    this.post?.setMotion(true, this.mbDir.x, this.mbDir.y, this.mbZoom);
+  }
+  mapDef: MapDef = MAPS.harbor_sunset;
   private fogTarget = 0.004;
   bigHead = false;
   vfx: Vfx;
@@ -206,20 +111,41 @@ export class GameScene {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2 });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.25 : 2));
+    this.renderer.info.autoReset = false;
+    // Mất ngữ cảnh WebGL (đổi app trên điện thoại, GPU reset): dừng vẽ rồi tự hồi phục khi trình duyệt trả lại
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.ctxLost = true; document.dispatchEvent(new CustomEvent("bb:ctx", { detail: "lost" })); });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.ctxLost = false;
+      this.renderer.shadowMap.needsUpdate = true; this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
+      this.resize(); this.mbInit = false; this.camInit = false;
+      document.dispatchEvent(new CustomEvent("bb:ctx", { detail: "restored" }));
+    });
+    this.timer = this.renderer.getContext().getExtension("EXT_disjoint_timer_query_webgl2") as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = settings.shadowQ === "low" || matchMedia("(pointer:coarse)").matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // R6: mobile/low dùng PCF thường (rẻ hơn)
     this.scene.background = new THREE.Color("#f6a46b");
     this.scene.fog = new THREE.FogExp2("#f6a46b", this.fogTarget);
 
-    this.scene.add(new THREE.HemisphereLight("#ffe2c4", "#4a3a6a", 1.2));
+    this.hemi = new THREE.HemisphereLight("#ffe2c4", "#4a3a6a", 1.2);
+    this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight("#fff1d6", 2.2);
     sun.position.set(30, 50, 20);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
-    this.scene.add(sun);
+    const coarse = matchMedia("(pointer:coarse)").matches;
+    sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
+    // P2: khung bóng nhỏ đi theo nhân vật (độ phân giải trên mỗi mét cao gấp ~2 lần so với phủ cả map)
+    Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 120 });
+    sun.target.position.set(0, 0, 0);
+    this.scene.add(sun, sun.target);
+    this.sun = sun;
+    this.basePR = Math.min(devicePixelRatio, coarse ? 1.25 : 2);
+    this.curPR = this.basePR;
 
-    this.buildMap(HARBOR_MAP);
+    this.post = new PostFx(this.renderer, this.scene, this.camera);
+    this.ambient = new Ambient(this.scene);
+    this.applyQuality();
+    onSettings(() => this.applyQuality());
+    this.buildMap(MAPS.harbor_sunset);
     this.zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x, 0.06, z))), new THREE.LineBasicMaterial({ color: 0x33ccff }));
     this.zoneLine.visible = false;
     this.scene.add(this.zoneLine);
@@ -228,50 +154,144 @@ export class GameScene {
     addEventListener("resize", () => this.resize());
   }
 
+  /** Trang trí ngoài sàn (chỉ hình ảnh, không va chạm): tàu thuyền, phao, đá ngoài biển — Kenney Watercraft/Nature */
+  /** Chuẩn bị 1 model: bóng đổ + đánh dấu vật liệu dùng chung (không dispose khi đổi map) */
+  private prep(o: THREE.Object3D, shadow: boolean) {
+    o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = true; for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.userData.shared = true; } });
+    return o;
+  }
+
+  /** Model kéo giãn khít hộp (xoay quanh Y theo b.ry) */
+  private fitModel(key: string, size: [number, number, number], pos: [number, number, number], ry = 0): THREE.Object3D | null {
+    const src = mapModels.get(key);
+    if (!src) return null;
+    const o = src.clone(true);
+    const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    const odd = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
+    const tw = odd ? size[2] : size[0], td = odd ? size[0] : size[2];
+    const sx = tw / (sz.x || 1), sy = size[1] / (sz.y || 1), sc = td / (sz.z || 1);
+    const inner = new THREE.Group();
+    o.scale.set(sx, sy, sc);
+    o.position.set(-c.x * sx, -bb.min.y * sy - size[1] / 2, -c.z * sc);
+    inner.add(o);
+    inner.position.set(pos[0], pos[1], pos[2]);
+    inner.rotation.y = ry;
+    return this.prep(inner, size[0] * size[2] > 4);
+  }
+
+  /** Model trang trí tự do: scale đều (s) hoặc theo chiều cao đích (h); đáy đặt đúng độ cao p[1] */
+  private placeProp(pd: PropDef): THREE.Object3D | null {
+    const src = mapModels.get(pd.a);
+    if (!src) return null;
+    const o = src.clone(true);
+    const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+    const k = pd.h ? pd.h / (sz.y || 1) : (pd.s ?? 1);
+    const g = new THREE.Group();
+    o.scale.setScalar(k);
+    o.position.set(0, -bb.min.y * k, 0);
+    g.add(o);
+    g.position.set(...pd.p);
+    g.rotation.y = pd.ry ?? 0;
+    return this.prep(g, k * Math.max(sz.x, sz.z) > 3);
+  }
+
+  private scrollers: { tex: THREE.Texture; dx: number; dz: number }[] = [];
+  private pulsers: THREE.Mesh[] = [];
+  private sweepViews: { def: SweeperDef; obj: THREE.Object3D }[] = [];
+  private moverViews: { def: MoverDef; obj: THREE.Mesh }[] = [];
+  private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
+  private leverMaskV = 0;
+  private gunMeshes: THREE.Object3D[] = [];
+  private bulletMeshes: THREE.Mesh[] = [];
+  private foamGeo = new THREE.SphereGeometry(0.16, 8, 6);
+  private foamMat = new THREE.MeshBasicMaterial({ color: 0xfff6c2 });
+  private arrowTex?: THREE.CanvasTexture;
+  private arrows() {
+    if (this.arrowTex) return this.arrowTex;
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "rgba(255,255,255,0.0)"; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 14; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(30, 96); g.lineTo(64, 40); g.lineTo(98, 96); g.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return (this.arrowTex = t);
+  }
+
   /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
   buildMap(def: MapDef) {
     this.mapDef = def;
+    // vật chắn tĩnh cho camera (bỏ ghost / hộp thấp dưới 0.6m không đáng kể)
+    this.camBoxes = def.boxes.filter((b) => !b.ghost && b.size[1] > 0.6).map((b) => ({
+      x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2, y0: b.pos[1] - b.size[1] / 2, y1: b.pos[1] + b.size[1] / 2, z0: b.pos[2] - b.size[2] / 2, z1: b.pos[2] + b.size[2] / 2,
+    }));
     this.scene.remove(this.mapGroup);
+    disposeTree(this.mapGroup);
     this.mapGroup = new THREE.Group();
     this.scene.add(this.mapGroup);
     this.vaults = [];
     this.collapsible = [];
-    this.water = null;
+    this.scrollers = [];
+    this.pulsers = [];
+    this.sweepViews = [];
+    this.moverViews = [];
+    this.leverViews = [];
+    this.leverMaskV = 0;
+    this.water = null; this.waterH = null;
     const g = this.mapGroup;
-    (this.scene.background as THREE.Color).set(def.theme.sky);
+    this.scene.background = new THREE.Color(def.theme.sky);
     (this.scene.fog as THREE.FogExp2).color.set(def.theme.fog);
-    if (def.theme.water) {
-      this.water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshToonMaterial({ color: def.theme.water, gradientMap: GRAD, transparent: true, opacity: 0.92 }));
-      this.water.rotation.x = -Math.PI / 2;
-      this.water.position.y = -3;
-      g.add(this.water);
-    } else {
-      // biển mây bên dưới các đảo
+    if (def.sky !== "none") void loadSky(this.night && def.sky !== "space" && def.sky !== "alien" ? "night" : def.sky).then((t) => { if (t && this.mapDef === def) this.scene.background = t; });
+    if (def.below === "water" && def.theme.water) {
+      this.waterColor = def.theme.water; this.lastWaterQ = settings.water; this.buildWater();
+    } else if (def.below === "clouds") {
       const cloudM = toon("#ffffff");
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 90; i++) {
         const c = new THREE.Mesh(new THREE.SphereGeometry(3 + Math.random() * 5, 10, 8), cloudM);
-        const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 70;
+        const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 110;
         c.position.set(Math.cos(a) * r, -14 - Math.random() * 6, Math.sin(a) * r);
         c.scale.y = 0.5;
         g.add(c);
       }
+    } else {
+      // "void" / "floor": mặt phẳng tối rất xa bên dưới để không thấy hố đen vô tận
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ color: def.theme.water ?? def.theme.fog }));
+      f.rotation.x = -Math.PI / 2; f.position.y = def.below === "floor" ? -6.5 : -30;
+      g.add(f);
     }
-    for (const b of def.boxes) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(def.theme.colors[b.kind] ?? "#999999"));
-      m.position.set(...b.pos);
-      m.castShadow = b.kind !== "dock";
-      m.receiveShadow = true;
-      if (b.kind !== "dock") withOutline(m, 1.02);
-      if (b.kind === "platform" || b.kind === "bridge") this.collapsible.push(m);
-      g.add(m);
-    }
-    if (def.id === "harbor_sunset") {
-      for (let i = -28; i <= 28; i += 4) {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(60, 0.02, 0.15), new THREE.MeshBasicMaterial({ color: "#8a6040" }));
-        plank.position.set(0, 0.011, i);
-        g.add(plank);
+    const crateGlb = props.get("crate");
+    const plain: THREE.Mesh[] = [];
+    const outlineGeos: THREE.BufferGeometry[] = [];
+    def.boxes.forEach((b, i) => {
+      if (b.hidden) return;
+      if (b.kind === "crate" && crateGlb && !b.m) {
+        const c = crateGlb.clone(true);
+        const bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3());
+        c.scale.set(b.size[0] / sz.x, b.size[1] / sz.y, b.size[2] / sz.z);
+        c.position.set(b.pos[0], b.pos[1] - b.size[1] / 2 - (bb.min.y * b.size[1]) / sz.y, b.pos[2]);
+        this.prep(c, true);
+        g.add(c);
+        return;
       }
-    }
+      const col = b.c ?? def.theme.colors[b.kind] ?? "#999999";
+      // mặt đất: sàn/đảo/ván → shader thủ tục; màu tối (đường, băng chuyền) → nhựa đường; cầu → ván gỗ
+      const gs: GroundStyle | null = b.kind === "bridge" ? "planks" : b.kind === "floor" || b.kind === "island" || b.kind === "dock" ? (lum(col) < 0.12 ? "asphalt" : b.kind === "dock" ? "planks" : GROUND[def.id] ?? null) : null;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), gs ? groundMaterial(col, gs, GRAD) : toon(col));
+      m.position.set(...b.pos);
+      m.castShadow = b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island";
+      m.receiveShadow = true;
+      m.userData.box = i;
+      if (b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island" && b.kind !== "stair") {
+        // B2: khối tĩnh gộp chung 1 lưới viền (1 draw call thay cho hàng chục); khối sập/di chuyển giữ viền riêng
+        if (b.kind === "platform" || b.kind === "bridge" || b.m) withOutline(m, 1.02);
+        else outlineGeos.push(new THREE.BoxGeometry(b.size[0] * 1.02, b.size[1] * 1.02, b.size[2] * 1.02).translate(b.pos[0], b.pos[1], b.pos[2]));
+      }
+      if (b.kind === "platform" || b.kind === "bridge") this.collapsible.push(m);
+      if (b.m) plain.push(m);
+      g.add(m);
+    });
+    if (outlineGeos.length) { const og = mergeGeometries(outlineGeos, false); outlineGeos.forEach((x) => x.dispose()); if (og) g.add(new THREE.Mesh(og, OUTLINE)); }
     def.vaults.forEach(([x, y, z], team) => {
       const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
       v.position.set(x, y + 1.2, z);
@@ -288,29 +308,714 @@ export class GameScene {
       g.add(v, pad);
       this.vaults.push(v);
     });
+    // vùng cơ chế: băng chuyền/sông (mũi tên chạy), bệ nhảy (vòng sáng), ống gió (trụ mờ)
+    for (const z of def.zones) {
+      if (z.k === "push") {
+        const t = this.arrows().clone(); t.needsUpdate = true;
+        t.repeat.set(Math.max(1, Math.round(z.size[0] / 2.2)), Math.max(1, Math.round(z.size[1] / 2.2)));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(z.size[0], z.size[1]), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.55, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2;
+        // hướng mũi tên: texture trỏ +V; xoay mặt phẳng theo vận tốc
+        m.rotation.z = Math.atan2(z.v[0], -z.v[2]) + Math.PI;
+        m.position.set(z.c[0], z.y[0] + 0.05, z.c[1]);
+        g.add(m);
+        this.scrollers.push({ tex: t, dx: 0, dz: 0 });
+      } else if (z.k === "pad") {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(z.size[0], z.size[1]) / 2, Math.min(z.size[0], z.size[1]) / 2, 0.15, 24), new THREE.MeshBasicMaterial({ color: "#ffe14a" }));
+        m.position.set(z.c[0], z.y[0] + 0.08, z.c[1]);
+        g.add(m); this.pulsers.push(m);
+      } else {
+        const h = Math.max(4, z.y[1] - z.y[0]);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(z.size[0], z.size[1]) / 2, Math.min(z.size[0], z.size[1]) / 2, h, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#bff3ff", transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+        m.position.set(z.c[0], z.y[0] + h / 2, z.c[1]);
+        g.add(m); this.pulsers.push(m);
+      }
+    }
+    // model: nạp xong mới thay khối màu bằng model + dựng props & vật chạy
+    const keys = [...def.boxes.filter((b) => b.m).map((b) => b.m!), ...def.props.map((p) => p.a), ...def.sweepers.map((s) => s.a)];
+    void loadMapModels([...keys, "vault", "blaster/blaster-a"]).then(() => {
+      if (this.mapDef !== def) return;
+      // két Blender thay khối màu: vật liệu "team" nhuộm theo đội
+      const vg = mapModels.get("vault");
+      if (vg) this.vaults.forEach((v, t) => {
+        const m = vg.clone(true);
+        v.userData.teamMats = [] as THREE.MeshStandardMaterial[];
+        m.traverse((c) => { const me = c as THREE.Mesh; if (!me.isMesh) return; me.castShadow = true; const mm = (me.material as THREE.MeshStandardMaterial).clone(); me.material = mm; if (mm.name === "team") { mm.color.set(TEAM_COLORS[t]); v.userData.teamMats.push(mm); } });
+        m.position.y = -1.2;
+        m.rotation.y = Math.atan2(-v.position.x, -v.position.z); // cửa hướng về tâm map
+        v.children.forEach((c) => { c.visible = false; });
+        (v.material as THREE.Material).visible = false;
+        v.add(m);
+      });
+      const statics = new THREE.Group(); // thùng tĩnh (không sập, không di chuyển) → gộp lưới (B5)
+      for (const m of plain) {
+        const b = def.boxes[m.userData.box as number];
+        const o = this.fitModel(b.m!, b.size, b.pos, b.ry ?? 0);
+        if (!o) continue;
+        m.visible = false;
+        const i = this.collapsible.indexOf(m);
+        if (i >= 0) { g.add(o); this.collapsible[i] = o as unknown as THREE.Mesh; } else statics.add(o);
+      }
+      g.add(mergeStatic(statics));
+      { // B5: gộp đạo cụ tĩnh cùng vật liệu thành ít lưới (giảm draw call)
+        const pg = new THREE.Group();
+        for (const pd of def.props) { const o = this.placeProp(pd); if (o) pg.add(o); }
+        g.add(mergeStatic(pg));
+      }
+      for (const sw of def.sweepers) {
+        const o = this.fitModel(sw.a, sw.size, [0, sw.y + sw.size[1] / 2, 0], sw.ry ?? 0) ?? new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a"));
+        g.add(o); this.sweepViews.push({ def: sw, obj: o });
+      }
+    });
+    // sàn di động: thân sàn + viền vàng; vị trí cập nhật mỗi khung theo giờ trận
+    for (const mv of def.movers) {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(...mv.size), toon(mv.c ?? "#ffd23f"));
+      o.castShadow = o.receiveShadow = true;
+      withOutline(o, 1.02);
+      g.add(o); this.moverViews.push({ def: mv, obj: o });
+    }
+    // cần gạt: đế + cần (xoay khi bật) + các khối chắn/cầu bật tắt
+    for (const lv of def.levers) {
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 12), toon("#5b5f6b"));
+      base.position.set(lv.pos[0], lv.pos[1] + 0.25, lv.pos[2]);
+      const pivot = new THREE.Group(); pivot.position.set(0, 0.25, 0);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.3, 8), toon("#c8ccd6")); rod.position.y = 0.65;
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), toon("#e8453c")); knob.position.y = 1.35;
+      pivot.add(rod, knob); base.add(pivot);
+      // nhãn gợi ý phím
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
+      const cx = cv.getContext("2d")!; cx.fillStyle = "rgba(20,16,32,.85)"; cx.beginPath(); cx.roundRect(8, 8, 240, 80, 24); cx.fill();
+      cx.fillStyle = "#ffd23f"; cx.font = "bold 44px system-ui"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("E · Gạt", 128, 50);
+      const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+      lab.scale.set(2.4, 0.9, 1); lab.position.set(0, 2.6, 0); base.add(lab);
+      base.castShadow = true; g.add(base);
+      const mk = (b: BoxDef) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(b.c ?? def.theme.colors[b.kind] ?? "#8a6040")); m.position.set(...b.pos); m.castShadow = m.receiveShadow = true; withOutline(m, 1.02); g.add(m); return m; };
+      this.leverViews.push({ stick: pivot, shut: lv.shut.map(mk), open: lv.open.map(mk) });
+    }
+    this.setLevers(0);
+    if (!keys.length) for (const sw of def.sweepers) { const o = new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a")); g.add(o); this.sweepViews.push({ def: sw, obj: o }); }
+    this.applyNight();
+  }
+
+  /** Cập nhật hiệu ứng động của map theo thời gian trận */
+  /** Súng xốp: súng rơi trên sân + đạn đang bay (dữ liệu từ server 20Hz) */
+  setFoam(guns: [number, number, number][], proj: [number, number, number][]) {
+    const time = performance.now() / 1000;
+    while (this.gunMeshes.length < guns.length) {
+      const src = mapModels.get("blaster/blaster-a");
+      const o = src ? src.clone(true) : new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.3), toon("#ffd23f"));
+      if (src) { const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); o.scale.setScalar(1.3 / Math.max(sz.x, sz.z, 0.01)); }
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 24), new THREE.MeshBasicMaterial({ color: 0xffd23f, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = -0.8;
+      const grp = new THREE.Group(); grp.add(o, ring);
+      this.scene.add(grp); this.gunMeshes.push(grp);
+    }
+    this.gunMeshes.forEach((m, i) => { m.visible = i < guns.length; if (i < guns.length) { m.position.set(guns[i][0], guns[i][1] + Math.sin(time * 3 + i) * 0.15, guns[i][2]); m.rotation.y = time * 1.5; } });
+    while (this.bulletMeshes.length < proj.length) { const b = new THREE.Mesh(this.foamGeo, this.foamMat); this.scene.add(b); this.bulletMeshes.push(b); }
+    this.bulletMeshes.forEach((m, i) => { m.visible = i < proj.length; if (i < proj.length) m.position.set(...proj[i]); });
+  }
+
+  /** Cập nhật trạng thái cần gạt (mặt nạ bit) */
+  setLevers(mask: number) {
+    this.leverMaskV = mask;
+    this.leverViews.forEach((v, i) => {
+      const on = !!((mask >> (this.mapDef.levers[i].link ?? i)) & 1);
+      v.stick.rotation.z = on ? -0.7 : 0.7;
+      v.shut.forEach((o) => { o.visible = !on; });
+      v.open.forEach((o) => { o.visible = on; });
+    });
+  }
+
+  private animateMap(time: number, matchT: number) {
+    for (const mv of this.moverViews) { const [x, y, z] = moverPos(mv.def, matchT); mv.obj.position.set(x, y, z); }
+    for (const sc of this.scrollers) { sc.tex.offset.y = -((time * 0.9) % 1); }
+    for (const [i, m] of this.pulsers.entries()) { const k = 1 + Math.sin(time * 4 + i) * 0.06; m.scale.set(k, 1, k); }
+    for (const sv of this.sweepViews) {
+      const [x, z] = sweeperPos(sv.def, matchT);
+      sv.obj.position.set(x, sv.def.y + sv.def.size[1] / 2, z);
+    }
   }
 
   resize() {
     this.renderer.setSize(innerWidth, innerHeight, false);
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
+    this.post?.setSize(innerWidth, innerHeight, this.curPR);
   }
 
+  /** Thông báo kho báu từ server: máy bay bay ngang + âm thanh */
+  treasureEvent(e: TreasureEvent) {
+    if (e.k === "incoming" && e.p) {
+      const g = makePlane();
+      const ang = (e.p[0] * 7.3 + e.p[2] * 3.1) % (Math.PI * 2);
+      const d = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
+      const to = new THREE.Vector3(e.p[0], 0, e.p[2]).addScaledVector(d, 70);
+      const from = new THREE.Vector3(e.p[0], 0, e.p[2]).addScaledVector(d, -70);
+      from.y = to.y = 38;
+      g.position.copy(from);
+      g.rotation.y = -Math.atan2(d.z, d.x);
+      this.scene.add(g);
+      this.planes.push({ g, t0: performance.now(), from, to });
+      sfx.alarm();
+    } else if (e.k === "picked") sfx.pickup(1);
+    else if (e.k === "dropped") { sfx.hit(0.8); if (e.p) this.vfx.burst(e.p, "#ffcf3f", 12, 4, { up: 5, life: 0.6 }); }
+    else if (e.k === "selling") sfx.alarm();
+    else if (e.k === "sold" && e.p) { this.vfx.burst(e.p, "#ffcf3f", 40, 5, { up: 9, life: 1.1 }); sfx.deposit(1); }
+    else if (e.k === "cursed" && e.p) { this.vfx.burst(e.p, "#a24bd6", 44, 6, { up: 7, life: 1.2 }); sfx.daze(1); }
+    else if (e.k === "stolen") sfx.steal(1);
+    else if (e.k === "passed") sfx.throw(0.8);
+  }
+
+  private drawTreasures(snap: Snapshot, time: number, dt: number) {
+    const st = this.serverTime();
+    const seen = this._seenN; seen.clear();
+    for (const t of snap.treasures ?? []) {
+      seen.add(t.id);
+      let v = this.treasures.get(t.id);
+      if (!v) { v = makeTreasure(); this.treasures.set(t.id, v); this.scene.add(v.g); }
+      const incoming = t.state === "incoming";
+      const left = Math.max(0, t.landAt - st);
+      const FALL = 5; // 5s cuối là lúc rơi dù (3s đầu máy bay còn đang bay tới)
+      const falling = incoming && left <= FALL;
+      const carried = t.state === "carried" || t.state === "selling";
+      let y = t.p[1];
+      if (incoming) y = t.p[1] + (falling ? (left / FALL) * 42 : 0);
+      else if (t.state === "ground") y = t.p[1] + 0.35 + Math.sin(time * 2.5 + t.id) * 0.12;
+      if (!v.init) { v.pos.set(t.p[0], y, t.p[2]); v.init = true; }
+      const k = carried || t.state === "thrown" ? Math.min(1, dt * 18) : 1;
+      v.pos.x += (t.p[0] - v.pos.x) * k; v.pos.z += (t.p[2] - v.pos.z) * k; v.pos.y += (y - v.pos.y) * k;
+      v.chest.visible = !incoming || falling;
+      v.chute.visible = incoming && falling;
+      v.g.position.copy(v.pos);
+      v.chest.rotation.y = carried ? 0 : time * 0.8;
+      // cột sáng + vòng đỏ ở điểm rơi (kẹp theo mặt đất, không đi theo rương đang rơi)
+      const onGround = incoming || t.state === "ground";
+      v.beam.visible = onGround;
+      v.ring.visible = onGround;
+      if (onGround) {
+        const gy = incoming ? t.p[1] : t.p[1] - 0.35;
+        v.beam.position.set(t.p[0] - v.pos.x, gy - v.pos.y + 35, t.p[2] - v.pos.z);
+        v.ring.position.set(t.p[0] - v.pos.x, gy - v.pos.y + 0.08, t.p[2] - v.pos.z);
+        v.ringMat.color.set(incoming ? "#ff3344" : "#ffd23f");
+        v.ring.scale.setScalar(1 + 0.12 * Math.sin(time * 6));
+      }
+      const sell = t.state === "selling";
+      // V4 §3.4: rương nặng to hơn + ánh xám; rương nguyền chỉ hé ánh tím khi người chơi lại gần (không lộ từ xa)
+      const heavy = t.kind === "heavy";
+      let cursedGlow = 0;
+      if (t.kind === "cursed") {
+        const me = snap.players.find((p) => p.id === this.myId);
+        const d = me ? Math.hypot(me.p[0] - t.p[0], me.p[2] - t.p[2]) : 99;
+        cursedGlow = d < OBJECTIVE.cursedHintRadius || t.state === "selling" ? 1 : 0;
+      }
+      if (v.ringMat && onGround && cursedGlow) v.ringMat.color.set("#b05aff");
+      v.chest.scale.setScalar((1.25 + (sell ? 0.08 * Math.sin(time * 14) : 0) + (carried ? -0.2 : 0)) * (heavy ? 1.35 : 1) * (1 + cursedGlow * 0.06 * Math.sin(time * 9)));
+      v.chest.traverse((o) => {
+        const mm = o as THREE.Mesh;
+        if (!mm.isMesh) return;
+        const mat = mm.material as THREE.MeshToonMaterial & { emissive?: THREE.Color };
+        if (mat?.emissive && !mat.userData.shared) mat.emissive.set(cursedGlow ? "#6a1bb0" : heavy ? "#222222" : "#000000");
+      });
+    }
+    for (const [id, v] of this.treasures) if (!seen.has(id)) { this.scene.remove(v.g); disposeTree(v.g); this.treasures.delete(id); }
+  }
+
+  private updatePlanes() {
+    const now = performance.now();
+    this.planes = this.planes.filter((p) => {
+      const k = (now - p.t0) / 6000;
+      if (k >= 1) { this.scene.remove(p.g); disposeTree(p.g); return false; }
+      p.g.position.lerpVectors(p.from, p.to, k);
+      return true;
+    });
+  }
+
+  /** Vị trí đội (trên màn hình) của kho báu quan trọng nhất để vẽ mũi tên chỉ hướng */
+  treasureTargets(): TreasureSnap[] { return this.latest?.treasures ?? []; }
+
+  /** Giờ server ước lượng (giây) từ đồng hồ đã đồng bộ */
+  serverTime() { return this.clockOff === null ? 0 : (performance.now() - this.clockOff) / 1000 - INTERP_DELAY / 1000; }
+
+  /** Ping: bắn tia từ tâm màn hình; trúng rương → "chest", địch → "danger", còn lại → "go" tại điểm chạm map */
+  pingAim(myTeam: number): { k: "go" | "danger" | "chest"; p: [number, number, number] } | null {
+    const o = this.camera.getWorldPosition(new THREE.Vector3()), d = this.camera.getWorldDirection(new THREE.Vector3());
+    const near = (x: number, y: number, z: number, r: number) => { // điểm gần tia hơn r (và phía trước camera)?
+      const v = new THREE.Vector3(x - o.x, y - o.y, z - o.z), t = v.dot(d);
+      return t > 1 && t < 120 && v.sub(d.clone().multiplyScalar(t)).length() < r ? t : -1;
+    };
+    let best: { k: "danger" | "chest"; p: [number, number, number]; t: number } | null = null;
+    for (const t of this.latest?.treasures ?? []) { const s = near(t.p[0], t.p[1] + 0.5, t.p[2], 2.2); if (s > 0 && (!best || s < best.t)) best = { k: "chest", p: [t.p[0], t.p[1], t.p[2]], t: s }; }
+    for (const p of this.latest?.players ?? []) { if (p.team === myTeam || p.dead || p.id === this.myId) continue; const s = near(p.p[0], p.p[1], p.p[2], 1.8); if (s > 0 && (!best || s < best.t)) best = { k: "danger", p: [p.p[0], p.p[1], p.p[2]], t: s }; }
+    if (best) return { k: best.k, p: best.p };
+    const ray = new THREE.Raycaster(o, d, 0.5, 120);
+    const hit = ray.intersectObject(this.mapGroup, true).find((h) => (h.object as THREE.Mesh).isMesh);
+    if (hit) return { k: "go", p: [hit.point.x, hit.point.y, hit.point.z] };
+    return null;
+  }
+
+  /** Chiếu toạ độ thế giới ra màn hình (dùng cho mũi tên chỉ hướng) */
+  project(x: number, y: number, z: number) {
+    _v4.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse);
+    const behind = _v4.z > 0;
+    _v4.set(x, y, z).project(this.camera);
+    return { x: (_v4.x * 0.5 + 0.5) * innerWidth, y: (-_v4.y * 0.5 + 0.5) * innerHeight, behind };
+  }
+
+  private emoteTex = new Map<string, THREE.Texture>();
+  /** Bong bóng emote nổi trên đầu thú ~2.6 giây (Kenney Emotes) */
+  showEmote(playerId: string, id: EmoteId) { const v = this.animals.get(playerId); if (v) this.emoteOn(v, id); }
+  /** Xem thử emote trên thú trong phòng Cửa hàng */
+  previewEmote(id: EmoteId) { const v = this.room?.view; if (v) this.emoteOn(v, id, 1.3, 0.8); } // phòng shop: khung nhìn hẹp → bong bóng thấp và nhỏ hơn
+  private emoteOn(v: AnimalView, id: EmoteId, y = 2.3, k = 1) { this.bubbleOn(v, { emote: id }, 2.6, y, k); sfx.ui.select(); }
+  /** Chat chữ hiện trong bong bóng trên đầu (tối đa 2 dòng) */
+  showChat(playerId: string, text: string) { const v = this.animals.get(playerId); if (v) this.bubbleOn(v, { text }, Math.min(6, 2.5 + text.length * 0.06)); }
+  private emoteImg = new Map<string, HTMLImageElement>();
+  /** Khung chat nhỏ nổi trên đầu thú: chứa chữ hoặc emote */
+  private bubbleOn(v: AnimalView, c: { text?: string; emote?: EmoteId }, dur: number, y = 2.3, k = 1) {
+    if (v.emote) { v.emote.sp.visible = false; v.emote = undefined; } // dùng lại sprite bên dưới
+    if (!v.bub) {
+      const cv0 = document.createElement("canvas"); cv0.width = BUB_W; cv0.height = BUB_H;
+      const tex0 = new THREE.CanvasTexture(cv0); tex0.colorSpace = THREE.SRGBColorSpace;
+      const sp0 = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex0, depthTest: false, transparent: true }));
+      sp0.renderOrder = 1000; sp0.center.set(0.5, 0); sp0.visible = false; v.root.add(sp0);
+      v.bub = { sp: sp0, cv: cv0, g: cv0.getContext("2d")!, tex: tex0 };
+    }
+    const { cv, g, tex } = v.bub;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, BUB_W, BUB_H);
+    let w = 0, h = 0, draw: () => void;
+    const frame = (bw: number, bh: number) => { // nền bo góc + đuôi nhọn; vẽ sát đáy-giữa canvas cố định (kích thước texture không đổi)
+      const tail = 14; w = bw + 8; h = bh + tail + 8; g.setTransform(1, 0, 0, 1, Math.round((BUB_W - w) / 2), BUB_H - h);
+      g.fillStyle = "#fffffff0"; g.strokeStyle = "#2a2d45"; g.lineWidth = 4; g.lineJoin = "round";
+      g.beginPath(); g.roundRect(4, 4, bw, bh, 16); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(w / 2 - 10, bh + 3); g.lineTo(w / 2, bh + tail + 4); g.lineTo(w / 2 + 10, bh + 3); g.closePath(); g.fillStyle = "#fffffff0"; g.fill(); g.stroke();
+      g.fillRect(w / 2 - 8, bh, 16, 5); // che đường viền ở chân đuôi
+      g.fillStyle = "#fffffff0"; g.fillRect(w / 2 - 8, bh + 1, 16, 4);
+    };
+    if (c.emote) {
+      frame(84, 96); const id = c.emote;
+      draw = () => { const im = this.emoteImg.get(id)!; if (v.bub?.cv !== cv) return; g.drawImage(im, 4 + (84 - 64) / 2, 4 + (96 - 76) / 2, 64, 76); tex.needsUpdate = true; };
+      let im = this.emoteImg.get(id);
+      if (!im) { im = new Image(); im.src = `/assets/emotes/${id}.png`; this.emoteImg.set(id, im); }
+      if (im.complete && im.naturalWidth) draw(); else im.addEventListener("load", draw, { once: true });
+    } else {
+      const text = (c.text ?? "").slice(0, 60); const font = '700 26px "Be Vietnam Pro", system-ui, sans-serif';
+      g.font = font; const words = text.split(/\s+/), lines: string[] = [""];
+      for (const wd of words) { const cur = lines[lines.length - 1]; if (cur && g.measureText(cur + " " + wd).width > 250 && lines.length < 2) lines.push(wd); else lines[lines.length - 1] = cur ? cur + " " + wd : wd; }
+      const tw = Math.min(280, Math.max(...lines.map((l) => g.measureText(l).width)) + 28);
+      frame(tw, lines.length * 32 + 20);
+      g.font = font; g.fillStyle = "#1b1d33"; g.textAlign = "center"; g.textBaseline = "middle";
+      lines.forEach((l, i) => g.fillText(l.length > 40 ? l.slice(0, 40) + "…" : l, w / 2, 4 + 10 + 16 + i * 32, 270));
+      tex.needsUpdate = true; draw = () => {};
+    }
+    const sp = v.bub.sp; tex.needsUpdate = true;
+    sp.scale.setScalar(0.01); sp.visible = true;
+    v.emote = { sp, t0: performance.now(), w: (BUB_W / 150) * k, h: (BUB_H / 150) * k, dur, y };
+  }
+  private tickEmote(v: AnimalView) {
+    const e = v.emote; if (!e) return;
+    const age = (performance.now() - e.t0) / 1000;
+    if (age > e.dur) { e.sp.visible = false; v.emote = undefined; return; }
+    const pop = age < 0.2 ? age / 0.2 : age > e.dur - 0.35 ? Math.max(0, (e.dur - age) / 0.35) : 1;
+    const k = (1 + Math.sin(Math.min(1, age / 0.2) * Math.PI) * 0.18) * pop;
+    e.sp.scale.set(e.w * k, e.h * k, 1);
+    e.sp.position.y = e.y + Math.sin(age * 3) * 0.03;
+  }
+
+  setShowcase(on: boolean) {
+    this.orbit = on;
+    if (!on) { this.setStage(false); this.setRoom(false); if (this.show) { this.scene.remove(this.show); disposeTree(this.show); this.show = null; this.showViews = []; } return; }
+    if (!this.viewerHook && !location.search.includes("viewer=")) this.setStage(true);
+    if (this.show) return;
+    this.show = new THREE.Group();
+    (["bear", "cat", "fox", "rabbit"] as AnimalId[]).forEach((k, i) => {
+      const a = makeAnimal(k, i, "");
+      a.label.visible = false;
+      a.root.userData.animal = k;
+      this.showViews.push(a);
+      this.show!.add(a.root);
+    });
+    this.scene.add(this.show);
+  }
+  private showViews: AnimalView[] = [];
+  private showGy = 0;
+  private fakeSnap(animal: AnimalId, team: number, extra: Partial<PlayerSnap> = {}): PlayerSnap {
+    return { id: "show", name: "", team, animal, p: [0, 0, 0], q: [0, 0, 0, 1], carry: 0, dazed: false, dead: false, grabbing: null, punching: false, stealing: 0, marked: false, scale: 1, bot: false, ...extra } as PlayerSnap;
+  }
+  /** Menu: 4 thú đứng thật trên mặt đất, luôn nằm ở phía trước-phải camera (menu nằm bên trái). */
+  private ray = new THREE.Raycaster(); private lineupTick = 0;
+  private updateLineup(time: number, dt: number) {
+    if (!this.show || !this.showViews.length) return;
+    this.lineupTick++;
+    const cam = this.camera.position;
+    const fx = -cam.x, fz = -cam.z, fl = Math.hypot(fx, fz) || 1; // camera nhìn về gốc
+    const dx = fx / fl, dz = fz / fl, rx = -dz, rz = dx;
+    const bx = cam.x + dx * 12 + rx * 4.6, bz = cam.z + dz * 12 + rz * 4.6;
+    const gy = groundY(this.mapDef, bx, bz) ?? this.showGy;
+    this.showGy += (gy - this.showGy) * Math.min(1, dt * 4);
+    this.showViews.forEach((v, i) => {
+      const o = (i - 1.5) * 2.0;
+      const x = bx + rx * o, z = bz + rz * o;
+      // đứng trên bệ/sàn thấp nếu có (vd. bệ vàng giữa map), bỏ qua vật cao như thùng/tháp
+      if (this.lineupTick % 8 === 0 || v.root.userData.gy === undefined) {
+        this.ray.set(new THREE.Vector3(x, this.showGy + 6, z), new THREE.Vector3(0, -1, 0));
+        let top = this.showGy;
+        for (const h of this.ray.intersectObject(this.mapGroup, true)) { if (h.point.y <= this.showGy + 1.3) { top = Math.max(top, h.point.y); break; } }
+        v.root.userData.gy = top;
+      }
+      const tgt = v.root.userData.gy as number, cur = v.root.userData.gyc ?? tgt;
+      v.root.userData.gyc = cur + (tgt - cur) * Math.min(1, dt * 8);
+      v.root.position.set(x, v.root.userData.gyc + 0.95, z);
+      v.root.rotation.y = Math.atan2(cam.x - x, cam.z - z);
+      v.root.updateMatrixWorld();
+      this.animateBody(v, this.fakeSnap(v.root.userData.animal ?? "bear", i), time, dt);
+    });
+  }
+
+
+  // ---- Cảnh menu riêng: đêm cảng, két vàng, tên trộm vác rương bị đuổi, kẻ choáng, kẻ đang cướp két ----
+  private stage: { g: THREE.Group; thief: AnimalView; chaser: AnimalView; dazed: AnimalView; raider: AnimalView; coins: THREE.Mesh[]; held: Partial<Record<"thief" | "chaser" | "dazed" | "raider", THREE.Object3D>>; saved: { bg: THREE.Color | THREE.Texture | null; fogD: number; fogC: THREE.Color; hemi: number; sun: number } } | null = null;
+  private stageSea: WaterHandle | null = null;
+  /** Dữ liệu nền menu (mặc định + bản chỉnh từ /assets/menu.json) */
+  menu: MenuData = DEFAULT_MENU();
+  stageEdit = false;
+  /** Các bộ phận của một thú trên sân (để chỉnh lệch / gắn gizmo) */
+  private partObjs(v: AnimalView): Partial<Record<PartKey, THREE.Object3D>> {
+    return { head: v.head, body: v.body, armR: v.armR, armL: v.armL, footR: v.feet[0], footL: v.feet[1], tail: v.tail };
+  }
+  /** Tư thế gốc (chưa cộng độ lệch) của từng bộ phận, lưu theo thú để khôi phục mỗi khung */
+  private partBase = new WeakMap<AnimalView, Partial<Record<PartKey, { p: THREE.Vector3; q: THREE.Quaternion }>>>();
+  private restoreParts(v: AnimalView) {
+    const pb = this.partBase.get(v); if (!pb) return; const ob = this.partObjs(v);
+    for (const k of PART_KEYS) { const b = pb[k], o = ob[k]; if (b && o) { o.position.copy(b.p); o.quaternion.copy(b.q); } }
+  }
+  /** Cộng độ lệch: xoay quanh điểm khớp (vai/hông/cổ…) rồi dời; lưu tư thế gốc để khung sau khôi phục */
+  private applyParts(v: AnimalView, parts: MenuData["actors"]["thief"]["parts"]) {
+    const ob = this.partObjs(v); const pb: NonNullable<ReturnType<typeof this.partBase.get>> = {};
+    for (const k of PART_KEYS) {
+      const o = ob[k], x = parts?.[k]; if (!o || !x) continue;
+      pb[k] = { p: o.position.clone(), q: o.quaternion.clone() };
+      const q = _qp.setFromEuler(_ep.set(...x.r));
+      const P = _vPv.set(...partPivot(k, [o.position.x, o.position.y, o.position.z]));
+      o.position.sub(P).applyQuaternion(q).add(P).add(_v6.set(...x.p));
+      o.quaternion.premultiply(q);
+    }
+    this.partBase.set(v, pb);
+  }
+  /** Tư thế gốc hiện tại của một bộ phận (cho gizmo của editor) */
+  partBaseOf(role: keyof MenuData["actors"], k: PartKey) { const st = this.stage; return st ? this.partBase.get(st[role])?.[k] : undefined; }
+  /** Gắn (hoặc gắn lại) vật cầm của một thú trên sân theo dữ liệu menu */
+  rebuildHeld(role: keyof MenuData["actors"]) {
+    const st = this.stage; if (!st) return;
+    st.held[role]?.removeFromParent(); delete st.held[role];
+    const h = this.menu.actors[role].held; if (!h) return;
+    const g = st.g;
+    void loadMapModels([h.k]).then(() => {
+      if (this.stage?.g !== g || this.menu.actors[role].held !== h) return;
+      const o = makeMenuObject({ k: h.k, p: h.p, r: h.r, s: h.s }); if (!o) return;
+      st[role].root.add(o); st.held[role] = o; this.onStageItems?.();
+    });
+  }
+  onStageItems?: () => void;
+  /** Nạp /assets/menu.json (nếu có) rồi dựng lại cảnh menu */
+  loadMenu(): Promise<void> {
+    return fetch("/assets/menu.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.items)) { const d = DEFAULT_MENU(); const ac = d.actors as Record<string, unknown>; for (const r of Object.keys(ac)) ac[r] = { ...(ac[r] as object), ...(j.actors?.[r] ?? {}) }; this.applyMenu({ ...d, ...j, actors: d.actors, cam: { ...d.cam, ...(j.cam ?? {}) }, env: { ...d.env, ...(j.env ?? {}) } }); } }).catch(() => {});
+  }
+  applyMenu(m: MenuData) { this.menu = m; if (this.stage) { this.setStage(false); this.setStage(true); } }
+  /** Cho trang chỉnh nền: cảnh, camera, nhóm vật, danh sách object theo chỉ số item, và các diễn viên */
+  stageApi() { const st = this.stage; return { scene: this.scene, camera: this.camera, dom: this.renderer.domElement, group: st?.g, items: (st?.g.userData.items ?? []) as (THREE.Object3D | undefined)[], actors: st ? { thief: st.thief.root, chaser: st.chaser.root, dazed: st.dazed.root, raider: st.raider.root } : null, held: st?.held ?? {}, parts: (role: keyof MenuData["actors"]) => (st ? this.partObjs(st[role]) : {}) }; }
+  private buildStage(): THREE.Group {
+    const g = new THREE.Group();
+    const mat = (c: string) => new THREE.MeshToonMaterial({ color: c, gradientMap: GRAD });
+    const glow = (c: string) => new THREE.MeshBasicMaterial({ color: c });
+    // sàn đá lát rêu (phong cách đền cổ trong rừng, nắng sáng)
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d")!;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c2.fillStyle = (i + j) % 2 ? "#c9cfc4" : "#d6dccf"; c2.fillRect(j * 64, i * 64, 64, 64); if ((i * 3 + j * 5) % 4 === 0) { c2.fillStyle = "rgba(120,170,80,0.35)"; c2.fillRect(j * 64 + 4, i * 64 + 4, 22, 10); } c2.fillStyle = "#a7ae9f"; c2.fillRect(j * 64, i * 64, 64, 3); c2.fillRect(j * 64, i * 64, 3, 64); }
+    const ft = new THREE.CanvasTexture(cv); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(12, 5); ft.colorSpace = THREE.SRGBColorSpace;
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 20), new THREE.MeshToonMaterial({ map: ft, gradientMap: GRAD })); floor.position.set(8, -0.2, 2); floor.receiveShadow = true; g.add(floor);
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(300, 200), mat("#6fbf4a")); grass.rotation.x = -Math.PI / 2; grass.position.set(8, -0.45, -40); grass.receiveShadow = true; g.add(grass);
+    // mây
+    const cloud = (x: number, y: number, z: number, k: number) => { for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(3 * k * (0.7 + (i % 3) * 0.2), 12, 8), glow("#ffffff")); m.position.set(x + (i - 2) * 3.2 * k, y + (i % 2) * 0.8, z); m.scale.y = 0.6; g.add(m); } };
+    cloud(-30, 38, -90, 1.2); cloud(40, 44, -100, 1.5); cloud(8, 52, -110, 1);
+    // đồi xa
+    for (const [x, z, r, c] of [[-30, -70, 30, "#5fae45"], [20, -80, 38, "#4f9e3a"], [60, -65, 26, "#6bbd4f"], [-70, -60, 24, "#58a840"]] as const) { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 12), mat(c)); h.position.set(x, -r * 0.55, z); h.scale.y = 0.7; g.add(h); }
+    // xu vàng rải trên sàn
+    const coins: THREE.Mesh[] = [];
+    for (let i = 0; i < 28; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), new THREE.MeshToonMaterial({ color: "#ffd23f", emissive: "#6a4a00", gradientMap: GRAD })); c.position.set(2 + Math.random() * 9, 0.03 + Math.random() * 0.02, -4.2 + Math.random() * 7); c.rotation.x = Math.PI / 2 * (Math.random() < 0.7 ? 0 : 1); g.add(c); coins.push(c); }
+    // tiền giấy xanh rơi như confetti
+    const bills: THREE.Mesh[] = [];
+    for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.28), new THREE.MeshBasicMaterial({ color: i % 3 ? "#b6e68a" : "#9fd96f", side: THREE.DoubleSide })); m.position.set(1 + Math.random() * 12, Math.random() * 9, -3 + Math.random() * 8); m.userData.ph = Math.random() * 6.28; g.add(m); bills.push(m); }
+    g.userData.bills = bills;
+    const vl = new THREE.PointLight("#ffd35a", 10, 9, 1.6); vl.position.set(6, 2.6, -3.6); g.add(vl);
+    // đền, cột, cây, rương, két: dùng model GLB (nạp xong mới thêm)
+    const objs: (THREE.Object3D | undefined)[] = []; g.userData.items = objs;
+    const items = this.menu.items;
+    // R8: nạp từng loại model riêng, cái nào xong là hiện ngay (trước đây phải chờ cả bộ xong mới hiện)
+    const byKey = new Map<string, number[]>();
+    items.forEach((it, i) => { const l = byKey.get(it.k) ?? []; l.push(i); byKey.set(it.k, l); });
+    for (const [key, idxs] of byKey) void loadMapModels([key]).then(() => {
+      if (!g.parent && !g.userData.keep) return;
+      for (const i of idxs) { const o = makeMenuObject(items[i]); if (!o) continue; o.userData.menuIdx = i; objs[i] = o; g.add(o); }
+      this.onStageItems?.();
+    });
+    return g;
+  }
+  /** Ẩn/hiện cảnh menu (vd. khi vào phòng chọn skin) để hai cảnh không chồng lên nhau */
+  private stageVisible(v: boolean) {
+    const st = this.stage; if (!st) return;
+    st.g.visible = v; for (const a of [st.thief, st.chaser, st.dazed, st.raider]) a.root.visible = v;
+  }
+  setStage(on: boolean) {
+    if (!on) {
+      const st = this.stage; if (!st) return;
+      this.scene.remove(st.g); disposeTree(st.g);
+      for (const v of [st.thief, st.chaser, st.dazed, st.raider]) this.scene.remove(v.root);
+      this.scene.background = st.saved.bg; const f = this.scene.fog as THREE.FogExp2; f.density = st.saved.fogD; f.color.copy(st.saved.fogC);
+      this.hemi.intensity = st.saved.hemi; this.sun.intensity = st.saved.sun;
+      this.mapGroup.visible = true; if (this.water) this.water.visible = true;
+      this.stage = null; return;
+    }
+    if (this.stage) return;
+    const f = this.scene.fog as THREE.FogExp2;
+    const saved = { bg: this.scene.background as THREE.Color | THREE.Texture | null, fogD: f.density, fogC: f.color.clone(), hemi: this.hemi.intensity, sun: this.sun.intensity };
+    const g = this.buildStage(); this.scene.add(g);
+    const mk = (k: AnimalId, team: number) => { const v = makeAnimal(k, team, ""); v.label.visible = false; this.scene.add(v.root); return v; };
+    const A = this.menu.actors; const thief = mk(A.thief.a as AnimalId, 1), chaser = mk(A.chaser.a as AnimalId, 0), dazed = mk(A.dazed.a as AnimalId, 3), raider = mk(A.raider.a as AnimalId, 2);
+    this.stage = { g, thief, chaser, dazed, raider, held: {}, coins: g.children.filter((o) => (o as THREE.Mesh).geometry instanceof THREE.CylinderGeometry && (o as THREE.Mesh).position.y < 0.1) as THREE.Mesh[], saved };
+    for (const r of ["thief", "chaser", "dazed", "raider"] as const) this.rebuildHeld(r);
+    f.color.set("#bfe3ff"); f.density = 0.004; this.hemi.intensity = saved.hemi * 1.1; this.sun.intensity = saved.sun * 1.1;
+  }
+  private drawStage(time: number, dt: number) {
+    const st = this.stage!;
+    this.scene.background = _stageBg; (this.scene.fog as THREE.FogExp2).color.set(this.menu.env.fog); (this.scene.fog as THREE.FogExp2).density = this.menu.env.fogD; this.hemi.intensity = st.saved.hemi * this.menu.env.light; this.sun.intensity = st.saved.sun * this.menu.env.light;
+    this.mapGroup.visible = false; if (this.water) this.water.visible = false; if (this.show) this.show.visible = false;
+    // Thú đứng yên (không chạy/đấm): chỉ mèo vẫy đuôi; thỏ bê rương, gấu ôm két bằng tư thế tay cố định
+    const put = (v: AnimalView, x: number, z: number, ry: number, arms: [number, number] | null = null) => {
+      v.root.position.set(x, 0.95, z); v.root.rotation.y = ry; v.root.visible = true; v.stars.visible = false;
+      v.feet[0].position.set(-0.24, -0.9, 0.05); v.feet[1].position.set(0.24, -0.9, 0.05);
+      for (const [arm, sx] of [[v.armR, -1], [v.armL, 1]] as const) {
+        if (arms) arm.rotation.set(arms[0], 0, -sx * arms[1]); else arm.rotation.set(0, 0, sx * 0.04);
+        arm.position.set(ARM.x * sx, ARM.y, 0.05).add(_v6.set(0, -0.17, 0).applyQuaternion(arm.quaternion));
+      }
+    };
+    const A = this.menu.actors;
+    const roles: [keyof MenuData["actors"], AnimalView, number, [number, number] | null][] = [
+      ["thief", st.thief, 1, [-2.7, -0.35]], ["chaser", st.chaser, 0, [-1.25, 0.55]], ["dazed", st.dazed, 3, null], ["raider", st.raider, 2, null]];
+    for (const [r, v, team, arms] of roles) {
+      const d = A[r];
+      this.restoreParts(v); // trả các bộ phận về tư thế gốc trước khi pose lại (tránh cộng dồn độ lệch mỗi khung hình)
+      if (d.anim) {
+        // thú chạy clip animation do người chỉnh chọn (Idle/Walk/Dance/Punch…), tốc độ theo d.speed
+        v.root.position.set(d.p[0], d.p[1], d.p[2]); v.root.rotation.y = d.ry; v.root.visible = true; v.stars.visible = false;
+        v.clip.force = d.anim as ClipName; const k = d.speed ?? 1;
+        this.animateBody(v, this.fakeSnap(d.a as AnimalId, team), time * k, dt * k);
+        v.root.position.set(d.p[0], d.p[1], d.p[2]); v.root.rotation.y = d.ry;
+      } else { put(v, d.p[0], d.p[2], d.ry, arms); v.root.position.y = d.p[1]; }
+      this.applyParts(v, d.parts);
+    }
+    if (st.dazed.tail) st.dazed.tail.rotation.y = Math.sin(time * 7) * 0.55;
+    for (const c of st.coins) c.rotation.z = time * 2 + c.position.x;
+    for (const m of (st.g.userData.bills as THREE.Mesh[]) ?? []) { m.position.y -= dt * 1.1; if (m.position.y < 0.1) m.position.y = 9; m.rotation.set(time * 1.5 + m.userData.ph, time + m.userData.ph, 0); m.position.x += Math.sin(time * 1.2 + m.userData.ph) * dt * 0.4; }
+    if (!this.stageEdit) {
+      const C = this.menu.cam, k = C.sway;
+      this.camera.position.set(C.pos[0] + Math.sin(time * 0.35) * 0.3 * k, C.pos[1] + Math.sin(time * 0.5) * 0.05 * k, C.pos[2]);
+      this.camera.lookAt(C.target[0] + Math.sin(time * 0.35) * 0.1 * k, C.target[1], C.target[2]);
+    }
+  }
+
+  // ---- Phòng (cửa hàng skin): nền trong nhà thay cho map ----
+  private room: { g: THREE.Group; view: AnimalView | null; animal: AnimalId; skin?: SkinId; bg: THREE.Color | THREE.Texture | null; fogD: number; danceUntil: number } | null = null;
+  private buildRoom(): THREE.Group {
+    const g = new THREE.Group();
+    const mat = (c: string) => new THREE.MeshToonMaterial({ color: c, gradientMap: GRAD });
+    const box = (w: number, h: number, d: number, c: string, x: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    // sàn ván gỗ
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d")!;
+    for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? "#b98a58" : "#c79764"; c2.fillRect(0, i * 32, 256, 32); c2.fillStyle = "#8a6238"; c2.fillRect(0, i * 32, 256, 2); c2.fillRect((i * 83) % 256, i * 32, 2, 32); }
+    const ft = new THREE.CanvasTexture(cv); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(3, 3); ft.colorSpace = THREE.SRGBColorSpace;
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 12), new THREE.MeshToonMaterial({ map: ft, gradientMap: GRAD })); floor.position.set(0, -0.15, 0); floor.receiveShadow = true; g.add(floor);
+    box(16, 6, 0.3, "#8fd0d6", 0, 3, -5.8);              // tường sau
+    box(0.3, 6, 12, "#7fbfc6", -7.9, 3, 0);              // tường trái
+    box(0.3, 6, 12, "#7fbfc6", 7.9, 3, 0);               // tường phải
+    box(16, 0.35, 0.4, "#f4efe4", 0, 0.18, -5.6);        // len chân tường
+    box(0.4, 0.35, 12, "#f4efe4", -7.7, 0.18, 0); box(0.4, 0.35, 12, "#f4efe4", 7.7, 0.18, 0);
+    // cửa sổ có nắng
+    box(3.4, 2.6, 0.2, "#f4efe4", -2.6, 3.2, -5.6);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.2), new THREE.MeshBasicMaterial({ color: "#bfe8ff" })); win.position.set(-2.6, 3.2, -5.48); g.add(win);
+    box(0.12, 2.2, 0.1, "#f4efe4", -2.6, 3.2, -5.45); box(3.0, 0.12, 0.1, "#f4efe4", -2.6, 3.2, -5.45);
+    // thảm tròn
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.06, 48), mat("#e9657a")); rug.position.y = 0.03; rug.receiveShadow = true; g.add(rug);
+    const rug2 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.08, 48), mat("#fff1d6")); rug2.position.y = 0.04; g.add(rug2);
+    // kệ sách + sách
+    box(3.2, 0.2, 0.9, "#9b6b3c", 3.8, 2.2, -5.2);
+    ["#e9657a", "#ffd23f", "#4aa3df", "#5be08a", "#b07cd6", "#ff9a2e"].forEach((c, i) => box(0.28, 0.7 + (i % 3) * 0.12, 0.6, c, 2.5 + i * 0.5, 2.65 + (i % 3) * 0.06, -5.2));
+    box(3.2, 0.2, 0.9, "#9b6b3c", 3.8, 3.6, -5.2);
+    box(0.6, 0.6, 0.6, "#ffd23f", 4.8, 3.98, -5.2);
+    // khung tranh
+    box(1.3, 1.0, 0.12, "#f4efe4", 6.2, 3.2, -5.65); box(1.1, 0.8, 0.14, "#ffb36b", 6.2, 3.2, -5.64);
+    // hộp đồ chơi + đèn sàn
+    box(0.9, 0.7, 0.9, "#4aa3df", -5.6, 0.35, -3.8); box(0.7, 0.5, 0.7, "#ffd23f", -5.5, 0.95, -3.7);
+    box(0.12, 2.6, 0.12, "#6b4a2b", 5.8, 1.3, -2.6); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.6, 16, 1, true), new THREE.MeshBasicMaterial({ color: "#ffe9a8", side: THREE.DoubleSide })); sh.position.set(5.8, 2.8, -2.6); g.add(sh);
+    const warm = new THREE.PointLight("#ffd9a0", 18, 14, 1.6); warm.position.set(0, 4.5, 2); g.add(warm);
+    const lamp = new THREE.PointLight("#ffe2a8", 8, 7, 1.8); lamp.position.set(5.8, 2.8, -2.4); g.add(lamp);
+    return g;
+  }
+  /** Bật/tắt phòng. Khi bật: ẩn map, nền trong nhà, thú đứng trên thảm xoay nhẹ. */
+  setRoom(on: boolean, animal: AnimalId = "bear", skin?: SkinId) {
+    if (!on) {
+      if (!this.room) return;
+      if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) this.scene.remove(this.room.view.root);
+      this.stageVisible(true);
+      this.scene.background = this.room.bg as THREE.Color | THREE.Texture | null; (this.scene.fog as THREE.FogExp2).density = this.room.fogD;
+      if (!this.stage) { this.mapGroup.visible = true; if (this.water) this.water.visible = true; if (this.show) this.show.visible = true; }
+      this.room = null; return;
+    }
+    if (!this.room) {
+      this.room = { g: this.buildRoom(), view: null, animal, skin, bg: this.scene.background, fogD: (this.scene.fog as THREE.FogExp2).density, danceUntil: 0 };
+      this.scene.add(this.room.g);
+      this.stageVisible(false);
+      this.scene.background = new THREE.Color("#cfe9ee"); (this.scene.fog as THREE.FogExp2).density = 0;
+      this.mapGroup.visible = false; if (this.water) this.water.visible = false; if (this.show) this.show.visible = false;
+    }
+    const r = this.room;
+    if (!r.view || r.animal !== animal || r.skin !== skin) {
+      if (r.view) this.scene.remove(r.view.root);
+      r.animal = animal; r.skin = skin;
+      r.view = makeAnimal(animal, 0, "", skin); r.view.label.visible = false;
+      r.view.root.position.set(1.4, 0.95, 1.6);
+      this.scene.add(r.view.root);
+      r.danceUntil = performance.now() + 1800; // đổi skin/thú → nhảy mừng
+    }
+  }
+  /** Hiệu ứng đang xem thử trong phòng Cửa hàng */
+  roomFx: FxId | undefined;
+  /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
+  setRoomFrame(f?: FrameId) { const v = this.room?.view; if (!v) return; v.label.visible = !!f; if (f) { this.scene.remove(v.label); v.root.remove(v.label); const nl = makeLabel("Bandit", TEAM_COLORS[0], f); nl.position.y = 2.05; v.label = nl; v.root.add(nl); } }
+  private roomOff = false;
+  private drawRoom(time: number, dt: number) {
+    const r = this.room!; if (!r.view) return;
+    const v = r.view;
+    v.root.rotation.y = 0.35 + Math.sin(time * 0.7) * 0.5;
+    const dance = performance.now() < r.danceUntil;
+    v.clip.force = dance ? "Dance_Loop" : "Idle_Loop";
+    const s = this.fakeSnap(r.animal, 0);
+    this.animateBody(v, s, time, dt);
+    v.root.position.y = 0.95 + (dance ? Math.abs(Math.sin(time * 6)) * 0.05 : 0);
+    v.fx = this.roomFx; if (v.fx) this.emitFxCore(v, true, dt);
+    this.tickEmote(v);
+    const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
+    this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(portrait ? 1.0 : -0.9, 1.2, 0.8);
+    if (portrait) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
+    else if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; }
+  }
+
+  /** Replay/killcam: mỗi snapshot được đóng dấu bằng giờ đẩy vào → nội suy đúng ở mọi tốc độ phát */
+  replayPush(s: Snapshot) { this.clockOff = null; this.pushSnapshot(s); }
+  /** Thoát replay/killcam: bỏ đệm cũ để snapshot trực tiếp sau đó được đồng bộ lại đồng hồ */
+  /** Vị trí hiển thị của một thú (replay/khán giả dùng thay cho truy cập nội bộ) */
+  animalPos(id: string): [number, number, number] | null { const a = this.animals.get(id); return a ? [a.root.position.x, a.root.position.y, a.root.position.z] : null; }
+
+  // ---- Khán đài (V4 §2.3A): tối đa 40 hình nhân quanh map, hiện cho cả người chơi lẫn khán giả ----
+  private crowdMesh: THREE.InstancedMesh | null = null;
+  private crowdDisc: THREE.Mesh | null = null;
+  private crowdN = 0; private crowdHalf = 0;
+  private crowdTeam: number[] = [];
+  private crowdPrev = [0, 0, 0, 0]; private crowdPulse = [0, 0, 0, 0];
+  private crowdT = 0;
+  /** Pháo hoa từ donate: vài chùm trên bầu trời map */
+  donateFx() {
+    for (let i = 0; i < 5; i++) setTimeout(() => {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * this.mapDef.half * 0.7;
+      this.vfx.burst([Math.cos(a) * r, 14 + Math.random() * 8, Math.sin(a) * r], TEAM_COLORS[i % 4], 44, 7, { up: 2, grav: 3, life: 1.6 });
+      sfx.deposit(0.5);
+    }, i * 220);
+  }
+  setCrowd(n: number, cheers: number[]) {
+    this.crowdN = Math.min(40, Math.max(0, n));
+    const tot = cheers.reduce((a, b) => a + b, 0);
+    this.crowdTeam = Array.from({ length: this.crowdN }, (_, i) => { if (!tot) return -1; let acc = 0, x = ((i + 0.5) / Math.max(1, this.crowdN)) * tot; for (let t = 0; t < 4; t++) { acc += cheers[t]; if (x < acc) return t; } return 3; });
+    for (let t = 0; t < 4; t++) if ((cheers[t] ?? 0) > this.crowdPrev[t]) {
+      this.crowdPulse[t] = 1;
+      const a = Math.random() * Math.PI * 2, r = this.mapDef.half + 6;
+      this.vfx.burst([Math.cos(a) * r, 3, Math.sin(a) * r], TEAM_COLORS[t], 36, 6, { up: 8, life: 1.2 });
+      sfx.deposit(0.5);
+    }
+    this.crowdPrev = [...cheers];
+    this.ensureCrowd();
+  }
+  private ensureCrowd() {
+    const half = this.mapDef.half;
+    if (this.crowdMesh && this.crowdHalf !== half) { this.scene.remove(this.crowdMesh); this.crowdMesh.dispose(); this.crowdMesh = null; if (this.crowdDisc) { this.scene.remove(this.crowdDisc); this.crowdDisc = null; } }
+    if (!this.crowdMesh && this.crowdN > 0) {
+      this.crowdHalf = half;
+      const disc = new THREE.Mesh(new THREE.RingGeometry(half + 4.2, half + 7.8, 64), new THREE.MeshLambertMaterial({ color: 0x5b5f77, side: THREE.DoubleSide }));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = -1.2; this.scene.add(disc); this.crowdDisc = disc;
+      const m = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.35, 0.7, 4, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), 40);
+      m.frustumCulled = false; this.scene.add(m); this.crowdMesh = m;
+    }
+    if (this.crowdMesh) { this.crowdMesh.count = this.crowdN; if (this.crowdDisc) this.crowdDisc.visible = this.crowdN > 0; }
+  }
+  private _cm = new THREE.Matrix4(); private _cc = new THREE.Color();
+  private updateCrowd(dt: number) {
+    const m = this.crowdMesh; if (!m || !this.crowdN) return;
+    this.crowdT += dt;
+    for (let t = 0; t < 4; t++) this.crowdPulse[t] = Math.max(0, this.crowdPulse[t] - dt * 0.6);
+    const r = this.crowdHalf + 6;
+    for (let i = 0; i < this.crowdN; i++) {
+      const a = (i / 40) * Math.PI * 2, team = this.crowdTeam[i] ?? -1;
+      const bounce = team >= 0 ? Math.abs(Math.sin(this.crowdT * 7 + i)) * 0.6 * this.crowdPulse[team] : 0;
+      this._cm.makeTranslation(Math.cos(a) * r, -0.4 + bounce, Math.sin(a) * r);
+      m.setMatrixAt(i, this._cm);
+      m.setColorAt(i, this._cc.set(team >= 0 ? TEAM_COLORS[team] : "#c9ccd8"));
+    }
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+
+  /** Bỏ bộ đệm nội suy (quay lại từ tab ẩn: tránh nội suy qua khoảng trống dài) */
+  flushSnapshots() { this.clockOff = null; this.snaps = []; }
+
+  replayEnd() { this.clockOff = null; this.snaps = []; this.followOverride = null; this.freeCam = null; }
+  /** Camera bám một người cụ thể (replay/killcam) */
+  followOverride: string | null = null;
+  /** Camera tự do khi xem replay: điểm nhìn do người xem điều khiển (null = bám thú) */
+  freeCam: THREE.Vector3 | null = null;
   pushSnapshot(s: Snapshot) {
     this.latest = s;
     for (const f of s.fx ?? []) this.playFx(f);
-    this.snaps.push({ at: performance.now(), s });
+    // P9: nội suy theo đồng hồ server (snap.time) + độ lệch đồng hồ làm mượt, không phụ thuộc jitter thời điểm gói tới
+    const sample = performance.now() - s.time * 1000;
+    if (this.clockOff === null || s.time < this.lastSnapTime) this.clockOff = sample;
+    else this.clockOff += (sample < this.clockOff ? 0.5 : 0.02) * (sample - this.clockOff);
+    this.lastSnapTime = s.time;
+    this.snaps.push({ at: s.time * 1000 + this.clockOff, s });
     if (this.snaps.length > 30) this.snaps.shift();
   }
 
+  private sun!: THREE.DirectionalLight;
+  private hemi!: THREE.HemisphereLight;
+  private night = false;
+  private nightLights: THREE.PointLight[] = [];
+  private basePR = 1; private curPR = 1; private slow = 0; private fast = 0;
+  /** true = màn hình menu: camera quay quanh map + 4 thú trình diễn */
+  orbit = false;
+  private show: THREE.Group | null = null;
+  private treasures = new Map<number, TreasureView>();
+  private planes: { g: THREE.Group; t0: number; from: THREE.Vector3; to: THREE.Vector3 }[] = [];
+  private clockOff: number | null = null;
+  private lastSnapTime = 0;
+
   reset() {
-    for (const a of this.animals.values()) this.scene.remove(a.root);
-    for (const c of this.coins.values()) this.scene.remove(c);
+    this.clockOff = null;
+    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.scene.remove(a.root); }
+    this.stepRag(0);
+    this.coinInst.body.count = this.coinInst.hull.count = 0;
     for (const h of this.hazards.values()) this.scene.remove(h);
     this.hazards.clear();
     this.xray = false;
     this.animals.clear();
-    this.coins.clear();
+    for (const v of this.treasures.values()) { this.scene.remove(v.g); disposeTree(v.g); }
+    this.treasures.clear();
+    for (const pl of this.planes) this.scene.remove(pl.g);
+    this.planes = [];
     this.snaps = [];
     this.latest = null;
     this.bigHead = false;
@@ -319,7 +1024,7 @@ export class GameScene {
 
   /** Phát hiệu ứng + âm thanh, âm lượng giảm theo khoảng cách tới camera */
   playFx(f: Fx) {
-    const d = this.camera.position.distanceTo(new THREE.Vector3(...f.p));
+    const d = this.camera.position.distanceTo(_v1.set(f.p[0], f.p[1], f.p[2]));
     const vol = Math.max(0.1, 1 - d / 40);
     const mine = f.id === this.myId;
     const v = this.vfx;
@@ -329,12 +1034,13 @@ export class GameScene {
         v.burst(f.p, "#ffffff", 10, 5, { up: 2, life: 0.35 });
         v.burst(f.p, "#ffe066", 5, 3, { up: 4, life: 0.5, size: 0.7 });
         if (view) view.flashUntil = performance.now() + 120;
-        if (mine) this.vfx.shake = Math.max(this.vfx.shake, 0.35);
+        if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.35);
+        if (!settings.reduceMotion && (mine || this.near(f.p, 7))) this.hitStopUntil = performance.now() + (mine ? 60 : 45); // T4: dừng khung hình ngắn khi trúng đòn gần mình
         sfx.hit(vol);
         break;
       case "daze":
         v.burst([f.p[0], f.p[1] + 1, f.p[2]], "#ffee55", 14, 2, { up: 3, grav: -4, life: 0.9 });
-        if (mine) this.vfx.shake = 0.8;
+        if (mine && !settings.reduceMotion) this.vfx.shake = 0.8;
         sfx.daze(vol);
         break;
       case "pickup":
@@ -372,7 +1078,7 @@ export class GameScene {
       case "lightning":
         v.burst([f.p[0], f.p[1] + 3, f.p[2]], "#fff7a8", 40, 2, { up: -14, grav: 0, life: 0.3, size: 1.4 });
         sfx.lightning(vol);
-        if (mine) this.vfx.shake = 1;
+        if (mine && !settings.reduceMotion) this.vfx.shake = 1;
         break;
       case "shield":
         v.burst(f.p, "#7fe7ff", 20, 4, { up: 3, life: 0.6 });
@@ -381,6 +1087,24 @@ export class GameScene {
     }
   }
 
+  /** Biến thể đêm: ánh trăng, trời sao, đèn màu quanh két */
+  setNight(on: boolean) { this.night = on; this.applyNight(); if (this.mapDef.sky !== "none" && this.mapDef.sky !== "space" && this.mapDef.sky !== "alien") void loadSky(on ? "night" : this.mapDef.sky).then((t) => { if (t && this.night === on) this.scene.background = t; }); }
+  private applyNight() {
+    const n = this.night, def = this.mapDef;
+    this.hemi.intensity = n ? 0.45 : 1.2; this.hemi.color.set(n ? "#8fa4ff" : "#ffe2c4");
+    this.sun.intensity = n ? 0.8 : 2.2; this.sun.color.set(n ? "#a9bcff" : "#fff1d6");
+    (this.scene.fog as THREE.FogExp2).color.set(n ? "#0a0f2a" : def.theme.fog);
+    if (n && (def.sky === "none" || def.sky === "space" || def.sky === "alien")) this.scene.background = new THREE.Color("#0a0f2a");
+    for (const l of this.nightLights) { this.scene.remove(l); l.dispose?.(); }
+    this.nightLights = [];
+    if (!n) return;
+    def.vaults.forEach(([x, y, z], t) => {
+      const l = new THREE.PointLight(TEAM_COLORS[t], 90, 34, 1.6);
+      l.position.set(x, y + 4, z);
+      this.scene.add(l);
+      this.nightLights.push(l);
+    });
+  }
   setFog(on: boolean) { this.fogTarget = on ? 0.06 : 0.004; }
 
   /** Nội suy giữa 2 snapshot quanh thời điểm (now - 100ms) */
@@ -395,108 +1119,296 @@ export class GameScene {
     return { a: last, b: last, k: 0 };
   }
 
+  ctxLost = false;
+  private timer: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
+  private gpuQ: WebGLQuery | null = null; private gpuMs = 0; private cpuMs = 0; private postMs = 0;
+  private frameNo = 0;
+  /** T4: thời điểm kết thúc đoạn dừng khung hình khi trúng đòn */
+  hitStopUntil = 0;
+  /** Điểm `p` cách thú của mình dưới `r` mét? (dùng cho hit-stop đòn gần) */
+  near(p: [number, number, number], r: number): boolean { const me = this.animalPos(this.myId); return !!me && Math.hypot(me[0] - p[0], me[2] - p[2]) < r; }
   render(dt: number) {
-    const smp = this.sample();
+    if (this.ctxLost) return;
+    if (matchMedia("(pointer:coarse)").matches) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0; } // B4: bóng đổ 30 lần/giây trên điện thoại
+    if (performance.now() < this.hitStopUntil) dt *= 0.06; // hit-stop: gần như đứng hình 45–60 ms
+    const _rt0 = performance.now();
+    this.renderer.info.reset(); // autoReset tắt: đếm gộp mọi pass (cảnh + post) của frame
     const time = performance.now() / 1000;
+    groundTime.value = time;
+    if (this.orbit && this.room && !this.viewerHook) {
+      this.drawRoom(time, dt); this.vfx.update(dt);
+      this.sun.target.position.set(0, 0, 0); this.sun.position.set(4, 8, 6);
+      this.renderFrame(time);
+      return;
+    }
+    if (this.orbit && this.viewerHook) { // ?viewer=animals: trang xem thú tự điều khiển camera/thú
+      this.viewerHook(dt, time);
+      this.vfx.update(dt);
+      this.sun.target.position.set(0, 0, 0); this.sun.position.set(30, 50, 20);
+      this.renderFrame(time);
+      return;
+    }
+    if (this.viewerHook && this.stage) { this.setStage(false); if (this.show) this.show.visible = true; }
+    if (this.orbit && this.stage && !this.viewerHook && !(window as any).__cam) {
+      this.drawStage(time, dt); this.vfx.update(dt);
+      this.sun.target.position.set(4, 0, 0); this.sun.position.set(-6, 14, 10);
+      this.renderFrame(time);
+      return;
+    }
+    if (this.orbit) {
+      const a = time * 0.1;
+      this.camera.position.set(Math.cos(a) * 26, 8, Math.sin(a) * 26);
+      this.camera.lookAt(0, 2.5, 0);
+      const dbg = (window as any).__cam;
+      if (dbg) { this.camera.position.set(...(dbg.p as [number, number, number])); this.camera.lookAt(...(dbg.l as [number, number, number])); }
+      this.updateLineup(time, dt);
+      this.vfx.update(dt);
+      this.sun.target.position.set(0, 0, 0); this.sun.position.set(30, 50, 20);
+      if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
+      this.animateMap(time, time);
+      this.renderFrame(time);
+      return;
+    }
+    const smp = this.sample();
     if (smp) {
-      const prev = new Map(smp.a.players.map((p) => [p.id, p]));
-      const seen = new Set<string>();
+      const prev = this._prevMap; prev.clear();
+      for (const p of smp.a.players) prev.set(p.id, p);
+      const seen = this._seenS; seen.clear();
       for (const pb of smp.b.players) {
         const pa = prev.get(pb.id) ?? pb;
         seen.add(pb.id);
         this.drawPlayer(pa, pb, smp.k, time, dt);
       }
-      for (const [id, v] of this.animals) if (!seen.has(id)) { this.scene.remove(v.root); this.animals.delete(id); }
+      for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
+      this.stepRag(dt);
       this.drawCoins(smp.b, time);
+      this.drawTreasures(smp.b, time, dt);
       this.drawHazards(smp.b.hazards ?? [], time);
       const z = smp.b.zone;
       this.zoneLine.visible = z != null;
       if (z != null) this.zoneLine.scale.set(z, 1, z);
+      this.animateMap(time, smp.b.time);
       for (const m of this.collapsible) m.visible = !smp.b.collapsed || Math.sin(time * 20) > 0.6;
       smp.b.vaults.forEach((v, i) => {
         const m = this.vaults[i];
-        m.scale.y = 0.9 + Math.min(0.5, v.bank / 2000);
-        (m.material as THREE.MeshToonMaterial).emissive.set(v.cracked && Math.sin(time * 10) > 0 ? "#ff0000" : "#000000");
+        m.scale.y = 0.9 + Math.min(0.6, v.bank * 0.12);
+        const flash = v.cracked && Math.sin(time * 10) > 0 ? "#ff0000" : "#000000";
+        (m.material as THREE.MeshToonMaterial).emissive.set(flash);
+        for (const tm of (m.userData.teamMats ?? []) as THREE.MeshStandardMaterial[]) tm.emissive.set(flash);
       });
     }
+    this.updatePlanes();
+    this.updateCrowd(dt);
     // Camera bám người chơi
     // Khán giả: camera theo người chơi đang được chọn (Tab để đổi)
-    const followId = this.animals.has(this.myId) ? this.myId : [...this.animals.keys()].filter((id) => !id.startsWith("decoy"))[this.spectateIdx % Math.max(1, this.animals.size)];
+    const specIds = this.animals.has(this.myId) ? null : [...this.animals.keys()].filter((id) => !id.startsWith("decoy"));
+    const followId = this.followOverride && this.animals.has(this.followOverride) ? this.followOverride : specIds ? specIds[((this.spectateIdx % Math.max(1, specIds.length)) + Math.max(1, specIds.length)) % Math.max(1, specIds.length)] : this.myId;
     const me = followId ? this.animals.get(followId) : undefined;
-    const target = me ? me.root.position.clone() : new THREE.Vector3();
-    const dist = 7.5;
-    const off = new THREE.Vector3(
+    const target = this.freeCam ? _v1.copy(this.freeCam) : me ? _v1.copy(me.root.position) : _v1.set(0, 0, 0);
+    const dist = this.camLen;
+    const off = _v2.set(
       -Math.sin(this.camYaw) * Math.cos(this.camPitch) * dist,
       Math.sin(this.camPitch) * dist + 1.5,
       -Math.cos(this.camYaw) * Math.cos(this.camPitch) * dist,
     );
-    this.camera.position.lerp(target.clone().add(off), Math.min(1, dt * 12));
-    this.camera.lookAt(target.x, target.y + 1.2, target.z);
+    // camera mượt: làm mượt điểm nhìn (exp, không phụ thuộc FPS) rồi đặt camera cách đúng 1 độ lệch cố định → không còn rung/giật khi thú chạy
+    if (!this.camInit || this.camFocus.distanceToSquared(target) > 100) { this.camFocus.copy(target); this.camInit = true; }
+    else this.camFocus.lerp(target, 1 - Math.exp(-dt * 16));
+    const fx = this.camFocus;
+    // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần (kéo vào tức thì, nới ra từ từ)
+    const want = 7.5 * this.camZoom;
+    const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x / dist, (off.y - 0.2) / dist, off.z / dist, want + 0.4);
+    const goal = Math.max(1.4, Math.min(want, hitT - 0.35));
+    this.camLen = goal < this.camLen ? goal : this.camLen + (goal - this.camLen) * (1 - Math.exp(-dt * 4));
+    const k0 = this.camLen / dist;
+    this.camera.position.set(fx.x + off.x * k0, fx.y + off.y * k0, fx.z + off.z * k0);
+    this.camera.lookAt(fx.x, fx.y + 1.2, fx.z);
+    this.updateMotionBlur(dt);
     if (this.vfx.shake > 0) {
-      const k = this.vfx.shake * 0.25;
-      this.camera.position.x += (Math.random() - 0.5) * k;
-      this.camera.position.y += (Math.random() - 0.5) * k;
+      // C3: rung mượt theo thời gian (tổng sin lệch pha), biên độ ∝ trauma² → không phụ thuộc FPS
+      const k = this.vfx.shake * this.vfx.shake * 0.3;
+      this.camera.position.x += (Math.sin(time * 41) + Math.sin(time * 27.3 + 1.7)) * 0.5 * k;
+      this.camera.position.y += (Math.sin(time * 37 + 0.6) + Math.sin(time * 23.1 + 3.1)) * 0.5 * k;
     }
     this.vfx.update(dt);
     const fog = this.scene.fog as THREE.FogExp2;
-    fog.density += (this.fogTarget - fog.density) * Math.min(1, dt * 2);
+    fog.density += (this.fogTarget * settings.viewDist - fog.density) * (1 - Math.exp(-dt * 2));
     if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
-    this.renderer.render(this.scene, this.camera);
+    // bóng đi theo nhân vật, snap theo texel để không nhấp nháy
+    const stp = 56 / this.sun.shadow.mapSize.x;
+    const sx = Math.round(target.x / stp) * stp, sz = Math.round(target.z / stp) * stp;
+    this.sun.target.position.set(sx, 0, sz);
+    this.sun.position.set(sx + 30, 50, sz + 20);
+    this.cpuMs += (performance.now() - _rt0 - this.cpuMs) * 0.1;
+    this.adaptResolution(dt);
+    this.renderFrame(time);
+  }
+
+  /** Khoảng cách đến vật chắn tĩnh đầu tiên trên tia (o + t·d), t ∈ [0,max]; không có thì trả max */
+  private camRayLimit(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number {
+    let best = max;
+    for (const b of this.camBoxes) {
+      let t0 = 0, t1 = best;
+      // slab theo 3 trục
+      if (Math.abs(dx) < 1e-6) { if (ox < b.x0 || ox > b.x1) continue; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) [a, c] = [c, a]; if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
+      if (Math.abs(dy) < 1e-6) { if (oy < b.y0 || oy > b.y1) continue; } else { let a = (b.y0 - oy) / dy, c = (b.y1 - oy) / dy; if (a > c) [a, c] = [c, a]; if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
+      if (Math.abs(dz) < 1e-6) { if (oz < b.z0 || oz > b.z1) continue; } else { let a = (b.z0 - oz) / dz, c = (b.z1 - oz) / dz; if (a > c) [a, c] = [c, a]; if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
+      if (t0 > 0.05 && t0 < best) best = t0; // điểm nhìn nằm trong hộp (t0≈0) thì bỏ qua: đang đứng trên/sát mép
+    }
+    return best;
+  }
+
+  stats() {
+    const i = this.renderer.info.render;
+    const mem = this.renderer.info.memory;
+    return `calls ${i.calls} · tri ${(i.triangles / 1000).toFixed(0)}k · PR ${this.curPR.toFixed(2)} · CPU ${this.cpuMs.toFixed(1)}ms (vẽ ${this.postMs.toFixed(1)}) · GPU ${this.timer ? this.gpuMs.toFixed(1) + "ms" : "n/a"} · geo ${mem.geometries} tex ${mem.textures}`;
+  }
+
+  /** Áp preset đồ hoạ + bóng + độ phân giải động từ Cài đặt */
+  applyQuality() {
+    const coarse = matchMedia("(pointer:coarse)").matches;
+    this.basePR = Math.max(0.5, Math.min(devicePixelRatio, coarse ? 1.25 : 2) * settings.renderScale);
+    this.curPR = Math.min(this.curPR || this.basePR, this.basePR);
+    if (!settings.dynamicRes) this.curPR = this.basePR;
+    this.renderer.setPixelRatio(this.curPR);
+    const size = SHADOW_SIZE[settings.shadowQ];
+    this.sun.castShadow = size > 0;
+    if (size && this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    OUTLINE.visible = settings.outline;
+    rimU.value = settings.rim ? 1 : 0;
+    this.vfx?.setScale(settings.particles);
+    this.camera.fov = settings.fov;
+    this.post?.set(settings.bloom, settings.grading);
+    if (this.mapDef && this.lastWaterQ !== settings.water) { this.lastWaterQ = settings.water; this.buildWater(); }
+    this.resize();
+  }
+
+  /** P3 + B8: độ phân giải động theo NGÂN SÁCH thời gian khung (p95 của 90 khung gần nhất, không phải trung bình) — hạ nhanh, nâng chậm.
+   *  Nếu đã ở mức thấp nhất mà vẫn vượt ngân sách kéo dài (máy nóng) → gọi onHot một lần (bật chế độ chống nóng). */
+  onHot: (() => void) | null = null;
+  private ft = new Float32Array(90); private ftN = 0; private ftAt = 0; private hotFor = 0; private hotFired = false;
+  private p95() { const n = Math.min(this.ftN, 90); if (n < 30) return 0; const a = Array.from(this.ft.subarray(0, n)).sort((x, y) => x - y); return a[Math.min(n - 1, Math.floor(n * 0.95))]; }
+  private adaptResolution(dt: number) {
+    this.ft[this.ftN++ % 90] = dt;
+    if (!settings.dynamicRes) return;
+    const budget = settings.fpsCap > 0 ? 1 / settings.fpsCap : 1 / 60; // ngân sách khung = mục tiêu thật (giới hạn FPS), không phải 60 cố định
+    this.ftAt += dt;
+    if (this.ftAt < 0.5) return;
+    this.ftAt = 0;
+    const p = this.p95(); if (!p) return;
+    if (p > budget * 1.45) { this.slow += 0.5; this.fast = 0; } else if (p < budget * 1.12) { this.fast += 0.5; this.slow = Math.max(0, this.slow - 0.5); } else this.fast = Math.max(0, this.fast - 0.25);
+    let pr = this.curPR;
+    if (this.slow >= 1.5) { pr = Math.max(0.7, pr - 0.15); this.slow = 0; }
+    else if (this.fast >= 6) { pr = Math.min(this.basePR, pr + 0.1); this.fast = 0; }
+    const now = performance.now();
+    if (pr !== this.curPR && now - this.prChangedAt > (pr < this.curPR ? 2500 : 10000)) { this.prChangedAt = now; this.curPR = pr; this.renderer.setPixelRatio(pr); this.resize(); } // hysteresis: hạ nhanh, nâng chậm
+    // máy nóng: đã ở mức tối thiểu mà p95 vẫn > 1,6 × ngân sách trong 20 giây liên tục
+    if (this.curPR <= 0.71 && p > budget * 1.6) this.hotFor += 0.5; else this.hotFor = Math.max(0, this.hotFor - 1);
+    if (this.hotFor >= 20 && !this.hotFired) { this.hotFired = true; this.onHot?.(); }
+  }
+  private prChangedAt = 0;
+
+  /** Hiệu ứng vệt chân / hào quang (mỹ phẩm): vài hạt mỗi ~0.05–0.12s, chỉ khi người đó gần camera */
+  private emitFx(v: AnimalView, a: PlayerSnap, b: PlayerSnap, dt: number) { this.emitFxCore(v, Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) > 0.02, dt); }
+  private emitFxCore(v: AnimalView, moving: boolean, dt: number) {
+    const d = FX[v.fx!]; if (!d) return;
+    const p = v.root.position;
+    if (p.distanceToSquared(this.camera.position) > 60 * 60) return;
+    v.fxT += dt; if (v.fxT < d.every) return; v.fxT = 0;
+    const col = d.colors[(Math.random() * d.colors.length) | 0];
+    const sp = d.spread;
+    this.vfx.burst([p.x + (Math.random() - 0.5) * sp, p.y - 0.8 + (v.fx === "aura" ? Math.random() * 1.6 : 0), p.z + (Math.random() - 0.5) * sp], col, moving ? 2 : 1, 0.6 + sp, { up: d.up, grav: d.grav, life: d.life, size: d.size });
   }
 
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
     let v = this.animals.get(b.id);
-    if (!v || v.labelText !== b.name || v.skin !== b.skin) {
-      if (v) this.scene.remove(v.root);
-      v = makeAnimal(b.animal, b.team, b.name, b.skin);
+    if (!v || v.labelText !== b.name || v.skin !== b.skin || v.frame !== b.frame) {
+      if (v) { if (v.rag) v.rag.dead = true; this.scene.remove(v.root); }
+      v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx);
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }
     const hidden = b.invis && b.team !== this.myTeam;
     v.root.visible = !b.dead && !hidden;
+    v.fx = b.fx; // hiệu ứng có thể đổi giữa trận (nhận từ roster)
+    if (v.fx && v.root.visible) this.emitFx(v, a, b, dt);
     v.fish.visible = !!b.weapon;
+    if (b.weapon) { // V4 §3.6: đổi màu/hình theo loại vũ khí đang cầm (cá khô / gậy / chảo / bóng nước)
+      const wk = b.wk ?? "fish";
+      const ws = wk === "bat" ? [0.7, 1.7, 0.7] : wk === "pan" ? [2.2, 0.35, 2.2] : wk === "balloon" ? [1.6, 1.0, 1.6] : [1, 1, 1];
+      v.fish.scale.set(ws[0], ws[1], ws[2]);
+      (v.fish.material as THREE.MeshToonMaterial).color.set(wk === "bat" ? "#c8934f" : wk === "pan" ? "#4a4f57" : wk === "balloon" ? "#4cc3ff" : "#ff8f3d");
+    }
     // S07: thấy địch mang tiền xuyên tường trong 15m
-    const xr = this.xray && b.team !== this.myTeam && b.carry > 0 && this.latest && (() => {
+    const xr = this.xray && b.team !== this.myTeam && b.treasure && this.latest && (() => {
       const me = this.latest.players.find((x) => x.id === this.myId);
       return me ? Math.hypot(me.p[0] - b.p[0], me.p[2] - b.p[2]) < 15 : false;
     })();
     (v.bag.material as THREE.Material).depthTest = !xr;
     v.bag.renderOrder = xr ? 999 : 0;
     v.root.position.set(a.p[0] + (b.p[0] - a.p[0]) * k, a.p[1] + (b.p[1] - a.p[1]) * k, a.p[2] + (b.p[2] - a.p[2]) * k);
-    const qa = new THREE.Quaternion(...a.q), qb = new THREE.Quaternion(...b.q);
+    const qa = _qa.set(a.q[0], a.q[1], a.q[2], a.q[3]), qb = _qb.set(b.q[0], b.q[1], b.q[2], b.q[3]);
     v.root.quaternion.copy(qa.slerp(qb, k));
     const ov = b.id === this.myId && !b.dazed ? this.override?.() : null;
     if (ov) {
       v.root.position.set(...ov.pos);
-      v.root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ov.yaw);
+      v.root.quaternion.setFromAxisAngle(_UP, ov.yaw);
     }
     const flashing = performance.now() < v.flashUntil;
     (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : (b.skin && SKINS[b.skin].glow) || "#000000");
     v.root.scale.set(b.scale * (flashing ? 1.15 : 1), b.scale * (flashing ? 0.85 : 1), b.scale * (flashing ? 1.15 : 1));
     v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
-    v.head.position.y = this.bigHead ? 0.9 : 0.55;
+    v.head.position.y = HEAD_Y;
     this.animateBody(v, b, time, dt);
-    v.bag.visible = b.carry > 0;
-    v.bag.scale.setScalar(0.5 + Math.min(1.2, b.carry / 120));
+    this.ragLife(v, b);
+    v.bag.visible = false; // túi xu cũ: thay bằng rương Kho Báu (drawTreasures)
     v.stars.visible = b.dazed;
     v.stars.rotation.z = time * 4;
     v.ring.visible = b.marked;
     v.label.material.depthTest = false;
+    { const far = v.root.position.distanceToSquared(this.camera.position) > 55 * 55; if (far !== !!v.labelFar) { v.labelFar = far; v.label.visible = !far; } } // B6: tên ở xa khó đọc → ẩn
+    this.tickEmote(v);
   }
+
+  /** Ragdoll Rapier: bật khi choáng (nếu còn chỗ), tắt dần khi hết choáng. Pose được ghi đè sau animateBody trong stepRag(). */
+  private ragLife(v: AnimalView, b: PlayerSnap) {
+    if (!ragdollReady() || v.model || !this.ragOn) return;
+    if (b.dazed && !v.rag && ragdollSlotsFree() > 0 && v.root.visible) {
+      v.rag = new Ragdoll(v.root, { torso: v.torso, head: v.head, armR: v.armR, armL: v.armL, footR: v.feet[0], footL: v.feet[1] }, _v8.copy(v.vel).clampLength(0, 12));
+      this.ragList.push(v.rag);
+    } else if (!b.dazed && v.rag && !v.rag.ending) v.rag.ending = true;
+  }
+  private stepRag(dt: number) {
+    if (!this.ragList.length) return;
+    stepRagdolls(dt, this.ragList);
+    for (const r of this.ragList) r.apply();
+    this.ragList = this.ragList.filter((r) => {
+      if (!r.dead) return true;
+      r.dispose();
+      for (const v of this.animals.values()) if (v.rag === r) v.rag = undefined;
+      return false;
+    });
+  }
+  viewerHook?: (dt: number, time: number) => void;
+  ragOn = true;
+  private ragList: Ragdoll[] = [];
 
   /**
    * "Ragdoll hình ảnh": tay, đầu, thân là lò xo phản ứng theo gia tốc; khi choáng lò xo mềm hẳn → tay chân rũ, lắc lư.
    * Chỉ để nhìn, không ảnh hưởng gameplay (đúng mục 5.3: phần chi do client tự mô phỏng).
    */
-  private animateBody(v: AnimalView, b: PlayerSnap, time: number, dt: number) {
+  animateBody(v: AnimalView, b: PlayerSnap, time: number, dt: number) {
     if (dt <= 0) return;
     const pos = v.root.position;
-    const newVel = v.prevPos ? pos.clone().sub(v.prevPos).divideScalar(dt) : new THREE.Vector3();
-    const acc = newVel.clone().sub(v.vel).divideScalar(dt);
+    // dịch chuyển tức thời (hồi sinh / snap snapshot): bỏ qua, không biến thành vận tốc khổng lồ làm tay-đầu-ragdoll văng lên trời
+    if (v.prevPos && v.prevPos.distanceToSquared(pos) > 2.5 * 2.5) { v.prevPos.copy(pos); v.vel.set(0, 0, 0); }
+    const newVel = v.prevPos ? _v2.copy(pos).sub(v.prevPos).divideScalar(dt) : _v2.set(0, 0, 0);
+    if (newVel.lengthSq() > 40 * 40) newVel.setLength(40);
+    const acc = _v3.copy(newVel).sub(v.vel).divideScalar(dt);
     v.vel.lerp(newVel, 0.5);
-    v.prevPos = pos.clone();
-    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(v.root.quaternion);
-    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(v.root.quaternion);
+    if (v.prevPos) v.prevPos.copy(pos); else v.prevPos = pos.clone();
+    const fwd = _v4.set(0, 0, 1).applyQuaternion(v.root.quaternion);
+    const right = _v5.set(1, 0, 0).applyQuaternion(v.root.quaternion);
     const aF = THREE.MathUtils.clamp(acc.dot(fwd), -60, 60);
     const aR = THREE.MathUtils.clamp(acc.dot(right), -60, 60);
     const speed = Math.hypot(v.vel.x, v.vel.z);
@@ -507,11 +1419,11 @@ export class GameScene {
     const [kk, cc] = dazed ? [18, 1.8] : [160, 14];
     const sp = v.sp;
     const wob = dazed ? Math.sin(time * 7) * 0.4 : 0;
-    stepSpring(sp.armR, b.grabbing ? -1.4 : b.punching ? -1.55 : swing * 0.9 - aF * 0.012 + wob, kk, cc, dt);
-    stepSpring(sp.armL, b.grabbing ? -1.4 : -swing * 0.9 - aF * 0.012 - wob, kk, cc, dt);
+    stepSpring(sp.armR, b.hang ? -2.9 : b.grabbing ? -1.4 : b.punching ? -1.55 : swing * 0.9 - aF * 0.012 + wob, kk, cc, dt);
+    stepSpring(sp.armL, b.hang ? -2.9 : b.grabbing ? -1.4 : -swing * 0.9 - aF * 0.012 - wob, kk, cc, dt);
     stepSpring(sp.armOut, dazed ? 1.2 : b.carry > 80 ? 0.3 : 0.05 + Math.abs(aR) * 0.005, kk, cc, dt);
     stepSpring(sp.head, dazed ? 0.5 + wob * 0.5 : -aF * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
-    stepSpring(sp.headSide, dazed ? Math.sin(time * 3) * 0.5 : aR * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
+    stepSpring(sp.headSide, dazed ? Math.sin(time * 3) * 0.5 : THREE.MathUtils.clamp(aR * 0.006, -0.15, 0.15), dazed ? 25 : 120, dazed ? 2 : 12, dt);
     stepSpring(sp.lean, dazed ? 0 : THREE.MathUtils.clamp(speed * 0.03 + aF * 0.004, -0.25, 0.3), 90, 12, dt);
 
     v.armR.rotation.x = sp.armR.x;
@@ -522,19 +1434,77 @@ export class GameScene {
     v.head.rotation.x = sp.head.x;
     v.head.rotation.z = sp.headSide.x;
     v.body.rotation.x = sp.lean.x;
+    if (v.tail) { // đuôi: vẫy theo nhịp chạy, bị quán tính kéo ngược gia tốc, rũ khi choáng
+      v.tail.rotation.y = dazed ? Math.sin(time * 2) * 0.15 : Math.sin(v.phase * 0.5 + time * 2) * (0.12 + Math.min(0.35, speed * 0.05)) + aR * 0.004;
+      v.tail.rotation.x = dazed ? 0.35 : THREE.MathUtils.clamp(aF * 0.004, -0.25, 0.25);
+    }
     v.feet[0].position.z = 0.05 + swing * 0.3;
     v.feet[1].position.z = 0.05 - swing * 0.3;
     v.feet[0].position.y = -0.9 + Math.max(0, Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
     v.feet[1].position.y = -0.9 + Math.max(0, -Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
+    this.applyClip(v, b, speed, grounded, dazed, dt);
     if (v.model) {
       v.model.mixer?.update(dt);
-      playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle");
-      v.model.root.rotation.x = sp.lean.x;
+      if (!v.model.byClip) { playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle"); v.model.root.rotation.x = sp.lean.x; }
     }
   }
 
+  /** Clip UAL (đã retarget lên 6 bộ phận) pha trộn lên pose lò xo: chọn clip theo trạng thái, cross-fade 0.15s. */
+  private applyClip(v: AnimalView, b: PlayerSnap, speed: number, grounded: boolean, dazed: boolean, dt: number) {
+    if (!clipsReady() && !v.model?.byClip) return;
+    if (v.model && !v.model.byClip) return;
+    const c = v.clip;
+    let want: ClipName; let loopRate = 1;
+    if (b.punching && !c.punchPrev) c.punchAlt = !c.punchAlt; // cạnh lên của đấm → đổi tay, bắt đầu lại clip
+    const punchClip: ClipName = c.punchAlt ? "Punch_Cross" : "Punch_Jab";
+    const rising = b.punching && !c.punchPrev;
+    c.punchPrev = b.punching;
+    if (dazed) want = "Hit_Head";
+    else if (b.punching || (c.name === punchClip && c.t < clipDuration(punchClip) * 0.7)) want = punchClip;
+    else if (b.grabbing) want = "Push_Loop";
+    else if (!grounded) { c.airT += dt; want = v.vel.y > 1.5 && c.airT < 0.5 ? "Jump_Start" : "Jump_Loop"; }
+    else if (speed > 6.5) { want = "Sprint_Loop"; loopRate = Math.min(1.5, speed / 7.5); }
+    else if (speed > 3.3) { want = "Jog_Fwd_Loop"; loopRate = speed / 4.5; }
+    else if (speed > 0.5) { want = "Walk_Loop"; loopRate = Math.max(0.6, speed / 2); }
+    else want = "Idle_Loop";
+    if (grounded) c.airT = 0;
+    if (c.force) { want = c.force; loopRate = 1; }
+    if (v.model?.byClip) { playClip(v.model, want, loopRate, rising); return; }
+    if (want !== c.name || rising) {
+      c.fromPose.torso.copy(v.pose.torso); c.fromPose.head.copy(v.pose.head); c.fromPose.armR.copy(v.pose.armR); c.fromPose.armL.copy(v.pose.armL);
+      c.fromPose.footR.copy(v.pose.footR); c.fromPose.footL.copy(v.pose.footL); c.fromPose.rootY = v.pose.rootY; c.fromPose.rootZ = v.pose.rootZ;
+      c.name = want; c.t = 0; c.fade = 0;
+    }
+    c.t += dt * loopRate; c.fade = Math.min(1, c.fade + dt / 0.15);
+    if (!sampleClip(c.name, c.t, v.tgt)) return;
+    v.pose.torso.copy(v.tgt.torso); v.pose.head.copy(v.tgt.head); v.pose.armR.copy(v.tgt.armR); v.pose.armL.copy(v.tgt.armL);
+    v.pose.footR.copy(v.tgt.footR); v.pose.footL.copy(v.tgt.footL); v.pose.rootY = v.tgt.rootY; v.pose.rootZ = v.tgt.rootZ;
+    if (c.fade < 1) { blendPose(c.fromPose, v.pose, c.fade); const f = c.fromPose; v.pose.torso.copy(f.torso); v.pose.head.copy(f.head); v.pose.armR.copy(f.armR); v.pose.armL.copy(f.armL); v.pose.footR.copy(f.footR); v.pose.footL.copy(f.footL); v.pose.rootY = f.rootY; v.pose.rootZ = f.rootZ; }
+    const w = dazed ? 0.45 : 0.9, p = v.pose;
+    _qi.identity();
+    // thân: xoay + nhô (clip biên độ người → giảm 0.8)
+    v.torso.quaternion.copy(_qi).slerp(p.torso, 0.8);
+    v.torso.position.set(0, p.rootY, p.rootZ);
+    // đầu theo thân, cộng xoay riêng của clip lên xoay lò xo
+    // clip dáng người hay nghiêng/xoay đầu mạnh → chỉ giữ gật đầu nhẹ, bỏ nghiêng sang bên (roll) và giảm xoay ngang
+    _eh.setFromQuaternion(p.head, "YXZ"); _eh.set(THREE.MathUtils.clamp(_eh.x * 0.6, -0.35, 0.35), THREE.MathUtils.clamp(_eh.y * 0.3, -0.2, 0.2), 0, "YXZ");
+    v.head.quaternion.premultiply(_qj.setFromEuler(_eh).slerp(_qi, 1 - w));
+    v.head.position.set(0, HEAD_Y, 0).applyQuaternion(_qk.copy(v.torso.quaternion)).add(_v6.set(0, p.rootY, p.rootZ));
+    // tay: quay quanh vai (cao hơn tâm tay 0.17) chứ không quanh tâm
+    for (const [arm, qd, sx] of [[v.armR, p.armR, -1], [v.armL, p.armL, 1]] as const) {
+      const t = _qj.copy(arm.quaternion).slerp(qd, w);
+      arm.quaternion.copy(t);
+      arm.position.set(ARM.x * sx, ARM.y, 0.05 + (arm === v.armR && b.punching ? 0.2 : 0)).add(_v6.set(0, -0.17, 0).applyQuaternion(t)).add(_v7.set(0, p.rootY, p.rootZ));
+    }
+    // chân: vị trí rest + delta mắt cá (khuếch đại nhẹ vì chân thú ngắn)
+    const FS = 1.5;
+    const fd = (d: THREE.Vector3) => _v7.copy(d).multiplyScalar(FS).set(THREE.MathUtils.clamp(_v7.x, -0.08, 0.08), THREE.MathUtils.clamp(_v7.y, -0.02, 0.16), THREE.MathUtils.clamp(_v7.z, -0.2, 0.2));
+    v.feet[0].position.lerp(_v6.set(-0.24, -0.9, 0.05).add(fd(p.footR)), w);
+    v.feet[1].position.lerp(_v6.set(0.24, -0.9, 0.05).add(fd(p.footL)), w);
+  }
+
   private drawHazards(list: Hazard[], time: number) {
-    const seen = new Set<number>();
+    const seen = this._seenN; seen.clear();
     for (const h of list) {
       seen.add(h.id);
       let o = this.hazards.get(h.id);
@@ -566,25 +1536,22 @@ export class GameScene {
   }
 
   private drawCoins(s: Snapshot, time: number) {
-    const seen = new Set<number>();
+    const { body, hull } = this.coinInst, d = this.coinDummy, max = body.instanceMatrix.count;
+    if (!body.parent) { this.scene.add(body); this.scene.add(hull); }
+    let n = 0;
     for (const c of s.coins) {
-      seen.add(c.id);
-      let g = this.coins.get(c.id);
-      if (!g) {
-        g = new THREE.Group();
-        const n = Math.min(6, Math.ceil(c.v / 10));
-        for (let i = 0; i < n; i++) {
-          const coin = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14), toon("#ffcc33")), 1.08);
-          coin.position.set((i % 2) * 0.25 - 0.12, 0.05 + i * 0.12, ((i >> 1) % 2) * 0.2 - 0.1);
-          g.add(coin);
-        }
-        g.position.set(...c.p);
-        this.coins.set(c.id, g);
-        this.scene.add(g);
+      const k = Math.min(6, Math.ceil(c.v / 10));
+      const ry = time * 2, cs = Math.cos(ry), sn = Math.sin(ry), cy = c.p[1] + 0.15 + Math.sin(time * 3 + c.id) * 0.1;
+      for (let i = 0; i < k && n < max; i++, n++) {
+        const lx = (i % 2) * 0.25 - 0.12, lz = ((i >> 1) % 2) * 0.2 - 0.1;
+        d.position.set(c.p[0] + lx * cs + lz * sn, cy + 0.05 + i * 0.12, c.p[2] - lx * sn + lz * cs); // xoay theo Group (quanh Y)
+        d.rotation.set(0, ry, 0);
+        d.scale.setScalar(1); d.updateMatrix(); body.setMatrixAt(n, d.matrix);
+        d.scale.setScalar(1.08); d.updateMatrix(); hull.setMatrixAt(n, d.matrix);
       }
-      g.rotation.y = time * 2;
-      g.position.y = c.p[1] + 0.15 + Math.sin(time * 3 + c.id) * 0.1;
     }
-    for (const [id, g] of this.coins) if (!seen.has(id)) { this.scene.remove(g); this.coins.delete(id); }
+    body.count = hull.count = n;
+    body.instanceMatrix.needsUpdate = hull.instanceMatrix.needsUpdate = true;
+    hull.visible = OUTLINE.visible;
   }
 }

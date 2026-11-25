@@ -23,7 +23,6 @@ for (const p of m.players.values()) if (p.bot) p.bot = false;
 const pred = new Predictor();
 pred.mapId = "harbor_sunset";
 pred.animal = "cat";
-let seq = 0;
 const received: { at: number; s: Snapshot }[] = [];
 const errPred: number[] = [], errBase: number[] = [];
 // Đo "cái mình thấy lúc t" so với "vị trí thật khi input lúc t tới server (t + 75ms)"
@@ -32,13 +31,8 @@ for (let f = 0; f < 60 * 20; f++) {
   T += 1000 / 60;
   // kịch bản: chạy vòng tròn + nhảy định kỳ
   const yaw = f * 0.01;
-  const inp = { seq, mx: Math.sin(yaw), mz: Math.cos(yaw), yaw, jump: f % 90 < 3, run: false, punch: false, grab: false, dive: false, interact: false };
-  pred.step(1 / 60, inp);
-  if (f % 2 === 0) {
-    const i = { ...inp, seq: ++seq };
-    pred.markSent(seq);
-    toServer.push({ at: T + ONE_WAY, fn: () => m.setInput("h", i) });
-  }
+  const inp = { seq: 0, mx: Math.sin(yaw), mz: Math.cos(yaw), yaw, jump: f % 90 < 3, run: false, punch: false, grab: false, dive: false, interact: false };
+  for (const st of pred.step(1 / 60, () => ({ ...inp }))) toServer.push({ at: T + ONE_WAY, fn: () => m.setInput("h", st) }); // mỗi bước 60Hz gửi riêng, server tiêu thụ 1 bước/tick
   while (toServer.length && toServer[0].at <= T) toServer.shift()!.fn();
   (m as any).tick(1 / 60);
   while (toClient.length && toClient[0].at <= T) {
@@ -62,5 +56,6 @@ const p95 = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length * 
 console.log(`ping 150ms — lệch so với server: KHÔNG dự đoán avg ${avg(errBase).toFixed(2)}m p95 ${p95(errBase).toFixed(2)}m | CÓ dự đoán avg ${avg(errPred).toFixed(2)}m p95 ${p95(errPred).toFixed(2)}m | rtt đo được ${pred.rtt.toFixed(0)}ms`);
 assert.ok(errPred.length > 500, "dự đoán phải hoạt động phần lớn thời gian");
 assert.ok(avg(errPred) < avg(errBase) * 0.6, "dự đoán phải giảm lệch rõ rệt");
+assert.ok(avg(errPred) < 0.15, `sai số trung bình phải < 15cm (được ${avg(errPred).toFixed(3)}m)`);
 console.log("✅ client prediction OK");
 process.exit(0);

@@ -1,6 +1,6 @@
 // Kết nối Solana phía server: mở/đọc/chốt VoteRound của program bb_vote.
 // Mọi lỗi chain đều bị nuốt + log: trận không bao giờ bị kẹt vì chain (mục 10.2).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import bs58 from "bs58";
@@ -9,14 +9,21 @@ import { decodeVoteRound, finalizeIx, initRoundIx, roundPda, withdrawIx } from "
 import { RPC_URL } from "./solana.js";
 
 function loadKeypair(): Keypair | null {
-  const v = process.env.SERVER_KEYPAIR;
+  const v = process.env.SERVER_KEYPAIR?.trim();
   if (!v) return null;
   try {
-    if (v.trim().startsWith("[")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(v)));
-    if (v.endsWith(".json")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(resolve(import.meta.dirname, "../../..", v), "utf8"))));
+    if (v.startsWith("[")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(v)));
+    if (v.endsWith(".json")) {
+      const fullPath = resolve(import.meta.dirname, "../../..", v);
+      if (!existsSync(fullPath)) {
+        console.log(`[chain] Không tìm thấy file keypair: ${v} (chạy chế độ không Solana)`);
+        return null;
+      }
+      return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(fullPath, "utf8"))));
+    }
     return Keypair.fromSecretKey(bs58.decode(v));
   } catch (e) {
-    console.warn("[chain] SERVER_KEYPAIR không hợp lệ", e);
+    console.warn("[chain] SERVER_KEYPAIR không hợp lệ:", (e as Error).message);
     return null;
   }
 }

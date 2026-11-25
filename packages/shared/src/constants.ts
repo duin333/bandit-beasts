@@ -48,6 +48,100 @@ export const ECON = {
   pickupRadius: 1.4,
   depositRadius: 3.2,
   stealRadius: 3.2,
+  /** v2: xu rải bị tắt, thay bằng Kho Báu (OBJECTIVE). Bật lại để thử nghiệm. */
+  ambientCoins: false,
 };
 
 export const STAMINA = { run: 6, grab: 10, regen: 14 };
+
+/** Leo bám mép (V4 §3.5): đang rơi + giữ Chộp, mép trên của hộp ở tầm tay & trong tầm với ⇒ bám; Nhảy ⇒ leo lên */
+export const LEDGE = { reach: 0.95, handBelow: 0.5, handAbove: 0.7, hangSec: 3, cooldown: 0.5, climbForward: 0.55, staminaPerSec: 5 } as const;
+
+/** Vũ khí vui nhặt từ thùng (V4 §3.6) */
+export const WEAPONS = {
+  fish: { hits: 3, mul: 1.6 },
+  bat: { hits: 3, mul: 2.0, windup: 0.3 }, // hất xa ×2, vung chậm
+  pan: { guardSec: 15, counterDazeSec: 0.6 }, // đỡ 1 cú đấm từ phía trước rồi phản choáng
+  balloon: { shots: 2, range: 8, flightSec: 0.7, radius: 2, dazeSec: 0.8 }, // ném vòng cung, choáng vùng
+  crateEverySec: 75, crateFirstSec: 90, // thùng vũ khí xuất hiện đều đặn (không chỉ khi có thẻ thùng gỗ)
+} as const;
+
+/** Kho Báu thả dù (kế hoạch v2, mục 6) */
+export const OBJECTIVE = {
+  winCount: 5, // đội đầu tiên bán đủ 5 kho báu thắng
+  firstDropAt: 15, // giây: lần thả đầu tiên
+  dropEverySec: 90, // mỗi 1p30s thả thêm một Kho Báu, cho tới khi có đội bán đủ winCount
+  maxLive: 3, // tối đa kho thả dù chưa bán cùng lúc
+  warnSec: 8, // báo trước khi rương chạm đất
+  afterSaleDelay: 5, // nghỉ sau khi bán xong
+  pickupRadius: 1.6,
+  dropLockSec: 1, // người vừa làm rơi không nhặt lại ngay
+  groundTimeoutSec: 30, // nằm đất không ai chạm → thả lại vị trí mới
+  sellSec: 10,
+  sellRadius: 5.2, // vùng bán quanh két (to hơn)
+  sellAllyBonus: 0.15, // mỗi đồng đội trong vòng bán nhanh thêm
+  sellAllyMax: 2,
+  sellDecayMul: 0, // ra khỏi vòng/nhả E: GIỮ nguyên % đã bán (đội khác nhặt được thì mới bị reset)
+  passRange: 8,
+  passSpeed: 14,
+  passCooldownSec: 1,
+  burdenSpeed: 0.75,
+  burdenJump: 0.7,
+  stealHoldSec: 5, // cướp 1 kho báu từ két địch
+  vaultImmuneSec: 60,
+  kickH: 5, // văng khi bị đánh rơi
+  kickV: 4,
+  overtimeMaxSec: 30,
+  suddenDeathSec: 90,
+  maxStolen: 4,
+  // Rương đặc biệt (V4 §3.4)
+  cursedFromSec: 240, // rương nguyền chỉ thả từ phút 4
+  cursedChance: 0.1,
+  cursedStunSec: 1.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
+  cursedBlastRadius: 7,
+  cursedHintRadius: 3, // client hiện ánh tím khi lại gần trong bán kính này
+  heavySpeedMul: 0.8, // rương nặng: chậm thêm 20% nếu không có đồng đội cùng khiêng
+  heavySellMul: 1.5, // bán lâu hơn 1.5 lần nếu không có người khiêng cùng
+  heavyHelpRange: 2.5, // đồng đội trong tầm này = cùng khiêng
+} as const;
+
+/** Chế độ Đại tiệc (V4 §3.7): nhiều hiệp, đội thấp nhất bị loại sau hiệp 1 và 2 */
+export const PARTY = { rounds: 3, roundSec: 180, breakSec: 10 } as const;
+
+/** Treo thưởng người dẫn đầu (V4 §3.3): đội dẫn ≥ lead kho so với đội nhì (và ≥ minBank) → người ôm rương của đội đó bị đánh dấu */
+export const BOUNTY = { lead: 2, minBank: 2, crateExclusiveSec: 5, cooldownSec: 30 } as const;
+
+/** Số bản đồ tối đa host chọn cho một phòng (sau mỗi trận cả phòng vote trong nhóm này) */
+export const MAX_MAP_POOL = 11;
+
+/** Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán */
+export const CROWD = {
+  delaySec: 3,            // độ trễ snapshot gửi cho khán giả (chống lộ thông tin cho người chơi qua stream)
+  hypeMax: 100, hypeDecayEverySec: 5,
+  cheerCdSec: 3, cheerMaxPerMatch: 20, cheerHype: 1, cheerFan: 2,
+  predictHype: 2, joinHype: 3,
+  maxCrowdEvents: 2, crowdEventGapSec: 90, endGuardSec: 60,
+  watchFan: 10, watchEverySec: 60, activeWindowSec: 300,
+  startFan: 100, maxStake: 500, winnerBonusFan: 20,
+  winnerLockSec: 180, soldLockAfterLandSec: 10, raidLockSec: 15, raidWindowSec: 60, eventLockBeforeEndSec: 5,
+} as const;
+
+/** Donate cho khán giả (V4 §2.3 E): trả SOL để làm trận vui hơn, không mua lợi thế (devnet, chỉ profile có ví) */
+export const DONATE = {
+  packs: {
+    fireworks: { lamports: 1_000_000, hype: 5, name: "Pháo hoa" },
+    call: { lamports: 5_000_000, hype: 25, name: "Gọi sự kiện" },
+    now: { lamports: 20_000_000, hype: 60, name: "Sự kiện ngay" },
+    bounty: { lamports: 10_000_000, hype: 10, name: "Treo thưởng" },
+  },
+  msgMax: 40, eventCdSec: 45, maxEvents: 4, maxNowPerWallet: 3, defaultHostPct: 70, callVotes: 3,
+} as const;
+export type DonatePack = keyof typeof DONATE.packs;
+export const isDonatePack = (x: unknown): x is DonatePack => typeof x === "string" && x in DONATE.packs;
+export const donateMemo = (matchId: string, pack: DonatePack, nonce: string) => `bb:don:${matchId}:${pack}:${nonce}`;
+/** Chia tiền: phần host làm tròn xuống, kho bạc nhận phần còn lại (tổng luôn đúng giá gói) */
+export function donateSplit(total: number, hostPct: number, hasHost: boolean): { host: number; treasury: number } {
+  if (!hasHost) return { host: 0, treasury: total };
+  const host = Math.floor((total * Math.max(0, Math.min(100, hostPct))) / 100);
+  return { host, treasury: total - host };
+}

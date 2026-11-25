@@ -6,7 +6,7 @@ import { create, fetchAsset, mplCore } from "@metaplex-foundation/mpl-core";
 import bs58 from "bs58";
 import { SKINS, type SkinId } from "@bb/shared";
 import { chain } from "./chain.js";
-import { RPC_URL } from "./solana.js";
+import { RPC_URL, rpc } from "./solana.js";
 
 const PUBLIC_URL = () => process.env.PUBLIC_URL ?? "http://localhost:2567";
 
@@ -72,6 +72,28 @@ export async function verifySkinOwnership(owner: string, asset: string, skin: Sk
     return a.owner.toString() === owner && a.uri.endsWith(`/meta/skin/${skin}.json`) && a.updateAuthority.address?.toString() === u.identity.publicKey.toString();
   } catch {
     return false;
+  }
+}
+
+/**
+ * Liệt kê skin NFT ví đang sở hữu (DAS `getAssetsByOwner`) để đổi máy vẫn có đồ. Cần RPC hỗ trợ DAS (Helius, Triton…);
+ * RPC công cộng của devnet không có → trả [] (client vẫn dùng sổ localStorage + xác minh từng asset khi vào phòng).
+ */
+export async function listOwnedSkins(owner: string): Promise<{ skin: SkinId; asset: string }[]> {
+  const u = getUmi();
+  if (!u) return [];
+  try {
+    const r = await rpc<{ items: { id: string; content?: { json_uri?: string }; ownership?: { owner?: string }; authorities?: { address: string }[] }[] }>("getAssetsByOwner", [{ ownerAddress: owner, page: 1, limit: 200 }]);
+    const me = u.identity.publicKey.toString(), out: { skin: SkinId; asset: string }[] = [];
+    for (const a of r.items ?? []) {
+      const m = /\/meta\/skin\/([a-z0-9_]+)\.json$/i.exec(a.content?.json_uri ?? "");
+      if (!m || !(m[1] in SKINS) || a.ownership?.owner !== owner || !(a.authorities ?? []).some((x) => x.address === me)) continue;
+      out.push({ skin: m[1] as SkinId, asset: a.id });
+    }
+    return out;
+  } catch (e) {
+    console.warn("[nft] DAS getAssetsByOwner không dùng được:", (e as Error).message);
+    return [];
   }
 }
 

@@ -1,5 +1,6 @@
 export * from "./constants";
 export * from "./animals";
+export * from "./passives";
 export * from "./augments";
 export * from "./events";
 export * from "./map";
@@ -8,6 +9,11 @@ export * from "./protocol";
 export * from "./sim";
 export * from "./codec";
 export * from "./skins";
+export * from "./drops";
+export * from "./emotes";
+export * from "./cosmetics";
+export * from "./hitzones";
+export * from "./social";
 
 /** RNG có seed (mulberry32) — dùng cho roll lõi/sự kiện để commit-reveal kiểm chứng được */
 export function rng(seed: number) {
@@ -20,3 +26,6 @@ export function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+export * from "./challenges";
+export * from "./maps/custom";
+export * from "./region";

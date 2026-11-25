@@ -1,15 +1,12 @@
 // Client prediction cho nhân vật của mình: chạy bộ mô phỏng nhẹ (shared/sim.ts) ngay khi bấm phím,
 // rồi so với server: lệch nhỏ thì kéo dần về, lệch lớn (> 2.5m) thì nhảy thẳng về vị trí server.
 // Khi bị choáng / bị tóm / đã chết → tắt dự đoán, dùng vị trí server (vì va chạm giữa người chơi do server quyết).
-import { MAPS, PHYS, predictStep, resolveStats, type AnimalId, type InputState, type MapId, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
-
-interface Hist { t: number; x: number; y: number; z: number }
+import { MAPS, OBJECTIVE, PHYS, dynamicBoxes, moverPos, predictStep, resolveStats, type AnimalId, type BoxDef, type InputState, type MapId, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
 
 export class Predictor {
   enabled = typeof localStorage === "undefined" || localStorage.getItem("bb.predict") !== "0";
   active = false;
   state: PredState | null = null;
-  private hist: Hist[] = [];
   private sentAt = new Map<number, number>();
   private acc = 0;
   private prevJump = false;
@@ -17,6 +14,7 @@ export class Predictor {
   lastError = 0;
   /** độ lệch hiển thị, giảm dần về 0 để không thấy giật khi sửa */
   offset = { x: 0, y: 0, z: 0 };
+  private prev = { x: 0, y: 0, z: 0 };
   teamMods: Modifier[] = [];
   mapMods: Modifier[] = [];
   lowGrav = false;
@@ -25,12 +23,21 @@ export class Predictor {
   carry = 0;
   scale = 1;
   collapsed = false;
+  burden: boolean | "heavy" = false; // đang ôm Kho Báu: chậm −25%, nhảy −30%, không chạy nhanh
   others: [number, number, number][] = [];
+  leverMask = 0;
+  /** ước lượng giờ trận của server: mốc snapshot gần nhất + thời gian trôi + nửa RTT */
+  private t0 = 0;
+  private t0wall = 0;
+  matchTime() { return this.t0 + (performance.now() - this.t0wall) / 1000 + this.rtt / 2000; }
+
+  /** Quay lại từ tab ẩn: bỏ trạng thái dự đoán cũ, snapshot kế tiếp sẽ đặt lại (giữ lõi/sự kiện đang có) */
+  resync() { this.active = false; this.state = null; this.hs = []; this.sentAt.clear(); this.offset = { x: 0, y: 0, z: 0 }; }
 
   reset() {
     this.active = false;
     this.state = null;
-    this.hist = [];
+    this.hs = [];
     this.sentAt.clear();
     this.teamMods = [];
     this.mapMods = [];
@@ -43,48 +50,79 @@ export class Predictor {
     if (this.sentAt.size > 200) this.sentAt.delete(this.sentAt.keys().next().value!);
   }
 
-  /** chạy mô phỏng với input hiện tại, bước cố định 1/60s */
-  step(dt: number, inp: InputState) {
-    if (!this.active || !this.state) return;
+  seq = 0;
+  /** lịch sử các bước đã mô phỏng (chưa được server xác nhận): input + trạng thái SAU bước đó */
+  private hs: { seq: number; inp: InputState; st: PredState | null; pj: boolean }[] = [];
+
+  /** Một bước mô phỏng 1/60s (dùng chung cho dự đoán thường và phát lại sau khi đối chiếu server) */
+  private runStep(st: PredState, inp: InputState, pj: boolean, mt: number): boolean {
     const team = resolveStats(this.teamMods);
     const map = resolveStats(this.mapMods);
-    const boxes = MAPS[this.mapId].boxes.filter((b) => !(this.collapsed && (b.kind === "platform" || b.kind === "bridge")));
-    this.acc += dt;
+    const md = MAPS[this.mapId];
+    const staticBoxes = this.staticBoxes(md);
+    const extra = md.movers.length || md.levers.length ? dynamicBoxes(md, mt + 1 / 60, this.leverMask) : undefined;
+    const ride = md.movers.map((m) => ({ p0: moverPos(m, mt), p1: moverPos(m, mt + 1 / 60), size: m.size }));
+    const pressed = inp.jump || !!inp.jp; // jp = cú nhấn ngắn bị nhả trước lúc gửi
+    if (!st.hang) st.stam = this.stamSnap; // thể lực: lấy từ snapshot, chỉ tự trừ khi đang treo
+    predictStep(st, 1 / 60, { mx: inp.mx, mz: inp.mz, run: inp.run, jump: pressed, grab: inp.grab, yaw: inp.yaw }, pj, {
+      animal: this.animal, stats: team, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery, boxes: staticBoxes, extra, others: this.others,
+      gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.5 : 1), zones: md.zones, ride,
+    });
+    return pressed;
+  }
+  private stamSnap: number | undefined; private grabbingNow = false;
+  private sbCache: { key: string; boxes: BoxDef[] } | null = null;
+  private staticBoxes(md: (typeof MAPS)[MapId]): BoxDef[] {
+    const key = this.mapId + (this.collapsed ? "c" : "");
+    if (this.sbCache?.key !== key) this.sbCache = { key, boxes: md.boxes.filter((b) => !b.ghost && !(this.collapsed && (b.kind === "platform" || b.kind === "bridge"))) };
+    return this.sbCache.boxes;
+  }
+
+  /**
+   * Cộng thời gian; mỗi 1/60s đọc input bằng `read()`, gắn seq, mô phỏng và trả về danh sách bước để gửi lên server
+   * (kể cả khi đang không dự đoán: server vẫn cần chuỗi input liên tục theo tick).
+   */
+  step(dt: number, read: () => InputState): InputState[] {
+    const out: InputState[] = [];
+    this.acc = Math.min(this.acc + dt, 0.25);
     while (this.acc >= 1 / 60) {
       this.acc -= 1 / 60;
-      predictStep(this.state, 1 / 60, inp, this.prevJump, {
-        animal: this.animal, stats: team, carry: this.carry, scale: this.scale, slippery: !!map.slippery, boxes, others: this.others,
-        gravity: PHYS.gravity * map.gravityMul * (this.lowGrav ? 0.5 : 1),
-      });
-      this.prevJump = inp.jump;
+      const inp = read();
+      inp.seq = ++this.seq;
+      this.markSent(inp.seq);
+      out.push(inp);
+      if (this.active && this.state) {
+        this.prev.x = this.state.x; this.prev.y = this.state.y; this.prev.z = this.state.z;
+        this.prevJump = this.runStep(this.state, inp, this.prevJump, this.matchTime());
+        this.hs.push({ seq: inp.seq, inp, st: { ...this.state }, pj: this.prevJump });
+      } else this.hs.push({ seq: inp.seq, inp, st: null, pj: false }); // chưa dự đoán: vẫn nhớ input để phát lại khi bắt đầu
+      if (this.hs.length > 240) this.hs.shift();
     }
-    const now = performance.now();
-    this.hist.push({ t: now, x: this.state.x, y: this.state.y, z: this.state.z });
-    while (this.hist.length && now - this.hist[0].t > 1500) this.hist.shift();
     const k = Math.min(1, dt * 10);
     this.offset.x -= this.offset.x * k;
     this.offset.y -= this.offset.y * k;
     this.offset.z -= this.offset.z * k;
-  }
-
-  private histAt(t: number): Hist | null {
-    const h = this.hist;
-    if (!h.length) return null;
-    for (let i = h.length - 1; i > 0; i--) {
-      if (h[i - 1].t <= t && t <= h[i].t) {
-        const a = h[i - 1], b = h[i], k = (t - a.t) / Math.max(1, b.t - a.t);
-        return { t, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
-      }
-    }
-    return t < h[0].t ? h[0] : h[h.length - 1];
+    return out;
   }
 
   onSnapshot(s: Snapshot, myId: string) {
     const me = s.players.find((p) => p.id === myId);
     if (!me) return;
     this.carry = me.carry;
+    this.stamSnap = me.stam; this.grabbingNow = !!me.grabbing;
     this.scale = me.scale;
     this.collapsed = s.collapsed;
+    this.t0 = s.time; this.t0wall = performance.now();
+    this.burden = false;
+    if (me.treasure) { // rương nặng + không có đồng đội ≤ heavyHelpRange → chậm thêm (suy từ snapshot, khớp server)
+      const tr = s.treasures?.find((t) => t.carrier === myId);
+      this.burden = true;
+      if (tr?.kind === "heavy") {
+        const r2 = OBJECTIVE.heavyHelpRange ** 2;
+        const helped = s.players.some((o) => o.id !== myId && o.team === me.team && !o.dead && !o.dazed && (o.p[0] - me.p[0]) ** 2 + (o.p[2] - me.p[2]) ** 2 < r2);
+        if (!helped) this.burden = "heavy";
+      }
+    }
     this.others = s.players.filter((p) => p.id !== myId && !p.dead).map((p) => p.p);
     const sent = this.sentAt.get(s.ackSeq);
     if (sent) this.rtt = this.rtt ? this.rtt * 0.9 + (performance.now() - sent) * 0.1 : performance.now() - sent;
@@ -95,31 +133,55 @@ export class Predictor {
       this.state = null;
       return;
     }
-    if (!this.active || !this.state) return this.snapTo(me);
-    // So với trạng thái dự đoán ở thời điểm (now − RTT): server đã xử lý input đến đó
-    const h = this.histAt(performance.now() - this.rtt);
-    if (!h) return;
-    const ex = me.p[0] - h.x, ey = me.p[1] - h.y, ez = me.p[2] - h.z;
-    const err = Math.hypot(ex, ey, ez);
+    if (!this.active || !this.state) return this.snapTo(me, s.ackSeq);
+    // Đối chiếu theo seq: server đã xử lý input đến `ackSeq` → so với trạng thái ta dự đoán SAU bước đó
+    const idx = this.hs.findIndex((h) => h.seq === s.ackSeq);
+    if (idx < 0) { if (this.hs.length && s.ackSeq > this.hs[this.hs.length - 1].seq) return; return this.snapTo(me, s.ackSeq); }
+    const ref = this.hs[idx].st;
+    if (!ref) return this.snapTo(me, s.ackSeq);
+    const err = Math.hypot(me.p[0] - ref.x, me.p[1] - ref.y, me.p[2] - ref.z);
     this.lastError = err;
-    if (err > 2.5) return this.snapTo(me);
-    const k = 0.25;
-    const st = this.state;
-    st.x += ex * k; st.y += ey * k; st.z += ez * k;
-    for (const e of this.hist) { e.x += ex * k; e.y += ey * k; e.z += ez * k; }
-    this.offset.x -= ex * k; this.offset.y -= ey * k; this.offset.z -= ez * k;
+    if (err > 2.5) return this.snapTo(me, s.ackSeq);
+    this.hs = this.hs.slice(idx);
+    if (err < 0.02) return; // đã khớp (sai số lượng tử hóa vị trí ~4mm)
+    // Rewind & replay: đặt trạng thái server tại ack rồi chạy lại các input chưa được xác nhận
+    const before = { x: this.state.x, y: this.state.y, z: this.state.z };
+    const v = me.v ?? [ref.vx, ref.vy, ref.vz];
+    this.replayFrom({ ...ref, x: me.p[0], y: me.p[1], z: me.p[2], vx: v[0], vy: v[1], vz: v[2] }, this.hs[0].pj);
+    this.offset.x += before.x - this.state!.x; this.offset.y += before.y - this.state!.y; this.offset.z += before.z - this.state!.z; // hiển thị trượt dần về vị trí đúng
+    if (Math.hypot(this.offset.x, this.offset.y, this.offset.z) > 2.5) this.offset.x = this.offset.y = this.offset.z = 0;
   }
 
-  private snapTo(me: PlayerSnap) {
-    this.state = { x: me.p[0], y: me.p[1], z: me.p[2], vx: 0, vy: 0, vz: 0, grounded: false, jumps: 0 };
-    this.hist = [];
-    this.offset = { x: 0, y: 0, z: 0 };
+  /** Đặt `st` làm trạng thái tại hs[0] (đã được server xác nhận) rồi mô phỏng lại mọi bước phía sau */
+  private replayFrom(st: PredState, pj: boolean) {
+    this.hs[0] = { ...this.hs[0], st: { ...st }, pj };
+    const mt1 = this.matchTime(), n = this.hs.length - 1;
+    let px = st.x, py = st.y, pz = st.z;
+    for (let i = 1; i <= n; i++) {
+      px = st.x; py = st.y; pz = st.z;
+      pj = this.runStep(st, this.hs[i].inp, pj, mt1 - (n - i + 1) / 60);
+      this.hs[i].st = { ...st }; this.hs[i].pj = pj;
+    }
+    this.prevJump = pj;
+    this.state = st;
+    this.prev.x = n ? px : st.x; this.prev.y = n ? py : st.y; this.prev.z = n ? pz : st.z;
     this.active = true;
+  }
+
+  private snapTo(me: PlayerSnap, ack = -1) {
+    const v = me.v ?? [0, 0, 0];
+    const st: PredState = { x: me.p[0], y: me.p[1], z: me.p[2], vx: v[0], vy: v[1], vz: v[2], grounded: Math.abs(v[1]) < 0.05, jumps: 0, coy: 9, jb: 0 };
+    this.offset = { x: 0, y: 0, z: 0 };
+    const k = this.hs.findIndex((h) => h.seq === ack);
+    if (k >= 0) { this.hs = this.hs.slice(k); this.replayFrom(st, false); } // phát lại input chưa xác nhận để không bị lùi ~RTT
+    else { this.hs = []; this.state = st; this.prev = { x: st.x, y: st.y, z: st.z }; this.prevJump = false; this.active = true; }
   }
 
   /** vị trí hiển thị (đã làm mượt) */
   renderPos(): [number, number, number] | null {
     if (!this.active || !this.state) return null;
-    return [this.state.x + this.offset.x, this.state.y + this.offset.y, this.state.z + this.offset.z];
+    // nội suy giữa 2 bước mô phỏng 60Hz theo phần dư thời gian → chuyển động mượt trên màn hình 90/120/144Hz, không còn nhịp "bước"
+    const a = Math.min(1, Math.max(0, this.acc * 60)), s = this.state, q = this.prev;
+    return [q.x + (s.x - q.x) * a + this.offset.x, q.y + (s.y - q.y) * a + this.offset.y, q.z + (s.z - q.z) * a + this.offset.z];
   }
 }

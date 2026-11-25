@@ -1,8 +1,9 @@
-// Bot đơn giản: nhặt xu → về két; thỉnh thoảng đi cướp két đội giàu nhất; gặp địch thì đấm.
-import type { InputState, MapDef } from "@bb/shared";
+// Bot cho luật Kho Báu: tới điểm rơi (2 người gần nhất của đội) → ôm về base và bán → đồng đội hộ tống/giữ base →
+// đội khác đang ôm thì đuổi đánh; không có kho thì thỉnh thoảng đi cướp két.
+import { OBJECTIVE, type InputState, type MapDef } from "@bb/shared";
 import { EMPTY_INPUT, type Match, type Player } from "./match.js";
 
-interface Mem { mode?: "farm" | "steal"; until?: number; tick?: number; lastPos?: [number, number]; stuck?: number }
+interface Mem { chase?: boolean; mode?: "idle" | "steal"; until?: number; tick?: number; lastPos?: [number, number]; stuck?: number }
 
 export function botThink(m: Match, p: Player): InputState {
   const mem = p.botMem as Mem;
@@ -10,46 +11,78 @@ export function botThink(m: Match, p: Player): InputState {
   if (!p.body || m.isDead(p) || m.isDazed(p) || p.grabbedBy) return { ...EMPTY_INPUT };
   const t = m.pos(p);
   const inp: InputState = { ...EMPTY_INPUT, seq: mem.tick };
+  const [bx, , bz] = m.map.vaults[p.team];
+  const carrying = p.treasure != null;
+  const d2 = (x: number, z: number) => (x - t.x) ** 2 + (z - t.z) ** 2;
 
   if (!mem.until || m.time > mem.until) {
-    mem.mode = Math.random() < 0.25 ? "steal" : "farm";
-    mem.until = m.time + 6 + Math.random() * 6;
+    mem.mode = m.botRand() < 0.3 ? "steal" : "idle";
+    mem.chase = m.botRand() < 0.3; // chỉ một phần bot đuổi người ôm kho, còn lại lo việc khác
+    mem.until = m.time + 8 + m.botRand() * 8;
   }
 
-  // Địch ở gần → đấm (nhả nút xen kẽ để tạo cạnh lên)
+  // Địch rất gần → đấm (nhả nút xen kẽ). Đang ôm rương thì không đấm được.
   let enemy: Player | null = null;
   let ed = 2.2 ** 2;
   for (const o of m.players.values()) {
     if (o.team === p.team || !o.body || m.isDead(o) || m.isDazed(o)) continue;
     const ot = m.pos(o);
-    const d = (ot.x - t.x) ** 2 + (ot.z - t.z) ** 2;
+    const d = d2(ot.x, ot.z);
     if (d < ed) { ed = d; enemy = o; }
   }
 
   let goal: { x: number; z: number } | null = null;
   let interact = false;
-  if (enemy && Math.random() < 0.7) {
+  let hold = false; // đứng yên (bán / hộ vệ)
+
+  if (carrying) {
+    goal = { x: bx, z: bz };
+    if (d2(bx, bz) < (OBJECTIVE.sellRadius - 0.8) ** 2) { interact = true; hold = true; }
+  } else if (enemy && m.botRand() < 0.7) {
     const ot = m.pos(enemy);
     goal = { x: ot.x, z: ot.z };
     inp.punch = mem.tick % 14 < 4;
-  } else if (p.carry >= 40 || (p.carry > 0 && m.coins.length === 0)) {
-    const [vx, , vz] = m.map.vaults[p.team];
-    goal = { x: vx, z: vz };
-    inp.run = p.stamina > 30;
-  } else if (mem.mode === "steal") {
-    const rich = m.vaults.filter((v) => v.team !== p.team && m.time >= v.crackedUntil).sort((a, b) => b.bank - a.bank)[0];
-    if (rich && rich.bank > 30) {
-      const [vx, , vz] = m.map.vaults[rich.team];
-      goal = { x: vx, z: vz };
-      interact = (vx - t.x) ** 2 + (vz - t.z) ** 2 < 6;
-    } else mem.mode = "farm";
-  }
-  if (!goal) {
-    let best = Infinity;
-    for (const c of m.coins) {
-      const d = (c.p[0] - t.x) ** 2 + (c.p[2] - t.z) ** 2;
-      if (d < best) { best = d; goal = { x: c.p[0], z: c.p[2] }; }
+  } else {
+    const ts = m.tr.list;
+    const ground = ts.find((x) => x.stolenFrom < 0 && (x.state === "incoming" || x.state === "ground" || x.state === "thrown"))
+      ?? ts.find((x) => x.state === "ground" || x.state === "thrown");
+    const mineCarried = ts.find((x) => x.carrier && m.players.get(x.carrier)?.team === p.team);
+    const enemyCarried = ts.find((x) => x.carrier && m.players.get(x.carrier)?.team !== p.team);
+    if (ground) {
+      // chỉ 2 người gần nhất của đội đi nhặt; còn lại giữ base
+      const mates = [...m.players.values()].filter((o) => o.team === p.team && o.body && !m.isDead(o)).sort((a, b) => {
+        const A = m.pos(a), B = m.pos(b);
+        return (A.x - ground.p[0]) ** 2 + (A.z - ground.p[2]) ** 2 - ((B.x - ground.p[0]) ** 2 + (B.z - ground.p[2]) ** 2);
+      });
+      if (mates.slice(0, 2).includes(p)) goal = { x: ground.p[0], z: ground.p[2] };
+      else goal = { x: bx * 0.5, z: bz * 0.5 };
+    } else if (mineCarried) {
+      const c = m.players.get(mineCarried.carrier!)!;
+      const ct = m.pos(c);
+      if (mineCarried.sellProgress > 0) { goal = { x: bx * 0.8, z: bz * 0.8 }; hold = d2(goal.x, goal.z) < 4; } // hộ vệ quanh base
+      else goal = { x: ct.x, z: ct.z };
+      if (c === p) goal = null;
+    } else if (enemyCarried && mem.chase) {
+      const c = m.players.get(enemyCarried.carrier!)!;
+      const ct = m.pos(c);
+      goal = { x: ct.x, z: ct.z };
+      if (d2(ct.x, ct.z) < 2.4 ** 2) inp.punch = mem.tick % 14 < 4;
+    } else if (mem.mode === "steal") {
+      const rich = m.vaults.filter((v) => v.team !== p.team && m.time >= v.crackedUntil && v.bank >= 1).sort((a, b) => b.bank - a.bank)[0];
+      if (rich) {
+        const [vx, , vz] = m.map.vaults[rich.team];
+        goal = { x: vx, z: vz };
+        interact = d2(vx, vz) < ((OBJECTIVE.sellRadius - 0.6)) ** 2;
+        hold = interact;
+      }
     }
+  }
+  // Súng xốp: nhặt súng gần nhất khi không ôm kho; cầm súng thì bắn kẻ địch gần (ưu tiên người ôm kho)
+  const fm = m as unknown as { guns: { x: number; z: number }[]; holders: Map<string, unknown> };
+  const holding = fm.holders.has(p.id);
+  if (!carrying && !holding && fm.guns.length) {
+    const g = fm.guns.map((q) => ({ q, d: d2(q.x, q.z) })).sort((a, b) => a.d - b.d)[0];
+    if (g.d < 30 * 30) goal = { x: g.q.x, z: g.q.z };
   }
   if (!goal) goal = { x: 0, z: 0 };
 
@@ -57,52 +90,134 @@ export function botThink(m: Match, p: Player): InputState {
   const dx = goal.x - t.x, dz = goal.z - t.z;
   const len = Math.hypot(dx, dz);
   inp.yaw = Math.atan2(dx, dz);
-  if (interact) {
-    inp.interact = true;
-  } else if (len > 0.6) {
+  inp.run = !carrying && p.stamina > 30 && len > 6;
+  if (holding) {
+    const foes = [...m.players.values()].filter((o) => o.team !== p.team && o.body && !m.isDead(o)).map((o) => { const op = m.pos(o); return { o, d: d2(op.x, op.z), x: op.x, z: op.z }; }).filter((f) => f.d < 15 * 15).sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
+    if (foes.length) { inp.yaw = Math.atan2(foes[0].x - t.x, foes[0].z - t.z); inp.punch = mem.tick % 18 === 0; }
+  }
+  if (interact) inp.interact = true;
+  if (!hold && len > 0.6) {
     inp.mx = dx / len;
     inp.mz = dz / len;
     if (goal.x === 0 && goal.z === 0 && len < 7) inp.jump = mem.tick % 30 === 0; // nhảy lên bục giữa
   }
+  // Ôm rương, đồng đội gần phía trước và đang bị địch dí → chuyền
+  if (carrying && enemy && m.botRand() < 0.02) inp.grab = true;
   // Kẹt (đứng yên dù muốn chạy) → nhảy
   if (mem.tick % 20 === 0) {
     const lp = mem.lastPos;
-    if (lp && Math.hypot(lp[0] - t.x, lp[1] - t.z) < 0.15 && len > 1.5 && !interact) inp.jump = true;
+    if (lp && Math.hypot(lp[0] - t.x, lp[1] - t.z) < 0.15 && len > 1.5 && !hold) inp.jump = true;
     mem.lastPos = [t.x, t.z];
   }
   return inp;
 }
 
-/** Map có vực (nav graph): đi theo đảo/cầu thay vì đi thẳng rơi xuống trời. BFS trên đồ thị nhỏ. */
-export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }) {
-  const nav = map.nav;
-  if (!nav) return goal;
-  const nearest = (q: { x: number; z: number }) => {
-    let best = 0, bd = Infinity;
-    nav.nodes.forEach((n, i) => { const d = (n[0] - q.x) ** 2 + (n[2] - q.z) ** 2; if (d < bd) { bd = d; best = i; } });
-    return best;
-  };
-  const a = nearest(from), b = nearest(goal);
-  if (a === b) return goal;
-  const prev = new Map<number, number>([[a, -1]]);
-  const queue = [a];
-  while (queue.length) {
-    const u = queue.shift()!;
-    if (u === b) break;
-    for (const [x, y] of nav.edges) {
-      const v = x === u ? y : y === u ? x : -1;
-      if (v >= 0 && !prev.has(v)) { prev.set(v, u); queue.push(v); }
+/** Lưới đi bộ 2m cho mọi map: ô đi được (sàn, không bị khối chặn), chênh cao ≤1.6m (bậc thang 2m cách nhau ~1.2m, bục thấp nhảy lên được) giữa 2 ô kề nhau. */
+interface NavGrid { n: number; ox: number; y: Float32Array; ok: Uint8Array; fields: Map<number, Int16Array> }
+const NAV_STEP = 2;
+const navCache = new Map<string, NavGrid>();
+function navGrid(map: MapDef): NavGrid {
+  let g = navCache.get(map.id);
+  if (g) return g;
+  const n = Math.floor(map.half / NAV_STEP) * 2 + 1, ox = -Math.floor(map.half / NAV_STEP) * NAV_STEP;
+  const y = new Float32Array(n * n), ok = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = ox + i * NAV_STEP, z = ox + j * NAV_STEP;
+    let top: number | null = null, blocked = false;
+    // bot không biết gạt cần: coi các khối "shut" (trạng thái mặc định) là tường
+    for (const b of [...map.boxes, ...map.levers.flatMap((l) => l.shut)]) {
+      if (b.ghost) continue;
+      const solid = b.kind === "crate" || b.kind === "wall" || b.kind === "block";
+      const m = solid ? 0.6 : 0;
+      if (Math.abs(x - b.pos[0]) > b.size[0] / 2 + m || Math.abs(z - b.pos[2]) > b.size[2] / 2 + m) continue;
+      if (solid) { blocked = true; break; }
+      const t = b.pos[1] + b.size[1] / 2;
+      if (top === null || t > top) top = t;
+    }
+    // lề an toàn: 4 điểm cách tâm 0.9m cũng phải có sàn (không đi sát mép vực/mép cầu)
+    const hasFloor = (px: number, pz: number) => map.boxes.some((b) => !b.ghost && b.kind !== "crate" && b.kind !== "wall" && b.kind !== "block" && Math.abs(px - b.pos[0]) <= b.size[0] / 2 && Math.abs(pz - b.pos[2]) <= b.size[2] / 2);
+    const safe = hasFloor(x + 0.9, z) && hasFloor(x - 0.9, z) && hasFloor(x, z + 0.9) && hasFloor(x, z - 0.9);
+    if (!blocked && top !== null && safe) { ok[j * n + i] = 1; y[j * n + i] = top; }
+  }
+  g = { n, ox, y, ok, fields: new Map() };
+  navCache.set(map.id, g);
+  return g;
+}
+const cellOf = (g: NavGrid, x: number, z: number) => {
+  const i = Math.max(0, Math.min(g.n - 1, Math.round((x - g.ox) / NAV_STEP))), j = Math.max(0, Math.min(g.n - 1, Math.round((z - g.ox) / NAV_STEP)));
+  return j * g.n + i;
+};
+/** Trường khoảng cách (BFS 8 hướng) từ ô đích; có nhớ đệm. */
+function field(g: NavGrid, goal: number) {
+  let f = g.fields.get(goal);
+  if (f) return f;
+  const { n } = g;
+  f = new Int16Array(n * n).fill(-1);
+  // đích rơi vào ô không đi được → tìm ô đi được gần nhất
+  let src = goal;
+  if (!g.ok[src]) {
+    let bd = Infinity;
+    const gi = goal % n, gj = (goal / n) | 0;
+    for (let k = 0; k < n * n; k++) if (g.ok[k]) { const d = ((k % n) - gi) ** 2 + (((k / n) | 0) - gj) ** 2; if (d < bd) { bd = d; src = k; } }
+  }
+  f[src] = 0;
+  const q = [src];
+  for (let h = 0; h < q.length; h++) {
+    const u = q[h], ui = u % n, uj = (u / n) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const vi = ui + di, vj = uj + dj;
+      if (vi < 0 || vj < 0 || vi >= n || vj >= n) continue;
+      const v = vj * n + vi;
+      if (!g.ok[v] || f[v] >= 0 || Math.abs(g.y[v] - g.y[u]) > 1.6) continue;
+      if (di && dj && (!g.ok[uj * n + vi] || !g.ok[vj * n + ui])) continue;
+      f[v] = f[u] + 1;
+      q.push(v);
     }
   }
-  const path: number[] = [];
-  for (let u = b; u !== -1 && u !== undefined; u = prev.get(u)!) path.unshift(u);
-  const na = nav.nodes[path[0]];
-  if (path.length < 2) return { x: na[0], z: na[2] };
-  const nb = nav.nodes[path[1]];
-  // Đã tới node đầu, hoặc đang đứng trên đoạn nối (cầu) giữa 2 node → đi tiếp node kế (tránh dao động qua lại)
-  const sx = nb[0] - na[0], sz = nb[2] - na[2];
-  const k = Math.max(0, Math.min(1, ((from.x - na[0]) * sx + (from.z - na[2]) * sz) / (sx * sx + sz * sz || 1)));
-  const onSegment = Math.hypot(na[0] + sx * k - from.x, na[2] + sz * k - from.z) < 1.2;
-  const target = Math.hypot(na[0] - from.x, na[2] - from.z) < 2.5 || onSegment ? nb : na;
-  return { x: target[0], z: target[2] };
+  if (g.fields.size > 48) g.fields.delete(g.fields.keys().next().value!);
+  g.fields.set(goal, f);
+  return f;
+}
+
+/** Đi theo lưới đi bộ thay vì đi thẳng (tránh vực, tường, bục cao): trả điểm kế tiếp ~3 ô phía trước. */
+export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }) {
+  const g = navGrid(map);
+  const a = cellOf(g, from.x, from.z), b = cellOf(g, goal.x, goal.z);
+  if (a === b) return goal;
+  const f = field(g, b);
+  const { n } = g;
+  let cur = a;
+  if (f[a] < 0) {
+    // đang đứng ô không đi được (sát mép/khối) → bước vào ô đi được gần nhất trong 2 ô
+    let bd = Infinity;
+    const ai = a % n, aj = (a / n) | 0;
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      const vi = ai + di, vj = aj + dj;
+      if (vi < 0 || vj < 0 || vi >= n || vj >= n) continue;
+      const v = vj * n + vi;
+      if (f[v] < 0) continue;
+      const d = di * di + dj * dj + f[v] * 0.01;
+      if (d < bd) { bd = d; cur = v; }
+    }
+    if (cur === a) return goal; // không tới được → đi thẳng (kẹt thì nhảy)
+    return { x: g.ox + (cur % n) * NAV_STEP, z: g.ox + ((cur / n) | 0) * NAV_STEP };
+  }
+  for (let step = 0; step < 3 && f[cur] > 0; step++) {
+    const ci = cur % n, cj = (cur / n) | 0;
+    let best = cur, bv = f[cur], bd = Infinity;
+    // chọn ô có khoảng cách BFS nhỏ nhất; hoà thì ô gần đích thẳng nhất (tránh thiên vị hướng quét ô → công bằng giữa các góc)
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const vi = ci + di, vj = cj + dj;
+      if (vi < 0 || vj < 0 || vi >= n || vj >= n) continue;
+      const v = vj * n + vi;
+      if (f[v] < 0 || f[v] > bv || Math.abs(g.y[v] - g.y[cur]) > 1.6 || v === cur) continue;
+      const d = (g.ox + vi * NAV_STEP - goal.x) ** 2 + (g.ox + vj * NAV_STEP - goal.z) ** 2;
+      if (f[v] < bv || (f[v] === bv && best !== cur && d < bd)) { bv = f[v]; best = v; bd = d; }
+    }
+    if (best === cur) break;
+    cur = best;
+  }
+  if (f[cur] === 0) return goal;
+  return { x: g.ox + (cur % n) * NAV_STEP, z: g.ox + ((cur / n) | 0) * NAV_STEP };
 }

@@ -1,15 +1,23 @@
+import { consume, issueNonce, release, MAX_TX_AGE_SEC } from "./paystore.js";
+import { grant, mayUse, ownedBy } from "./cosstore.js";
+import { flushProgress, flushStats, getProgress, getStats } from "./profstore.js";
 import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
 // Entry: HTTP (profile, API bị chặn theo vùng, phục vụ bản build web) + WebSocket game.
 import { createServer, type IncomingMessage } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
-import { randomUUID } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, extname, join, normalize, resolve } from "node:path";
+import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { PROFILES, SKINS, skinMemo, type C2S, type EquipSkin, type FeatureProfile, type ProfileId, type S2C, type SkinId } from "@bb/shared";
+import { DONATE, ELO, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./match.js";
+import { fanKey, flushFan } from "./fanstore.js";
+import { likeCommunityMap, topCommunityMaps } from "./custommaps.js";
+import { replayPath, replayPending, sweepReplays } from "./replay.js";
 import { makeNonce, siwsMessage, verifySiws } from "./siws.js";
-import { badgeMetadata, badgeSvg, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./nft.js";
-import { verifyPayment } from "./solana.js";
+import { badgeMetadata, badgeSvg, listOwnedSkins, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./nft.js";
+import { eloKey, flushElo, getElo } from "./elostore.js";
+import { verifyDonation, verifyPayment } from "./solana.js";
+import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch } from "./donatechain.js";
 import type { Player } from "./match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
@@ -24,6 +32,25 @@ export function pickProfile(req: IncomingMessage): FeatureProfile {
   return PROFILES.hackathon_full;
 }
 
+/** IP công khai của client (sau proxy/Cloudflare thì lấy từ header). Cùng IP = "cùng mạng" để hiện phòng private ở tab LAN. */
+export function clientIp(req: IncomingMessage): string {
+  const xf = String(req.headers["cf-connecting-ip"] ?? req.headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+  let ip = xf || req.socket.remoteAddress || "";
+  ip = ip.replace(/^::ffff:/, "");
+  return ip === "::1" ? "127.0.0.1" : ip;
+}
+
+const roomInfo = (m: Match): RoomInfo => ({
+  code: m.code, name: m.roomName || `Phòng ${m.code}`, host: m.hostName(), map: m.mapMode === "random" ? "random" : m.map.id, mode: m.mode,
+  humans: m.humans().length, maxHumans: m.maxHumans, state: m.state === "lobby" ? "lobby" : "playing", locked: m.locked, visibility: m.visibility,
+});
+
+/** Chống đoán mật khẩu: sai 5 lần → khoá 30s theo IP */
+const badTries = new Map<string, { n: number; until: number }>();
+const pwLocked = (ip: string) => (badTries.get(ip)?.until ?? 0) > Date.now();
+const pwFail = (ip: string) => { const b = badTries.get(ip) ?? { n: 0, until: 0 }; b.n++; if (b.n >= 5) { b.until = Date.now() + 30_000; b.n = 0; } badTries.set(ip, b); };
+const pwOk = (ip: string) => badTries.delete(ip);
+
 const log = (sessionId: string, profile: FeatureProfile, what: string) =>
   console.log(`[audit] ${new Date().toISOString()} session=${sessionId} profile=${profile.profile} ${what}`);
 
@@ -31,15 +58,75 @@ const log = (sessionId: string, profile: FeatureProfile, what: string) =>
 const WEB_DIST = resolve(import.meta.dirname, "../../web/dist");
 const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 
-const http = createServer((req, res) => {
+import { liveList } from "./live.js";
+const http = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   const profile = pickProfile(req);
   const json = (code: number, body: unknown) => {
     res.writeHead(code, { "content-type": "application/json", "access-control-allow-origin": "*" });
     res.end(JSON.stringify(body));
   };
-  if (url.pathname === "/health") return json(200, { ok: true, matches: matches.size });
+  if (url.pathname === "/api/live") return json(200, { matches: liveList(matches.values()) });
+  if (url.pathname === "/health") {
+    let players = 0, spectators = 0;
+    for (const m of matches.values()) { players += m.humans().length; spectators += m.spectators.size; }
+    const mu = process.memoryUsage();
+    return json(200, { ok: !shuttingDown, matches: matches.size, maxRooms: MAX_ROOMS, players, spectators, uptimeSec: Math.round(process.uptime()), rssMB: Math.round(mu.rss / 1048576), heapMB: Math.round(mu.heapUsed / 1048576) });
+  }
+  if (url.pathname === "/api/telemetry" && req.method === "POST") { // G3: số liệu hiệu năng ẩn danh (người chơi tự bật)
+    let size = 0; const chunks: Buffer[] = [];
+    req.on("data", (c: Buffer) => { size += c.length; if (size > 1024) { req.destroy(); return; } chunks.push(c); });
+    req.on("end", () => {
+      try {
+        const b = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
+        const num = (k: string) => (typeof b[k] === "number" && Number.isFinite(b[k]) ? Math.round(b[k] as number) : 0);
+        const rec = { t: Date.now(), fps: num("fps"), worstMs: num("worstMs"), ping: num("ping"), quality: String(b.quality ?? "").slice(0, 8), touch: !!b.touch, w: num("w"), h: num("h"), pr: num("pr"), mapId: String(b.mapId ?? "").slice(0, 24), calls: num("calls") };
+        appendTelemetry(rec); json(204, {});
+      } catch { json(400, { error: "bad" }); }
+    });
+    return;
+  }
+  // Solana Actions (Blinks) cho donate: link dán lên X/Discord, ký ngay trong feed
+  if (url.pathname === "/actions.json") { res.writeHead(200, { "content-type": "application/json", ...actionsCors }); return res.end(JSON.stringify({ rules: [{ pathPattern: "/api/actions/**", apiPath: "/api/actions/**" }] })); }
+  if (url.pathname === "/api/actions/donate") {
+    const act = (code: number, body: unknown) => { res.writeHead(code, { "content-type": "application/json", ...actionsCors }); res.end(JSON.stringify(body)); };
+    if (req.method === "OPTIONS") { res.writeHead(204, actionsCors); return res.end(); }
+    const find = (c: string) => matches.get(c);
+    const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
+    const origin = `${req.headers["x-forwarded-proto"] ?? "http"}://${host}`;
+    const code = url.searchParams.get("code") ?? "";
+    if (req.method === "GET") { const r = blinkGet(origin, code, find); return act(r.code, r.body); }
+    if (req.method === "POST") {
+      let size = 0; const chunks: Buffer[] = [];
+      req.on("data", (c: Buffer) => { size += c.length; if (size > 2048) { req.destroy(); return; } chunks.push(c); });
+      req.on("end", () => {
+        void (async () => {
+          try {
+            const b = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { account?: string };
+            const r = await blinkPost(code, url.searchParams.get("pack") ?? "", url.searchParams.get("event"), url.searchParams.get("msg"), String(b.account ?? ""), find);
+            act(r.code, r.body);
+          } catch { act(400, { message: "Yêu cầu không hợp lệ" }); }
+        })();
+      });
+      return;
+    }
+    return act(405, { message: "Phương thức không hỗ trợ" });
+  }
   if (url.pathname === "/api/profile") return json(200, profile);
+  if (url.pathname === "/api/custommaps") return json(200, topCommunityMaps(20));
+  // Replay trận (V4 §3.9): file gzip do server ghi, giữ 48h
+  let mr: RegExpMatchArray | null;
+  if ((mr = url.pathname.match(/^\/replay\/([\w-]{8,64})$/))) {
+    const f = replayPath(mr[1]);
+    const pend = replayPending.get(mr[1]);
+    if (pend) await pend; // đang nén nền: chờ xong
+    if (!f || !existsSync(f)) return json(404, { error: "NOT_FOUND" });
+    // đọc hết file vào bộ nhớ rồi mới ghi tiêu đề: content-length luôn khớp dù file đang được ghi đè (Đại tiệc lưu nhiều hiệp)
+    let buf: Buffer;
+    try { buf = readFileSync(f); } catch { return json(404, { error: "NOT_FOUND" }); }
+    res.writeHead(200, { "content-type": "application/octet-stream", "content-length": buf.length, "access-control-allow-origin": "*", "cache-control": "no-store" });
+    return res.end(buf);
+  }
   // Metadata NFT (Metaplex Core trỏ uri về đây)
   let mm: RegExpMatchArray | null;
   if ((mm = url.pathname.match(/^\/meta\/badge\/([\w-]+)\.json$/))) return json(200, badgeMetadata(mm[1], url.searchParams));
@@ -72,8 +159,14 @@ const http = createServer((req, res) => {
 });
 
 // ---------- WebSocket ----------
-const wss = new WebSocketServer({ server: http, path: "/ws" });
+const TELEMETRY_FILE = process.env.TELEMETRY_FILE ?? resolve(import.meta.dirname, "../data/telemetry.ndjson");
+function appendTelemetry(rec: object) {
+  try { mkdirSync(dirname(TELEMETRY_FILE), { recursive: true }); if (existsSync(TELEMETRY_FILE) && statSync(TELEMETRY_FILE).size > 5 * 1024 * 1024) return; appendFileSync(TELEMETRY_FILE, JSON.stringify(rec) + "\n"); } catch { /* bỏ qua */ }
+}
+const wss = new WebSocketServer({ server: http, path: "/ws", maxPayload: Number(process.env.WS_MAX_PAYLOAD) || 64 * 1024 }); // tin client chỉ là JSON nhỏ; vượt thì ngắt
 
+/** E3: trần số phòng — đo bằng test/load.ts: 40 phòng 8 thú ≈ 12.8 ms/16.7 ms mỗi tick trên 1 lõi → đặt 40 */
+const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 40;
 const newCode = () => {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c = "";
@@ -82,17 +175,42 @@ const newCode = () => {
   return c;
 };
 
+/** N6: broadcast gửi CÙNG một object cho nhiều người → stringify một lần (WeakMap theo object) */
+const jsonCache = new WeakMap<object, string>();
+const jsonOnce = (m: S2C): string => { let s = jsonCache.get(m); if (s === undefined) { s = JSON.stringify(m); jsonCache.set(m, s); } return s; };
+
+const ipConns = new Map<string, number>();
+const MAX_CONN_PER_IP = Number(process.env.MAX_CONN_PER_IP) || 24;
 wss.on("connection", (ws: WebSocket, req) => {
-  const id = randomUUID().slice(0, 8);
+  let id = randomUUID().slice(0, 8);
+  const ip = clientIp(req);
+  if ((ipConns.get(ip) ?? 0) >= MAX_CONN_PER_IP) { ws.close(1013, "TOO_MANY_CONNECTIONS"); return; }
+  ipConns.set(ip, (ipConns.get(ip) ?? 0) + 1);
+  ws.on("close", () => { const n = (ipConns.get(ip) ?? 1) - 1; if (n <= 0) ipConns.delete(ip); else ipConns.set(ip, n); });
   const profile = pickProfile(req);
-  let match: Match | null = null;
+  let roomCode: string | null = null;
   let spectating = false;
+  let connFid: string | undefined; // mã ẩn danh của trình duyệt (Điểm Fan, Elo ẩn)
+  let overlayOf: Match | null = null; // kết nối này là trang overlay OBS của phòng nào
+  /** Phòng hiện tại của kết nối này (luôn tra lại theo mã để theo kịp trận kế tiếp trong phòng) */
+  const cur = (): Match | null => {
+    const mm = roomCode ? matches.get(roomCode) ?? null : null;
+    if (mm && (mm.players.has(id) || mm.spectators.has(id))) return mm;
+    roomCode = null;
+    return null;
+  };
   let siws: { nonce: string; issuedAt: number } | null = null;
   let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
-  const usedSigs = new Set<string>();
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
-  const attach = (p: Player, mm: Match, skin?: EquipSkin) => {
+  const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown }) => {
     p.sendBin = sendBin;
+    { const rk = eloKey(wallet ?? undefined, connFid); if (rk) mm.ratingKeys.set(p.id, rk); }
+    p.resumeToken = randomBytes(12).toString("hex");
+    send({ t: "resumeToken", code: mm.code, token: p.resumeToken });
+    if (cos) { // X2: vật phẩm bán bằng SOL chỉ dùng được khi ví đã mua (server xác minh); còn lại chỉ cần id hợp lệ
+      p.frame = isFrame(cos.frame) && mayUse(wallet ?? undefined, "frame", cos.frame) ? cos.frame : undefined;
+      p.fx = isFx(cos.fx) && mayUse(wallet ?? undefined, "fx", cos.fx) ? cos.fx : undefined;
+    }
     if (wallet) p.wallet = wallet;
     if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
       void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
@@ -105,57 +223,223 @@ wss.on("connection", (ws: WebSocket, req) => {
   // NET_LAG_MS=150: giả lập ping (mỗi chiều một nửa) để test client prediction / nội suy
   const half = Number(process.env.NET_LAG_MS ?? 0) / 2;
   const later = (fn: () => void) => (half > 0 ? setTimeout(fn, half) : fn());
-  const send = (m: S2C) => { const s = JSON.stringify(m); later(() => ws.readyState === ws.OPEN && ws.send(s)); };
+  const send = (m: S2C) => { const s = jsonOnce(m); later(() => ws.readyState === ws.OPEN && ws.send(s)); };
   const sendBin = (b: Uint8Array) => later(() => ws.readyState === ws.OPEN && ws.send(b));
   const err = (code: string, msg: string) => send({ t: "error", code, msg });
   log(id, profile, "connect");
   send({ t: "welcome", id, profile, treasury: profile.solana.enabled ? process.env.TREASURY_PUBKEY ?? null : null, explorerCluster: process.env.SOLANA_CLUSTER ?? "devnet" });
 
+  ws.on("error", (e) => { console.warn("[ws] lỗi socket:", (e as Error).message); }); // tin quá lớn/giao thức sai chỉ ngắt kết nối đó, không làm sập server
   ws.on("message", (raw) => later(() => onMessage(raw)));
   const onMessage = (raw: unknown) => {
-    if (++msgCount > 150) return; // rate-limit
+    if (++msgCount > 400) return; // rate-limit
     let m: C2S;
     try { m = JSON.parse(String(raw)); } catch { return; }
+    { const f = (m as { fid?: unknown }).fid; if (typeof f === "string" && /^[\w-]{8,64}$/.test(f)) connFid = f; }
     switch (m.t) {
       case "create": {
-        if (match) return;
+        if (cur()) return;
+        if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
+        const name = String(m.name ?? "").trim().slice(0, 16);
+        if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
+        const vis = m.room?.visibility === "private" ? "private" : "public";
+        const pw = typeof m.room?.password === "string" ? m.room.password : undefined;
+        if (vis === "private" && (!pw || pw.length < 4 || pw.length > 20)) return err("BAD_PASSWORD", "Phòng private cần mật khẩu 4–20 ký tự");
         const code = newCode();
-        const mm = new Match(code, m.mode === "duo" ? "duo" : "solo", id, m.bots !== false, profile, () => matches.delete(code), m.map);
+        const mm = new Match(code, m.mode === "duo" ? "duo" : "solo", id, m.bots !== false, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, m.map);
+        mm.roomName = String(m.room?.name ?? `Phòng của ${name}`).replace(/[<>]/g, "").trim().slice(0, 24) || `Phòng ${code}`;
+        mm.visibility = vis;
+        if (vis === "private") mm.setPassword(pw);
+        if (Array.isArray(m.room?.maps)) mm.setRoom(id, { maps: m.room!.maps });
+        else mm.pool = [mm.map.id];
+        mm.mapMode = m.room?.mapMode === "random" ? "random" : "pick";
+        mm.postMatchVote = m.room?.postMatchVote !== false;
+        mm.night = !!m.room?.night;
+        { const d = m.room?.durationSec; if (typeof d === "number" && (d === 0 || (d >= 120 && d <= 3600))) mm.matchSec = Math.round(d); }
+        mm.ipKey = ip;
+        mm.onRematch = (map) => rematch(mm, map);
+        const r = mm.addPlayer(id, name, m.animal, false, send);
+        if (typeof r === "string") return err("JOIN_FAILED", r);
         matches.set(code, mm);
-        const r = mm.addPlayer(id, m.name, m.animal, false, send);
-        if (typeof r === "string") return err("JOIN_FAILED", r);
-        attach(r, mm, m.skin);
-        match = mm;
-        break;
-      }
-      case "join": {
-        if (match) return;
-        const mm = matches.get(String(m.code).toUpperCase());
-        if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
-        const r = mm.addPlayer(id, m.name, m.animal, false, send);
-        if (typeof r === "string") return err("JOIN_FAILED", r);
-        attach(r, mm, m.skin);
-        match = mm;
-        break;
-      }
-      case "spectate": {
-        if (match) return;
-        const mm = matches.get(String(m.code).toUpperCase());
-        if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
-        mm.spectators.set(id, send);
-        mm.spectatorBin.set(id, sendBin);
-        match = mm;
-        spectating = true;
+        attach(r, mm, m.skin, m);
+        roomCode = code;
         mm.broadcastLobby();
         break;
       }
-      case "start": void match?.start(id); break;
-      case "input": match?.setInput(id, m.i); break;
-      case "voteAug": match?.voteAug(id, m.cardId); break;
-      case "voteEvent": match?.voteEvent(id, m.option); break;
+      case "quick": { // T2/T6: vào nhanh — ghép phòng công khai đang chờ (đông người nhất trước), không có thì dựng phòng có bot và tự bắt đầu
+        if (cur()) return;
+        const name = String(m.name ?? "").trim().slice(0, 16);
+        if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
+        const region = isRegion(m.region) ? m.region : "other", rkey = eloKey(wallet ?? undefined, connFid), myElo = getElo(rkey);
+        // T6: ưu tiên cùng vùng + cùng trình (Elo ±200) → cùng vùng → vùng khác chỉ khi phòng đã có ≥ 2 người; trong mỗi nhóm đông người nhất trước
+        const tier = (r: Match) => (r.region === region ? (Math.abs(r.avgElo() - myElo) <= ELO.closeBand ? 0 : 1) : r.humans().length >= 2 ? 2 : 9);
+        const cands = [...matches.values()].filter((r) => r.state === "lobby" && r.visibility === "public" && !r.locked && !r.party && !r.practice && r.humans().length > 0 && tier(r) < 9)
+          .sort((a, b) => tier(a) - tier(b) || b.humans().length - a.humans().length);
+        for (const mm of cands) {
+          const r = mm.addPlayer(id, name, m.animal, false, send);
+          if (typeof r === "string") continue; // đầy → thử phòng khác
+          attach(r, mm, m.skin, m);
+          roomCode = mm.code;
+          return;
+        }
+        if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
+        const code = newCode();
+        const mm = new Match(code, "solo", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        mm.roomName = `Phòng của ${name}`; mm.visibility = "public"; mm.pool = [mm.map.id]; mm.ipKey = ip; mm.quickAuto = true; mm.region = region;
+        mm.onRematch = (map) => rematch(mm, map);
+        const r = mm.addPlayer(id, name, m.animal, false, send);
+        if (typeof r === "string") return err("JOIN_FAILED", r);
+ matches.set(code, mm);
+        attach(r, mm, m.skin, m);
+        roomCode = code;
+        mm.broadcastLobby();
+        setTimeout(() => { if (matches.get(code) === mm && mm.state === "lobby" && mm.humans().length > 0) void mm.start(mm.hostId); }, 4000); // 4 giây chờ người khác ghép vào rồi bot lấp chỗ
+        break;
+      }
+      case "practice": { // T1: trận tập một người với bot, riêng tư, ngắn, không vote map
+        if (cur()) return;
+        const name = String(m.name ?? "").trim().slice(0, 16);
+        if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
+        if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
+        const code = newCode();
+        const mm = new Match(code, "solo", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        mm.roomName = `Tập luyện`; mm.visibility = "private"; mm.pool = [mm.map.id]; mm.postMatchVote = false; mm.matchSec = 180; mm.practice = true; mm.ipKey = ip;
+        mm.onRematch = (map) => rematch(mm, map);
+        const r = mm.addPlayer(id, name, m.animal, false, send);
+        if (typeof r === "string") return err("JOIN_FAILED", r);
+        matches.set(code, mm);
+        attach(r, mm, m.skin, m);
+        roomCode = code;
+        mm.broadcastLobby();
+        setTimeout(() => { if (matches.get(code) === mm && mm.state === "lobby") void mm.start(mm.hostId); }, 600);
+        break;
+      }
+      case "join": {
+        if (cur()) return;
+        const mm = matches.get(String(m.code).toUpperCase());
+        if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
+        if (mm.locked) {
+          if (pwLocked(ip)) return err("PW_LOCKED", "Nhập sai nhiều lần, thử lại sau 30 giây");
+          if (!mm.checkPassword(m.password)) { pwFail(ip); return err("BAD_PASSWORD", "Sai mật khẩu"); }
+          pwOk(ip);
+        }
+        const name = String(m.name ?? "").trim().slice(0, 16);
+        if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
+        const r = mm.addPlayer(id, name, m.animal, false, send);
+        if (typeof r === "string") return err("JOIN_FAILED", r);
+        attach(r, mm, m.skin, m);
+        roomCode = mm.code;
+        break;
+      }
+      case "resume": {
+        if (cur()) return;
+        const mm = matches.get(String(m.code).toUpperCase());
+        const pl = mm?.resumePlayer(String(m.token), send, sendBin);
+        if (!mm || !pl) return err("RESUME_FAILED", "Không vào lại được trận");
+        id = pl.id;
+        roomCode = mm.code;
+        spectating = false;
+        send({ t: "resumed", id });
+        mm.resync(pl);
+        break;
+      }
+      case "spectate": {
+        if (cur()) return;
+        const mm = matches.get(String(m.code).toUpperCase());
+        if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
+        if (mm.visibility === "private" && mm.ipKey !== ip) return err("PRIVATE", "Phòng private: chỉ xem được khi cùng mạng");
+        mm.spectators.set(id, send);
+        mm.spectatorBin.set(id, sendBin);
+        roomCode = mm.code;
+        spectating = true;
+        mm.crowd.join(id, fanKey(wallet ?? undefined, typeof m.fid === "string" ? m.fid : undefined, id), send);
+        mm.broadcastLobby();
+        mm.sendStartTo(send); // vào xem giữa trận: nhận thông tin trận đang chơi
+        break;
+      }
+      case "listLive": send({ t: "live", matches: liveList(matches.values(), ip) }); break;
+      case "listRooms": {
+        const all = [...matches.values()];
+        send({
+          t: "rooms",
+          public: all.filter((r) => r.visibility === "public" && r.state !== "ended").map(roomInfo),
+          lan: all.filter((r) => r.ipKey === ip && r.state !== "ended").map(roomInfo),
+        });
+        break;
+      }
+      case "setRoom": {
+        const mm = cur();
+        if (!mm || !m.patch) return;
+        const patch = { ...m.patch };
+        if (patch.map && !(patch.map in MAPS)) delete patch.map;
+        const e = mm.setRoom(id, patch);
+        if (e) err("ROOM_DENIED", e);
+        break;
+      }
+      case "kick": if (!cur()?.kick(id, String(m.playerId))) break; break;
+      case "setTeam": cur()?.setTeam(id, String(m.playerId), m.team | 0); break;
+      case "ready": cur()?.setReady(id, !!m.on); break;
+      case "pickAnimal": cur()?.pickAnimal(id, m.animal); break;
+      case "voteMap": cur()?.voteMap(id, m.map); break;
+      case "likeMap": { const mm = cur(); if (mm?.customSpec && m.id === customMapId(mm.customSpec) && mm.allow(id + "L", 3, 10000)) { const n = likeCommunityMap(m.id, wallet ?? ip); if (n >= 0) send({ t: "toast", msg: "👍 Đã bình chọn bản đồ!", kind: "good" }); } break; }
+      case "leaveRoom": leave(); break;
+      case "start": void cur()?.start(id); break;
+      case "input": cur()?.setInput(id, m.i); break;
+      case "inputs": { const mm = cur(); if (mm && Array.isArray(m.l)) for (const st of m.l.slice(-12)) mm.setInput(id, st); break; }
+      case "chat": cur()?.chat(id, m.text); break;
+      case "emote": cur()?.emote(id, m.id); break;
+      case "ping": cur()?.ping(id, m.k, m.p); break;
+      case "qc": cur()?.quickChat(id, m.code); break;
+      case "voteAug": cur()?.voteAug(id, m.cardId); break;
+      case "cheer": { const mm = cur(); if (mm && spectating) mm.crowd.cheer(id, Number(m.team)); break; }
+      case "predict": { const mm = cur(); if (mm && spectating && mm.allow(id + "P", 8, 5000)) mm.crowd.predict(id, String(m.qid), Number(m.option), Number(m.points)); break; }
+      case "donate": {
+        const mm = cur();
+        if (!mm || !spectating) return err("NOT_SPECTATOR", "Chỉ khán giả mới donate được (người chơi không được, chống pay-to-win)");
+        if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked donate"); return err("FEATURE_RESTRICTED_REGION", "Donate không khả dụng ở chế độ này"); }
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        if (!isDonatePack(m.pack)) return err("BAD_PACK", "Gói không hợp lệ");
+        if (!mm.crowd.donateOpen()) return err("DONATE_CLOSED", "Phòng đang không nhận donate");
+        if (mm.crowd.isPlayerWallet(wallet)) return err("NO_P2W", "Ví này đang chơi trong phòng nên không donate được");
+        if (!process.env.TREASURY_PUBKEY) return err("SHOP_OFF", "Server chưa cấu hình kho bạc (TREASURY_PUBKEY)");
+        if (!mm.allow(id + "D", 3, 10000)) return;
+        const sig = String(m.signature), nonce = String(m.nonce), pack = m.pack, donor = wallet;
+        const total = DONATE.packs[pack].lamports, hw = mm.hostWallet(), sp = donateSplit(total, mm.donate.pct, !!hw && hw !== donor);
+        if (!consume(donor, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký không hợp lệ hoặc đã dùng — hãy thanh toán lại");
+        void (async () => {
+          const ok = await verifyDonation({ signature: sig, memo: donateMemo(mm.id, pack, nonce), from: donor, host: sp.host > 0 ? hw : null, hostLamports: sp.host, treasuryLamports: sp.treasury, maxAgeSec: MAX_TX_AGE_SEC });
+          if (!ok) { release(nonce, sig, donor); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch donate hợp lệ"); }
+          log(id, profile, `donate ${pack} ${total} → ${donor} room=${mm.code}`);
+          mm.crowd.applyDonation(id, donor, pack, typeof m.msg === "string" ? m.msg : undefined, m.event, sig);
+        })();
+        break;
+      }
+      case "hostCmd": {
+        const mm = cur();
+        if (!mm || spectating || mm.hostId !== id) return;
+        if (m.cmd === "pauseDonate" || m.cmd === "resumeDonate") { mm.donate.paused = m.cmd === "pauseDonate"; mm.crowd.pushDonateCfg(); mm.toastAll(mm.donate.paused ? "Chủ phòng tạm dừng nhận donate" : "Chủ phòng mở lại donate"); }
+        else if (m.cmd === "cancelPredict") { mm.crowd.cancelAll(); mm.toastAll("Chủ phòng huỷ các dự đoán (hoàn điểm)"); }
+        else if (m.cmd === "overlayLink") send({ t: "overlayKey", code: mm.code, key: mm.overlayKey });
+        break;
+      }
+      case "overlaySub": {
+        const mm = matches.get(String(m.code).toUpperCase());
+        if (!mm || typeof m.key !== "string" || m.key !== mm.overlayKey) return err("OVERLAY_DENIED", "Sai mã phòng hoặc khoá overlay");
+        if (overlayOf) overlayOf.overlays.delete(id);
+        overlayOf = mm; mm.overlays.set(id, send); mm.crowd.joinOverlay(send);
+        break;
+      }
+      case "donateIntent": {
+        const mm = cur();
+        if (!mm || !spectating || !wallet || !isDonatePack(m.pack)) return;
+        registerIntent(String(m.nonce), { id, msg: typeof m.msg === "string" ? m.msg : undefined, event: m.event, wallet });
+        break;
+      }
+      case "specAct": { const mm = cur(); if (mm && spectating) mm.crowd.act(id); break; }
+      case "voteEvent": cur()?.voteEvent(id, m.option); break;
       case "paidVote": {
         if (!profile.chaosVote.paid) { log(id, profile, "blocked paidVote"); return err("FEATURE_RESTRICTED_REGION", "Không khả dụng tại khu vực của bạn"); }
-        void match?.paidVote(id, String(m.signature), m.option, Math.max(1, Math.min(10, m.qty | 0)));
+        void cur()?.paidVote(id, String(m.signature), m.option, Math.max(1, Math.min(10, m.qty | 0)));
         break;
       }
       case "siwsNonce": {
@@ -171,24 +455,49 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!token) return err("SIWS_FAILED", "Chữ ký không hợp lệ");
         log(id, profile, `siws ok ${m.pubkey}`);
         wallet = m.pubkey;
-        const me = match?.players.get(id);
+        const me = cur()?.players.get(id);
         if (me) me.wallet = wallet;
         send({ t: "siwsOk", pubkey: m.pubkey, token });
+        if (profile.solana.enabled) void listOwnedSkins(m.pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); }); // X: đọc túi đồ on-chain (DAS)
+        send({ t: "stats", stats: getStats(m.pubkey) });
+        send({ t: "prog", ...getProgress(m.pubkey) });
+        for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); } // đổi máy vẫn có đồ đã mua
+        break;
+      }
+      case "payNonce": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        send({ t: "payNonce", nonce: issueNonce(wallet) });
+        break;
+      }
+      case "buyCos": {
+        if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked buyCos"); return err("FEATURE_RESTRICTED_REGION", "Cửa hàng không khả dụng ở chế độ này"); }
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        const u = cosUnlock(m.kind, String(m.id));
+        if (!u || u.kind !== "sol") return err("NOT_FOR_SALE", "Vật phẩm này không bán");
+        const sig = String(m.signature), nonce = String(m.nonce);
+        const buyer = wallet;
+        if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký không hợp lệ hoặc đã dùng — hãy thanh toán lại");
+        void (async () => {
+          const paid = await verifyPayment({ signature: sig, memo: cosMemo(m.kind, String(m.id), nonce), minLamports: u.lamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
+          if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ"); }
+          log(id, profile, `cos ${m.kind}:${m.id} → ${buyer}`);
+          grant(buyer, m.kind, String(m.id));
+          send({ t: "cosOwned", kind: m.kind, id: String(m.id) });
+        })();
         break;
       }
       case "buySkin": {
         if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked buySkin"); return err("FEATURE_RESTRICTED_REGION", "Cửa hàng không khả dụng ở chế độ này"); }
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
         if (!(m.skin in SKINS) || !nftEnabled()) return err("SHOP_OFF", "Shop chưa được cấu hình (SERVER_KEYPAIR)");
-        const sig = String(m.signature);
-        if (usedSigs.has(sig)) return;
-        usedSigs.add(sig);
+        const sig = String(m.signature), nonce = String(m.nonce);
         const buyer = wallet;
+        if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký không hợp lệ hoặc đã dùng — hãy thanh toán lại");
         void (async () => {
-          const paid = await verifyPayment({ signature: sig, memo: skinMemo(m.skin, String(m.nonce)), minLamports: SKINS[m.skin].priceLamports, from: buyer });
-          if (!paid) return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ");
+          const paid = await verifyPayment({ signature: sig, memo: skinMemo(m.skin, nonce), minLamports: SKINS[m.skin].priceLamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
+          if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ"); }
           const r = await mintSkin(buyer, m.skin);
-          if (!r) return err("MINT_FAILED", "Mint skin thất bại, thử lại sau");
+          if (!r) return err("MINT_FAILED", "Mint skin thất bại — đã nhận tiền, liên hệ hỗ trợ kèm chữ ký " + sig.slice(0, 12)); // chữ ký đã khoá: không tự mint lại để tránh trùng
           log(id, profile, `skin ${m.skin} → ${buyer} asset=${r.asset}`);
           send({ t: "nftMinted", kind: "skin", skin: m.skin, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
         })();
@@ -197,15 +506,68 @@ wss.on("connection", (ws: WebSocket, req) => {
     }
   };
 
+  const leave = (resumable = false) => {
+    const mm = cur();
+    if (!mm) return;
+    // kết nối cũ đóng muộn sau khi người chơi đã vào lại bằng kết nối mới → không được gỡ nhân vật
+    if (!spectating) { const pl = mm.players.get(id); if (pl && !pl.bot && pl.send !== send) return; }
+    if (spectating) {
+      mm.spectators.delete(id);
+      mm.spectatorBin.delete(id);
+      mm.crowd.leave(id);
+      if (mm.humans().length === 0 && mm.spectators.size === 0) mm.destroy();
+    } else mm.removePlayer(id, resumable);
+    roomCode = null;
+    spectating = false;
+    send({ t: "left" });
+  };
+
   ws.on("close", () => {
     clearInterval(rate);
-    if (!match) return;
-    if (spectating) {
-      match.spectators.delete(id);
-      match.spectatorBin.delete(id);
-      if (match.humans().length === 0 && match.spectators.size === 0) match.destroy();
-    } else match.removePlayer(id);
+    overlayOf?.overlays.delete(id);
+    leave(true);
   });
 });
 
+/** Dựng trận mới trong cùng phòng (sau vote map): giữ người chơi, đội và cài đặt */
+function rematch(old: Match, map: MapId) {
+  const code = old.code;
+  const next = old.rematch(map, () => { if (matches.get(code) === next) matches.delete(code); });
+  matches.set(code, next);
+  old.destroy(); // onEmpty của trận cũ không xoá trận mới (đã so sánh tham chiếu)
+  next.broadcastLobby();
+  if (next.ps) setTimeout(() => { if (matches.get(code) === next) void next.start(next.hostId); }, 3000); // Đại tiệc: tự vào hiệp kế tiếp
+}
+
+/** E5: tắt êm — báo người chơi, đợi replay đang ghi xong rồi thoát (Ctrl+C / systemd stop / deploy) */
+let shuttingDown = false;
+async function shutdown(sig: string) {
+  if (shuttingDown) return; shuttingDown = true; stopDonateWatch?.();
+  console.log(`⏹  ${sig}: tắt server, đợi replay đang lưu…`);
+  for (const m of matches.values()) { try { m.toastAll("Máy chủ sắp khởi động lại, trận này sẽ dừng. Xin lỗi bạn!"); } catch { /* bỏ qua */ } }
+  const force = setTimeout(() => process.exit(1), 8000); force.unref();
+  try { await Promise.allSettled([...replayPending.values()]); } catch { /* bỏ qua */ }
+  try { flushStats(); flushProgress(); flushFan(); flushElo(); } catch { /* bỏ qua */ } // E4: ghi nốt hồ sơ/thử thách/điểm fan (đều ghi nguyên tử: file tạm rồi đổi tên)
+  wss.clients.forEach((c) => c.close(1012, "restart"));
+  http.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1500).unref();
+}
+process.on("SIGTERM", () => void shutdown("SIGTERM")); process.on("SIGINT", () => void shutdown("SIGINT"));
+
+/** E6: chạy nóng một trận giả lúc mở máy chủ → trận thật đầu tiên không bị khựng (JIT, khởi tạo Rapier) */
+async function warmUp() {
+  const t0 = performance.now();
+  try {
+    const m = new Match("WARMUP", "solo", "w0", true, PROFILES.hackathon_full, () => {});
+    m.addPlayer("w0", "Warm", "bear", false, () => {});
+    await m.start("w0"); clearInterval((m as unknown as { loop: NodeJS.Timeout }).loop);
+    for (let i = 0; i < 180; i++) (m as unknown as { tick(dt: number): void }).tick(1 / 60);
+    m.destroy();
+    console.log(`🔥 warm-up xong ${Math.round(performance.now() - t0)} ms`);
+  } catch (e) { console.warn("warm-up lỗi:", (e as Error).message); }
+}
+void warmUp();
+
+sweepReplays(); setInterval(sweepReplays, 3600_000).unref(); // dọn replay quá 48h
+const stopDonateWatch = startDonateWatch(findByIdBytes(matches));
 http.listen(PORT, () => console.log(`🐾 Bandit Beasts server: http://localhost:${PORT}  (ws: /ws, profile: ${process.env.PROFILE ?? "auto"})`));

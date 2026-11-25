@@ -1,0 +1,34 @@
+// X4: mọi chuỗi cố định server gửi cho người chơi (toast / lỗi) phải có bản dịch trong từ điển client.
+// Chuỗi có tham số (`${...}`) phải khớp một PATTERN regex. Test này bắt lỗi "sửa câu ở server làm vỡ bản dịch".
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const web = join(import.meta.dirname, "../../web/src");
+const dictSrc = readFileSync(join(web, "i18n-dict.ts"), "utf8");
+const i18nSrc = readFileSync(join(web, "i18n.ts"), "utf8");
+const keys = new Set<string>();
+for (const line of dictSrc.split("\n")) { const p = line.split(" | ").map((x) => x.trim()); if (p.length >= 5 && p[0]) keys.add(p[0]); }
+const patterns = [...i18nSrc.matchAll(/\[\/(\^.+?\$)\/,\s*\["/g)].map((m) => new RegExp(m[1]));
+const srv = join(import.meta.dirname, "../src");
+const missing: string[] = [];
+let n = 0, dyn = 0;
+const strip = (s: string) => s.replace(/^[\p{Extended_Pictographic}️\s]+/u, "").trim();
+for (const f of readdirSync(srv).filter((x) => x.endsWith(".ts"))) {
+  const src = readFileSync(join(srv, f), "utf8");
+  const re = /(?:msg:\s*|toastTeam\([^,]+,\s*|toastAll\(|\berr\("[A-Z_]+",\s*)(`[^`]*`|"[^"\n]*")/g;
+  for (const m of src.matchAll(re)) {
+    const raw = m[1].slice(1, -1);
+    n++;
+    const full = raw, bare = strip(raw);
+    if (raw.includes("${")) {
+      dyn++;
+      // thử khớp pattern với ví dụ đã thay tham số bằng "X"
+      const sample = raw.replace(/\$\{[^}]*\}/g, "1");
+      if (![sample, strip(sample)].some((s) => patterns.some((p) => p.test(s)))) missing.push(`${f}: (có tham số) ${raw}`);
+    } else if (!keys.has(full) && !keys.has(bare)) missing.push(`${f}: ${raw}`);
+  }
+}
+if (missing.length) { console.log(`Thiếu bản dịch (${missing.length}/${n}):\n` + missing.join("\n")); }
+assert.equal(missing.length, 0, "còn chuỗi server chưa có bản dịch");
+console.log(`✅ i18n: ${n} chuỗi server (${dyn} có tham số) đều có bản dịch`);

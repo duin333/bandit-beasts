@@ -1,0 +1,326 @@
+{
+ "bear": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Bear",
+  "head": 0
+ },
+ "cat": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Cat",
+  "head": 2
+ },
+ "pig": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Pig",
+  "head": 4
+ },
+ "rabbit": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Rabbit",
+  "head": 6
+ },
+ "raccoon": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Raccoon",
+  "head": 8
+ },
+ "dog": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Dog",
+  "head": 10
+ },
+ "tiger": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Tiger",
+  "head": 11
+ },
+ "panda": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Panda",
+  "head": 13
+ },
+ "lion": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Lion",
+  "head": 16
+ },
+ "fox": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Fox",
+  "head": 18
+ },
+ "cow": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Cow",
+  "head": 20
+ },
+ "squirrel": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Squirrel",
+  "head": 22
+ },
+ "monkey": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Monkey",
+  "head": 24
+ },
+ "moose": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Moose",
+  "head": 26
+ },
+ "elephant": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Elelphant",
+  "head": 28
+ },
+ "hippo": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Hippo",
+  "head": 30
+ },
+ "bull": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Bull",
+  "head": 32
+ },
+ "koala": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Koala",
+  "head": 34
+ },
+ "horse": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Horse",
+  "head": 36
+ },
+ "rhino": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Rhino",
+  "head": 38
+ },
+ "zebra": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Zebra",
+  "head": 40
+ },
+ "unicorn": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Unicorn",
+  "head": 42
+ },
+ "sheep": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Sheep",
+  "head": 43
+ },
+ "bulldog": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "BullDog",
+  "head": 46
+ },
+ "deer": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Deer",
+  "head": 48
+ },
+ "teddy": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Dog",
+  "head": 50
+ },
+ "donkey": {
+  "parts": [
+   "body",
+   "armR",
+   "armL",
+   "footR",
+   "footL",
+   "head"
+  ],
+  "tex": "Donkey",
+  "head": 52
+ }
+}

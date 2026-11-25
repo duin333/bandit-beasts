@@ -6,59 +6,161 @@
     <meta name="theme-color" content="#ff8a3d" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" />
-    <title>Bandit Beasts</title>
+    <link rel="preload" href="/assets/fonts/BeVietnamPro-Regular.woff2" as="font" type="font/woff2" crossorigin />
+        <title>Bandit Beasts</title>
   </head>
   <body>
     <canvas id="game"></canvas>
     <div id="banner" class="hidden"></div>
 
-    <!-- MENU -->
-    <section id="menu" class="screen">
-      <div class="panel">
-        <h1>🐾 Bandit Beasts</h1>
-        <p class="sub">4 đội thú lao vào cảng cá, gom xu, cướp két, vote lõi đổi luật.</p>
-        <label>Tên <input id="name" maxlength="16" placeholder="Tên của bạn" /></label>
-        <div id="animals" class="animals"></div>
-        <div class="row">
-          <label><input type="radio" name="mode" value="solo" checked /> Solo 4×1</label>
-          <label><input type="radio" name="mode" value="duo" /> Duo 4×2</label>
-          <label><input type="checkbox" id="bots" checked /> Thêm bot</label>
-        </div>
-        <div class="row">
-          <label>Bản đồ
-            <select id="map">
-              <option value="harbor_sunset">Cảng Cá Hoàng Hôn</option>
-              <option value="sky_bank">Ngân Hàng Trên Mây</option>
-            </select>
-          </label>
-        </div>
-        <button id="btnCreate" class="primary">Tạo phòng</button>
-        <div class="row">
-          <input id="code" maxlength="6" placeholder="MÃ PHÒNG" />
-          <button id="btnJoin">Vào phòng</button>
-          <button id="btnSpectate" title="Xem trận + vote Sự kiện">Xem</button>
-        </div>
-        <div id="walletBox" class="hidden">
-          <button id="btnWallet">Kết nối ví Solana (devnet)</button>
-          <span id="walletInfo"></span>
-          <div id="shop" class="hidden">
-            <h3>🎨 Skin NFT <small>(devnet · chỉ trang trí, không tăng chỉ số)</small></h3>
-            <div id="skins" class="skins"></div>
-            <div id="collection" class="small"></div>
+    <!-- TITLE -->
+    <div id="loadbar"><i></i><span>Đang tải…</span></div>
+    <section id="title" class="screen scr-title hidden">
+      <div class="title-wrap">
+        <h1 class="logo">BANDIT<br /><span>BEASTS</span></h1>
+        <nav id="titleMenu" class="gmenu">
+          <button data-go="play" class="gbtn" data-icon="play">Vào chơi</button>
+          <button data-go="find" class="gbtn" data-icon="search">Tìm phòng</button>
+          <button data-go="live" class="gbtn" data-icon="eye">Xem trận</button>
+          <button data-go="shopScr" class="gbtn" data-icon="shirt">Cửa hàng</button>
+          <button data-go="chalScr" class="gbtn" data-icon="star">Thử thách</button>
+          <button data-go="settings" class="gbtn" data-icon="sliders">Cài đặt</button>
+          <button data-go="exit" class="gbtn" data-icon="power">Thoát game</button>
+        </nav>
+      </div>
+      <div id="walletBox" class="hidden">
+        <button id="btnWallet" data-icon="wallet" data-icon-size="16">Ví Solana</button>
+        <span id="walletInfo"></span>
+      </div>
+      <span id="pingLbl" hidden>–</span>
+    </section>
+
+    <!-- VÀO CHƠI: 4 bước -->
+    <section id="play" class="screen scr-flow hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div id="stepDots" class="dots"></div>
+          <div class="flow-title" id="stepTitle"></div>
+        </header>
+        <div id="stepBody" class="flow-body"></div>
+        <footer class="flow-foot"><button id="stepNext" class="primary">Tiếp tục</button></footer>
+      </div>
+    </section>
+
+    <!-- TÌM PHÒNG -->
+    <section id="find" class="screen scr-flow hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="findTabs">
+            <button data-tab="public" class="on" data-icon="globe" data-icon-size="16">Public</button>
+            <button data-tab="lan" data-icon="wifi" data-icon-size="16">Cùng mạng</button>
+            <button data-tab="code" data-icon="key" data-icon-size="16">Nhập mã</button>
           </div>
+          <div class="flow-title">Tìm phòng</div>
+        </header>
+        <div class="find-who"><label>Tên bạn <input id="fName" maxlength="16" placeholder="2–16 ký tự" /></label><span class="small">Thú: <b id="fAnimal"></b> (đổi trong phòng chờ)</span></div>
+        <div id="findBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- XEM TRẬN (khán giả + donate) -->
+    <section id="live" class="screen scr-flow hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="liveTabs">
+            <button data-tab="all" class="on" data-icon="globe" data-icon-size="16">Tất cả</button>
+            <button data-tab="don" data-icon="coin" data-icon-size="16">Có donate</button>
+            <button data-tab="end" data-icon="flag" data-icon-size="16">Sắp kết thúc</button>
+          </div>
+          <div class="flow-title">Xem trận</div>
+        </header>
+        <div id="liveBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- CỬA HÀNG -->
+    <section id="shopScr" class="screen scr-shop hidden">
+      <div class="flow shopflow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="flow-title">Cửa hàng</div>
+        </header>
+        <div class="tabs" id="shopTabs">
+          <button data-tab="skin" class="on">Skin</button>
+          <button data-tab="emote">Emote</button>
+          <button data-tab="frame">Khung tên</button>
+          <button data-tab="trail">Hiệu ứng</button>
         </div>
-        <p class="help">WASD di chuyển · Chuột xoay camera · Space nhảy · Shift chạy · Chuột trái đấm · Chuột phải giữ tóm, thả để ném · Ctrl/C lặn · Giữ E: đột nhập két địch · M tắt tiếng · F3 thông số mạng · F4 bật/tắt dự đoán</p>
+        <div class="shop-wallet"><button id="btnWallet2" data-icon="wallet" data-icon-size="16">Kết nối ví</button><span id="walletInfo2"></span></div>
+        <div id="shopAnimals" class="shop-animals"></div>
+        <div class="flow-body">
+          <div id="skins" class="skins"></div>
+          <div id="collection" class="small"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THỬ THÁCH + ALBUM -->
+    <section id="chalScr" class="screen scr-flow hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="chalTabs">
+            <button data-tab="ch" class="on">Thử thách</button>
+            <button data-tab="album">Album thú</button>
+          </div>
+          <div class="flow-title">Thử thách</div>
+        </header>
+        <div id="chalBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- CÀI ĐẶT -->
+    <section id="settings" class="screen scr-flow hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="setTabs">
+            <button data-tab="audio" class="on" data-icon="volume" data-icon-size="16">Âm thanh</button>
+            <button data-tab="gfx" data-icon="monitor" data-icon-size="16">Đồ hoạ</button>
+            <button data-tab="ctrl" data-icon="gamepad" data-icon-size="16">Điều khiển</button>
+            <button data-tab="disp" data-icon="bars" data-icon-size="16">Hiển thị</button>
+          </div>
+          <div class="flow-title">Cài đặt</div>
+        </header>
+        <div id="setBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- THOÁT -->
+    <section id="exit" class="screen scr-title hidden">
+      <div class="title-wrap">
+        <h1 class="logo small-logo">Cảm ơn đã chơi!</h1>
+        <p class="tag">Bạn có thể đóng tab này.</p>
+        <nav class="gmenu"><button data-go="title" class="gbtn" data-icon="back">Quay lại game</button></nav>
       </div>
     </section>
 
     <!-- LOBBY -->
-    <section id="lobby" class="screen hidden">
-      <div class="panel">
-        <h2>Phòng <span id="lobbyCode" class="code"></span></h2>
-        <p class="sub">Gửi mã này cho bạn bè. Chế độ: <b id="lobbyMode"></b> · Bản đồ: <b id="lobbyMap"></b></p>
-        <div id="lobbyTeams" class="teams"></div>
-        <button id="btnStart" class="primary">Bắt đầu</button>
-        <p id="lobbyWait" class="sub hidden">Đợi chủ phòng bắt đầu…</p>
+    <section id="lobby" class="screen scr-flow hidden">
+      <div class="flow wide">
+        <header class="flow-head">
+          <button class="back" id="btnLeave" data-icon="back" data-icon-size="18">Rời phòng</button>
+          <div class="flow-title">Phòng <span id="lobbyCode" class="code"></span> <span id="lobbyName"></span> <span id="lobbyLock"></span></div>
+        </header>
+        <div id="lobbyBody" class="lobby-grid">
+          <div class="lcol"><div id="teams4" class="teams4"></div><div id="lobbyChat" class="chat"></div></div>
+          <div id="lobbySide" class="side"></div>
+          <div id="cmapPanel" class="cmap-host"></div>
+        </div>
+        <footer class="flow-foot">
+          <button id="btnReady">Sẵn sàng</button>
+          <button id="btnStart" class="primary hidden" data-icon="play" data-icon-size="18">Bắt đầu</button>
+          
+        </footer>
       </div>
     </section>
 
@@ -66,35 +168,77 @@
     <section id="hud" class="hidden">
       <div id="scores"></div>
       <div id="timer">0:00</div>
+      <div id="tutor" class="hidden"></div>
       <div id="carry"></div>
       <div id="steal" class="hidden"><div class="bar"><i></i></div><span>Đang đột nhập két…</span></div>
       <div id="vote" class="hidden"></div>
       <div id="eventVote" class="hidden"></div>
       <div id="effects"></div>
+      <div id="chat"></div>
+      <div id="emoteBar" class="hidden"></div>
+      <div id="sellbar" class="hidden"></div>
+      <canvas id="minimap" width="160" height="160"></canvas>
+      <div id="arrows"></div>
+      <div id="pings"></div>
       <div id="clickToPlay" class="hidden">Bấm để điều khiển camera</div>
+      <button id="hudSet" title="Cài đặt (O)" data-icon="sliders" data-icon-size="20"></button>
     </section>
+    <!-- BỐ CỤC GIAO DIỆN -->
+    <section id="layoutEd" class="hidden">
+      <div class="lay-bar">
+        <div id="layKinds" class="seg"><button data-kind="desk">Máy tính</button><button data-kind="touch">Điện thoại</button></div>
+        <div class="lay-sel"><b id="layName"></b><label class="lay-sc"><span>Cỡ</span><input id="layScale" type="range" min="0.5" max="2" step="0.05" value="1" /><em id="layScaleV"></em></label></div>
+        <div class="lay-btns"><button id="layOne">Đặt lại mục này</button><button id="layAll">Đặt lại tất cả</button><button id="layDone" class="primary">Xong</button></div>
+      </div>
+    </section>
+    <!-- CÀI ĐẶT TRONG TRẬN -->
+    <div id="mset" class="hidden">
+      <div class="flow">
+        <header class="flow-head">
+          <button class="back" id="msetClose" data-icon="back" data-icon-size="18">Tiếp tục trận</button>
+          <div class="tabs" id="mTabs">
+            <button data-tab="audio" data-icon="volume" data-icon-size="16">Âm thanh</button>
+            <button data-tab="gfx" class="on" data-icon="monitor" data-icon-size="16">Đồ hoạ</button>
+            <button data-tab="ctrl" data-icon="gamepad" data-icon-size="16">Điều khiển</button>
+            <button data-tab="disp" data-icon="bars" data-icon-size="16">Hiển thị</button>
+          </div>
+          <div class="flow-title">Cài đặt</div>
+        </header>
+        <div id="mBody" class="flow-body"></div>
+      </div>
+    </div>
     <div id="toasts"></div>
     <div id="netstats" class="hidden"></div>
+
+    <div id="rotateHint" data-icon="return" data-icon-size="48">Xoay ngang điện thoại để chơi</div>
 
     <!-- TOUCH -->
     <section id="touch" class="hidden">
       <div id="stick"><i></i></div>
-      <button data-k="punch" class="tb">Đấm</button>
-      <button data-k="grab" class="tb">Tóm</button>
-      <button data-k="jump" class="tb">Nhảy</button>
-      <button data-k="dive" class="tb">Lặn</button>
-      <button data-k="interact" class="tb">Két</button>
+      <button data-k="punch" class="tb" data-icon="fist" data-icon-size="34" aria-label="Đấm"></button>
+      <button data-k="grab" class="tb" data-icon="ed-move" data-icon-size="34" aria-label="Tóm"></button>
+      <button data-k="jump" class="tb up" data-icon="ed-under" data-icon-size="34" aria-label="Nhảy"></button>
+      <button data-k="dive" class="tb" data-icon="ed-under" data-icon-size="34" aria-label="Lặn"></button>
+      <button data-k="interact" class="tb" data-icon="coin" data-icon-size="34" aria-label="Két"></button>
+      <button id="tbEmote" data-k="emote" class="tb sm" data-icon="star" data-icon-size="26" aria-label="Emote"></button>
+      <button id="tbPing" data-k="ping" class="tb sm" data-icon="flag" data-icon-size="26" aria-label="Ping"></button>
+      <button id="tbQc" data-k="qc" class="tb sm" data-icon="question" data-icon-size="26" aria-label="Quick chat"></button>
+      <button id="tbChat" data-k="chat" class="tb sm" data-icon="list" data-icon-size="26" aria-label="Chat"></button>
     </section>
 
     <!-- END -->
-    <section id="end" class="screen hidden">
-      <div class="panel">
-        <h2 id="endTitle"></h2>
+    <section id="end" class="screen scr-flow hidden">
+      <div class="flow">
+        <h2 id="endTitle" class="end-title"></h2>
         <div id="endBanks" class="teams"></div>
+        <p class="sub" id="endParty"></p>
         <p class="sub" id="endSeed"></p>
-        <button id="btnAgain" class="primary">Về menu</button>
+        <div id="mapVote" class="mapvote hidden"></div>
+        <footer class="flow-foot"><button id="btnLike" class="hidden">👍 Bản đồ hay</button><button id="btnReplay" class="hidden">Xem lại trận</button><button id="btnAgain">Rời phòng</button></footer>
       </div>
     </section>
+
+    <div id="modal" class="modal hidden"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bandit Beasts · Rig</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    html, body { touch-action: auto; user-select: none; background: #0f1020; }
+    #app { position: fixed; inset: 0; display: grid; grid-template-columns: 66px 212px 1fr 300px; gap: 8px; padding: 8px; }
+    .panel { color: var(--ink); border-style: solid; border-width: 12px 12px 18px; border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 12px 12px 18px stretch; padding: 0 2px 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .scroll { overflow: auto; min-height: 0; flex: 1; padding: 2px 4px 4px; }
+    .scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: #b8b9cb; border-radius: 4px; }
+    /* thanh công cụ dọc */
+    #rail { align-items: center; gap: 6px; padding: 4px 0; } #rail .grp { display: flex; flex-direction: column; gap: 6px; align-items: center; } #rail .fill { flex: 1; }
+    #rail hr, .hr { width: 44px; height: 8px; border: 0; margin: 2px 0; background: url(/assets/ui/divider.png) center / 100% 100% no-repeat; opacity: .8; }
+    button.ib, button.ib.sm { min-width: 42px; width: 42px; min-height: 42px; height: 42px; padding: 0 0 4px; position: relative; font-size: 0; border-width: 6px 6px 9px; border-image-width: 6px 6px 9px; }
+    button.ib.on { color: #fff; border-image-source: url(/assets/ui/btn-blue.png); }
+    button.ib.go { color: #fff; border-image-source: url(/assets/ui/btn-green.png); }
+    button.ib.warn { color: #fff; border-image-source: url(/assets/ui/btn-yellow.png); } button.ib.warn.dirty { animation: pulse 1s infinite alternate; }
+    button.ib.bad { color: #fff; border-image-source: url(/assets/ui/btn-red.png); }
+    @keyframes pulse { to { filter: brightness(1.25); } }
+    button.ib .ax { position: absolute; right: 3px; bottom: 5px; font-size: 10px; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 1px 0 #000a; background: #0008; border-radius: 4px; padding: 1px 3px; }
+    /* danh sách thú */
+    #sbox { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; } #sbox input { flex: 1; min-width: 0; padding: 4px 8px; }
+    #animals { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .an { position: relative; color: var(--ink); font-weight: 600; font-size: 13px; text-align: center; padding: 7px 4px; border: 2px solid #b8b9cb; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .an:hover { border-color: var(--blue); } .an.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .an.mod::after, .part.mod::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); border: 1px solid #0003; }
+    /* khung nhìn */
+    #view { position: relative; min-width: 0; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 25%, #3b4a82, #141a33 78%); box-shadow: inset 0 0 0 3px #fff3; }
+    #view canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #ehud { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 8px; align-items: center; pointer-events: none; } #ehud > * { pointer-events: auto; }
+    .chip { background: #0009; color: #fff; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+    .chip i.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); } .chip.dirty i.dot { background: var(--yellow); }
+    #views { margin-left: auto; display: flex; gap: 3px; } #views button:not(.ib) { min-height: 42px; padding: 0 12px 3px; font-size: 13px; border-width: 6px 6px 9px; border-image-width: 6px 6px 9px; }
+    #toast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(16px); background: #0c1019f0; color: #fff; padding: 8px 16px; border-radius: 12px; opacity: 0; transition: .22s; pointer-events: none; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%); } #toast.ok { box-shadow: 0 0 0 2px var(--green); } #toast.bad { box-shadow: 0 0 0 2px var(--red); }
+    /* bảng phải */
+    #abar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: none; align-items: center; gap: 8px; background: #0b1020cc; border-radius: 14px; padding: 6px 8px; }
+    body.anim #abar { display: flex; } body.anim .tool, body.anim #xf, body.anim #acts, body.anim #parts, body.anim #opts, body.anim #tools { display: none !important; } body:not(.anim) #clips { display: none; }
+    #abar input[type=range] { flex: 1; accent-color: #ffd23f; } #abar .tm { color: #fff; font: 600 12px/1 var(--font, sans-serif); min-width: 70px; text-align: center; }
+    button.ib.txt { font-size: 15px; font-weight: 800; } 
+    body:not(.anim) #tune { display: none; }
+    #tune { padding: 4px 4px 8px; border-top: 3px solid #b8b9cb; margin-top: 8px; }
+    #tune .tr { display: grid; grid-template-columns: 46px 1fr 38px; gap: 6px; align-items: center; margin-bottom: 5px; font-weight: 700; font-size: 12px; color: var(--ink); }
+    #tune .tr input[type=range] { width: 100%; accent-color: #4a8fe8; } #tune .tr span.v { text-align: right; font-variant-numeric: tabular-nums; }
+    #tune .chips { display: flex; gap: 4px; margin: 8px 0 6px; } #tune .chips .an { flex: 1; padding: 5px 0; font-size: 12px; }
+    #tune .pv { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; } #tune .row { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    #tune .keys { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; align-items: center; } #tune .kc { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+    #clips { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; } #clips .part { padding: 5px 6px; font-size: 12px; margin: 0; } #clips .part i { display: none; } #clips .part.sel { background: #cfe7ff; border-color: var(--blue); }
+    #clips .part i { margin-left: auto; font-style: normal; opacity: .5; font-size: 11px; }
+    .part { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 3px; border: 2px solid #b8b9cb; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; }
+    .part:hover { border-color: var(--blue); } .part.sel { border-color: var(--yellow); background: #fff6cc; }
+    .part .eye { margin-left: auto; opacity: .55; cursor: pointer; padding: 2px; } .part .eye:hover { opacity: 1; } .part.hid { opacity: .55; } .part.mod::after { right: 34px; top: 50%; margin-top: -4px; }
+    #xf { padding: 6px 6px 8px; }
+    #xf .hdr, #xf .r { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-bottom: 4px; }
+    #xf .hdr span { text-align: center; font-weight: 800; color: #fff; border-radius: 6px; padding: 1px 0; font-size: 12px; } #xf .hdr .x { background: #e44f5a; } #xf .hdr .y { background: #5cc16a; } #xf .hdr .z { background: #4a8fe8; }
+    .num { width: 100%; min-width: 0; padding: 3px 4px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; border-width: 6px; border-image-width: 6px; }
+    #acts, #opts { display: flex; gap: 6px; padding: 4px 6px 6px; flex-wrap: wrap; justify-content: center; }
+    /* hộp thoại sao chép */
+    #copyDlg { position: fixed; inset: 0; background: #0a0c1ccc; display: none; place-items: center; z-index: 50; } #copyDlg.show { display: grid; }
+    #copyBox { width: min(560px, 92vw); max-height: 86vh; } #copyBox .hd { display: flex; align-items: center; gap: 8px; padding: 4px 6px 8px; font-weight: 700; } #copyBox .hd .sp { flex: 1; }
+    #copyList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } #copyList .an { padding: 8px 2px; } #copyList .an.pick { background: var(--green); border-color: var(--green); color: #fff; }
+    #copyBox .ft { display: flex; gap: 8px; justify-content: center; padding: 8px 4px 2px; } #scope { display: flex; gap: 4px; } 
+  </style>
+</head>
+<body>
+<div id="app">
+  <aside class="panel" id="rail">
+    <div class="grp">
+      <button class="ib" id="m-anim" data-icon="ed-film" data-icon-size="22" title="Test animation · T"></button>
+    </div>
+    <hr class="tool" />
+    <div class="grp tool">
+      <button class="ib on" id="m-translate" data-icon="ed-move" data-icon-size="22" title="Di chuyển · G"></button>
+      <button class="ib" id="m-rotate" data-icon="return" data-icon-size="22" title="Xoay · R"></button>
+      <button class="ib" id="m-scale" data-icon="ed-scale" data-icon-size="22" title="Scale · S"></button>
+    </div>
+    <hr class="tool" />
+    <div class="grp tool">
+      <button class="ib sm" id="t-space" data-icon="ed-local" data-icon-size="22" title="Cục bộ / toàn cục · Q"></button>
+      <button class="ib sm" id="t-snap" data-icon="lock" data-icon-size="22" title="Snap · giữ Ctrl"></button>
+      <button class="ib sm on" id="t-mirror" data-icon="ed-mirror" data-icon-size="22" title="Đối xứng trái / phải"></button>
+    </div>
+    <hr class="tool" />
+    <div class="grp tool">
+      <button class="ib sm" id="f-x" data-icon="ed-flipx" data-icon-size="22" title="Lật theo X"><span class="ax">X</span></button>
+      <button class="ib sm" id="f-y" data-icon="ed-flipy" data-icon-size="22" title="Lật theo Y"><span class="ax">Y</span></button>
+      <button class="ib sm" id="f-z" data-icon="ed-flipz" data-icon-size="22" title="Lật theo Z"><span class="ax">Z</span></button>
+    </div>
+    <hr class="tool" />
+    <div class="grp tool">
+      <button class="ib sm" id="undo" data-icon="ed-undo" data-icon-size="22" title="Hoàn tác · Ctrl+Z"></button>
+      <button class="ib sm" id="redo" data-icon="ed-redo" data-icon-size="22" title="Làm lại · Ctrl+Y"></button>
+    </div>
+    <div class="fill"></div>
+    <div class="grp">
+      <button class="ib" id="copy" data-icon="ed-copy" data-icon-size="22" title="Sao chép thông số sang thú khác"></button>
+      <button class="ib sm" id="dl" data-icon="ed-download" data-icon-size="22" title="Tải rig.json"></button>
+      <button class="ib warn" id="save" data-icon="ed-save" data-icon-size="22" title="Lưu vào game · Ctrl+S"></button>
+    </div>
+  </aside>
+
+  <aside class="panel" id="left">
+    <div id="sbox"><i class="ic" style="--i:url(/assets/icons/search.png);width:20px;height:20px;color:#6c6f8c"></i><input id="search" autocomplete="off" /></div>
+    <div class="scroll"><div id="animals"></div></div>
+  </aside>
+
+  <main id="view">
+    <div id="ehud">
+      <span class="chip" id="chip"><i class="dot"></i><span id="h-animal">—</span><span style="opacity:.6">›</span><span id="h-part">—</span></span>
+      <div id="views">
+        <button data-v="front" title="Trước · Numpad 1">Trước</button><button data-v="back" title="Sau">Sau</button><button data-v="left" title="Trái">Trái</button><button data-v="right" title="Phải · Numpad 3">Phải</button><button data-v="top" title="Trên · Numpad 7">Trên</button><button data-v="persp" title="3D">3D</button>
+        <button class="ib sm" id="focus" data-icon="ed-zoom" data-icon-size="22" title="Nhìn gần bộ phận · F"></button>
+      </div>
+    </div>
+    <div id="abar">
+      <button class="ib txt" id="a-play" title="Phát / dừng · Space">❚❚</button>
+      <input type="range" id="a-t" min="0" max="1000" value="0" />
+      <span class="tm" id="a-tm">0.00s</span>
+      <button class="ib txt" id="a-speed" title="Tốc độ">1×</button>
+      <button class="ib" id="a-under" data-icon="ed-under" data-icon-size="22" title="Nhìn từ dưới lên (kiểm tra hở lỗ)"></button>
+      <button class="ib" id="a-wire" data-icon="ed-wire" data-icon-size="22" title="Khung dây"></button>
+      <button class="ib on" id="a-bones" data-icon="ed-cursor" data-icon-size="22" title="Hiện xương"></button>
+    </div>
+    <div id="toast"></div>
+  </main>
+
+  <aside class="panel" id="right">
+    <div class="scroll">
+      <div id="clips"></div>
+      <div id="tune"></div>
+      <div id="parts"></div>
+      <div class="hr" style="margin:8px auto"></div>
+      <div id="xf">
+        <div class="hdr"><i></i><span class="x">X</span><span class="y">Y</span><span class="z">Z</span></div>
+        <div class="r"><i class="ic" data-i="ed-move" title="Vị trí"></i><input class="num" data-k="p0" /><input class="num" data-k="p1" /><input class="num" data-k="p2" /></div>
+        <div class="r"><i class="ic" data-i="return" title="Xoay (độ)"></i><input class="num" data-k="r0" /><input class="num" data-k="r1" /><input class="num" data-k="r2" /></div>
+        <div class="r"><i class="ic" data-i="ed-scale" title="Scale"></i><input class="num" data-k="s0" /><input class="num" data-k="s1" /><input class="num" data-k="s2" /></div>
+      </div>
+      <div id="acts">
+        <button class="ib sm" id="reset-part" data-icon="x" data-icon-size="22" title="Đặt lại bộ phận"></button>
+        <button class="ib sm" id="copy-lr" data-icon="ed-mirror" data-icon-size="22" title="Sao sang bên đối diện"></button>
+        <button class="ib sm bad" id="reset-all" data-icon="trash" data-icon-size="22" title="Đặt lại cả thú"></button>
+      </div>
+      <div class="hr" style="margin:6px auto"></div>
+      <div id="opts">
+        <button class="ib sm" id="o-ghost" data-icon="eye" data-icon-size="22" title="Làm mờ bộ phận khác"></button>
+        <button class="ib sm" id="o-wire" data-icon="ed-wire" data-icon-size="22" title="Khung dây"></button>
+        <button class="ib sm on" id="o-pivot" data-icon="ed-cursor" data-icon-size="22" title="Điểm khớp"></button>
+        <button class="ib sm on" id="o-grid" data-icon="ed-grid" data-icon-size="22" title="Lưới"></button>
+        <button class="ib sm" id="o-ref" data-icon="ed-film" data-icon-size="22" title="Bản gốc (khung dây)"></button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="copyDlg">
+  <div class="panel" id="copyBox">
+    <div class="hd"><i class="ic" style="--i:url(/assets/icons/ed-copy.png);width:22px;height:22px"></i>
+      <div id="scope"><button class="ib sm on" data-s="part" data-icon="ed-cursor" data-icon-size="22" title="Bộ phận đang chọn"></button><button class="ib sm" data-s="all" data-icon="ed-local" data-icon-size="22" title="Toàn bộ thú"></button></div>
+      <span class="sp"></span>
+      <button class="ib sm" id="cp-all" data-icon="ed-check" data-icon-size="22" title="Chọn tất cả"></button>
+      <button class="ib sm" id="cp-none" data-icon="x" data-icon-size="22" title="Bỏ chọn"></button>
+    </div>
+    <div class="scroll"><div id="copyList"></div></div>
+    <div class="ft"><button class="ib sm" id="cp-cancel" data-icon="back" data-icon-size="22" title="Đóng · Esc"></button><button class="ib go" id="cp-ok" data-icon="ed-check" data-icon-size="22" title="Áp dụng"></button></div>
+  </div>
+</div>
+<script type="module" src="/src/editor.ts"></script>
+</body>
+</html>

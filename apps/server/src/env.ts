@@ -5,9 +5,17 @@ import { resolve } from "node:path";
 const file = resolve(import.meta.dirname, "../../../.env");
 if (existsSync(file)) {
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (!m || line.trim().startsWith("#")) continue;
-    const v = m[2].replace(/^["']|["']$/g, "");
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const m = trimmed.match(/^([A-Z0-9_]+)\s*=\s*(.*)$/);
+    if (!m) continue;
+    let v = m[2].trim();
+    if (!v.startsWith('"') && !v.startsWith("'")) {
+      const hashIdx = v.indexOf("#");
+      if (hashIdx !== -1) v = v.slice(0, hashIdx).trim();
+    } else {
+      v = v.replace(/^["']|["']$/g, "");
+    }
     if (process.env[m[1]] === undefined) process.env[m[1]] = v;
   }
   console.log("[env] đã nạp .env");

@@ -108,3 +108,35 @@ export async function airdropDevnet(pubkey: string) {
     return null;
   }
 }
+
+/** Donate (K7): trong MỘT giao dịch gồm chuyển cho kho bạc, chuyển cho host (nếu có) và memo; server kiểm cả hai khoản */
+export async function payDonation(opts: { treasury: string; host: string | null; treasuryLamports: number; hostLamports: number; memo: string }) {
+  const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
+  const { Buffer } = await import("buffer");
+  const p = getProvider()!;
+  const from = new PublicKey(p.publicKey!.toString());
+  const conn = new Connection(rpcUrl(), "confirmed");
+  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.treasury), lamports: opts.treasuryLamports }));
+  if (opts.host && opts.hostLamports > 0) tx.add(SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.host), lamports: opts.hostLamports }));
+  tx.add(new TransactionInstruction({ programId: new PublicKey(MEMO), keys: [{ pubkey: from, isSigner: true, isWritable: false }], data: Buffer.from(opts.memo) }));
+  tx.feePayer = from;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  const { signature } = await p.signAndSendTransaction(tx);
+  await conn.confirmTransaction(signature, "confirmed");
+  return signature;
+}
+
+/** Donate on-chain (K9): gọi lệnh donate của bb_vote; server nghe log sự kiện Donated nên không cần gửi chữ ký */
+export async function donateOnchain(o: { program: string; treasury: string; host: string | null; matchId: string; pack: "fireworks" | "call" | "now" | "bounty"; nonce: string; hostPct: number }) {
+  const { Connection, PublicKey, Transaction } = await web3();
+  const { donateIx } = await import("@bb/shared/src/bbvote.ts");
+  const p = getProvider()!;
+  const donor = new PublicKey(p.publicKey!.toString());
+  const conn = new Connection(rpcUrl(), "confirmed");
+  const tx = new Transaction().add(donateIx(new PublicKey(o.program), donor, new PublicKey(o.treasury), o.host && o.host !== donor.toBase58() ? new PublicKey(o.host) : null, o.matchId, o.pack, o.nonce, o.hostPct));
+  tx.feePayer = donor;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  const { signature } = await p.signAndSendTransaction(tx);
+  await conn.confirmTransaction(signature, "confirmed");
+  return signature;
+}

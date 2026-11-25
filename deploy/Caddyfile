@@ -1,0 +1,6 @@
+# {$DOMAIN}: đặt trong deploy/.env (chưa có tên miền thì để localhost để thử trên máy)
+{$DOMAIN} {
+	encode gzip
+	# Blinks (/actions.json, /api/actions/*) cần CORS: server tự gửi header, Caddy chỉ chuyển tiếp
+	reverse_proxy game:2567
+}

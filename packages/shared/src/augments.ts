@@ -11,7 +11,7 @@ export type StatKey =
   | "scale" | "massMul" | "speedMul" | "vaultStealPct" | "carryPenaltyMul" | "dazeShield" | "clone"
   // map-scope (thẻ M)
   | "fog" | "coinRainMul" | "slippery" | "balloons" | "crates" | "wind" | "gravityMul" | "bridgeCollapse"
-  | "lightningRich" | "gravityFlip" | "tideRise" | "centralBank" | "tornado";
+  | "lightningRich" | "gravityFlip" | "tideRise" | "centralBank" | "tornado" | "heavy";
 
 export interface Modifier {
   stat: StatKey;
@@ -39,12 +39,12 @@ export const AUGMENTS: AugmentDef[] = [
   S("S01", "Chân Lò Xo", "silver", "Nhảy cao +25%", mul("jumpMul", 1.25)),
   S("S02", "Nắm Đấm Sắt", "silver", "Đấm đẩy lùi +15%", mul("knockbackMul", 1.15)),
   S("S03", "Phổi Thép", "silver", "Stamina tối đa +20%", mul("staminaMul", 1.2)),
-  S("S04", "Túi Rộng", "silver", "Mang thêm 40 xu", { stat: "carryCap", op: "add", value: 40 }),
+  S("S04", "Tay Khỏe", "silver", "Ôm Kho Báu chỉ chậm một nửa so với bình thường", mul("carryPenaltyMul", 0.5)),
   S("S05", "Đứng Dậy Nhanh", "silver", "Thời gian choáng −30%", mul("dazeTimeMul", 0.7)),
   S("S06", "Lướt Gió", "silver", "Lặn xa hơn 30%", mul("diveMul", 1.3)),
-  S("S07", "Giác Quan Thú", "silver", "Thấy địch mang tiền xuyên tường trong 15m", on("xray")),
+  S("S07", "Giác Quan Thú", "silver", "Thấy địch ôm Kho Báu xuyên tường trong 15m", on("xray")),
   M("M01", "Sương Mù Nhẹ", "silver", "Giảm tầm nhìn toàn map", on("fog")),
-  M("M02", "Mưa Xu", "silver", "Xu trung lập spawn +30%", mul("coinRainMul", 1.3)),
+  M("M02", "Hàng Rơi Nhanh", "silver", "Nghỉ giữa hai lần thả Kho Báu ngắn hơn 38%", mul("coinRainMul", 1.6)),
   M("M03", "Sàn Trơn", "silver", "Mặt đất trơn, khó dừng/đổi hướng", on("slippery")),
   M("M04", "Bóng Bay Hỗn Loạn", "silver", "4 bóng bay mỗi 30s, chạm vào sẽ bay lên", on("balloons")),
   M("M05", "Thùng Gỗ Rơi", "silver", "4 thùng mỗi 40s: nhặt được cá khô, 3 cú đấm cực mạnh", on("crates")),
@@ -54,20 +54,21 @@ export const AUGMENTS: AugmentDef[] = [
   S("S10", "Bóng Đêm", "gold", "Tàng hình 3s sau khi cướp két (đấm sẽ lộ)", on("stealth")),
   S("S11", "Hồi Sinh Nhanh", "gold", "Hồi sinh nhanh hơn 40%", mul("respawnMul", 0.6)),
   S("S12", "Đàn Trâu", "gold", "Có đồng đội trong 6m: tốc độ +15%", on("herd")),
-  S("S13", "Nam Châm Xu", "gold", "Tự hút xu trong 4m", { stat: "magnetRadius", op: "set", value: 4 }),
+  S("S13", "Tay Dính", "gold", "Nhặt Kho Báu từ xa 4m", { stat: "magnetRadius", op: "set", value: 4 }),
   M("M06", "Gió Lốc", "gold", "Mỗi 25s gió đẩy theo hướng ngẫu nhiên 4s", on("wind")),
   M("M07", "Trọng Lực Thấp", "gold", "g × 0.6", mul("gravityMul", 0.6)),
   M("M08", "Cầu Sập", "gold", "Bục/cầu giữa sụp 6s mỗi 40s (báo trước 3s)", on("bridgeCollapse")),
-  M("M09", "Sét Đánh Kẻ Giàu", "gold", "Sét đánh người mang >100 xu", on("lightningRich")),
+  M("M09", "Sét Đánh Kẻ Ôm Kho", "gold", "Sét đánh người đang ôm Kho Báu", on("lightningRich")),
   // 💎 KIM CƯƠNG (luôn có nhược điểm/counterplay)
   S("S14", "Khổng Lồ", "diamond", "To ×1.4, nặng ×2, chậm −15% (hitbox to, dễ bị tóm)", { stat: "scale", op: "set", value: 1.4 }, mul("massMul", 2), mul("speedMul", 0.85)),
-  S("S15", "Vua Cướp Biển", "diamond", "Cướp 30% két, nhưng mang tiền chậm thêm", { stat: "vaultStealPct", op: "set", value: 0.3 }, mul("carryPenaltyMul", 1.2)),
+  S("S15", "Vua Cướp Biển", "diamond", "Cướp két nhanh gấp đôi, nhưng ôm Kho Báu chậm hơn", { stat: "vaultStealPct", op: "set", value: 0.3 }, mul("carryPenaltyMul", 1.2)),
   S("S16", "Khiên Bất Khuất", "diamond", "Chặn lần choáng đầu mỗi mạng (rơi biển vẫn chết)", on("dazeShield")),
-  S("S17", "Phân Thân", "diamond", "Bị đánh khi mang tiền: thả bản sao giả chạy về két (hồi 30s)", on("clone")),
+  S("S17", "Phân Thân", "diamond", "Bị đánh khi ôm Kho Báu: thả bản sao giả chạy về két (hồi 30s)", on("clone")),
   M("M10", "Đảo Ngược Trọng Lực", "diamond", "Mỗi 60s mọi người bị hút lên trời 2.5s (báo trước 3s)", on("gravityFlip")),
   M("M11", "Thủy Triều Dâng", "diamond", "Mép map ngập dần 3 bậc, đứng ngoài bị choáng", on("tideRise")),
-  M("M12", "Ngân Hàng Trung Ương", "diamond", "Đứng giữ tâm map: +5 xu/s cho đội", on("centralBank")),
+  M("M12", "Chợ Đêm", "diamond", "Mọi đội bán Kho Báu nhanh hơn 3 giây", on("centralBank")),
   M("M13", "Lốc Xoáy Kép", "diamond", "2 cơn lốc đi lang thang hất tung mọi người", on("tornado")),
+  M("M14", "Rương Nặng", "gold", "Kho Báu thả dù rất nặng: ôm chậm, bán lâu — cần đồng đội đứng cạnh cùng khiêng", on("heavy")),
 ];
 
 // Tỉ lệ bậc theo giai đoạn (mục 9.2)
@@ -85,13 +86,13 @@ export const BASE_TEAM_STATS: Record<StatKey, number> = {
   gripTimeMul: 1, throwMul: 1, vaultDefenseMul: 1, stealth: 0, respawnMul: 1, herd: 0, magnetRadius: 0,
   scale: 1, massMul: 1, speedMul: 1, vaultStealPct: 0.15, carryPenaltyMul: 1, dazeShield: 0, clone: 0,
   fog: 0, coinRainMul: 1, slippery: 0, balloons: 0, crates: 0, wind: 0, gravityMul: 1, bridgeCollapse: 0,
-  lightningRich: 0, gravityFlip: 0, tideRise: 0, centralBank: 0, tornado: 0,
+  lightningRich: 0, gravityFlip: 0, tideRise: 0, centralBank: 0, tornado: 0, heavy: 0,
 };
 
-// Kiểm tra cấu trúc pool: mỗi bậc có ≥3 thẻ S và ≥2 thẻ M, đúng 30 lõi
+// Kiểm tra cấu trúc pool: mỗi bậc có ≥3 thẻ S và ≥2 thẻ M, đúng 31 lõi (17 thẻ đội + 14 thẻ map: bạc 7+5, vàng 6+5, kim cương 4+4)
 {
   const ids = new Set(AUGMENTS.map((a) => a.id));
-  if (AUGMENTS.length !== 30 || ids.size !== 30) throw new Error("Pool lõi phải có đúng 30 lõi, không trùng id");
+  if (AUGMENTS.length !== 31 || ids.size !== 31) throw new Error("Pool lõi phải có đúng 31 lõi, không trùng id");
   for (const t of ["silver", "gold", "diamond"] as Tier[]) {
     const n = (sc: Scope) => AUGMENTS.filter((a) => a.tier === t && a.scope === sc).length;
     if (n("team") < 3 || n("map") < 2) throw new Error(`Bậc ${t} thiếu thẻ`);
