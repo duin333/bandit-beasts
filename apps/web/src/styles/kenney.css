@@ -85,7 +85,7 @@
     width: 26px !important;
     height: 26px !important;
     min-width: 26px !important;
-    border-image: none;
+    border-image-source: none;
     background: url(/assets/ui/check.png) center / contain no-repeat;
   }
   input[type=checkbox]:checked { background-image: url(/assets/ui/check-on.png); }
