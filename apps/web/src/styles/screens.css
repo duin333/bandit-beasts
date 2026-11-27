@@ -33,17 +33,19 @@
   }
   .scr-hub > * { @apply pointer-events-auto; }
   .hub-top { @apply w-full flex items-center justify-between gap-3 flex-wrap; }
-  .hub-prof { @apply flex items-center text-left text-ink; }
-  .hub-prof:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
-  .hub-prof:hover .hub-pinfo small { @apply text-[#e2f2ff]; }
-  .hub-av { @apply object-cover bg-[#2a2c44] border-2 border-white flex-none; }
+  .hub-prof {
+    @apply flex items-center text-left text-white bg-transparent border-0! p-0! min-h-0! transition-transform duration-150;
+    border-image: none !important;
+  }
+  .hub-prof:hover { @apply text-white; border-image: none !important; transform: translateY(-2px); filter: brightness(1.06); }
+  .hub-av { @apply object-cover bg-[#2a2c44] border-2 border-white flex-none shadow-md; }
   .hub-pinfo { @apply flex flex-col items-start min-w-0; }
-  .hub-pinfo b { @apply overflow-hidden text-ellipsis whitespace-nowrap max-w-full; }
+  .hub-pinfo b { @apply overflow-hidden text-ellipsis whitespace-nowrap max-w-full text-white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75); }
   .hub-pinfo b.has-frame { @apply text-white! rounded-md; text-shadow: 0 1px 2px #0008; }
-  .hub-pinfo small { @apply text-ink2 flex items-center; }
-  .hub-tag { @apply inline-block rounded-full bg-black/15 font-bold; }
+  .hub-pinfo small { @apply text-white/85 flex items-center; }
+  .hub-tag { @apply inline-block rounded-full bg-black/25 font-bold; }
   .hub-tag.acc-on { @apply bg-brand-green text-white; }
-  .hub-pedit { @apply opacity-70; }
+  .hub-pedit { @apply hidden; }
 
   .hub-utils { @apply flex items-center flex-wrap justify-end ml-auto; }
   .hub-ubtn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
@@ -365,18 +367,18 @@
   .keys td { @apply py-1.5 pr-4 border-b-2 border-[#c9cadb] align-middle; }
   .keys td:first-child { @apply whitespace-nowrap; }
   .keys td:last-child { @apply text-ink2; }
-  .kb-head { @apply flex items-center justify-between gap-2.5 mt-3.5 mb-2 flex-wrap; }
+  .kb-head { @apply flex items-center justify-between gap-2.5 mt-3.5 mb-2 flex-wrap max-w-[560px]; }
   .kb-head .gh { @apply m-0; }
-  .kb-head button { @apply min-h-[36px] text-[12.5px] px-3 pb-0.5; }
-  .kb-grid { @apply grid gap-x-3.5 gap-y-2 mb-3.5; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .kb-row { @apply flex items-center justify-between gap-2.5 px-2.5 py-1.5; border: 6px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 6px stretch; }
+  .kb-head button { @apply min-h-[34px] text-[12px] px-3 pb-0.5; }
+  .kb-grid { @apply flex flex-col gap-1.5 mb-4 max-w-[560px]; }
+  .kb-row { @apply flex items-center justify-between gap-3 px-3 py-1 min-h-[42px]; border: 6px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 6px stretch; }
   .kb-lbl { @apply text-[13.5px] font-semibold text-ink; }
-  .kb-btn { @apply min-w-[86px] min-h-[40px] px-2.5 pt-0.5 pb-1 text-[12.5px] justify-center; }
-  .kb-btn img.key, .kb-val img.key { @apply bg-[#3b3d57] rounded-md px-[3px] py-[2px]; }
+  .kb-btn { @apply min-w-[74px] min-h-[34px] h-[34px] px-2.5 py-0 pb-0.5 text-[12px] justify-center; border-width: 6px 6px 8px; border-image-width: 6px 6px 8px; }
+  .kb-btn img.key, .kb-val img.key { @apply h-[24px]! w-auto! bg-[#3b3d57] rounded-md px-[3px] py-[2px]; }
   .kb-btn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
   .kb-btn.wait { @apply text-ink font-extrabold; border-image-source: url(/assets/ui/btn-yellow.png); animation: kbPulse 0.7s ease-in-out infinite; }
   @keyframes kbPulse { 50% { filter: brightness(1.1); } }
-  .kb-val { @apply inline-flex items-center gap-1; }
+  .kb-val { @apply inline-flex items-center gap-1.5; }
   #mset { @apply fixed inset-0 z-[60] grid place-items-center bg-[#0a0c1c]/80; }
   #mset .flow { @apply w-[min(860px,94vw)] max-h-[88vh] flex flex-col; }
   .row-chk { @apply flex gap-5.5 mt-2 flex-wrap; }

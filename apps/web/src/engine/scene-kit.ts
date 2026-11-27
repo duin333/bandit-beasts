@@ -200,7 +200,7 @@ export interface AnimalView {
   label: THREE.Sprite;
   labelText: string;
   frame?: FrameId; fx?: FxId; fxT: number;
-  emote?: { sp: THREE.Sprite; t0: number; w: number; h: number; dur: number; y: number };
+  emote?: { sp: THREE.Sprite; t0: number; w: number; h: number; dur: number; y: number; step?: (age: number) => void };
   /** C6: bong bóng chat/emote tái dùng canvas + texture + sprite của chính thú này (không tạo mới mỗi lần) */
   bub?: { sp: THREE.Sprite; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture };
   stars: THREE.Mesh;

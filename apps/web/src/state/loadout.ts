@@ -1,5 +1,5 @@
 // Mỹ phẩm đang trang bị (khung tên, hiệu ứng, bộ emote nhanh) — lưu localStorage, dùng chung giữa Cửa hàng, phòng chờ và trận.
-import { EMOTES, EMOTE_EXTRA, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type StatId, type Unlock } from "@bb/shared";
+import { EMOTES, EMOTE_EXTRA, emoteFrames, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type StatId, type Unlock } from "@bb/shared";
 
 const K = { frame: "bb.frame", fx: "bb.fx", emotes: "bb.emotes" };
 const read = <T>(k: string, ok: (v: unknown) => boolean): T | undefined => { try { const v = localStorage.getItem(k); return v && ok(v) ? (v as T) : undefined; } catch { return undefined; } };
@@ -41,5 +41,5 @@ export function toggleEmote(id: EmoteId): boolean {
 /** Emote nào có file PNG thật (10 gốc luôn có; emote mở rộng chỉ mở khi file tồn tại) */
 export const emoteAvail = new Set<string>(EMOTES);
 export function probeEmotes(): Promise<void> {
-  return Promise.all(EMOTE_EXTRA.map((id) => new Promise<void>((res) => { const im = new Image(); im.onload = () => { emoteAvail.add(id); res(); }; im.onerror = () => res(); im.src = `/assets/emotes/${id}.png`; }))).then(() => { emit(); });
+  return Promise.all(EMOTE_EXTRA.map((id) => new Promise<void>((res) => { const im = new Image(); im.onload = () => { emoteAvail.add(id); res(); }; im.onerror = () => res(); im.src = `/assets/emotes/${emoteFrames(id)[0]}.png`; }))).then(() => { emit(); });
 }

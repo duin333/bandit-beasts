@@ -9,8 +9,8 @@ export function icon(name: string, size = 20): string {
 }
 
 /** Hình phím/chuột (key("keyboard_e") → ảnh phím E) */
-export const key = (name: string, h = 26) => `<img class="key" src="/assets/keys/${name}.png" height="${h}" alt="" draggable="false" />`;
-export const medal = (n: number, h = 72) => `<img class="medal" src="/assets/medals/medal${n}.png" height="${h}" alt="" draggable="false" />`;
+export const key = (name: string, h = 26) => `<img class="key" src="/assets/keys/${name}.png" height="${h}" style="height:${h}px;width:auto" alt="" draggable="false" />`;
+export const medal = (n: number, h = 72) => `<img class="medal" src="/assets/medals/medal${n}.png" height="${h}" style="height:${h}px;width:auto" alt="" draggable="false" />`;
 
 /** Gắn icon cho mọi phần tử có data-icon (và data-icon-size). Gọi lại an toàn. */
 export function hydrateIcons(root: ParentNode = document) {

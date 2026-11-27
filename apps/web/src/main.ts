@@ -13,6 +13,16 @@ function syncDeviceUi() {
 syncDeviceUi();
 addEventListener("resize", syncDeviceUi);
 addEventListener("orientationchange", syncDeviceUi);
+
+// Chạy animation cho các emote chuỗi nhiều khung hình (vd: dots1 → dots2 → dots3) trong Cửa hàng & Thanh emote
+let emoteAnimTick = 0;
+setInterval(() => {
+  emoteAnimTick++;
+  document.querySelectorAll<HTMLImageElement>("img[data-eframes]").forEach((img) => {
+    const fr = img.dataset.eframes!.split(",");
+    img.src = `/assets/emotes/${fr[emoteAnimTick % fr.length]}.png`;
+  });
+}, 420);
 import { addStat, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./state/loadout";
 import { initChat, addChat, clearChat, toggleEmoteBar } from "./ui/hud/chat";
 import { mountGuide } from "./i18n/guide/guide";
@@ -23,7 +33,7 @@ import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, MODES, ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  mapForMode, MODES, ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
@@ -229,10 +239,14 @@ function cosHtml(): string {
   const all = [...EMOTES, ...EMOTE_EXTRA] as string[];
   const tiles = all.map((id) => {
     const ok = emoteAvail.has(id), on = (loadout.emotes as string[]).includes(id), un = isUnlocked("emote", id) && ok;
-    return `<button class="etile ${on ? "on" : ""} ${un ? "" : "lk"} ${cosSel === id ? "prev" : ""}" data-emote="${id}" title="${id}">${ok ? `<img src="/assets/emotes/${id}.png" alt="" draggable="false" />` : "?"}${un ? "" : `<span class="lkb">${icon("lock", 11)}</span>`}</button>`;
+    const fr = emoteFrames(id);
+    const fAttr = fr.length > 1 ? ` data-eframes="${fr.join(",")}"` : "";
+    return `<button class="etile ${on ? "on" : ""} ${un ? "" : "lk"} ${cosSel === id ? "prev" : ""}" data-emote="${id}" title="${id}">${ok ? `<img src="/assets/emotes/${fr[0]}.png"${fAttr} alt="" draggable="false" />` : "?"}${un ? "" : `<span class="lkb">${icon("lock", 11)}</span>`}</button>`;
   }).join("");
   const sel = cosSel && all.includes(cosSel) ? cosSel : undefined;
-  const info = sel ? `<div class="emsel"><b>${sel}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} Xem thử</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>Chạm một emote để xem thử</small></div>`;
+  const emoteLabel = (id: string) =>
+    id.startsWith("bunny") ? `Thỏ #${id.slice(5)}` : id.startsWith("fox") ? `Cáo #${id.slice(3)}` : id.startsWith("viral") ? `Viral #${id.slice(5)}` : ({ dots: "Suy nghĩ…", drop: "Mồ hôi", sleep: "Buồn ngủ" }[id] ?? id);
+  const info = sel ? `<div class="emsel"><b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} Xem thử</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>Chạm một emote để xem thử</small></div>`;
   return `<div class="small" style="grid-column:1/-1">Thanh nhanh: ${loadout.emotes.length}/10</div><div class="emgrid">${tiles}</div>${info}`;
 }
 function previewCos(kind: CosKind, id: string) {

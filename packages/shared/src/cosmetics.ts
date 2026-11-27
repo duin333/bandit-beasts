@@ -57,16 +57,43 @@ export const isFx = (v: unknown): v is FxId => typeof v === "string" && v in FX;
 // ---------- EMOTE MỞ RỘNG ----------
 // 10 emote gốc (emotes.ts) luôn có. Các emote dưới đây tự mở khi file PNG tồn tại ở /assets/emotes/<id>.png
 // (Kenney "Emotes Pack" — CC0). Thả file vào đúng tên là dùng được, không cần sửa code.
-export const EMOTE_EXTRA = ["heartBroken", "hearts", "alert", "anger", "drop", "drops", "exclamations", "music", "sleep", "sleeps", "stars", "swirl", "circle", "cross", "dots1", "dots2", "dots3", "cloud", "bars"] as const;
+export const EMOTE_EXTRA = [
+  "heartBroken", "hearts", "alert", "anger", "drop", "exclamations", "music", "sleep", "stars", "swirl", "circle", "cross", "dots", "cloud", "bars",
+  "bunny1", "bunny2", "bunny3", "bunny4", "bunny5", "bunny6", "bunny7", "bunny8", "bunny9", "bunny10", "bunny11", "bunny12", "bunny13",
+  "bunny14", "bunny15", "bunny16", "bunny17", "bunny18", "bunny19", "bunny20", "bunny21", "bunny22", "bunny23", "bunny24", "bunny25", "bunny26",
+  "fox1", "fox2", "fox3", "fox4", "fox5", "fox6", "fox7", "fox8", "fox9", "fox10", "fox11", "fox12", "fox13", "fox14", "fox15", "fox16", "fox17", "fox18", "fox19",
+  "viral1", "viral2", "viral3", "viral4",
+] as const;
 export type ExtraEmoteId = (typeof EMOTE_EXTRA)[number];
 export const isExtraEmote = (v: unknown): v is ExtraEmoteId => typeof v === "string" && (EMOTE_EXTRA as readonly string[]).includes(v);
 
-/** Emote mở rộng: 10 cái đầu mở theo số emote đã dùng, còn lại theo nhiệm vụ khác hoặc mua */
+/** Các emote dạng chuỗi hành động nhiều khung hình (hiển thị lặp liên tiếp trong Cửa hàng, thanh nhanh & bong bóng 3D) */
+export const EMOTE_FRAMES: Partial<Record<string, readonly string[]>> = {
+  dots: ["dots1", "dots2", "dots3"],
+  drop: ["drop", "drops"],
+  sleep: ["sleep", "sleeps"],
+};
+export const emoteFrames = (id: string): readonly string[] => EMOTE_FRAMES[id] ?? [id];
+
+/** Emote mở rộng: gồm Kenney Emotes (chuỗi động), Bộ Thỏ (26) và Bộ Cáo (19) */
 export const EMOTE_UNLOCK: Record<ExtraEmoteId, Unlock> = {
-  heartBroken: FREE, hearts: FREE, alert: FREE, anger: Q("matches", 2), drop: Q("matches", 4), drops: Q("matches", 6),
-  exclamations: Q("emotes", 10), music: Q("emotes", 20), sleep: Q("matches", 8), sleeps: Q("matches", 12),
-  stars: Q("wins", 2), swirl: Q("wins", 5), circle: SOL(0.005), cross: SOL(0.005), dots1: Q("emotes", 5), dots2: Q("emotes", 5), dots3: Q("emotes", 5),
+  heartBroken: FREE, hearts: FREE, alert: FREE, anger: Q("matches", 2), drop: Q("matches", 4),
+  exclamations: Q("emotes", 10), music: Q("emotes", 20), sleep: Q("matches", 8),
+  stars: Q("wins", 2), swirl: Q("wins", 5), circle: SOL(0.005), cross: SOL(0.005), dots: Q("emotes", 5),
   cloud: SOL(0.01), bars: Q("sold", 20),
+  // Bộ Thỏ (Bunny Emotes Pack — 26)
+  bunny1: FREE, bunny2: FREE, bunny3: FREE, bunny4: Q("matches", 1), bunny5: Q("matches", 2), bunny6: Q("matches", 3),
+  bunny7: Q("emotes", 5), bunny8: Q("emotes", 10), bunny9: Q("emotes", 15), bunny10: Q("wins", 1), bunny11: Q("wins", 2),
+  bunny12: Q("wins", 3), bunny13: Q("sold", 5), bunny14: Q("sold", 10), bunny15: Q("challenges", 1), bunny16: Q("challenges", 3),
+  bunny17: SOL(0.005), bunny18: SOL(0.005), bunny19: SOL(0.005), bunny20: SOL(0.005), bunny21: SOL(0.005),
+  bunny22: SOL(0.01), bunny23: SOL(0.01), bunny24: SOL(0.01), bunny25: SOL(0.01), bunny26: SOL(0.01),
+  // Bộ Cáo (Fox Mood Emotes Pack — 19)
+  fox1: FREE, fox2: FREE, fox3: FREE, fox4: Q("matches", 1), fox5: Q("matches", 3), fox6: Q("matches", 5),
+  fox7: Q("emotes", 8), fox8: Q("emotes", 15), fox9: Q("wins", 1), fox10: Q("wins", 3), fox11: Q("wins", 5),
+  fox12: Q("sold", 8), fox13: Q("challenges", 2), fox14: SOL(0.005), fox15: SOL(0.005), fox16: SOL(0.005),
+  fox17: SOL(0.01), fox18: SOL(0.01), fox19: SOL(0.01),
+  // Bộ Viral Emojis (4)
+  viral1: FREE, viral2: FREE, viral3: Q("emotes", 6), viral4: SOL(0.005),
 };
 export type CosKind = "frame" | "fx" | "emote";
 export const cosUnlock = (kind: CosKind, id: string): Unlock | undefined => (kind === "frame" ? FRAMES[id as FrameId]?.unlock : kind === "fx" ? FX[id as FxId]?.unlock : EMOTE_UNLOCK[id as ExtraEmoteId]);

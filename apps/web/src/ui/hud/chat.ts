@@ -1,7 +1,7 @@
 // Chat + emote nhanh. Một nguồn tin nhắn, hiển thị ở 2 nơi: phòng chờ (#lobbyChat) và HUD (#chat).
 // Mọi chuỗi người khác gửi chỉ đi qua textContent → không chèn được HTML.
 import { addStat, loadout } from "../../state/loadout";
-import { CHAT_MAX, EMOTES, TEAM_COLORS, type C2S, type EmoteId, type S2C } from "@bb/shared";
+import { CHAT_MAX, EMOTES, emoteFrames, TEAM_COLORS, type C2S, type EmoteId, type S2C } from "@bb/shared";
 import { sfx } from "../../engine/audio";
 import { capturingKey, keybinds } from "../../state/keybinds";
 
@@ -11,7 +11,10 @@ const lines: ChatMsg[] = [];
 let hudOpen = false;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement | null;
-export const emoteSrc = (id: EmoteId) => `/assets/emotes/${id}.png`;
+export const emoteSrc = (id: EmoteId) => {
+  const fr = emoteFrames(id);
+  return `/assets/emotes/${fr[fr.length - 1]}.png`;
+};
 
 function paintLog(box: HTMLElement | null, fade: boolean) {
   if (!box) return;
@@ -87,7 +90,11 @@ export function initChat(s: (m: C2S) => void, getCtx: () => { inMatch: boolean }
   const bar = $("emoteBar");
   if (bar) {
     const build = () => {
-      bar.innerHTML = loadout.emotes.map((id, n) => `<button data-e="${id}" title="${(n + 1) % 10}"><img src="${emoteSrc(id)}" alt="" draggable="false" /><kbd>${(n + 1) % 10}</kbd></button>`).join("");
+      bar.innerHTML = loadout.emotes.map((id, n) => {
+        const fr = emoteFrames(id);
+        const fAttr = fr.length > 1 ? ` data-eframes="${fr.join(",")}"` : "";
+        return `<button data-e="${id}" title="${(n + 1) % 10}"><img src="${emoteSrc(id)}"${fAttr} alt="" draggable="false" /><kbd>${(n + 1) % 10}</kbd></button>`;
+      }).join("");
       bar.querySelectorAll<HTMLElement>("[data-e]").forEach((b) => b.addEventListener("click", () => { sendEmote(b.dataset.e as EmoteId); if (matchMedia("(pointer: coarse)").matches) toggleEmoteBar(false); }));
     };
     build(); addEventListener("bb:loadout", build);

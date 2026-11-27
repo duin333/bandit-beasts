@@ -1,7 +1,7 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FRAMES, FX, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { FRAMES, FX, emoteFrames, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
@@ -582,7 +582,7 @@ export class GameScene {
     }
     const { cv, g, tex } = v.bub;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, BUB_W, BUB_H);
-    let w = 0, h = 0, draw: () => void;
+    let w = 0, h = 0;
     const frame = (bw: number, bh: number) => { // nền bo góc + đuôi nhọn; vẽ sát đáy-giữa canvas cố định (kích thước texture không đổi)
       const tail = 14; w = bw + 8; h = bh + tail + 8; g.setTransform(1, 0, 0, 1, Math.round((BUB_W - w) / 2), BUB_H - h);
       g.fillStyle = "#fffffff0"; g.strokeStyle = "#2a2d45"; g.lineWidth = 4; g.lineJoin = "round";
@@ -591,12 +591,39 @@ export class GameScene {
       g.fillRect(w / 2 - 8, bh, 16, 5); // che đường viền ở chân đuôi
       g.fillStyle = "#fffffff0"; g.fillRect(w / 2 - 8, bh + 1, 16, 4);
     };
+    let step: ((age: number) => void) | undefined;
     if (c.emote) {
-      frame(84, 96); const id = c.emote;
-      draw = () => { const im = this.emoteImg.get(id)!; if (v.bub?.cv !== cv) return; g.drawImage(im, 4 + (84 - 64) / 2, 4 + (96 - 76) / 2, 64, 76); tex.needsUpdate = true; };
-      let im = this.emoteImg.get(id);
-      if (!im) { im = new Image(); im.src = `/assets/emotes/${id}.png`; this.emoteImg.set(id, im); }
-      if (im.complete && im.naturalWidth) draw(); else im.addEventListener("load", draw, { once: true });
+      const fr = emoteFrames(c.emote);
+      const getImg = (fid: string) => {
+        let im = this.emoteImg.get(fid);
+        if (!im) { im = new Image(); im.src = `/assets/emotes/${fid}.png`; this.emoteImg.set(fid, im); }
+        return im;
+      };
+      const drawIdx = (idx: number) => {
+        const im = getImg(fr[idx]);
+        const paint = () => {
+          if (v.bub?.cv !== cv) return;
+          g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, BUB_W, BUB_H);
+          frame(88, 92);
+          const iw = im.naturalWidth || 64, ih = im.naturalHeight || 64;
+          const sc = Math.min(72 / iw, 76 / ih);
+          const dw = iw * sc, dh = ih * sc;
+          g.drawImage(im, 4 + (88 - dw) / 2, 4 + (92 - dh) / 2, dw, dh);
+          tex.needsUpdate = true;
+        };
+        if (im.complete && im.naturalWidth) paint();
+        else im.addEventListener("load", paint, { once: true });
+      };
+      frame(84, 96);
+      fr.forEach(getImg);
+      drawIdx(0);
+      if (fr.length > 1) {
+        let cur = 0;
+        step = (age: number) => {
+          const next = Math.floor(age / 0.36) % fr.length;
+          if (next !== cur) { cur = next; drawIdx(cur); }
+        };
+      }
     } else {
       const text = (c.text ?? "").slice(0, 60); const font = '700 26px "Be Vietnam Pro", system-ui, sans-serif';
       g.font = font; const words = text.split(/\s+/), lines: string[] = [""];
@@ -605,16 +632,17 @@ export class GameScene {
       frame(tw, lines.length * 32 + 20);
       g.font = font; g.fillStyle = "#1b1d33"; g.textAlign = "center"; g.textBaseline = "middle";
       lines.forEach((l, i) => g.fillText(l.length > 40 ? l.slice(0, 40) + "…" : l, w / 2, 4 + 10 + 16 + i * 32, 270));
-      tex.needsUpdate = true; draw = () => {};
+      tex.needsUpdate = true;
     }
     const sp = v.bub.sp; tex.needsUpdate = true;
     sp.scale.setScalar(0.01); sp.visible = true;
-    v.emote = { sp, t0: performance.now(), w: (BUB_W / 150) * k, h: (BUB_H / 150) * k, dur, y };
+    v.emote = { sp, t0: performance.now(), w: (BUB_W / 150) * k, h: (BUB_H / 150) * k, dur, y, step };
   }
   private tickEmote(v: AnimalView) {
     const e = v.emote; if (!e) return;
     const age = (performance.now() - e.t0) / 1000;
     if (age > e.dur) { e.sp.visible = false; v.emote = undefined; return; }
+    e.step?.(age);
     const pop = age < 0.2 ? age / 0.2 : age > e.dur - 0.35 ? Math.max(0, (e.dur - age) / 0.35) : 1;
     const k = (1 + Math.sin(Math.min(1, age / 0.2) * Math.PI) * 0.18) * pop;
     e.sp.scale.set(e.w * k, e.h * k, 1);
