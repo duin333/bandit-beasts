@@ -1,6 +1,5 @@
 // Thuật toán chọn vị trí thả Kho Báu cân bằng (kế hoạch v2, mục 6.3). Thuần hàm → test headless được.
 import type { BoxDef, MapDef, MapId } from "./mapkit";
-import { TEAM_COUNT } from "./constants";
 
 type V3 = [number, number, number];
 const STEP = 2; // lưới 2m
@@ -53,7 +52,7 @@ class Heap {
 const cache = new Map<string, DropGrid>();
 
 export function buildDropGrid(map: MapDef, opts: { minBase?: number; edge?: number } = {}): DropGrid {
-  const key = `${map.id}:${opts.minBase ?? ""}:${opts.edge ?? ""}`;
+  const key = `${map.id}:${map.vaults.length}:${opts.minBase ?? ""}:${opts.edge ?? ""}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const minBase = opts.minBase ?? map.dropMinBase ?? 18;
@@ -76,7 +75,7 @@ export function buildDropGrid(map: MapDef, opts: { minBase?: number; edge?: numb
     return best;
   };
   const D: Float64Array[] = [];
-  for (let t = 0; t < TEAM_COUNT; t++) {
+  for (let t = 0; t < map.vaults.length; t++) {
     const dist = new Float64Array(pts.length).fill(Infinity);
     const src = nodeAt(map.vaults[t][0], map.vaults[t][2]);
     dist[src] = 0;
@@ -108,7 +107,7 @@ export function buildDropGrid(map: MapDef, opts: { minBase?: number; edge?: numb
     const ds = D.map((d) => d[k]);
     if (ds.some((d) => !Number.isFinite(d))) return;
     cand.push(k);
-    meanD.push(ds.reduce((a, b) => a + b, 0) / TEAM_COUNT);
+    meanD.push(ds.reduce((a, b) => a + b, 0) / ds.length);
   });
   const baseNode = map.vaults.map((v) => nodeAt(v[0], v[2]));
   const g: DropGrid = { id: map.id, pts, D, cand, baseNode, meanD, nodeAt };
@@ -130,7 +129,7 @@ export function scoreCandidate(grid: DropGrid, ci: number, ctx: DropCtx): DropCh
   const meanD = grid.meanD[ci];
   const spreadS = (Math.max(...D) - Math.min(...D)) / meanD;
   const eta: number[] = [];
-  for (let t = 0; t < TEAM_COUNT; t++) {
+  for (let t = 0; t < D.length; t++) {
     const bp = grid.pts[grid.baseNode[t]];
     // hệ số đường vòng của base t tới điểm này (đường đi / đường chim bay); áp cho người của đội t
     const detour = Math.max(1, D[t] / Math.max(1, Math.hypot(p[0] - bp[0], p[2] - bp[2])));
@@ -145,7 +144,7 @@ export function scoreCandidate(grid: DropGrid, ci: number, ctx: DropCtx): DropCh
   const finite = eta.filter(Number.isFinite);
   const fill = finite.length ? finite.reduce((a, b) => a + b, 0) / finite.length : ctx.warnSec;
   const eta2 = eta.map((e) => Math.max(Number.isFinite(e) ? e : fill, ctx.warnSec));
-  const meanE = eta2.reduce((a, b) => a + b, 0) / TEAM_COUNT;
+  const meanE = eta2.reduce((a, b) => a + b, 0) / eta2.length;
   const spreadD = (Math.max(...eta2) - Math.min(...eta2)) / meanE;
   const adv = D.map((d) => (meanD - d) / meanD);
   const imbal = Math.max(...adv.map((a, t) => Math.abs(ctx.ledger[t] + a)));

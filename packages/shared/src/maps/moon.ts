@@ -1,5 +1,5 @@
 // 8 · Trạm Mặt Trăng — trọng lực 0.45×, 4 hố vực giữa cạnh, tên lửa ở tâm. Cơ chế: nhảy xa, monorail quét ngang.
-import { baseSets, box, defineMap, floorWithHoles, rot90, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type MoverDef } from "../mapkit";
+import { stairs, baseSets, box, defineMap, floorWithHoles, rot90, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type MoverDef } from "../mapkit";
 
 // sàn di động chở người qua 4 hố vực (chạy dọc trục từ mép gần sang mép xa)
 const pitFerry = (k: number): MoverDef => ({ size: [4.4, 0.6, 4.4], from: rot90([0, -0.3, -33], k), to: rot90([0, -0.3, -27], k), period: 8, phase: 0, c: "#7fd3ff" });
@@ -29,6 +29,7 @@ export const MOON = defineMap({
     ...sym4(stand("block", -8, -26, 4.4, 2.8, 2.6, 0, { m: "space/craft_cargoA" })),
     // lan can quanh base
     ...sym4(stand("wall", -52, -38, 1, 9, 3, 0, { c: "#b8bcc6" })),
+    ...stairs(0, -10, "z", 1, 5, 4, 0.35, 0.75, 0, "stair", { c: "#aeb6c6" }).flatMap(sym4),
   ],
   props: [
     // tên lửa xếp chồng trên khối đế

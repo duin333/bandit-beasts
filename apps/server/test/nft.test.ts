@@ -54,7 +54,7 @@ assert.ok(await verifySkinOwnership(other.publicKey.toBase58(), skin.asset, "neo
   const { Match } = await import("../src/match.ts");
   const { PROFILES } = await import("@bb/shared");
   const msgs: any[] = [];
-  const m = new Match("WIN001", "solo", "h", true, PROFILES.hackathon_full, () => {});
+  const m = new Match("WIN001", "duo", "h", true, PROFILES.hackathon_full, () => {});
   const p = m.addPlayer("h", "H", "cat", false, (x) => msgs.push(x)) as any;
   p.wallet = player.publicKey.toBase58();
   await m.start("h");

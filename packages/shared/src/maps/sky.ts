@@ -17,9 +17,9 @@ export const SKY = defineMap({
     ...sym4(slab("island", 0, -38, 16, 14, 0, 2)), // đảo cạnh
     slab("island", 0, 0, 24, 24, 0, 2), // đảo giữa
     // cầu (chồng mép 0.25m hai đầu)
-    ...sym4(box("bridge", -18, -0.4, -38, 20.5, 0.8, 8)),
-    ...sym4(box("bridge", 18, -0.4, -38, 20.5, 0.8, 8)),
-    ...sym4(box("bridge", 0, -0.4, -21.5, 8, 0.8, 19.5)),
+    ...sym4(box("bridge", -18, -0.4, -38, 20.5, 0.8, 9.5)),
+    ...sym4(box("bridge", 18, -0.4, -38, 20.5, 0.8, 9.5)),
+    ...sym4(box("bridge", 0, -0.4, -21.5, 10, 0.8, 19.5)),
     // toà ngân hàng: bục cao 3.6 có cầu thang bốn phía + hàng cột
     stand("platform", 0, 0, 10, 10, 3.6, 0, { c: "#ffd23f" }),
         // chướng ngại trên các đảo
@@ -31,7 +31,7 @@ export const SKY = defineMap({
     ...sym4(stand("crate", -18, -35, 2, 2, 1.5)),
     ...sym4(stand("crate", -18, -41.2, 2, 2, 1.5)),
     ...sym4(stand("crate", 2.6, -22, 2, 2, 1.5)),
-    ...stairs(0, -11.3, "z", 1, 4, 9, 0.4, 0.7).flatMap((b) => sym4(b)),
+    ...stairs(0, -11.3, "z", 1, 6, 9, 0.4, 0.7).flatMap((b) => sym4(b)),
     ...sym4(stand("block", -12, -24, 3, 3, 1.4, 0, { m: "fantasy/wall-block", c: "#d9d2c0" })),
   ],
   props: [

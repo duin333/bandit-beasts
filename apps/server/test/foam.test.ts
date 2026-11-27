@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { PROFILES, FOAM } from "@bb/shared";
 import { Match } from "../src/match.ts";
-const m: any = new Match("FOAM1", "solo", "h", true, PROFILES.hackathon_full, () => {}, "harbor_sunset");
+const m: any = new Match("FOAM1", "duo", "h", true, PROFILES.hackathon_full, () => {}, "harbor_sunset");
 m.addPlayer("h", "H", "panda", false, () => {});
 await m.start("h"); clearInterval(m.loop);
 const me = m.players.get("h");

@@ -21,7 +21,7 @@ export interface RoomSettings {
   visibility: Visibility;
   mapMode: MapMode;
   map: MapId;
-  /** Bản đồ host chọn (1–3). Trận đầu = maps[0]; hết trận cả phòng vote trong nhóm này */
+  /** Danh sách một phần tử cho client cũ. Bản đồ đang chơi là map. */
   maps: MapId[];
   mode: ModeId;
   bots: boolean;
@@ -166,6 +166,7 @@ export interface PlayerSnap {
   dead: boolean;
   grabbing: string | null;
   punching: boolean;
+  diving?: boolean; // đang nhào lộn/lao tới, dùng để đồng bộ clip Roll
   stealing: number; // 0..1 tiến độ đột nhập
   marked: boolean; // bị đánh dấu là kẻ trộm
   scale: number;
@@ -194,7 +195,7 @@ export interface Snapshot {
   time: number; // giây trận đã trôi
   players: PlayerSnap[];
   coins: { id: number; p: [number, number, number]; v: number }[];
-  vaults: { team: number; bank: number; cracked: boolean }[];
+  vaults: { team: number; bank: number; sold?: number; cracked: boolean }[];
   fx: Fx[];
   hazards: Hazard[];
   treasures: TreasureSnap[];

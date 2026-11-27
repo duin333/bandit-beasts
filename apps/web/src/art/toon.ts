@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 function toonGradient() {
-  const data = new Uint8Array([90, 170, 255]);
-  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
+  const data = new Uint8Array([96, 151, 203, 255]);
+  const tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
   tex.userData.shared = true;
@@ -37,7 +37,7 @@ export function makeOutlineMaterial(thickness = 0.035, color = 0x1a1020) {
     sh.uniforms.uOutline = { value: thickness };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nuniform float uOutline;")
-      .replace("#include <begin_vertex>", "vec3 transformed = vec3( position ) + normalize( objectNormal ) * uOutline;");
+      .replace("#include <begin_vertex>", "vec3 transformed = vec3( position ) + normalize( normal ) * uOutline;");
   };
   m.customProgramCacheKey = () => `outline-${thickness}`;
   m.userData.shared = true;

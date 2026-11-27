@@ -21,7 +21,7 @@ assert.equal(hitZone(3, 1.5, 2, true), "body", "thú to (scale 2) → ngưỡng 
 console.log("✅ đơn vị hitzones");
 
 // ---- tích hợp ----
-const m: any = new Match("HZ1", "solo", "h", true, PROFILES.hackathon_full, () => {}, "harbor_sunset");
+const m: any = new Match("HZ1", "duo", "h", true, PROFILES.hackathon_full, () => {}, "harbor_sunset");
 m.addPlayer("h", "H", "panda", false, () => {});
 await m.start("h"); clearInterval(m.loop);
 const me = m.players.get("h");

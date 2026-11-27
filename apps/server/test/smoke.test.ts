@@ -142,7 +142,7 @@ console.log("✅ smoke test OK");
 
 // --- map 2: Ngân Hàng Trên Mây — bot phải đi theo cầu, gửi được xu, không rơi liên tục ---
 {
-  const m3 = new Match("TEST03", "solo", "h", true, PROFILES.hackathon_full, () => {}, "sky_bank");
+  const m3 = new Match("TEST03", "duo", "h", true, PROFILES.hackathon_full, () => {}, "sky_bank");
   m3.addPlayer("h", "H", "panda", false, () => {});
   await m3.start("h");
   clearInterval((m3 as any).loop);

@@ -582,3 +582,29 @@ body.lay-editing #clickToPlay, body.lay-editing #toasts { display: none; }
 
 /* Menu 7 nút phải vừa màn hình ngang điện thoại (cao ~390px) */
 @media (max-height: 560px) { .gmenu { gap: 4px; } .gbtn { min-height: 36px; font-size: 14px; padding-top: 0; padding-bottom: 0; } .logo { font-size: 24px; line-height: 1; margin: 0 0 6px; } }
+
+/* Beast roster and single-arena lobby */
+.beast-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; padding:4px; }
+.card3d.beast-card { display:grid; grid-template-columns:minmax(76px,.82fr) minmax(96px,1fr); align-items:start; justify-content:stretch; gap:8px 14px; padding:8px; text-align:left; min-width:0; animation:none; }
+.beast-card.sel { outline:2px solid var(--blue); outline-offset:-2px; }
+.beast-card.sel::before { content:""; width:20px; height:20px; left:1px; top:1px; background: url(/assets/ui/check-on.png) center/contain no-repeat; box-shadow:none; }
+.beast-profile { display:grid; min-width:0; gap:2px; }
+.beast-profile .thumb { width:100%; aspect-ratio:1.22; object-fit:contain; background:#33394c; }
+.beast-profile b { margin:2px 0 0; line-height:1.2; }
+.beast-stats { display:grid; gap:4px; }
+.beast-stat { display:grid; grid-template-columns:1fr auto; align-items:end; font-size:11px; line-height:1.25; color:var(--ink2); }
+.beast-stat strong { font-variant-numeric:tabular-nums; color:var(--ink); }
+.beast-stat i { grid-column:span 2; height:4px; border-radius:2px; background:linear-gradient(to right,#2788ac var(--value),#dce2eb var(--value)); }
+.beast-power { grid-column:1/-1; align-self:start; display:grid; gap:3px; border-top:1px solid #d5d9e5; padding-top:7px; font-size:12px; line-height:1.45; font-weight:400; }
+.beast-power strong,.arena-info label { font-weight:700; color:var(--ink2); font-size:11px; }
+.arena-picker { display:grid; grid-template-columns:minmax(100px,.9fr) minmax(0,1.25fr); align-items:center; margin:12px 0; gap:14px; padding:8px; border:8px solid transparent; border-image:url(/assets/ui/input.png) 20 fill / 8px stretch; }
+.arena-preview { width:100%; aspect-ratio:1.5; object-fit:cover; border-radius:5px; }
+.arena-info { display:grid; align-content:center; gap:6px; min-width:0; }
+.arena-info select { min-width:0; width:100%; }
+.arena-info small { color:var(--ink2); line-height:1.45; }
+.tc .slot.empty { min-height:28px; }
+.hide-minimap #minimap { display:none; }
+@media(max-width:520px) { .arena-picker { grid-template-columns:96px minmax(0,1fr); gap:8px; } .beast-profile .thumb { max-height:100px; } }
+
+.team-heading { display:flex; align-items:center; gap:6px; padding:3px 6px 5px; font-size:12px; border-bottom:1px solid #ffffff60; }
+.team-heading span { margin-left:auto; font-variant-numeric:tabular-nums; }

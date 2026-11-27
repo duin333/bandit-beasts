@@ -9,7 +9,7 @@ let seed = 20260101; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>
 const st = new Map<AnimalId, { n: number; wins: number; share: number }>(ids.map((a) => [a, { n: 0, wins: 0, share: 0 }]));
 for (let i = 0; i < N; i++) {
   const pool = [...ids].sort(() => rnd() - 0.5).slice(0, TEAM_COUNT);
-  const m = new Match(`B${i}`, "solo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
+  const m = new Match(`B${i}`, "duo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
   pool.forEach((a, t) => { const p = m.addPlayer(`bot-${t}`, `B${t}`, a, true, () => {}) as { team: number }; p.team = t; });
   await m.start("bot-0");
   clearInterval((m as any).loop);

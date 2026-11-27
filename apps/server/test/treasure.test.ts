@@ -1,4 +1,4 @@
-// Kịch bản có kiểm soát cho luật Kho Báu: thả → nhặt → bị đánh rơi → bán 10s (tranh chấp) → cướp két → chuyền → thắng 5.
+// Kịch bản có kiểm soát cho luật Kho Báu: thả → nhặt → bị đánh rơi → bán 10s (tranh chấp) → cướp két → chuyền → thắng 3.
 import assert from "node:assert/strict";
 import { OBJECTIVE, PROFILES, type S2C } from "@bb/shared";
 import { Match } from "../src/match.ts";
@@ -49,6 +49,8 @@ async function setup() {
   const landed = () => t.vel === null;
   tick(2, () => {});
   assert.ok(landed(), "kho phải nằm xuống đất");
+  const [sx, , sz] = m.map.spawns[P(0).team];
+  place(0, sx, sz, 2);
   tick(OBJECTIVE.groundTimeoutSec + 1);
   assert.equal(m.tr.list[0].state, "incoming", "nằm đất 30s → thả lại vị trí mới");
   console.log("✅ nhặt / không đấm / choáng làm rơi / thả lại");
@@ -120,18 +122,22 @@ async function setup() {
   console.log("✅ chuyền kho báu cho đồng đội");
 }
 
-// 6) Thắng khi bán đủ 5
+// 6) Thắng khi bán đủ 3
 {
   const { m, got, tick, place, hold, mapV } = await setup();
   tick(OBJECTIVE.firstDropAt + OBJECTIVE.warnSec + 0.2);
-  m.vaults[0].bank = OBJECTIVE.winCount - 1;
+  assert.equal(OBJECTIVE.winCount, 3);
+  m.tr.telemetry.sold[0] = 2;
+  m.vaults[0].bank = 1; // One of the two previously sold chests has been stolen.
+  m.checkWin(0);
+  assert.equal(m.state, "playing");
   const t = m.tr.list[0];
   place(0, t.p[0], t.p[2]); tick(0.3);
   const [bx, , bz] = mapV(0); place(0, bx, bz); hold(0, { interact: true });
   tick(11);
   const end = got.find((x) => x.t === "end") as any;
-  assert.ok(end && end.winner === 0, "đội đầu tiên đủ 5 kho thắng ngay");
-  console.log("✅ thắng khi bán đủ 5 kho báu");
+  assert.ok(end && end.winner === 0, "đội đầu tiên đủ 3 kho thắng ngay");
+  console.log("✅ thắng khi bán đủ 3 kho báu");
 }
 // 7) Người địch ôm rương đứng trong base của MÌNH-đối-thủ thì không bán, chỉ bán ở base đội họ
 {

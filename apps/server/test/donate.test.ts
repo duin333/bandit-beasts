@@ -36,7 +36,7 @@ console.log("✅ donate: chia tiền + kiểm giao dịch");
 
 // 3) hiệu ứng gói trên Match thật
 async function setup() {
-  const m = new Match("DON1", "solo", "h0", false, PROFILES.hackathon_full, () => {});
+  const m = new Match("DON1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
   for (let i = 0; i < 4; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {});
   m.players.get("h0")!.wallet = "HOSTWALLET1111111111111111111111111111111111";
   const log: S2C[] = [];

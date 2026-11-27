@@ -19,10 +19,10 @@ const VI: Chapter[] = [
   {
     id: "intro", title: "Giới thiệu",
     blocks: [
-      { p: "Bandit Beasts là game hành động nhiều người chơi, nơi các loài thú đối đầu để giành Kho Báu từ trên trời rơi xuống. Có bốn đội: Đỏ, Xanh, Vàng và Lục. Mỗi đội có một két riêng đặt ở góc bản đồ." },
-      { p: "Đội đầu tiên bán thành công năm Kho Báu sẽ giành chiến thắng. Bạn có thể nhặt Kho Báu, mang về két của mình để bán, cướp Kho Báu từ két đối thủ, hoặc đấm và tóm đối thủ để họ đánh rơi những gì đang ôm." },
+      { p: "Bandit Beasts là game hành động nhiều người chơi, nơi các loài thú đối đầu để giành Kho Báu từ trên trời rơi xuống. Có hai đội trong 4v4 và bốn đội trong Duo. Mỗi đội có một két riêng đặt ở góc bản đồ." },
+      { p: "Đội đầu tiên bán thành công ba Kho Báu sẽ giành chiến thắng. Bạn có thể nhặt Kho Báu, mang về két của mình để bán, cướp Kho Báu từ két đối thủ, hoặc đấm và tóm đối thủ để họ đánh rơi những gì đang ôm." },
       { h: "Hai chế độ chơi" },
-      { rows: [["Solo", "Mỗi đội một người. Trận kéo dài tám phút."], ["Duo", "Mỗi đội hai người. Trận kéo dài mười phút."]], head: ["Chế độ", "Mô tả"] },
+      { rows: [["4v4", "Hai đội, bốn người mỗi đội."], ["Duo", "Mỗi đội hai người. Trận kéo dài mười phút."]], head: ["Chế độ", "Mô tả"] },
       { tip: "Mọi tính toán vật lý và luật chơi đều do máy chủ quyết định, nên không ai gian lận được bằng cách sửa dữ liệu trên máy mình." },
     ],
   },
@@ -30,9 +30,9 @@ const VI: Chapter[] = [
     id: "start", title: "Vào trận",
     blocks: [
       { p: "Từ màn hình chính, chọn Vào chơi để đi qua bốn bước. Bạn có thể quay lại bất cứ lúc nào." },
-      { steps: ["Chọn chế độ Solo hoặc Duo.", "Chọn loài thú bạn muốn dùng. Mỗi loài có chỉ số và nội tại riêng.", "Đặt tên nhân vật và chọn trang phục, khung tên, hiệu ứng đã mở khoá.", "Tạo phòng mới hoặc vào phòng có sẵn."] },
+      { steps: ["Chọn chế độ 4v4 hoặc Duo.", "Chọn loài thú bạn muốn dùng. Mỗi loài có chỉ số và nội tại riêng.", "Đặt tên nhân vật và chọn trang phục, khung tên, hiệu ứng đã mở khoá.", "Tạo phòng mới hoặc vào phòng có sẵn."] },
       { h: "Phòng chờ" },
-      { ul: ["Chủ phòng chọn bản đồ, chế độ ban ngày hay ban đêm, thời lượng trận và có thêm máy hay không.", "Mỗi người chọn đội và bấm Sẵn sàng. Chủ phòng bấm Bắt đầu khi mọi người đã sẵn sàng.", "Phòng có thể đặt mật khẩu hoặc để công khai. Ở mục Tìm phòng bạn thấy các phòng đang mở.", "Sau mỗi trận, cả phòng bình chọn bản đồ cho trận kế tiếp."] },
+      { ul: ["Chủ phòng chọn bản đồ, chế độ ban ngày hay ban đêm, thời lượng trận và có thêm máy hay không.", "Mỗi người chọn đội và bấm Sẵn sàng. Chủ phòng bấm Bắt đầu khi mọi người đã sẵn sàng.", "Phòng có thể đặt mật khẩu hoặc để công khai. Ở mục Tìm phòng bạn thấy các phòng đang mở.", "Trận kế tiếp dùng bản đồ hiện tại của phòng."] },
     ],
   },
   {
@@ -68,12 +68,12 @@ const VI: Chapter[] = [
       { h: "Nhặt và mang" },
       { ul: ["Đi lại gần rương để nhặt. Người vừa làm rơi rương không thể nhặt lại trong một giây.", "Khi ôm rương, bạn chạy chậm hơn và nhảy thấp hơn. Bạn cũng không thể bám mép.", "Rương nằm trên đất quá ba mươi giây mà không ai chạm vào sẽ được thả lại ở một vị trí mới.", "Khi đang ôm rương, hãy quay mặt về một đồng đội đứng phía trước trong khoảng tám mét rồi nhấn Tóm để chuyền rương cho họ. Chuyền rương giúp thoát khỏi kẻ đang đuổi. Rương nặng không chuyền được."] },
       { h: "Bán Kho Báu" },
-      { steps: ["Mang rương về vòng bán quanh két của đội mình.", "Chỉ cần đứng trong vòng, không cần bấm phím nào. Thanh tiến độ tự chạy trong khoảng mười giây. Nếu có địch đứng trong vòng thì việc bán bị dừng lại.", "Mỗi đồng đội đứng trong vòng làm quá trình nhanh thêm mười lăm phần trăm, tối đa hai người.", "Bán xong thì đội được một điểm. Đội đủ năm điểm đầu tiên thắng trận."] },
+      { steps: ["Mang rương về vòng bán quanh két của đội mình.", "Chỉ cần đứng trong vòng, không cần bấm phím nào. Thanh tiến độ tự chạy trong khoảng mười giây. Nếu có địch đứng trong vòng thì việc bán bị dừng lại.", "Mỗi đồng đội đứng trong vòng làm quá trình nhanh thêm mười lăm phần trăm, tối đa hai người.", "Bán xong thì đội được một điểm. Đội đủ ba điểm đầu tiên thắng trận."] },
       { p: "Nếu bạn bị đánh rơi rương giữa chừng hoặc rời vòng, phần trăm đã bán vẫn được giữ lại. Nhưng nếu đội khác nhặt được rương, tiến độ sẽ bị đặt lại từ đầu." },
       { h: "Cướp két" },
       { ul: ["Đến két của đội khác, giữ phím Bán trong khoảng năm giây để cướp một Kho Báu.", "Két vừa bị cướp được bảo vệ trong sáu mươi giây, và một đội chỉ có thể bị cướp tối đa bốn lần.", "Kẻ vừa cướp bị đánh dấu trong vài giây, nên hãy chạy nhanh hoặc nhờ đồng đội chặn đường.", "Thẻ lõi Khoá Két giúp két của đội bạn khó bị phá hơn."] },
       { h: "Kết thúc trận" },
-      { ul: ["Trận kết thúc ngay khi một đội bán đủ năm Kho Báu.", "Hết giờ thì đội có nhiều điểm hơn thắng. Nếu đang có rương bán dở, trận được cộng thêm tối đa ba mươi giây.", "Nếu hoà điểm, trận chuyển sang đá luân lưu kéo dài chín mươi giây. Đội nào bán được Kho Báu kế tiếp trước sẽ thắng."] },
+      { ul: ["Trận kết thúc ngay khi một đội bán đủ ba Kho Báu.", "Hết giờ thì đội có nhiều điểm hơn thắng. Nếu đang có rương bán dở, trận được cộng thêm tối đa ba mươi giây.", "Nếu hoà điểm, trận chuyển sang đá luân lưu kéo dài chín mươi giây. Đội nào bán được Kho Báu kế tiếp trước sẽ thắng."] },
     ],
   },
   {
@@ -170,13 +170,13 @@ const VI: Chapter[] = [
     id: "party", title: "Chế độ Đại tiệc",
     blocks: [
       { p: "Đại tiệc là chế độ nhiều hiệp dành cho phòng đông người. Chủ phòng bật tuỳ chọn này trong phòng chờ." },
-      { ul: ["Có ba hiệp, mỗi hiệp ba phút, nghỉ mười giây giữa các hiệp.", "Sau hiệp một và hiệp hai, đội có ít điểm nhất bị loại. Người của đội bị loại chuyển sang ngồi xem.", "Mỗi hiệp diễn ra trên một bản đồ khác.", "Đội thắng ở hiệp cuối là nhà vô địch Đại tiệc."] },
+      { ul: ["Có ba hiệp, mỗi hiệp ba phút, nghỉ mười giây giữa các hiệp.", "Sau hiệp một và hiệp hai, đội có ít điểm nhất bị loại. Người của đội bị loại chuyển sang ngồi xem.", "Cả ba hiệp dùng bản đồ chủ phòng đã chọn.", "Đội thắng ở hiệp cuối là nhà vô địch Đại tiệc."] },
     ],
   },
   {
     id: "maps", title: "Bản đồ",
     blocks: [
-      { p: "Mỗi bản đồ có bố cục, bẫy và cơ chế riêng. Chủ phòng chọn một nhóm bản đồ, sau mỗi trận cả phòng bình chọn." },
+      { p: "Mỗi bản đồ có bố cục, bẫy và cơ chế riêng. Chủ phòng chọn một bản đồ trong phòng chờ." },
       { p: "Mép bản đồ không có hàng rào do game dựng. Có mép trống thì bạn rơi xuống, có mép bị vật cản như cây, tường hoặc xe chắn lại. Mỗi bản đồ một kiểu, nên hãy nhìn trước khi chạy ra rìa." },
       { rows: [
         ["Cảng Cá Hoàng Hôn", "Bến cảng với ụ tàu và nước bao quanh."],
@@ -261,10 +261,10 @@ const EN: Chapter[] = [
   {
     id: "intro", title: "Introduction",
     blocks: [
-      { p: "Bandit Beasts is a multiplayer action game where animals fight over treasure dropped from the sky. There are four teams, Red, Blue, Yellow and Green. Each team has its own vault in a corner of the map." },
-      { p: "The first team to sell five treasures wins. Pick up treasure, carry it to your vault and sell it, steal treasure from other vaults, or punch and grab rivals so they drop what they carry." },
+      { p: "Bandit Beasts is a multiplayer action game where animals fight over treasure dropped from the sky. There are two teams in 4v4 and four in Duo. Each team has its own vault in a corner of the map." },
+      { p: "The first team to sell three treasures wins. Pick up treasure, carry it to your vault and sell it, steal treasure from other vaults, or punch and grab rivals so they drop what they carry." },
       { h: "Two game modes" },
-      { rows: [["Solo", "One player per team. A match lasts eight minutes."], ["Duo", "Two players per team. A match lasts ten minutes."]], head: ["Mode", "Description"] },
+      { rows: [["4v4", "Two teams of four players."], ["Duo", "Two players per team. A match lasts ten minutes."]], head: ["Mode", "Description"] },
       { tip: "All physics and rules are decided by the server, so nobody can cheat by editing data on their own machine." },
     ],
   },
@@ -272,9 +272,9 @@ const EN: Chapter[] = [
     id: "start", title: "Starting a match",
     blocks: [
       { p: "From the main screen choose Play to go through four steps. You can go back at any time." },
-      { steps: ["Choose Solo or Duo.", "Choose your animal. Every animal has its own stats and passive.", "Enter a name and pick the outfit, name frame and effect you have unlocked.", "Create a new room or join an existing one."] },
+      { steps: ["Choose 4v4 or Duo.", "Choose your animal. Every animal has its own stats and passive.", "Enter a name and pick the outfit, name frame and effect you have unlocked.", "Create a new room or join an existing one."] },
       { h: "The lobby" },
-      { ul: ["The host picks the map, day or night, match length and whether bots fill empty slots.", "Everyone picks a team and presses Ready. The host presses Start once everyone is ready.", "Rooms can have a password or be public. Find Room lists the open rooms.", "After every match the whole room votes on the next map."] },
+      { ul: ["The host picks the map, day or night, match length and whether bots fill empty slots.", "Everyone picks a team and presses Ready. The host presses Start once everyone is ready.", "Rooms can have a password or be public. Find Room lists the open rooms.", "Rematches use the selected map."] },
     ],
   },
   {
@@ -310,12 +310,12 @@ const EN: Chapter[] = [
       { h: "Picking up and carrying" },
       { ul: ["Walk up to a chest to pick it up. Whoever just dropped a chest cannot pick it up again for one second.", "While carrying a chest you run slower and jump lower. You also cannot hang from ledges.", "A chest left on the ground for thirty seconds with nobody touching it is moved to a new spot.", "While carrying a chest, face a teammate standing in front of you within about eight metres and press Grab to pass it to them. Passing is a good way to escape a chaser. Heavy chests cannot be passed."] },
       { h: "Selling treasure" },
-      { steps: ["Carry the chest into the sell circle around your own vault.", "Just stand in the circle; no key is needed. The progress bar fills by itself in about ten seconds. If an enemy stands in the circle, the sale pauses.", "Every teammate standing in the circle speeds this up by fifteen percent, up to two teammates.", "When the sale finishes your team scores one point. The first team to five points wins."] },
+      { steps: ["Carry the chest into the sell circle around your own vault.", "Just stand in the circle; no key is needed. The progress bar fills by itself in about ten seconds. If an enemy stands in the circle, the sale pauses.", "Every teammate standing in the circle speeds this up by fifteen percent, up to two teammates.", "When the sale finishes your team scores one point. The first team to three points wins."] },
       { p: "If you are knocked off the chest halfway or leave the circle, the percentage already sold is kept. If another team picks the chest up, the progress is reset." },
       { h: "Stealing from vaults" },
       { ul: ["Go to another team's vault and hold the Sell key for about five seconds to steal one treasure.", "A vault that was just robbed is protected for sixty seconds, and a team can be robbed at most four times.", "The thief is marked for a few seconds, so run fast or have a teammate block the way.", "The Vault Lock augment makes your team's vault harder to crack."] },
       { h: "How a match ends" },
-      { ul: ["The match ends the moment a team sells its fifth treasure.", "When time runs out the team with more points wins. If a sale is in progress the match is extended by up to thirty seconds.", "If points are tied, a ninety second sudden death starts. The first team to sell the next treasure wins."] },
+      { ul: ["The match ends the moment a team sells its third treasure.", "When time runs out the team with more points wins. If a sale is in progress the match is extended by up to thirty seconds.", "If points are tied, a ninety second sudden death starts. The first team to sell the next treasure wins."] },
     ],
   },
   {
@@ -412,13 +412,13 @@ const EN: Chapter[] = [
     id: "party", title: "Party mode",
     blocks: [
       { p: "Party is a multi round mode for bigger rooms. The host turns it on in the lobby." },
-      { ul: ["There are three rounds of three minutes each, with ten seconds of rest between rounds.", "After rounds one and two the team with the fewest points is eliminated. Its players become spectators.", "Every round is played on a different map.", "The team that wins the final round is the Party champion."] },
+      { ul: ["There are three rounds of three minutes each, with ten seconds of rest between rounds.", "After rounds one and two the team with the fewest points is eliminated. Its players become spectators.", "All three rounds use the selected map.", "The team that wins the final round is the Party champion."] },
     ],
   },
   {
     id: "maps", title: "Maps",
     blocks: [
-      { p: "Each map has its own layout, hazards and mechanics. The host picks a pool of maps and the room votes after every match." },
+      { p: "Each map has its own layout, hazards and mechanics. The host selects one map in the lobby." },
       { p: "The game builds no fence around the edge of the maps. Open edges drop you off, while other edges are blocked by scenery such as trees, walls or vehicles. Every map is different, so look before you run to the rim." },
       { rows: [
         ["Sunset Harbor", "A harbor with docks and water all around."],

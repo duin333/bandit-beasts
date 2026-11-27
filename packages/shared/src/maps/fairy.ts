@@ -19,7 +19,7 @@ export const FAIRY = defineMap({
     stand("block", 0, 0, 2, 2, 5, 1.7, { c: "#d9d2c0" }),
     // nhà thấp (cao 3.2m) — leo mái bằng cầu thang ngoài
     ...sym4(stand("block", -24, -24, 9, 9, 3.2, 0, { m: HOUSE, c: "#efe6d2" })),
-    ...stairs(-24 + 4.5, -24, "x", 1, 3, 8, 0.4, 0.9, 0).flatMap((b) => sym4(b)),
+    ...stairs(-24 + 4.5 + 7.2, -24, "x", -1, 4.5, 8, 0.4, 0.9, 0).flatMap((b) => sym4(b)),
     ...sym4(stand("block", -34, -10, 8, 8, 3.2, 0, { m: HOUSE, c: "#e6d3b8" })),
     ...sym4(stand("block", -10, -34, 8, 8, 3.2, 0, { m: HOUSE, c: "#e6d3b8" })),
     // chợ: sạp thấp

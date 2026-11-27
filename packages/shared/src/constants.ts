@@ -6,10 +6,10 @@ export const TEAM_COUNT = 4;
 export const TEAM_COLORS = ["#ff5a5f", "#3fa7ff", "#ffd23f", "#4cd97b"] as const;
 export const TEAM_NAMES = ["Đỏ", "Xanh", "Vàng", "Lục"] as const;
 
-export type ModeId = "solo" | "duo";
-export const MODES: Record<ModeId, { teamSize: number; target: number; durationSec: number }> = {
-  solo: { teamSize: 1, target: 600, durationSec: 8 * 60 },
-  duo: { teamSize: 2, target: 1000, durationSec: 10 * 60 },
+export type ModeId = "squad" | "duo";
+export const MODES: Record<ModeId, { teamCount: number; teamSize: number; durationSec: number }> = {
+  squad: { teamCount: 2, teamSize: 4, durationSec: 10 * 60 },
+  duo: { teamCount: 4, teamSize: 2, durationSec: 10 * 60 },
 };
 
 export const PHYS = {
@@ -68,7 +68,7 @@ export const WEAPONS = {
 
 /** Kho Báu thả dù (kế hoạch v2, mục 6) */
 export const OBJECTIVE = {
-  winCount: 5, // đội đầu tiên bán đủ 5 kho báu thắng
+  winCount: 3, // đội đầu tiên bán đủ 3 kho báu thắng
   firstDropAt: 15, // giây: lần thả đầu tiên
   dropEverySec: 90, // mỗi 1p30s thả thêm một Kho Báu, cho tới khi có đội bán đủ winCount
   maxLive: 3, // tối đa kho thả dù chưa bán cùng lúc
@@ -111,8 +111,8 @@ export const PARTY = { rounds: 3, roundSec: 180, breakSec: 10 } as const;
 /** Treo thưởng người dẫn đầu (V4 §3.3): đội dẫn ≥ lead kho so với đội nhì (và ≥ minBank) → người ôm rương của đội đó bị đánh dấu */
 export const BOUNTY = { lead: 2, minBank: 2, crateExclusiveSec: 5, cooldownSec: 30 } as const;
 
-/** Số bản đồ tối đa host chọn cho một phòng (sau mỗi trận cả phòng vote trong nhóm này) */
-export const MAX_MAP_POOL = 11;
+/** Số bản đồ tối đa host chọn cho một phòng */
+export const MAX_MAP_POOL = 1;
 
 /** Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán */
 export const CROWD = {

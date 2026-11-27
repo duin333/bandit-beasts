@@ -1,13 +1,13 @@
 {
- "harbor_sunset": 2,
- "sky_bank": 1,
+ "harbor_sunset": 4,
+ "sky_bank": 4,
  "pirate_isle": 4,
- "factory": 1,
- "fairy_town": 1,
- "suburb": 1,
- "rail_yard": 1,
- "moon_base": 3,
- "wild_forest": 2,
- "toy_room": 1,
- "foam_range": 1
+ "factory": 4,
+ "fairy_town": 4,
+ "suburb": 4,
+ "rail_yard": 4,
+ "moon_base": 4,
+ "wild_forest": 4,
+ "toy_room": 4,
+ "foam_range": 4
 }

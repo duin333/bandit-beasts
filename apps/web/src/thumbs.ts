@@ -1,7 +1,7 @@
 // Ảnh preview 3D cho card thú / map: render một lần bằng renderer ngoài màn hình rồi cache thành data-URL.
 // Thú có 12 khung xoay 360° (sinh lười khi rê chuột) → card "xoay" khi hover mà không tốn GPU lúc chơi.
 import * as THREE from "three";
-import { MAPS, TEAM_COLORS, type AnimalId, type MapId } from "@bb/shared";
+import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId } from "@bb/shared";
 import { makeAnimal } from "./scene";
 
 const SIZE = 256;
@@ -57,14 +57,15 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
   animalCache.set(key, frames);
   return frames;
 }
-export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team)[0];
+export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team, 1)[0];
 
-const mapCache = new Map<MapId, string>();
+const mapCache = new Map<string, string>();
 /** Ảnh nhìn chéo từ trên xuống của map, vẽ từ chính dữ liệu MapDef (cùng nguồn với server) */
-export function mapThumb(id: MapId): string {
-  const hit = mapCache.get(id);
+export function mapThumb(id: MapId, mode: ModeId = "duo"): string {
+  const key = id + mode;
+  const hit = mapCache.get(key);
   if (hit) return hit;
-  const def = MAPS[id];
+  const def = mapForMode(MAPS[id], mode);
   const r = renderer();
   const scene = new THREE.Scene();
   lights(scene);
@@ -76,7 +77,7 @@ export function mapThumb(id: MapId): string {
   const col = (k: string) => (def.theme.colors as Record<string, string>)[k] ?? "#999999";
   for (const b of def.boxes) {
     if (b.hidden) continue;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), new THREE.MeshLambertMaterial({ color: col(b.kind) }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), new THREE.MeshLambertMaterial({ color: b.c ?? col(b.kind) }));
     m.position.set(...b.pos);
     scene.add(m);
   }
@@ -95,6 +96,6 @@ export function mapThumb(id: MapId): string {
   const url = r.domElement.toDataURL("image/jpeg", 0.85);
   r.setClearColor(0x000000, 0);
   scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); (m.material as THREE.Material | undefined)?.dispose?.(); });
-  mapCache.set(id, url);
+  mapCache.set(key, url);
   return url;
 }

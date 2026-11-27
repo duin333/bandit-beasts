@@ -1,5 +1,5 @@
 // 1 · Cảng Cá Hoàng Hôn — bến 108m, biển bao quanh. Cơ chế: xe tải chạy vòng quanh bến + bệ nhảy lên container.
-import { baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
+import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
 
 const CONT = "water/cargo-container-a", CONT_B = "water/cargo-container-b";
 export const HARBOR = defineMap({
@@ -31,6 +31,7 @@ export const HARBOR = defineMap({
     // chân base: hàng rào thấp chắn lưng
     ...sym4(stand("wall", -48, -37, 1, 8, 2.2, 0, { c: "#7a5a3a" })),
     ...sym4(stand("wall", -37, -48, 8, 1, 2.2, 0, { c: "#7a5a3a" })),
+    ...stairs(0, -10, "z", 1, 6, 4, 0.375, 0.75, 0, "stair", { c: "#b58b64" }).flatMap(sym4),
   ],
   props: [
     // tàu neo ngoài khơi

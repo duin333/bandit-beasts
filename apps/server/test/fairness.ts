@@ -7,7 +7,7 @@ const ids = (process.argv[3] ? process.argv[3].split(",") : Object.keys(MAPS)) a
 for (const id of ids) {
   const wins = [0, 0, 0, 0], banks = [0, 0, 0, 0]; let draws = 0, ring = 0;
   for (let n = 0; n < per; n++) {
-    const m: any = new Match(`F${id}${n}`, "solo", "h", true, PROFILES.hackathon_full, () => {}, id as any);
+    const m: any = new Match(`F${id}${n}`, "duo", "h", true, PROFILES.hackathon_full, () => {}, id as any);
     m.addPlayer("h", "H", "panda", false, () => {});
     m.players.get("h").bot = true; // host cũng do bot lái
     let winner = -1; const orig = m.end.bind(m); m.end = (w: number) => { winner = w; orig(w); };

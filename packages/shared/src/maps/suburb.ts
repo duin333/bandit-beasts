@@ -1,5 +1,5 @@
 // 6 · Khu Phố Ngoại Ô — đường vành đai quanh khu nhà, sân sau rào kín. Cơ chế: xe chạy trên đường vành đai (đụng là choáng).
-import { baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP } from "../mapkit";
+import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP } from "../mapkit";
 
 export const SUBURB = defineMap({
   id: "suburb",
@@ -30,6 +30,7 @@ export const SUBURB = defineMap({
     ...sym4(stand("wall", -30, -22, 1, 12, 1.6, 0, { c: "#e8e0d0" })),
     ...sym4(stand("wall", -16, -30, 12, 1, 1.6, 0, { c: "#e8e0d0" })),
     ...sym4(stand("crate", -4, -14, 2, 2, 1.5)),
+    ...stairs(0, -10, "z", 1, 6, 4, 0.3, 0.75, 0, "stair", { c: "#b9ac91" }).flatMap(sym4),
   ],
   props: [
     ...sym4p({ a: "suburb/tree-large", p: [-14, 0, -14], h: 7 }),

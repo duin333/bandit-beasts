@@ -22,7 +22,7 @@ for (const v of variants) {
   const agg = { ended: 0, dur: 0, sold: 0, drops: 0, cursed: 0, heavy: 0, spread: 0, leadWins: 0, leadN: 0, bountyPaid: 0, dazes: 0 };
   for (let i = 0; i < N; i++) {
     const pool = [...ids].sort(() => rnd() - 0.5).slice(0, TEAM_COUNT);
-    const m = new Match(`BV${i}`, "solo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
+    const m = new Match(`BV${i}`, "duo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
     pool.forEach((a, t) => { const p = m.addPlayer(`bot-${t}`, `B${t}`, a, true, () => {}) as { team: number }; p.team = t; });
     await m.start("bot-0"); clearInterval((m as any).loop);
     (m as any).nextWeaponCrate = v.crates ? base.first : 1e9;

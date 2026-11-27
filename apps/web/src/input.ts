@@ -84,8 +84,8 @@ export class Input {
       }
       this.pinchD = 0;
       for (const t of e.changedTouches) if (this.lastTouchCam && t.identifier === this.lastTouchCam.id) {
-        this.gs.camYaw -= (t.clientX - this.lastTouchCam.x) * 0.008;
-        this.gs.camPitch = Math.max(-0.2, Math.min(1.2, this.gs.camPitch + (t.clientY - this.lastTouchCam.y) * 0.006));
+        this.gs.camYaw -= (t.clientX - this.lastTouchCam.x) * 0.008 * settings.touchSensitivity;
+        this.gs.camPitch = Math.max(-0.2, Math.min(1.2, this.gs.camPitch + (t.clientY - this.lastTouchCam.y) * 0.006 * settings.touchSensitivity * (settings.invertY ? -1 : 1)));
         this.lastTouchCam.x = t.clientX;
         this.lastTouchCam.y = t.clientY;
       }
@@ -116,7 +116,8 @@ export class Input {
   private pad(consume: boolean) {
     const g = navigator.getGamepads?.().find((x) => x && x.connected && x.mapping === "standard") ?? null;
     if (!g) { this.padPrev = []; return { f: 0, r: 0, run: false, jump: false, punch: false, grab: false, dive: false, interact: false }; }
-    const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
+    const deadzone = settings.padDeadzone;
+    const dz = (v: number) => Math.abs(v) <= deadzone ? 0 : (v - Math.sign(v) * deadzone) / (1 - deadzone);
     const down = g.buttons.map((b) => b.pressed || b.value > 0.5);
     if (consume) {
       const rx = dz(g.axes[2] ?? 0), ry = dz(g.axes[3] ?? 0), sens = settings.sensitivity;

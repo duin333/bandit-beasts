@@ -22,6 +22,9 @@ export interface Settings {
   music: number;
   sfx: number;
   sensitivity: number; // hệ số nhân độ nhạy chuột
+  touchSensitivity: number;
+  padDeadzone: number;
+  showMinimap: boolean;
   invertY: boolean;
   showFps: boolean;
   motionBlur: boolean;    // mờ chuyển động nhẹ khi xoay camera / chạy
@@ -59,6 +62,9 @@ export const DEFAULTS: Settings = {
   music: 0.6,
   sfx: 0.9,
   sensitivity: 1,
+  touchSensitivity: 1,
+  padDeadzone: 0.18,
+  showMinimap: true,
   invertY: false,
   showFps: false,
   motionBlur: !isTouch,
@@ -103,6 +109,7 @@ export function applyA11y() {
   const r = document.documentElement;
   r.style.setProperty("--uiz", String(settings.uiScale));
   r.style.setProperty("--tz", String(settings.touchScale));
+  r.classList.toggle("hide-minimap", !settings.showMinimap);
   r.classList.toggle("reduce-motion", settings.reduceMotion);
   r.classList.toggle("team-sym", settings.teamSymbols);
   r.classList.toggle("one-hand", settings.oneHand);

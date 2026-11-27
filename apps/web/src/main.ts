@@ -12,7 +12,7 @@ import { mountCustomMapPanel } from "./custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./challenges";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ping";
 import {
-  ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  mapForMode, MODES, ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./scene";
@@ -27,7 +27,7 @@ import { Tutorial } from "./tutorial";
 import { initLayout } from "./layout";
 import { Predictor } from "./predict";
 import * as ui from "./ui";
-import { onSettings, setThermal, settings, TEAM_SYMBOLS } from "./settings";
+import { onSettings, saveSettings, setThermal, settings, TEAM_SYMBOLS } from "./settings";
 import { airdropDevnet, castVoteOnchain, connectWallet, explorerUrl, donateOnchain, payDonation, payWithMemo, sendPaidVote, signSiws } from "./wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -410,7 +410,7 @@ net.on(async (m: S2C) => {
       gs.reset();
       if (m.customMap) registerCustomMap(m.customMap);
       lastCustomId = m.customMap ? m.mapId : "";
-      if (gs.mapDef.id !== m.mapId) gs.buildMap(MAPS[m.mapId]);
+      if (gs.mapDef.id !== m.mapId || gs.mapDef.vaults.length !== MODES[m.mode].teamCount) gs.buildMap(mapForMode(MAPS[m.mapId], m.mode));
       gs.setNight(!!m.night);
       pred.reset(); input.clearLocks();
       pred.mapId = m.mapId;
@@ -423,7 +423,8 @@ net.on(async (m: S2C) => {
       seedCommit = m.seedCommit;
       only("hud", ...(input.isTouch && !spectator ? ["touch"] : []));
       show("clickToPlay", !input.isTouch && !spectator);
-      gs.camYaw = Math.atan2(-gs.mapDef.vaults[myTeam][0], -gs.mapDef.vaults[myTeam][2]); // nhìn từ két về tâm map
+      const base = gs.mapDef.vaults[myTeam] ?? gs.mapDef.vaults[0];
+      gs.camYaw = Math.atan2(-base[0], -base[2]); // nhìn từ két về tâm map
       toast(spectator ? "Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn!" : "Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
       break;
     case "snap": {
@@ -499,7 +500,7 @@ net.on(async (m: S2C) => {
       $("btnLike").classList.toggle("hidden", !lastCustomId);
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
       $("endTitle").innerHTML = medal(win ? 1 : 3, 84) + (spectator ? `Đội ${TEAM_NAMES[m.winner]} thắng` : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`);
-      $("endBanks").innerHTML = m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${b} Kho Báu</div></div>`).join("");
+      $("endBanks").innerHTML = m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>Két</span> · ${b}</small></div>`).join("");
       // Commit–reveal: kiểm chứng seed roll lõi là công bằng
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m.seedReveal)))).map((x) => x.toString(16).padStart(2, "0")).join("");
       $("endSeed").textContent = `Seed commit ${seedCommit.slice(0, 12)}… → reveal ${hash === seedCommit ? "khớp (ngẫu nhiên công bằng)" : "KHÔNG khớp"}${m.telemetry ? ` · ${m.telemetry.drops} lần thả · ${m.telemetry.stolen} lần cướp két` : ""}`;
@@ -561,13 +562,14 @@ const hudCache = { scores: "", effects: "", sell: "", carry: "", mini: 0 };
 /** Nền minimap vẽ một lần cho mỗi map; mỗi lần cập nhật chỉ vẽ chấm người/kho */
 let miniBg: HTMLCanvasElement | null = null, miniMap = "";
 function drawMinimap(s: NonNullable<typeof gs.latest>) {
+  if (!settings.showMinimap) return;
   const cv = $("minimap") as HTMLCanvasElement;
   const now = performance.now();
   if (now - hudCache.mini < 90) return;
   hudCache.mini = now;
   const def = gs.mapDef, W = cv.width, k = W / (def.half * 2 + 4), c = (v: number) => W / 2 + v * k;
-  if (miniMap !== def.id || !miniBg) {
-    miniMap = def.id;
+  if (miniMap !== def.id + def.vaults.length || !miniBg) {
+    miniMap = def.id + def.vaults.length;
     miniBg = document.createElement("canvas"); miniBg.width = miniBg.height = W;
     const g = miniBg.getContext("2d")!;
     g.fillStyle = def.theme.water ?? "#bfe3ff"; g.globalAlpha = 0.55; g.fillRect(0, 0, W, W); g.globalAlpha = 1;
@@ -634,8 +636,8 @@ function renderHud() {
   $("timer").textContent = duration > 0 ? fmt(Math.max(0, duration - s.time)) : `∞ ${fmt(s.time)}`; // duration 0 = không giới hạn
   const scoresHtml = s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
-      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
-      <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
+      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.sold ?? v.bank} / ${OBJECTIVE.winCount}</span>${v.sold !== undefined && v.sold !== v.bank ? `<small><span>Két</span> · ${v.bank}</small>` : ""}
+      <div class="bar"><i style="width:${Math.min(100, ((v.sold ?? v.bank) / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
   if (scoresHtml !== hudCache.scores) { hudCache.scores = scoresHtml; $("scores").innerHTML = scoresHtml; } // P8: chỉ ghi DOM khi đổi
   const me = s.players.find((p) => p.id === myId);
   if (me) {
@@ -731,7 +733,7 @@ show("netstats", netStatsOn);
 onSettings((st) => { netStatsOn = st.showFps; show("netstats", netStatsOn); });
 addEventListener("keydown", (e) => {
   if (e.code === "Tab" && spectator && playing) { e.preventDefault(); spec.next(); }
-  if (e.code === "F3") { e.preventDefault(); netStatsOn = !netStatsOn; show("netstats", netStatsOn); }
+  if (e.code === "F3") { e.preventDefault(); saveSettings({showFps: !netStatsOn}); }
   if (e.code === "F4") { e.preventDefault(); pred.enabled = !pred.enabled; localStorage.setItem("bb.predict", pred.enabled ? "1" : "0"); toast(`Client prediction: ${pred.enabled ? "BẬT" : "TẮT"}`); }
 });
 function frame(now: number) {
@@ -804,7 +806,7 @@ ui.initUI({
   toast,
   only,
   myId: () => myId,
-  applyMap: (id) => { if (gs.mapDef.id !== id) gs.buildMap(MAPS[id]); },
+  applyMap: (id, mode) => { if (gs.mapDef.id !== id || gs.mapDef.vaults.length !== MODES[mode].teamCount) gs.buildMap(mapForMode(MAPS[id], mode)); },
   setSpectator: (v) => { spectator = v; },
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },

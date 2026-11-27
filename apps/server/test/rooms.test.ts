@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { WebSocket } from "ws";
-import { PROFILES, type C2S, type S2C } from "@bb/shared";
+import { MAPS, MAP_IDS, mapForMode, buildDropGrid, PROFILES, type C2S, type S2C } from "@bb/shared";
 import { Match } from "../src/match.ts";
 
 const PORT = 2599;
-const srv = spawn("npx", ["tsx", "src/index.ts"], { env: { ...process.env, PORT: String(PORT), PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "inherit"] });
+const srv = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { env: { ...process.env, PORT: String(PORT), PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise<void>((res) => srv.stdout!.on("data", (d) => String(d).includes("Bandit Beasts server") && res()));
 
 class Client {
@@ -40,9 +40,9 @@ try {
   const pubCode = la.code;
 
   // Private room cần mật khẩu 4–20 ký tự
-  B.send({ t: "create", name: "Bob", animal: "cat", mode: "solo", bots: true, room: { visibility: "private", password: "ab" } });
+  B.send({ t: "create", name: "Bob", animal: "cat", mode: "duo", bots: true, room: { visibility: "private", password: "ab" } });
   await B.err("BAD_PASSWORD");
-  B.send({ t: "create", name: "Bob", animal: "cat", mode: "solo", bots: true, room: { name: "Kín", visibility: "private", password: "secret1" } });
+  B.send({ t: "create", name: "Bob", animal: "cat", mode: "duo", bots: true, room: { name: "Kín", visibility: "private", password: "secret1" } });
   const lb = await B.wait("lobby");
   assert.equal(lb.locked, true); assert.equal(JSON.stringify(lb).includes("secret1"), false, "không lộ mật khẩu");
   const privCode = lb.code;
@@ -72,8 +72,8 @@ try {
   B.send({ t: "setRoom", patch: { visibility: "public", password: null } });
   const lb2 = await B.wait("lobby", (m) => m.room.visibility === "public");
   assert.equal(lb2.locked, false);
-  B.send({ t: "setRoom", patch: { mapMode: "random", map: "sky_bank" } });
-  const lb3 = await B.wait("lobby", (m) => m.room.mapMode === "random");
+  B.send({ t: "setRoom", patch: { mapMode: "pick", map: "sky_bank" } });
+  const lb3 = await B.wait("lobby", (m) => m.room.map === "sky_bank");
   assert.equal(lb3.room.map, "sky_bank");
 
   // Sẵn sàng, đổi thú, đổi đội
@@ -103,16 +103,14 @@ try {
   srv.kill();
 }
 
-// Vote map sau trận (in-process)
+// Room arena and rematch (in-process)
 {
   const got: S2C[] = [];
-  const m = new Match("VOTE01", "solo", "h", true, PROFILES.hackathon_full, () => {});
+  const m = new Match("VOTE01", "duo", "h", true, PROFILES.hackathon_full, () => {});
   m.addPlayer("h", "H", "bear", false, (x) => got.push(x));
-  let next = "";
-  m.onRematch = (map) => { next = map; };
   assert.ok(m.setRoom("h", { maps: [] }), "nhóm map rỗng phải bị từ chối");
   assert.equal(m.setRoom("h", { maps: ["harbor_sunset", "sky_bank", "harbor_sunset", "x" as any] }), null);
-  assert.deepEqual(m.settings().maps, ["harbor_sunset", "sky_bank"], "bỏ trùng/bỏ id lạ, tối đa 3");
+  assert.deepEqual(m.settings().maps, ["harbor_sunset"], "chỉ giữ một bản đồ");
   // chat + emote
   m.chat("h", "  xin   chào <b> "); m.emote("h", "heart"); m.emote("h", "bad" as any);
   const chats = got.filter((x) => x.t === "chat") as any[];
@@ -122,15 +120,31 @@ try {
   clearInterval((m as any).loop);
   (m as any).end(2);
   const mv = got.find((x) => x.t === "mapVote") as any;
-  assert.ok(mv && !mv.auto && mv.options.length >= 2 && mv.options.length <= 3 && !mv.options.includes("random"), "hết trận vote trong nhóm map đã chọn (2–3)");
-  const pick = mv.options[0];
-  m.voteMap("h", pick);
-  const tally = [...got].reverse().find((x) => x.t === "mapVote") as any;
-  assert.equal(tally.tally[pick], 1);
-  // rematch giữ người + đội + host
-  const n = m.rematch("sky_bank", () => {});
-  assert.equal(n.players.size, 1); assert.equal(n.hostId, "h"); assert.equal(n.map.id, "sky_bank"); assert.equal(n.state, "lobby");
+  assert.ok(mv?.auto && mv.options.length === 0);
+  // rematch giữ bản đồ + người + đội + host
+  const n = m.rematch(m.map.id, () => {});
+  assert.equal(n.players.size, 1); assert.equal(n.hostId, "h"); assert.equal(n.map.id, "harbor_sunset"); assert.equal(n.state, "lobby");
   m.destroy();
-  console.log("✅ vote map sau trận + rematch giữ người/host");
+  console.log("✅ tái đấu giữ map, người và chủ phòng");
 }
+const squad = new Match("SQUADS", "squad", "h0", true, PROFILES.hackathon_full, () => {});
+for (let i = 0; i < 8; i++) squad.addPlayer("h" + i, "Player" + i, "bear", false, () => {});
+assert.equal(typeof squad.addPlayer("extra", "Extra", "fox", false, () => {}), "string");
+assert.equal(squad.setTeam("h0", "h2", 3), false);
+const teamSizes = () => squad.vaults.map(v => [...squad.players.values()].filter(p => p.team === v.team).length);
+assert.deepEqual(teamSizes(), [4, 4]);
+squad.setRoom("h0", { mode: "duo", party: true });
+assert.deepEqual(teamSizes(), [2, 2, 2, 2]);
+squad.setRoom("h0", { mode: "squad" });
+assert.equal(squad.party, false);
+assert.deepEqual(teamSizes(), [4, 4]);
+for (const id of MAP_IDS) {
+  const map = mapForMode(MAPS[id], "squad");
+  assert.deepEqual(map.vaults, [MAPS[id].vaults[0], MAPS[id].vaults[2]]);
+  const grid = buildDropGrid(map);
+  assert.equal(grid.D.length, 2);
+  assert.ok(grid.cand.length > 0, id + " needs a drop reachable from both vaults");
+}
+squad.destroy();
+console.log("✅ 4v4: đủ tám chỗ, đổi đội hình, hai két và điểm thả trên 11 map");
 process.exit(0);

@@ -4,7 +4,7 @@ import { PROFILES, moverPos, MAPS } from "@bb/shared";
 import { Match } from "../src/match.ts";
 
 async function mk(map: any) {
-  const m = new Match("MECH" + map, "solo", "h", true, PROFILES.hackathon_full, () => {}, map);
+  const m = new Match("MECH" + map, "duo", "h", true, PROFILES.hackathon_full, () => {}, map);
   m.addPlayer("h", "H", "panda", false, () => {});
   await m.start("h");
   clearInterval((m as any).loop);

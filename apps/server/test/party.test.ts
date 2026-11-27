@@ -5,8 +5,8 @@ import { PARTY, PROFILES, type S2C } from "@bb/shared";
 import { Match } from "../src/match.ts";
 
 const got: S2C[] = [];
-let cur = new Match("PARTY1", "solo", "h0", false, PROFILES.hackathon_full, () => {});
-cur.party = true; cur.pool = ["harbor_sunset"] as never;
+let cur = new Match("PARTY1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
+cur.party = true;
 for (let i = 0; i < 4; i++) cur.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x));
 const wire = (m: Match) => { m.onRematch = (map) => { cur = m.rematch(map, () => {}); wire(cur); }; };
 wire(cur);

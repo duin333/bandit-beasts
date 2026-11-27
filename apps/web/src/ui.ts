@@ -2,7 +2,7 @@
 // Vanilla TS, mỗi màn là một hàm render vào #id tương ứng. Mọi chuỗi từ người chơi khác đều qua esc() (chống chèn HTML).
 import { openLayoutEditor } from "./layout";
 import type { RoomSettings } from "@bb/shared";
-import { frameCss, isCustomMapId, ANIMALS, MAPS, MAX_MAP_POOL, MODES, TEAM_COLORS, TEAM_NAMES, type AnimalId, type C2S, type MapId, type ModeId, type LiveInfo, type RoomInfo, type S2C, type Visibility } from "@bb/shared";
+import { frameCss, MAP_IDS, isCustomMapId, ANIMALS, MAPS, MODES, TEAM_COLORS, TEAM_NAMES, type AnimalId, type C2S, type MapId, type ModeId, type LiveInfo, type RoomInfo, type S2C, type Visibility } from "@bb/shared";
 import { animalFrames, animalThumb, mapThumb } from "./thumbs";
 import { applyPreset, saveGfx, saveSettings, setThermal, settings, type Quality } from "./settings";
 import { setVolumes, sfx, menuMusic } from "./audio";
@@ -15,7 +15,7 @@ export interface Host {
   toast(msg: string, kind?: "info" | "warn" | "good"): void;
   only(...ids: string[]): void;
   myId(): string;
-  applyMap(id: MapId): void;
+  applyMap(id: MapId, mode: ModeId): void;
   setSpectator(v: boolean): void;
   setShowcase(on: boolean): void;
   leaveRoom(): void;
@@ -26,17 +26,18 @@ const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
 const cleanName = (s: string) => s.replace(/[^\p{L}\p{N} _.\-]/gu, "").slice(0, 16);
 
 // ---------- Dữ liệu nháp (nhớ qua localStorage) ----------
-interface Draft { name: string; mode: ModeId; animal: AnimalId; maps: MapId[]; roomName: string; visibility: Visibility; password: string; bots: boolean; postVote: boolean; night: boolean; durationSec: number }
+interface Draft { name: string; mode: ModeId; animal: AnimalId; map: MapId; roomName: string; visibility: Visibility; password: string; bots: boolean; night: boolean; durationSec: number }
 const DURS: [number, string][] = [[300, "5 phút"], [600, "10 phút (mặc định)"], [900, "15 phút"], [1200, "20 phút"], [1800, "30 phút"], [0, "Không giới hạn — đến khi có đội thắng"]];
 const durSel = (cur: number, attr: string) => `<select ${attr}>${DURS.map(([v, l]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
 const KEY = "bb.draft";
 const draft: Draft = (() => {
-  const d: Draft = { name: localStorage.getItem("bb.name") ?? "", mode: "solo", animal: (localStorage.getItem("bb.animal") as AnimalId) || "bear", maps: ["harbor_sunset"], roomName: "", visibility: "public", password: "", bots: true, postVote: true, night: false, durationSec: 600 };
+  const d: Draft = { name: localStorage.getItem("bb.name") ?? "", mode: "squad", animal: (localStorage.getItem("bb.animal") as AnimalId) || "bear", map: "harbor_sunset", roomName: "", visibility: "public", password: "", bots: true, night: false, durationSec: 600 };
   try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* bỏ qua */ }
+  if (d.mode !== "duo") d.mode = "squad";
   if (!ANIMALS[d.animal]) d.animal = "bear";
-  const old = (d as unknown as { map?: MapId }).map;
-  d.maps = (Array.isArray(d.maps) ? d.maps : old ? [old] : []).filter((x) => !!MAPS[x]).slice(0, MAX_MAP_POOL);
-  if (!d.maps.length) d.maps = ["harbor_sunset"];
+  const legacy = d as Draft & { maps?: MapId[] };
+  d.map = (Array.isArray(legacy.maps) && legacy.maps.find(id => MAP_IDS.includes(id))) || (MAP_IDS.includes(d.map) ? d.map : "harbor_sunset");
+  delete legacy.maps;
   d.password = ""; // không lưu mật khẩu
   return d;
 })();
@@ -68,18 +69,14 @@ const confirmBox = (title: string, text: string) => modal<boolean>(`<h3>${esc(ti
 });
 
 // ---------- Card ----------
-const bars = (a: (typeof ANIMALS)[AnimalId]) => ([["Tốc độ", a.speed], ["Nhảy", a.jump], ["Tóm", a.grip], ["Nặng", a.mass], ["Bền", a.stamina]] as const)
-  .map(([n, v]) => `<div class="st"><span>${n}</span><i><b style="width:${v * 10}%"></b></i></div>`).join("");
-const animalCard = (id: AnimalId, sel: boolean, mini = false) => {
+const animalCard = (id: AnimalId, selected: boolean) => {
   const a = ANIMALS[id];
-  return `<div class="card3d ${sel ? "sel" : ""} ${mini ? "mini" : ""}" data-animal="${id}"><img class="thumb" src="${animalThumb(id, 0)}" alt="${esc(a.name)}" draggable="false" /><b>${esc(a.name)}</b><small>${esc(a.role)}</small>${mini ? "" : `<div class="stats">${bars(a)}</div><p class="passive">${esc(a.passive)}</p>`}</div>`;
+  const stats = [["Tốc độ", a.speed], ["Nhảy", a.jump], ["Tóm", a.grip], ["Nặng", a.mass], ["Bền", a.stamina]] as const;
+  return `<button type="button" class="card3d beast-card ${selected ? "sel" : ""}" data-animal="${id}" aria-pressed="${selected}">
+    <span class="beast-profile"><img class="thumb" src="${animalThumb(id, 0)}" alt="" draggable="false"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span>
+    <span class="beast-stats">${stats.map(([label, value]) => `<span class="beast-stat"><span>${label}</span><strong>${value}</strong><i style="--value:${value * 10}%"></i></span>`).join("")}</span>
+    <span class="beast-power"><strong>Nội tại</strong><span>${esc(a.passive)}</span></span></button>`;
 };
-/** Card bản đồ rời; `no` = thứ tự đã chọn (1–3), undefined = chưa chọn */
-const mapCard = (id: MapId, no?: number, locked = false, pk = false) =>
-  `<div class="card3d map ${no ? "sel" : ""} ${locked ? "locked" : ""} ${pk ? "pk" : ""}" data-map="${id}"><img class="thumb" src="${mapThumb(id)}" alt="" draggable="false" />${no ? `<i class="no">${no}</i>` : ""}<b>${esc(MAPS[id].name)}</b></div>`;
-/** Bật/tắt một map trong nhóm: tối đa MAX_MAP_POOL, luôn còn ít nhất 1 */
-const togglePool = (pool: MapId[], id: MapId): MapId[] =>
-  pool.includes(id) ? (pool.length > 1 ? pool.filter((x) => x !== id) : pool) : pool.length < MAX_MAP_POOL ? [...pool, id] : pool;
 /** Card thú xoay 360° khi rê chuột (12 khung dựng sẵn) */
 function wireSpin(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>(".card3d[data-animal]").forEach((el) => {
@@ -87,9 +84,10 @@ function wireSpin(root: HTMLElement) {
     const id = el.dataset.animal as AnimalId;
     let timer: ReturnType<typeof setInterval> | undefined;
     el.addEventListener("mouseenter", () => {
+      if (settings.reduceMotion) return;
       const fr = animalFrames(id, 0);
       let i = 0;
-      timer = setInterval(() => { i = (i + 1) % fr.length; img.src = fr[i]; }, 90);
+      timer = setInterval(() => { if (!el.isConnected) { clearInterval(timer); return; } i = (i + 1) % fr.length; img.src = fr[i]; }, 90);
     });
     el.addEventListener("mouseleave", () => { clearInterval(timer); img.src = animalThumb(id, 0); });
   });
@@ -138,20 +136,19 @@ function renderStep() {
   if (step === 1) {
     b.innerHTML = `<div class="quickrow"><button data-quick class="primary">${icon("play", 18)}Chơi ngay</button><button data-practice>${icon("fist", 18)}Luyện tập</button></div>
       <div class="field"><label>Tên của bạn</label><input id="pName" maxlength="16" placeholder="2–16 ký tự" value="${esc(draft.name)}" /></div>
-      <div class="cards sm pick">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === draft.animal, true)).join("")}</div>`;
+      <div class="beast-grid">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === draft.animal)).join("")}</div>`;
     const inp = b.querySelector<HTMLInputElement>("#pName")!;
     inp.addEventListener("input", () => { const c = cleanName(inp.value); if (c !== inp.value) inp.value = c; draft.name = c; saveDraft(); });
     inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") next(); });
     wireSpin(b);
-    b.querySelectorAll<HTMLElement>("[data-animal]").forEach((el) => el.addEventListener("click", () => { draft.animal = el.dataset.animal as AnimalId; saveDraft(); b.querySelectorAll(".card3d").forEach((c) => c.classList.toggle("sel", (c as HTMLElement).dataset.animal === draft.animal)); }));
+    b.querySelectorAll<HTMLElement>("[data-animal]").forEach((el) => el.addEventListener("click", () => { draft.animal = el.dataset.animal as AnimalId; saveDraft(); b.querySelectorAll(".card3d").forEach((c) => { const selected = (c as HTMLElement).dataset.animal === draft.animal; c.classList.toggle("sel", selected); c.setAttribute("aria-pressed", String(selected)); }); }));
   } else {
     b.innerHTML = `<div class="field"><label>Tên phòng</label><input id="rName" maxlength="24" placeholder="Phòng của ${esc(draft.name || "bạn")}" value="${esc(draft.roomName)}" /></div>
-      <div class="seg wide2" data-seg="mode">${(["solo", "duo"] as ModeId[]).map((m) => `<button data-mode="${m}" class="${draft.mode === m ? "on" : ""}">${icon("user", 16).repeat(MODES[m].teamSize)} ${m === "solo" ? "Solo 4×1" : "Duo 4×2"}</button>`).join("")}</div>
+      <div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((m) => `<button data-mode="${m}" class="${draft.mode === m ? "on" : ""}">${icon("user", 16)} ${m === "squad" ? "4v4" : "Duo 4×2"}</button>`).join("")}</div>
       <div class="seg wide2">${(["public", "private"] as Visibility[]).map((v) => `<button data-vis="${v}" class="${draft.visibility === v ? "on" : ""}">${icon(v === "public" ? "globe" : "lock", 16)} ${v === "public" ? "Public" : "Private"}</button>`).join("")}</div>
       <div class="field ${draft.visibility === "private" ? "" : "hidden"}"><label>Mật khẩu (4–20 ký tự)</label><input id="rPw" type="password" maxlength="20" autocomplete="off" value="${esc(draft.password)}" /></div>
       <details class="adv"><summary>Tuỳ chọn thêm</summary>
         <label class="chk"><input type="checkbox" id="rBots" ${draft.bots ? "checked" : ""} /> Bot</label>
-        <label class="chk"><input type="checkbox" id="rVote" ${draft.postVote ? "checked" : ""} /> Vote map</label>
         <label class="chk"><input type="checkbox" id="rNight" ${draft.night ? "checked" : ""} /> Đêm</label>
         <div class="field"><label>Thời gian trận</label>${durSel(draft.durationSec, "id=\"rDur\"")}</div>
       </details>
@@ -162,7 +159,6 @@ function renderStep() {
     b.querySelector<HTMLInputElement>("#rBots")!.addEventListener("change", (e) => { draft.bots = (e.target as HTMLInputElement).checked; saveDraft(); });
     b.querySelector<HTMLSelectElement>("#rDur")!.addEventListener("change", (e) => { draft.durationSec = Number((e.target as HTMLSelectElement).value); saveDraft(); });
     b.querySelector<HTMLInputElement>("#rNight")!.addEventListener("change", (e) => { draft.night = (e.target as HTMLInputElement).checked; saveDraft(); });
-    b.querySelector<HTMLInputElement>("#rVote")!.addEventListener("change", (e) => { draft.postVote = (e.target as HTMLInputElement).checked; saveDraft(); });
     b.querySelectorAll<HTMLElement>("[data-vis]").forEach((el) => el.addEventListener("click", () => { draft.visibility = el.dataset.vis as Visibility; saveDraft(); renderStep(); }));
     b.querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (e) => e.stopPropagation()));
   }
@@ -177,8 +173,8 @@ function next() {
     if (draft.visibility === "private" && (draft.password.length < 4 || draft.password.length > 20)) return host.toast("Phòng private cần mật khẩu 4–20 ký tự", "warn");
     host.setSpectator(false);
     host.send({
-      t: "create", name: draft.name, animal: draft.animal, mode: draft.mode, bots: draft.bots, map: draft.maps[0],
-      room: { name: draft.roomName.trim() || undefined, visibility: draft.visibility, password: draft.visibility === "private" ? draft.password : undefined, mapMode: "pick", maps: draft.maps, postMatchVote: draft.postVote, night: draft.night, durationSec: draft.durationSec },
+      t: "create", name: draft.name, animal: draft.animal, mode: draft.mode, bots: draft.bots, map: draft.map,
+      room: { name: draft.roomName.trim() || undefined, visibility: draft.visibility, password: draft.visibility === "private" ? draft.password : undefined, night: draft.night, durationSec: draft.durationSec },
     });
     return;
   }
@@ -244,7 +240,7 @@ function renderFind() {
   const list = rooms[tab];
   body.innerHTML = list.length ? list.map((r) => `<div class="room">
       ${r.map === "random" ? `<div class="mini dice">${icon("dice", 24)}</div>` : `<img class="mini" src="${mapThumb(r.map)}" alt="" />`}
-      <div class="rinfo"><b>${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b><small>Host: ${esc(r.host)} · ${r.mode === "solo" ? "Solo 4×1" : "Duo 4×2"} · ${r.map === "random" ? "Ngẫu nhiên" : esc(MAPS[r.map].name)}</small></div>
+      <div class="rinfo"><b>${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b><small>Host: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${r.map === "random" ? "Ngẫu nhiên" : esc(MAPS[r.map].name)}</small></div>
       <span class="cnt">${r.humans}/${r.maxHumans}</span><span class="state ${r.state}">${r.state === "lobby" ? "Đang chờ" : "Đang chơi"}</span>
       ${r.state === "lobby" ? `<button data-join="${r.code}" data-locked="${r.locked ? 1 : 0}" ${r.humans >= r.maxHumans ? "disabled" : ""}>Vào</button>` : `<button data-spec="${r.code}">Xem</button>`}</div>`).join("")
     : `<p class="empty">${tab === "public" ? "Chưa có phòng" : "Không có phòng cùng mạng"}</p>`;
@@ -269,7 +265,7 @@ function liveCard(r: LiveInfo, featured: boolean) {
     <div class="lthumb"><img src="${mapThumb(r.map)}" alt="" /><span class="ltime">${icon("clock", 12)} ${mmss(r.timeLeft)}</span>${featured ? `<span class="lbadge">${icon("star", 12)}Nổi bật</span>` : ""}</div>
     <div class="lbody">
       <b class="lname">${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b>
-      <small class="lmeta">Host: ${esc(r.host)} · ${r.mode === "solo" ? "Solo 4×1" : "Duo 4×2"} · ${esc(MAPS[r.map].name)}</small>
+      <small class="lmeta">Host: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${esc(MAPS[r.map].name)}</small>
       <div class="lscore">${r.banks.map((b, t) => `<span style="--c:${TEAM_COLORS[t]}">${icon("coin", 12)}${b}</span>`).join("")}</div>
       <div class="lhype" title="Hype"><i style="width:${hype}%"></i></div>
       <div class="lfoot"><span class="cnt">${icon("eye", 14)} ${r.viewers}</span><span class="state ${r.donate ? "lobby" : "playing"}">${r.donate ? "Có donate" : "Không donate"}</span><button class="primary" data-watch="${r.code}">Xem</button></div>
@@ -295,9 +291,9 @@ function renderSettings() {
   $(setIds.tabs).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === setTab));
   const b = $(setIds.body);
   const slider = (k: "master" | "music" | "sfx", label: string) => `<label class="row2">${label}<input type="range" min="0" max="1" step="0.05" data-k="${k}" value="${settings[k]}" style="--p:${settings[k] * 100}%" /><span>${Math.round(settings[k] * 100)}%</span></label>`;
-  const chk = (k: "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /> ${label}</label>`;
+  const chk = (k: "showMinimap" | "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /> ${label}</label>`;
   const FMT: Record<string, (v: number) => string> = { pct: (v) => `${Math.round(v * 100)}%`, x: (v) => `${v.toFixed(2)}×`, deg: (v) => `${Math.round(v)}°`, raw: (v) => String(v) };
-  const rng = (k: "renderScale" | "particles" | "fov" | "viewDist" | "motionBlurAmt" | "uiScale" | "touchScale", label: string, min: number, max: number, step: number, fmt: string) => `<label class="row2">${label}<input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}" data-fmt="${fmt}" value="${settings[k]}" style="--p:${((settings[k] - min) / (max - min)) * 100}%" /><span>${FMT[fmt](settings[k])}</span></label>`;
+  const rng = (k: "touchSensitivity" | "padDeadzone" | "renderScale" | "particles" | "fov" | "viewDist" | "motionBlurAmt" | "uiScale" | "touchScale", label: string, min: number, max: number, step: number, fmt: string) => `<label class="row2">${label}<input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}" data-fmt="${fmt}" value="${settings[k]}" style="--p:${((settings[k] - min) / (max - min)) * 100}%" /><span>${FMT[fmt](settings[k])}</span></label>`;
   const sel = (k: string, label: string, opts: [string, string][], cur: string | number) => `<label class="row2">${label}<select data-k="${k}">${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
   if (setTab === "audio") b.innerHTML = slider("master", "Tổng") + slider("music", "Nhạc") + slider("sfx", "Âm hiệu");
   else if (setTab === "gfx") b.innerHTML = `
@@ -316,14 +312,14 @@ function renderSettings() {
     ${chk("motionBlur", "Mờ chuyển động")}${settings.motionBlur ? rng("motionBlurAmt", "Độ mờ", 0.05, 1, 0.05, "pct") : ""}${chk("bloom", "Phát sáng")}${chk("grading", "Chỉnh màu & vignette")}${chk("ambient", "Bụi / đom đóm trong không khí")}
     ${rng("particles", "Hạt", 0.25, 2, 0.05, "x")}
     ${chk("thermal", "Chế độ chống nóng máy (nhẹ + 30 FPS)")}`;
-  else if (setTab === "ctrl") b.innerHTML = `<label class="row2">Độ nhạy chuột<input type="range" min="0.3" max="2.5" step="0.1" data-k="sensitivity" value="${settings.sensitivity}" style="--p:${((settings.sensitivity - 0.3) / 2.2) * 100}%" /><span>${settings.sensitivity.toFixed(1)}×</span></label>${chk("invertY", "Đảo trục dọc")}${matchMedia("(pointer:coarse)").matches ? chk("grabToggle", "Nút Chộp: chạm để giữ / chạm lại để thả") : ""}
+  else if (setTab === "ctrl") b.innerHTML = `<label class="row2">Độ nhạy chuột<input type="range" min="0.3" max="2.5" step="0.1" data-k="sensitivity" value="${settings.sensitivity}" style="--p:${((settings.sensitivity - 0.3) / 2.2) * 100}%" /><span>${settings.sensitivity.toFixed(1)}×</span></label>${matchMedia("(pointer:coarse)").matches ? rng("touchSensitivity", "Độ nhạy vuốt", 0.3, 2.5, 0.1, "x") : ""}${rng("padDeadzone", "Vùng chết cần analog", 0.05, 0.4, 0.01, "pct")}${chk("invertY", "Đảo trục dọc")}${matchMedia("(pointer:coarse)").matches ? chk("grabToggle", "Nút Chộp: chạm để giữ / chạm lại để thả") : ""}
     ${matchMedia("(pointer:coarse)").matches ? `<table class="keys">${([
       [icon("gamepad", 30), "Di chuyển: cần trái"],
       [icon("eye", 30), "Xoay camera: vuốt nửa phải màn hình"],
       [icon("fist", 30), "Đấm"],
       [icon("ed-move", 30), "Tóm / chuyền rương"],
       [`<span style="display:inline-block;transform:rotate(180deg)">${icon("ed-under", 30)}</span>`, "Nhảy"],
-      [icon("ed-under", 30), "Lặn"],
+      [icon("ed-under", 30), "Nhào lộn"],
       [icon("coin", 30), "Bán / cướp Kho Báu"],
       [icon("star", 30), "Emote"],
       [icon("list", 30), "Chat"],
@@ -336,7 +332,7 @@ function renderSettings() {
       [key("keyboard_shift", 28), "Chạy"],
       [key("mouse_left", 28) + key("keyboard_j", 28), "Đấm"],
       [key("mouse_right", 28) + key("keyboard_k", 28), "Tóm / chuyền"],
-      [key("keyboard_ctrl", 28) + key("keyboard_c", 28), "Lặn"],
+      [key("keyboard_ctrl", 28) + key("keyboard_c", 28), "Nhào lộn"],
       [key("keyboard_e", 28), "Bán / cướp"],
       [kc("G") + kc("Chuột giữa"), "Ping cho đồng đội"],
       [kc("Q"), "Giữ để mở chat nhanh, bấm 1 đến 8 để gửi"],
@@ -348,9 +344,9 @@ function renderSettings() {
     ] as const).map(([k, t]) => `<tr><td>${k}</td><td>${t}</td></tr>`).join("")}</table>
     <h4 class="gh">Tay cầm ${navigator.getGamepads?.().some((g) => g) ? "(đang kết nối)" : "(chưa phát hiện)"}</h4>
     <table class="keys">${([
-      [kc("Cần trái"), "Di chuyển"], [kc("Cần phải"), "Xoay camera"], [kc("A / ✕"), "Nhảy"], [kc("X / □"), "Đấm"], [kc("Y / △"), "Tóm"], [kc("B / ○"), "Lặn"], [kc("RB / R1"), "Chạy"], [kc("Start"), "Cài đặt trong trận"],
+      [kc("Cần trái"), "Di chuyển"], [kc("Cần phải"), "Xoay camera"], [kc("A / ✕"), "Nhảy"], [kc("X / □"), "Đấm"], [kc("Y / △"), "Tóm"], [kc("B / ○"), "Nhào lộn"], [kc("RB / R1"), "Chạy"], [kc("Start"), "Cài đặt trong trận"],
     ] as const).map(([k, t]) => `<tr><td>${k}</td><td>${t}</td></tr>`).join("")}</table>`}`;
-  else b.innerHTML = `<h4 class="gh">Thông tin</h4>${chk("showFps", "Hiện FPS và ping mạng")}${chk("telemetry", "Gửi số liệu hiệu năng ẩn danh khi hết trận (giúp tối ưu game)")}
+  else b.innerHTML = `<h4 class="gh">Thông tin</h4>${chk("showMinimap", "Hiện bản đồ nhỏ")}${chk("showFps", "Hiện FPS và ping mạng")}${chk("telemetry", "Gửi số liệu hiệu năng ẩn danh khi hết trận (giúp tối ưu game)")}
     <h4 class="gh">Phối hợp đội</h4>${chk("showPings", "Hiện ping của đồng đội")}${matchMedia("(pointer:coarse)").matches ? chk("touchSocial", "Hiện nút Ping và Chat nhanh") : ""}
     <h4 class="gh">Trong trận</h4>${chk("showBounty", "Hiện vương miện treo thưởng")}${chk("killcam", "Killcam sau khi rơi khỏi bản đồ")}
     <h4 class="gh">Bố cục</h4><button id="openLayout">Chỉnh vị trí và cỡ từng nút (máy tính và điện thoại)</button>${setIds.body === "mBody" && lobby?.host === host.myId() ? `<h4 class="gh">Công cụ chủ phòng</h4><div class="row-chk"><button id="hPause">Tạm dừng donate</button><button id="hResume">Mở lại donate</button><button id="hCancel">Huỷ dự đoán (hoàn điểm)</button><button id="hOverlay">Lấy link overlay OBS</button></div>` : ""}
@@ -385,7 +381,7 @@ export function showLobby(m: Lobby) {
   const first = current !== "lobby";
   lobby = m;
   if (first) { stack = ["title"]; current = "lobby"; host.only("lobby"); host.setShowcase(true); menuMusic(true); clearInterval(findTimer); }
-  if (MAPS[m.map]) host.applyMap(m.map);
+  if (MAPS[m.map]) host.applyMap(m.map, m.mode);
   renderLobby();
 }
 function renderLobby() {
@@ -394,34 +390,38 @@ function renderLobby() {
   const me = host.myId();
   const isHost = m.host === me;
   const mine = m.players.find((p) => p.id === me);
+  if (isHost && MAP_IDS.includes(m.map) && draft.map !== m.map) { draft.map = m.map; saveDraft(); }
   const size = MODES[m.mode].teamSize;
-  const pool = m.room.maps?.length ? m.room.maps : [m.map];
+  const teamIds = Array.from({ length: MODES[m.mode].teamCount }, (_, i) => i);
   $("lobbyCode").textContent = m.code;
   $("lobbyName").textContent = m.room.name;
   $("lobbyLock").innerHTML = m.locked ? icon("lock", 16) : "";
   // Card đội: nền = màu đội, chỉ avatar + tên + thú
-  const teams = [0, 1, 2, 3].map((t) => {
+  const teams = teamIds.map((t) => {
     const ps = m.players.filter((p) => p.team === t);
     const slots = Array.from({ length: size }, (_, i) => ps[i]);
-    return `<div class="tc t${t}">${slots.map((p) => p ? `<div class="slot">
+    return `<div class="tc t${t}"><div class="team-heading">${icon("flag", 14)}<b>${TEAM_NAMES[t]}</b><span>${ps.length}/${size}</span></div>${slots.map((p) => p ? `<div class="slot">
         <img class="av" src="${animalThumb(p.animal, t)}" alt="" /><div class="nm"><b><span style="${p.frame ? frameCss(p.frame) : ""}">${esc(p.name)}</span>${m.host === p.id ? icon("crown", 13) : ""}</b><small>${esc(ANIMALS[p.animal].name)}</small></div>
         <span class="rd">${p.ready && m.host !== p.id ? icon("check", 18) : ""}</span>
-        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="Kick">${icon("x", 14)}</button>${[0, 1, 2, 3].filter((x) => x !== t).map((x) => `<button class="tdot t${x}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
+        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="Kick">${icon("x", 14)}</button>${teamIds.filter((x) => x !== t).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
       : `<div class="slot empty">${m.room.bots ? icon("bot", 22) : ""}</div>`).join("")}</div>`;
   }).join("");
   $("teams4").innerHTML = teams;
 
-  const maps = [...(isCustomMapId(m.room.map) ? [m.room.map] : []), ...(Object.keys(MAPS) as MapId[])];
+  const maps = [...(isCustomMapId(m.room.map) ? [m.room.map] : []), ...MAP_IDS];
   const modeSec = isHost
-    ? `<div class="seg" data-seg="mode">${(["solo", "duo"] as ModeId[]).map((x) => `<button data-mode="${x}" class="${m.mode === x ? "on" : ""}">${x === "solo" ? "Solo 4×1" : "Duo 4×2"}</button>`).join("")}</div>`
-    : `<b>${m.mode === "solo" ? "Solo 4×1" : "Duo 4×2"}</b>`;
-  const partySec = isHost
+    ? `<div class="seg" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((x) => `<button data-mode="${x}" class="${m.mode === x ? "on" : ""}">${x === "squad" ? "4v4" : "Duo 4×2"}</button>`).join("")}</div>`
+    : `<b>${m.mode === "squad" ? "4v4" : "Duo 4×2"}</b>`;
+  const partySec = m.mode === "squad" ? "" : isHost
     ? `<label class="partybox ${m.room.party ? "on" : ""}"><input type="checkbox" data-party ${m.room.party ? "checked" : ""} /><span><b>Đại tiệc</b><small>Ba hiệp, mỗi hiệp ba phút. Đội thấp điểm nhất bị loại sau hiệp một và hai, đội thắng hiệp cuối là nhà vô địch.</small></span></label>`
     : m.room.party ? `<div class="partybox on"><span><b>Đại tiệc</b><small>Ba hiệp, đội thấp điểm nhất bị loại sau hiệp một và hai.</small></span></div>` : "";
-  const mapSec = `<div class="cards maps">${(isHost ? maps : pool).map((id) => mapCard(id, pool.indexOf(id) + 1 || undefined, !isHost, isHost)).join("")}</div>`;
+  const arena = MAPS[m.map];
+  const mapSec = `<div class="arena-picker"><img src="${mapThumb(m.map, m.mode)}" alt="" class="arena-preview"><div class="arena-info">
+    ${isHost ? `<label for="arenaChoice">Bản đồ</label><select id="arenaChoice">${maps.map(id => `<option value="${id}" ${id === m.map ? "selected" : ""}>${esc(MAPS[id].name)}</option>`).join("")}</select>` : `<b>${esc(arena.name)}</b>`}
+    <small>${esc(arena.tag)}</small></div></div>`;
   const roomSec = isHost
     ? `<div class="seg"><button data-vis="public" class="${m.room.visibility === "public" ? "on" : ""}">${icon("globe", 16)}Public</button><button data-vis="private" class="${m.room.visibility === "private" ? "on" : ""}">${icon("lock", 16)}Private</button>${m.room.visibility === "private" ? `<button data-pw title="Mật khẩu">${icon("key", 16)}</button>` : ""}</div>
-       <div class="row-chk"><label class="chk"><input type="checkbox" data-bots ${m.room.bots ? "checked" : ""} /> Bot</label><label class="chk"><input type="checkbox" data-pv ${m.room.postMatchVote ? "checked" : ""} /> Vote map</label><label class="chk"><input type="checkbox" data-night ${m.room.night ? "checked" : ""} /> Đêm</label></div>
+       <div class="row-chk"><label class="chk"><input type="checkbox" data-bots ${m.room.bots ? "checked" : ""} /> Bot</label><label class="chk"><input type="checkbox" data-night ${m.room.night ? "checked" : ""} /> Đêm</label></div>
        <div class="field"><label>Thời gian trận</label>${durSel(m.room.durationSec ?? 600, "data-dur")}</div>
        <h4>Donate và streamer</h4>
        <div class="row-chk"><label class="chk"><input type="checkbox" data-don ${m.room.donate !== false ? "checked" : ""} /> Nhận donate</label><label class="chk"><input type="checkbox" data-donname ${m.room.donateName !== false ? "checked" : ""} /> Hiện tên</label><label class="chk"><input type="checkbox" data-donmsg ${m.room.donateMsg !== false ? "checked" : ""} /> Hiện tin nhắn</label></div>
@@ -429,9 +429,9 @@ function renderLobby() {
        <button data-ovl>Lấy link overlay OBS</button>`
     : `<b>${m.room.visibility === "public" ? "Public" : "Private"}${m.room.bots ? " · Bot" : ""} · ${(m.room.durationSec ?? 600) > 0 ? Math.round((m.room.durationSec ?? 600) / 60) + " phút" : "Không giới hạn"}</b>`;
   const secs: Record<LobbyTab, string> = {
-    match: modeSec + partySec + `<h4>Map</h4>` + mapSec,
+    match: modeSec + mapSec + partySec,
     room: roomSec,
-    beast: `<div class="cards sm">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === mine?.animal, true)).join("")}</div>`,
+    beast: lobbyTab !== "beast" ? "" : `<div class="beast-grid">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === mine?.animal)).join("")}</div>`,
   };
   const TAB_NAMES: Record<LobbyTab, string> = { match: "Trận đấu", room: "Phòng", beast: "Thú" };
   const side = $("lobbySide");
@@ -443,10 +443,7 @@ function renderLobby() {
   body.querySelectorAll<HTMLElement>("[data-kick]").forEach((b) => b.addEventListener("click", () => s({ t: "kick", playerId: b.dataset.kick! })));
   body.querySelectorAll<HTMLElement>("[data-mv]").forEach((b) => b.addEventListener("click", () => s({ t: "setTeam", playerId: b.dataset.mv!, team: Number(b.dataset.team) })));
   body.querySelectorAll<HTMLElement>("[data-mode]").forEach((b) => b.addEventListener("click", () => s({ t: "setRoom", patch: { mode: b.dataset.mode as ModeId } })));
-  if (isHost) side.querySelectorAll<HTMLElement>(".cards.maps [data-map]").forEach((b) => b.addEventListener("click", () => {
-    const next = togglePool(pool, b.dataset.map as MapId);
-    if (next.length !== pool.length || next[0] !== pool[0]) s({ t: "setRoom", patch: { maps: next } });
-  }));
+  side.querySelector<HTMLSelectElement>("#arenaChoice")?.addEventListener("change", (e) => s({ t: "setRoom", patch: { map: (e.target as HTMLSelectElement).value as MapId } }));
   body.querySelectorAll<HTMLElement>("[data-vis]").forEach((b) => b.addEventListener("click", async () => {
     const v = b.dataset.vis as Visibility;
     if (v === "private") { const pw = await askPassword("Đặt mật khẩu (4–20 ký tự)"); if (!pw) return; s({ t: "setRoom", patch: { visibility: "private", password: pw } }); }
@@ -463,7 +460,6 @@ function renderLobby() {
   body.querySelector<HTMLInputElement>("[data-donmsg]")?.addEventListener("change", (e) => setR({ donateMsg: (e.target as HTMLInputElement).checked }));
   body.querySelector<HTMLInputElement>("[data-donpct]")?.addEventListener("change", (e) => setR({ donatePct: Number((e.target as HTMLInputElement).value) }));
   body.querySelector<HTMLElement>("[data-ovl]")?.addEventListener("click", () => s({ t: "hostCmd", cmd: "overlayLink" }));
-  body.querySelector<HTMLInputElement>("[data-pv]")?.addEventListener("change", (e) => s({ t: "setRoom", patch: { postMatchVote: (e.target as HTMLInputElement).checked } }));
   side.querySelectorAll<HTMLElement>(".card3d[data-animal]").forEach((b) => b.addEventListener("click", () => { draft.animal = b.dataset.animal as AnimalId; saveDraft(); s({ t: "pickAnimal", animal: draft.animal }); }));
   $("btnStart").classList.toggle("hidden", !isHost);
   $("btnReady").classList.toggle("hidden", isHost);
@@ -471,21 +467,16 @@ function renderLobby() {
   $("btnReady").classList.toggle("on", !!mine?.ready);
 }
 
-// ---------- KẾT THÚC: vote map ----------
-let voteEnd = 0, voteTimer: ReturnType<typeof setInterval> | undefined, myVote: string | null = null;
+// ---------- Kết thúc trận ----------
+let voteTimer: ReturnType<typeof setInterval> | undefined;
 export function showMapVote(m: Extract<S2C, { t: "mapVote" }>) {
   const box = $("mapVote");
   box.classList.remove("hidden");
-  if (m.endsAt > 0) { voteEnd = performance.now() + m.endsAt * 1000; myVote = null; }
+  const end = performance.now() + m.endsAt * 1000;
   clearInterval(voteTimer);
   const paint = () => {
-    const left = Math.max(0, Math.ceil((voteEnd - performance.now()) / 1000));
-    if (m.auto || !m.options.length) { box.innerHTML = `<h3>Trận kế tiếp <b>${left}s</b></h3>`; return; }
-    box.innerHTML = `<h3>Vote map <b>${left}s</b></h3><div class="cards maps">${m.options.map((o) => {
-      const n = m.tally[o] ?? 0;
-      return `<div class="vwrap">${mapCard(o).replace('class="card3d map', `class="card3d map ${myVote === o ? "sel" : ""}`)}<span class="tally">${n || ""}</span></div>`;
-    }).join("")}</div>`;
-    box.querySelectorAll<HTMLElement>("[data-map]").forEach((el) => el.addEventListener("click", () => { myVote = el.dataset.map!; host.send({ t: "voteMap", map: myVote as MapId }); paint(); }));
+    const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+    box.innerHTML = `<h3>Trận kế tiếp <b>${left}s</b></h3>`;
   };
   paint();
   voteTimer = setInterval(paint, 500);

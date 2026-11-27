@@ -8,7 +8,7 @@ import WebSocket from "ws";
 
 const PORT = 28000 + Math.floor(Math.random() * 1500);
 const dir = mkdtempSync(join(tmpdir(), "bbq-"));
-const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url).pathname,
+const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url),
   env: { ...process.env, PORT: String(PORT), REPLAY_DIR: dir, DATA_DIR: dir, PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; child.stdout.on("data", (d) => (log += d)); child.stderr.on("data", (d) => (log += d));
 const done = (e?: unknown) => { child.kill("SIGKILL"); if (e) { console.error(log); throw e; } };
@@ -30,9 +30,10 @@ try {
   assert.equal(lb.code, la.code, "B phải ghép vào phòng của A");
   const st = await a.wait("start", 15000);
   assert.ok(Date.now() - t0 < 10000, "vào trận trong dưới 10 giây, mất " + (Date.now() - t0) + "ms");
-  assert.equal(st.mode, "solo");
+  assert.equal(st.mode, "squad");
   const lastLobby = [...a.msgs].reverse().find((x) => x.t === "lobby");
-  assert.ok(lastLobby.players.length >= 4, "bot lấp chỗ: " + lastLobby.players.length);
+  assert.deepEqual([0, 1].map(team => lastLobby.players.filter((p: { team: number }) => p.team === team).length), [4, 4]);
+  assert.equal(st.target, 3);
   // luyện tập: phòng riêng, tự bắt đầu, không bị C ghép
   c.send({ t: "practice", name: "Gamma", animal: "cat" });
   const lc = await c.wait("lobby");

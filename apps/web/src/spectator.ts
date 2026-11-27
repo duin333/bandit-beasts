@@ -90,6 +90,7 @@ export class Spectator {
     this.active = on;
     this.root.classList.toggle("hidden", !on);
     if (!on) { this.setMode("follow"); this.qs.clear(); this.bets.clear(); this.results.clear(); this.render(); cancelAnimationFrame(this.raf); return; }
+    this.root.querySelectorAll<HTMLElement>("[data-cheer]").forEach(b => b.classList.toggle("hidden", Number(b.dataset.cheer) >= this.vaults().length));
     this.last = null; this.lastAct = 0; this.act(true);
     cancelAnimationFrame(this.raf); this.loopT = performance.now(); this.raf = requestAnimationFrame(this.loop);
   }

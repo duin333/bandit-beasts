@@ -25,6 +25,7 @@ export const TOY = defineMap({
     // khối xếp hình ở giữa
     stand("platform", 0, 0, 10, 10, 1.4, 0, { c: "#ffd23f" }),
     stand("block", 0, 0, 3.4, 3.4, 3.4, 1.4, { m: "toy/item-box" }),
+    ...stairs(0, -8, "z", 1, 4, 4, 0.35, 0.75, 0, "stair", { c: "#eba965" }).flatMap(sym4),
   ],
   props: [
     ...sym4p({ a: "toy/gate-finish", p: [-44, 0, -36], s: 8, ry: 0 }),

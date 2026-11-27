@@ -6,10 +6,10 @@ import { saveCommunityMap } from "./custommaps.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import {
-  ANIMALS, AUGMENTS, CHAT_MAX, MAX_MAP_POOL, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAPS, MODES,
-  PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_COUNT, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
+  mapForMode, ANIMALS, AUGMENTS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES,
+  PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
   derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, resolveStats, rng, steerK, withAck,
-  type AnimalId, type EmoteId, type MapMode, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
+  type AnimalId, type EmoteId, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
   type BoxDef,
   hitZone, poseAt, rewindTime, POSE_HISTORY_SEC, type Pose,
@@ -159,7 +159,8 @@ export class Match {
     private onEmpty: () => void,
     mapId: MapId = "harbor_sunset",
   ) {
-    this.map = MAPS[mapId] ?? MAPS.harbor_sunset;
+    this.map = mapForMode(Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS.harbor_sunset, mode);
+    this.vaults.length = this.teamCount;
     this.durationSec = Number(process.env.MATCH_SECONDS) || MODES[mode].durationSec;
     this.target = OBJECTIVE.winCount;
     this.seedCommit = createHash("sha256").update(`${this.salt}:${this.seed}`).digest("hex");
@@ -170,8 +171,6 @@ export class Match {
   // ---------- Cài đặt phòng ----------
   roomName = "";
   visibility: Visibility = "public";
-  mapMode: MapMode = "pick";
-  postMatchVote = true;
   night = false;
   /** Thời gian trận host chọn: 0 = vô hạn, mặc định 10 phút */
   matchSec = 600;
@@ -181,10 +180,6 @@ export class Match {
   /** index.ts gắn vào: tạo trận mới trong cùng phòng sau khi vote map */
   onRematch?: (map: MapId) => void;
   private voteTimer?: NodeJS.Timeout;
-  /** Nhóm bản đồ host chọn, tối đa MAX_MAP_POOL; trận đầu = pool[0] */
-  pool: MapId[] = [];
-  private mapVotes = new Map<string, MapId>();
-  private voteOptions: MapId[] = [];
 
   get locked() { return !!this.passHash; }
   setPassword(pw: string | null | undefined) {
@@ -198,33 +193,33 @@ export class Match {
     return timingSafeEqual(h, this.passHash);
   }
   settings(): RoomSettings {
-    return { name: this.roomName, visibility: this.visibility, mapMode: this.mapMode, map: this.map.id, maps: this.pool.length ? this.pool : [this.map.id], mode: this.mode, bots: this.fillBots, postMatchVote: this.postMatchVote, night: this.night, party: this.party, customMap: this.customSpec ?? undefined, durationSec: this.matchSec, donate: this.donate.on, donatePct: this.donate.pct, donateName: this.donate.showName, donateMsg: this.donate.showMsg };
+    return { name: this.roomName, visibility: this.visibility, mapMode: "pick", map: this.map.id, maps: [this.map.id], mode: this.mode, bots: this.fillBots, postMatchVote: false, night: this.night, party: this.party, customMap: this.customSpec ?? undefined, durationSec: this.matchSec, donate: this.donate.on, donatePct: this.donate.pct, donateName: this.donate.showName, donateMsg: this.donate.showMsg };
   }
   hostName() { return this.players.get(this.hostId)?.name ?? "—"; }
-  get maxHumans() { return TEAM_COUNT * this.teamSize; }
+  get maxHumans() { return this.teamCount * this.teamSize; }
 
   /** Chỉ host, chỉ khi còn ở lobby. Trả chuỗi lỗi nếu bị từ chối. */
   setRoom(by: string, patch: Partial<RoomSettings> & { password?: string | null }): string | null {
     if (this.state !== "lobby" || by !== this.hostId) return "Chỉ chủ phòng mới đổi được";
+    const visibility = patch.visibility ?? this.visibility;
+    const pw = patch.password;
+    if (pw != null && pw !== "" && (typeof pw !== "string" || pw.length < 4 || pw.length > 20)) return "Mật khẩu 4–20 ký tự";
+    if (visibility === "private" && !(pw === undefined ? this.locked : pw)) return "Phòng private cần mật khẩu 4–20 ký tự";
+    // Older clients send a list. Keep one arena and accept custom maps via their validated spec.
+    const selectable = (id: MapId) => MAP_IDS.includes(id) || id === this.map.id;
+    const selected = patch.map ?? (Array.isArray(patch.maps) ? patch.maps.find(selectable) : undefined);
+    if ((patch.map || patch.maps) && (!selected || !selectable(selected))) return "Chọn ít nhất 1 bản đồ";
+    const custom = patch.customMap == null ? null : validateCustomSpec(patch.customMap);
+    if (custom && !custom.ok) return "Bản đồ không hợp lệ: " + custom.errors.slice(0, 3).join("; ");
+
     if (patch.name !== undefined) this.roomName = String(patch.name).replace(/[<>]/g, "").trim().slice(0, 24) || this.roomName;
-    if (patch.visibility === "public" || patch.visibility === "private") {
-      if (patch.visibility === "private" && !this.locked && !(typeof patch.password === "string" && patch.password.length >= 4)) return "Phòng private cần mật khẩu 4–20 ký tự";
-      this.visibility = patch.visibility;
-      if (patch.visibility === "public" && patch.password === undefined) this.setPassword(null);
+    if (visibility === "public" || visibility === "private") this.visibility = visibility;
+    if (pw !== undefined || patch.visibility === "public") this.setPassword(pw);
+    if (selected && selected !== this.map.id) {
+      this.map = MAPS[selected];
+      this.customSpec = null;
     }
-    if (patch.password !== undefined) {
-      if (patch.password === null || patch.password === "") { if (this.visibility === "private") return "Phòng private cần mật khẩu"; this.setPassword(null); }
-      else if (patch.password.length < 4 || patch.password.length > 20) return "Mật khẩu 4–20 ký tự";
-      else this.setPassword(patch.password);
-    }
-    if (patch.mapMode === "random" || patch.mapMode === "pick") this.mapMode = patch.mapMode;
-    if (Array.isArray(patch.maps)) {
-      const ids = [...new Set(patch.maps.filter((x): x is MapId => !!MAPS[x as MapId]))].slice(0, MAX_MAP_POOL);
-      if (!ids.length) return "Chọn ít nhất 1 bản đồ";
-      this.pool = ids; this.map = MAPS[ids[0]]; this.customSpec = null;
-    } else if (patch.map && MAPS[patch.map]) { this.map = MAPS[patch.map]; this.pool = [patch.map]; if (patch.customMap === undefined) this.customSpec = null; }
     if (typeof patch.bots === "boolean") this.fillBots = patch.bots;
-    if (typeof patch.postMatchVote === "boolean") this.postMatchVote = patch.postMatchVote;
     if (typeof patch.night === "boolean") this.night = patch.night;
     if (typeof patch.party === "boolean") this.party = patch.party;
     if (typeof patch.donate === "boolean") this.donate.on = patch.donate;
@@ -232,23 +227,22 @@ export class Match {
     if (typeof patch.donateName === "boolean") this.donate.showName = patch.donateName;
     if (typeof patch.donateMsg === "boolean") this.donate.showMsg = patch.donateMsg;
     if (typeof patch.durationSec === "number" && (patch.durationSec === 0 || (patch.durationSec >= 120 && patch.durationSec <= 3600))) this.matchSec = Math.round(patch.durationSec);
-    if (patch.customMap !== undefined) {
-      if (patch.customMap === null) { if (this.customSpec) { this.customSpec = null; this.map = MAPS.harbor_sunset; this.pool = [this.map.id]; } }
-      else {
-        const v = validateCustomSpec(patch.customMap);
-        if (!v.ok) return "Bản đồ không hợp lệ: " + v.errors.slice(0, 3).join("; ");
-        this.customSpec = v.spec;
-        const def = registerCustomMap(v.spec);
-        this.map = def; this.pool = [def.id]; this.mapMode = "pick";
-      }
+    if (custom?.ok) {
+      this.customSpec = custom.spec;
+      this.map = registerCustomMap(custom.spec);
+    } else if (patch.customMap === null && this.customSpec) {
+      this.customSpec = null;
+      this.map = MAPS.harbor_sunset;
     }
-    if (patch.mode && patch.mode !== this.mode && (patch.mode === "solo" || patch.mode === "duo")) {
+    if (patch.mode && patch.mode !== this.mode && (patch.mode === "squad" || patch.mode === "duo")) {
       const humans = [...this.players.values()];
-      if (humans.length > TEAM_COUNT * MODES[patch.mode].teamSize) return "Đang có quá nhiều người cho chế độ này";
       this.mode = patch.mode;
-      const counts = [0, 0, 0, 0];
-      for (const p of humans) { const t = counts.findIndex((c) => c < this.teamSize); p.team = t; counts[t]++; }
+      const counts = Array<number>(this.teamCount).fill(0);
+      for (const p of humans) { const t = counts.indexOf(Math.min(...counts)); p.team = t; counts[t]++; }
     }
+    if (this.mode === "squad") this.party = false;
+    this.map = mapForMode(MAPS[this.map.id], this.mode);
+    this.vaults = this.map.vaults.map((_, team) => ({ team, bank: 0, crackedUntil: 0 }));
     this.broadcastLobby();
     return null;
   }
@@ -266,7 +260,7 @@ export class Match {
   setTeam(by: string, id: string, team: number): boolean {
     if (this.state !== "lobby" || by !== this.hostId) return false;
     const p = this.players.get(id);
-    if (!p || !Number.isInteger(team) || team < 0 || team >= TEAM_COUNT) return false;
+    if (!p || !Number.isInteger(team) || team < 0 || team >= this.teamCount) return false;
     if ([...this.players.values()].filter((o) => o.team === team && o !== p).length >= this.teamSize) return false;
     p.team = team;
     this.broadcastLobby();
@@ -287,48 +281,19 @@ export class Match {
     this.broadcastLobby();
   }
 
-  // ---------- Vote map sau trận ----------
-  private beginMapVote() {
-    const pool = (this.pool.length ? this.pool : [this.map.id]).slice(0, MAX_MAP_POOL);
-    const auto = !this.postMatchVote || this.mapMode === "random" || pool.length < 2;
-    this.voteOptions = auto ? [] : pool;
-    this.mapVotes.clear();
-    const secs = auto ? 8 : 15;
-    this.broadcast({ t: "mapVote", options: this.voteOptions, endsAt: secs, tally: {}, auto });
-    this.voteTimer = setTimeout(() => this.resolveMapVote(), secs * 1000);
-  }
-
-  voteMap(id: string, map: MapId) {
-    if (this.state !== "ended" || !this.voteOptions.length || !this.players.has(id) || this.players.get(id)!.bot) return;
-    if (!this.voteOptions.includes(map)) return;
-    this.mapVotes.set(id, map);
-    const tally: Record<string, number> = {};
-    for (const v of this.mapVotes.values()) tally[v] = (tally[v] ?? 0) + 1;
-    this.broadcast({ t: "mapVote", options: this.voteOptions, endsAt: 0, tally, auto: false });
-  }
-
-  private resolveMapVote() {
-    this.voteTimer = undefined;
-    if (this.state !== "ended") return;
-    const all = Object.keys(MAPS) as MapId[];
-    const pool = this.pool.length ? this.pool : [this.map.id];
-    let next: MapId;
-    if (this.mapMode === "random") next = all[Math.floor(Math.random() * all.length)];
-    else if (this.voteOptions.length) {
-      const tally = new Map<MapId, number>();
-      for (const v of this.mapVotes.values()) tally.set(v, (tally.get(v) ?? 0) + 1);
-      const max = Math.max(0, ...tally.values());
-      const top = max ? [...tally].filter(([, n]) => n === max).map(([k]) => k) : this.voteOptions;
-      next = top[Math.floor(Math.random() * top.length)];
-    } else next = pool.length > 1 ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
-    this.broadcast({ t: "nextMatch", map: next });
-    this.onRematch?.(next);
+  private scheduleRematch() {
+    const secs = 8;
+    this.broadcast({ t: "mapVote", options: [], endsAt: secs, tally: {}, auto: true });
+    this.voteTimer = setTimeout(() => {
+      this.broadcast({ t: "nextMatch", map: this.map.id });
+      this.onRematch?.(this.map.id);
+    }, secs * 1000);
   }
 
   /** Dựng trận mới trong cùng phòng, giữ người, giữ cài đặt, đội cũ */
   rematch(mapId: MapId, onEmpty: () => void): Match {
     const n = new Match(this.code, this.mode, this.hostId, this.fillBots, this.profile, onEmpty, mapId);
-    n.roomName = this.roomName; n.visibility = this.visibility; n.mapMode = this.mapMode; n.pool = this.pool; n.postMatchVote = this.postMatchVote; n.night = this.night; n.party = this.party; n.customSpec = this.customSpec; n.matchSec = this.matchSec; n.ipKey = this.ipKey;
+    n.roomName = this.roomName; n.visibility = this.visibility; n.night = this.night; n.party = this.party; n.customSpec = this.customSpec; n.practice = this.practice; n.matchSec = this.matchSec; n.ipKey = this.ipKey;
     n.donate = { ...this.donate, paused: false }; n.overlayKey = this.overlayKey; n.region = this.region; n.ratingKeys = this.ratingKeys; n.overlays = this.overlays; for (const o of n.overlays.values()) n.crowd.joinOverlay(o); n.passSalt = this.passSalt; n.passHash = this.passHash; n.onRematch = this.onRematch;
     const bench = [...this.psBench];
     const keepBench = !!this.ps; // Đại tiệc còn tiếp: đội bị loại ngồi ghế khán giả
@@ -352,13 +317,14 @@ export class Match {
     return n;
   }
 
+  get teamCount() { return MODES[this.mode].teamCount; }
   get teamSize() { return MODES[this.mode].teamSize; }
   humans() { return [...this.players.values()].filter((p) => !p.bot); }
 
   // ---------- Lobby ----------
   addPlayer(id: string, name: string, animal: AnimalId, bot: boolean, send: (m: S2C) => void, preferTeam?: number): Player | string {
     if (this.state !== "lobby") return "Trận đã bắt đầu";
-    const counts = [0, 0, 0, 0];
+    const counts = Array<number>(this.teamCount).fill(0);
     for (const p of this.players.values()) counts[p.team]++;
     const team = preferTeam !== undefined && counts[preferTeam] < this.teamSize ? preferTeam : counts.indexOf(Math.min(...counts));
     if (counts[team] >= this.teamSize) return "Phòng đã đầy";
@@ -504,28 +470,25 @@ export class Match {
   // ---------- Bắt đầu trận ----------
   async start(by: string) {
     if (this.state !== "lobby" || by !== this.hostId) return;
+    await RAPIER.init();
+    if (this.state !== "lobby" || by !== this.hostId) return;
     if (this.fillBots) {
       const animals = Object.keys(ANIMALS) as AnimalId[];
       let n = 1;
-      for (let team = 0; team < TEAM_COUNT; team++) {
+      for (let team = 0; team < this.teamCount; team++) {
         if (this.ps?.eliminated.includes(team)) continue; // đội đã bị loại: không thêm bot
         while ([...this.players.values()].filter((p) => p.team === team).length < this.teamSize) {
-          const p = this.addPlayer(`bot-${n}`, `Bot ${n}`, animals[(n * 3 + team) % animals.length], true, () => {}) as Player;
-          p.team = team;
+          this.addPlayer(`bot-${n}`, `Bot ${n}`, animals[(n * 3 + team) % animals.length], true, () => {}, team);
           n++;
         }
       }
     }
-    if (this.party && !this.ps) { // Đại tiệc: chọn 3 map khác nhau (ưu tiên pool của phòng), hiệp 1 bắt đầu
-      const all = Object.keys(MAPS) as MapId[];
-      const maps: MapId[] = [...new Set([...(this.pool.length ? this.pool : [this.map.id])])].slice(0, PARTY.rounds);
-      const rest = all.filter((m) => !maps.includes(m));
-      while (maps.length < PARTY.rounds && rest.length) maps.push(rest.splice(Math.floor(this.rand() * rest.length), 1)[0]);
+    if (this.party && !this.ps) {
+      const maps = Array<MapId>(PARTY.rounds).fill(this.map.id);
       this.ps = { round: 1, maps, eliminated: [], acc: new Map() }; this.partyHost = this.hostId;
     }
     if (this.ps) this.map = MAPS[this.ps.maps[this.ps.round - 1]];
-    else if (this.mapMode === "random") { const ids = Object.keys(MAPS) as MapId[]; this.map = MAPS[ids[Math.floor(this.rand() * ids.length)]]; }
-    await RAPIER.init();
+    this.map = mapForMode(this.map, this.mode);
     this.world = new RAPIER.World({ x: 0, y: PHYS.gravity, z: 0 });
     this.world.timestep = 1 / TICK_HZ;
     for (const b of this.map.boxes) {
@@ -551,8 +514,7 @@ export class Match {
       };
       return { shut: lv.shut.map((b) => mk(b, true)), open: lv.open.map((b) => mk(b, false)) };
     });
-    let idx = 0;
-    for (const p of this.players.values()) this.spawn(p, idx++);
+    for (const p of this.players.values()) this.spawn(p);
     if (!process.env.MATCH_SECONDS) this.durationSec = this.ps ? PARTY.roundSec : this.matchSec > 0 ? this.matchSec : Infinity;
     this.state = "playing";
     if (this.customSpec) saveCommunityMap(this.customSpec, this.players.get(this.hostId)?.name ?? "");
@@ -566,7 +528,7 @@ export class Match {
       const a = AUGMENTS.find((x) => x.id === id);
       if (!a) continue;
       if (a.scope === "map") this.mapMods.push(...a.modifiers);
-      else for (let t = 0; t < TEAM_COUNT; t++) this.teamMods[t].push(...a.modifiers);
+      else for (let t = 0; t < this.teamCount; t++) this.teamMods[t].push(...a.modifiers);
       this.usedAug.add(id);
     }
     if (dbg.length) { this.recomputeStats(); console.log("[debug] bật sẵn lõi:", dbg.join(",")); }
@@ -602,16 +564,18 @@ export class Match {
     this.onEmpty();
   }
 
-  private spawn(p: Player, slot = 0) {
+  private spawn(p: Player) {
     const [sx, sy, sz] = this.map.spawns[p.team];
-    const off = (slot % 2) * 1.5;
+    const slot = [...this.players.values()].filter(other => other.team === p.team).indexOf(p);
+    const x = sx + ((slot % 2) - 0.5) * 1.6;
+    const z = sz + (Math.floor(slot / 2) - 0.5) * 1.6;
     if (!p.body) {
       p.body = this.world.createRigidBody(
-        RAPIER.RigidBodyDesc.dynamic().setTranslation(sx + off, sy, sz + off).lockRotations().setLinearDamping(0).setAngularDamping(1).setCcdEnabled(true),
+        RAPIER.RigidBodyDesc.dynamic().setTranslation(x, sy, z).lockRotations().setLinearDamping(0).setAngularDamping(1).setCcdEnabled(true),
       );
       this.rebuildCollider(p);
     } else {
-      p.body.setTranslation({ x: sx + off, y: sy, z: sz + off }, true);
+      p.body.setTranslation({ x, y: sy, z }, true);
       p.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       p.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
       p.body.lockRotations(true, true);
@@ -796,6 +760,7 @@ export class Match {
     }
     this.updateEconomy(dt);
     this.tr.update(dt);
+    if (this.state !== "playing") return;
     this.updateBounty();
     this.updateVotes();
 
@@ -980,7 +945,7 @@ export class Match {
         if (o === p || o.team === p.team || p.diveHit.has(o.id) || !o.body?.isEnabled()) continue;
         if (dist2(this.pos(o), t) < (1.3 * p.colliderScale) ** 2 && Math.abs(this.pos(o).y - t.y) < 1.5) {
           p.diveHit.add(o.id);
-          this.hit(p, o, fwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8);
+          if (!this.hit(p, o, fwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8)) continue;
           const dd = p.animal === "bull" ? 0.8 : passive(p.animal).diveDaze;
           if (dd) this.daze(o, p, dd);
         }
@@ -1039,7 +1004,7 @@ export class Match {
     const target = this.findInFront(p, fwd, PHYS.punchRange * p.colliderScale, true);
     this.stats.punches++;
     if (!target) return;
-    this.hit(p, target, fwd, PHYS.punchImpulse * mul, 1);
+    if (!this.hit(p, target, fwd, PHYS.punchImpulse * mul, 1)) return;
     // Vùng trúng theo độ cao tương đối tại thời điểm đã tua (hitbox đầu/thân/chân)
     const tp = poseAt(target.hist, rewindTime(this.time, p.viewTime)) ?? this.pos(target);
     const zone = hitZone(this.pos(p).y, tp.y, target.colliderScale, !grounded && p.body!.linvel().y < 0);
@@ -1049,7 +1014,7 @@ export class Match {
     }
   }
   private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number) {
-    if (this.isDead(to)) return;
+    if (this.isDead(to)) return false;
     // Chảo: đỡ 1 cú từ phía trước, phản choáng người đánh
     if (this.time < to.panUntil && from.team !== to.team) {
       const by = to.input.by ?? to.input.yaw, fx = Math.sin(by), fz = Math.cos(by);
@@ -1058,7 +1023,7 @@ export class Match {
         this.emit("shield", to.body!.translation(), to.id);
         this.daze(from, to, WEAPONS.pan.counterDazeSec);
         if (!to.bot) to.send({ t: "toast", msg: "🍳 Chảo đỡ được cú đấm!", kind: "good" });
-        return;
+        return false;
       }
     }
     const b = to.body!;
@@ -1067,7 +1032,7 @@ export class Match {
     const v = b.linvel();
     b.setLinvel({ x: v.x + dir.x * dv, y: Math.max(v.y, 0) + 2.5 * up, z: v.z + dir.z * dv }, true);
     this.emit("hit", b.translation(), to.id, Math.round(force));
-    if (from.team === to.team) return; // đồng đội: đẩy được nhưng không gây daze
+    if (from.team === to.team) return true; // đồng đội: đẩy được nhưng không gây daze
     if (this.teamStats[to.team].clone && to.treasure != null && this.time >= to.cloneCd) {
       to.cloneCd = this.time + 30;
       const tp = this.pos(to);
@@ -1078,6 +1043,7 @@ export class Match {
     to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
     const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
     if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+    return true;
   }
 
   daze(p: Player, by?: Player, duration?: number) {
@@ -1188,12 +1154,10 @@ export class Match {
       // gửi két đội mình
       const [vx, , vz] = this.map.vaults[p.team];
       if (p.carry > 0 && dist2(t, { x: vx, z: vz }) < ECON.depositRadius ** 2) {
-        this.vaults[p.team].bank += p.carry;
         this.stats.deposits++;
         this.emit("deposit", t, p.id, p.carry);
         if (!p.bot) p.send({ t: "toast", msg: `🏦 Gửi ${p.carry} xu vào két!`, kind: "good" });
         p.carry = 0;
-        this.checkWin();
       }
     }
     this.coins = this.coins.filter((c) => c.v > 0);
@@ -1203,7 +1167,7 @@ export class Match {
   private updateVaultInteraction(p: Player, dt: number) {
     const t = this.pos(p);
     let near = -1;
-    for (let team = 0; team < TEAM_COUNT; team++) {
+    for (let team = 0; team < this.teamCount; team++) {
       if (team === p.team) continue;
       const [vx, , vz] = this.map.vaults[team];
       if (dist2(t, { x: vx, z: vz }) < ECON.stealRadius ** 2) near = team;
@@ -1225,7 +1189,7 @@ export class Match {
         this.toastAll(`🚨 Đội ${TEAM_NAMES[p.team]} đang cướp két Đội ${TEAM_NAMES[near]}!`, "warn");
       }
     }
-    const speed = (p.animal === "cat" || p.animal === "fox" ? 1.2 : 1) * (passive(p.animal).stealMul ?? 1) * (this.teamStats[p.team].vaultStealPct / ECON.stealPct);
+    const speed = (p.animal === "cat" ? 1.2 : 1) * (passive(p.animal).stealMul ?? 1) * (this.teamStats[p.team].vaultStealPct / ECON.stealPct);
     p.stealProgress += (dt * speed) / (OBJECTIVE.stealHoldSec * this.teamStats[near].vaultDefenseMul);
     p.stealVault = near;
     if (p.stealProgress >= 1) {
@@ -1240,29 +1204,23 @@ export class Match {
     }
   }
 
-  checkWin() {
+  checkWin(sellingTeam: number) {
     if (this.state !== "playing") return;
-    const banks = this.vaults.map((v) => Math.floor(v.bank));
-    const w = banks.findIndex((b) => b >= this.target);
-    if (w >= 0) return this.end(w);
-    // Đá luân lưu: hòa khi hết giờ → đội nào bán được trước (dẫn đầu duy nhất) thắng
-    if (this.suddenDeath) {
-      const max = Math.max(...banks);
-      if (banks.filter((b) => b === max).length === 1) this.end(banks.indexOf(max));
-    }
+    if (this.suddenDeath || this.tr.telemetry.sold[sellingTeam] >= this.target) this.end(sellingTeam);
   }
 
   private overtimeUntil = 0;
   private timeUp() {
-    const banks = this.vaults.map((v) => Math.floor(v.bank));
+    const teams = [...new Set([...this.players.values()].map(p => p.team))];
+    if (!teams.length) return;
     // Overtime: đang có kho bán dở thì đợi bán xong / bị đánh rơi (tối đa 30s)
     if (this.tr.selling() && !this.suddenDeath) {
       if (!this.overtimeUntil) { this.overtimeUntil = this.time + OBJECTIVE.overtimeMaxSec; this.toastAll("⏱️ Hết giờ! Đang bán dở → thêm giờ!", "warn"); }
       if (this.time < this.overtimeUntil) return;
     }
-    const max = Math.max(...banks);
-    const leaders = banks.filter((b) => b === max).length;
-    if (leaders > 1 && !this.suddenDeath) {
+    const max = Math.max(...teams.map(t => this.vaults[t].bank));
+    const tied = teams.filter(t => this.vaults[t].bank === max);
+    if (tied.length > 1 && !this.suddenDeath) {
       this.suddenDeath = true;
       this.durationSec = this.time + OBJECTIVE.suddenDeathSec;
       for (const v of this.vaults) v.crackedUntil = 0;
@@ -1270,7 +1228,6 @@ export class Match {
       this.toastAll("⚡ HÒA! Đá luân lưu: đội nào bán được Kho Báu kế tiếp trước sẽ thắng!");
       return;
     }
-    const tied = banks.map((b, i) => (b === max ? i : -1)).filter((i) => i >= 0);
     this.end(tied.length === 1 ? tied[0] : tied[Math.floor(this.rand() * tied.length)]);
   }
 
@@ -1337,13 +1294,13 @@ export class Match {
     }
     if (!partyMid) { // T6: cập nhật Elo ẩn (đội thắng nhất, còn lại theo số xu trong két)
       const banks = this.vaults.map((v) => v.bank);
-      const order = [...Array(TEAM_COUNT).keys()].sort((a, b) => Number(b === winner) - Number(a === winner) || banks[b] - banks[a]);
+      const order = [...Array(this.teamCount).keys()].sort((a, b) => Number(b === winner) - Number(a === winner) || banks[b] - banks[a]);
       applyMatch([...this.players.values()].map((p) => ({ key: this.ratingKeys.get(p.id) ?? null, team: p.team, bot: p.bot })), order);
     }
     if (partyMid) { // không vote map: tự sang hiệp sau (đã chọn trước 3 map)
       const next = this.ps!.maps[this.ps!.round];
       this.voteTimer = setTimeout(() => { this.voteTimer = undefined; this.ps!.round++; this.broadcast({ t: "nextMatch", map: next }); this.onRematch?.(next); }, (Number(process.env.PARTY_BREAK_SEC) || PARTY.breakSec) * 1000);
-    } else this.beginMapVote();
+    } else this.scheduleRematch();
     // Huy hiệu vô địch (cNFT/Core soulbound) cho người thắng đã liên kết ví — chỉ khi profile cho phép
     if (this.profile.solana.enabled && nftEnabled() && !partyMid) {
       for (const p of this.players.values()) {
@@ -1424,11 +1381,11 @@ export class Match {
     const a = this.aug!;
     this.aug = null;
     const tally: Record<string, number> = {};
-    const teamPicks: (string | null)[] = [null, null, null, null];
+    const teamPicks = Array<string | null>(this.teamCount).fill(null);
     const S = a.cards.filter((c) => c.scope === "team");
     const M = a.cards.filter((c) => c.scope === "map");
     // Thẻ S: quyết định trong nội bộ từng đội
-    for (let team = 0; team < TEAM_COUNT; team++) {
+    for (let team = 0; team < this.teamCount; team++) {
       const count = new Map<string, number>();
       for (const [pid, v] of a.votes) if (v.s && this.players.get(pid)?.team === team) count.set(v.s, (count.get(v.s) ?? 0) + 1);
       const max = Math.max(0, ...count.values());
@@ -1449,7 +1406,7 @@ export class Match {
     const mapPick = M[0] && humans > 0 && (yes * 2 > humans || (yes * 2 === humans && lowVotes.has(M[0].id))) ? M[0].id : null;
     for (const [id, n] of [...mCount]) tally[id] = n;
 
-    for (let team = 0; team < TEAM_COUNT; team++) {
+    for (let team = 0; team < this.teamCount; team++) {
       const def = AUGMENTS.find((x) => x.id === teamPicks[team]);
       if (def) this.teamMods[team].push(...def.modifiers);
     }
@@ -1762,7 +1719,7 @@ export class Match {
         q: [+q.x.toFixed(4), +q.y.toFixed(4), +q.z.toFixed(4), +q.w.toFixed(4)] as [number, number, number, number],
         hang: p.hang != null || undefined, stam: p.stamina, wk: p.weaponHits > 0 || this.time < p.panUntil ? p.weaponKind : undefined,
         carry: Math.floor(p.carry), treasure: p.treasure != null, dazed: this.isDazed(p), dead: this.isDead(p), grabbing: p.grabTarget,
-        punching: this.time < p.punchAnimUntil, stealing: +p.stealProgress.toFixed(2), marked: this.time < p.markedUntil,
+        punching: this.time < p.punchAnimUntil, diving: this.time < p.diveUntil, stealing: +p.stealProgress.toFixed(2), marked: this.time < p.markedUntil,
         scale: p.colliderScale, bot: p.bot, invis: this.time < p.invisUntil, weapon: p.weaponHits > 0 || this.time < p.panUntil,
       };
     });
@@ -1771,10 +1728,10 @@ export class Match {
       if (!src) continue;
       const [vx, , vz] = this.map.vaults[d.src.team];
       const yaw = Math.atan2(vx - d.x, vz - d.z);
-      players.push({ ...src, id: d.id, p: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)], q: [0, +Math.sin(yaw / 2).toFixed(4), 0, +Math.cos(yaw / 2).toFixed(4)], dazed: false, dead: false, grabbing: null, punching: false, stealing: 0, marked: false, invis: false });
+      players.push({ ...src, id: d.id, p: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)], q: [0, +Math.sin(yaw / 2).toFixed(4), 0, +Math.cos(yaw / 2).toFixed(4)], dazed: false, dead: false, grabbing: null, punching: false, diving: false, stealing: 0, marked: false, invis: false });
     }
     const coins = this.coins.map((c) => ({ id: c.id, p: c.p, v: c.v }));
-    const vaults = this.vaults.map((v) => ({ team: v.team, bank: Math.floor(v.bank), cracked: this.time < v.crackedUntil }));
+    const vaults = this.vaults.map((v) => ({ team: v.team, bank: Math.floor(v.bank), sold: this.tr.telemetry.sold[v.team], cracked: this.time < v.crackedUntil }));
     const fx = this.fx;
     this.fx = [];
     const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));

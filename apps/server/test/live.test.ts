@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { liveList } from "../src/live.ts";
 
 const mk = (code: string, o: Record<string, unknown>) => ({
-  code, roomName: code, hostName: () => "H", map: { id: "harbor_sunset" }, mode: "solo", state: "playing", visibility: "public", ipKey: "1.1.1.1",
+  code, roomName: code, hostName: () => "H", map: { id: "harbor_sunset" }, mode: "duo", state: "playing", visibility: "public", ipKey: "1.1.1.1",
   durationSec: 150, time: 30, vaults: [{ bank: 1.9 }, { bank: 0 }, { bank: 3 }, { bank: 0 }], spectators: new Map(), crowd: { hype: 0 },
   donate: { on: true, paused: false }, region: "vn", humans: () => [1], locked: false, ...o,
 }) as never;

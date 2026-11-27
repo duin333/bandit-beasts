@@ -1,5 +1,5 @@
 // Trình phát replay + killcam (V4 §3.9). Dùng chính GameScene: snapshot đọc từ file (hoặc bộ đệm client) thay vì WebSocket.
-import { MAPS, decodeSnapshot, type MapId, type RosterEntry, type Snapshot } from "@bb/shared";
+import { MAPS, mapForMode, decodeSnapshot, type MapId, type RosterEntry, type Snapshot } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "./scene";
 
@@ -78,7 +78,8 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 /** Thanh điều khiển replay trên màn hình; trả hàm thoát */
 export function openReplay(gs: GameScene, data: ReplayData, onExit: () => void): () => void {
-  if (gs.mapDef.id !== data.mapId) gs.buildMap(MAPS[data.mapId]);
+  const arena = mapForMode(MAPS[data.mapId], data.snaps[0]?.vaults.length === 2 ? "squad" : "duo");
+  if (gs.mapDef.id !== data.mapId || gs.mapDef.vaults.length !== arena.vaults.length) gs.buildMap(arena);
   gs.reset(); gs.setNight(data.night);
   const savedId = gs.myId; gs.myId = ""; // chế độ xem: camera bám người được chọn (Tab đổi)
   const pl = new ReplayPlayer(gs, data.snaps);

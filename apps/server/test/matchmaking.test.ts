@@ -9,7 +9,7 @@ import WebSocket from "ws";
 
 const PORT = 28000 + Math.floor(Math.random() * 1500);
 const dir = mkdtempSync(join(tmpdir(), "bbq-"));
-const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url).pathname,
+const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url),
   env: { ...process.env, PORT: String(PORT), REPLAY_DIR: dir, DATA_DIR: dir, PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; child.stdout.on("data", (d) => (log += d)); child.stderr.on("data", (d) => (log += d));
 const done = (e?: unknown) => { child.kill("SIGKILL"); if (e) { console.error(log); throw e; } };
@@ -63,12 +63,12 @@ console.log("✅ Elo + vùng: tính đúng");
   process.env.ELOSTORE_FILE = join(mkdtempSync(join(tmpdir(), "elo-")), "e.json"); process.env.REPLAY_OFF = "1"; process.env.FANSTORE_FILE = join(mkdtempSync(join(tmpdir(), "elf-")), "f.json");
   const { PROFILES } = await import("@bb/shared");
   const { Match } = await import("../src/match.ts"); const { getElo } = await import("../src/elostore.ts");
-  const m = new Match("ELO1", "solo", "h0", true, PROFILES.hackathon_full, () => {});
+  const m = new Match("ELO1", "duo", "h0", true, PROFILES.hackathon_full, () => {});
   for (let i = 0; i < 2; i++) { const p = m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {}) as { team: number }; p.team = i; m.ratingKeys.set(`h${i}`, `f:fidelo000000${i}`); }
   await m.start("h0"); clearInterval((m as any).loop);
   m.vaults[0].bank = 5; m.vaults[1].bank = 0; m.vaults[2].bank = 3; m.vaults[3].bank = 2;
   (m as any).end(0);
   assert.ok(getElo("f:fidelo0000000") > 1000 && getElo("f:fidelo0000001") < 1000, `Elo thắng ${getElo("f:fidelo0000000")} thua ${getElo("f:fidelo0000001")}`);
   console.log("✅ Elo cập nhật cuối trận");
-  process.exit(0);
+  m.destroy();
 }

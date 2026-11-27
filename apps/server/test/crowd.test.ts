@@ -10,7 +10,7 @@ const { Match } = await import("../src/match.ts");
 const { getFan } = await import("../src/fanstore.ts");
 
 async function setup() {
-  const m = new Match("CRW1", "solo", "h0", false, PROFILES.hackathon_full, () => {});
+  const m = new Match("CRW1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
   for (let i = 0; i < 4; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {});
   const logs: Record<string, S2C[]> = {}, bins: Record<string, number[]> = {};
   const spec = (id: string, key: string) => {

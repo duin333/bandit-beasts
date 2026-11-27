@@ -17,13 +17,14 @@ export function addRim<T extends THREE.MeshToonMaterial>(mat: T, color = "#ffe9c
   mat.onBeforeCompile = (sh, r) => {
     prev?.call(mat, sh, r);
     sh.uniforms.uRim = rimU;
+    sh.uniforms.uRimStrength = { value: strength };
     sh.uniforms.uRimColor = { value: new THREE.Color(color) };
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uRim; uniform vec3 uRimColor;")
+      .replace("#include <common>", "#include <common>\nuniform float uRim; uniform vec3 uRimColor; uniform float uRimStrength;")
       .replace("#include <opaque_fragment>", `{
-        float rimF = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 2.6);
-        float rimL = smoothstep(0.35, 0.75, rimF);               // dải viền cứng kiểu toon
-        outgoingLight += uRimColor * (rimL * ${strength.toFixed(2)} + rimF * 0.12) * uRim;
+        float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6);
+        float rimL = smoothstep(0.28, 0.62 + fwidth(rimF), rimF);               // dải viền cứng kiểu toon
+        outgoingLight += uRimColor * (rimL * uRimStrength + rimF * 0.12) * uRim;
       }
       #include <opaque_fragment>`);
   };
@@ -71,12 +72,13 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorld);
   float dist = length(cameraPosition - vWorld);
   // pháp tuyến từ gradient sóng nhỏ (nhiều tần số)
-  vec2 q = vWorld.xz; float e = 0.35;
+  vec2 q = vWorld.xz; float e = max(0.3, length(fwidth(q)));
   float r0 = ripples(q, uTime), rx = ripples(q + vec2(e, 0.0), uTime), rz = ripples(q + vec2(0.0, e), uTime);
   vec3 N = normalize(vec3((r0 - rx) * uDetail, 1.0, (r0 - rz) * uDetail));
-  float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+  float facing = clamp(dot(N, V), 0.0, 1.0);
+  float fres = 0.025 + 0.975 * pow(1.0 - facing, 5.0);
   // màu: sâu → nông theo khoảng cách (xa trông sáng hơn) + dải sóng
-  float band = floor(clamp(r0, 0.0, 1.0) * 4.0) / 4.0;                     // dải màu kiểu toon
+  float band = smoothstep(0.18, 0.78, r0 + 0.10 * vH);                     // dải màu kiểu toon
   vec3 col = mix(uDeep, uShallow, 0.08 + band * 0.42 + clamp(dist / 300.0, 0.0, 0.18));
   col = mix(col, uSky, clamp(fres * 0.55, 0.0, 0.38));
   // nắng phản chiếu: vệt sáng cứng
@@ -84,13 +86,15 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), 220.0);
   col += uSun * smoothstep(0.35, 0.6, spec) * (0.9 - uNight * 0.5);
   // lấp lánh nhỏ
-  float tw = step(0.965, vnoise(q * 3.1 + uTime * 0.6)) * step(0.55, r0);
+  float tw = smoothstep(0.88, 0.99, vnoise(q * 2.0 + uTime * 0.28)) * smoothstep(0.5, 0.7, r0) / (1.0 + dist * 0.08);
   col += uSun * tw * 0.35 * (1.0 - uNight * 0.6);
   // bọt trên đỉnh sóng
   float crest = smoothstep(0.66, 0.92, vH * 0.5 + 0.5 + (r0 - 0.5) * 0.4);
   float foam = crest * uFoam * smoothstep(0.4, 0.6, vnoise(q * 1.7 - uTime * 0.25));
   col = mix(col, vec3(0.95, 0.98, 1.0) * (1.0 - uNight * 0.45), foam * 0.8);
   gl_FragColor = vec4(col, 0.93);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
 
@@ -99,6 +103,7 @@ export interface WaterHandle { mesh: THREE.Mesh; update(time: number, fog: THREE
 export function makeWater(baseColor: string, q: WaterQuality): WaterHandle {
   const deep = new THREE.Color(baseColor).multiplyScalar(0.8);
   const shallow = new THREE.Color(baseColor).lerp(new THREE.Color("#7fe0ff"), 0.3);
+  const white = new THREE.Color("#ffffff");
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
     uTime: { value: 0 }, uAmp: { value: q === "high" ? 0.4 : 0 }, uDeep: { value: deep }, uShallow: { value: shallow },
     uSky: { value: new THREE.Color("#ffd9b0") }, uSun: { value: new THREE.Color("#fff3d2") }, uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.4).normalize() },
@@ -114,7 +119,7 @@ export function makeWater(baseColor: string, q: WaterQuality): WaterHandle {
     mesh,
     update(time, fog, night, sunDir) {
       u.uTime.value = time;
-      u.uSky.value.copy(fog).lerp(new THREE.Color("#ffffff"), 0.15);
+      u.uSky.value.copy(fog).lerp(white, 0.15);
       u.uNight.value = night ? 1 : 0;
       u.uSunDir.value.copy(sunDir).normalize();
       u.uSun.value.set(night ? "#bcd0ff" : "#fff3d2");
@@ -133,8 +138,8 @@ const GRADE = {
       if (uOn > 0.5) {
         float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
         c.rgb = mix(vec3(l), c.rgb, uSat);
-        c.rgb = (c.rgb - 0.5) * uCon + 0.5;
-        vec2 d = vUv - 0.5; float v = smoothstep(0.85, 0.25, length(d * vec2(1.0, 0.9)));
+        c.rgb = max(vec3(0.0), (c.rgb - 0.18) * uCon + 0.18);
+        vec2 d = vUv - 0.5; float v = 1.0 - smoothstep(0.25, 0.80, length(d * vec2(1.0, 0.9)));
         c.rgb *= mix(1.0 - uVig, 1.0, v);
       }
       gl_FragColor = c;
@@ -148,12 +153,15 @@ const MOTION = {
     uniform sampler2D tDiffuse; uniform vec2 uDir; uniform float uZoom; varying vec2 vUv;
     void main() {
       vec4 acc = vec4(0.0);
-      for (int i = 0; i < 8; i++) {
-        float t = float(i) / 7.0 - 0.5;
+      float total = 0.0;
+      for (int i = 0; i < 7; i++) {
+        float t = float(i) / 6.0 - 0.5;
         vec2 uv = vUv + uDir * t + (vUv - 0.5) * uZoom * t;
-        acc += texture2D(tDiffuse, clamp(uv, 0.001, 0.999));
+        float weight = 1.0 - abs(t);
+        acc += weight * texture2D(tDiffuse, clamp(uv, 0.001, 0.999));
+        total += weight;
       }
-      gl_FragColor = acc / 8.0;
+      gl_FragColor = acc / total;
     }`,
 };
 
@@ -186,7 +194,7 @@ export class PostFx {
   setSize(w: number, h: number, pr: number) { this.composer.setPixelRatio(pr); this.composer.setSize(w, h); }
   set(bloom: boolean, grade: boolean) {
     this.bloomOn = bloom; this.gradeOn = grade;
-    this.bloom.enabled = bloom;
+    this.bloom.enabled = bloom; this.grade.enabled = grade;
     (this.grade.uniforms as typeof GRADE.uniforms).uOn.value = grade ? 1 : 0;
   }
   render() { this.composer.render(); }

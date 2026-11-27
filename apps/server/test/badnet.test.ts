@@ -11,7 +11,7 @@ import { decodeSnapshot } from "@bb/shared";
 
 const PORT = 29000 + Math.floor(Math.random() * 500), PROXY = PORT + 600;
 const dir = mkdtempSync(join(tmpdir(), "bbn-"));
-const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url).pathname,
+const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: new URL("..", import.meta.url),
   env: { ...process.env, PORT: String(PORT), REPLAY_DIR: dir, PROFSTORE_FILE: join(dir, "p.json"), PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; child.stdout.on("data", (d) => (log += d)); child.stderr.on("data", (d) => (log += d));
 const done = (e?: unknown) => { child.kill("SIGKILL"); if (e) { console.error(log); throw e; } };

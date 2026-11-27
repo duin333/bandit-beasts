@@ -12,7 +12,7 @@ for (const [id, m] of Object.entries(MAPS) as [string, any][]) {
 }
 let total = 0, falls = 0, outs = 0;
 for (const map of Object.keys(MAPS) as MapId[]) {
-  const m = new Match("BE-" + map, "solo", "bot-0", false, PROFILES.hackathon_full, () => {}, map);
+  const m = new Match("BE-" + map, "duo", "bot-0", false, PROFILES.hackathon_full, () => {}, map);
   for (let t = 0; t < 4; t++) { const p = m.addPlayer(`bot-${t}`, `B${t}`, ids[t % ids.length], true, () => {}) as { team: number }; p.team = t; }
   await m.start("bot-0"); clearInterval((m as any).loop);
   for (let i = 0; i < SEC * 60 && m.state === "playing"; i++) (m as any).tick(1 / 60);

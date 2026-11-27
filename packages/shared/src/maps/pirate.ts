@@ -1,5 +1,5 @@
 // 3 · Đảo Cướp Biển — đảo cát, 4 tàu cướp biển là base, pháo đài giữa đảo. Cơ chế: thùng rượu lăn qua các lối.
-import { baseSets, box, defineMap, rot90, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type LeverDef } from "../mapkit";
+import { stairs, baseSets, box, defineMap, rot90, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type LeverDef } from "../mapkit";
 
 const WALL = "pirate/castle-wall";
 // Cổng pháo đài: 2 cổng luôn mở, 2 cổng đóng. Kéo cần gạt (4 cần quanh pháo đài, dùng chung trạng thái) để đổi cặp cổng mở.
@@ -19,7 +19,7 @@ export const PIRATE = defineMap({
     slab("floor", 0, 0, 88, 88, 0, 2, { c: "#e8d29b" }),
     // 4 tàu: boong là sàn đi được, cầu ván nối vào đảo
     ...sym4(slab("dock", -48, -46, 5.8, 16, 0.3, 1, { c: "#8a5a34" })),
-    ...sym4(box("bridge", -43.4, 0.1, -46, 3.6, 0.6, 2.6, { c: "#a8794f" })),
+    ...sym4(box("bridge", -43.4, 0.1, -46, 4.4, 0.6, 5.6, { c: "#a8794f" })),
     // pháo đài giữa đảo: 4 mặt tường, mỗi mặt có cổng rộng 6m
     ...sym4(stand("wall", -7.5, -13.4, 9, 2.8, 4.4, 0, { m: WALL })),
     ...sym4(stand("wall", 7.5, -13.4, 9, 2.8, 4.4, 0, { m: WALL })),
@@ -35,6 +35,7 @@ export const PIRATE = defineMap({
     ...sym4(stand("block", -6, -24, 3.6, 4.4, 2.2, 0, { m: "pirate/rocks-b", ry: HP })),
     ...sym4(stand("block", -35, -6, 2.2, 2.2, 1.3, 0, { m: "pirate/barrel" })),
     ...sym4(stand("block", -6, -35, 2.2, 2.2, 1.3, 0, { m: "pirate/barrel" })),
+    ...stairs(0, -7, "z", 1, 4, 4, 0.3, 0.75, 0, "stair", { c: "#bc996b" }).flatMap(sym4),
   ],
   props: [
     // tàu cướp biển: boong nằm ngang mặt đảo (đặt thấp 2.85m so với gốc model)

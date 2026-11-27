@@ -23,7 +23,13 @@ export async function loadModels() {
     return;
   }
   const loader = new GLTFLoader();
-  await Promise.all(Object.entries(manifest).map(async ([id, entry]) => {
+  const entries = Object.entries(manifest);
+  let cursor = 0;
+  // Giải mã nhiều GLB cùng lúc gây đỉnh CPU/RAM và khựng khung hình khi người chơi vừa vào menu.
+  // Bốn worker vẫn tận dụng tải song song nhưng giữ main thread đủ rảnh để render.
+  const worker = async () => {
+    while (cursor < entries.length) {
+      const [id, entry] = entries[cursor++];
     try {
       const gltf = await loader.loadAsync(`/models/${entry.file}`);
       const box = new THREE.Box3().setFromObject(gltf.scene);
@@ -34,7 +40,9 @@ export async function loadModels() {
     } catch (e) {
       console.warn(`[models] không nạp được ${entry.file}`, e);
     }
-  }));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, entries.length) }, () => worker()));
 }
 
 export interface ModelInstance { byClip?: boolean; root: THREE.Object3D; mixer?: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; current?: string }

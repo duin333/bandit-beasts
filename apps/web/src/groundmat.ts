@@ -15,7 +15,9 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); 
 float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
 vec3 groundTint(vec3 base, vec3 wp){
   vec2 p = wp.xz;
-  float big = fbm(p * 0.045), mid = fbm(p * 0.2), fine = h21(floor(p * 7.0));
+  float big = fbm(p * 0.045), mid = vn(p * 0.21);
+  float detail = 1.0 - smoothstep(0.05, 0.22, length(fwidth(p)));
+  float fine = mix(0.5, h21(floor(p * 7.0)), detail);
   vec3 c = base;
 #if GSTYLE == 1 // cỏ: mảng sáng tối lớn + đốm cỏ
   c *= 0.82 + 0.34 * big;
@@ -32,7 +34,7 @@ vec3 groundTint(vec3 base, vec3 wp){
   c *= 0.9 + 0.1 * rip + 0.12 * (big - 0.5);
   c = mix(c, c * 0.82, step(0.9, fine) * 0.6);
   c = mix(c, c * 1.1, smoothstep(0.55, 0.8, mid) * 0.4);
-  c += 0.18 * step(0.985, h21(floor(p * 5.0) + floor(uTime * 2.0))) ; // hạt cát lấp lánh
+  c += vec3(0.09) * detail * smoothstep(0.96, 1.0, fine) * (0.5 + 0.5 * sin(uTime + mid * 24.0)); // hạt cát lấp lánh
 #elif GSTYLE == 3 // ván gỗ: đường ghép theo z, mỗi ván một sắc, vân dọc
   float row = floor(p.y / 1.1), off = h21(vec2(row, 3.0)) * 3.0;
   float fx = fract((p.x + off) / 4.0), fz = fract(p.y / 1.1);
@@ -57,10 +59,10 @@ vec3 groundTint(vec3 base, vec3 wp){
   c *= 0.78 + 0.36 * big;
   vec2 cell = floor(p / 7.0); vec2 ctr = (cell + 0.2 + 0.6 * vec2(h21(cell), h21(cell + 5.0))) * 7.0;
   float d = length(p - ctr), r = 0.8 + 1.6 * h21(cell + 9.0);
-  float rim = smoothstep(r, r - 0.25, d) - smoothstep(r - 0.25, r - 0.9, d);
+  float rim = smoothstep(r - 0.9, r - 0.25, d) * (1.0 - smoothstep(r - 0.25, r, d));
   c = mix(c, c * 1.3, clamp(rim, 0.0, 1.0) * step(0.55, h21(cell + 2.0)) * 0.7);
   c = mix(c, c * 0.8, step(0.92, fine) * 0.5);
-  c += vec3(0.5, 0.55, 0.7) * step(0.993, h21(floor(p * 4.0) + floor(uTime * 1.5))); // bụi khoáng lấp lánh
+  c += vec3(0.5, 0.55, 0.7) * detail * smoothstep(0.98, 1.0, fine) * (0.5 + 0.5 * sin(uTime + mid * 17.0)); // bụi khoáng lấp lánh
 #elif GSTYLE == 7 // thảm: ô vuông mềm + sợi
   vec2 g = floor(p / 4.0);
   float chk = mod(g.x + g.y, 2.0);
@@ -74,7 +76,7 @@ vec3 groundTint(vec3 base, vec3 wp){
   c *= 0.85 + 0.3 * h21(floor(p * 10.0)) + 0.12 * (big - 0.5);
   c = mix(c, c * 1.15, step(0.97, fine));
 #endif
-  return c;
+  return mix(base * (0.93 + 0.14 * big), c, 0.45 + 0.55 * detail);
 }
 `;
 

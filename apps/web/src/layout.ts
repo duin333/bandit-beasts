@@ -12,7 +12,7 @@ export const ITEMS: LayoutItem[] = [
   { id: "punch", label: "Nút Đấm", sel: ".tb[data-k=punch]", touch: true },
   { id: "grab", label: "Nút Tóm", sel: ".tb[data-k=grab]", touch: true },
   { id: "jump", label: "Nút Nhảy", sel: ".tb[data-k=jump]", touch: true },
-  { id: "dive", label: "Nút Lặn", sel: ".tb[data-k=dive]", touch: true },
+  { id: "dive", label: "Nút Nhào lộn", sel: ".tb[data-k=dive]", touch: true },
   { id: "interact", label: "Nút Két", sel: ".tb[data-k=interact]", touch: true },
   { id: "emote", label: "Nút Emote", sel: "#tbEmote", touch: true },
   { id: "ping", label: "Nút Ping", sel: "#tbPing", touch: true },

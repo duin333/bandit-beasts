@@ -1,5 +1,5 @@
 // 11 · Trường Bắn Xốp — sân tập nhỏ 76m, hợp để làm quen và chơi nhanh. Cơ chế: bệ nhảy lên bục trung tâm, thùng đạn trượt ngang.
-import { baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
+import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
 
 export const FOAM = defineMap({
   id: "foam_range",
@@ -23,6 +23,7 @@ export const FOAM = defineMap({
     ...sym4(stand("block", -12, -30, 6, 4, 1.15, 0, { m: "blaster/crate-wide", ry: HP })),
     ...sym4(stand("crate", -26, -4, 2, 2, 1.5)),
     ...sym4(stand("wall", -37, -26, 1, 8, 2.2, 0, { c: "#7d8798" })),
+    ...stairs(0, -9, "z", 1, 5, 4, 0.375, 0.75, 0, "stair", { c: "#d0b26d" }).flatMap(sym4),
   ],
   props: [
     // bia ngắm ở rìa sân

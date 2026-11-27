@@ -14,7 +14,7 @@ for (const v of variants) {
   let leadN = 0, leadWins = 0, ended = 0, dur = 0, sold = 0;
   for (let i = 0; i < N; i++) {
     const pool = [...ids].sort(() => rnd() - 0.5).slice(0, TEAM_COUNT);
-    const m = new Match(`T5${i}`, "solo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
+    const m = new Match(`T5${i}`, "duo", "bot-0", false, PROFILES.hackathon_full, () => {}, maps[i % maps.length]);
     pool.forEach((a, t) => { const p = m.addPlayer(`bot-${t}`, `B${t}`, a, true, () => {}) as { team: number }; p.team = t; });
     await m.start("bot-0"); clearInterval((m as any).loop);
     let lead = -1;

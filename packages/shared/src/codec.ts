@@ -23,7 +23,8 @@ export const SNAP_TAG = 0x53; // 'S'
 
 export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   const idx = new Map(roster.map((r, i) => [r.id, i]));
-  const tail = new TextEncoder().encode(JSON.stringify({ fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed }));
+  const sold = s.vaults.some(v => v.sold !== undefined && v.sold !== v.bank) ? s.vaults.map(v => v.sold ?? v.bank) : undefined;
+  const tail = new TextEncoder().encode(JSON.stringify({ sold, fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed }));
   const size = 1 + 4 + 4 + 1 + s.players.length * 29 + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length;
   const buf = new ArrayBuffer(size);
   const v = new DataView(buf);
@@ -43,7 +44,7 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
     v.setUint8(o, p.grabbing ? idx.get(p.grabbing) ?? 255 : 255); o += 1;
     v.setUint8(o, Math.round(p.stealing * 255)); o += 1;
     v.setUint8(o, Math.round(p.scale * 50)); o += 1;
-    v.setUint8(o, (p.hang ? 1 : 0) | (Math.max(0, WEAPON_KINDS.indexOf(p.wk ?? "fish")) << 1)); o += 1; // cờ phụ: bám mép + loại vũ khí
+    v.setUint8(o, (p.hang ? 1 : 0) | (Math.max(0, WEAPON_KINDS.indexOf(p.wk ?? "fish")) << 1) | (p.diving ? 16 : 0)); o += 1; // bám mép + loại vũ khí + nhào lộn
     v.setUint8(o, Math.max(0, Math.min(255, Math.round(p.stam ?? 0)))); o += 1;
   }
   v.setUint16(o, s.coins.length, true); o += 2;
@@ -55,7 +56,7 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   for (let i = 0; i < 4; i++) {
     const vt = s.vaults[i];
     v.setUint32(o, Math.max(0, vt?.bank ?? 0), true); o += 4;
-    v.setUint8(o, vt?.cracked ? 1 : 0); o += 1;
+    v.setUint8(o, !vt ? 255 : vt.cracked ? 1 : 0); o += 1;
   }
   v.setUint8(o, s.treasures.length); o += 1;
   for (const t of s.treasures) {
@@ -154,7 +155,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
       id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, p, q, v: vel, carry,
       dazed: !!(f & F.dazed), dead: !!(f & F.dead), punching: !!(f & F.punching), marked: !!(f & F.marked),
       invis: !!(f & F.invis), weapon: !!(f & F.weapon), bot: !!(f & F.bot), treasure: !!(f & F.treasure),
-      grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish",
+      grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), diving: !!(f2 & 16), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish",
     });
   }
   const nc = v.getUint16(o, true); o += 2;
@@ -165,7 +166,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     coins.push({ id, p, v: v.getUint16(o, true) }); o += 2;
   }
   const vaults: Snapshot["vaults"] = [];
-  for (let i = 0; i < 4; i++) { vaults.push({ team: i, bank: v.getUint32(o, true), cracked: v.getUint8(o + 4) === 1 }); o += 5; }
+  for (let i = 0; i < 4; i++) { if (v.getUint8(o + 4) !== 255) vaults.push({ team: i, bank: v.getUint32(o, true), cracked: v.getUint8(o + 4) === 1 }); o += 5; }
   const ntr = v.getUint8(o); o += 1;
   const treasures: TreasureSnap[] = [];
   for (let i = 0; i < ntr; i++) {
@@ -183,5 +184,6 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
   }
   const len = v.getUint32(o, true); o += 4;
   const tail = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o, len)));
+  if (Array.isArray(tail.sold)) for (const v of vaults) v.sold = tail.sold[v.team];
   return { t: "snap", time, players, coins, vaults, treasures, ackSeq, fx: tail.fx, hazards: tail.hazards, zone: tail.zone, collapsed: tail.collapsed };
 }

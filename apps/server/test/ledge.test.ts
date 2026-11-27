@@ -46,9 +46,9 @@ async function setup() {
   const { m, tick, P, place, inp } = await setup();
   place(0, 16.3, 9.6, 20); inp(0, { grab: true }); tick(0.1); assert.ok(P(0).hang);
   const roster = [...m.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot }));
-  const mk = (hang: boolean) => ({ t: "snap" as const, time: 1, players: [{ id: "h0", name: "P0", team: 0, animal: "bear", p: [1, 2, 3], q: [0, 0, 0, 1], carry: 0, dazed: false, dead: false, grabbing: null, punching: false, stealing: 0, marked: false, scale: 1, bot: false, hang, wk: "pan", weapon: true }], coins: [], vaults: [], treasures: [], ackSeq: 0, fx: [], hazards: [], zone: null, collapsed: false });
-  const back = decodeSnapshot(encodeSnapshot(mk(true) as never, roster as never).buffer as ArrayBuffer, roster as never) as never as { players: { hang: boolean; wk: string }[] };
-  assert.ok(back.players[0].hang && back.players[0].wk === "pan", "codec mang cờ hang + loại vũ khí");
+  const mk = (hang: boolean) => ({ t: "snap" as const, time: 1, players: [{ id: "h0", name: "P0", team: 0, animal: "bear", p: [1, 2, 3], q: [0, 0, 0, 1], carry: 0, dazed: false, dead: false, grabbing: null, punching: false, diving: true, stealing: 0, marked: false, scale: 1, bot: false, hang, wk: "pan", weapon: true }], coins: [], vaults: [], treasures: [], ackSeq: 0, fx: [], hazards: [], zone: null, collapsed: false });
+  const back = decodeSnapshot(encodeSnapshot(mk(true) as never, roster as never).buffer as ArrayBuffer, roster as never) as never as { players: { hang: boolean; diving: boolean; wk: string }[] };
+  assert.ok(back.players[0].hang && back.players[0].diving && back.players[0].wk === "pan", "codec mang cờ hang + nhào lộn + loại vũ khí");
   // đối thủ chộp người đang treo
   const foe = [1, 2, 3].find((i) => P(i).team !== P(0).team)!;
   place(foe, 15.2, 8.2, 20); inp(foe, { grab: true, gp: true } as never); tick(0.1); inp(foe, { grab: true }); tick(0.2);

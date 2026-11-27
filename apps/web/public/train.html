@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huấn luyện bot · Bandit Beasts</title>
+<style>
+body{background:#202437;color:#f8f5ee;font:16px system-ui;max-width:800px;margin:60px auto;padding:24px}a{color:#63d9ff}button{background:#148cb6;color:white;border:0;border-radius:8px;padding:14px 24px;margin:8px;cursor:pointer}article{background:#30364d;padding:28px;border-radius:16px;margin:24px 0}progress{width:100%;height:24px}pre{white-space:pre-wrap}p{line-height:1.6}
+</style>
+<a href="/">← Trở về game</a><h1>Huấn luyện bot</h1>
+<p>Bot tự đấu 4v4 để thử chiến thuật mới. Mỗi lượt gồm 12 trận trên sáu map, đổi bên sau mỗi trận. Chiến thuật mới được áp dụng khi thắng ít nhất 8 trận.</p>
+<article><button id="start">Bắt đầu tự đấu</button><button id="stop">Dừng huấn luyện</button><p id="status" role="status"></p><progress id="progress" max="12" value="0"></progress><pre id="result"></pre></article>
+<p>Thuật toán tìm kiếm tiến hóa điều chỉnh mức ưu tiên cướp kho, truy đuổi, giao chiến và ngưỡng thể lực chạy. Điểm đánh giá là số rương bán được trong 180 giây. Chiến thuật được lưu trên server và dùng cho bot trong game.</p>
+<script type="module">
+const status=document.querySelector('#status'), start=document.querySelector('#start');
+async function refresh(){try{const r=await fetch('/api/bot-training');if(!r.ok)throw Error('Trang huấn luyện cần kết nối server trên máy cục bộ');const s=await r.json();start.disabled=s.running;document.querySelector('#progress').value=s.completed;status.textContent=s.error|| (s.running?'Đang tự đấu…':s.promoted?'Đã nâng cấp chiến thuật bot':'Sẵn sàng · Chiến thuật hiện tại được giữ đến khi ứng viên đạt yêu cầu');document.querySelector('#result').textContent=`Hoàn thành ${s.completed}/${s.total} trận · Thắng ${s.wins} · Hòa ${s.draws}\nChiến thuật hiện tại\n${JSON.stringify(s.policy,null,2)}`;}catch(e){status.textContent=e.message;}}
+async function act(path){try{const r=await fetch('/api/bot-training'+path,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});if(!r.ok)throw Error('Không thể điều khiển huấn luyện');await refresh();}catch(e){status.textContent=e.message;}}
+start.onclick=()=>act('');document.querySelector('#stop').onclick=()=>act('/stop');refresh();setInterval(refresh,1500);
+</script></html>

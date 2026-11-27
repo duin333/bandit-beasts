@@ -13,7 +13,7 @@ const { Predictor } = await import("../../web/src/predict.ts");
 const ONE_WAY = 75;
 const toClient: { at: number; m: S2C }[] = [];
 const toServer: { at: number; fn: () => void }[] = [];
-const m = new Match("NET", "solo", "h", true, PROFILES.hackathon_full, () => {});
+const m = new Match("NET", "duo", "h", true, PROFILES.hackathon_full, () => {});
 m.addPlayer("h", "H", "cat", false, (msg) => toClient.push({ at: T + ONE_WAY, m: msg }));
 await m.start("h");
 clearInterval((m as any).loop);

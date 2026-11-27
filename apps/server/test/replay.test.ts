@@ -10,7 +10,7 @@ const { Match } = await import("../src/match.ts");
 const { sweepReplays, replayExists, REPLAY_TTL_MS } = await import("../src/replay.ts");
 
 const got: S2C[] = [];
-const m = new Match("RPL1", "solo", "h0", false, PROFILES.hackathon_full, () => {});
+const m = new Match("RPL1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
 for (let i = 0; i < 4; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x));
 await m.start("h0");
 clearInterval((m as any).loop);

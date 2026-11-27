@@ -24,8 +24,8 @@ export const stepSpring = (s: Spring, target: number, k: number, c: number, dt: 
 export const INTERP_DELAY = 100; // ms (2 snapshot @20Hz)
 
 export function toonGradient() {
-  const data = new Uint8Array([90, 170, 255]);
-  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
+  const data = new Uint8Array([96, 151, 203, 255]);
+  const tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
   return tex;
@@ -215,7 +215,7 @@ export interface AnimalView {
   fish: THREE.Mesh;
   torso: THREE.Group;
   rag?: Ragdoll;
-  clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; airT: number };
+  clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; divePrev: boolean; airT: number };
   pose: ClipPose;
   tgt: ClipPose;
   tail?: THREE.Object3D;
@@ -269,7 +269,7 @@ export function partMaterial(m: THREE.Material | THREE.Material[], def: { color:
 
 /** Vật liệu thú: có skin → gradient-map theo độ sáng texture gốc (chuẩn hoá theo dải sáng của TỪNG thú) nên hoa văn, mắt, mõm vẫn còn và skin hợp với mọi con. */
 export function headMaterial(map: THREE.Texture, tint: string | null | undefined, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean }) {
-  const mat = addRim(new THREE.MeshToonMaterial({ map, gradientMap: GRAD_SOFT, color: skin ? "#ffffff" : tint ?? "#ffffff" }));
+  const mat = addRim(new THREE.MeshToonMaterial({ map, gradientMap: GRAD_SOFT, color: skin ? "#ffffff" : tint ?? "#ffffff" }), skin?.rim);
   if (!skin) return mat;
   const [lo, hi] = (map.userData.lum as [number, number] | undefined) ?? [0.1, 0.9];
   const U = {
@@ -292,7 +292,7 @@ float bbHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
         vec3 cS = tS < 0.5 ? mix(uR0, uR1, tS * 2.0) : mix(uR1, uR2, (tS - 0.5) * 2.0);
         float eyeS = 1.0 - smoothstep(0.012, 0.05, lumS);           // mắt / mũi đen giữ đen
         cS = mix(cS, vec3(0.012), eyeS);
-        if (uSpark > 0.5) { vec2 g = floor(vMapUv * 260.0); float h = bbHash(g); cS += step(0.985, h) * vec3(1.0, 0.92, 0.6) * (0.6 + 0.4 * bbHash(g + 7.0)); }
+        if (uSpark > 0.5) { vec2 g = floor(vMapUv * 260.0); float h = bbHash(g); float detail = 1.0 - smoothstep(0.35, 1.5, length(fwidth(vMapUv * 260.0))); cS += detail * smoothstep(0.975, 1.0, h) * vec3(1.0, 0.92, 0.6) * (0.6 + 0.4 * bbHash(g + 7.0)); }
         if (uMetal > 0.5) cS *= 0.85 + 0.35 * smoothstep(0.55, 1.0, tS);
         diffuseColor.rgb = cS;
       }`);
@@ -304,7 +304,7 @@ float bbHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
 
 export { ARM, HEAD_Y };
 
-export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId): AnimalView {
+export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId, articulated = false): AnimalView {
   const P = animalParts.get(animal);
   const baked = !!(P?.body && heads.get(animal)); // Pack007: bộ phận đã bake đúng tỉ lệ/vị trí trong root
   const skin = skinId ? SKINS[skinId] : undefined;
@@ -425,7 +425,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   fish.position.set(0, -0.35, 0);
   fish.visible = false;
   armR.add(fish);
-  const model = instantiate(animal);
+  const model = articulated ? null : instantiate(animal);
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
     if (model.byClip) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // thú có xương: vẫn toon + skin như thú khối
@@ -434,7 +434,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
     root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, skin: skinId, frame: frameId, fx: fxId, fxT: 0, flashUntil: 0, model, feet, fish,
-    clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, airT: 0 }, pose: newPose(), tgt: newPose(),
+    clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, divePrev: false, airT: 0 }, pose: newPose(), tgt: newPose(),
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };
 }

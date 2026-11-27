@@ -41,7 +41,7 @@ const def = registerCustomMap(base);
 assert.equal(MAPS[def.id], def); assert.equal(Object.keys(MAPS).length, keys0, "map tuỳ chỉnh không xuất hiện trong Object.keys(MAPS)");
 // 4) chạy được trong trận: host đặt map, bắt đầu, mô phỏng 5s, không ai rơi/NaN
 const got: S2C[] = [];
-const m = new Match("CM1", "solo", "h0", false, PROFILES.hackathon_full, () => {});
+const m = new Match("CM1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
 for (let i = 0; i < 4; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x));
 assert.equal(m.setRoom("h0", { customMap: { ...base, name: "<b>" } as never }), "Bản đồ không hợp lệ: Tên 2–24 ký tự, không chứa ký tự đặc biệt");
 assert.equal(m.setRoom("h1", { customMap: base }), "Chỉ chủ phòng mới đổi được");

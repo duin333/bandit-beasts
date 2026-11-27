@@ -41,7 +41,10 @@ Tên & chế độ | Name & mode | 名称与模式 | 名前とモード | 이름
 Tên của bạn | Your name | 你的名字 | あなたの名前 | 내 이름
 Tên bạn | Your name | 你的名字 | あなたの名前 | 내 이름
 Chế độ | Mode | 模式 | モード | 모드
-Solo 4×1 | Solo 4×1 | 单人 4×1 | ソロ 4×1 | 솔로 4×1
+Nội tại | Passive | 被动技能 | パッシブ | 패시브
+Hiện bản đồ nhỏ | Show minimap | 显示小地图 | ミニマップを表示 | 미니맵 표시
+Độ nhạy vuốt | Swipe sensitivity | 滑动灵敏度 | スワイプ感度 | 스와이프 감도
+Vùng chết cần analog | Stick deadzone | 摇杆死区 | スティックのデッドゾーン | 스틱 데드존
 Duo 4×2 | Duo 4×2 | 双人 4×2 | デュオ 4×2 | 듀오 4×2
 Thú | Animal | 动物 | どうぶつ | 동물
 Thú: | Animal: | 动物: | どうぶつ: | 동물:
@@ -185,7 +188,7 @@ Choáng | Stunned | 眩晕 | スタン | 기절
 Choáng! | Stunned! | 眩晕! | スタン! | 기절!
 Đã gửi | Sent | 已发送 | 送信済み | 전송됨
 Két | Vault | 金库 | 金庫 | 금고
-Lặn | Dive | 飞扑 | ダイブ | 다이브
+Nhào lộn | Dive | 飞扑 | ダイブ | 다이브
 Đấm | Punch | 拳击 | パンチ | 펀치
 E · Gạt | E · Lever | E · 拉杆 | E · レバー | E · 레버
 Kho Báu | Treasure | 宝藏 | 宝物 | 보물
@@ -223,7 +226,7 @@ Thời gian choáng −30% | Stun time −30% | 眩晕时间 −30% | スタン�
 Khổng Lồ | Giant | 巨大化 | 巨大化 | 거대화
 To ×1.4, nặng ×2, chậm −15% (hitbox to, dễ bị tóm) | Size ×1.4, weight ×2, speed −15% (bigger hitbox, easier to grab) | 体型 ×1.4,重量 ×2,速度 −15% (判定更大,易被抓) | サイズ×1.4、重さ×2、速度−15% (当たり判定大、つかまれやすい) | 크기 ×1.4, 무게 ×2, 속도 −15% (히트박스 큼, 잡히기 쉬움)
 Nhặt Kho Báu từ xa 4m | Pick up treasure from 4m away | 从 4 米外拾取宝藏 | 4m離れた宝物を拾える | 4m 거리에서 보물 줍기
-Lặn xa hơn 30% | Dive 30% farther | 飞扑距离 +30% | ダイブ距離+30% | 다이브 거리 +30%
+Nhào lộn xa hơn 30% | Dive 30% farther | 飞扑距离 +30% | ダイブ距離+30% | 다이브 거리 +30%
 Tóm lâu +40%, ném xa +25% | Grab +40% longer, throw +25% farther | 抓取时间 +40%,投掷 +25% | つかみ+40%、投げ+25% | 잡기 +40%, 던지기 +25%
 Ôm Kho Báu chỉ chậm một nửa so với bình thường | Carrying treasure slows you only half as much | 携带宝藏的减速减半 | 宝物所持時の減速が半分 | 보물 소지 감속이 절반
 Có đồng đội trong 6m: tốc độ +15% | Ally within 6m: speed +15% | 6 米内有队友: 速度 +15% | 6m以内に味方: 速度+15% | 6m 내 아군 있으면 속도 +15%
@@ -591,13 +594,13 @@ Bỏ qua | Skip | 跳过 | スキップ | 건너뛰기
 Ra menu | Back to menu | 返回菜单 | メニューへ | 메뉴로
 Hoàn thành hướng dẫn! | Tutorial complete! | 教程完成！ | チュートリアル完了！ | 튜토리얼 완료!
 Nhảy lên thùng hoặc bục | Jump onto a crate or platform | 跳上箱子或平台 | 箱や台にジャンプ | 상자나 단상 위로 점프
-Nhặt một rương kho báu (đi tới rương rồi giữ để vác) | Pick up a treasure chest (walk to it and hold to carry) | 拾起一个宝箱（走近并按住来扛） | 宝箱を拾う（近づいて長押しで運ぶ） | 보물상자 줍기 (다가가서 눌러 들기)
+Đi tới rương để nhặt | Walk up to a chest to pick it up | 靠近宝箱即可拾取 | 宝箱に近づいて拾う | 상자에 다가가 주우세요
 Mang rương vào vòng bán ở két đội mình | Bring the chest into your team's sell ring | 把宝箱带进本队的出售圈 | 宝箱を自チームの売却エリアへ運ぶ | 상자를 우리 팀 판매 구역으로 옮기기
 Đấm bot 3 lần (kẻ bị đấm sẽ choáng) | Punch a bot 3 times (a punched foe gets dazed) | 打机器人3次（被打中会眩晕） | ボットを3回殴る（殴られると気絶） | 봇을 3번 때리기 (맞으면 기절)
 Tóm một bot hoặc bám mép thùng | Grab a bot or hang from a crate edge | 抓住机器人或挂在箱子边缘 | ボットをつかむか箱の縁にぶら下がる | 봇을 잡거나 상자 가장자리에 매달리기
 Kéo cần bên trái để chạy | Drag the left stick to run | 拖动左侧摇杆奔跑 | 左のスティックで走る | 왼쪽 스틱으로 달리기
 Bấm nút Nhảy | Tap the Jump button | 点按跳跃按钮 | ジャンプボタンを押す | 점프 버튼 누르기
-Chạm gần rương rồi giữ nút Tương tác | Stand near the chest and hold Interact | 靠近宝箱并按住互动键 | 宝箱の近くでアクションを長押し | 상자 근처에서 상호작용 길게 누르기
+Kéo cần di chuyển lại gần rương | Move the stick to approach the chest | 用摇杆靠近宝箱 | スティックで宝箱に近づく | 스틱으로 상자에 다가가세요
 Chạy vào vòng bán màu đội | Run into the team-coloured sell ring | 跑进队伍颜色的出售圈 | チーム色の売却エリアへ走る | 팀 색 판매 구역으로 달리기
 Bấm nút Đấm | Tap the Punch button | 点按拳击按钮 | パンチボタンを押す | 펀치 버튼 누르기
 Giữ nút Tóm | Hold the Grab button | 按住抓取按钮 | つかむボタンを長押し | 잡기 버튼 길게 누르기
@@ -635,7 +638,7 @@ Cần di chuyển | Move stick | 移动摇杆 | 移動スティック | 이동 �
 Nút Đấm | Punch button | 拳击按钮 | パンチボタン | 펀치 버튼
 Nút Tóm | Grab button | 抓取按钮 | つかむボタン | 잡기 버튼
 Nút Nhảy | Jump button | 跳跃按钮 | ジャンプボタン | 점프 버튼
-Nút Lặn | Dive button | 潜水按钮 | ダイブボタン | 다이브 버튼
+Nút Nhào lộn | Dive button | 潜水按钮 | ダイブボタン | 다이브 버튼
 Nút Két | Vault button | 保险库按钮 | 金庫ボタン | 금고 버튼
 Nút Emote | Emote button | 表情按钮 | エモートボタン | 이모트 버튼
 Nút Ping | Ping button | 标记按钮 | ピンボタン | 핑 버튼

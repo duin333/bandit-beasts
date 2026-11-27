@@ -42,7 +42,7 @@ export class Crowd {
   /** Overlay OBS: nhận trạng thái hiện tại rồi các thay đổi (qua Match.broadcast / pushQ) */
   joinOverlay(send: (m: S2C) => void) {
     send({ t: "hype", v: Math.round(this.hype), max: CROWD.hypeMax });
-    send({ t: "crowd", n: this.members.size, cheers: [...this.cheers] });
+    send({ t: "crowd", n: this.members.size, cheers: this.cheers.slice(0, this.m.vaults.length) });
     send(this.donateCfg());
     send(this.topFans());
     for (const q of this.qs) if (q.state === "open" || q.state === "locked") send({ t: "prediction", q: this.view(q) });
@@ -59,7 +59,7 @@ export class Crowd {
 
   cheer(id: string, team: number) {
     const mb = this.members.get(id);
-    if (!mb || this.m.state !== "playing" || !Number.isInteger(team) || team < 0 || team > 3) return;
+    if (!mb || this.m.state !== "playing" || !Number.isInteger(team) || team < 0 || team >= this.m.vaults.length) return;
     if (this.now() - mb.cheerAt < CROWD.cheerCdSec || mb.cheers >= CROWD.cheerMaxPerMatch) return;
     mb.cheerAt = this.now(); mb.cheers++; mb.lastAct = this.now();
     this.cheers[team]++;
@@ -158,7 +158,7 @@ export class Crowd {
     const t = this.now();
     if (!this.winnerOpened) {
       this.winnerOpened = true;
-      this.open("winner", "Đội nào thắng trận?", TEAM_NAMES.slice(0, 4), CROWD.winnerLockSec);
+      this.open("winner", "Đội nào thắng trận?", TEAM_NAMES.slice(0, this.m.vaults.length), CROWD.winnerLockSec);
     }
     for (const q of this.qs) {
       if (q.state === "open" && t >= q.lockAt) { q.state = "locked"; this.pushQ(q); }
@@ -179,7 +179,7 @@ export class Crowd {
   onTreasure(e: TreasureEvent) {
     const t = this.now();
     if (e.k === "incoming" && !this.qs.some((q) => q.kind === "nextSold" && (q.state === "open" || q.state === "locked"))) {
-      this.open("nextSold", "Đội nào bán Kho Báu kế tiếp?", TEAM_NAMES.slice(0, 4), t + 8 + CROWD.soldLockAfterLandSec);
+      this.open("nextSold", "Đội nào bán Kho Báu kế tiếp?", TEAM_NAMES.slice(0, this.m.vaults.length), t + 8 + CROWD.soldLockAfterLandSec);
     } else if (e.k === "sold" && e.team !== undefined) {
       for (const q of this.qs) if (q.kind === "nextSold" && (q.state === "open" || q.state === "locked")) this.resolve(q, e.team);
     } else if (e.k === "stolen" && e.from !== undefined) {
@@ -233,6 +233,6 @@ export class Crowd {
     const h = Math.round(this.hype);
     if (force || h !== this.lastSent.hype) { this.lastSent.hype = h; this.m.broadcast({ t: "hype", v: h, max: CROWD.hypeMax }); }
     const c = `${this.members.size}:${this.cheers.join(",")}`;
-    if (force || c !== this.lastSent.crowd) { this.lastSent.crowd = c; this.m.broadcast({ t: "crowd", n: this.members.size, cheers: [...this.cheers] }); }
+    if (force || c !== this.lastSent.crowd) { this.lastSent.crowd = c; this.m.broadcast({ t: "crowd", n: this.members.size, cheers: this.cheers.slice(0, this.m.vaults.length) }); }
   }
 }

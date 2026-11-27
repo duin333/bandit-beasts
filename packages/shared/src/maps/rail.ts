@@ -1,5 +1,5 @@
 // 7 · Ga Tàu Hàng — bãi container và 4 đường ray hình dấu #. Cơ chế: tàu hàng chạy cắt ngang các đường ray (lệch pha nhau).
-import { baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type SweeperDef } from "../mapkit";
+import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP, type SweeperDef } from "../mapkit";
 
 // một đoàn tàu: đầu máy + 3 toa, mỗi toa dài ~6.2m nối đuôi theo trục chạy (cùng pha nên giữ nguyên khoảng cách)
 const consist = (models: string[]): SweeperDef[] => models.map((a, i) => ({
@@ -29,6 +29,7 @@ export const RAIL = defineMap({
     ...sym4(stand("block", -36, -22, 3.3, 3, 1.65, 0, { m: "factory/box-large" })),
     // tường nhà kho trước base
     ...sym4(stand("wall", -52, -38, 1, 9, 3, 0, { c: "#6e665a" })),
+    ...stairs(0, -11, "z", 1, 4, 4, 0.3, 0.75, 0, "stair", { c: "#b7a48b" }).flatMap(sym4),
   ],
   props: [
     // đường ray dài (mỗi đoạn 12m) dọc 4 trục #

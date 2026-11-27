@@ -46,8 +46,8 @@ const { getStats } = await import("../src/profstore.ts");
 
 // 2) Đại tiệc: ba hiệp chỉ tính MỘT trận cho ví; chủ phòng được trả lại
 {
-  let cur = new Match("V4F2", "solo", "h0", false, PROFILES.hackathon_full, () => {});
-  cur.party = true; cur.pool = ["harbor_sunset"] as never;
+  let cur = new Match("V4F2", "duo", "h0", false, PROFILES.hackathon_full, () => {});
+  cur.party = true;
   const got: S2C[] = [];
   for (let i = 0; i < 4; i++) { const p = cur.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x)) as { wallet?: string }; p.wallet = `W${i}`; }
   const wire = (m: InstanceType<typeof Match>) => { m.onRematch = (map) => { cur = m.rematch(map, () => {}); wire(cur); }; };
@@ -76,8 +76,8 @@ const { getStats } = await import("../src/profstore.ts");
 // 3) Đại tiệc một người với bot: bị loại thì kết thúc sớm, không ngồi xem bot
 {
   const got: S2C[] = [];
-  const cur = new Match("V4F3", "solo", "h0", true, PROFILES.hackathon_full, () => {});
-  cur.party = true; cur.pool = ["harbor_sunset"] as never;
+  const cur = new Match("V4F3", "duo", "h0", true, PROFILES.hackathon_full, () => {});
+  cur.party = true;
   cur.addPlayer("h0", "P0", "bear", false, (x) => got.push(x));
   await cur.start("h0"); clearInterval((cur as any).loop);
   const mine = cur.players.get("h0")!.team;

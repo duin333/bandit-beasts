@@ -1,5 +1,6 @@
 // Hiệu ứng xác nhận khi chọn (map, thú, chế độ, đội, skin, thẻ lõi/sự kiện): nảy + vòng sáng + tia sáng + âm "select".
 // Phần tử thường bị render lại ngay sau khi chọn (innerHTML), nên ghi nhớ khoá của phần tử vừa bấm rồi phát lại hiệu ứng lên bản mới.
+import { settings } from "./settings";
 import { sfx } from "./audio";
 
 const SEL = ".card3d:not(.locked), .seg button, .tdot, .skin, .card[data-id]";
@@ -30,6 +31,7 @@ export function initPickFx() {
     const el = (e.target as HTMLElement).closest<HTMLElement>(SEL);
     if (!el || el.classList.contains("locked")) return;
     sfx.ui.select();
+    if (settings.reduceMotion) return;
     burst(e.clientX, e.clientY);
     pop(el);
     const k = keyOf(el);

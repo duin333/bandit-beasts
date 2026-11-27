@@ -82,7 +82,7 @@ export class GameScene {
   private mbYaw = 0; private mbPitch = 0; private mbPos = new THREE.Vector3(); private mbInit = false; private mbDir = new THREE.Vector2(); private mbZoom = 0;
   /** Motion blur nhẹ: mờ theo hướng xoay camera + mờ tia khi chạy tới; làm mượt để không nhấp nháy. Tắt trong Cài đặt. */
   private updateMotionBlur(dt: number) {
-    const on = settings.motionBlur && dt > 0;
+    const on = settings.motionBlur && !settings.reduceMotion && dt > 0;
     if (!on) { this.mbInit = false; this.mbDir.set(0, 0); this.mbZoom = 0; this.post?.setMotion(false, 0, 0, 0); return; }
     const fwd = _v4.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
     if (!this.mbInit) { this.mbInit = true; this.mbYaw = this.camYaw; this.mbPitch = this.camPitch; this.mbPos.copy(this.camera.position); }
@@ -302,7 +302,7 @@ export class GameScene {
       door.position.copy(new THREE.Vector3(-x, 0, -z).normalize().multiplyScalar(1.2));
       door.lookAt(0, door.position.y, 0);
       v.add(door);
-      const pad = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.2, 32), new THREE.MeshBasicMaterial({ color: TEAM_COLORS[team], transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+      const pad = new THREE.Mesh(new THREE.RingGeometry(OBJECTIVE.sellRadius - 0.24, OBJECTIVE.sellRadius, 64), new THREE.MeshBasicMaterial({ color: TEAM_COLORS[team], transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(x, y + 0.03, z);
       g.add(v, pad);
@@ -778,7 +778,7 @@ export class GameScene {
     const f = this.scene.fog as THREE.FogExp2;
     const saved = { bg: this.scene.background as THREE.Color | THREE.Texture | null, fogD: f.density, fogC: f.color.clone(), hemi: this.hemi.intensity, sun: this.sun.intensity };
     const g = this.buildStage(); this.scene.add(g);
-    const mk = (k: AnimalId, team: number) => { const v = makeAnimal(k, team, ""); v.label.visible = false; this.scene.add(v.root); return v; };
+    const mk = (k: AnimalId, team: number) => { const v = makeAnimal(k, team, "", undefined, undefined, undefined, true); v.label.visible = false; this.scene.add(v.root); return v; };
     const A = this.menu.actors; const thief = mk(A.thief.a as AnimalId, 1), chaser = mk(A.chaser.a as AnimalId, 0), dazed = mk(A.dazed.a as AnimalId, 3), raider = mk(A.raider.a as AnimalId, 2);
     this.stage = { g, thief, chaser, dazed, raider, held: {}, coins: g.children.filter((o) => (o as THREE.Mesh).geometry instanceof THREE.CylinderGeometry && (o as THREE.Mesh).position.y < 0.1) as THREE.Mesh[], saved };
     for (const r of ["thief", "chaser", "dazed", "raider"] as const) this.rebuildHeld(r);
@@ -1457,9 +1457,12 @@ export class GameScene {
     let want: ClipName; let loopRate = 1;
     if (b.punching && !c.punchPrev) c.punchAlt = !c.punchAlt; // cạnh lên của đấm → đổi tay, bắt đầu lại clip
     const punchClip: ClipName = c.punchAlt ? "Punch_Cross" : "Punch_Jab";
-    const rising = b.punching && !c.punchPrev;
+    const punchRising = b.punching && !c.punchPrev;
+    const diveRising = !!b.diving && !c.divePrev;
     c.punchPrev = b.punching;
+    c.divePrev = !!b.diving;
     if (dazed) want = "Hit_Head";
+    else if (b.diving) want = "Roll";
     else if (b.punching || (c.name === punchClip && c.t < clipDuration(punchClip) * 0.7)) want = punchClip;
     else if (b.grabbing) want = "Push_Loop";
     else if (!grounded) { c.airT += dt; want = v.vel.y > 1.5 && c.airT < 0.5 ? "Jump_Start" : "Jump_Loop"; }
@@ -1469,8 +1472,9 @@ export class GameScene {
     else want = "Idle_Loop";
     if (grounded) c.airT = 0;
     if (c.force) { want = c.force; loopRate = 1; }
-    if (v.model?.byClip) { playClip(v.model, want, loopRate, rising); return; }
-    if (want !== c.name || rising) {
+    const restart = punchRising || diveRising;
+    if (v.model?.byClip) { playClip(v.model, want, loopRate, restart); return; }
+    if (want !== c.name || restart) {
       c.fromPose.torso.copy(v.pose.torso); c.fromPose.head.copy(v.pose.head); c.fromPose.armR.copy(v.pose.armR); c.fromPose.armL.copy(v.pose.armL);
       c.fromPose.footR.copy(v.pose.footR); c.fromPose.footL.copy(v.pose.footL); c.fromPose.rootY = v.pose.rootY; c.fromPose.rootZ = v.pose.rootZ;
       c.name = want; c.t = 0; c.fade = 0;

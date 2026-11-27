@@ -2,11 +2,13 @@
 // đội khác đang ôm thì đuổi đánh; không có kho thì thỉnh thoảng đi cướp két.
 import { OBJECTIVE, type InputState, type MapDef } from "@bb/shared";
 import { EMPTY_INPUT, type Match, type Player } from "./match.js";
+import { botPolicy } from "./bot-policy.js";
 
 interface Mem { chase?: boolean; mode?: "idle" | "steal"; until?: number; tick?: number; lastPos?: [number, number]; stuck?: number }
 
 export function botThink(m: Match, p: Player): InputState {
   const mem = p.botMem as Mem;
+  const policy = botPolicy(m, p.team);
   mem.tick = (mem.tick ?? 0) + 1;
   if (!p.body || m.isDead(p) || m.isDazed(p) || p.grabbedBy) return { ...EMPTY_INPUT };
   const t = m.pos(p);
@@ -16,8 +18,8 @@ export function botThink(m: Match, p: Player): InputState {
   const d2 = (x: number, z: number) => (x - t.x) ** 2 + (z - t.z) ** 2;
 
   if (!mem.until || m.time > mem.until) {
-    mem.mode = m.botRand() < 0.3 ? "steal" : "idle";
-    mem.chase = m.botRand() < 0.3; // chỉ một phần bot đuổi người ôm kho, còn lại lo việc khác
+    mem.mode = m.botRand() < policy.steal ? "steal" : "idle";
+    mem.chase = m.botRand() < policy.chase;
     mem.until = m.time + 8 + m.botRand() * 8;
   }
 
@@ -38,7 +40,7 @@ export function botThink(m: Match, p: Player): InputState {
   if (carrying) {
     goal = { x: bx, z: bz };
     if (d2(bx, bz) < (OBJECTIVE.sellRadius - 0.8) ** 2) { interact = true; hold = true; }
-  } else if (enemy && m.botRand() < 0.7) {
+  } else if (enemy && (!policy.navigation || enemy.treasure != null) && m.botRand() < policy.fight) {
     const ot = m.pos(enemy);
     goal = { x: ot.x, z: ot.z };
     inp.punch = mem.tick % 14 < 4;
@@ -86,11 +88,11 @@ export function botThink(m: Match, p: Player): InputState {
   }
   if (!goal) goal = { x: 0, z: 0 };
 
-  goal = route(m.map, t, goal);
+  goal = route(m.map, t, goal, !!policy.navigation);
   const dx = goal.x - t.x, dz = goal.z - t.z;
   const len = Math.hypot(dx, dz);
   inp.yaw = Math.atan2(dx, dz);
-  inp.run = !carrying && p.stamina > 30 && len > 6;
+  inp.run = !carrying && p.stamina > policy.sprint && len > 6;
   if (holding) {
     const foes = [...m.players.values()].filter((o) => o.team !== p.team && o.body && !m.isDead(o)).map((o) => { const op = m.pos(o); return { o, d: d2(op.x, op.z), x: op.x, z: op.z }; }).filter((f) => f.d < 15 * 15).sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
     if (foes.length) { inp.yaw = Math.atan2(foes[0].x - t.x, foes[0].z - t.z); inp.punch = mem.tick % 18 === 0; }
@@ -115,9 +117,11 @@ export function botThink(m: Match, p: Player): InputState {
 /** Lưới đi bộ 2m cho mọi map: ô đi được (sàn, không bị khối chặn), chênh cao ≤1.6m (bậc thang 2m cách nhau ~1.2m, bục thấp nhảy lên được) giữa 2 ô kề nhau. */
 interface NavGrid { n: number; ox: number; y: Float32Array; ok: Uint8Array; fields: Map<number, Int16Array> }
 const NAV_STEP = 2;
-const navCache = new Map<string, NavGrid>();
-function navGrid(map: MapDef): NavGrid {
-  let g = navCache.get(map.id);
+const navCache = new WeakMap<MapDef, Map<boolean, NavGrid>>();
+function navGrid(map: MapDef, improved = false): NavGrid {
+  let cache = navCache.get(map);
+  if (!cache) { cache = new Map(); navCache.set(map, cache); }
+  let g = cache.get(improved);
   if (g) return g;
   const n = Math.floor(map.half / NAV_STEP) * 2 + 1, ox = -Math.floor(map.half / NAV_STEP) * NAV_STEP;
   const y = new Float32Array(n * n), ok = new Uint8Array(n * n);
@@ -136,11 +140,12 @@ function navGrid(map: MapDef): NavGrid {
     }
     // lề an toàn: 4 điểm cách tâm 0.9m cũng phải có sàn (không đi sát mép vực/mép cầu)
     const hasFloor = (px: number, pz: number) => map.boxes.some((b) => !b.ghost && b.kind !== "crate" && b.kind !== "wall" && b.kind !== "block" && Math.abs(px - b.pos[0]) <= b.size[0] / 2 && Math.abs(pz - b.pos[2]) <= b.size[2] / 2);
-    const safe = hasFloor(x + 0.9, z) && hasFloor(x - 0.9, z) && hasFloor(x, z + 0.9) && hasFloor(x, z - 0.9);
+    const margin = improved ? 0.5 : 0.9;
+    const safe = hasFloor(x + margin, z) && hasFloor(x - margin, z) && hasFloor(x, z + margin) && hasFloor(x, z - margin);
     if (!blocked && top !== null && safe) { ok[j * n + i] = 1; y[j * n + i] = top; }
   }
   g = { n, ox, y, ok, fields: new Map() };
-  navCache.set(map.id, g);
+  cache.set(improved, g);
   return g;
 }
 const cellOf = (g: NavGrid, x: number, z: number) => {
@@ -181,8 +186,8 @@ function field(g: NavGrid, goal: number) {
 }
 
 /** Đi theo lưới đi bộ thay vì đi thẳng (tránh vực, tường, bục cao): trả điểm kế tiếp ~3 ô phía trước. */
-export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }) {
-  const g = navGrid(map);
+export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }, improved = false) {
+  const g = navGrid(map, improved);
   const a = cellOf(g, from.x, from.z), b = cellOf(g, goal.x, goal.z);
   if (a === b) return goal;
   const f = field(g, b);
@@ -203,7 +208,7 @@ export function route(map: MapDef, from: { x: number; z: number }, goal: { x: nu
     if (cur === a) return goal; // không tới được → đi thẳng (kẹt thì nhảy)
     return { x: g.ox + (cur % n) * NAV_STEP, z: g.ox + ((cur / n) | 0) * NAV_STEP };
   }
-  for (let step = 0; step < 3 && f[cur] > 0; step++) {
+  for (let step = 0; step < (improved ? 1 : 3) && f[cur] > 0; step++) {
     const ci = cur % n, cj = (cur / n) | 0;
     let best = cur, bv = f[cur], bd = Infinity;
     // chọn ô có khoảng cách BFS nhỏ nhất; hoà thì ô gần đích thẳng nhất (tránh thiên vị hướng quét ô → công bằng giữa các góc)
@@ -211,6 +216,7 @@ export function route(map: MapDef, from: { x: number; z: number }, goal: { x: nu
       const vi = ci + di, vj = cj + dj;
       if (vi < 0 || vj < 0 || vi >= n || vj >= n) continue;
       const v = vj * n + vi;
+      if (improved && di && dj && (!g.ok[cj * n + vi] || !g.ok[vj * n + ci])) continue;
       if (f[v] < 0 || f[v] > bv || Math.abs(g.y[v] - g.y[cur]) > 1.6 || v === cur) continue;
       const d = (g.ox + vi * NAV_STEP - goal.x) ** 2 + (g.ox + vj * NAV_STEP - goal.z) ** 2;
       if (f[v] < bv || (f[v] === bv && best !== cur && d < bd)) { bv = f[v]; best = v; bd = d; }

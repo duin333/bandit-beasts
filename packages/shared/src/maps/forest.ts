@@ -14,7 +14,7 @@ export const FOREST = defineMap({
     ...sym4(slab("floor", -30, 0, 52, 8, -0.4, 2, { c: "#5aa0c8" })),
     slab("floor", 0, 0, 8, 8, -0.4, 2, { c: "#5aa0c8" }),
     // 4 cầu gỗ bắc ngang sông (giữa mỗi nhánh)
-    ...sym4(box("bridge", -22, -0.4, 0, 4, 0.8, 9.5, { c: "#b08355" })),
+    ...sym4(box("bridge", -22, -0.4, 0, 6, 0.8, 10.5, { c: "#b08355" })),
     // chướng ngại rừng: thân gỗ, đá, bụi
     ...sym4(stand("block", -18, -14, 4, 1.6, 1.4, 0, { m: "nature/log_large" })),
     ...sym4(stand("block", -34, -18, 3.2, 4.4, 2.2, 0, { m: "nature/stone_tallB" })),

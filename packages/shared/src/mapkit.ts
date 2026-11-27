@@ -1,3 +1,4 @@
+import type { ModeId } from "./constants";
 // Bộ khung dựng map: kiểu dữ liệu + hàm tiện ích đối xứng + cơ chế động xác định theo thời gian trận.
 // Mọi thứ ở đây thuần dữ liệu/hàm → server (Rapier) và client (dự đoán + hiển thị) dùng chung một nguồn.
 import type { EventId } from "./events";
@@ -195,4 +196,10 @@ export function floorWithHoles(kind: BoxKind, cx: number, cz: number, w: number,
     }
   }
   return out;
+}
+
+/** 4v4 uses opposite bases from the four-base arena. */
+export function mapForMode(map: MapDef, mode: ModeId): MapDef {
+  if (mode !== "squad" || map.vaults.length === 2) return map;
+  return { ...map, vaults: [map.vaults[0], map.vaults[2]], spawns: [map.spawns[0], map.spawns[2]] };
 }

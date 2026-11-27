@@ -30,7 +30,7 @@ console.log("✅ delta: fuzz 3000 cặp khôi phục đúng");
 
 // 3) Trận thật có bot: client giả dựng lại từng gói, so với gói đầy đủ; đo băng thông
 {
-  const m = new Match("DLT1", "solo", "h0", true, PROFILES.hackathon_full, () => {});
+  const m = new Match("DLT1", "duo", "h0", true, PROFILES.hackathon_full, () => {});
   m.addPlayer("h0", "P0", "bear", false, () => {});
   const got: Uint8Array[] = []; let roster: RosterEntry[] = [];
   const pl = m.players.get("h0")!;

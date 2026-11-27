@@ -1,5 +1,5 @@
 // 4 · Nhà Máy Băng Chuyền — sàn nhà máy lơ lửng. Cơ chế: băng chuyền vòng cuốn người theo chiều kim đồng hồ, piston tuần tra vòng trong.
-import { baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
+import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
 
 const BELT = "#3e4452";
 export const FACTORY = defineMap({
@@ -26,6 +26,7 @@ export const FACTORY = defineMap({
     ...sym4(stand("wall", -32, -44, 1, 9, 3.6, 0, { m: "factory/structure-wall" })),
     ...sym4(stand("wall", -44, -32, 9, 1, 3.6, 0, { m: "factory/structure-wall", ry: HP })),
     ...sym4(stand("crate", -22, -20, 2, 2, 1.5)),
+    ...stairs(0, -10, "z", 1, 5, 4, 0.375, 0.75, 0, "stair", { c: "#ddb258" }).flatMap(sym4),
   ],
   props: [
     // cần cẩu, ống, màn hình: dựng không khí nhà máy

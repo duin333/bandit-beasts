@@ -1,7 +1,7 @@
 // Kho Báu thả dù (kế hoạch v2, mục 6): máy bay thả → giành → ôm về base → giữ E 10s để bán. Đội đầu tiên bán đủ 5 thắng.
 // Mọi trạng thái do server quyết; client chỉ vẽ theo snapshot.
 import {
-  OBJECTIVE, TEAM_COUNT, passive, TEAM_NAMES, buildDropGrid, chooseDrop, groundY, moveSpeed,
+  OBJECTIVE, passive, TEAM_NAMES, buildDropGrid, chooseDrop, groundY, moveSpeed,
   type DropCtx, type TreasureEvent, type TreasureKind, type TreasureSnap, type TreasureState,
 } from "@bb/shared";
 import type { Match, Player } from "./match.js";
@@ -62,7 +62,7 @@ export class TreasureSystem {
     const ctx = this.ctx();
     const c = chooseDrop(grid, ctx, m.rand);
     if (!c) return null;
-    for (let t = 0; t < TEAM_COUNT; t++) this.ledger[t] += c.adv[t];
+    for (let t = 0; t < c.adv.length; t++) this.ledger[t] += c.adv[t];
     this.recent.push([c.pos[0], c.pos[2]]);
     if (this.recent.length > 2) this.recent.shift();
     return { pos: c.pos, D: c.D, eta: c.eta };
@@ -200,6 +200,7 @@ export class TreasureSystem {
     }
 
     for (const t of [...this.list]) {
+      if (m.state !== "playing") break;
       if (!this.list.includes(t)) continue;
       switch (t.state) {
         case "incoming":
@@ -339,8 +340,8 @@ export class TreasureSystem {
     m.emit("deposit", t.p, p.id, 1);
     this.ev({ k: "sold", team: p.team, by: p.id, p: t.p });
     m.mark("sold", p.team, p.name);
-    m.toastAll(`💰 Đội ${TEAM_NAMES[p.team]} đã bán Kho Báu! (${Math.floor(m.vaults[p.team].bank)}/${OBJECTIVE.winCount})`, "good");
-    m.checkWin();
+    m.toastAll(`💰 Đội ${TEAM_NAMES[p.team]} đã bán Kho Báu! (${this.telemetry.sold[p.team]}/${OBJECTIVE.winCount})`, "good");
+    m.checkWin(p.team);
   }
 
   /** Còn kho đang bán dở? (dùng cho overtime) */

@@ -6,8 +6,8 @@ const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "inp
 const list = SLOW ? ["drops"] : FAST;
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {
-  const p = spawn("npx", ["tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true });
-  const timer = setTimeout(() => { console.error(`⏱ ${name}: quá ${limit / 1000}s — dừng`); try { process.kill(-p.pid, "SIGKILL"); } catch {} res(124); }, limit);
+  const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true });
+  const timer = setTimeout(() => { console.error(`⏱ ${name}: quá ${limit / 1000}s — dừng`); try { if (process.platform === "win32") spawn("taskkill", ["/pid", String(p.pid), "/T", "/F"]); else process.kill(-p.pid, "SIGKILL"); } catch {} res(124); }, limit);
   p.on("exit", (c) => { clearTimeout(timer); res(c ?? 1); });
 });
 for (const name of list) {

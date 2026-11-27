@@ -10,6 +10,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
 import { DONATE, ELO, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./match.js";
+import { training, trainBots, stopTraining } from "./bot-training.js";
 import { fanKey, flushFan } from "./fanstore.js";
 import { likeCommunityMap, topCommunityMaps } from "./custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./replay.js";
@@ -41,7 +42,7 @@ export function clientIp(req: IncomingMessage): string {
 }
 
 const roomInfo = (m: Match): RoomInfo => ({
-  code: m.code, name: m.roomName || `Phòng ${m.code}`, host: m.hostName(), map: m.mapMode === "random" ? "random" : m.map.id, mode: m.mode,
+  code: m.code, name: m.roomName || `Phòng ${m.code}`, host: m.hostName(), map: m.map.id, mode: m.mode,
   humans: m.humans().length, maxHumans: m.maxHumans, state: m.state === "lobby" ? "lobby" : "playing", locked: m.locked, visibility: m.visibility,
 });
 
@@ -66,6 +67,16 @@ const http = createServer(async (req, res) => {
     res.writeHead(code, { "content-type": "application/json", "access-control-allow-origin": "*" });
     res.end(JSON.stringify(body));
   };
+  if (url.pathname.startsWith("/api/bot-training")) {
+    const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "");
+    if (!local || req.headers["sec-fetch-site"] === "cross-site") return json(403, { error: "Chỉ huấn luyện trên máy chủ cục bộ" });
+    if (req.method === "POST") {
+      if (req.headers["content-type"] !== "application/json") return json(415, { error: "Cần application/json" });
+      if (url.pathname.endsWith("/stop")) stopTraining();
+      else void trainBots();
+    }
+    return json(200, training);
+  }
   if (url.pathname === "/api/live") return json(200, { matches: liveList(matches.values()) });
   if (url.pathname === "/health") {
     let players = 0, spectators = 0;
@@ -246,14 +257,11 @@ wss.on("connection", (ws: WebSocket, req) => {
         const pw = typeof m.room?.password === "string" ? m.room.password : undefined;
         if (vis === "private" && (!pw || pw.length < 4 || pw.length > 20)) return err("BAD_PASSWORD", "Phòng private cần mật khẩu 4–20 ký tự");
         const code = newCode();
-        const mm = new Match(code, m.mode === "duo" ? "duo" : "solo", id, m.bots !== false, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, m.map);
+        const mm = new Match(code, m.mode === "duo" ? "duo" : "squad", id, m.bots !== false, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, m.map);
         mm.roomName = String(m.room?.name ?? `Phòng của ${name}`).replace(/[<>]/g, "").trim().slice(0, 24) || `Phòng ${code}`;
         mm.visibility = vis;
         if (vis === "private") mm.setPassword(pw);
         if (Array.isArray(m.room?.maps)) mm.setRoom(id, { maps: m.room!.maps });
-        else mm.pool = [mm.map.id];
-        mm.mapMode = m.room?.mapMode === "random" ? "random" : "pick";
-        mm.postMatchVote = m.room?.postMatchVote !== false;
         mm.night = !!m.room?.night;
         { const d = m.room?.durationSec; if (typeof d === "number" && (d === 0 || (d >= 120 && d <= 3600))) mm.matchSec = Math.round(d); }
         mm.ipKey = ip;
@@ -284,8 +292,8 @@ wss.on("connection", (ws: WebSocket, req) => {
         }
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
         const code = newCode();
-        const mm = new Match(code, "solo", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
-        mm.roomName = `Phòng của ${name}`; mm.visibility = "public"; mm.pool = [mm.map.id]; mm.ipKey = ip; mm.quickAuto = true; mm.region = region;
+        const mm = new Match(code, "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        mm.roomName = `Phòng của ${name}`; mm.visibility = "public"; mm.ipKey = ip; mm.quickAuto = true; mm.region = region;
         mm.onRematch = (map) => rematch(mm, map);
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
@@ -302,8 +310,8 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
         const code = newCode();
-        const mm = new Match(code, "solo", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
-        mm.roomName = `Tập luyện`; mm.visibility = "private"; mm.pool = [mm.map.id]; mm.postMatchVote = false; mm.matchSec = 180; mm.practice = true; mm.ipKey = ip;
+        const mm = new Match(code, "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        mm.roomName = `Tập luyện`; mm.visibility = "private"; mm.matchSec = 180; mm.practice = true; mm.ipKey = ip;
         mm.onRematch = (map) => rematch(mm, map);
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
@@ -380,7 +388,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "setTeam": cur()?.setTeam(id, String(m.playerId), m.team | 0); break;
       case "ready": cur()?.setReady(id, !!m.on); break;
       case "pickAnimal": cur()?.pickAnimal(id, m.animal); break;
-      case "voteMap": cur()?.voteMap(id, m.map); break;
+
       case "likeMap": { const mm = cur(); if (mm?.customSpec && m.id === customMapId(mm.customSpec) && mm.allow(id + "L", 3, 10000)) { const n = likeCommunityMap(m.id, wallet ?? ip); if (n >= 0) send({ t: "toast", msg: "👍 Đã bình chọn bản đồ!", kind: "good" }); } break; }
       case "leaveRoom": leave(); break;
       case "start": void cur()?.start(id); break;
@@ -558,7 +566,7 @@ process.on("SIGTERM", () => void shutdown("SIGTERM")); process.on("SIGINT", () =
 async function warmUp() {
   const t0 = performance.now();
   try {
-    const m = new Match("WARMUP", "solo", "w0", true, PROFILES.hackathon_full, () => {});
+    const m = new Match("WARMUP", "squad", "w0", true, PROFILES.hackathon_full, () => {});
     m.addPlayer("w0", "Warm", "bear", false, () => {});
     await m.start("w0"); clearInterval((m as unknown as { loop: NodeJS.Timeout }).loop);
     for (let i = 0; i < 180; i++) (m as unknown as { tick(dt: number): void }).tick(1 / 60);
