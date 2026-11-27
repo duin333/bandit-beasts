@@ -2,7 +2,7 @@
 process.env.PARTY_BREAK_SEC = "0.05";
 import assert from "node:assert/strict";
 import { PARTY, PROFILES, type S2C } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 const got: S2C[] = [];
 let cur = new Match("PARTY1", "duo", "h0", false, PROFILES.hackathon_full, () => {});

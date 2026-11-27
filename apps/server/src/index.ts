@@ -1,6 +1,6 @@
-import { consume, issueNonce, release, MAX_TX_AGE_SEC } from "./paystore.js";
-import { grant, mayUse, ownedBy } from "./cosstore.js";
-import { flushProgress, flushStats, getProgress, getStats } from "./profstore.js";
+import { consume, issueNonce, release, MAX_TX_AGE_SEC } from "./storage/paystore.js";
+import { grant, mayUse, ownedBy } from "./storage/cosstore.js";
+import { flushProgress, flushStats, getProgress, getStats } from "./storage/profstore.js";
 import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
 // Entry: HTTP (profile, API bị chặn theo vùng, phục vụ bản build web) + WebSocket game.
 import { createServer, type IncomingMessage } from "node:http";
@@ -9,17 +9,17 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
 import { DONATE, ELO, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
-import { Match } from "./match.js";
-import { training, trainBots, stopTraining } from "./bot-training.js";
-import { fanKey, flushFan } from "./fanstore.js";
-import { likeCommunityMap, topCommunityMaps } from "./custommaps.js";
-import { replayPath, replayPending, sweepReplays } from "./replay.js";
-import { makeNonce, siwsMessage, verifySiws } from "./siws.js";
-import { badgeMetadata, badgeSvg, listOwnedSkins, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./nft.js";
-import { eloKey, flushElo, getElo } from "./elostore.js";
-import { verifyDonation, verifyPayment } from "./solana.js";
-import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch } from "./donatechain.js";
-import type { Player } from "./match.js";
+import { Match } from "./game/match.js";
+import { training, trainBots, stopTraining } from "./game/bot-training.js";
+import { fanKey, flushFan } from "./storage/fanstore.js";
+import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
+import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
+import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
+import { badgeMetadata, badgeSvg, listOwnedSkins, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
+import { eloKey, flushElo, getElo } from "./storage/elostore.js";
+import { verifyDonation, verifyPayment } from "./chain/solana.js";
+import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch } from "./chain/donatechain.js";
+import type { Player } from "./game/match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
 const matches = new Map<string, Match>();
@@ -59,7 +59,7 @@ const log = (sessionId: string, profile: FeatureProfile, what: string) =>
 const WEB_DIST = resolve(import.meta.dirname, "../../web/dist");
 const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 
-import { liveList } from "./live.js";
+import { liveList } from "./game/live.js";
 const http = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   const profile = pickProfile(req);
@@ -392,6 +392,8 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "likeMap": { const mm = cur(); if (mm?.customSpec && m.id === customMapId(mm.customSpec) && mm.allow(id + "L", 3, 10000)) { const n = likeCommunityMap(m.id, wallet ?? ip); if (n >= 0) send({ t: "toast", msg: "👍 Đã bình chọn bản đồ!", kind: "good" }); } break; }
       case "leaveRoom": leave(); break;
       case "start": void cur()?.start(id); break;
+      case "startMapVote": cur()?.startMapVote(id); break;
+      case "voteMap": cur()?.voteMap(id, m.map); break;
       case "input": cur()?.setInput(id, m.i); break;
       case "inputs": { const mm = cur(); if (mm && Array.isArray(m.l)) for (const st of m.l.slice(-12)) mm.setInput(id, st); break; }
       case "chat": cur()?.chat(id, m.text); break;
@@ -470,6 +472,21 @@ wss.on("connection", (ws: WebSocket, req) => {
         send({ t: "stats", stats: getStats(m.pubkey) });
         send({ t: "prog", ...getProgress(m.pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); } // đổi máy vẫn có đồ đã mua
+        break;
+      }
+      case "siwsResume": {
+        if (!profile.wallet.siws) break;
+        const pubkey = verifyToken(String(m.token ?? ""));
+        if (!pubkey) break;
+        log(id, profile, `siws resume ${pubkey}`);
+        wallet = pubkey;
+        const me = cur()?.players.get(id);
+        if (me) me.wallet = wallet;
+        send({ t: "siwsOk", pubkey, token: signToken(pubkey) });
+        if (profile.solana.enabled) void listOwnedSkins(pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); });
+        send({ t: "stats", stats: getStats(pubkey) });
+        send({ t: "prog", ...getProgress(pubkey) });
+        for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); }
         break;
       }
       case "payNonce": {

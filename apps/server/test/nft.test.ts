@@ -9,8 +9,8 @@ const server = Keypair.generate(), player = Keypair.generate(), other = Keypair.
 for (const k of [server, player]) await conn.confirmTransaction(await conn.requestAirdrop(k.publicKey, 5 * LAMPORTS_PER_SOL), "confirmed");
 process.env.SERVER_KEYPAIR = JSON.stringify([...server.secretKey]);
 process.env.TREASURY_PUBKEY = treasury.publicKey.toBase58();
-const { mintBadge, mintSkin, verifySkinOwnership } = await import("../src/nft.ts");
-const { verifyPayment } = await import("../src/solana.ts");
+const { mintBadge, mintSkin, verifySkinOwnership } = await import("../src/chain/nft.ts");
+const { verifyPayment } = await import("../src/chain/solana.ts");
 const { createUmi } = await import("@metaplex-foundation/umi-bundle-defaults");
 const { keypairIdentity, publicKey } = await import("@metaplex-foundation/umi");
 const { fetchAsset, mplCore, transferV1 } = await import("@metaplex-foundation/mpl-core");
@@ -51,7 +51,7 @@ await transferV1(umi, { asset: publicKey(skin.asset), newOwner: publicKey(other.
 assert.ok(await verifySkinOwnership(other.publicKey.toBase58(), skin.asset, "neon"), "sau khi chuyển, chủ mới dùng được skin");
 // 3) Hết trận: người thắng đã liên kết ví tự nhận huy hiệu
 {
-  const { Match } = await import("../src/match.ts");
+  const { Match } = await import("../src/game/match.ts");
   const { PROFILES } = await import("@bb/shared");
   const msgs: any[] = [];
   const m = new Match("WIN001", "duo", "h", true, PROFILES.hackathon_full, () => {});

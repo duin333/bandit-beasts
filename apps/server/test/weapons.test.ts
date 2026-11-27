@@ -1,7 +1,7 @@
 // V4 §3.6: vũ khí vui — gậy (hất xa ×2, vung chậm), chảo (đỡ 1 cú + phản choáng), bóng nước (choáng vùng).
 import assert from "node:assert/strict";
 import { PROFILES, WEAPONS } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 async function setup() {
   const m = new Match("WPN1", "duo", "h0", false, PROFILES.hackathon_full, () => {});

@@ -1,7 +1,7 @@
 // Kịch bản có kiểm soát cho luật Kho Báu: thả → nhặt → bị đánh rơi → bán 10s (tranh chấp) → cướp két → chuyền → thắng 3.
 import assert from "node:assert/strict";
 import { OBJECTIVE, PROFILES, type S2C } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 async function setup() {
   const got: S2C[] = [];

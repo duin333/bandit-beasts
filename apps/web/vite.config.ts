@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -56,7 +57,7 @@ const swVersion = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [rigSave(), dropAnimalJson(), swVersion()],
+  plugins: [tailwindcss(), rigSave(), dropAnimalJson(), swVersion()],
   server: {
     port: 5173,
     host: true,

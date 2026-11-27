@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.PROFSTORE_FILE = join(mkdtempSync(join(tmpdir(), "chal-")), "p.json");
 const { challengesFor, dayKey, weekKey, emptyProg, addMatchToProg, rollProg, CHALLENGES_PER_PERIOD, chDone } = await import("@bb/shared");
-const { recordMatch, getProgress, getStats } = await import("../src/profstore.ts");
+const { recordMatch, getProgress, getStats } = await import("../src/storage/profstore.ts");
 
 // 1) Khoá ngày theo giờ Việt Nam: 17:30 UTC đã là ngày hôm sau ở VN
 assert.equal(dayKey(Date.UTC(2026, 10, 23, 16, 59)), "20261123");

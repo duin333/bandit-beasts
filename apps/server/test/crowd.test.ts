@@ -6,8 +6,8 @@ import { join } from "node:path";
 process.env.FANSTORE_FILE = join(mkdtempSync(join(tmpdir(), "fan-")), "fan.json");
 process.env.REPLAY_OFF = "1";
 import { CROWD, PROFILES, type S2C } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
-const { getFan } = await import("../src/fanstore.ts");
+const { Match } = await import("../src/game/match.ts");
+const { getFan } = await import("../src/storage/fanstore.ts");
 
 async function setup() {
   const m = new Match("CRW1", "duo", "h0", false, PROFILES.hackathon_full, () => {});

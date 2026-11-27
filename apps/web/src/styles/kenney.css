@@ -1,0 +1,146 @@
+/* ==========================================================================
+   KENNEY 9-SLICE PRIMITIVES + CONTROLS (Tailwind CSS v4 @apply)
+   ========================================================================== */
+
+@layer components {
+  .ic {
+    @apply inline-block flex-none bg-current align-[-0.2em];
+    -webkit-mask: var(--i) center / contain no-repeat;
+    mask: var(--i) center / contain no-repeat;
+  }
+  img.key { @apply align-middle; image-rendering: auto; }
+  .keys img.key { @apply bg-[#3b3d57] rounded-md px-[3px] py-[2px]; }
+  img.medal { @apply block mx-auto mb-1.5; }
+
+  .small { @apply text-[12px] text-ink2; }
+  .sub { @apply text-ink2 mt-1 mb-3; }
+  .gh { @apply mt-2.5 mb-0.5 text-[12px] tracking-[0.08em] uppercase opacity-65; }
+  .row { @apply flex gap-2 items-center flex-wrap my-2; }
+
+  /* ---- Khung 9-slice Kenney ---- */
+  .flow, .modal-box, #eventVote, #walletBox #shop {
+    @apply text-ink bg-transparent;
+    border: 14px solid transparent;
+    border-width: 12px 12px 18px;
+    border-image: url(/assets/ui/btn-grey.png) 24 24 36 fill / 12px 12px 18px stretch;
+  }
+
+  /* ---- Nút Kenney ---- */
+  button {
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-ink cursor-pointer bg-transparent transition-[filter] duration-100;
+    font: inherit;
+    font-weight: 600;
+    min-height: 46px;
+    padding: 0 14px 4px;
+    border-style: solid;
+    border-width: 8px 8px 12px;
+    border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch;
+  }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translateY(2px); filter: brightness(0.97); }
+  button:focus-visible, .card3d:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+  button:disabled { @apply opacity-50 cursor-default grayscale-[60%]; }
+
+  button.primary, .gbtn.main { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  button.ok, #btnReady.on, .seg button.on { @apply text-white; border-image-source: url(/assets/ui/btn-green.png); }
+  button.danger, .hctl button[data-kick] { @apply text-white; border-image-source: url(/assets/ui/btn-red.png); }
+  button.back { @apply min-w-[44px]; }
+
+  .tabs { @apply flex gap-1.5; }
+  .tabs button {
+    @apply min-h-[42px] px-3.5 pt-0.5 pb-1 whitespace-nowrap flex-none text-ink2;
+    border-width: 6px;
+    border-image-source: url(/assets/ui/tab-grey.png);
+    border-image-width: 6px;
+    border-bottom-width: 6px;
+  }
+  .tabs button.on { @apply text-white; border-image-source: url(/assets/ui/tab-blue.png); }
+
+  .seg { @apply flex gap-1.5 my-2 flex-wrap; }
+  .seg button { @apply flex-1 min-h-[38px] text-[13px]; }
+  .seg.wide2 { @apply grid grid-cols-2 gap-2 mb-2.5; }
+  .seg.wide2 button { @apply min-h-[50px] justify-center; }
+
+  .code { @apply inline-block bg-white text-ink px-2.5 rounded-md tracking-[4px] font-bold border-2 border-[#b8b9cb]; }
+
+  /* ---- Input, Range, Checkbox Kenney ---- */
+  input, select {
+    @apply text-ink bg-transparent px-3 py-2;
+    font: inherit;
+    border: 8px solid transparent;
+    border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch;
+  }
+  select { @apply bg-white rounded-md border-2 border-[#b8b9cb] p-2; border-image: none; }
+  input::placeholder { @apply text-[#9c9eb5]; }
+
+  input[type=range] { @apply p-0 border-0 h-7 appearance-none bg-transparent; border-image: none; --p: 50%; }
+  input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; border: 2px solid #fff; background: linear-gradient(90deg, var(--blue) var(--p), #a9abc0 var(--p)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 24px; margin-top: -9px; background: url(/assets/ui/hangle.png) center / contain no-repeat; }
+  input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; border: 2px solid #fff; background: #a9abc0; }
+  input[type=range]::-moz-range-progress { height: 10px; background: var(--blue); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 24px; border: 0; background: url(/assets/ui/hangle.png) center / contain no-repeat; }
+
+  input[type=checkbox] {
+    @apply appearance-none p-0 border-0 cursor-pointer flex-none m-0!;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    border-image: none;
+    background: url(/assets/ui/check.png) center / contain no-repeat;
+  }
+  input[type=checkbox]:checked { background-image: url(/assets/ui/check-on.png); }
+
+  .chk { @apply inline-flex items-center gap-2.5 whitespace-nowrap my-1.5 cursor-pointer; }
+  .toggle-row { @apply flex flex-wrap gap-x-5 gap-y-2.5 items-center my-2; }
+
+  /* ---- Game Stepper (0 dropdown) ---- */
+  .gstep-row { @apply flex items-center justify-between gap-4 my-3 flex-wrap; }
+  .gstep-lbl { @apply font-semibold text-[14px] text-ink; }
+  .gstep { @apply inline-flex items-center gap-1.5 min-w-[210px]; }
+  .gstep-btn {
+    @apply w-[38px] h-[38px] min-h-[38px]! p-0! grid place-items-center flex-none;
+    border-width: 6px !important;
+    border-image-width: 6px !important;
+  }
+  .gstep-btn img { @apply w-4 h-4 object-contain pointer-events-none; }
+  .gstep-val {
+    @apply flex-1 text-center font-bold text-[14px] text-ink px-3.5 py-1.5 whitespace-nowrap;
+    border: 6px solid transparent;
+    border-image: url(/assets/ui/input.png) 20 20 fill / 6px stretch;
+  }
+
+  /* ---- Phím bấm Keycap CSS Kenney ---- */
+  .kc { @apply inline-flex items-center h-[30px] p-[5px] mr-[3px] bg-[#3b3d57] rounded-md align-middle; }
+  .kc b { @apply inline-flex items-center justify-center min-w-[20px] h-full px-1.5 font-extrabold text-[11px] text-[#3b3d57] bg-[#f4f5fa] rounded-[3px] whitespace-nowrap; }
+
+  /* ---- Thẻ 3D (Beast / Map / Mode) ---- */
+  .card3d {
+    @apply relative text-ink p-1 cursor-pointer text-center flex flex-col items-center gap-0.5 transition-transform duration-100;
+    border: 8px solid transparent;
+    border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch;
+  }
+  .card3d:hover { transform: translateY(-3px); }
+  .card3d.sel { @apply bg-[#dff0ff]; box-shadow: 0 0 0 3px #1e9bd7 inset; }
+  .card3d.sel::before, .skin.on::before {
+    content: "✓";
+    @apply absolute -left-[7px] -top-[7px] w-6 h-6 rounded-full bg-brand-blue text-white font-extrabold text-[14px] leading-6 text-center z-[4];
+    box-shadow: 0 2px 0 #0003;
+  }
+  .card3d .thumb { @apply w-full aspect-square object-cover rounded-md bg-[#2a2c44] pointer-events-none; }
+  .card3d b { @apply text-[15px] mt-1.5; }
+  .card3d small { @apply text-ink2 text-[12px]; }
+
+  /* ---- Hiệu ứng chọn (Pick FX) ---- */
+  .fx-pop { animation: pkPop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes pkPop { 0% { transform: scale(0.94); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+  .pk-ring { @apply absolute -inset-1 border-[3px] border-brand-blue rounded-[14px] pointer-events-none z-[5]; animation: pkRing 0.5s ease-out forwards; }
+  @keyframes pkRing { from { opacity: 0.95; transform: scale(0.96); } to { opacity: 0; transform: scale(1.18); } }
+  .pk-burst { @apply fixed w-0 h-0 pointer-events-none z-[9999]; }
+  .pk-burst i { @apply absolute -left-1 -top-1 w-2 h-2 rounded-full; animation: pkSpark 0.6s ease-out forwards; }
+  @keyframes pkSpark { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+  .reduce-motion * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+
+  /* ---- Pill badges ---- */
+  .pill { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-[#e1e4f0] text-ink leading-snug; }
+  .pill.ok { @apply bg-[#d5f5e5] text-[#126b42]; }
+}

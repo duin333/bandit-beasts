@@ -1,7 +1,7 @@
 // Soak: bot đánh nhau trên từng map, theo dõi vận tốc/độ cao bất thường ("bay lên trời") và rương bán khi đang lơ lửng.
 import assert from "node:assert/strict";
 import { MAPS, PROFILES, PHYS } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const SEC = Number(process.env.STRESS_SEC ?? 60);
 const report: string[] = [];
 for (const id of Object.keys(MAPS)) {

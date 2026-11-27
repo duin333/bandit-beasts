@@ -2,7 +2,7 @@
 // Chỉ so SÁNH giữa các biến thể (bot không biết phối hợp/ping), không thay cho thử người thật.
 //   BALANCE_MATCHES=24 BALANCE_SEC=300 npx tsx test/balance-v4.ts
 import { ANIMALS, BOUNTY, MAPS, OBJECTIVE, PROFILES, WEAPONS, TEAM_COUNT, type AnimalId, type MapId } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const N = Number(process.env.BALANCE_MATCHES ?? 24), SEC = Number(process.env.BALANCE_SEC ?? 300);
 const ids = Object.keys(ANIMALS) as AnimalId[], maps = Object.keys(MAPS) as MapId[];
 const base = { chance: OBJECTIVE.cursedChance, reward: BOUNTY.lead, crate: WEAPONS.crateEverySec, first: WEAPONS.crateFirstSec };

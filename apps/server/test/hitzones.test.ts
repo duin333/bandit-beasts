@@ -1,7 +1,7 @@
 // Hitbox vùng (đầu/thân/chân) + lag compensation (tua vị trí mục tiêu theo viewTime của client)
 import assert from "node:assert/strict";
 import { PROFILES, PHYS, hitZone, poseAt, rewindTime, MAX_REWIND_SEC, type Pose } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 // ---- đơn vị ----
 const hist: Pose[] = [0, 0.1, 0.2, 0.3].map((t) => ({ t, x: t * 10, y: 1, z: 0, s: 1 }));

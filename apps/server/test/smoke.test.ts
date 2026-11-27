@@ -2,8 +2,8 @@
 // Kiểm tra: không crash, không NaN, có gửi két, có cướp, đủ 3 lần vote lõi + 3 sự kiện, trận kết thúc.
 import assert from "node:assert/strict";
 import { PROFILES, type S2C } from "@bb/shared";
-import { Match } from "../src/match.ts";
-import { checkParsedTx } from "../src/solana.ts";
+import { Match } from "../src/game/match.ts";
+import { checkParsedTx } from "../src/chain/solana.ts";
 import { quadraticCost, resolveStats } from "@bb/shared";
 
 // --- unit: StatStack & quadratic ---
@@ -24,7 +24,7 @@ assert.ok(!checkParsedTx(tx(quadraticCost(3), "bb:m:1:wind:3"), "bb:m:1:fog:3", 
 // --- unit: SIWS ---
 import nacl from "tweetnacl";
 import bs58 from "bs58";
-import { makeNonce, siwsMessage, verifySiws } from "../src/siws.ts";
+import { makeNonce, siwsMessage, verifySiws } from "../src/chain/siws.ts";
 const kp = nacl.sign.keyPair();
 const pub = bs58.encode(kp.publicKey);
 const n = makeNonce();

@@ -1,7 +1,7 @@
 // Ping / quick chat: chỉ đồng đội nhận, kiểm hợp lệ, giới hạn tốc độ, câu chat nhanh theo mã.
 import assert from "node:assert/strict";
 import { PROFILES } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const m = new Match("SOC1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
 const got: Record<string, any[]> = {};
 for (let i = 0; i < 4; i++) { got[`h${i}`] = []; const p = m.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got[`h${i}`].push(x)) as { team: number }; p.team = i < 2 ? 0 : 1; }

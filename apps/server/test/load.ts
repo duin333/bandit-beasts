@@ -2,7 +2,7 @@
 //   LOAD_ROOMS=20 LOAD_TICKS=600 npx tsx test/load.ts
 // Cho biết một lõi CPU gánh được khoảng bao nhiêu phòng 8 thú (duo, bot) ở 60 Hz — KHÔNG phải load test băng thông/CCU thật.
 import { PROFILES } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const ROOMS = Number(process.env.LOAD_ROOMS ?? 20), TICKS = Number(process.env.LOAD_TICKS ?? 600);
 const ms: Match[] = [];
 for (let i = 0; i < ROOMS; i++) {

@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 process.env.REPLAY_DIR = mkdtempSync(join(tmpdir(), "rpl-"));
 import { PROFILES, decodeSnapshot, type S2C } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
-const { sweepReplays, replayExists, REPLAY_TTL_MS } = await import("../src/replay.ts");
+const { Match } = await import("../src/game/match.ts");
+const { sweepReplays, replayExists, REPLAY_TTL_MS } = await import("../src/game/replay.ts");
 
 const got: S2C[] = [];
 const m = new Match("RPL1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
@@ -19,7 +19,7 @@ m.mark("steal", 1, "P1");
 (m as any).end(0);
 const end = got.filter((x) => x.t === "end").pop() as Extract<S2C, { t: "end" }>;
 assert.equal(end.replayId, m.id, "end có replayId");
-const { replayPending } = await import("../src/replay.ts");
+const { replayPending } = await import("../src/game/replay.ts");
 await replayPending.get(m.id); // nén ghi nền
 assert.ok(replayExists(m.id));
 const buf = gunzipSync(readFileSync(join(process.env.REPLAY_DIR!, `${m.id}.bbr.gz`)));

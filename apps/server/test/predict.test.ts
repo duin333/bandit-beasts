@@ -4,11 +4,11 @@
 //  - có dự đoán: phải gần vị trí thật hơn rõ rệt.
 import assert from "node:assert/strict";
 import { PROFILES, type S2C, type Snapshot } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 let T = 0;
 (globalThis as any).performance = { now: () => T };
-const { Predictor } = await import("../../web/src/predict.ts");
+const { Predictor } = await import("../../web/src/net/predict.ts");
 
 const ONE_WAY = 75;
 const toClient: { at: number; m: S2C }[] = [];

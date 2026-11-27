@@ -1,7 +1,7 @@
 // N5: rớt mạng giữa trận → bot giữ chỗ; quay lại đúng token trong hạn thì lấy lại nhân vật, sai token / hết hạn thì không.
 import assert from "node:assert/strict";
 import { PROFILES } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const m = new Match("RSM1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
 for (let i = 0; i < 2; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {});
 await m.start("h0");

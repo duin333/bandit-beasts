@@ -1,7 +1,7 @@
 // V4 §3.5: bám mép — bám khi rơi sát mép + giữ Chộp, treo tối đa 3s, Nhảy leo lên, bị chộp kéo rơi.
 import assert from "node:assert/strict";
 import { LEDGE, PROFILES, encodeSnapshot, decodeSnapshot, predictStep, type PredState } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 async function setup() {
   const m = new Match("LEDGE1", "duo", "h0", false, PROFILES.hackathon_full, () => {});

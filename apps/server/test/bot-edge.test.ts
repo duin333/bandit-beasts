@@ -1,7 +1,7 @@
 // V4 §7 mục 19: sau khi gỡ hàng rào, bot có tự đi ra mép rơi xuống không? Đo trên mọi map, bot-vs-bot.
 import assert from "node:assert/strict";
 import { ANIMALS, MAPS, PROFILES, type AnimalId, type MapId } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const SEC = Number(process.env.BOTEDGE_SEC ?? 45);
 const ids = Object.keys(ANIMALS) as AnimalId[];
 // Két, điểm hồi sinh, điểm thả rương, xu: phải cách mép sàn ≥ 5 m (khỏi bị đẩy rơi ngay)

@@ -6,7 +6,7 @@ import { join } from "node:path";
 process.env.REPLAY_OFF = "1";
 process.env.FANSTORE_FILE = join(mkdtempSync(join(tmpdir(), "dl-")), "f.json");
 import { DELTA_KEY_EVERY, DELTA_TAG, DeltaSender, SNAP_TAG, applyDelta, decodeSnapshot, encodeDelta, PROFILES, type RosterEntry } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
+const { Match } = await import("../src/game/match.ts");
 
 // 1) fuzz: mọi cặp (prev, cur) với độ dài khác nhau đều khôi phục đúng
 let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;

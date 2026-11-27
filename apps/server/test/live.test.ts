@@ -1,6 +1,6 @@
 // Màn "Xem trận": chỉ trận public đang chơi (private chỉ cùng mạng), sắp theo Hype rồi khán giả.
 import assert from "node:assert/strict";
-import { liveList } from "../src/live.ts";
+import { liveList } from "../src/game/live.ts";
 
 const mk = (code: string, o: Record<string, unknown>) => ({
   code, roomName: code, hostName: () => "H", map: { id: "harbor_sunset" }, mode: "duo", state: "playing", visibility: "public", ipKey: "1.1.1.1",

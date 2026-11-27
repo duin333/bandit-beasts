@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { WebSocket } from "ws";
 import { MAPS, MAP_IDS, mapForMode, buildDropGrid, PROFILES, type C2S, type S2C } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 const PORT = 2599;
 const srv = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { env: { ...process.env, PORT: String(PORT), PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "inherit"] });

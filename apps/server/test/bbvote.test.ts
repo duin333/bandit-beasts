@@ -20,7 +20,7 @@ const authority = Keypair.generate(), voter = Keypair.generate(), treasury = Key
 for (const k of [authority, voter]) await conn.confirmTransaction(await conn.requestAirdrop(k.publicKey, 5 * LAMPORTS_PER_SOL), "confirmed");
 process.env.SERVER_KEYPAIR = JSON.stringify([...authority.secretKey]);
 process.env.TREASURY_PUBKEY = treasury.publicKey.toBase58();
-const { chain } = await import("../src/chain.ts");
+const { chain } = await import("../src/chain/chain.ts");
 assert.ok(chain.enabled, "chain phải bật khi có keypair + program id");
 
 const matchId = crypto.randomUUID();

@@ -1,7 +1,7 @@
 // Sàn di động chở người + cần gạt đảo trạng thái cổng (server thật, không bot)
 import assert from "node:assert/strict";
 import { PROFILES, moverPos, MAPS } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 async function mk(map: any) {
   const m = new Match("MECH" + map, "duo", "h", true, PROFILES.hackathon_full, () => {}, map);

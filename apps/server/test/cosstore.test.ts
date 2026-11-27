@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.COSSTORE_FILE = join(mkdtempSync(join(tmpdir(), "cos-")), "c.json");
-const { grant, mayUse, ownedBy } = await import("../src/cosstore.ts");
+const { grant, mayUse, ownedBy } = await import("../src/storage/cosstore.ts");
 assert.equal(mayUse(undefined, "frame", "bronze"), true, "khung miễn phí: ai cũng dùng được");
 assert.equal(mayUse(undefined, "frame", "diamond"), false, "khung SOL: không ví thì không được");
 assert.equal(mayUse("W1", "frame", "diamond"), false, "khung SOL: ví chưa mua thì không được");

@@ -7,8 +7,8 @@ const dir = mkdtempSync(join(tmpdir(), "v4f-"));
 process.env.PROFSTORE_FILE = join(dir, "prof.json"); process.env.CHSTORE_FILE = join(dir, "ch.json"); process.env.REPLAY_OFF = "1";
 import assert from "node:assert/strict";
 import { OBJECTIVE, PROFILES, PHYS, type S2C } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
-const { getStats } = await import("../src/profstore.ts");
+const { Match } = await import("../src/game/match.ts");
+const { getStats } = await import("../src/storage/profstore.ts");
 
 // 1) Treo thưởng cũng tính khi người đó bị đẩy rơi khỏi map (trong 3s sau cú đánh); vũ khí bị thu lại khi rơi
 {

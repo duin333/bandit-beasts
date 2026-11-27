@@ -5,7 +5,7 @@ import { PROFILES, MAPS, type MapId } from "@bb/shared";
 const BASE = new URL("./fence-baseline.json", import.meta.url);
 const baseline: Record<string, number> = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")) : {};
 const now: Record<string, number> = {};
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 async function mk(map: MapId) {
   const m = new Match("W" + map, "duo", "h0", false, PROFILES.hackathon_full, () => {}, map);
   m.addPlayer("h0", "T", "bear", false, () => {}); await m.start("h0"); clearInterval((m as any).loop);

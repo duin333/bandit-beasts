@@ -1,7 +1,7 @@
 // Chạy N trận bot-vs-bot (headless) trên mỗi map, thống kê thắng/bán theo đội → kiểm công bằng vị trí xuất phát.
 // Dùng: MATCH_SECONDS=150 npx tsx test/fairness.ts <perMap> [mapId,...]
 import { PROFILES, MAPS } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const per = Number(process.argv[2] || 10);
 const ids = (process.argv[3] ? process.argv[3].split(",") : Object.keys(MAPS)) as string[];
 for (const id of ids) {

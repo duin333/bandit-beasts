@@ -121,6 +121,7 @@ export type C2S =
   | { t: "ready"; on: boolean }
   | { t: "pickAnimal"; animal: AnimalId }
   | { t: "likeMap"; id: string }
+  | { t: "startMapVote" }
   | { t: "voteMap"; map: MapId }
   | { t: "leaveRoom" }
   | { t: "inputs"; l: InputState[] } // lô các bước input 60Hz (mỗi bước = 1 tick server)
@@ -147,7 +148,8 @@ export type C2S =
   | { t: "qc"; code: QuickChatId }
   | { t: "paidVote"; signature: string; option: EventId; qty: number }
   | { t: "siwsNonce" }
-  | { t: "siwsVerify"; pubkey: string; message: string; signature: string };
+  | { t: "siwsVerify"; pubkey: string; message: string; signature: string }
+  | { t: "siwsResume"; token: string };
 
 // ===== Server → Client =====
 export interface PlayerSnap {

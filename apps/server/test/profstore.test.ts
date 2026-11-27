@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.PROFSTORE_FILE = join(mkdtempSync(join(tmpdir(), "prof-")), "p.json");
-const { addStat, getStats, flushStats } = await import("../src/profstore.ts");
+const { addStat, getStats, flushStats } = await import("../src/storage/profstore.ts");
 addStat(undefined, "matches");
 addStat("W", "matches"); addStat("W", "wins"); addStat("W", "sold", 3); addStat("W", "sold", 0);
 assert.deepEqual(getStats("W"), { matches: 1, wins: 1, sold: 3, emotes: 0, challenges: 0 });

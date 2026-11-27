@@ -7,8 +7,8 @@ process.env.FANSTORE_FILE = join(mkdtempSync(join(tmpdir(), "don-")), "fan.json"
 process.env.REPLAY_OFF = "1";
 process.env.PAYSTORE_FILE = join(mkdtempSync(join(tmpdir(), "donpay-")), "pay.json");
 import { CROWD, DONATE, PROFILES, donateMemo, donateSplit, type S2C } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
-const { checkDonation } = await import("../src/solana.ts");
+const { Match } = await import("../src/game/match.ts");
+const { checkDonation } = await import("../src/chain/solana.ts");
 
 // 1) chia tiền: tổng luôn đúng giá gói, không host → 100% kho bạc
 for (const [k, p] of Object.entries(DONATE.packs)) for (const pct of [0, 30, 70, 100]) {
@@ -105,8 +105,8 @@ async function setup() {
   const { Keypair, PublicKey } = await import("@solana/web3.js");
   const { DISC, DONATE_PACK_ORDER, decodeDonated, donateIx, nonceToBytes } = await import("@bb/shared/src/bbvote.ts");
   const { matchIdBytes } = await import("@bb/shared/src/bbvote.ts");
-  const { processDonation, blinkGet, findByIdBytes } = await import("../src/donatechain.ts");
-  const { issueNonce } = await import("../src/paystore.ts");
+  const { processDonation, blinkGet, findByIdBytes } = await import("../src/chain/donatechain.ts");
+  const { issueNonce } = await import("../src/storage/paystore.ts");
   const { createHash } = await import("node:crypto");
   assert.deepEqual([...DISC.donate], [...createHash("sha256").update("global:donate").digest().subarray(0, 8)], "discriminator lệnh donate");
   assert.deepEqual([...DISC.Donated], [...createHash("sha256").update("event:Donated").digest().subarray(0, 8)], "discriminator sự kiện Donated");

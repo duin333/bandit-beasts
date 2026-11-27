@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Be Vietnam Pro"; src: url(/assets/fonts/BeVietnamPro-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url(/assets/fonts/BeVietnamPro-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url(/assets/fonts/BeVietnamPro-Bold.woff2) format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Kenney Future"; src: url(/assets/fonts/KenneyFuture.woff2) format("woff2"); font-display: swap; }
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Kenney Future", "Be Vietnam Pro", sans-serif;
+  --color-ink: #33354d;
+  --color-ink2: #6c6f8c;
+  --color-paper: #dadbe6;
+  --color-brand-blue: #1e9bd7;
+  --color-brand-green: #1bb976;
+  --color-brand-red: #ee2746;
+  --color-brand-yellow: #ffcd00;
+  --color-night: #0f1020;
+}
+
+:root {
+  --ink: #33354d;
+  --ink2: #6c6f8c;
+  --paper: #dadbe6;
+  --blue: #1e9bd7;
+  --green: #1bb976;
+  --red: #ee2746;
+  --yellow: #ffcd00;
+  --night: #0f1020;
+  --uiz: 1;
+  --tz: 1;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+  html, body {
+    @apply m-0 h-full overflow-hidden bg-night font-sans text-[15px] text-white select-none;
+    touch-action: none;
+  }
+
+  h1, h2, h3, h4 { @apply m-0 font-bold; }
+  h3 { @apply text-[16px] my-1 mb-2; }
+  h3 small { @apply font-normal text-ink2 text-[12px] ml-1.5; }
+  h4 { @apply text-[14px] mb-2; }
+  a { @apply text-brand-blue; }
+  label { @apply inline-flex gap-2.5 items-center; }
+}
+
+canvas#game { @apply fixed inset-0 w-full h-full block opacity-0 transition-opacity duration-500; }
+body.ready canvas#game { @apply opacity-100; }
+.hidden { display: none !important; }
+
+@import "./kenney.css";
+@import "./screens.css";
+@import "./hud.css";
+@import "./desktop.css";
+@import "./mobile.css";

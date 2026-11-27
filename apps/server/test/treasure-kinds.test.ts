@@ -1,7 +1,7 @@
 // V4: rương nguyền (bán nổ choáng, không điểm), rương nặng (chậm, bán lâu, cần đồng đội), treo thưởng người dẫn đầu.
 import assert from "node:assert/strict";
 import { BOUNTY, OBJECTIVE, PROFILES, TREASURE_KINDS, encodeSnapshot, decodeSnapshot, type S2C } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 
 async function setup() {
   const got: S2C[] = [];

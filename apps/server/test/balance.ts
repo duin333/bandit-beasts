@@ -2,7 +2,7 @@
 // Lưu ý: đây là bot, KHÔNG phải người — số liệu chỉ để phát hiện thú "quá mạnh/quá yếu" so với nhau, không thay cho thử nghiệm thật.
 //   BALANCE_MATCHES=60 BALANCE_SEC=240 npx tsx test/balance.ts
 import { ANIMALS, MAPS, PROFILES, TEAM_COUNT, type AnimalId, type MapId } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const N = Number(process.env.BALANCE_MATCHES ?? 40), SEC = Number(process.env.BALANCE_SEC ?? 240);
 const ids = Object.keys(ANIMALS) as AnimalId[], maps = Object.keys(MAPS) as MapId[];
 let seed = 20260101; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);

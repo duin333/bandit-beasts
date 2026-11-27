@@ -1,0 +1,127 @@
+/* ==========================================================================
+   DESKTOP UI LAYOUT (body.ui-desktop) — Tách biệt hoàn toàn khỏi Mobile
+   ========================================================================== */
+
+body.ui-desktop .hub-top { align-items: center; }
+
+body.ui-desktop .hub-prof {
+  height: auto;
+  min-height: 70px;
+  padding: 8px 18px 10px 10px;
+  gap: 14px;
+  border-width: 7px 7px 10px;
+  border-image-width: 7px 7px 10px;
+}
+body.ui-desktop .hub-av { width: 56px; height: 56px; border-radius: 12px; }
+body.ui-desktop .hub-pinfo { gap: 4px; max-width: 240px; padding: 2px 4px; justify-content: center; }
+body.ui-desktop .hub-pinfo b { font-size: 16px; line-height: 1.25; }
+body.ui-desktop .hub-pinfo b.has-frame {
+  padding: 4px 14px !important;
+  margin: 2px 3px !important;
+  font-size: 15px;
+  line-height: 1.25;
+}
+body.ui-desktop .hub-pinfo small { gap: 8px; font-size: 12px; line-height: 1.25; }
+body.ui-desktop .hub-tag { padding: 2px 9px; font-size: 11px; line-height: 1.25; }
+body.ui-desktop .hub-pedit { margin-left: 6px; }
+
+body.ui-desktop .hub-utils { gap: 8px; }
+body.ui-desktop .hub-ubtn,
+body.ui-desktop #langBox.in-hub #langBtn {
+  height: 46px;
+  min-height: 46px;
+  padding: 0 14px 4px;
+  gap: 7px;
+  font-size: 13.5px;
+  border-width: 7px 7px 10px;
+  border-image-width: 7px 7px 10px;
+}
+
+body.ui-desktop .hub-dock { gap: 8px; }
+body.ui-desktop .hub-sub-actions { gap: 8px; }
+body.ui-desktop .hub-sbtn,
+body.ui-desktop .hub-beast-chip,
+body.ui-desktop #walletBox.hub-wallet button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px 4px;
+  font-size: 13.5px;
+  border-width: 7px 7px 10px;
+  border-image-width: 7px 7px 10px;
+}
+body.ui-desktop .hub-play-btn {
+  width: 100%;
+  min-width: 300px;
+  height: 58px;
+  min-height: 58px;
+  font-size: 20px;
+  padding: 0 20px 4px;
+  border-width: 8px 8px 12px;
+  border-image-width: 8px 8px 12px;
+}
+
+/* Vote Bản đồ 60s (#mapVoteScr) trên Desktop: 2×2 gọn gàng, ảnh nằm trọn trong khung thẻ */
+body.ui-desktop .mv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+  grid-auto-rows: max-content;
+  padding: 4px;
+}
+body.ui-desktop .card3d.mv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 10px;
+  gap: 6px;
+  overflow: hidden;
+  text-align: left;
+}
+body.ui-desktop .card3d.mv-card .mv-thumb {
+  position: relative;
+  width: 100%;
+  height: clamp(130px, 23vh, 195px);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #23263d;
+  flex: none;
+}
+body.ui-desktop .card3d.mv-card .mv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+body.ui-desktop .card3d.mv-card b {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+body.ui-desktop .card3d.mv-card small {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+
+/* Lobby trên Desktop */
+body.ui-desktop .lobby-grid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+}
+body.ui-desktop .rcol > * { flex: none; }
+body.ui-desktop .rcol .side { flex: none; min-height: auto; }
+
+/* In-Match Pick Lõi (#vote) trên Desktop */
+body.ui-desktop #vote {
+  bottom: 44px;
+  width: min(760px, 92vw);
+}
+body.ui-desktop:has(#netstats:not(.hidden)) #carry {
+  bottom: 28px;
+}

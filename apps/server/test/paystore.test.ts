@@ -3,8 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.PAYSTORE_FILE = join(mkdtempSync(join(tmpdir(), "ps-")), "p.json");
-const { issueNonce, consume, release } = await import("../src/paystore.js");
-const { checkPayment } = await import("../src/solana.js");
+const { issueNonce, consume, release } = await import("../src/storage/paystore.js");
+const { checkPayment } = await import("../src/chain/solana.js");
 
 const n = issueNonce("W1");
 assert.equal(consume("W2", n, "sigA"), false, "nonce của ví khác bị từ chối");

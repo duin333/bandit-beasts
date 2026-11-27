@@ -78,8 +78,9 @@ export const PHASE_TIER_ODDS: Record<1 | 2 | 3, Record<Tier, number>> = {
   3: { silver: 0, gold: 0.45, diamond: 0.55 },
 };
 
-export const PHASE_TIMES_SEC = [5, 180, 360]; // giai đoạn 1 mở ngay đầu trận (MVP)
-export const AUGMENT_VOTE_SEC = 15;
+// Giai đoạn mở Lõi theo nhịp trận (không bật ngay lúc vừa spawn): 45s → 135s → 225s (mặc định trận 5 phút)
+export const PHASE_TIMES_SEC = [45, 135, 225];
+export const AUGMENT_VOTE_SEC = 30;
 
 export const BASE_TEAM_STATS: Record<StatKey, number> = {
   jumpMul: 1, knockbackMul: 1, staminaMul: 1, carryCap: 0, dazeTimeMul: 1, diveMul: 1, xray: 0,

@@ -1,38 +1,50 @@
-import { initRagdoll } from "./ragdoll";
-import { initI18n } from "./i18n";
+import { initRagdoll } from "./engine/ragdoll";
+import { initI18n } from "./i18n/i18n";
 import { MAPS as MAPS_DBG_X } from "@bb/shared";
-import "./style.css";
-import { addStat, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./loadout";
-import { initChat, addChat, clearChat, toggleEmoteBar } from "./chat";
-import { mountGuide } from "./guide";
-import { fetchReplay, openReplay, startKillcam } from "./replay";
-import { Spectator } from "./spectator";
+import "./styles/index.css";
+
+// Tách chế độ giao diện Desktop (body.ui-desktop) và Mobile (body.ui-mobile) hoàn toàn độc lập
+function syncDeviceUi() {
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const mobile = coarse || (innerHeight <= 540 && innerWidth <= 980);
+  document.body.classList.toggle("ui-mobile", mobile);
+  document.body.classList.toggle("ui-desktop", !mobile);
+}
+syncDeviceUi();
+addEventListener("resize", syncDeviceUi);
+addEventListener("orientationchange", syncDeviceUi);
+import { addStat, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./state/loadout";
+import { initChat, addChat, clearChat, toggleEmoteBar } from "./ui/hud/chat";
+import { mountGuide } from "./i18n/guide/guide";
+import { fetchReplay, openReplay, startKillcam } from "./net/replay";
+import { Spectator } from "./ui/hud/spectator";
 import { DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
-import { mountCustomMapPanel } from "./custommap-ui";
-import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./challenges";
-import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ping";
+import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
+import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
+import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
   mapForMode, MODES, ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
-import { GameScene } from "./scene";
-import { animalThumb } from "./thumbs";
-import { Input } from "./input";
-import { Net } from "./net";
-import { sfx, toggleMute, menuMusic, setAudioPaused } from "./audio";
-import { loadModels } from "./models";
-import { loadAssets } from "./assets";
-import { icon, key, medal } from "./icons";
-import { Tutorial } from "./tutorial";
-import { initLayout } from "./layout";
-import { Predictor } from "./predict";
-import * as ui from "./ui";
-import { onSettings, saveSettings, setThermal, settings, TEAM_SYMBOLS } from "./settings";
-import { airdropDevnet, castVoteOnchain, connectWallet, explorerUrl, donateOnchain, payDonation, payWithMemo, sendPaidVote, signSiws } from "./wallet";
+import { GameScene } from "./engine/scene";
+import { animalThumb } from "./engine/thumbs";
+import { Input } from "./state/input";
+import { Net } from "./net/net";
+import { sfx, toggleMute, menuMusic, setAudioPaused } from "./engine/audio";
+import { loadModels } from "./engine/models";
+import { loadAssets } from "./engine/assets";
+import { icon, key, medal } from "./ui/icons";
+import { capturingKey, keybinds, onKeybinds, renderKeycap } from "./state/keybinds";
+import { Tutorial } from "./ui/hud/tutorial";
+import { initLayout } from "./ui/hud/layout";
+import { Predictor } from "./net/predict";
+import * as ui from "./ui/ui";
+import { onSettings, saveSettings, setThermal, settings, TEAM_SYMBOLS } from "./state/settings";
+import { airdropDevnet, castVoteOnchain, connectWallet, disconnectWallet, explorerUrl, getSavedWallet, donateOnchain, payDonation, payWithMemo, sendPaidVote, signSiws, trySilentConnect } from "./services/wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const show = (id: string, on = true) => $(id).classList.toggle("hidden", !on);
-const screens = ["title", "play", "find", "live", "shopScr", "chalScr", "settings", "guide", "exit", "lobby", "hud", "end", "touch"];
+const screens = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "settings", "guide", "lobby", "hud", "end", "touch"];
 const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s)));
 
 const gs = new GameScene($("game") as HTMLCanvasElement);
@@ -92,9 +104,15 @@ gs.override = () => {
 };
 
 let myId = "";
-let resumeInfo: { code: string; token: string } | null = null;
+let resumeInfo: { code: string; token: string } | null = (() => {
+  try { const r = JSON.parse(sessionStorage.getItem("bb.resume") ?? "null"); return r?.code && r?.token ? r : null; } catch { return null; }
+})();
+const saveResume = (r: { code: string; token: string } | null) => {
+  resumeInfo = r;
+  try { r ? sessionStorage.setItem("bb.resume", JSON.stringify(r)) : sessionStorage.removeItem("bb.resume"); } catch { /* bỏ qua */ }
+};
 let profile: FeatureProfile | null = null;
-let wallet: string | null = null;
+let wallet: string | null = getSavedWallet()?.address ?? null;
 let treasury: string | null = null;
 let cluster = "devnet";
 let spectator = false;
@@ -161,8 +179,8 @@ let target = 1000;
 let duration = 600;
 let seedCommit = "";
 let myTeam = 0;
-let aug: { cards: CardView[]; endsAt: number; s?: string; m?: string } | null = null;
-let ev: { options: EventId[]; endsAt: number; pick?: EventId; matchId: string; window: number; treasury: string | null; program: string | null; round: string | null } | null = null;
+let aug: { cards: CardView[]; endsAt: number; totalMs: number; phase: number; tier: string; s?: string; m?: string } | null = null;
+let ev: { options: EventId[]; endsAt: number; totalMs: number; pick?: EventId; matchId: string; window: number; treasury: string | null; program: string | null; round: string | null } | null = null;
 const activeEffects = new Map<string, string>();
 
 /** Bỏ emoji/ký hiệu hình ảnh khỏi chuỗi (server cũ còn gửi kèm) → giao diện chỉ có chữ + icon SVG */
@@ -255,10 +273,15 @@ function bindCos() {
 }
 $("shopTabs").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (!b) return;
-  shopTab = b.dataset.tab as typeof shopTab; cosSel = undefined; $("shopAnimals").style.display = shopTab === "skin" ? "" : "none"; $("shopTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  shopTab = b.dataset.tab as typeof shopTab; cosSel = undefined;
+  const bar = document.querySelector<HTMLElement>(".shop-animal-bar");
+  if (bar) bar.style.display = shopTab === "skin" ? "" : "none";
+  $("shopTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
   gs.roomFx = shopTab === "trail" ? loadout.fx : undefined; gs.setRoomFrame(shopTab === "frame" ? loadout.frame : undefined); renderShop();
   if (shopTab === "frame") gs.setRoomFrame(loadout.frame);
 });
+$("saPrev")?.addEventListener("click", () => $("shopAnimals").scrollBy({ left: -240, behavior: "smooth" }));
+$("saNext")?.addEventListener("click", () => $("shopAnimals").scrollBy({ left: 240, behavior: "smooth" }));
 function renderShop() {
   const mine = owned();
   const canBuy = !!profile?.shop.paid;
@@ -313,7 +336,9 @@ document.addEventListener("bb:screen", (e) => {
 const walletAction = async () => {
   try {
     if (!wallet) {
-      wallet = await connectWallet();
+      const picked = await ui.openWalletPicker();
+      if (!picked) return;
+      wallet = await connectWallet(picked);
       net.send({ t: "siwsNonce" });
     } else {
       $("walletInfo").textContent = "Đang xin SOL devnet…";
@@ -323,6 +348,16 @@ const walletAction = async () => {
   } catch (e) {
     toast((e as Error).message, "warn");
   }
+};
+const walletDisconnect = async () => {
+  await disconnectWallet();
+  wallet = null;
+  localStorage.removeItem("bb.token");
+  $("walletInfo").textContent = "";
+  $("btnWallet").textContent = "Ví Solana";
+  renderShop();
+  ui.refreshHub();
+  toast("Đã ngắt kết nối ví — bạn có thể chọn ví khác", "info");
 };
 
 $("btnWallet").onclick = walletAction; $("btnWallet2").onclick = walletAction;
@@ -335,7 +370,7 @@ function getPayNonce(): Promise<string> {
 }
 net.on(async (m: S2C) => {
   switch (m.t) {
-    case "resumeToken": resumeInfo = { code: m.code, token: m.token }; break;
+    case "resumeToken": saveResume({ code: m.code, token: m.token }); break;
     case "resumed": myId = m.id; gs.myId = m.id; toast("Đã vào lại trận", "good"); break;
     case "welcome": {
       const isReconnecting = !!myId && myId !== m.id;
@@ -346,7 +381,16 @@ net.on(async (m: S2C) => {
       cluster = m.explorerCluster;
       show("walletBox", m.profile.wallet.connect);
       if (isReconnecting) toast("Đã kết nối lại server", "good");
-      if (resumeInfo && playing) net.send({ t: "resume", code: resumeInfo.code, token: resumeInfo.token }); // N5: vào lại trận đang chơi
+      // Tự khôi phục phiên ví đã lưu trên máy (không cần ký lại SIWS mỗi lần F5)
+      const saved = getSavedWallet();
+      if (saved && m.profile.wallet.siws) {
+        wallet = saved.address;
+        $("walletInfo").textContent = `${saved.address.slice(0, 4)}…${saved.address.slice(-4)}`;
+        $("btnWallet").textContent = "Nhận SOL devnet";
+        void trySilentConnect();
+        net.send({ t: "siwsResume", token: saved.token });
+      }
+      if (resumeInfo) net.send({ t: "resume", code: resumeInfo.code, token: resumeInfo.token }); // N5: tự vào lại trận đang chơi kể cả sau khi F5
       break;
     }
     case "lobby": {
@@ -365,8 +409,8 @@ net.on(async (m: S2C) => {
     }
     case "rooms": ui.setRooms(m); break;
     case "live": ui.setLive(m); break;
-    case "kicked": toast("Bạn đã bị chủ phòng mời ra khỏi phòng", "warn"); resetToTitle(); break;
-    case "left": resumeInfo = null; resetToTitle(); break;
+    case "kicked": toast("Bạn đã bị chủ phòng mời ra khỏi phòng", "warn"); saveResume(null); resetToTitle(); break;
+    case "left": saveResume(null); resetToTitle(); break;
     case "mapVote": ui.showMapVote(m); break;
     case "chat": addChat(m); gs.showChat(m.from, m.text); break;
     case "emote": gs.showEmote(m.from, m.id); break;
@@ -396,8 +440,8 @@ net.on(async (m: S2C) => {
       const mine = m.held.find((h) => h.id === myId);
       let el = document.getElementById("foamHud");
       if (mine) {
-        if (!el) { el = document.createElement("div"); el.id = "foamHud"; el.style.cssText = "position:fixed;left:50%;bottom:120px;transform:translateX(-50%);padding:6px 16px;border-radius:14px;background:rgba(20,16,32,.8);color:#ffd23f;font:700 18px system-ui;z-index:9;pointer-events:none"; document.body.appendChild(el); }
-        el.textContent = `Súng xốp · ${"●".repeat(mine.ammo)}${"○".repeat(Math.max(0, 6 - mine.ammo))} · chuột trái để bắn`;
+        if (!el) { el = document.createElement("div"); el.id = "foamHud"; document.body.appendChild(el); }
+        el.innerHTML = `${icon("target", 18)} <b>Súng xốp</b> <span class="foam-ammo">${"●".repeat(mine.ammo)}${"○".repeat(Math.max(0, 6 - mine.ammo))}</span> ${key("mouse_left", 20)}`;
       } else el?.remove();
       break;
     }
@@ -441,8 +485,9 @@ net.on(async (m: S2C) => {
       break;
     }
     case "augVote":
-      aug = { cards: m.cards, endsAt: performance.now() + m.endsAt * 1000 };
-      toast(`Vote Lõi giai đoạn ${m.phase} (${m.tier})`, "info");
+      aug = { cards: m.cards, endsAt: performance.now() + m.endsAt * 1000, totalMs: Math.max(1000, m.endsAt * 1000), phase: m.phase, tier: m.tier };
+      sfx.ui.open();
+      toast(`Chọn Lõi giai đoạn ${m.phase}! Bấm 1 · 2 · 3`, "good");
       renderVote();
       break;
     case "augResult": {
@@ -462,8 +507,9 @@ net.on(async (m: S2C) => {
     }
     case "eventVote":
       spec.voteOptions = m.options; spec.renderDonate();
-      ev = { options: m.options, endsAt: performance.now() + m.endsAt * 1000, matchId: m.matchId, window: m.window, treasury: m.treasury, program: m.program, round: m.round };
-      toast("Vote Sự kiện Hỗn loạn!", "info");
+      ev = { options: m.options, endsAt: performance.now() + m.endsAt * 1000, totalMs: Math.max(1000, m.endsAt * 1000), matchId: m.matchId, window: m.window, treasury: m.treasury, program: m.program, round: m.round };
+      sfx.ui.open();
+      toast("Vote Sự kiện Hỗn loạn! (Phím 7 · 8 · 9)", "info");
       renderEventVote();
       break;
     case "eventResult":
@@ -515,10 +561,13 @@ net.on(async (m: S2C) => {
       break;
     }
     case "siwsOk":
+      wallet = m.pubkey;
       $("walletInfo").textContent = `${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`;
       $("btnWallet").textContent = "Nhận SOL devnet";
       localStorage.setItem("bb.token", m.token);
+      localStorage.setItem("bb.wallet", m.pubkey);
       renderShop();
+      ui.refreshHub();
       break;
     case "payNonce": { nonceWaiters.shift()?.(m.nonce); break; }
     case "cosOwned": { grantOwned(m.kind, m.id); toast("Đã mở khóa vật phẩm!", "good"); if (!$("shopScr").classList.contains("hidden")) renderShop(); break; }
@@ -549,7 +598,7 @@ net.on(async (m: S2C) => {
       break;
     }
     case "error":
-      if (m.code === "RESUME_FAILED") { resumeInfo = null; resetToTitle(); }
+      if (m.code === "RESUME_FAILED") { saveResume(null); resetToTitle(); }
       toast(`${m.msg}`, "warn");
       break;
   }
@@ -633,34 +682,55 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
 function renderHud() {
   const s = gs.latest;
   if (!s) return;
-  $("timer").textContent = duration > 0 ? fmt(Math.max(0, duration - s.time)) : `∞ ${fmt(s.time)}`; // duration 0 = không giới hạn
+  const leftSec = duration > 0 ? Math.max(0, duration - s.time) : s.time;
+  const timerEl = $("timer");
+  timerEl.textContent = duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
+  timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
   const scoresHtml = s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
       <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.sold ?? v.bank} / ${OBJECTIVE.winCount}</span>${v.sold !== undefined && v.sold !== v.bank ? `<small><span>Két</span> · ${v.bank}</small>` : ""}
       <div class="bar"><i style="width:${Math.min(100, ((v.sold ?? v.bank) / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
   if (scoresHtml !== hudCache.scores) { hudCache.scores = scoresHtml; $("scores").innerHTML = scoresHtml; } // P8: chỉ ghi DOM khi đổi
   const me = s.players.find((p) => p.id === myId);
+  const carryEl = $("carry");
   if (me) {
     const mineT = s.treasures.find((t) => t.carrier === myId);
-    const carryHtml = me.dead ? "Đang hồi sinh…" : me.dazed ? "Choáng!"
-      : mineT ? (mineT.state === "selling" ? `Đang bán… ${Math.round(mineT.sellProgress * 100)}% · ở trong vòng bán` : mineT.sellProgress > 0 ? `Đã bán ${Math.round(mineT.sellProgress * 100)}% (được giữ) · vào vòng bán ở base để bán tiếp` : `Đang ôm Kho Báu: vào vòng bán ở base để tự bán · ${key("mouse_right", 24)} chuyền`)
-      : `Giành Kho Báu · giữ ${key("keyboard_e", 24)} ở base địch để cướp 1 kho`;
-    if (carryHtml !== hudCache.carry) { hudCache.carry = carryHtml; $("carry").innerHTML = carryHtml; }
+    const carryMode = me.dead ? "warn" : me.dazed ? "warn" : mineT ? "gold" : "";
+    carryEl.dataset.state = carryMode;
+    const carryHtml = me.dead ? `${icon("warn", 16)} Đang hồi sinh…` : me.dazed ? `${icon("warn", 16)} Choáng!`
+      : mineT ? (mineT.state === "selling" ? `${icon("coin", 16)} Đang bán… ${Math.round(mineT.sellProgress * 100)}% · giữ trong vòng bán` : mineT.sellProgress > 0 ? `${icon("coin", 16)} Đã bán ${Math.round(mineT.sellProgress * 100)}% · về vòng bán tiếp` : `${icon("chest", 16)} Mang về vòng bán · ${renderKeycap(keybinds.grab, 22)} chuyền`)
+      : `${icon("chest", 16)} Giành Kho Báu · giữ ${renderKeycap(keybinds.interact, 22)} ở két địch để cướp`;
+    if (carryHtml !== hudCache.carry) { hudCache.carry = carryHtml; carryEl.innerHTML = carryHtml; }
     show("steal", me.stealing > 0);
     (($("steal").querySelector("i")) as HTMLElement).style.width = `${me.stealing * 100}%`;
   } else {
-    $("carry").textContent = "Đang xem";
+    carryEl.dataset.state = "";
+    carryEl.textContent = "Đang xem";
     hudCache.carry = "";
   }
   // thanh bán kho báu cho mọi người thấy → lao vào phá
   const sell = s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0];
   const sellHtml = sell ? `Đội ${TEAM_NAMES[sell.sellTeam]} ${sell.state === "selling" ? "đang bán" : "bán dở"} Kho Báu · ${Math.round(sell.sellProgress * 100)}%<div class="bar"><i style="width:${sell.sellProgress * 100}%;background:${TEAM_COLORS[sell.sellTeam]}"></i></div>` : "";
   if (sellHtml !== hudCache.sell) { hudCache.sell = sellHtml; $("sellbar").innerHTML = sellHtml; show("sellbar", !!sell); }
-  const fxHtml = [...activeEffects.values()].map((e) => `<span>${e}</span>`).join("");
+  const fxHtml = [...activeEffects.values()].map((e) => `<span>${icon("diamond", 12)} ${e}</span>`).join("");
   if (fxHtml !== hudCache.effects) { hudCache.effects = fxHtml; $("effects").innerHTML = fxHtml; }
-  const cdA = $("vote").querySelector(".cd"), cdE = $("eventVote").querySelector(".cd");
-  if (aug && cdA) cdA.textContent = `${Math.max(0, Math.ceil((aug.endsAt - performance.now()) / 1000))}s`;
-  if (ev && cdE) cdE.textContent = `${Math.max(0, Math.ceil((ev.endsAt - performance.now()) / 1000))}s`;
+  const nowMs = performance.now();
+  if (aug) {
+    const rem = Math.max(0, aug.endsAt - nowMs);
+    const cdA = $("vote").querySelector(".cd");
+    const barA = $("vote").querySelector<HTMLElement>(".vbar i");
+    if (cdA) cdA.textContent = `${Math.ceil(rem / 1000)}s`;
+    if (barA) barA.style.width = `${Math.max(0, Math.min(100, (rem / aug.totalMs) * 100))}%`;
+    $("vote").classList.toggle("urgent", rem <= 4000 && !aug.s && !aug.m);
+  }
+  if (ev) {
+    const rem = Math.max(0, ev.endsAt - nowMs);
+    const cdE = $("eventVote").querySelector(".cd");
+    const barE = $("eventVote").querySelector<HTMLElement>(".vbar i");
+    if (cdE) cdE.textContent = `${Math.ceil(rem / 1000)}s`;
+    if (barE) barE.style.width = `${Math.max(0, Math.min(100, (rem / ev.totalMs) * 100))}%`;
+    $("eventVote").classList.toggle("urgent", rem <= 4000 && !ev.pick);
+  }
   drawMinimap(s);
   drawArrows(s);
   drawPings(gs, s.players.find((p) => p.id === myId)?.p ?? null);
@@ -671,9 +741,27 @@ function renderVote() {
   if (!aug || spectator) return;
   show("vote");
   const tierName: Record<string, string> = { silver: "Bạc", gold: "Vàng", diamond: "Kim cương" };
-  $("vote").innerHTML = `<div class="vhead"><span>Chọn lõi</span><span class="cd"></span></div><div class="vcards">` +
-    aug.cards.slice(0, 3).map((c, i) => `<div class="card ${aug!.s === c.id || aug!.m === c.id ? "on" : ""}" data-id="${c.id}">
-      <kbd>${i + 1}</kbd><b>${c.name}</b><span class="meta">${c.scope === "team" ? "Đội" : "Map"} · ${tierName[c.tier] ?? c.tier}</span><span class="desc">${c.desc}</span></div>`).join("") + `</div>`;
+  const picked = !!(aug.s || aug.m);
+  const rem = Math.max(0, Math.ceil((aug.endsAt - performance.now()) / 1000));
+  $("vote").className = `vote-wrap tier-${aug.tier} ${picked ? "picked" : ""}`;
+  $("vote").innerHTML = `
+    <div class="vhead">
+      <span class="vtitle">${icon("diamond", 18)} <b>CHỌN LÕI</b> · Giai đoạn ${aug.phase} (${tierName[aug.tier] ?? aug.tier})</span>
+      <span class="vpick-st">${picked ? `${icon("check", 14)} Đã chọn` : "Bấm phím 1 · 2 · 3 hoặc chạm"}</span>
+      <span class="cd">${rem}s</span>
+    </div>
+    <div class="vbar"><i style="width:${Math.max(0, Math.min(100, ((aug.endsAt - performance.now()) / aug.totalMs) * 100))}%"></i></div>
+    <div class="vcards">` +
+    aug.cards.slice(0, 3).map((c, i) => {
+      const on = aug!.s === c.id || aug!.m === c.id;
+      return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}">
+        <span class="vk">${key(`keyboard_${i + 1}`, 26)}</span>
+        <span class="meta">${icon(c.scope === "team" ? "users" : "globe", 13)} ${c.scope === "team" ? "Lõi Đội" : "Lõi Map"} · ${tierName[c.tier] ?? c.tier}</span>
+        <b>${c.name}</b>
+        <span class="desc">${c.desc}</span>
+        ${on ? `<span class="vpicked-tag">${icon("check", 14)} Đã chọn</span>` : ""}
+      </button>`;
+    }).join("") + `</div>`;
   $("vote").querySelectorAll<HTMLElement>(".card").forEach((el) => el.onclick = () => voteCard(el.dataset.id!));
 }
 function voteCard(id: string) {
@@ -690,9 +778,12 @@ function renderEventVote() {
   if (!ev) return;
   show("eventVote");
   const paid = spectator && profile?.chaosVote.paid && (ev.treasury || ev.program) && wallet;
-  $("eventVote").innerHTML = `<div class="vhead"><span>Sự kiện Hỗn loạn</span><span class="cd"></span></div>
-    <div class="small">Phiếu miễn phí (phím 7/8/9)${paid ? " · Khán giả có thể mua thêm phiếu (devnet, quadratic)" : ""}</div>` +
-    ev.options.map((o, i) => `<div class="card ${ev!.pick === o ? "on" : ""}" data-id="${o}"><kbd>${7 + i}</kbd><div><b>${EVENTS[o].name}</b><div class="small">${EVENTS[o].desc}</div>
+  const rem = Math.max(0, Math.ceil((ev.endsAt - performance.now()) / 1000));
+  $("eventVote").innerHTML = `
+    <div class="vhead"><span>${icon("warn", 16)} <b>Sự kiện Hỗn loạn</b></span><span class="cd">${rem}s</span></div>
+    <div class="vbar"><i style="width:${Math.max(0, Math.min(100, ((ev.endsAt - performance.now()) / ev.totalMs) * 100))}%"></i></div>
+    <div class="small">Chọn nhanh phím 7 · 8 · 9${paid ? " · Khán giả mua thêm phiếu (devnet)" : ""}</div>` +
+    ev.options.map((o, i) => `<div class="card evcard ${ev!.pick === o ? "on" : ""}" data-id="${o}"><kbd>${7 + i}</kbd><div><b>${EVENTS[o].name}</b><div class="small">${EVENTS[o].desc}</div>
       ${paid ? `<button class="buy" data-id="${o}">+3 phiếu · ${(quadraticCost(3) / 1e9).toFixed(3)} SOL</button>` : ""}</div></div>`).join("");
   $("eventVote").querySelectorAll<HTMLElement>(".card").forEach((el) => el.onclick = () => voteEvent(el.dataset.id as EventId));
   $("eventVote").querySelectorAll<HTMLButtonElement>(".buy").forEach((b) => b.onclick = async (e) => {
@@ -717,8 +808,10 @@ function voteEvent(o: EventId) {
 
 initChat((m) => net.send(m), () => ({ inMatch: playing }));
 initPing((m) => net.send(m), gs, () => ({ inMatch: playing, team: myTeam, spectator }));
+onKeybinds(() => { hudCache.carry = ""; });
 addEventListener("keydown", (e) => {
-  if (e.code === "KeyM" && (e.target as HTMLElement)?.tagName !== "INPUT") toast(toggleMute() ? "Tắt tiếng" : "Bật tiếng");
+  if (capturingKey) return;
+  if (e.code === keybinds.mute && (e.target as HTMLElement)?.tagName !== "INPUT") toast(toggleMute() ? "Tắt tiếng" : "Bật tiếng");
   if (!playing) return;
   const n = Number(e.key);
   if (aug && n >= 1 && n <= 3) voteCard(aug.cards[n - 1]?.id);
@@ -810,12 +903,15 @@ ui.initUI({
   setSpectator: (v) => { spectator = v; },
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },
+  walletState: () => ({ address: wallet, enabled: !!profile?.wallet.connect, cluster }),
+  walletAction: () => { void walletAction(); },
+  walletDisconnect: () => { void walletDisconnect(); },
 });
 gs.setShowcase(true);
 show("hud", false);
 initI18n();
-if (new URLSearchParams(location.search).has("menuedit")) import("./menueditor").then((m) => m.startMenuEditor(gs)); // trang chỉnh nền menu
-if (new URLSearchParams(location.search).get("viewer") === "animals") import("./viewer").then((v) => v.startAnimalViewer(gs)); // trang xem thú
+if (new URLSearchParams(location.search).has("menuedit")) import("./editors/menueditor").then((m) => m.startMenuEditor(gs)); // trang chỉnh nền menu
+if (new URLSearchParams(location.search).get("viewer") === "animals") import("./editors/viewer").then((v) => v.startAnimalViewer(gs)); // trang xem thú
 document.body.classList.add("ready");
 
 (async () => {

@@ -1,7 +1,7 @@
 // N1: cú nhấn ngắn hơn chu kỳ gửi input (jp/pp latch) vẫn được server xử lý đúng 1 lần.
 import assert from "node:assert/strict";
 import { PROFILES } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const m = new Match("INP1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
 for (let i = 0; i < 2; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {});
 await m.start("h0");

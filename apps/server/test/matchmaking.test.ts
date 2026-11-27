@@ -62,7 +62,7 @@ console.log("✅ Elo + vùng: tính đúng");
   const { mkdtempSync } = await import("node:fs"); const { tmpdir } = await import("node:os"); const { join } = await import("node:path");
   process.env.ELOSTORE_FILE = join(mkdtempSync(join(tmpdir(), "elo-")), "e.json"); process.env.REPLAY_OFF = "1"; process.env.FANSTORE_FILE = join(mkdtempSync(join(tmpdir(), "elf-")), "f.json");
   const { PROFILES } = await import("@bb/shared");
-  const { Match } = await import("../src/match.ts"); const { getElo } = await import("../src/elostore.ts");
+  const { Match } = await import("../src/game/match.ts"); const { getElo } = await import("../src/storage/elostore.ts");
   const m = new Match("ELO1", "duo", "h0", true, PROFILES.hackathon_full, () => {});
   for (let i = 0; i < 2; i++) { const p = m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {}) as { team: number }; p.team = i; m.ratingKeys.set(`h${i}`, `f:fidelo000000${i}`); }
   await m.start("h0"); clearInterval((m as any).loop);

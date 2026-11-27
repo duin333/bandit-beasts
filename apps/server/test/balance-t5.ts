@@ -2,7 +2,7 @@
 // Bot-vs-bot chỉ so sánh BIẾN THỂ với nhau; không thay cho thử người thật.
 //   BALANCE_MATCHES=16 BALANCE_SEC=420 npx tsx test/balance-t5.ts
 import { ANIMALS, BOUNTY, MAPS, OBJECTIVE, PROFILES, TEAM_COUNT, type AnimalId, type MapId } from "@bb/shared";
-import { Match } from "../src/match.ts";
+import { Match } from "../src/game/match.ts";
 const N = Number(process.env.BALANCE_MATCHES ?? 16), SEC = Number(process.env.BALANCE_SEC ?? 420);
 const ids = Object.keys(ANIMALS) as AnimalId[], maps = Object.keys(MAPS) as MapId[];
 const base = { every: OBJECTIVE.dropEverySec, first: OBJECTIVE.firstDropAt, lead: BOUNTY.lead };

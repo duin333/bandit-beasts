@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.CUSTOMMAP_FILE = join(mkdtempSync(join(tmpdir(), "cm-")), "c.json");
 import { MAPS, PROFILES, buildCustomMap, customMapId, customTemplate, groundY, registerCustomMap, validateCustomSpec, type S2C } from "@bb/shared";
-const { Match } = await import("../src/match.ts");
-const { likeCommunityMap, saveCommunityMap, topCommunityMaps } = await import("../src/custommaps.ts");
+const { Match } = await import("../src/game/match.ts");
+const { likeCommunityMap, saveCommunityMap, topCommunityMaps } = await import("../src/storage/custommaps.ts");
 
 const base = customTemplate();
 const keys0 = Object.keys(MAPS).length;

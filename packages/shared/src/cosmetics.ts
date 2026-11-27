@@ -33,8 +33,8 @@ export const isFrame = (v: unknown): v is FrameId => typeof v === "string" && v 
 export const frameCss = (id: FrameId | undefined): string => {
   const f = id && FRAMES[id]; if (!f) return "";
   const grad = id === "rainbow" ? "linear-gradient(90deg,#ff5a5a,#ffd23f,#5aff8a,#5ad1ff,#b05aff)" : `linear-gradient(90deg,${f.c[0]},${f.c[1]},${f.c[0]})`;
-  const ring = f.style === "double" ? `,0 0 0 3px #0008,0 0 0 5px ${f.c[0]}` : f.glow ? `,0 0 10px ${f.c[0]}` : "";
-  return `border:2px solid transparent;border-radius:9px;padding:1px 8px;background:linear-gradient(#141a2ecc,#141a2ecc) padding-box,${grad} border-box;box-shadow:0 2px 0 #0006${ring}`;
+  const ring = f.style === "double" ? `,0 0 0 1.5px #0008,0 0 0 3px ${f.c[0]}` : f.glow ? `,0 0 8px ${f.c[0]}` : "";
+  return `border:2px solid transparent;border-radius:8px;padding:1px 8px;background:linear-gradient(#141a2ecc,#141a2ecc) padding-box,${grad} border-box;box-shadow:0 1.5px 0 #0006${ring}`;
 };
 
 // ---------- HIỆU ỨNG (vệt chân / hào quang) ----------
