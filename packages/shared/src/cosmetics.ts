@@ -81,19 +81,19 @@ export const EMOTE_UNLOCK: Record<ExtraEmoteId, Unlock> = {
   exclamations: Q("emotes", 10), music: Q("emotes", 20), sleep: Q("matches", 8),
   stars: Q("wins", 2), swirl: Q("wins", 5), circle: SOL(0.005), cross: SOL(0.005), dots: Q("emotes", 5),
   cloud: SOL(0.01), bars: Q("sold", 20),
-  // Bộ Thỏ (Bunny Emotes Pack — 26)
-  bunny1: FREE, bunny2: FREE, bunny3: FREE, bunny4: Q("matches", 1), bunny5: Q("matches", 2), bunny6: Q("matches", 3),
-  bunny7: Q("emotes", 5), bunny8: Q("emotes", 10), bunny9: Q("emotes", 15), bunny10: Q("wins", 1), bunny11: Q("wins", 2),
-  bunny12: Q("wins", 3), bunny13: Q("sold", 5), bunny14: Q("sold", 10), bunny15: Q("challenges", 1), bunny16: Q("challenges", 3),
-  bunny17: SOL(0.005), bunny18: SOL(0.005), bunny19: SOL(0.005), bunny20: SOL(0.005), bunny21: SOL(0.005),
+  // Bộ Thỏ (Bunny Emotes Pack — 26, mở bằng SOL)
+  bunny1: SOL(0.01), bunny2: SOL(0.01), bunny3: SOL(0.01), bunny4: SOL(0.01), bunny5: SOL(0.01), bunny6: SOL(0.01),
+  bunny7: SOL(0.01), bunny8: SOL(0.01), bunny9: SOL(0.01), bunny10: SOL(0.01), bunny11: SOL(0.01),
+  bunny12: SOL(0.01), bunny13: SOL(0.01), bunny14: SOL(0.01), bunny15: SOL(0.01), bunny16: SOL(0.01),
+  bunny17: SOL(0.01), bunny18: SOL(0.01), bunny19: SOL(0.01), bunny20: SOL(0.01), bunny21: SOL(0.01),
   bunny22: SOL(0.01), bunny23: SOL(0.01), bunny24: SOL(0.01), bunny25: SOL(0.01), bunny26: SOL(0.01),
-  // Bộ Cáo (Fox Mood Emotes Pack — 19)
-  fox1: FREE, fox2: FREE, fox3: FREE, fox4: Q("matches", 1), fox5: Q("matches", 3), fox6: Q("matches", 5),
-  fox7: Q("emotes", 8), fox8: Q("emotes", 15), fox9: Q("wins", 1), fox10: Q("wins", 3), fox11: Q("wins", 5),
-  fox12: Q("sold", 8), fox13: Q("challenges", 2), fox14: SOL(0.005), fox15: SOL(0.005), fox16: SOL(0.005),
-  fox17: SOL(0.01), fox18: SOL(0.01), fox19: SOL(0.01),
-  // Bộ Viral Emojis (4)
-  viral1: FREE, viral2: FREE, viral3: Q("emotes", 6), viral4: SOL(0.005),
+  // Bộ Cáo (Fox Mood Emotes Pack — 19, mở bằng SOL)
+  fox1: SOL(0.015), fox2: SOL(0.015), fox3: SOL(0.015), fox4: SOL(0.015), fox5: SOL(0.015), fox6: SOL(0.015),
+  fox7: SOL(0.015), fox8: SOL(0.015), fox9: SOL(0.015), fox10: SOL(0.015), fox11: SOL(0.015),
+  fox12: SOL(0.015), fox13: SOL(0.015), fox14: SOL(0.015), fox15: SOL(0.015), fox16: SOL(0.015),
+  fox17: SOL(0.015), fox18: SOL(0.015), fox19: SOL(0.015),
+  // Bộ Viral Emojis (4, mở bằng SOL)
+  viral1: SOL(0.02), viral2: SOL(0.02), viral3: SOL(0.02), viral4: SOL(0.02),
 };
 export type CosKind = "frame" | "fx" | "emote";
 export const cosUnlock = (kind: CosKind, id: string): Unlock | undefined => (kind === "frame" ? FRAMES[id as FrameId]?.unlock : kind === "fx" ? FX[id as FxId]?.unlock : EMOTE_UNLOCK[id as ExtraEmoteId]);
