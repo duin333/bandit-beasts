@@ -22,6 +22,9 @@ export class GameScene {
   camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
   camYaw = 0;
   camPitch = 0.35;
+  private camYawCur = 0;
+  private camPitchCur = 0.35;
+  private camZoomCur = 1;
   private animals = new Map<string, AnimalView>();
   /** R4: toàn bộ xu = 2 InstancedMesh (thân + viền) thay cho hàng trăm Group/Mesh */
   private coinInst = (() => {
@@ -1233,21 +1236,39 @@ export class GameScene {
     const followId = this.followOverride && this.animals.has(this.followOverride) ? this.followOverride : specIds ? specIds[((this.spectateIdx % Math.max(1, specIds.length)) + Math.max(1, specIds.length)) % Math.max(1, specIds.length)] : this.myId;
     const me = followId ? this.animals.get(followId) : undefined;
     const target = this.freeCam ? _v1.copy(this.freeCam) : me ? _v1.copy(me.root.position) : _v1.set(0, 0, 0);
+    // Làm mượt góc xoay & zoom camera theo exponential damping (không phụ thuộc FPS, hết giật/cứng)
+    if (!this.camInit || this.camFocus.distanceToSquared(target) > 100) {
+      this.camFocus.copy(target);
+      this.camYawCur = this.camYaw;
+      this.camPitchCur = this.camPitch;
+      this.camZoomCur = this.camZoom;
+      this.camInit = true;
+    } else {
+      const kAng = 1 - Math.exp(-dt * 24);
+      let dYaw = this.camYaw - this.camYawCur;
+      dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+      this.camYawCur += dYaw * kAng;
+      this.camPitchCur += (this.camPitch - this.camPitchCur) * kAng;
+      this.camZoomCur += (this.camZoom - this.camZoomCur) * (1 - Math.exp(-dt * 10));
+      const kXZ = 1 - Math.exp(-dt * 12);
+      const kY = 1 - Math.exp(-dt * 7.5);
+      this.camFocus.x += (target.x - this.camFocus.x) * kXZ;
+      this.camFocus.y += (target.y - this.camFocus.y) * kY;
+      this.camFocus.z += (target.z - this.camFocus.z) * kXZ;
+    }
     const dist = this.camLen;
     const off = _v2.set(
-      -Math.sin(this.camYaw) * Math.cos(this.camPitch) * dist,
-      Math.sin(this.camPitch) * dist + 1.5,
-      -Math.cos(this.camYaw) * Math.cos(this.camPitch) * dist,
+      -Math.sin(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
+      Math.sin(this.camPitchCur) * dist + 1.5,
+      -Math.cos(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
     );
-    // camera mượt: làm mượt điểm nhìn (exp, không phụ thuộc FPS) rồi đặt camera cách đúng 1 độ lệch cố định → không còn rung/giật khi thú chạy
-    if (!this.camInit || this.camFocus.distanceToSquared(target) > 100) { this.camFocus.copy(target); this.camInit = true; }
-    else this.camFocus.lerp(target, 1 - Math.exp(-dt * 16));
     const fx = this.camFocus;
-    // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần (kéo vào tức thì, nới ra từ từ)
-    const want = 7.5 * this.camZoom;
+    // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần mượt mà, nới ra từ từ
+    const want = 7.5 * this.camZoomCur;
     const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x / dist, (off.y - 0.2) / dist, off.z / dist, want + 0.4);
     const goal = Math.max(1.4, Math.min(want, hitT - 0.35));
-    this.camLen = goal < this.camLen ? goal : this.camLen + (goal - this.camLen) * (1 - Math.exp(-dt * 4));
+    const kLen = 1 - Math.exp(-dt * (goal < this.camLen ? 22 : 5));
+    this.camLen += (goal - this.camLen) * kLen;
     const k0 = this.camLen / dist;
     this.camera.position.set(fx.x + off.x * k0, fx.y + off.y * k0, fx.z + off.z * k0);
     this.camera.lookAt(fx.x, fx.y + 1.2, fx.z);
@@ -1380,7 +1401,8 @@ export class GameScene {
     const ov = b.id === this.myId && !b.dazed ? this.override?.() : null;
     if (ov) {
       v.root.position.set(...ov.pos);
-      v.root.quaternion.setFromAxisAngle(_UP, ov.yaw);
+      _qa.setFromAxisAngle(_UP, ov.yaw);
+      v.root.quaternion.slerp(_qa, 1 - Math.exp(-dt * 18));
     }
     const flashing = performance.now() < v.flashUntil;
     (v.body.material as THREE.MeshToonMaterial).emissive.set(flashing ? "#ffffff" : (b.skin && SKINS[b.skin].glow) || "#000000");

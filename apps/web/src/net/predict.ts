@@ -98,7 +98,7 @@ export class Predictor {
       } else this.hs.push({ seq: inp.seq, inp, st: null, pj: false }); // chưa dự đoán: vẫn nhớ input để phát lại khi bắt đầu
       if (this.hs.length > 240) this.hs.shift();
     }
-    const k = Math.min(1, dt * 10);
+    const k = 1 - Math.exp(-dt * 14);
     this.offset.x -= this.offset.x * k;
     this.offset.y -= this.offset.y * k;
     this.offset.z -= this.offset.z * k;
@@ -143,7 +143,7 @@ export class Predictor {
     this.lastError = err;
     if (err > 2.5) return this.snapTo(me, s.ackSeq);
     this.hs = this.hs.slice(idx);
-    if (err < 0.02) return; // đã khớp (sai số lượng tử hóa vị trí ~4mm)
+    if (err < 0.05) return; // vùng chết nhỏ để tránh giật vi mô do lượng tử hóa snapshot
     // Rewind & replay: đặt trạng thái server tại ack rồi chạy lại các input chưa được xác nhận
     const before = { x: this.state.x, y: this.state.y, z: this.state.z };
     const v = me.v ?? [ref.vx, ref.vy, ref.vz];

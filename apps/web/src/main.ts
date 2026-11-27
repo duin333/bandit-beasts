@@ -702,8 +702,8 @@ function renderHud() {
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
   const scoresHtml = s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
-      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.sold ?? v.bank} / ${OBJECTIVE.winCount}</span>${v.sold !== undefined && v.sold !== v.bank ? `<small><span>Két</span> · ${v.bank}</small>` : ""}
-      <div class="bar"><i style="width:${Math.min(100, ((v.sold ?? v.bank) / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
+      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
+      <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
   if (scoresHtml !== hudCache.scores) { hudCache.scores = scoresHtml; $("scores").innerHTML = scoresHtml; } // P8: chỉ ghi DOM khi đổi
   const me = s.players.find((p) => p.id === myId);
   const carryEl = $("carry");

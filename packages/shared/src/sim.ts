@@ -19,8 +19,43 @@ export function moveSpeed(animal: AnimalId, st: MoveStats, carry: number, runnin
 /** Vận tốc nhảy (quy đổi chỉ số Jump) */
 export const jumpVelocity = (animal: AnimalId, jumpMul: number, burden: Burden = false) => (6 + 0.35 * ANIMALS[animal].jump) * jumpMul * (passive(animal).jumpMul ?? 1) * (burden ? 1 - (1 - OBJECTIVE.burdenJump) * (1 - (passive(animal).burdenEase ?? 0)) : 1) * (burden === "heavy" ? OBJECTIVE.heavySpeedMul : 1);
 
-/** Hệ số bám đổi hướng mỗi tick 60Hz */
-export const steerK = (grounded: boolean, slippery: boolean) => (grounded ? (slippery ? 0.05 : 0.3) : 0.08);
+/** Hệ số bám đổi hướng mỗi tick 60Hz (giữ lại cho tương thích ngược) */
+export const steerK = (grounded: boolean, slippery: boolean) => (grounded ? (slippery ? 0.05 : 0.22) : 0.1);
+
+/**
+ * Chuỗi vật lý di chuyển ngang (Acceleration / Turn / Friction-Deceleration) dùng CHUNG cho server & client prediction:
+ * - Tăng tốc (accel): mượt có trọng lượng thay vì giật cứng
+ * - Đổi hướng ngược chiều (turn): bám nhanh, nhạy tay không bị ì
+ * - Thả phím (decel/friction): hãm gọn theo mặt sàn (băng trơn trượt dài, trên không giữ quán tính)
+ */
+export function stepHorizontalVel(
+  vx: number,
+  vz: number,
+  tvx: number,
+  tvz: number,
+  hasInput: boolean,
+  grounded: boolean,
+  slippery: boolean,
+  dt: number,
+): [number, number] {
+  let rate: number;
+  if (!hasInput) {
+    rate = grounded ? (slippery ? 2.8 : 18) : 2.5;
+  } else {
+    const turning = vx * tvx + vz * tvz < -0.1;
+    rate = grounded
+      ? (slippery ? (turning ? 4.2 : 3.2) : (turning ? 22 : 13))
+      : (turning ? 8.0 : 6.5);
+  }
+  const k = 1 - Math.exp(-dt * rate);
+  let nvx = vx + (tvx - vx) * k;
+  let nvz = vz + (tvz - vz) * k;
+  if (!hasInput && grounded && !slippery && nvx * nvx + nvz * nvz < 0.0016 && tvx === 0 && tvz === 0) {
+    nvx = 0;
+    nvz = 0;
+  }
+  return [nvx, nvz];
+}
 
 // ---------- Bộ dự đoán nhẹ cho client: trụ tròn va chạm với các hộp AABB của map ----------
 export interface LedgeHold { x: number; y: number; z: number; dx: number; dz: number; top: number }
@@ -137,9 +172,10 @@ export function predictStep(
   }
   const ze = p.zones?.length ? zoneEffect(p.zones, s.x, s.y - hh0, s.z) : null;
   const speed = moveSpeed(p.animal, p.stats, p.carry, inp.run && !!(inp.mx || inp.mz), 1, p.burden ?? false);
-  const k = 1 - Math.pow(1 - steerK(s.grounded, p.slippery), dt * 60);
-  s.vx += (inp.mx * speed + (ze ? ze.px : 0) - s.vx) * k;
-  s.vz += (inp.mz * speed + (ze ? ze.pz : 0) - s.vz) * k;
+  const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
+  const [nvx, nvz] = stepHorizontalVel(s.vx, s.vz, inp.mx * speed + (ze ? ze.px : 0), inp.mz * speed + (ze ? ze.pz : 0), hasInput, s.grounded, p.slippery, dt);
+  s.vx = nvx;
+  s.vz = nvz;
   s.coy = s.grounded ? 0 : (s.coy ?? 9) + dt;
   s.jb = Math.max(0, (s.jb ?? 0) - dt);
   if (inp.jump && !prevJump) s.jb = JUMP_BUFFER;

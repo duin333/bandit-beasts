@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import {
   mapForMode, ANIMALS, AUGMENTS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES,
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
-  derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, resolveStats, rng, steerK, withAck,
+  derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, resolveStats, rng, stepHorizontalVel, withAck,
   type AnimalId, type EmoteId, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
   type BoxDef,
@@ -938,16 +938,18 @@ export class Match {
     const burden = this.tr.burdenOf(p);
     const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden); // công thức dùng chung với client
     const v = body.linvel();
-    const k = steerK(grounded, !!this.mapStats.slippery); // trên không / sàn trơn: khó đổi hướng
     const ze = this.map.zones.length ? zoneEffect(this.map.zones, t.x, t.y - 0.95 * p.colliderScale, t.z) : null; // băng chuyền / sông / bệ nhảy / ống gió
     let tvx = inp.mx * speed + (ze ? ze.px : 0), tvz = inp.mz * speed + (ze ? ze.pz : 0);
-    if (this.time < p.diveUntil) { tvx = v.x; tvz = v.z; }
+    const diving = this.time < p.diveUntil;
+    if (diving) { tvx = v.x; tvz = v.z; }
     let vy = v.y;
     if (ze) {
       if (ze.pad > 0 && vy < ze.pad * 0.6) { vy = ze.pad; this.emit("jump", t, p.id); }
       if (ze.lift !== null) vy += (ze.lift - vy) * Math.min(1, dt * 6);
     }
-    body.setLinvel({ x: v.x + (tvx - v.x) * k, y: vy, z: v.z + (tvz - v.z) * k }, true);
+    const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
+    const [nvx, nvz] = diving ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, !!this.mapStats.slippery, dt);
+    body.setLinvel({ x: nvx, y: vy, z: nvz }, true);
     const by = inp.by ?? inp.yaw; // thân quay theo hướng chạy, còn đòn đánh dùng inp.yaw (hướng ngắm)
     body.setRotation({ x: 0, y: Math.sin(by / 2), z: 0, w: Math.cos(by / 2) }, true);
     const fwd = { x: Math.sin(inp.yaw), z: Math.cos(inp.yaw) };

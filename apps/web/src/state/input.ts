@@ -15,6 +15,8 @@ export class Input {
   isTouch = matchMedia("(pointer:coarse)").matches;
   enabled = false;
   private lastTouchCam: { id: number; x: number; y: number } | null = null;
+  /** Mốc thời điểm vừa khóa chuột — bỏ qua vài chục ms đầu để tránh nhảy góc camera */
+  private lockAt = 0;
 
   constructor(private canvas: HTMLCanvasElement, private gs: GameScene, private onPointerLockHint: (show: boolean) => void) {
     addEventListener("keydown", (e) => {
@@ -33,7 +35,12 @@ export class Input {
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     canvas.addEventListener("mousedown", (e) => {
       if (capturingKey || !this.enabled) return;
-      if (document.pointerLockElement !== canvas && !this.isTouch) canvas.requestPointerLock?.();
+      if (document.pointerLockElement !== canvas && !this.isTouch) {
+        try {
+          const p = (canvas.requestPointerLock as unknown as (opts?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
+          if (p && typeof (p as Promise<void>).catch === "function") (p as Promise<void>).catch(() => canvas.requestPointerLock?.());
+        } catch { canvas.requestPointerLock?.(); }
+      }
       const mc = mouseCode(e.button);
       this.keys.add(mc);
       if (e.button === 0) this.mouseL = true;
@@ -50,12 +57,21 @@ export class Input {
     });
     addEventListener("mousemove", (e) => {
       if (document.pointerLockElement !== canvas) return;
-      const sens = 0.0035 * settings.sensitivity;
-      gs.camYaw -= e.movementX * sens;
-      gs.camPitch = Math.max(-0.2, Math.min(1.2, gs.camPitch + e.movementY * sens * (settings.invertY ? -1 : 1)));
+      if (performance.now() - this.lockAt < 100) return;
+      // Lọc lỗi spike movementX/Y bất thường của Chromium Pointer Lock (>220px trong 1 sự kiện) và kẹp biên ±80px
+      const rx = e.movementX, ry = e.movementY;
+      if (Math.abs(rx) > 220 || Math.abs(ry) > 220) return;
+      const dx = Math.max(-80, Math.min(80, rx));
+      const dy = Math.max(-80, Math.min(80, ry));
+      const sens = 0.0022 * settings.sensitivity;
+      gs.camYaw -= dx * sens;
+      gs.camPitch = Math.max(-0.2, Math.min(1.15, gs.camPitch + dy * sens * (settings.invertY ? -1 : 1)));
     });
-    canvas.addEventListener("wheel", (e) => { e.preventDefault(); gs.camZoom = Math.max(0.45, Math.min(1.5, gs.camZoom * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
-    document.addEventListener("pointerlockchange", () => this.onPointerLockHint(this.enabled && !this.isTouch && document.pointerLockElement !== canvas));
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); gs.camZoom = Math.max(0.55, Math.min(1.45, gs.camZoom * (1 + Math.sign(e.deltaY) * 0.07))); }, { passive: false });
+    document.addEventListener("pointerlockchange", () => {
+      if (document.pointerLockElement === canvas) this.lockAt = performance.now();
+      this.onPointerLockHint(this.enabled && !this.isTouch && document.pointerLockElement !== canvas);
+    });
     if (this.isTouch) this.setupTouch();
   }
 
@@ -97,8 +113,10 @@ export class Input {
       }
       this.pinchD = 0;
       for (const t of e.changedTouches) if (this.lastTouchCam && t.identifier === this.lastTouchCam.id) {
-        this.gs.camYaw -= (t.clientX - this.lastTouchCam.x) * 0.008 * settings.touchSensitivity;
-        this.gs.camPitch = Math.max(-0.2, Math.min(1.2, this.gs.camPitch + (t.clientY - this.lastTouchCam.y) * 0.006 * settings.touchSensitivity * (settings.invertY ? -1 : 1)));
+        const dx = Math.max(-100, Math.min(100, t.clientX - this.lastTouchCam.x));
+        const dy = Math.max(-100, Math.min(100, t.clientY - this.lastTouchCam.y));
+        this.gs.camYaw -= dx * 0.0055 * settings.touchSensitivity;
+        this.gs.camPitch = Math.max(-0.2, Math.min(1.15, this.gs.camPitch + dy * 0.0045 * settings.touchSensitivity * (settings.invertY ? -1 : 1)));
         this.lastTouchCam.x = t.clientX;
         this.lastTouchCam.y = t.clientY;
       }
@@ -162,7 +180,7 @@ export class Input {
       const aiming = isPunch || isGrab || isDive || this.latch.punch || this.latch.grab || this.latch.dive || tb.has("punch") || tb.has("grab") || tb.has("dive") || pd.punch || pd.grab || pd.dive || this.grabLock;
       const want = aiming ? yaw : Math.hypot(mx, mz) > 0.1 ? Math.atan2(mx, mz) : this.bodyYaw;
       let d = want - this.bodyYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-      this.bodyYaw += Math.max(-14 / 60, Math.min(14 / 60, d));
+      this.bodyYaw += d * (1 - Math.exp(-16 / 60));
       if (!this.bodyInit) { this.bodyYaw = yaw; this.bodyInit = true; }
     }
     const touchRun = Math.hypot(this.touch.mx, this.touch.mz) > 0.95;
