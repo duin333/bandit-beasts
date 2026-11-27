@@ -213,7 +213,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   let siws: { nonce: string; issuedAt: number } | null = null;
   let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
-  const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown }) => {
+  const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; avatar?: unknown }) => {
     p.sendBin = sendBin;
     { const rk = eloKey(wallet ?? undefined, connFid); if (rk) mm.ratingKeys.set(p.id, rk); }
     p.resumeToken = randomBytes(12).toString("hex");
@@ -221,6 +221,7 @@ wss.on("connection", (ws: WebSocket, req) => {
     if (cos) { // X2: vật phẩm bán bằng SOL chỉ dùng được khi ví đã mua (server xác minh); còn lại chỉ cần id hợp lệ
       p.frame = isFrame(cos.frame) && mayUse(wallet ?? undefined, "frame", cos.frame) ? cos.frame : undefined;
       p.fx = isFx(cos.fx) && mayUse(wallet ?? undefined, "fx", cos.fx) ? cos.fx : undefined;
+      p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;
     if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
@@ -355,6 +356,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (cur()) return;
         const mm = matches.get(String(m.code).toUpperCase());
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
+        if (mm.state === "ended") return err("MATCH_ENDED", "Trận đấu đã kết thúc");
         if (mm.visibility === "private" && mm.ipKey !== ip) return err("PRIVATE", "Phòng private: chỉ xem được khi cùng mạng");
         mm.spectators.set(id, send);
         mm.spectatorBin.set(id, sendBin);

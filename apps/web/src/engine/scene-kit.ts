@@ -199,7 +199,7 @@ export interface AnimalView {
   bag: THREE.Mesh;
   label: THREE.Sprite;
   labelText: string;
-  frame?: FrameId; fx?: FxId; fxT: number;
+  frame?: FrameId; fx?: FxId; avatar?: string; fxT: number;
   emote?: { sp: THREE.Sprite; t0: number; w: number; h: number; dur: number; y: number; step?: (age: number) => void };
   /** C6: bong bóng chat/emote tái dùng canvas + texture + sprite của chính thú này (không tạo mới mỗi lần) */
   bub?: { sp: THREE.Sprite; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture };
@@ -212,7 +212,8 @@ export interface AnimalView {
   feet: THREE.Mesh[];
   prevPos: THREE.Vector3 | null;
   vel: THREE.Vector3;
-  fish: THREE.Mesh;
+  fish: THREE.Group;
+  weapons: Record<string, THREE.Object3D>;
   torso: THREE.Group;
   rag?: Ragdoll;
   clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; divePrev: boolean; airT: number };
@@ -222,35 +223,77 @@ export interface AnimalView {
   extras: THREE.Object3D[];
   sp: { armR: Spring; armL: Spring; armOut: Spring; head: Spring; headSide: Spring; lean: Spring };
   phase: number;
+  skillTrailUntil?: number;
+  skillTrailColor?: string;
+  skillShield?: THREE.Mesh;
+  skillShieldUntil?: number;
 }
 
-export function makeLabel(text: string, color: string, frameId?: FrameId) {
+export function makeLabel(text: string, color: string, frameId?: FrameId, avatarUrl?: string) {
   const c = document.createElement("canvas");
-  c.width = 256; c.height = 64;
+  c.width = 320; c.height = 68;
   const g = c.getContext("2d")!;
-  g.font = "bold 30px Segoe UI, sans-serif";
-  g.textAlign = "center";
-  const fr = frameId ? FRAMES[frameId] : undefined;
-  if (fr) {
-    // khung tên: tấm nền bo góc + viền gradient (1–2 lớp, hoặc phát sáng) theo FRAMES
-    const w = Math.min(244, Math.max(110, g.measureText(text).width + 40)), x = 128 - w / 2, y = 6, h = 52, r = 14;
-    const gr = g.createLinearGradient(x, 0, x + w, 0);
-    if (frameId === "rainbow") ["#ff5a5a", "#ffd23f", "#5aff8a", "#5ad1ff", "#b05aff"].forEach((col, i) => gr.addColorStop(i / 4, col)); else { gr.addColorStop(0, fr.c[0]); gr.addColorStop(0.5, fr.c[1]); gr.addColorStop(1, fr.c[0]); }
-    const path = (ix: number, iy: number, iw: number, ih: number, ir: number) => { g.beginPath(); g.roundRect(ix, iy, iw, ih, ir); };
-    if (fr.glow || fr.style === "glow") { g.shadowColor = fr.c[0]; g.shadowBlur = 10; }
-    path(x, y, w, h, r); g.fillStyle = "#101626d8"; g.fill();
-    g.lineWidth = 4; g.strokeStyle = gr; g.stroke();
-    g.shadowBlur = 0;
-    if (fr.style === "double") { path(x + 6, y + 6, w - 12, h - 12, r - 5); g.lineWidth = 2; g.strokeStyle = gr; g.stroke(); }
+  const tex = new THREE.CanvasTexture(c);
+  const draw = (avImg?: HTMLImageElement) => {
+    g.clearRect(0, 0, c.width, c.height);
+    g.font = "bold 26px 'Be Vietnam Pro', Segoe UI, sans-serif";
+    const hasAv = !!avImg;
+    const avR = 20;
+    const avGap = hasAv ? avR * 2 + 12 : 0;
+    const tw = Math.min(220, g.measureText(text).width);
+    const padX = frameId ? 18 : 12;
+    const boxW = Math.min(308, Math.max(108, tw + avGap + padX * 2));
+    const bx = (c.width - boxW) / 2;
+    const by = 8, bh = 52, br = 18;
+    const fr = frameId ? FRAMES[frameId] : undefined;
+    const rrect = (ix: number, iy: number, iw: number, ih: number, ir: number) => { g.beginPath(); g.roundRect(ix, iy, iw, ih, ir); };
+
+    if (fr) {
+      const gr = g.createLinearGradient(bx, 0, bx + boxW, 0);
+      if (frameId === "rainbow") ["#ff5a5a", "#ffd23f", "#5aff8a", "#5ad1ff", "#b05aff"].forEach((col, i) => gr.addColorStop(i / 4, col));
+      else { gr.addColorStop(0, fr.c[0]); gr.addColorStop(0.5, fr.c[1]); gr.addColorStop(1, fr.c[0]); }
+      if (fr.glow || fr.style === "glow") { g.shadowColor = fr.c[0]; g.shadowBlur = 9; }
+      rrect(bx, by, boxW, bh, br); g.fillStyle = "#101626e0"; g.fill();
+      g.lineWidth = 3.5; g.strokeStyle = gr; g.stroke();
+      g.shadowBlur = 0;
+      if (fr.style === "double") { rrect(bx + 5, by + 5, boxW - 10, bh - 10, br - 4); g.lineWidth = 1.8; g.strokeStyle = gr; g.stroke(); }
+    }
+
+    if (avImg) {
+      const cx = bx + padX + avR;
+      const cy = c.height / 2;
+      g.save();
+      g.beginPath();
+      g.arc(cx, cy, avR, 0, Math.PI * 2);
+      g.clip();
+      g.drawImage(avImg, cx - avR, cy - avR, avR * 2, avR * 2);
+      g.restore();
+      g.beginPath();
+      g.arc(cx, cy, avR, 0, Math.PI * 2);
+      g.lineWidth = 2.5;
+      g.strokeStyle = color;
+      g.stroke();
+    }
+
+    const tx = hasAv ? bx + padX + avGap + (boxW - padX * 2 - avGap) / 2 : c.width / 2;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineWidth = 5;
+    g.strokeStyle = "#000b";
+    g.strokeText(text, tx, c.height / 2 + 1, 220);
+    g.fillStyle = color;
+    g.fillText(text, tx, c.height / 2 + 1, 220);
+    tex.needsUpdate = true;
+  };
+  draw();
+  if (avatarUrl) {
+    const img = new Image();
+    img.onload = () => draw(img);
+    img.src = avatarUrl;
   }
-  g.lineWidth = 6;
-  g.strokeStyle = "#000a";
-  g.strokeText(text, 128, 42);
-  g.fillStyle = color;
-  g.fillText(text, 128, 42);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-  s.scale.set(2.4, 0.6, 1);
-  s.position.y = 1.65;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  s.scale.set(2.35, 0.5, 1);
+  s.position.y = 1.68;
   return s;
 }
 
@@ -304,7 +347,7 @@ float bbHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
 
 export { ARM, HEAD_Y };
 
-export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId, articulated = false): AnimalView {
+export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId, articulated = false, avatarUrl?: string): AnimalView {
   const P = animalParts.get(animal);
   const baked = !!(P?.body && heads.get(animal)); // Pack007: bộ phận đã bake đúng tỉ lệ/vị trí trong root
   const skin = skinId ? SKINS[skinId] : undefined;
@@ -408,7 +451,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   ring.position.y = -0.92;
   ring.visible = false;
   root.add(ring);
-  const label = makeLabel((settings.teamSymbols ? TEAM_SYMBOLS[team] + " " : "") + name, TEAM_COLORS[team], frameId);
+  const label = makeLabel((settings.teamSymbols ? TEAM_SYMBOLS[team] + " " : "") + name, TEAM_COLORS[team], frameId, avatarUrl);
   root.add(label);
   // chân
   const footM = toon(animal === "tiger" ? "#2f6b37" : "#3a2a20");
@@ -420,20 +463,146 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
     root.add(f);
     return f;
   });
+/** Dựng 8 model 3D vũ khí cận chiến/ném (Party Animals style) dễ nhận biết ngay khi cầm trên tay */
+function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Object3D> } {
+  const group = new THREE.Group();
+  const map: Record<string, THREE.Object3D> = {};
+  const add = (name: string, build: (g: THREE.Group) => void) => {
+    const g = new THREE.Group();
+    build(g);
+    g.visible = false;
+    group.add(g);
+    map[name] = g;
+  };
+
+  // 1. Cá khổng lồ
+  add("fish", (g) => {
+    const body = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), toon("#ff8f3d")));
+    body.scale.set(0.65, 1.85, 0.95);
+    body.position.set(0, 0.42, 0);
+    const tail = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 4), toon("#ff6b1a")));
+    tail.rotation.x = Math.PI;
+    tail.position.set(0, 0.02, 0);
+    const fin = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), toon("#ffd166")));
+    fin.rotation.x = -Math.PI * 0.45;
+    fin.position.set(0, 0.48, -0.2);
+    const eyeM = toon("#181a28");
+    for (const s of [-1, 1]) {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), eyeM);
+      e.position.set(s * 0.13, 0.68, 0.08);
+      g.add(e);
+    }
+    g.add(body, tail, fin);
+  });
+
+  // 2. Gậy bóng chày
+  add("bat", (g) => {
+    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.045, 1.05, 10), toon("#c8934f")));
+    shaft.position.set(0, 0.5, 0);
+    const grip = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.28, 10), toon("#2b2d42")));
+    grip.position.set(0, 0.08, 0);
+    const cap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), toon("#c8934f")));
+    cap.position.set(0, 1.02, 0);
+    g.add(shaft, grip, cap);
+  });
+
+  // 3. Chảo sắt
+  add("pan", (g) => {
+    const handle = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.48, 8), toon("#2b2f38")));
+    handle.position.set(0, 0.2, 0);
+    const rim = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.11, 16), toon("#3c424d")));
+    rim.rotation.z = Math.PI / 2;
+    rim.rotation.y = Math.PI / 2;
+    rim.position.set(0, 0.68, 0);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.25, 0.04, 16), toon("#1f232a"));
+    inner.rotation.z = Math.PI / 2;
+    inner.rotation.y = Math.PI / 2;
+    inner.position.set(0, 0.68, 0.045);
+    g.add(handle, rim, inner);
+  });
+
+  // 4. Bóng nước
+  add("balloon", (g) => {
+    const ball = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), toon("#38bdf8")));
+    ball.scale.set(1, 1.12, 1);
+    ball.position.set(0, 0.34, 0);
+    const knot = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 8), toon("#0284c7")));
+    knot.position.set(0, 0.02, 0);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), toon("#e0f2fe"));
+    shine.position.set(0.11, 0.46, 0.18);
+    g.add(ball, knot, shine);
+  });
+
+  // 5. Xẻng sắt
+  add("shovel", (g) => {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.85, 8), toon("#a97442")));
+    stick.position.set(0, 0.38, 0);
+    const blade = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.06), toon("#94a3b8")));
+    blade.position.set(0, 0.96, 0);
+    const tip = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.22, 4), toon("#cbd5e1")));
+    tip.rotation.y = Math.PI / 4;
+    tip.position.set(0, 1.24, 0);
+    g.add(stick, blade, tip);
+  });
+
+  // 6. Búa tạ
+  add("hammer", (g) => {
+    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.95, 8), toon("#8b5a2b")));
+    shaft.position.set(0, 0.44, 0);
+    const head = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.62), toon("#475569")));
+    head.position.set(0, 0.95, 0);
+    const band = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.14), toon("#fbbf24")));
+    band.position.set(0, 0.95, 0);
+    g.add(shaft, head, band);
+  });
+
+  // 7. Kẹo mút khổng lồ
+  add("lollipop", (g) => {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.68, 8), toon("#f8fafc")));
+    stick.position.set(0, 0.3, 0);
+    const candy = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.13, 18), toon("#ff4d94")));
+    candy.rotation.x = Math.PI / 2;
+    candy.position.set(0, 0.88, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 18), toon("#ffffff"));
+    ring.position.set(0, 0.88, 0.055);
+    const ringB = ring.clone();
+    ringB.position.z = -0.055;
+    g.add(stick, candy, ring, ringB);
+  });
+
+  // 8. Cây thụt bồn cầu
+  add("plunger", (g) => {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.82, 8), toon("#d4a373")));
+    stick.position.set(0, 0.36, 0);
+    const cup = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), toon("#e63946")));
+    cup.rotation.x = Math.PI;
+    cup.position.set(0, 0.94, 0);
+    g.add(stick, cup);
+  });
+
+  return { group, map };
+}
+
   // Model glTF thật (nếu có) thay phần thân dựng khối
-  const fish = withOutline(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.6, 4, 8), toon("#ff8f3d")));
-  fish.position.set(0, -0.35, 0);
+  const { group: fish, map: weapons } = makeWeaponModels();
   fish.visible = false;
-  armR.add(fish);
   const model = articulated ? null : instantiate(animal);
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
     if (model.byClip) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // thú có xương: vẫn toon + skin như thú khối
     root.add(model.root);
+    // Gắn trực tiếp vào root (bên tay phải) để KHÔNG bị ẩn theo armR.visible = false
+    fish.position.set(0.46, -0.18, 0.28);
+    fish.rotation.set(0.55, 0, -0.22);
+    root.add(fish);
+  } else {
+    fish.position.set(0, -0.32, 0.14);
+    fish.rotation.set(1.1, 0, 0);
+    armR.add(fish);
   }
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
-    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, skin: skinId, frame: frameId, fx: fxId, fxT: 0, flashUntil: 0, model, feet, fish,
+    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, skin: skinId, frame: frameId, fx: fxId, avatar: avatarUrl, fxT: 0, flashUntil: 0, model, feet, fish, weapons,
     clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, divePrev: false, airT: 0 }, pose: newPose(), tgt: newPose(),
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };

@@ -24,16 +24,17 @@ setInterval(() => {
   });
 }, 420);
 import { addStat, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./state/loadout";
+import { awardMatch, buyAnimalWithCoins, getLevelInfo, getUserAvatar, isAnimalUnlocked, prog } from "./state/progression";
 import { initChat, addChat, clearChat, toggleEmoteBar } from "./ui/hud/chat";
 import { mountGuide } from "./i18n/guide/guide";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
-import { DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
+import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, MODES, ANIMALS, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  mapForMode, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
@@ -43,12 +44,13 @@ import { Net } from "./net/net";
 import { sfx, toggleMute, menuMusic, setAudioPaused } from "./engine/audio";
 import { loadModels } from "./engine/models";
 import { loadAssets } from "./engine/assets";
-import { icon, key, medal } from "./ui/icons";
-import { capturingKey, keybinds, onKeybinds, renderKeycap } from "./state/keybinds";
+import { icon, key, medal, skillIcon } from "./ui/icons";
+import { capturingKey, keybinds, keyLabel, onKeybinds, renderKeycap } from "./state/keybinds";
 import { Tutorial } from "./ui/hud/tutorial";
 import { initLayout } from "./ui/hud/layout";
 import { Predictor } from "./net/predict";
 import * as ui from "./ui/ui";
+import { draft, saveDraft } from "./ui/dom";
 import { onSettings, saveSettings, setThermal, settings, TEAM_SYMBOLS } from "./state/settings";
 import { airdropDevnet, castVoteOnchain, connectWallet, disconnectWallet, explorerUrl, getSavedWallet, donateOnchain, payDonation, payWithMemo, sendPaidVote, signSiws, trySilentConnect } from "./services/wallet";
 
@@ -62,6 +64,7 @@ void gs.loadMenu();
 (window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X;
 addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator; });
 const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
+$("skillBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); input.triggerSkill(); });
 const net = new Net();
 const pred = new Predictor();
 document.addEventListener("visibilitychange", () => { // tab ẩn: dừng âm thanh; quay lại: bỏ bộ đệm cũ để không giật
@@ -114,6 +117,13 @@ gs.override = () => {
 };
 
 let myId = "";
+let lastFoamAmmo = -1;
+let skillReadyAt = 0;
+let skillCdDur = 10;
+let skillAnimal: AnimalId | "" = "";
+let lastMatchAnimal: AnimalId | "" = "";
+let lastMatchSteals = 0;
+let lastMatchDazes = 0;
 let resumeInfo: { code: string; token: string } | null = (() => {
   try { const r = JSON.parse(sessionStorage.getItem("bb.resume") ?? "null"); return r?.code && r?.token ? r : null; } catch { return null; }
 })();
@@ -189,9 +199,9 @@ let target = 1000;
 let duration = 600;
 let seedCommit = "";
 let myTeam = 0;
-let aug: { cards: CardView[]; endsAt: number; totalMs: number; phase: number; tier: string; s?: string; m?: string } | null = null;
+let aug: { cards: CardView[]; endsAt: number; totalMs: number; phase: number; tier: string; pick?: string; tally: Record<string, number> } | null = null;
 let ev: { options: EventId[]; endsAt: number; totalMs: number; pick?: EventId; matchId: string; window: number; treasury: string | null; program: string | null; round: string | null } | null = null;
-const activeEffects = new Map<string, string>();
+const activeEffects = new Map<string, { name: string; icon: string; tier?: string }>();
 
 /** Bỏ emoji/ký hiệu hình ảnh khỏi chuỗi (server cũ còn gửi kèm) → giao diện chỉ có chữ + icon SVG */
 const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
@@ -214,7 +224,7 @@ let equipped: SkinId | null = (localStorage.getItem("bb.equip") as SkinId) || nu
 const equipSkin = (): EquipSkin | undefined => (wallet && equipped ? owned().find((o) => o.id === equipped) : undefined);
 let shopAnimal: AnimalId = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear");
 let shopPreview: SkinId | undefined;
-let shopTab: "skin" | "emote" | "frame" | "trail" = "skin";
+let shopTab: "beast" | "skin" | "emote" | "frame" | "trail" = "beast";
 const RAR: Record<string, string> = { "Thường": "#9fb2c8", "Hiếm": "#4db3ff", "Sử thi": "#c06bff", "Huyền thoại": "#ffb020" };
 /** Vật phẩm đang xem thử trong tab hiện tại (bấm thẻ = xem thử; nút trong thẻ = dùng / mua) */
 let cosSel: string | undefined;
@@ -296,9 +306,78 @@ $("shopTabs").addEventListener("click", (e) => {
 });
 $("saPrev")?.addEventListener("click", () => $("shopAnimals").scrollBy({ left: -240, behavior: "smooth" }));
 $("saNext")?.addEventListener("click", () => $("shopAnimals").scrollBy({ left: 240, behavior: "smooth" }));
+function renderShopBeastInfo() {
+  const box = document.getElementById("shopBeastInfo");
+  if (!box) return;
+  const a = ANIMALS[shopAnimal];
+  const sk = ANIMAL_SKILLS[shopAnimal];
+  const un = isAnimalUnlocked(shopAnimal);
+  const price = ANIMAL_PRICES[shopAnimal] ?? 0;
+  const rows = [
+    ["Tốc độ", a.speed],
+    ["Nhảy", a.jump],
+    ["Tóm", a.grip],
+    ["Nặng", a.mass],
+    ["Bền", a.stamina],
+  ] as const;
+  box.innerHTML = `
+    <div class="sbi-head">
+      <div><b>${a.name}</b><span class="sbi-role">${a.role}</span></div>
+      <span class="sbi-st ${un ? "ok" : ""}">${un ? (price === 0 ? "Mặc định" : "Đã sở hữu") : `${icon("coin", 12)} ${price} Xu`}</span>
+    </div>
+    <div class="sbi-stats">${rows.map(([l, v]) => `<div class="sbi-s"><span>${l}</span><div class="sbi-bar"><i style="width:${v * 10}%"></i></div><b>${v}</b></div>`).join("")}</div>
+    <div class="sbi-sec"><small>Nội tại</small><p>${a.passive}</p></div>
+    <div class="sbi-sec sbi-sk"><small>Kỹ năng đặc trưng · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${sk.name}:</b> ${sk.desc}</p></div>`;
+}
 function renderShop() {
+  renderShopBeastInfo();
   const mine = owned();
   const canBuy = !!profile?.shop.paid;
+  const sc = document.getElementById("shopCoins");
+  if (sc) sc.innerHTML = `${icon("coin", 15)} <b>${prog.coins}</b> Xu`;
+  const bar = document.querySelector<HTMLElement>(".shop-animal-bar");
+  if (bar) bar.style.display = shopTab === "skin" ? "" : "none";
+  if (shopTab === "beast") {
+    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).map((id) => {
+      const a = ANIMALS[id];
+      const un = isAnimalUnlocked(id);
+      const on = draft.animal === id;
+      const price = ANIMAL_PRICES[id] ?? 0;
+      const btn = un
+        ? `<button data-pickbeast="${id}" ${on ? "disabled" : ""}>${on ? "Đang dùng" : "Chọn thú"}</button>`
+        : `<button data-buybeast="${id}" class="${prog.coins >= price ? "primary" : ""}">${icon("coin", 14)} ${price} Xu</button>`;
+      return `<div class="skin ${on ? "on" : ""} ${shopAnimal === id ? "prev" : ""} ${un ? "" : "lockedc"}" data-pbeast="${id}">
+        <div class="sw cosprev beast-sw"><img src="${animalThumb(id, 0)}" alt="${a.name}" draggable="false" /></div>
+        <b>${a.name}</b>
+        <small>${a.role} · ${un ? (price === 0 ? "Mặc định" : "Đã sở hữu") : `Mở khóa ${price} Xu`}</small>
+        <div class="brow">${btn}</div>
+      </div>`;
+    }).join("");
+    $("skins").querySelectorAll<HTMLElement>("[data-pbeast]").forEach((c) => c.onclick = () => {
+      shopAnimal = c.dataset.pbeast as AnimalId;
+      gs.setRoom(true, shopAnimal, shopPreview ?? equipped ?? undefined);
+      renderShop();
+    });
+    $("skins").querySelectorAll<HTMLButtonElement>("[data-pickbeast]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      const id = b.dataset.pickbeast as AnimalId;
+      draft.animal = id; saveDraft(); shopAnimal = id;
+      gs.setRoom(true, id, equipped ?? undefined);
+      toast(`Đã chọn ${ANIMALS[id].name}`, "good");
+      renderShop();
+    });
+    $("skins").querySelectorAll<HTMLButtonElement>("[data-buybeast]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      const id = b.dataset.buybeast as AnimalId;
+      const res = buyAnimalWithCoins(id);
+      toast(res.msg, res.ok ? "good" : "warn");
+      if (res.ok) { draft.animal = id; saveDraft(); shopAnimal = id; gs.setRoom(true, id, equipped ?? undefined); ui.refreshHub(); }
+      renderShop();
+    });
+    $("btnWallet2").textContent = wallet ? "Nhận SOL devnet" : "Kết nối ví";
+    $("walletInfo2").textContent = wallet ? `Ví: ${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Chưa liên kết ví Solana";
+    return;
+  }
   $("skins").innerHTML = shopTab !== "skin" ? cosHtml() : (Object.keys(SKINS) as SkinId[]).map((id) => {
     const s = SKINS[id], has = mine.find((o) => o.id === id);
     const act = has ? `<button data-equip="${id}">${equipped === id ? "Đang dùng" : "Dùng"}</button>`
@@ -308,7 +387,7 @@ function renderShop() {
   $("shopAnimals").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).map((id) => `<button data-sa="${id}" class="${id === shopAnimal ? "on" : ""}" title="${ANIMALS[id].name}"><img src="${animalThumb(id, 0)}" alt="${ANIMALS[id].name}" /></button>`).join("");
   if (shopTab !== "skin") bindCos();
   $("btnWallet2").textContent = wallet ? "Nhận SOL devnet" : "Kết nối ví";
-  $("walletInfo2").textContent = wallet ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "";
+  $("walletInfo2").textContent = wallet ? `Ví: ${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Chưa liên kết ví Solana";
   $("skins").querySelectorAll<HTMLButtonElement>("[data-equip]").forEach((b) => b.onclick = (e) => {
     e.stopPropagation();
     equipped = equipped === b.dataset.equip ? null : (b.dataset.equip as SkinId);
@@ -452,20 +531,39 @@ net.on(async (m: S2C) => {
     case "foam": {
       gs.setFoam(m.guns, m.proj);
       const mine = m.held.find((h) => h.id === myId);
+      const ch = $("crosshair");
+      ch.classList.toggle("hidden", !mine);
       let el = document.getElementById("foamHud");
       if (mine) {
+        if (lastFoamAmmo > 0 && mine.ammo < lastFoamAmmo) {
+          ch.classList.remove("fire");
+          void ch.offsetWidth;
+          ch.classList.add("fire");
+          setTimeout(() => ch.classList.remove("fire"), 95);
+        }
+        lastFoamAmmo = mine.ammo;
         if (!el) { el = document.createElement("div"); el.id = "foamHud"; document.body.appendChild(el); }
         el.innerHTML = `${icon("target", 18)} <b>Súng xốp</b> <span class="foam-ammo">${"●".repeat(mine.ammo)}${"○".repeat(Math.max(0, 6 - mine.ammo))}</span> ${key("mouse_left", 20)}`;
-      } else el?.remove();
+      } else {
+        lastFoamAmmo = -1;
+        el?.remove();
+      }
       break;
     }
     case "levers": gs.setLevers(m.mask); pred.leverMask = m.mask; break;
+    case "skillCd": skillReadyAt = m.readyAt; skillCdDur = Math.max(0.1, m.cd); break;
+    case "skillFx": gs.playSkillFx(m.id, m.animal, m.at, m.dir); break;
     case "treasureEvent": gs.treasureEvent(m.e); break;
     case "start":
       closePlayers();
       ui.endVote();
       gs.setShowcase(false); menuMusic(false);
       gs.reset();
+      $("crosshair").classList.add("hidden");
+      lastFoamAmmo = -1;
+      skillReadyAt = 0;
+      skillAnimal = "";
+      document.getElementById("foamHud")?.remove();
       if (m.customMap) registerCustomMap(m.customMap);
       lastCustomId = m.customMap ? m.mapId : "";
       if (gs.mapDef.id !== m.mapId || gs.mapDef.vaults.length !== MODES[m.mode].teamCount) gs.buildMap(mapForMode(MAPS[m.mapId], m.mode));
@@ -499,24 +597,50 @@ net.on(async (m: S2C) => {
       break;
     }
     case "augVote":
-      aug = { cards: m.cards, endsAt: performance.now() + m.endsAt * 1000, totalMs: Math.max(1000, m.endsAt * 1000), phase: m.phase, tier: m.tier };
+      aug = { cards: m.cards, endsAt: performance.now() + m.endsAt * 1000, totalMs: Math.max(1000, m.endsAt * 1000), phase: m.phase, tier: m.tier, tally: { ...(m.tally ?? {}) } };
+      if (!spectator) {
+        input.enabled = false;
+        show("clickToPlay", false);
+        if (document.pointerLockElement) try { document.exitPointerLock(); } catch { /* bỏ qua */ }
+      }
       sfx.ui.open();
-      toast(`Chọn Lõi giai đoạn ${m.phase}! Bấm 1 · 2 · 3`, "good");
       renderVote();
+      break;
+    case "augTally":
+      if (aug) {
+        aug.tally = { ...m.tally };
+        for (const [cid, cnt] of Object.entries(m.tally)) {
+          const el = $("vote").querySelector<HTMLElement>(`.vcard[data-id="${cid}"] .vcount`);
+          if (el) { el.classList.toggle("has", cnt > 0); el.innerHTML = `${icon("users", 12)}<b>${cnt}</b>`; }
+        }
+      }
       break;
     case "augResult": {
       aug = null;
       show("vote", false);
+      if (!spectator && playing) {
+        input.enabled = true;
+        if (!input.isTouch && document.pointerLockElement !== $("game")) {
+          try {
+            const cv = $("game") as HTMLCanvasElement;
+            const pr = (cv.requestPointerLock as unknown as (o?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
+            if (pr && typeof (pr as Promise<void>).catch === "function") (pr as Promise<void>).catch(() => show("clickToPlay", true));
+          } catch { show("clickToPlay", true); }
+        }
+      }
       const mine = m.teamPicks[myTeam];
-      const all = [mine, m.mapPick].filter(Boolean);
-      const nm = (id: string | null) => AUGMENTS.find((a) => a.id === id)?.name ?? id;
-      if (!spectator && mine) toast(`Đội bạn nhận lõi ${nm(mine)}`, "good");
-      if (m.mapPick) toast(`Lõi môi trường: ${nm(m.mapPick)}`, "info");
-      for (const id of all) activeEffects.set(`aug-${id}`, `${AUGMENTS.find((a) => a.id === id)?.name ?? id}`);
-      if (m.mapPick === "M01") gs.setFog(true);
-      if (mine === "S07") gs.xray = true;
-      pred.teamMods.push(...(AUGMENTS.find((a) => a.id === mine)?.modifiers ?? []));
-      pred.mapMods.push(...(AUGMENTS.find((a) => a.id === m.mapPick)?.modifiers ?? []));
+      const all = [mine, m.mapPick].filter((x): x is string => !!x);
+      const findA = (id: string | null) => AUGMENTS.find((a) => a.id === id);
+      if (!spectator && mine) toast(`Đội bạn nhận lõi ${findA(mine)?.name ?? mine}`, "good");
+      if (m.mapPick) toast(`Lõi bản đồ: ${findA(m.mapPick)?.name ?? m.mapPick}`, "info");
+      for (const id of all) {
+        const a = findA(id);
+        activeEffects.set(`aug-${id}`, { name: a?.name ?? id, icon: a?.icon ?? "diamond", tier: a?.tier });
+      }
+      if (m.mapPick === "MP04") gs.setFog(true);
+      if (mine === "GD09") gs.xray = true;
+      pred.teamMods.push(...(findA(mine)?.modifiers ?? []));
+      pred.mapMods.push(...(findA(m.mapPick)?.modifiers ?? []));
       break;
     }
     case "eventVote":
@@ -531,14 +655,14 @@ net.on(async (m: S2C) => {
       show("eventVote", false);
       toast(`Sự kiện: ${EVENTS[m.option].name}!`, "warn");
       console.info("[event] kết quả", m.option, JSON.stringify(m.tally));
-      activeEffects.set(`ev-${m.option}`, `${EVENTS[m.option].name}`);
+      activeEffects.set(`ev-${m.option}`, { name: EVENTS[m.option].name, icon: "warn", tier: "event" });
       if (m.option === "fog") gs.setFog(true);
       if (m.option === "big_head") gs.bigHead = true;
       if (m.option === "low_grav") pred.lowGrav = true;
       break;
     case "eventEnd":
       activeEffects.delete(`ev-${m.option}`);
-      if (m.option === "fog" && !activeEffects.has("aug-M01")) gs.setFog(false);
+      if (m.option === "fog" && !activeEffects.has("aug-MP04")) gs.setFog(false);
       if (m.option === "big_head") gs.bigHead = false;
       if (m.option === "low_grav") pred.lowGrav = false;
       break;
@@ -555,12 +679,34 @@ net.on(async (m: S2C) => {
       only("end");
       $("mapVote").classList.add("hidden");
       const win = m.winner === myTeam && !spectator;
-      if (!spectator && !m.partyMid) { addStat("matches"); if (win) addStat("wins"); addStat("sold", m.telemetry?.sold?.[myTeam] ?? 0); }
+      let rewardHtml = "";
+      if (!spectator && !m.partyMid) {
+        addStat("matches");
+        if (win) addStat("wins");
+        const soldCnt = m.telemetry?.sold?.[myTeam] ?? 0;
+        addStat("sold", soldCnt);
+        const rw = awardMatch({
+          map: gs.mapDef.id,
+          animal: lastMatchAnimal || draft.animal,
+          win,
+          sold: soldCnt,
+          steals: lastMatchSteals,
+          dazes: lastMatchDazes,
+        });
+        const lvInfo = getLevelInfo();
+        rewardHtml = `<div class="end-reward">
+          <span class="rw-pill xp">${icon("star", 16)} +${rw.xp} EXP</span>
+          <span class="rw-pill coin">${icon("coin", 16)} +${rw.coins} Xu</span>
+          ${rw.levelUps > 0 ? `<span class="rw-pill lvup">${icon("trophy", 16)} Lên Cấp ${rw.newLevel}! (+${rw.levelBonusCoins} Xu)</span>` : `<span class="rw-pill lv">Cấp ${lvInfo.level} · ${lvInfo.xpInLevel}/${lvInfo.xpNeed} EXP</span>`}
+        </div>`;
+        if (rw.levelUps > 0) toast(`🎉 Lên Cấp ${rw.newLevel}! Thưởng +${rw.levelBonusCoins} Xu!`, "good");
+        ui.refreshHub();
+      }
       (win ? sfx.win : sfx.lose)();
       $("btnLike").classList.toggle("hidden", !lastCustomId);
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
       $("endTitle").innerHTML = medal(win ? 1 : 3, 84) + (spectator ? `Đội ${TEAM_NAMES[m.winner]} thắng` : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`);
-      $("endBanks").innerHTML = m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>Két</span> · ${b}</small></div>`).join("");
+      $("endBanks").innerHTML = rewardHtml + m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>Két</span> · ${b}</small></div>`).join("");
       // Commit–reveal: kiểm chứng seed roll lõi là công bằng
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m.seedReveal)))).map((x) => x.toString(16).padStart(2, "0")).join("");
       $("endSeed").textContent = `Seed commit ${seedCommit.slice(0, 12)}… → reveal ${hash === seedCommit ? "khớp (ngẫu nhiên công bằng)" : "KHÔNG khớp"}${m.telemetry ? ` · ${m.telemetry.drops} lần thả · ${m.telemetry.stolen} lần cướp két` : ""}`;
@@ -586,7 +732,14 @@ net.on(async (m: S2C) => {
     case "payNonce": { nonceWaiters.shift()?.(m.nonce); break; }
     case "cosOwned": { grantOwned(m.kind, m.id); toast("Đã mở khóa vật phẩm!", "good"); if (!$("shopScr").classList.contains("hidden")) renderShop(); break; }
     case "stats": mergeServerStats(m.stats); break;
-    case "mstats": { const done = applyMatchStats(m.animal, m.s); if (done) toast(`Hoàn thành ${done} thử thách!`, "good"); break; }
+    case "mstats": {
+      lastMatchAnimal = m.animal;
+      lastMatchSteals = m.s.steals ?? 0;
+      lastMatchDazes = m.s.dazes ?? 0;
+      const done = applyMatchStats(m.animal, m.s);
+      if (done) toast(`Hoàn thành ${done} thử thách!`, "good");
+      break;
+    }
     case "prog": mergeServerProg(m.prog, m.album); break;
     case "skinsOwned": {
       const have = owned(), merged = [...have];
@@ -613,6 +766,7 @@ net.on(async (m: S2C) => {
     }
     case "error":
       if (m.code === "RESUME_FAILED") { saveResume(null); resetToTitle(); }
+      if (!playing) spectator = false;
       toast(`${m.msg}`, "warn");
       break;
   }
@@ -708,6 +862,7 @@ function renderHud() {
   const me = s.players.find((p) => p.id === myId);
   const carryEl = $("carry");
   if (me) {
+    carryEl.classList.remove("hidden");
     const mineT = s.treasures.find((t) => t.carrier === myId);
     const carryMode = me.dead ? "warn" : me.dazed ? "warn" : mineT ? "gold" : "";
     carryEl.dataset.state = carryMode;
@@ -719,14 +874,18 @@ function renderHud() {
     (($("steal").querySelector("i")) as HTMLElement).style.width = `${me.stealing * 100}%`;
   } else {
     carryEl.dataset.state = "";
-    carryEl.textContent = "Đang xem";
+    carryEl.classList.add("hidden");
     hudCache.carry = "";
   }
   // thanh bán kho báu cho mọi người thấy → lao vào phá
   const sell = s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0];
   const sellHtml = sell ? `Đội ${TEAM_NAMES[sell.sellTeam]} ${sell.state === "selling" ? "đang bán" : "bán dở"} Kho Báu · ${Math.round(sell.sellProgress * 100)}%<div class="bar"><i style="width:${sell.sellProgress * 100}%;background:${TEAM_COLORS[sell.sellTeam]}"></i></div>` : "";
   if (sellHtml !== hudCache.sell) { hudCache.sell = sellHtml; $("sellbar").innerHTML = sellHtml; show("sellbar", !!sell); }
-  const fxHtml = [...activeEffects.values()].map((e) => `<span>${icon("diamond", 12)} ${e}</span>`).join("");
+  const fxList = [...activeEffects.values()];
+  const shown = fxList.slice(-5);
+  const extra = fxList.length - shown.length;
+  const fxHtml = shown.map((e) => `<span class="fx-chip tier-${e.tier ?? "silver"}" title="${e.name}">${icon(e.icon, 13)}<b>${e.name}</b></span>`).join("")
+    + (extra > 0 ? `<span class="fx-chip fx-more" title="${fxList.map((x) => x.name).join(" · ")}">+${extra}</span>` : "");
   if (fxHtml !== hudCache.effects) { hudCache.effects = fxHtml; $("effects").innerHTML = fxHtml; }
   const nowMs = performance.now();
   if (aug) {
@@ -735,7 +894,7 @@ function renderHud() {
     const barA = $("vote").querySelector<HTMLElement>(".vbar i");
     if (cdA) cdA.textContent = `${Math.ceil(rem / 1000)}s`;
     if (barA) barA.style.width = `${Math.max(0, Math.min(100, (rem / aug.totalMs) * 100))}%`;
-    $("vote").classList.toggle("urgent", rem <= 4000 && !aug.s && !aug.m);
+    $("vote").classList.toggle("urgent", rem <= 5000 && !aug.pick);
   }
   if (ev) {
     const rem = Math.max(0, ev.endsAt - nowMs);
@@ -749,40 +908,78 @@ function renderHud() {
   drawArrows(s);
   drawPings(gs, s.players.find((p) => p.id === myId)?.p ?? null);
   drawBounty(gs, s.players, new Set(s.players.filter((p) => p.team === myTeam).map((p) => p.id)));
+  // Nút kỹ năng tròn có hồi chiêu (luôn hiện trong trận cho người chơi)
+  const skBtn = $("skillBtn");
+  const meSk = !spectator ? s.players.find((p) => p.id === myId) : null;
+  if (meSk && playing) {
+    skBtn.classList.remove("hidden");
+    const sk = ANIMAL_SKILLS[meSk.animal];
+    if (skillAnimal !== meSk.animal) {
+      skillAnimal = meSk.animal;
+      skBtn.style.setProperty("--sk-c", sk.color);
+      skBtn.title = `${sk.name}: ${sk.desc} (${sk.cd}s)`;
+      $("skIcon").innerHTML = skillIcon(sk.kind, 34);
+      $("skName").textContent = sk.name;
+    }
+    $("skKey").textContent = keyLabel(keybinds.skill);
+    const rem = Math.max(0, skillReadyAt - s.time);
+    const onCd = rem > 0.05;
+    skBtn.classList.toggle("on-cd", onCd);
+    if (onCd) {
+      const deg = Math.min(360, (rem / Math.max(0.1, skillCdDur)) * 360);
+      skBtn.style.setProperty("--cd-deg", `${deg.toFixed(1)}deg`);
+      $("skCd").textContent = rem >= 1 ? `${Math.ceil(rem)}` : rem.toFixed(1);
+    } else {
+      skBtn.style.setProperty("--cd-deg", "0deg");
+    }
+  } else {
+    skBtn.classList.add("hidden");
+  }
 }
 
 function renderVote() {
   if (!aug || spectator) return;
   show("vote");
-  const tierName: Record<string, string> = { silver: "Bạc", gold: "Vàng", diamond: "Kim cương" };
-  const picked = !!(aug.s || aug.m);
+  const tierName: Record<string, string> = { map: "Bản Đồ", silver: "Bạc", gold: "Vàng", diamond: "Kim Cương" };
+  const tierIcon: Record<string, string> = { map: "globe", silver: "star", gold: "trophy", diamond: "diamond" };
+  const picked = !!aug.pick;
   const rem = Math.max(0, Math.ceil((aug.endsAt - performance.now()) / 1000));
   $("vote").className = `vote-wrap tier-${aug.tier} ${picked ? "picked" : ""}`;
   $("vote").innerHTML = `
-    <div class="vhead">
-      <span class="vtitle">${icon("diamond", 18)} <b>CHỌN LÕI</b> · Giai đoạn ${aug.phase} (${tierName[aug.tier] ?? aug.tier})</span>
-      <span class="vpick-st">${picked ? `${icon("check", 14)} Đã chọn` : "Bấm phím 1 · 2 · 3 hoặc chạm"}</span>
-      <span class="cd">${rem}s</span>
-    </div>
-    <div class="vbar"><i style="width:${Math.max(0, Math.min(100, ((aug.endsAt - performance.now()) / aug.totalMs) * 100))}%"></i></div>
-    <div class="vcards">` +
-    aug.cards.slice(0, 3).map((c, i) => {
-      const on = aug!.s === c.id || aug!.m === c.id;
-      return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}">
-        <span class="vk">${key(`keyboard_${i + 1}`, 26)}</span>
-        <span class="meta">${icon(c.scope === "team" ? "users" : "globe", 13)} ${c.scope === "team" ? "Lõi Đội" : "Lõi Map"} · ${tierName[c.tier] ?? c.tier}</span>
-        <b>${c.name}</b>
-        <span class="desc">${c.desc}</span>
-        ${on ? `<span class="vpicked-tag">${icon("check", 14)} Đã chọn</span>` : ""}
-      </button>`;
-    }).join("") + `</div>`;
+    <div class="vpanel">
+      <div class="vhead">
+        <span class="vtitle">${icon(tierIcon[aug.tier] ?? "diamond", 20)} <b>CHỌN LÕI · ĐỢT ${aug.phase}</b> <em class="vtier-pill">${tierName[aug.tier] ?? aug.tier}</em></span>
+        <span class="vhead-r">
+          ${picked ? `<span class="vpick-st">${icon("check", 14)} Đã chọn</span>` : ""}
+          <span class="cd">${rem}s</span>
+        </span>
+      </div>
+      <div class="vbar"><i style="width:${Math.max(0, Math.min(100, ((aug.endsAt - performance.now()) / aug.totalMs) * 100))}%"></i></div>
+      <div class="vcards">` +
+      aug.cards.slice(0, 5).map((c, i) => {
+        const on = aug!.pick === c.id;
+        const cnt = aug!.tally[c.id] ?? 0;
+        return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}">
+          <span class="vc-top-gem" aria-hidden="true"><img src="/assets/ui/star.png" alt="" draggable="false" /></span>
+          <span class="vc-crest">${icon(c.icon || "diamond", 46)}</span>
+          <b class="vc-title">${c.name}</b>
+          <img class="vc-div" src="/assets/ui/divider.png" alt="" draggable="false" />
+          <span class="desc">${c.desc}</span>
+          <span class="vc-foot">
+            <kbd class="vk-num">${i + 1}</kbd>
+            <span class="vcount ${cnt > 0 ? "has" : ""}">${icon("users", 13)}<b>${cnt}</b></span>
+          </span>
+          ${on ? `<span class="vpicked-tag">${icon("check", 13)} Đã chọn</span>` : ""}
+        </button>`;
+      }).join("") + `</div>
+    </div>`;
   $("vote").querySelectorAll<HTMLElement>(".card").forEach((el) => el.onclick = () => voteCard(el.dataset.id!));
 }
-function voteCard(id: string) {
-  if (!aug) return;
+function voteCard(id?: string) {
+  if (!aug || !id) return;
   const c = aug.cards.find((x) => x.id === id);
   if (!c) return;
-  if (c.scope === "team") aug.s = id; else aug.m = id;
+  aug.pick = id;
   net.send({ t: "voteAug", cardId: id });
   sfx.vote();
   renderVote();
@@ -828,7 +1025,7 @@ addEventListener("keydown", (e) => {
   if (e.code === keybinds.mute && (e.target as HTMLElement)?.tagName !== "INPUT") toast(toggleMute() ? "Tắt tiếng" : "Bật tiếng");
   if (!playing) return;
   const n = Number(e.key);
-  if (aug && n >= 1 && n <= 3) voteCard(aug.cards[n - 1]?.id);
+  if (aug && n >= 1 && n <= 5) voteCard(aug.cards[n - 1]?.id);
   if (ev && n >= 7 && n <= 9 && ev.options[n - 7]) voteEvent(ev.options[n - 7]);
 });
 
@@ -907,7 +1104,7 @@ ui.initUI({
     if (m.t === "spectate" || m.t === "quick" || m.t === "create" || m.t === "join") (m as { fid?: string }).fid = fid;
     if (m.t === "quick") (m as { region?: string }).region = regionOfTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (m.t === "practice") tut.armed = true;
-    if (m.t === "create" || m.t === "join" || m.t === "quick" || m.t === "practice") { m.skin = equipSkin(); m.frame = loadout.frame; m.fx = loadout.fx; }
+    if (m.t === "create" || m.t === "join" || m.t === "quick" || m.t === "practice") { m.skin = equipSkin(); m.frame = loadout.frame; m.fx = loadout.fx; m.avatar = getUserAvatar(); }
     net.send(m);
   },
   toast,

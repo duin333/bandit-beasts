@@ -1,0 +1,257 @@
+-- ============================================================================
+-- BANDIT BEASTS — RELATIONAL DATABASE SCHEMA (SQLite / node:sqlite)
+-- Version: 1
+-- Bao phủ toàn bộ dữ liệu bền cần lưu cho dự án:
+--   1. players                 : Hồ sơ, ví Solana / mã ẩn danh, avatar, EXP, cấp, Xu, Elo, điểm Fan, trang bị hiện tại
+--   2. player_stats            : Thống kê tích luỹ trọn đời (nhiệm vụ Shop, Hồ sơ, BXH)
+--   3. player_animals          : 27 thú (trạng thái mở khoá + Album thú + nhận thưởng thắng đầu tiên)
+--   4. player_cosmetics        : Quyền sở hữu khung tên, hiệu ứng, emote, skin (miễn phí / nhiệm vụ / Xu / SOL / NFT)
+--   5. player_titles           : Danh hiệu đã mở khoá
+--   6. player_settings         : Cài đặt đồ hoạ / âm thanh / HUD / phím tắt / bố cục nút
+--   7. player_challenges       : Tiến độ & trạng thái nhận thưởng Thử thách Ngày / Tuần
+--   8. player_album_milestones : Mốc thưởng sưu tầm Album thú (5 / 12 / 20 / 27 thú)
+--   9. matches                 : Thông tin từng trận đấu (map, đội thắng, điểm số, các Lõi đã chọn)
+--  10. match_participants      : Lịch sử đấu & chỉ số chi tiết của từng người chơi trong trận
+--  11. coin_transactions       : Sổ cái biến động Xu & EXP (chống gian lận, truy vết giao dịch)
+--  12. solana_payments         : Biên lai giao dịch SOL / NFT đã xác minh on-chain
+--  13. spectator_predictions   : Dự đoán điểm Fan của khán giả & kết quả trả thưởng
+--  14. custom_maps             : Bản đồ cộng đồng do người chơi tạo
+--  15. custom_map_likes        : Lượt thích bản đồ cộng đồng (mỗi người 1 lượt / map)
+-- ============================================================================
+
+PRAGMA foreign_keys = ON;
+
+-- 1. Người chơi & Hồ sơ chính
+CREATE TABLE IF NOT EXISTS players (
+  player_id           TEXT PRIMARY KEY,                        -- 'w:<wallet>' hoặc 'f:<anon_fid>'
+  wallet_address      TEXT UNIQUE,                             -- Địa chỉ ví Solana (nếu đã liên kết)
+  anon_fid            TEXT UNIQUE,                             -- Mã ẩn danh trình duyệt (nếu chưa gắn ví)
+  display_name        TEXT NOT NULL DEFAULT 'Player',          -- Tên hiển thị trong sảnh & trận
+  avatar_url          TEXT,                                    -- Ảnh đại diện cá nhân (JPEG 96x96 data URL hoặc CDN URL)
+  title_id            TEXT NOT NULL DEFAULT 'rookie',          -- Danh hiệu đang đeo
+  xp                  INTEGER NOT NULL DEFAULT 0,              -- Tổng EXP tích luỹ
+  level               INTEGER NOT NULL DEFAULT 1,              -- Cấp độ hiện tại
+  coins               INTEGER NOT NULL DEFAULT 0,              -- Số dư Xu hiện tại
+  total_coins_earned  INTEGER NOT NULL DEFAULT 0,              -- Tổng Xu đã kiếm trọn đời (xét danh hiệu Triệu Phú Xu)
+  elo                 INTEGER NOT NULL DEFAULT 1000,           -- Elo ẩn dùng để ghép trận cân bằng
+  fan_points          INTEGER NOT NULL DEFAULT 100,            -- Điểm Fan khán giả (dự đoán & cổ vũ)
+  selected_animal     TEXT NOT NULL DEFAULT 'bear',            -- Thú đang chọn
+  selected_skin       TEXT,                                    -- Skin đang đeo (nếu có)
+  selected_frame      TEXT,                                    -- Khung tên đang đeo
+  selected_fx         TEXT,                                    -- Hiệu ứng chạy / vệt đang đeo
+  equipped_emotes_json TEXT NOT NULL DEFAULT '[]',             -- Danh sách tối đa 10 Emote nhanh (JSON array)
+  language            TEXT NOT NULL DEFAULT 'vi',              -- Ngôn ngữ: vi | en | zh | ja | ko
+  created_at          INTEGER NOT NULL,                        -- Unix ms
+  updated_at          INTEGER NOT NULL,                        -- Unix ms
+  last_seen_at        INTEGER NOT NULL                         -- Unix ms
+);
+
+CREATE INDEX IF NOT EXISTS idx_players_elo   ON players(elo DESC);
+CREATE INDEX IF NOT EXISTS idx_players_level ON players(level DESC, xp DESC);
+
+-- 2. Thống kê trọn đời (khớp StatId + chỉ số chi tiết hồ sơ)
+CREATE TABLE IF NOT EXISTS player_stats (
+  player_id            TEXT PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  matches_played       INTEGER NOT NULL DEFAULT 0,
+  matches_won          INTEGER NOT NULL DEFAULT 0,
+  treasures_sold       INTEGER NOT NULL DEFAULT 0,
+  treasures_stolen     INTEGER NOT NULL DEFAULT 0,
+  dazes_dealt          INTEGER NOT NULL DEFAULT 0,
+  kos_dealt            INTEGER NOT NULL DEFAULT 0,
+  bounty_kills         INTEGER NOT NULL DEFAULT 0,
+  ledge_climbs         INTEGER NOT NULL DEFAULT 0,
+  emotes_used          INTEGER NOT NULL DEFAULT 0,
+  skills_used          INTEGER NOT NULL DEFAULT 0,
+  weapons_picked       INTEGER NOT NULL DEFAULT 0,
+  challenges_completed INTEGER NOT NULL DEFAULT 0,
+  animals_unlocked     INTEGER NOT NULL DEFAULT 5,
+  playtime_sec         INTEGER NOT NULL DEFAULT 0,
+  updated_at           INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_stats_wins ON player_stats(matches_won DESC, treasures_sold DESC);
+
+-- 3. Thú đã mở khoá & Album thú (27 thú)
+CREATE TABLE IF NOT EXISTS player_animals (
+  player_id          TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  animal_id          TEXT NOT NULL,                            -- bear, cat, rabbit, pig, panda, ...
+  unlocked           INTEGER NOT NULL DEFAULT 1,               -- 1 = đã sở hữu, 0 = chỉ có dữ liệu chơi thử
+  unlock_source      TEXT NOT NULL DEFAULT 'starter',          -- starter | coins | event | admin
+  unlocked_at        INTEGER,                                  -- Unix ms
+  matches            INTEGER NOT NULL DEFAULT 0,               -- Số trận chơi thú này
+  wins               INTEGER NOT NULL DEFAULT 0,               -- Số trận thắng với thú này
+  sold               INTEGER NOT NULL DEFAULT 0,               -- Số rương bán được với thú này
+  dazes              INTEGER NOT NULL DEFAULT 0,               -- Số lần hạ gục với thú này
+  first_win_claimed  INTEGER NOT NULL DEFAULT 0,               -- 1 = đã nhận thưởng thắng đầu (+50 Xu / +40 EXP)
+  PRIMARY KEY (player_id, animal_id)
+);
+
+-- 4. Mỹ phẩm & vật phẩm sở hữu (Khung tên, Hiệu ứng, Emote, Skin / NFT)
+CREATE TABLE IF NOT EXISTS player_cosmetics (
+  player_id    TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  cos_kind     TEXT NOT NULL,                                  -- frame | fx | emote | skin
+  cos_id       TEXT NOT NULL,                                  -- Mã vật phẩm trong catalog
+  source       TEXT NOT NULL DEFAULT 'quest',                  -- free | quest | coins | sol | nft
+  tx_sig       TEXT,                                           -- Chữ ký giao dịch Solana (nếu mua bằng SOL/NFT)
+  mint_address TEXT,                                           -- Địa chỉ Metaplex Core NFT (nếu là skin NFT)
+  acquired_at  INTEGER NOT NULL,
+  PRIMARY KEY (player_id, cos_kind, cos_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_cosmetics_kind ON player_cosmetics(player_id, cos_kind);
+
+-- 5. Danh hiệu đã mở khoá
+CREATE TABLE IF NOT EXISTS player_titles (
+  player_id   TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  title_id    TEXT NOT NULL,                                   -- rookie | thief | hunter | victor | veteran | collector | tycoon | legend
+  unlocked_at INTEGER NOT NULL,
+  PRIMARY KEY (player_id, title_id)
+);
+
+-- 6. Cài đặt cá nhân đồng bộ đám mây (Âm thanh, Đồ hoạ, Điều khiển, Bố cục HUD)
+CREATE TABLE IF NOT EXISTS player_settings (
+  player_id       TEXT PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  settings_json   TEXT NOT NULL DEFAULT '{}',                  -- Âm lượng, đồ hoạ, minimap, trợ năng, độ nhạy
+  keybinds_json   TEXT NOT NULL DEFAULT '{}',                  -- Phím tắt PC (bao gồm phím kỹ năng F)
+  hud_layout_json TEXT NOT NULL DEFAULT '{}',                  -- Vị trí/kích cỡ nút tuỳ chỉnh PC & Mobile
+  updated_at      INTEGER NOT NULL
+);
+
+-- 7. Tiến độ Thử thách Ngày / Tuần & trạng thái nhận thưởng
+CREATE TABLE IF NOT EXISTS player_challenges (
+  player_id      TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  period_type    TEXT NOT NULL,                                -- daily | weekly
+  period_key     TEXT NOT NULL,                                -- VD: '2026-11-27' hoặc '2026-W48'
+  challenge_id   TEXT NOT NULL,                                -- Mã nhiệm vụ
+  progress       INTEGER NOT NULL DEFAULT 0,
+  target         INTEGER NOT NULL,
+  completed      INTEGER NOT NULL DEFAULT 0,                   -- 0 | 1
+  reward_claimed INTEGER NOT NULL DEFAULT 0,                   -- 0 | 1
+  reward_coins   INTEGER NOT NULL DEFAULT 0,
+  reward_xp      INTEGER NOT NULL DEFAULT 0,
+  updated_at     INTEGER NOT NULL,
+  PRIMARY KEY (player_id, period_type, period_key, challenge_id)
+);
+
+-- 8. Mốc thưởng Album thú (5 / 12 / 20 / 27 thú)
+CREATE TABLE IF NOT EXISTS player_album_milestones (
+  player_id       TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  milestone_count INTEGER NOT NULL,                            -- 5 | 12 | 20 | 27
+  reward_coins    INTEGER NOT NULL,
+  reward_xp       INTEGER NOT NULL,
+  claimed_at      INTEGER NOT NULL,
+  PRIMARY KEY (player_id, milestone_count)
+);
+
+-- 9. Bản ghi trận đấu
+CREATE TABLE IF NOT EXISTS matches (
+  match_id       TEXT PRIMARY KEY,                             -- UUID / room-timestamp ID
+  room_code      TEXT,                                         -- Mã phòng (nếu là phòng riêng/công khai)
+  mode           TEXT NOT NULL DEFAULT 'quick',                -- quick | room | practice | custom
+  map_id         TEXT NOT NULL,                                -- Mã bản đồ (11 map chuẩn hoặc 'custom')
+  custom_map_id  TEXT REFERENCES custom_maps(map_id) ON DELETE SET NULL,
+  team_count     INTEGER NOT NULL DEFAULT 2,                   -- 2 | 3 | 4 đội
+  win_target     INTEGER NOT NULL DEFAULT 3,                   -- Số rương để thắng
+  duration_sec   INTEGER NOT NULL DEFAULT 0,                   -- Thời lượng thực tế của trận (giây)
+  winner_team    INTEGER,                                      -- 0..3 hoặc NULL nếu hoà
+  scores_json    TEXT NOT NULL DEFAULT '[]',                   -- Điểm từng đội [3, 1, ...]
+  augments_json  TEXT NOT NULL DEFAULT '[]',                   -- Danh sách mã Lõi đã kích hoạt theo từng đợt
+  started_at     INTEGER NOT NULL,
+  ended_at       INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_matches_ended ON matches(ended_at DESC);
+
+-- 10. Chi tiết từng người chơi trong trận (Lịch sử đấu 20 trận gần nhất + phân tích)
+CREATE TABLE IF NOT EXISTS match_participants (
+  match_id      TEXT NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  player_id     TEXT NOT NULL,                                 -- player_id thật hoặc 'bot:<n>'
+  is_bot        INTEGER NOT NULL DEFAULT 0,
+  display_name  TEXT NOT NULL,
+  team          INTEGER NOT NULL,
+  animal_id     TEXT NOT NULL,
+  skin_id       TEXT,
+  won           INTEGER NOT NULL DEFAULT 0,
+  sold          INTEGER NOT NULL DEFAULT 0,
+  steals        INTEGER NOT NULL DEFAULT 0,
+  dazes         INTEGER NOT NULL DEFAULT 0,
+  kos           INTEGER NOT NULL DEFAULT 0,
+  xp_earned     INTEGER NOT NULL DEFAULT 0,
+  coins_earned  INTEGER NOT NULL DEFAULT 0,
+  level_ups     INTEGER NOT NULL DEFAULT 0,
+  elo_before    INTEGER,
+  elo_after     INTEGER,
+  PRIMARY KEY (match_id, player_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_mp_player ON match_participants(player_id, match_id);
+
+-- 11. Sổ cái Xu & EXP (truy vết thưởng trận, lên cấp, mua thú, nhận thưởng thử thách)
+CREATE TABLE IF NOT EXISTS coin_transactions (
+  tx_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  player_id     TEXT NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  delta_coins   INTEGER NOT NULL DEFAULT 0,                    -- Dương = cộng Xu, Âm = tiêu Xu
+  delta_xp      INTEGER NOT NULL DEFAULT 0,
+  reason        TEXT NOT NULL,                                 -- match_reward | level_up | buy_animal | challenge_claim | album_milestone | album_first_win | admin
+  ref_id        TEXT,                                          -- match_id / animal_id / challenge_id
+  balance_after INTEGER NOT NULL,
+  created_at    INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_cointx_player ON coin_transactions(player_id, created_at DESC);
+
+-- 12. Giao dịch Solana đã xác minh (mua mỹ phẩm SOL, mint Skin NFT, Donate trận)
+CREATE TABLE IF NOT EXISTS solana_payments (
+  tx_sig         TEXT PRIMARY KEY,
+  wallet_address TEXT NOT NULL,
+  player_id      TEXT REFERENCES players(player_id) ON DELETE SET NULL,
+  nonce          TEXT UNIQUE,
+  purpose        TEXT NOT NULL,                                -- cosmetic | nft_mint | donate
+  item_kind      TEXT,                                         -- frame | fx | emote | skin
+  item_id        TEXT,
+  lamports       INTEGER NOT NULL,
+  status         TEXT NOT NULL DEFAULT 'confirmed',            -- confirmed | refunded | rejected
+  created_at     INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_solpay_wallet ON solana_payments(wallet_address, created_at DESC);
+
+-- 13. Dự đoán điểm Fan của khán giả (Stream / Spectate)
+CREATE TABLE IF NOT EXISTS spectator_predictions (
+  pred_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  match_id      TEXT NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  spectator_key TEXT NOT NULL,                                 -- 'w:<wallet>' hoặc 'f:<fid>'
+  market_type   TEXT NOT NULL,                                 -- winner | next_sale
+  picked_team   INTEGER NOT NULL,
+  stake         INTEGER NOT NULL,
+  payout        INTEGER NOT NULL DEFAULT 0,
+  status        TEXT NOT NULL DEFAULT 'pending',               -- pending | won | lost | refunded
+  created_at    INTEGER NOT NULL,
+  settled_at    INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_specpred_match ON spectator_predictions(match_id);
+CREATE INDEX IF NOT EXISTS idx_specpred_user  ON spectator_predictions(spectator_key, created_at DESC);
+
+-- 14. Bản đồ cộng đồng (Custom Maps)
+CREATE TABLE IF NOT EXISTS custom_maps (
+  map_id           TEXT PRIMARY KEY,
+  name             TEXT NOT NULL,
+  author_name      TEXT NOT NULL,
+  author_player_id TEXT REFERENCES players(player_id) ON DELETE SET NULL,
+  spec_json        TEXT NOT NULL,                              -- CustomMapSpec JSON đã kiểm duyệt
+  likes_count      INTEGER NOT NULL DEFAULT 0,
+  plays_count      INTEGER NOT NULL DEFAULT 0,
+  created_at       INTEGER NOT NULL,
+  updated_at       INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_custom_maps_top ON custom_maps(likes_count DESC, created_at DESC);
+
+-- 15. Lượt thích bản đồ cộng đồng
+CREATE TABLE IF NOT EXISTS custom_map_likes (
+  map_id    TEXT NOT NULL REFERENCES custom_maps(map_id) ON DELETE CASCADE,
+  voter_key TEXT NOT NULL,                                     -- ví hoặc IP hash
+  liked_at  INTEGER NOT NULL,
+  PRIMARY KEY (map_id, voter_key)
+);

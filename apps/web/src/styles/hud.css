@@ -4,9 +4,24 @@
 
 @layer components {
   #hud { @apply fixed inset-0 pointer-events-none z-[5]; }
-  #hud > *:not(#hudSet) { zoom: var(--uiz); }
+  #hud > *:not(#hudSet):not(#crosshair) { zoom: var(--uiz); }
   #touch > * { zoom: var(--tz); }
   .hide-minimap #minimap { display: none; }
+
+  /* ---- Tâm ruồi khi cầm súng xốp (#crosshair) ---- */
+  #crosshair {
+    @apply fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none z-[12];
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+    transition: transform 0.08s ease-out;
+  }
+  #crosshair.hidden { display: none; }
+  #crosshair.fire { transform: translate(-50%, -50%) scale(1.38); }
+  #crosshair i { @apply absolute bg-white rounded-full; }
+  #crosshair i:nth-child(1) { @apply left-1/2 top-0 -translate-x-1/2 w-[3px] h-[9px]; }
+  #crosshair i:nth-child(2) { @apply left-1/2 bottom-0 -translate-x-1/2 w-[3px] h-[9px]; }
+  #crosshair i:nth-child(3) { @apply top-1/2 left-0 -translate-y-1/2 h-[3px] w-[9px]; }
+  #crosshair i:nth-child(4) { @apply top-1/2 right-0 -translate-y-1/2 h-[3px] w-[9px]; }
+  #crosshair b { @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#ffd23f] border border-black/80; }
 
   /* ---- Bảng điểm đội (#scores) ---- */
   #scores { @apply absolute top-3.5 left-3.5 flex flex-col gap-2 w-[214px]; }
@@ -66,53 +81,81 @@
   #sellbar .bar { @apply w-full; }
   #sellbar .bar i { @apply block h-full; }
 
-  /* ---- PICK LÕI (#vote) — KHÔNG THỂ BỎ LỠ ---- */
+  /* ---- PICK LÕI (#vote) — ĐÓNG BĂNG TRẬN · 5 THẺ DỌC KIỂU TFT (PACK KENNEY) ---- */
   #vote {
-    @apply absolute left-1/2 bottom-[74px] -translate-x-1/2 pointer-events-auto flex flex-col items-center gap-2.5 w-[min(760px,94vw)] px-4 pt-3 pb-4 z-[18];
-    border-style: solid;
-    border-width: 12px 12px 16px;
-    border-image: url(/assets/ui/btn-grey.png) 24 24 36 fill / 12px 12px 16px stretch;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
-    animation: augPopIn 0.3s cubic-bezier(0.22, 1.35, 0.45, 1);
+    @apply fixed inset-0 pointer-events-auto grid place-items-center z-[28] p-4;
+    background: radial-gradient(circle at 50% 42%, rgba(16, 20, 46, 0.72), rgba(7, 9, 20, 0.92));
+    backdrop-filter: blur(4px);
+    zoom: 1 !important;
   }
-  #vote:not(.picked) { filter: drop-shadow(0 0 14px rgba(255, 205, 0, 0.55)); }
-  #vote.urgent { border-image-source: url(/assets/ui/frame-red.png); animation: augUrgent 0.5s ease-in-out infinite; }
-  @keyframes augPopIn { from { opacity: 0; transform: translate(-50%, 24px) scale(0.92); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-  @keyframes augUrgent { 50% { transform: translateX(-50%) scale(1.02); } }
+  #vote.hidden { display: none !important; }
+  #vote .vpanel {
+    @apply w-[min(1340px,96vw)] flex flex-col items-center gap-3.5;
+    animation: augPopIn 0.25s cubic-bezier(0.22, 1.3, 0.45, 1);
+  }
+  @keyframes augPopIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-  #vote .vhead { @apply w-full flex items-center justify-between gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#1b1e36] text-white text-[13.5px] font-bold; }
-  #vote .vtitle { @apply inline-flex items-center gap-1.5; }
+  #vote .vhead {
+    @apply w-full flex items-center justify-between gap-3 px-5 py-2.5 rounded-xl bg-[#14172e]/95 text-white text-[15px] font-bold border-2 border-white/20;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+  }
+  #vote .vtitle { @apply inline-flex items-center gap-2.5; }
   #vote .vtitle .ic { @apply text-brand-yellow; }
-  #vote .vpick-st { @apply inline-flex items-center gap-1 text-[12px] text-brand-yellow font-bold; }
-  #vote.picked .vpick-st { @apply text-[#4ce098]; }
-  #vote .cd, #eventVote .cd { @apply font-display text-[15px] text-brand-yellow min-w-[34px] text-right; }
+  #vote .vhead-r { @apply inline-flex items-center gap-3; }
+  #vote .vtier-pill { @apply not-italic text-[12px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white/15 text-white; }
+  #vote.tier-map .vtier-pill { @apply bg-[#1bb976]/30 text-[#6ef5b2] border border-[#4ce098]/60; }
+  #vote.tier-silver .vtier-pill { @apply bg-white/20 text-[#e2e8f0] border border-white/40; }
+  #vote.tier-gold .vtier-pill { @apply bg-[#f59e0b]/30 text-[#fde047] border border-[#facc15]/70; }
+  #vote.tier-diamond .vtier-pill { @apply bg-[#6366f1]/35 text-[#a5f3fc] border border-[#38bdf8]/80; }
+  #vote .vpick-st { @apply inline-flex items-center gap-1.5 text-[13px] text-[#4ce098] font-bold; }
+  #vote .cd, #eventVote .cd { @apply font-sans text-[20px] font-extrabold text-brand-yellow min-w-[44px] text-right tabular-nums tracking-tight; }
 
-  .vbar { @apply w-full h-2 rounded-full bg-[#14162c]/25 overflow-hidden border border-white/45; }
+  .vbar { @apply w-full h-2.5 rounded-full bg-[#0c0e1e]/80 overflow-hidden border border-white/30; }
   .vbar i { @apply block h-full transition-[width] duration-100 ease-linear; background: linear-gradient(90deg, #1e9bd7, #4ce098); }
-  #vote.tier-gold .vbar i { background: linear-gradient(90deg, #ff9f1c, #ffcd00); }
+  #vote.tier-map .vbar i { background: linear-gradient(90deg, #10b981, #4ce098); }
+  #vote.tier-gold .vbar i { background: linear-gradient(90deg, #f59e0b, #fde047); }
   #vote.tier-diamond .vbar i { background: linear-gradient(90deg, #38bdf8, #a855f7); }
   #vote.urgent .vbar i, #eventVote.urgent .vbar i { @apply bg-brand-red; }
 
-  #vote .vcards { @apply w-full grid grid-cols-3 gap-3; }
+  #vote .vcards { @apply w-full grid grid-cols-5 gap-4 items-stretch; }
   #vote .vcard {
-    @apply relative w-auto min-h-[128px] px-3.5 pt-3 pb-3.5 flex flex-col items-start justify-start text-left gap-1.5 text-ink bg-transparent shadow-none transition-all duration-100;
+    --vc-glow: #94a3b8;
+    @apply relative w-full min-h-[364px] px-4 pt-8 pb-4 flex flex-col items-center text-center gap-2.5 text-white shadow-none transition-all duration-150 cursor-pointer;
     border-style: solid;
-    border-width: 10px 10px 14px;
-    border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 10px 10px 14px stretch;
+    border-width: 12px 12px 16px;
+    border-image: url(/assets/ui/frame-grey.png) 24 24 36 / 12px 12px 16px stretch;
+    background: linear-gradient(180deg, #211d36 0%, #151226 62%, #100d1d 100%) !important;
+    background-clip: padding-box !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(0, 0, 0, 0.45);
   }
-  #vote .vcard.tier-gold { border-image-source: url(/assets/ui/frame-yellow.png); }
-  #vote .vcard.tier-diamond { border-image-source: url(/assets/ui/frame-blue.png); }
-  #vote .vcard:hover { transform: translateY(-4px); filter: brightness(1.04); }
-  #vote.picked .vcard:not(.on) { @apply opacity-65; }
-  #vote .vcard.on { border-image-source: url(/assets/ui/frame-green.png); transform: translateY(-3px); box-shadow: 0 0 0 2px #1bb976; }
-  #vote .vcard .vk { @apply absolute top-1 right-1; }
-  #vote .vcard .vk img.key { @apply bg-[#2d314d] rounded-md p-0.5; }
-  #vote .vcard .meta { @apply inline-flex items-center gap-1 text-[11px] font-extrabold text-brand-blue uppercase pr-8; }
-  #vote .vcard.tier-gold .meta { @apply text-[#a86c00]; }
-  #vote .vcard.tier-diamond .meta { @apply text-[#6d28d9]; }
-  #vote .vcard b { @apply text-[15px] leading-tight pr-7 text-ink; }
-  #vote .vcard .desc { @apply text-[12.5px] leading-snug text-ink2 font-medium; }
-  .vpicked-tag { @apply mt-auto inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-brand-green px-2 py-0.5 rounded-full; }
+  #vote .vcard.tier-map { --vc-glow: #34d399; border-image-source: url(/assets/ui/frame-green.png); }
+  #vote .vcard.tier-silver { --vc-glow: #cbd5e1; border-image-source: url(/assets/ui/frame-grey.png); }
+  #vote .vcard.tier-gold { --vc-glow: #fbbf24; border-image-source: url(/assets/ui/frame-yellow.png); }
+  #vote .vcard.tier-diamond { --vc-glow: #38bdf8; border-image-source: url(/assets/ui/frame-blue.png); }
+  #vote .vcard:hover { transform: translateY(-7px) scale(1.02); filter: drop-shadow(0 0 16px var(--vc-glow)); }
+  #vote.picked .vcard:not(.on) { @apply opacity-75; }
+  #vote .vcard.on { border-image-source: url(/assets/ui/frame-green.png); transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 0 18px #34d399); }
+
+  #vote .vc-top-gem { @apply absolute -top-[19px] left-1/2 -translate-x-1/2 w-8 h-8 grid place-items-center pointer-events-none; }
+  #vote .vc-top-gem img { @apply w-7 h-7 object-contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)); }
+  #vote .vc-crest {
+    @apply relative w-[86px] h-[86px] rounded-full grid place-items-center my-0.5 shrink-0 border-2;
+    border-color: color-mix(in srgb, var(--vc-glow) 75%, #fff);
+    background: radial-gradient(circle, color-mix(in srgb, var(--vc-glow) 34%, #1a162e) 0%, #141126 72%);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--vc-glow) 45%, transparent);
+  }
+  #vote .vc-crest .ic { color: var(--vc-glow); filter: drop-shadow(0 0 8px var(--vc-glow)); }
+  #vote .vc-title { @apply font-sans w-full min-h-[48px] flex items-center justify-center text-[17px] leading-[1.28] text-white font-extrabold tracking-normal; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); }
+  #vote .vc-div { @apply w-[74%] h-[6px] object-contain opacity-65 shrink-0 pointer-events-none; }
+  #vote .vcard .desc { @apply font-sans w-full text-[14px] leading-[1.52] text-[#eef2ff] font-medium flex-1 flex items-start justify-center pt-1; }
+  #vote .vc-foot { @apply w-full mt-auto pt-2.5 flex items-center justify-between gap-2 border-t border-white/10; }
+  #vote .vk-num { @apply w-7 h-7 rounded-md bg-white/15 border border-white/25 text-white text-[13px] font-extrabold grid place-items-center leading-none tabular-nums; }
+  #vote .vcount {
+    @apply inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-white/10 text-white/80 text-[12.5px] font-bold border border-white/15 tabular-nums;
+  }
+  #vote .vcount.has { @apply bg-[#ffc600]/25 text-[#fde047] border-[#facc15]/70; }
+  #vote .vcount b { @apply text-[13px] leading-none p-0 text-inherit; }
+  .vpicked-tag { @apply absolute top-2 right-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-brand-green px-2.5 py-0.5 rounded-full shadow; }
 
   /* ---- Vote Sự kiện Hỗn loạn (#eventVote) ---- */
   #eventVote { @apply absolute right-3 bottom-[184px] w-[min(320px,90vw)] px-3.5 pt-2.5 pb-3.5 pointer-events-auto z-[17]; border-image-source: url(/assets/ui/frame-yellow.png); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
@@ -120,10 +163,59 @@
   #eventVote .evcard:hover { @apply bg-[#f3f4fa]; }
   #eventVote .evcard.on { @apply bg-[#dff0ff] border-brand-blue; }
 
-  /* ---- Effects, Minimap, Arrows, Pings, Quick Chat, Emotes, Chat ---- */
-  #effects { @apply absolute bottom-[70px] left-3 text-[12px] flex flex-col gap-1; }
-  #effects span { @apply bg-[#14162c]/80 px-2 py-0.5 rounded-md; }
+  /* ---- Effects (gọn dưới bảng điểm, tuyệt đối không đè #scores), Minimap, Arrows ---- */
+  #effects { @apply absolute top-[236px] left-3.5 max-w-[220px] flex flex-wrap gap-1 pointer-events-auto; }
+  #effects .fx-chip {
+    @apply inline-flex items-center gap-1 bg-[#14162c]/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full border border-white/20 max-w-[214px];
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  #effects .fx-chip b { @apply truncate font-semibold; }
+  #effects .fx-chip.tier-map { @apply border-[#34d399]/70 text-[#a7f3d0]; }
+  #effects .fx-chip.tier-gold { @apply border-[#fbbf24]/70 text-[#fde68a]; }
+  #effects .fx-chip.tier-diamond { @apply border-[#38bdf8]/80 text-[#bae6fd]; }
+  #effects .fx-chip.fx-more { @apply bg-[#2b3155]/95 text-[#ffd23f] border-[#ffd23f]/60 font-extrabold; }
   #minimap { @apply absolute bottom-3 right-3 w-40 h-40 bg-[#14162c]/70 rounded-[10px] border-[3px] border-white; }
+
+  /* ---- Nút kỹ năng đặc trưng của thú (#skillBtn — hình tròn có hồi chiêu + biểu tượng chiêu) ---- */
+  #skillBtn {
+    --sk-c: #f59e0b;
+    --cd-deg: 0deg;
+    @apply absolute right-[54px] bottom-[194px] w-[74px] h-[74px] min-h-0 p-0 rounded-full pointer-events-auto grid place-items-center cursor-pointer select-none text-white;
+    border: 4px solid #fff !important;
+    border-image: none !important;
+    background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--sk-c) 68%, #ffffff), var(--sk-c) 62%, color-mix(in srgb, var(--sk-c) 62%, #121428)) !important;
+    box-shadow: 0 5px 0 rgba(12, 14, 28, 0.72), 0 0 18px color-mix(in srgb, var(--sk-c) 60%, transparent) !important;
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
+  }
+  #skillBtn.hidden { display: none !important; }
+  #skillBtn:hover:not(.on-cd) { transform: scale(1.06); }
+  #skillBtn:active:not(.on-cd) { transform: scale(0.94); }
+  #skillBtn.on-cd {
+    filter: grayscale(0.55) brightness(0.85);
+    box-shadow: 0 4px 0 rgba(12, 14, 28, 0.65) !important;
+  }
+  #skillBtn .sk-ring {
+    @apply absolute inset-0 rounded-full pointer-events-none;
+    background: conic-gradient(rgba(10, 12, 26, 0.82) var(--cd-deg), transparent 0deg);
+  }
+  #skillBtn .sk-ic {
+    @apply relative z-[1] grid place-items-center text-white;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  }
+  #skillBtn.on-cd .sk-ic { @apply opacity-40; }
+  #skillBtn .sk-cd {
+    @apply absolute inset-0 z-[2] grid place-items-center font-display text-[22px] font-black text-white tabular-nums pointer-events-none;
+    text-shadow: 0 2px 4px #000, 0 0 8px #000;
+  }
+  #skillBtn:not(.on-cd) .sk-cd { display: none; }
+  #skillBtn .sk-key {
+    @apply absolute -right-1 -bottom-1 z-[3] min-w-[24px] h-[24px] px-1.5 rounded-full bg-[#14162c] text-white border-2 border-white font-display text-[12px] font-extrabold grid place-items-center leading-none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  #skillBtn .sk-name {
+    @apply absolute left-1/2 -bottom-[24px] -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#14162c]/85 text-white text-[11px] font-bold tracking-tight pointer-events-none border border-white/25;
+    text-shadow: 0 1px 2px #000;
+  }
   #arrows { @apply absolute inset-0 pointer-events-none; }
   .arrow { @apply absolute w-11 h-11 -ml-[22px] -mt-[22px] grid place-items-center; filter: drop-shadow(0 1px 2px #000a); }
   .arrow i.w { @apply grid; }
@@ -214,40 +306,88 @@
   .rp-mark[data-k=win] { border-color: #3ddc84; }
   #killcam { @apply fixed left-1/2 top-[14%] -translate-x-1/2 z-[60] px-4.5 py-1 bg-[#c1121f]/80 text-white font-black tracking-[0.3em] rounded-md; }
 
-  #specHud { @apply fixed inset-0 pointer-events-none z-[8] font-semibold text-[14px] text-ink; }
+  /* ---- Màn hình Xem Live (#specHud — Broadcast Layout gọn gàng, không chồng chéo) ---- */
+  #specHud { @apply fixed inset-0 pointer-events-none z-[8] font-semibold text-[13px] text-ink; }
   #specHud.hidden, #crowdChip.hidden { display: none; }
-  #specHud button { @apply pointer-events-auto; }
+  #specHud button { @apply pointer-events-auto min-h-[34px] text-[12.5px] px-2.5 pb-0.5; border-width: 6px 6px 9px; border-image-width: 6px 6px 9px; }
   #specHud button.on, #specHud button.primary { @apply text-white; border-image-source: url(/assets/ui/btn-green.png); }
-  .sp-top { @apply absolute top-[74px] left-1/2 -translate-x-1/2 flex gap-3.5 items-center px-3.5 py-1 text-ink; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; }
-  .sp-fan, .sp-hype { @apply flex gap-2 items-center; }
-  .sp-hype i { @apply block w-40 h-3.5 rounded-lg bg-black/20 overflow-hidden; }
+
+  /* Top Broadcast Strip (Fan + Hype + Trạng thái rương gọn 1 hàng dưới #timer) */
+  .sp-top {
+    @apply absolute top-[64px] left-1/2 -translate-x-1/2 flex items-center gap-3 px-3.5 py-1 text-ink max-w-[min(680px,70vw)];
+    border-style: solid; border-width: 7px 8px 10px;
+    border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 7px 8px 10px stretch;
+  }
+  .sp-fan, .sp-hype { @apply flex gap-1.5 items-center shrink-0 text-[12.5px]; }
+  .sp-hype i { @apply block w-[96px] h-3 rounded-full bg-black/20 overflow-hidden; }
   .sp-hype u { @apply block h-full w-0 transition-[width] duration-300; background: linear-gradient(90deg, #ff9f1c, #ff3d6e); }
-  .sp-cam { @apply absolute bottom-3.5 left-3 flex gap-1.5; }
-  .sp-side { @apply absolute right-3 top-[120px] w-[270px] flex flex-col gap-2; }
-  .sp-side h4, .sp-q, .sp-info, .sp-don, #crowdChip { @apply text-ink; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; }
-  .sp-side h4 { @apply m-0 flex gap-1.5 items-center px-2.5 py-0.5; }
-  .sp-stake { @apply flex gap-1.5 pointer-events-auto; }
-  .sp-q { @apply px-1.5 py-1 flex flex-col gap-1.5; }
-  .sp-q button { @apply relative overflow-hidden flex justify-between text-left; }
+  .sp-top .sp-info { @apply text-[12px] text-ink2 border-l border-black/15 pl-2.5 truncate; border-image: none; background: none; }
+
+  /* Cột Dự đoán bên phải (chừa trọn khoảng trống cho #minimap 160px ở góc dưới phải) */
+  .sp-side { @apply absolute right-3 top-[64px] w-[252px] max-h-[calc(100vh-248px)] flex flex-col gap-1.5 overflow-hidden; }
+  .sp-side-head {
+    @apply flex flex-col gap-1 px-2 py-1.5 text-ink;
+    border-style: solid; border-width: 7px 7px 10px;
+    border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 7px 7px 10px stretch;
+  }
+  .sp-side h4 { @apply m-0 flex gap-1 items-center text-[12.5px] font-extrabold shrink-0; }
+  .sp-stake { @apply grid grid-cols-4 gap-1 w-full pointer-events-auto; }
+  .sp-stake button { @apply min-h-[26px]! min-w-0! w-full! px-1! py-0! text-[11px]!; border-width: 4px 4px 6px !important; border-image-width: 4px 4px 6px !important; }
+  .sp-qlist { @apply flex flex-col gap-1.5 overflow-hidden; }
+  .sp-q, .sp-don, #crowdChip { @apply text-ink; border-style: solid; border-width: 7px 7px 10px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 7px 7px 10px stretch; }
+  .sp-q { @apply px-2 py-1.5 flex flex-col gap-1; }
+  .sp-q .t { @apply text-[12px] font-extrabold leading-tight; }
+  .sp-q .m { @apply text-[11px] text-ink2; }
+  .sp-q button { @apply relative overflow-hidden flex justify-between text-left min-h-[28px]! px-2! py-0.5! text-[12px]!; border-width: 4px 4px 6px !important; border-image-width: 4px 4px 6px !important; }
   .sp-q button i { @apply absolute left-0 bottom-0 h-[3px] bg-[#ffd23f]; }
   .sp-q button.mine { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
   .sp-q button.win { @apply text-white; border-image-source: url(/assets/ui/btn-green.png); }
-  .sp-bottom { @apply absolute bottom-3.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2; }
-  .sp-cheer { @apply flex gap-2; }
-  .sp-cheer button { @apply flex gap-1.5 items-center text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+
+  /* Bottom Broadcast Dock: Camera + Đổi người xem + Cổ vũ + Donate gọn trên 1 hàng duy nhất */
+  .sp-bottom { @apply absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 max-w-[calc(100vw-220px)]; }
+  body:has(#netstats:not(.hidden)) .sp-bottom { bottom: 28px; }
+  .sp-cam-hint { @apply px-3 py-1 rounded-full bg-[#12152a]/90 text-[#fde047] text-[11.5px] font-bold border border-[#ffd23f]/50 shadow; }
+  .sp-cam-hint.hidden { display: none !important; }
+  .sp-dock {
+    @apply pointer-events-auto flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-[#12152a]/85 border-2 border-white/20;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .sp-cam { @apply flex gap-1 pr-2 border-r border-white/15; }
+  .sp-follow { @apply flex items-center gap-1 pr-2 border-r border-white/15 text-white; }
+  .sp-follow.hidden { display: none !important; }
+  .sp-follow.dir [data-fprev], .sp-follow.dir [data-fnext] { display: none; }
+  .sp-follow button { @apply min-h-[28px]! px-1.5! py-0! text-[11px]!; border-width: 4px 4px 6px !important; border-image-width: 4px 4px 6px !important; }
+  .sp-fname { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/10 text-[12px] font-bold text-white whitespace-nowrap max-w-[140px] truncate; }
+  .sp-fname i { @apply w-2.5 h-2.5 rounded-full shrink-0 border border-white/70; }
+  .sp-cheer { @apply flex gap-1; }
+  .sp-cheer button { @apply relative overflow-visible flex gap-1 items-center text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .sp-cheer button em { @apply not-italic text-[11px] font-black px-1.5 py-0.5 rounded-full bg-black/25 leading-none tabular-nums; }
+  .sp-cheer button.cd { @apply opacity-60 cursor-wait; }
   .sp-cheer button[data-cheer="0"] { border-image-source: url(/assets/ui/btn-red.png); }
   .sp-cheer button[data-cheer="2"] { border-image-source: url(/assets/ui/btn-yellow.png); color: var(--ink); }
   .sp-cheer button[data-cheer="3"] { border-image-source: url(/assets/ui/btn-green.png); }
-  .sp-don { @apply flex flex-col gap-1.5 max-w-[min(92vw,520px)] pointer-events-auto; }
+  .sp-cheer-pop {
+    @apply absolute left-1/2 -top-2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white pointer-events-none z-20;
+    background: var(--c, #ffd23f);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    animation: cheerPop 0.9s ease-out forwards;
+  }
+  @keyframes cheerPop {
+    0% { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -14px) scale(1.06); }
+    100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+  }
+  .sp-don { @apply flex flex-col gap-1.5 w-[min(480px,90vw)] px-3 py-2 pointer-events-auto; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
+  .sp-don.hidden { display: none !important; }
   .sp-packs { @apply grid grid-cols-4 gap-1.5; }
-  .sp-packs button { @apply flex flex-col items-center gap-0 px-1.5 min-h-0 text-[12px]; }
+  .sp-packs button { @apply flex flex-col items-center gap-0 px-1.5 min-h-0 text-[11.5px]; }
   .sp-donform { @apply flex gap-1.5 flex-wrap items-center; }
   .sp-donform input { @apply flex-1 min-w-[120px]; }
   .sp-evs { @apply flex gap-1 flex-wrap w-full; }
-  .sp-evs button { @apply min-h-[32px] text-[12px] px-2 pb-0.5; }
+  .sp-evs button { @apply min-h-[30px] text-[11.5px] px-2 pb-0.5; }
   .sp-evs button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
-  #specHud .don { @apply text-ink; border-image-source: url(/assets/ui/btn-yellow.png); }
-  #crowdChip { @apply fixed top-3 right-[190px] z-[8] flex gap-1.5 items-center px-2.5 py-0.5 font-semibold text-[13px] pointer-events-none; }
+  #specHud .don { @apply text-ink ml-1; border-image-source: url(/assets/ui/btn-yellow.png); }
+  #crowdChip { @apply fixed top-3 right-[66px] z-[8] flex gap-1.5 items-center px-2.5 py-0.5 font-semibold text-[12.5px] pointer-events-none; }
 
   #layoutEd { @apply fixed inset-x-0 top-0 z-[70] pointer-events-none flex justify-center p-1.5; }
   #layoutEd.hidden { display: none; }

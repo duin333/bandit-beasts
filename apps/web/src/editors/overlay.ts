@@ -31,7 +31,8 @@ function onMsg(m: S2C) {
   } else if (m.t === "error") $("msg").textContent = m.msg;
 }
 function connect() {
-  const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+  const envUrl = import.meta.env.VITE_SERVER_URL as string | undefined;
+  const url = envUrl || `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
   ws = new WebSocket(url);
   ws.onopen = () => { retry = 0; $("msg").textContent = ""; ws!.send(JSON.stringify({ t: "overlaySub", code, key } satisfies C2S)); };
   ws.onmessage = (e) => { if (typeof e.data === "string") try { onMsg(JSON.parse(e.data) as S2C); } catch { /* bỏ qua */ } };

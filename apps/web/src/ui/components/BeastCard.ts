@@ -1,10 +1,14 @@
-import { ANIMALS, type AnimalId } from "@bb/shared";
+import { ANIMALS, ANIMAL_PRICES, type AnimalId } from "@bb/shared";
 import { animalFrames, animalThumb } from "../../engine/thumbs";
+import { isAnimalUnlocked } from "../../state/progression";
 import { settings } from "../../state/settings";
 import { esc } from "../dom";
+import { icon } from "../icons";
 
 export const animalCard = (id: AnimalId, selected: boolean) => {
   const a = ANIMALS[id];
+  const unlocked = isAnimalUnlocked(id);
+  const price = ANIMAL_PRICES[id] ?? 0;
   const statsList = [
     ["Tốc độ", a.speed],
     ["Nhảy", a.jump],
@@ -12,7 +16,8 @@ export const animalCard = (id: AnimalId, selected: boolean) => {
     ["Nặng", a.mass],
     ["Bền", a.stamina],
   ] as const;
-  return `<button type="button" class="card3d beast-card ${selected ? "sel" : ""}" data-animal="${id}" aria-pressed="${selected}">
+  return `<button type="button" class="card3d beast-card ${selected ? "sel" : ""} ${unlocked ? "" : "locked-beast"}" data-animal="${id}" data-locked="${unlocked ? "0" : "1"}" aria-pressed="${selected}">
+    ${unlocked ? "" : `<span class="beast-lock-pill">${icon("lock", 12)} ${price} Xu</span>`}
     <span class="beast-profile"><img class="thumb" src="${animalThumb(id, 0)}" alt="" draggable="false"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span>
     <span class="beast-stats">${statsList.map(([label, value]) => `<span class="beast-stat"><span>${label}</span><strong>${value}</strong><i style="--value:${value * 10}%"></i></span>`).join("")}</span>
     <span class="beast-power"><strong>Nội tại</strong><span>${esc(a.passive)}</span></span></button>`;

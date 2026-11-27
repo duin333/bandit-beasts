@@ -10,11 +10,11 @@ export type Stats = Record<StatId, number>;
 const statsKv = new Kv<Stats>("stats", FILE, process.env.PROFSTORE_FILE);
 const data = statsKv.data;
 const saveSoon = (w: string) => statsKv.touch(w);
-export const getStats = (wallet: string): Stats => data[wallet] ? { ...data[wallet] } : { matches: 0, wins: 0, sold: 0, emotes: 0, challenges: 0 };
+export const getStats = (wallet: string): Stats => Object.assign({ matches: 0, wins: 0, sold: 0, emotes: 0, challenges: 0, level: 1, animals: 5 }, data[wallet]);
 export function addStat(wallet: string | undefined, k: StatId, n = 1) {
   if (!wallet || n <= 0) return;
-  const s = (data[wallet] ??= { matches: 0, wins: 0, sold: 0, emotes: 0, challenges: 0 });
-  s[k] += n;
+  const s = (data[wallet] ??= { matches: 0, wins: 0, sold: 0, emotes: 0, challenges: 0, level: 1, animals: 5 });
+  s[k] = (s[k] ?? 0) + n;
   saveSoon(wallet);
 }
 export function flushStats() { statsKv.flush(); }

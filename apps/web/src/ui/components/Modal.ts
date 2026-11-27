@@ -1,4 +1,5 @@
 import { ANIMALS, MAPS, type AnimalId, type C2S, type MapId, type ModeId, type RoomSettings, type Visibility } from "@bb/shared";
+import { buyAnimalWithCoins, isAnimalUnlocked } from "../../state/progression";
 import { mapThumb } from "../../engine/thumbs";
 import { listWallets } from "../../services/wallet";
 import { $, cleanName, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
@@ -99,7 +100,18 @@ export function openBeastPicker(cur: AnimalId, onPick: (id: AnimalId) => void) {
     (close, r) => {
       r.querySelector("#bpClose")!.addEventListener("click", () => close());
       wireSpin(r);
-      r.querySelectorAll<HTMLElement>("[data-animal]").forEach((b) => b.addEventListener("click", () => { onPick(b.dataset.animal as AnimalId); close(); }));
+      r.querySelectorAll<HTMLElement>("[data-animal]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const id = b.dataset.animal as AnimalId;
+          if (!isAnimalUnlocked(id)) {
+            const res = buyAnimalWithCoins(id);
+            uiHost().toast(res.msg, res.ok ? "good" : "warn");
+            if (!res.ok) return;
+          }
+          onPick(id);
+          close();
+        }),
+      );
     },
     "wide-modal",
   );

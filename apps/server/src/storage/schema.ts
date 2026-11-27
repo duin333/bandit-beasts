@@ -1,0 +1,168 @@
+// Khởi tạo & quản lý Schema quan hệ đầy đủ cho SQLite (node:sqlite) + các helper ghi/đọc chuẩn hoá.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import { STARTER_ANIMALS } from "@bb/shared";
+
+export const SCHEMA_VERSION = 1;
+
+const SCHEMA_PATH = resolve(import.meta.dirname, "./schema.sql");
+export const SCHEMA_SQL = readFileSync(SCHEMA_PATH, "utf8");
+
+/** Áp dụng toàn bộ 15 bảng quan hệ + index vào SQLite DB (idempotent: IF NOT EXISTS) */
+export function applySchema(db: DatabaseSync) {
+  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec(SCHEMA_SQL);
+  db.prepare("INSERT OR REPLACE INTO meta(name, v) VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
+}
+
+export interface UpsertPlayerInput {
+  playerId: string;
+  walletAddress?: string | null;
+  anonFid?: string | null;
+  displayName?: string;
+  avatarUrl?: string | null;
+  language?: string;
+}
+
+/** Đảm bảo người chơi có đủ bản ghi gốc ở `players`, `player_stats`, `player_titles` ('rookie') & 5 thú mặc định */
+export function ensurePlayer(db: DatabaseSync, input: UpsertPlayerInput) {
+  const now = Date.now();
+  db.prepare(`
+    INSERT INTO players (player_id, wallet_address, anon_fid, display_name, avatar_url, language, created_at, updated_at, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(player_id) DO UPDATE SET
+      wallet_address = COALESCE(excluded.wallet_address, players.wallet_address),
+      anon_fid       = COALESCE(excluded.anon_fid, players.anon_fid),
+      display_name   = COALESCE(excluded.display_name, players.display_name),
+      avatar_url     = COALESCE(excluded.avatar_url, players.avatar_url),
+      language       = COALESCE(excluded.language, players.language),
+      updated_at     = excluded.updated_at,
+      last_seen_at   = excluded.last_seen_at
+  `).run(
+    input.playerId,
+    input.walletAddress ?? null,
+    input.anonFid ?? null,
+    input.displayName ?? "Player",
+    input.avatarUrl ?? null,
+    input.language ?? "vi",
+    now, now, now,
+  );
+
+  db.prepare(`INSERT OR IGNORE INTO player_stats (player_id, updated_at) VALUES (?, ?)`).run(input.playerId, now);
+  db.prepare(`INSERT OR IGNORE INTO player_titles (player_id, title_id, unlocked_at) VALUES (?, 'rookie', ?)`).run(input.playerId, now);
+
+  const insAnimal = db.prepare(`
+    INSERT OR IGNORE INTO player_animals (player_id, animal_id, unlocked, unlock_source, unlocked_at)
+    VALUES (?, ?, 1, 'starter', ?)
+  `);
+  for (const a of STARTER_ANIMALS) insAnimal.run(input.playerId, a, now);
+}
+
+/** Ghi giao dịch cộng/trừ Xu & EXP có sổ cái kiểm toán (`coin_transactions`) */
+export function applyCoinDelta(
+  db: DatabaseSync,
+  playerId: string,
+  deltaCoins: number,
+  deltaXp: number,
+  reason: string,
+  refId?: string,
+): { coins: number; xp: number } {
+  const now = Date.now();
+  const row = db.prepare("SELECT coins, xp, total_coins_earned FROM players WHERE player_id = ?").get(playerId) as
+    | { coins: number; xp: number; total_coins_earned: number }
+    | undefined;
+  if (!row) throw new Error(`Player not found: ${playerId}`);
+  const nextCoins = Math.max(0, row.coins + Math.trunc(deltaCoins));
+  const nextXp = Math.max(0, row.xp + Math.trunc(deltaXp));
+  const nextEarned = row.total_coins_earned + Math.max(0, Math.trunc(deltaCoins));
+
+  db.prepare("UPDATE players SET coins = ?, xp = ?, total_coins_earned = ?, updated_at = ? WHERE player_id = ?")
+    .run(nextCoins, nextXp, nextEarned, now, playerId);
+
+  db.prepare(`
+    INSERT INTO coin_transactions (player_id, delta_coins, delta_xp, reason, ref_id, balance_after, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(playerId, Math.trunc(deltaCoins), Math.trunc(deltaXp), reason, refId ?? null, nextCoins, now);
+
+  return { coins: nextCoins, xp: nextXp };
+}
+
+export interface SaveMatchInput {
+  matchId: string;
+  roomCode?: string | null;
+  mode: string;
+  mapId: string;
+  customMapId?: string | null;
+  teamCount: number;
+  winTarget: number;
+  durationSec: number;
+  winnerTeam: number | null;
+  scores: number[];
+  augments: string[];
+  startedAt: number;
+  endedAt: number;
+  participants: Array<{
+    playerId: string;
+    isBot: boolean;
+    displayName: string;
+    team: number;
+    animalId: string;
+    skinId?: string | null;
+    won: boolean;
+    sold: number;
+    steals: number;
+    dazes: number;
+    kos: number;
+    xpEarned: number;
+    coinsEarned: number;
+    levelUps: number;
+    eloBefore?: number | null;
+    eloAfter?: number | null;
+  }>;
+}
+
+/** Lưu toàn bộ kết quả 1 trận đấu + danh sách người chơi tham gia */
+export function saveMatchRecord(db: DatabaseSync, m: SaveMatchInput) {
+  db.prepare(`
+    INSERT OR REPLACE INTO matches
+      (match_id, room_code, mode, map_id, custom_map_id, team_count, win_target, duration_sec, winner_team, scores_json, augments_json, started_at, ended_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    m.matchId, m.roomCode ?? null, m.mode, m.mapId, m.customMapId ?? null,
+    m.teamCount, m.winTarget, m.durationSec, m.winnerTeam,
+    JSON.stringify(m.scores), JSON.stringify(m.augments), m.startedAt, m.endedAt,
+  );
+
+  const insP = db.prepare(`
+    INSERT OR REPLACE INTO match_participants
+      (match_id, player_id, is_bot, display_name, team, animal_id, skin_id, won, sold, steals, dazes, kos, xp_earned, coins_earned, level_ups, elo_before, elo_after)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const p of m.participants) {
+    insP.run(
+      m.matchId, p.playerId, p.isBot ? 1 : 0, p.displayName, p.team, p.animalId, p.skinId ?? null,
+      p.won ? 1 : 0, p.sold, p.steals, p.dazes, p.kos, p.xpEarned, p.coinsEarned, p.levelUps,
+      p.eloBefore ?? null, p.eloAfter ?? null,
+    );
+  }
+}
+
+/** Danh sách 15 bảng quan hệ chuẩn của dự án */
+export const RELATIONAL_TABLES = [
+  "players",
+  "player_stats",
+  "player_animals",
+  "player_cosmetics",
+  "player_titles",
+  "player_settings",
+  "player_challenges",
+  "player_album_milestones",
+  "matches",
+  "match_participants",
+  "coin_transactions",
+  "solana_payments",
+  "spectator_predictions",
+  "custom_maps",
+  "custom_map_likes",
+] as const;

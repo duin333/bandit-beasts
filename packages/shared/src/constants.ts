@@ -57,21 +57,25 @@ export const STAMINA = { run: 6, grab: 10, regen: 14 };
 /** Leo bám mép (V4 §3.5): đang rơi + giữ Chộp, mép trên của hộp ở tầm tay & trong tầm với ⇒ bám; Nhảy ⇒ leo lên */
 export const LEDGE = { reach: 0.95, handBelow: 0.5, handAbove: 0.7, hangSec: 3, cooldown: 0.5, climbForward: 0.55, staminaPerSec: 5 } as const;
 
-/** Vũ khí vui nhặt từ thùng (V4 §3.6) */
+/** Vũ khí vui nhặt từ thùng (phong cách Party Animals) */
 export const WEAPONS = {
   fish: { hits: 3, mul: 1.6 },
   bat: { hits: 3, mul: 2.0, windup: 0.3 }, // hất xa ×2, vung chậm
   pan: { guardSec: 15, counterDazeSec: 0.6 }, // đỡ 1 cú đấm từ phía trước rồi phản choáng
   balloon: { shots: 2, range: 8, flightSec: 0.7, radius: 2, dazeSec: 0.8 }, // ném vòng cung, choáng vùng
-  crateEverySec: 75, crateFirstSec: 90, // thùng vũ khí xuất hiện đều đặn (không chỉ khi có thẻ thùng gỗ)
+  shovel: { hits: 4, mul: 1.75, upPop: 3.5 }, // xẻng sắt: hất tung đối thủ lên trời
+  hammer: { hits: 2, mul: 2.45, windup: 0.36 }, // búa tạ: vung chậm, đòn nện bay cực xa
+  lollipop: { hits: 4, mul: 1.5, cd: 0.28 }, // kẹo mút khổng lồ: vung siêu nhanh liên hoàn
+  plunger: { hits: 3, mul: 1.4, bonusDaze: 350 }, // cây thông cống: gõ dễ gây choáng mạnh
+  crateEverySec: 22, crateFirstSec: 18, crateMaxLive: 3, // thùng vũ khí rơi đều đặn khắp bản đồ
 } as const;
 
 /** Kho Báu thả dù (kế hoạch v2, mục 6) */
 export const OBJECTIVE = {
   winCount: 3, // đội đầu tiên bán đủ 3 kho báu thắng
   firstDropAt: 15, // giây: lần thả đầu tiên
-  dropEverySec: 90, // mỗi 1p30s thả thêm một Kho Báu, cho tới khi có đội bán đủ winCount
-  maxLive: 3, // tối đa kho thả dù chưa bán cùng lúc
+  dropEverySec: 90, // thời gian dự phòng (chỉ thả khi chưa có rương drop nào trên sân)
+  maxLive: 1, // tuyệt đối chỉ 1 rương drop cho tới khi được bán (cướp két mới có thể tạo rương thứ 2)
   warnSec: 8, // báo trước khi rương chạm đất
   afterSaleDelay: 5, // nghỉ sau khi bán xong
   pickupRadius: 1.6,

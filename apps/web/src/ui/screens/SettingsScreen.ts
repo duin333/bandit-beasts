@@ -24,10 +24,11 @@ export function renderSettings() {
   const host = uiHost();
   $(setIds.tabs).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === setTab));
   const b = $(setIds.body);
+  const tip = (t?: string) => (t ? `<span class="set-tip" tabindex="0" aria-label="Thông tin">${icon("info", 16)}<em>${t}</em></span>` : "");
   const slider = (k: "master" | "music" | "sfx", label: string) => `<label class="row2">${label}<input type="range" min="0" max="1" step="0.05" data-k="${k}" value="${settings[k]}" style="--p:${settings[k] * 100}%" /><span>${Math.round(settings[k] * 100)}%</span></label>`;
-  const chk = (k: "showMinimap" | "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /> ${label}</label>`;
+  const chk = (k: "showMinimap" | "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string, desc?: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /><span>${label}</span>${tip(desc)}</label>`;
   const FMT: Record<string, (v: number) => string> = { pct: (v) => `${Math.round(v * 100)}%`, x: (v) => `${v.toFixed(2)}×`, deg: (v) => `${Math.round(v)}°`, raw: (v) => String(v) };
-  const rng = (k: "touchSensitivity" | "padDeadzone" | "renderScale" | "particles" | "fov" | "viewDist" | "motionBlurAmt" | "uiScale" | "touchScale", label: string, min: number, max: number, step: number, fmt: string) => `<label class="row2">${label}<input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}" data-fmt="${fmt}" value="${settings[k]}" style="--p:${((settings[k] - min) / (max - min)) * 100}%" /><span>${FMT[fmt](settings[k])}</span></label>`;
+  const rng = (k: "touchSensitivity" | "padDeadzone" | "renderScale" | "particles" | "fov" | "viewDist" | "motionBlurAmt" | "uiScale" | "touchScale", label: string, min: number, max: number, step: number, fmt: string, desc?: string) => `<label class="row2"><span class="row2-lbl">${label}${tip(desc)}</span><input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}" data-fmt="${fmt}" value="${settings[k]}" style="--p:${((settings[k] - min) / (max - min)) * 100}%" /><span>${FMT[fmt](settings[k])}</span></label>`;
 
   if (setTab === "audio") b.innerHTML = slider("master", "Tổng") + slider("music", "Nhạc") + slider("sfx", "Âm hiệu");
   else if (setTab === "gfx") {
@@ -38,28 +39,29 @@ export function renderSettings() {
     b.innerHTML = `
       ${stepperHtml("quality", "Chất lượng", qLbl)}
       <h4 class="gh">Hình ảnh</h4>
-      ${rng("renderScale", "Độ phân giải", 0.5, 1.5, 0.05, "x")}
-      ${chk("dynamicRes", "Tự giảm độ phân giải")}
-      ${rng("fov", "Góc nhìn", 60, 100, 1, "deg")}
-      ${rng("viewDist", "Tầm nhìn", 0.4, 1.6, 0.05, "x")}
+      ${rng("renderScale", "Độ phân giải", 0.5, 1.5, 0.05, "x", "Tỉ lệ nét khung hình 3D; giảm xuống để tăng FPS")}
+      <div class="row-chk">${chk("dynamicRes", "Tự chỉnh phân giải", "Tự động hạ độ phân giải khi FPS tụt để giữ mượt")}</div>
+      ${rng("fov", "Góc nhìn", 60, 100, 1, "deg", "Độ rộng góc camera; cao hơn thấy rộng xung quanh hơn")}
+      ${rng("viewDist", "Tầm nhìn", 0.4, 1.6, 0.05, "x", "Khoảng cách hiển thị vật thể xa trên bản đồ")}
       ${stepperHtml("fpsCap", "Giới hạn FPS", fpsLbl)}
       <h4 class="gh">Ánh sáng & bóng</h4>
       ${stepperHtml("shadowQ", "Bóng đổ", shLbl)}
-      ${chk("rim", "Viền sáng")}${chk("outline", "Viền đen")}
+      <div class="row-chk">${chk("rim", "Viền sáng", "Ánh sáng viền nổi bật nhân vật trong cảnh")}${chk("outline", "Viền đen", "Nét viền hoạt hình quanh thú và vật thể")}</div>
       <h4 class="gh">Hiệu ứng</h4>
       ${stepperHtml("water", "Nước biển", wLbl)}
-      ${chk("motionBlur", "Mờ chuyển động")}${settings.motionBlur ? rng("motionBlurAmt", "Độ mờ", 0.05, 1, 0.05, "pct") : ""}${chk("bloom", "Phát sáng")}${chk("grading", "Chỉnh màu & vignette")}${chk("ambient", "Bụi / đom đóm trong không khí")}
-      ${rng("particles", "Hạt", 0.25, 2, 0.05, "x")}
-      ${chk("thermal", "Chế độ chống nóng máy (nhẹ + 30 FPS)")}`;
+      <div class="row-chk">${chk("motionBlur", "Mờ chuyển động", "Hiệu ứng mờ nhẹ khi xoay camera nhanh")}${chk("bloom", "Phát sáng", "Quầng sáng rực rỡ ở đèn, kỹ năng và kho báu")}${chk("grading", "Hiệu ứng màu", "Tăng tương phản màu sắc và làm tối nhẹ góc màn hình")}${chk("ambient", "Hạt môi trường", "Bụi bay, đom đóm và hạt không khí theo chủ đề map")}</div>
+      ${settings.motionBlur ? rng("motionBlurAmt", "Độ mờ", 0.05, 1, 0.05, "pct") : ""}
+      ${rng("particles", "Hạt", 0.25, 2, 0.05, "x", "Mật độ hiệu ứng va chạm, vệt chân và vụ nổ")}
+      <div class="row-chk">${chk("thermal", "Chống nóng (30 FPS)", "Giảm đồ họa và khóa 30 FPS giúp máy mát, tiết kiệm pin")}</div>`;
     wireStepper(b, "quality", QUAL_OPTS, settings.quality === "custom" ? "high" : settings.quality, (v) => { applyPreset(v as Exclude<Quality, "custom">); renderSettings(); });
     wireStepper(b, "fpsCap", FPS_OPTS, settings.fpsCap, (v) => { saveSettings({ fpsCap: v }); renderSettings(); });
     wireStepper(b, "shadowQ", SHAD_OPTS, settings.shadowQ, (v) => { saveGfx({ shadowQ: v as typeof settings.shadowQ }); renderSettings(); });
     wireStepper(b, "water", WATER_OPTS, settings.water, (v) => { saveGfx({ water: v as typeof settings.water }); renderSettings(); });
   } else if (setTab === "ctrl") {
-    b.innerHTML = `<label class="row2">Độ nhạy chuột<input type="range" min="0.3" max="2.5" step="0.1" data-k="sensitivity" value="${settings.sensitivity}" style="--p:${((settings.sensitivity - 0.3) / 2.2) * 100}%" /><span>${settings.sensitivity.toFixed(1)}×</span></label>${matchMedia("(pointer:coarse)").matches ? rng("touchSensitivity", "Độ nhạy vuốt", 0.3, 2.5, 0.1, "x") : ""}${rng("padDeadzone", "Vùng chết cần analog", 0.05, 0.4, 0.01, "pct")}${chk("invertY", "Đảo trục dọc")}${matchMedia("(pointer:coarse)").matches ? chk("grabToggle", "Nút Chộp: chạm để giữ / chạm lại để thả") : ""}
+    b.innerHTML = `<label class="row2"><span class="row2-lbl">Độ nhạy chuột${tip("Tốc độ xoay camera khi di chuyển chuột")}</span><input type="range" min="0.3" max="2.5" step="0.1" data-k="sensitivity" value="${settings.sensitivity}" style="--p:${((settings.sensitivity - 0.3) / 2.2) * 100}%" /><span>${settings.sensitivity.toFixed(1)}×</span></label>${matchMedia("(pointer:coarse)").matches ? rng("touchSensitivity", "Độ nhạy vuốt", 0.3, 2.5, 0.1, "x", "Tốc độ xoay camera khi vuốt màn hình") : ""}${rng("padDeadzone", "Vùng chết cần", 0.05, 0.4, 0.01, "pct", "Bỏ qua độ lệch nhỏ của cần analog tay cầm")}<div class="row-chk">${chk("invertY", "Đảo trục dọc", "Đẩy chuột lên để nhìn xuống và ngược lại")}${matchMedia("(pointer:coarse)").matches ? chk("grabToggle", "Chạm để giữ Chộp", "Chạm 1 lần để giữ tóm, chạm lại để thả") : ""}</div>
     ${matchMedia("(pointer:coarse)").matches ? `<table class="keys">${([
       [icon("gamepad", 30), "Di chuyển: cần trái"],
-      [icon("eye", 30), "Xoay camera: vuốt nửa phải màn hình"],
+      [icon("eye", 30), "Xoay camera: vuốt nửa phải"],
       [icon("fist", 30), "Đấm"],
       [icon("ed-move", 30), "Tóm / chuyền rương"],
       [`<span style="display:inline-block;transform:rotate(180deg)">${icon("ed-under", 30)}</span>`, "Nhảy"],
@@ -67,12 +69,12 @@ export function renderSettings() {
       [icon("coin", 30), "Bán / cướp Kho Báu"],
       [icon("star", 30), "Emote"],
       [icon("list", 30), "Chat"],
-      [icon("flag", 30), "Ping cho đồng đội"],
+      [icon("flag", 30), "Ping đồng đội"],
       [icon("question", 30), "Chat nhanh"],
     ] as const).map(([k, t]) => `<tr><td>${k}</td><td>${t}</td></tr>`).join("")}</table>` : `
     <div class="kb-head">
-      <h4 class="gh">Tuỳ chỉnh phím (bấm vào phím để đổi)</h4>
-      <button type="button" id="kbReset">${icon("return", 14)}Đặt lại mặc định</button>
+      <h4 class="gh">Phím tắt (bấm để đổi)</h4>
+      <button type="button" id="kbReset">${icon("return", 14)}Đặt lại</button>
     </div>
     <div class="kb-grid">${KEYBIND_LIST.map(({ action, label }) => `
       <div class="kb-row">
@@ -122,12 +124,11 @@ export function renderSettings() {
     );
   } else {
     const lobby = getLobby();
-    b.innerHTML = `<h4 class="gh">Thông tin</h4>${chk("showMinimap", "Hiện bản đồ nhỏ")}${chk("showFps", "Hiện FPS và ping mạng")}${chk("telemetry", "Gửi số liệu hiệu năng ẩn danh khi hết trận (giúp tối ưu game)")}
-    <h4 class="gh">Phối hợp đội</h4>${chk("showPings", "Hiện ping của đồng đội")}${matchMedia("(pointer:coarse)").matches ? chk("touchSocial", "Hiện nút Ping và Chat nhanh") : ""}
-    <h4 class="gh">Trong trận</h4>${chk("showBounty", "Hiện vương miện treo thưởng")}${chk("killcam", "Killcam sau khi rơi khỏi bản đồ")}
-    <h4 class="gh">Bố cục</h4><button id="openLayout">${icon("wrench", 16)}Chỉnh vị trí và cỡ từng nút (máy tính và điện thoại)</button>${setIds.body === "mBody" && lobby?.host === host.myId() ? `<h4 class="gh">Công cụ chủ phòng</h4><div class="row-chk"><button id="hPause">Tạm dừng donate</button><button id="hResume">Mở lại donate</button><button id="hCancel">Huỷ dự đoán (hoàn điểm)</button><button id="hOverlay">Lấy link overlay OBS</button></div>` : ""}
-    <h4 class="gh">Trợ năng</h4>${chk("reduceMotion", "Giảm rung và nháy (tắt rung camera, dừng khung hình)")}${chk("teamSymbols", "Ký hiệu hình cho từng đội (người mù màu)")}${rng("uiScale", "Cỡ giao diện", 0.85, 1.4, 0.05, "x")}${matchMedia("(pointer:coarse)").matches ? rng("touchScale", "Cỡ nút cảm ứng", 0.8, 1.5, 0.05, "x") + chk("oneHand", "Chế độ một tay (cần gạt và nút gom về phía ngón cái phải)") : ""}
-    <p class="small">Replay trận đấu mở từ màn hình kết thúc. Camera tự do dùng WASD, Q và E, giữ Shift để di chuyển nhanh.</p>`;
+    b.innerHTML = `<h4 class="gh">Thông tin</h4><div class="row-chk">${chk("showMinimap", "Bản đồ nhỏ", "Hiển thị bản đồ thu nhỏ ở góc dưới phải")}${chk("showFps", "FPS & Ping", "Hiện tốc độ khung hình và độ trễ mạng")}${chk("telemetry", "Gửi dữ liệu hiệu năng", "Gửi số liệu FPS ẩn danh sau trận giúp tối ưu game")}</div>
+    <h4 class="gh">Trong trận</h4><div class="row-chk">${chk("showPings", "Ping đồng đội", "Hiện điểm đánh dấu chiến thuật của đồng đội")}${chk("showBounty", "Vương miện thưởng", "Hiện vương miện trên đầu người bị treo thưởng")}${chk("killcam", "Killcam khi rơi", "Phát lại vài giây cuối khi bạn rơi khỏi bản đồ")}${matchMedia("(pointer:coarse)").matches ? chk("touchSocial", "Nút Ping & Chat nhanh", "Hiện nút Ping và Chat nhanh trên màn hình cảm ứng") : ""}</div>
+    <h4 class="gh">Bố cục</h4><button id="openLayout">${icon("wrench", 16)}Tuỳ chỉnh bố cục nút</button>${setIds.body === "mBody" && lobby?.host === host.myId() ? `<h4 class="gh">Chủ phòng</h4><div class="row-chk"><button id="hPause">Tạm dừng donate</button><button id="hResume">Mở lại donate</button><button id="hCancel">Huỷ dự đoán</button><button id="hOverlay">Link OBS</button></div>` : ""}
+    <h4 class="gh">Trợ năng</h4><div class="row-chk">${chk("reduceMotion", "Giảm rung & nháy", "Tắt rung camera và hiệu ứng dừng khung hình khi va chạm")}${chk("teamSymbols", "Ký hiệu đội (mù màu)", "Thêm biểu tượng hình học riêng cho từng màu đội")}${matchMedia("(pointer:coarse)").matches ? chk("oneHand", "Chế độ một tay", "Gom cần gạt và các nút hành động về phía ngón cái phải") : ""}</div>${rng("uiScale", "Cỡ giao diện", 0.85, 1.4, 0.05, "x", "Phóng to hoặc thu nhỏ toàn bộ HUD trong trận")}${matchMedia("(pointer:coarse)").matches ? rng("touchScale", "Cỡ nút cảm ứng", 0.8, 1.5, 0.05, "x", "Điều chỉnh kích thước các nút bấm cảm ứng") : ""}
+    <p class="small">Replay ở màn kết thúc · Camera tự do: WASD, Q/E, Shift.</p>`;
   }
 
   b.querySelector("#openLayout")?.addEventListener("click", () => openLayoutEditor());

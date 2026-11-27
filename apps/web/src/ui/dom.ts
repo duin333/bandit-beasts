@@ -1,4 +1,5 @@
 import { ANIMALS, MAP_IDS, type AnimalId, type C2S, type MapId, type ModeId, type S2C, type Visibility } from "@bb/shared";
+import { isAnimalUnlocked } from "../state/progression";
 
 export type Lobby = Extract<S2C, { t: "lobby" }>;
 
@@ -58,6 +59,7 @@ export const draft: Draft = (() => {
     durationSec: 600,
   };
   try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* ignore */ }
+  if (!isAnimalUnlocked(d.animal)) d.animal = "bear";
   if (d.mode !== "duo") d.mode = "squad";
   if (!ANIMALS[d.animal]) d.animal = "bear";
   const legacy = d as Draft & { maps?: MapId[] };

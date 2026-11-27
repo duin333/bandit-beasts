@@ -164,7 +164,7 @@ export function setLive(m: Extract<S2C, { t: "live" }>, activeScreen: string) {
   if (activeScreen === "live") renderLive();
 }
 
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const mmss = (s: number) => s < 0 ? "∞" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function liveCard(r: LiveInfo, featured: boolean) {
   const hype = Math.min(100, Math.round((r.hype / Math.max(1, r.hypeMax)) * 100));
@@ -182,7 +182,7 @@ function liveCard(r: LiveInfo, featured: boolean) {
 export function renderLive() {
   $("liveTabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === liveTab));
   const body = $("liveBody");
-  const list = live.filter((r) => liveTab === "all" || (liveTab === "don" ? r.donate : r.timeLeft <= 60));
+  const list = live.filter((r) => liveTab === "all" || (liveTab === "don" ? r.donate : r.timeLeft >= 0 && r.timeLeft <= 60));
   const viewers = live.reduce((n, r) => n + r.viewers, 0);
   body.innerHTML = list.length
     ? `<div class="lsum"><span>${icon("play", 14)} ${live.length} trận</span><span>${icon("eye", 14)} ${viewers} khán giả</span></div>

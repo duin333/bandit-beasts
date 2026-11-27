@@ -1,58 +1,47 @@
-// 6 · Khu Phố Ngoại Ô — đường vành đai quanh khu nhà, sân sau rào kín. Cơ chế: xe chạy trên đường vành đai (đụng là choáng).
-import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, HALF_PI_ as HP } from "../mapkit";
+// 6 · Khu Phố Ngoại Ô — Giao lộ 4 ngã có công viên tròn giữa, 4 khu nhà vườn & xe hơi phóng nhanh qua ngã tư.
+import { baseSets, defineMap, HALF_PI_ as HP, slab, stand, sym4, sym4p, sym4s } from "../mapkit";
 
 export const SUBURB = defineMap({
   id: "suburb",
   name: "Khu Phố Ngoại Ô",
-  tag: "Xe chạy đường vành đai",
-  half: 58,
+  tag: "Ngã tư xe cộ chạy nhanh & 4 khu nhà vườn",
+  half: 56,
   sky: "day",
   below: "floor",
   boxes: [
-    slab("floor", 0, 0, 112, 112, 0, 2, { c: "#7fb069" }),
-    // đường nhựa vành đai (ô vuông ở ±38, rộng 6) + 2 đường xuyên tâm
-    ...sym4(box("floor", 0, 0.03, -38, 82, 0.06, 6, { c: "#4a4f58" })),
-    box("floor", 0, 0.03, 0, 76, 0.06, 6, { c: "#4a4f58" }),
-    box("floor", 0, 0.03, 0, 6, 0.06, 76, { c: "#4a4f58" }),
-    // công viên giữa: gò đất + cây to
-    stand("platform", 0, 0, 14, 14, 1.2, 0, { c: "#6aa84f" }),
-    // nhà ở: khối lớn, cản tầm nhìn (cao 5m)
-    ...sym4(stand("block", -22, -22, 9, 7, 5, 0, { m: "suburb/building-type-a" })),
-    ...sym4(stand("block", -22, -10, 9, 7, 5, 0, { m: "suburb/building-type-m" })),
-    ...sym4(stand("block", -10, -22, 7, 9, 5, 0, { m: "suburb/building-type-e", ry: HP })),
-    ...sym4(stand("block", -50, -20, 9, 7, 5, 0, { m: "suburb/building-type-c" })),
-    ...sym4(stand("block", -20, -50, 7, 9, 5, 0, { m: "suburb/building-type-h", ry: HP })),
-    // xe đỗ: chỗ nấp thấp (nhảy qua được)
-    ...sym4(stand("block", -30, -30, 2.6, 4.6, 1.9, 0, { m: "car/sedan-sports" })),
-    ...sym4(stand("block", -44, -10, 2.6, 4.6, 1.9, 0, { m: "car/taxi" })),
-    ...sym4(stand("block", -10, -44, 4.6, 2.6, 1.9, 0, { m: "car/van", ry: HP })),
-    // sân sau rào kín
-    ...sym4(stand("wall", -30, -22, 1, 12, 1.6, 0, { c: "#e8e0d0" })),
-    ...sym4(stand("wall", -16, -30, 12, 1, 1.6, 0, { c: "#e8e0d0" })),
-    ...sym4(stand("crate", -4, -14, 2, 2, 1.5)),
-    ...stairs(0, -10, "z", 1, 6, 4, 0.3, 0.75, 0, "stair", { c: "#b9ac91" }).flatMap(sym4),
+    // Thảm cỏ khu phố + 2 đại lộ nhựa cắt ngang tạo ngã tư
+    slab("floor", 0, 0, 108, 108, 0, 2, { c: "#6ca652" }),
+    slab("dock", 0, 0, 108, 14, 0.06, 0.16, { c: "#434854" }),
+    slab("dock", 0, 0, 14, 108, 0.06, 0.16, { c: "#434854" }),
+    // Vòng xuyến công viên ở giữa ngã tư
+    stand("platform", 0, 0, 10, 10, 0.7, 0, { c: "#74b358" }),
+    stand("block", 0, 0, 2.4, 2.4, 4.2, 0.7, { m: "suburb/tree-large" }),
+    // 4 khu nhà ngoại ô đối xứng
+    ...sym4(stand("block", -24, -24, 9.5, 8.2, 6.2, 0, { m: "suburb/building-type-a" })),
+    ...sym4(stand("block", -38, -18, 7.6, 7.0, 5.4, 0, { m: "suburb/building-type-c", ry: HP })),
+    ...sym4(stand("block", -18, -38, 7.0, 7.6, 5.4, 0, { m: "suburb/building-type-e" })),
+    // Hàng rào & bồn hoa chắn góc
+    ...sym4(stand("block", -14, -14, 3.2, 3.2, 1.1, 0, { m: "suburb/planter" })),
+    ...sym4(stand("wall", -49, -39, 1.0, 8, 1.8, 0, { m: "suburb/fence-3x3" })),
+    ...sym4(stand("wall", -39, -49, 8, 1.0, 1.8, 0, { m: "suburb/fence-3x3", ry: HP })),
   ],
   props: [
-    ...sym4p({ a: "suburb/tree-large", p: [-14, 0, -14], h: 7 }),
-    ...sym4p({ a: "suburb/tree-small", p: [-26, 0, -4], h: 4 }),
-    ...sym4p({ a: "suburb/planter", p: [-6, 1.2, -2], h: 0.8 }),
-    ...sym4p({ a: "suburb/fence-3x3", p: [-54, 0, -34], h: 1.2 }),
-    ...sym4p({ a: "suburb/driveway-long", p: [-22, 0.02, -28.5], s: 9 }),
-    ...sym4p({ a: "suburb/path-stones-long", p: [-10, 0.02, -29], s: 6 }),
-    ...sym4p({ a: "car/cone", p: [-34, 0, -35.5], h: 0.8 }),
-    ...sym4p({ a: "car/cone", p: [-36, 0, -35.5], h: 0.8 }),
-    ...sym4p({ a: "car/box", p: [-47, 0, -30], h: 1 }),
-    ...sym4p({ a: "suburb/tree-large", p: [-52, 0, -52], h: 9 }),
-    ...sym4p({ a: "nature/flower_redB", p: [-18, 0, -3], h: 0.6 }),
-    ...sym4p({ a: "survival/signpost", p: [-42, 0, -41], h: 2.6 }),
+    ...sym4p({ a: "suburb/tree-large", p: [-46, 0, -12], h: 6.2 }),
+    ...sym4p({ a: "suburb/tree-small", p: [-12, 0, -46], h: 4.4 }),
+    ...sym4p({ a: "suburb/tree-small", p: [-32, 0, -32], h: 4.6 }),
+    ...sym4p({ a: "suburb/driveway-long", p: [-24, 0.05, -14], h: 0.2 }),
+    ...sym4p({ a: "suburb/path-stones-long", p: [-34, 0.05, -28], h: 0.2 }),
+    ...sym4p({ a: "car/cone", p: [-9, 0, -9], h: 0.9 }),
+    ...sym4p({ a: "fantasy/lantern", p: [-10, 0, -24], h: 3.2 }),
+    ...sym4p({ a: "fantasy/lantern", p: [-24, 0, -10], h: 3.2 }),
+    ...sym4p({ a: "nature/flower_redB", p: [-4, 0.7, -4], h: 0.8 }),
   ],
-  // xe chạy 4 cạnh vành đai (cao 1.9m); xe ngang xuyên tâm 2 làn
+  // 4 làn xe hơi tốc độ cao băng qua giao lộ
   sweepers: [
-    ...sym4s({ a: "car/taxi", size: [4.7, 1.9, 2.4], from: [-38, -38], to: [38, -38], y: 0, period: 14, phase: 0, ry: HP }),
-    { a: "car/firetruck", size: [5.6, 2.2, 2.6], from: [-34, 0], to: [34, 0], y: 0, period: 12, phase: 0.25, ry: HP },
-    { a: "car/delivery", size: [2.6, 2.4, 5.4], from: [0, -34], to: [0, 34], y: 0, period: 12, phase: 0.75 },
+    ...sym4s({ a: "car/sedan-sports", size: [4.2, 1.6, 2.1], from: [-48, -3.6], to: [48, -3.6], y: 0.06, period: 9.5, phase: 0, ry: HP }),
+    ...sym4s({ a: "car/taxi", size: [4.2, 1.6, 2.1], from: [48, 3.6], to: [-48, 3.6], y: 0.06, period: 11.5, phase: 0.5, ry: -HP }),
   ],
-  ...baseSets({ v: 48, s: 43, lane: 28, side: 20 }),
-  allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "big_head", "low_grav"],
-  theme: { sky: "#9fd3ff", fog: "#cfe9ff", water: "#5a7f50", colors: { floor: "#7fb069", platform: "#6aa84f", wall: "#e8e0d0", crate: "#c9783a", block: "#d9d2c0" } },
+  ...baseSets({ v: 44, s: 38, lane: 24, side: 32 }),
+  allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "quake", "big_head"],
+  theme: { sky: "#7cc8f8", fog: "#b5e2ff", water: null, colors: { floor: "#6ca652", dock: "#434854", platform: "#74b358", wall: "#d4d8e2", block: "#d9b48f" } },
 });

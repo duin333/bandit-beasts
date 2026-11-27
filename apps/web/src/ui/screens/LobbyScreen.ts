@@ -36,7 +36,7 @@ export function renderLobby() {
     const ps = m.players.filter((p) => p.team === t);
     const slots = Array.from({ length: size }, (_, i) => ps[i]);
     return `<div class="tc t${t}"><div class="team-heading">${icon("flag", 14)}<b>${TEAM_NAMES[t]}</b><span>${ps.length}/${size}</span></div>${slots.map((p) => p ? `<div class="slot">
-        <img class="av" src="${animalThumb(p.animal, t)}" alt="" /><div class="nm"><b><span style="${p.frame ? frameCss(p.frame) : ""}">${esc(p.name)}</span>${m.host === p.id ? icon("crown", 13) : ""}</b><small>${esc(ANIMALS[p.animal].name)}</small></div>
+        <img class="av" src="${p.avatar || animalThumb(p.animal, t)}" alt="" /><div class="nm"><b><span style="${p.frame ? frameCss(p.frame) : ""}">${esc(p.name)}</span>${m.host === p.id ? icon("crown", 13) : ""}</b><small>${esc(ANIMALS[p.animal].name)}</small></div>
         <span class="rd">${p.ready && m.host !== p.id ? icon("check", 18) : ""}</span>
         ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="Kick">${icon("x", 14)}</button>${teamIds.filter((x) => x !== t).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
       : `<div class="slot empty">${m.room.bots ? icon("bot", 22) : ""}</div>`).join("")}</div>`;

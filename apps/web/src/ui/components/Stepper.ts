@@ -15,13 +15,17 @@ export function stepperHtml(id: string, label: string, curLabel: string, extraCl
 export function wireStepper<T>(root: ParentNode, id: string, opts: readonly [T, string][], cur: T, onChange: (v: T) => void) {
   const el = root.querySelector<HTMLElement>(`[data-stepper="${id}"]`);
   if (!el) return;
+  let current = cur;
+  const valEl = el.querySelector<HTMLElement>(".gstep-val");
   el.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const dir = Number(btn.dataset.dir);
-      let idx = opts.findIndex(([v]) => v === cur);
+      let idx = opts.findIndex(([v]) => v === current);
       if (idx < 0) idx = 0;
       const nextIdx = (idx + dir + opts.length) % opts.length;
-      onChange(opts[nextIdx][0]);
+      current = opts[nextIdx][0];
+      if (valEl) valEl.textContent = opts[nextIdx][1];
+      onChange(current);
     }),
   );
 }

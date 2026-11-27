@@ -179,31 +179,31 @@ body.ui-mobile .card3d.mode-card b { font-size: 13.5px; }
 body.ui-mobile .card3d.mode-card small { font-size: 11px; line-height: 1.3; }
 body.ui-mobile .step-toggles { margin-top: 6px; }
 
-/* ---- Vote Bản đồ 60s (#mapVoteScr): 4 cột ngang vừa khít 1 màn hình ---- */
+/* ---- Vote Bản đồ 60s (#mapVoteScr): lưới 4 cột cuộn mượt cho đủ 11 map ---- */
 body.ui-mobile .mv-clock { font-size: 14px; padding: 2px 10px 4px; min-width: 54px; }
 body.ui-mobile .mv-bar { margin-bottom: 6px; height: 7px; }
 body.ui-mobile .mv-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px;
+  gap: 6px;
   align-content: start;
   grid-auto-rows: max-content;
 }
 body.ui-mobile .card3d.mv-card {
-  padding: 6px;
-  gap: 4px;
+  padding: 5px;
+  gap: 3px;
   justify-content: flex-start;
   overflow: hidden;
 }
 body.ui-mobile .card3d.mv-card .mv-thumb {
   width: 100%;
-  height: clamp(72px, 26dvh, 112px);
+  height: 62px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 5px;
   flex: none;
 }
 body.ui-mobile .card3d.mv-card .mv-thumb img { width: 100%; height: 100%; object-fit: cover; }
-body.ui-mobile .card3d.mv-card b { font-size: 12px; margin: 2px 0 0; line-height: 1.2; }
-body.ui-mobile .card3d.mv-card small { font-size: 10px; line-height: 1.25; }
+body.ui-mobile .card3d.mv-card b { font-size: 11px; margin: 1px 0 0; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ui-mobile .card3d.mv-card small { font-size: 9.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- Lobby (Mobile ngang): 2 cột gọn, không bao giờ đè ---- */
 body.ui-mobile .lobby-grid { grid-template-columns: 1.12fr 0.88fr !important; gap: 8px; overflow: hidden; }
@@ -259,38 +259,43 @@ body.ui-mobile .modal-box.wide-modal { width: 95vw; height: 92dvh; }
 body.ui-mobile .modal-box.wide-modal .beast-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 body.ui-mobile .map-pick-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
 
-/* ---- In-Match HUD + Pick Lõi (#vote) + Spectator (Mobile ngang) ---- */
-body.ui-mobile #vote {
-  left: 102px !important;
-  right: 174px !important;
-  width: auto !important;
-  bottom: 26px !important;
-  transform: none !important;
-  animation: none !important;
-  padding: 5px 8px 7px !important;
-  gap: 5px !important;
-  border-width: 8px 8px 10px !important;
-  border-image-width: 8px 8px 10px !important;
-}
-body.ui-mobile #vote .vhead { padding: 3px 8px; font-size: 11px; gap: 6px; }
-body.ui-mobile #vote .vpick-st { font-size: 10.5px; }
-body.ui-mobile #vote .cd { font-size: 12.5px; }
-body.ui-mobile #vote .vbar { height: 5px; }
+/* ---- In-Match HUD + Pick Lõi (#vote 5 thẻ) + Spectator (Mobile ngang) ---- */
+body.ui-mobile #vote { padding: 8px !important; }
+body.ui-mobile #vote .vpanel { width: 98vw !important; gap: 6px !important; }
+body.ui-mobile #vote .vhead { padding: 4px 10px; font-size: 11px; gap: 6px; }
+body.ui-mobile #vote .vpick-st { font-size: 10px; }
+body.ui-mobile #vote .cd { font-size: 13px; }
+body.ui-mobile #vote .vbar { height: 6px; }
 body.ui-mobile #vote .vcards { gap: 6px; }
 body.ui-mobile #vote .vcard {
-  min-height: 0 !important;
-  padding: 5px 6px 6px !important;
-  gap: 2px !important;
-  border-width: 6px 6px 8px !important;
-  border-image-width: 6px 6px 8px !important;
+  min-height: 178px !important;
+  padding: 16px 6px 6px !important;
+  gap: 3px !important;
+  border-width: 7px 7px 10px !important;
+  border-image-width: 7px 7px 10px !important;
 }
-body.ui-mobile #vote .vcard .meta { font-size: 9.5px; padding-right: 0; }
-body.ui-mobile #vote .vcard b { font-size: 12px; padding-right: 0; }
-body.ui-mobile #vote .vcard .desc { font-size: 10px; line-height: 1.25; }
+body.ui-mobile #vote .vc-top-gem { top: -12px; width: 20px; height: 20px; }
+body.ui-mobile #vote .vc-top-gem img { width: 16px; height: 16px; }
+body.ui-mobile #vote .vc-crest { width: 42px; height: 42px; }
+body.ui-mobile #vote .vc-crest .ic { width: 24px !important; height: 24px !important; }
+body.ui-mobile #vote .vc-title { font-size: 11px; }
+body.ui-mobile #vote .vc-div { display: none; }
+body.ui-mobile #vote .vcard .desc { font-size: 9.5px; line-height: 1.25; }
 body.ui-mobile #vote .vcard .vk { display: none; }
-body.ui-mobile .vpicked-tag { font-size: 9.5px; padding: 1px 6px; }
+body.ui-mobile .vpicked-tag { font-size: 9px; padding: 1px 5px; }
 
 body.ui-mobile #carry { max-width: 48vw; font-size: 11px; padding: 4px 10px 5px; bottom: 26px; }
+body.ui-mobile #skillBtn {
+  width: 58px !important;
+  height: 58px !important;
+  right: 162px !important;
+  bottom: 24px !important;
+  border-width: 3px !important;
+}
+body.ui-mobile #skillBtn .sk-ic { font-size: 24px; }
+body.ui-mobile #skillBtn .sk-cd { font-size: 18px; }
+body.ui-mobile #skillBtn .sk-key { display: none; }
+body.ui-mobile #skillBtn .sk-name { font-size: 9.5px; bottom: -19px; padding: 1px 6px; }
 body.ui-mobile #foamHud { bottom: 56px; font-size: 12px; padding: 2px 10px 5px; }
 body.ui-mobile #sellbar { top: 44px; min-width: 220px; font-size: 12px; }
 body.ui-mobile .sp-top { top: 44px; padding: 2px 10px; gap: 10px; font-size: 12px; }

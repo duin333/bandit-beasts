@@ -1,53 +1,47 @@
-// 4 · Nhà Máy Băng Chuyền — sàn nhà máy lơ lửng. Cơ chế: băng chuyền vòng cuốn người theo chiều kim đồng hồ, piston tuần tra vòng trong.
-import { stairs, baseSets, box, defineMap, slab, stand, sym4, sym4p, sym4s, sym4z, HALF_PI_ as HP } from "../mapkit";
+// 4 · Nhà Máy Băng Chuyền — Sàn công nghiệp liền mạch, vòng băng chuyền tốc độ cao & piston tuần tra.
+import { baseSets, defineMap, HALF_PI_ as HP, slab, stairs, stand, sym4, sym4p, sym4s, sym4z } from "../mapkit";
 
-const BELT = "#3e4452";
 export const FACTORY = defineMap({
   id: "factory",
   name: "Nhà Máy Băng Chuyền",
-  tag: "Băng chuyền vòng + piston",
-  half: 52,
-  sky: "none",
+  tag: "Băng chuyền chạy vòng tròn & xe đẩy công nghiệp",
+  half: 54,
+  sky: "morning",
   below: "void",
   boxes: [
-    slab("floor", 0, 0, 100, 100, 0, 2, { c: "#7d8798" }),
-    // băng chuyền vòng ngoài (cao 0.3m, bước lên được) — chạy theo vùng push bên dưới
-    ...sym4(box("floor", 0, 0.15, -26, 56, 0.3, 4.4, { c: BELT })),
-    // trạm máy giữa: bục cao 1.5 + khối máy
-    stand("platform", 0, 0, 14, 14, 1.5, 0, { c: "#f2b705" }),
-    stand("block", 0, 0, 4.5, 4, 3.9, 1.5, { m: "factory/machine" }),
-    // máy móc & thùng chắn đường
-    ...sym4(stand("block", -14, -14, 4.5, 4, 3.9, 0, { m: "factory/machine-fortified" })),
-    ...sym4(stand("block", -36, -8, 3.3, 3, 1.65, 0, { m: "factory/box-large" })),
-    ...sym4(stand("block", -8, -36, 3, 3.3, 1.65, 0, { m: "factory/box-large", ry: HP })),
-    ...sym4(stand("block", -36, -14, 3.3, 3, 1.65, 0, { m: "factory/box-large" })),
-    ...sym4(stand("block", -14, -36, 3, 3.3, 1.65, 0, { m: "factory/box-large", ry: HP })),
-    // tường vách chắn trước base
-    ...sym4(stand("wall", -32, -44, 1, 9, 3.6, 0, { m: "factory/structure-wall" })),
-    ...sym4(stand("wall", -44, -32, 9, 1, 3.6, 0, { m: "factory/structure-wall", ry: HP })),
-    ...sym4(stand("crate", -22, -20, 2, 2, 1.5)),
-    ...stairs(0, -10, "z", 1, 5, 4, 0.375, 0.75, 0, "stair", { c: "#ddb258" }).flatMap(sym4),
+    // Sàn nhà máy liền mạch chắc chắn
+    slab("floor", 0, 0, 108, 108, 0, 2.2, { c: "#5a6270" }),
+    // Bệ lò phản ứng trung tâm 2 tầng
+    stand("platform", 0, 0, 16, 16, 1.6, 0, { c: "#d99126" }),
+    stand("block", 0, 0, 4.6, 4.6, 8.5, 1.6, { m: "factory/hopper-high-round" }),
+    ...stairs(0, -11, "z", 1, 5.2, 4, 0.4, 0.75, 0, "stair", { c: "#7d8796" }).flatMap(sym4),
+    // 4 đường băng chuyền nổi màu vàng-xám tạo thành vòng vuông quanh tâm
+    ...sym4(slab("platform", 0, -16, 26, 4.4, 0.12, 0.3, { c: "#3f4654" })),
+    // Máy móc & thùng công nghiệp chắn tầm nhìn
+    ...sym4(stand("block", -34, -14, 4.4, 3.6, 3.2, 0, { m: "factory/machine-fortified" })),
+    ...sym4(stand("block", -14, -34, 3.6, 4.4, 3.2, 0, { m: "factory/machine", ry: HP })),
+    ...sym4(stand("block", -36, -30, 3.0, 3.0, 2.6, 0, { m: "factory/box-large" })),
+    ...sym4(stand("wall", -48, -38, 1.1, 8, 2.4, 0, { c: "#d99126" })),
+    ...sym4(stand("wall", -38, -48, 8, 1.1, 2.4, 0, { c: "#d99126" })),
   ],
   props: [
-    // cần cẩu, ống, màn hình: dựng không khí nhà máy
-    ...sym4p({ a: "factory/crane", p: [-26, 0, -26], h: 9, ry: 0.8 }),
-    ...sym4p({ a: "factory/hopper-high-round", p: [-47, 0, -22], h: 5 }),
-    ...sym4p({ a: "factory/hopper-high-square", p: [-22, 0, -47], h: 5 }),
-    ...sym4p({ a: "factory/pipe-large-long", p: [-47, 4.5, -10], s: 4, ry: HP }),
-    ...sym4p({ a: "factory/cog-a", p: [-3, 1.5, -6.5], s: 3 }),
-    ...sym4p({ a: "factory/screen-wide", p: [-42, 3.6, -50], h: 3 }),
-    ...sym4p({ a: "factory/warning-orange", p: [-30, 0, -20], h: 1.6 }),
-    ...sym4p({ a: "factory/cone", p: [-34, 0, -24], h: 1 }),
-    ...sym4p({ a: "factory/robot-arm-a", p: [-20, 0.3, -26], h: 3, ry: 0.4 }),
-    ...sym4p({ a: "factory/indicator-special-lines", p: [-44, 0.02, -44], h: 0.1 }),
+    ...sym4p({ a: "factory/crane", p: [-48, 0, -12], h: 9.5, ry: HP }),
+    ...sym4p({ a: "factory/robot-arm-a", p: [-14, 0, -14], h: 4.2, ry: 0.8 }),
+    ...sym4p({ a: "factory/hopper-high-square", p: [-46, 0, -46], h: 6.5 }),
+    ...sym4p({ a: "factory/pipe-large-long", p: [-28, 0, -48], h: 3.4 }),
+    ...sym4p({ a: "factory/screen-wide", p: [-6, 1.6, -6], h: 2.4, ry: 0.78 }),
+    ...sym4p({ a: "factory/warning-orange", p: [-16, 0, -22], h: 1.5 }),
+    ...sym4p({ a: "factory/warning-orange", p: [-22, 0, -16], h: 1.5 }),
+    ...sym4p({ a: "factory/cog-a", p: [-4, 1.6, 4], h: 1.8 }),
+    ...sym4p({ a: "factory/cone", p: [-30, 0, -24], h: 1.0 }),
   ],
+  // 4 băng chuyền đẩy theo chiều kim đồng hồ quanh tâm + 4 bệ nhảy vượt hố
   zones: [
-    // băng chuyền vòng: tâm (0,-26) chạy +x; xoay 90° → (26,0) chạy +z … tạo vòng kín theo chiều kim đồng hồ
-    ...sym4z({ k: "push", c: [0, -26], size: [56, 4.4], y: [-0.5, 0.9], v: [5.5, 0, 0] }),
+    ...sym4z({ k: "push", c: [0, -16], size: [26, 4.4], y: [-0.5, 0.8], v: [6.2, 0, 0] }),
+    ...sym4z({ k: "pad", c: [-29, -22], size: [2.4, 2.4], y: [-0.5, 0.8], v: [0, 12.2, 0] }),
   ],
-  // piston trượt trên 4 cạnh quanh trạm giữa (cao 1.5m: nhảy qua được)
-  sweepers: sym4s({ a: "factory/piston-square", size: [3, 1.6, 3], from: [-16, -10], to: [-16, 10], y: 0.0, period: 7, phase: 0 }),
-  ...baseSets({ v: 44, s: 39, lane: 26, side: 20 }),
-  allowedEvents: ["foam_drop", "fog", "coin_rain", "quake", "big_head", "low_grav"],
-  theme: { sky: "#2c3140", fog: "#2c3140", water: "#1a1d27", colors: { floor: "#7d8798", platform: "#f2b705", wall: "#586071", crate: "#c9783a", block: "#6b7385" } },
+  sweepers: sym4s({ a: "factory/piston-square", size: [3.2, 2.2, 3.2], from: [-38, -28], to: [12, -28], y: 0, period: 11, phase: 0 }),
+  ...baseSets({ v: 44, s: 38, lane: 30, side: 38 }),
+  allowedEvents: ["foam_drop", "coin_rain", "wind", "quake", "big_head", "low_grav"],
+  theme: { sky: "#d89a6a", fog: "#c99573", water: null, colors: { floor: "#5a6270", platform: "#d99126", crate: "#b8732a", wall: "#d99126", block: "#6c7685" } },
 });

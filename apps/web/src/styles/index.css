@@ -7,7 +7,8 @@
 
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-display: "Kenney Future", "Be Vietnam Pro", sans-serif;
+  --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-logo: "Kenney Future", "Be Vietnam Pro", sans-serif;
   --color-ink: #33354d;
   --color-ink2: #6c6f8c;
   --color-paper: #dadbe6;

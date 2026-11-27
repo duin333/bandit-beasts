@@ -6,7 +6,7 @@ export const liveList = (all: Iterable<Match>, ip?: string): LiveInfo[] => [...a
   .filter((m) => m.state === "playing" && (m.visibility === "public" || (ip !== undefined && m.ipKey === ip)))
   .map((m): LiveInfo => ({
     code: m.code, name: m.roomName || `Phòng ${m.code}`, host: m.hostName(), map: m.map.id, mode: m.mode,
-    timeLeft: Math.max(0, Math.round(m.durationSec - m.time)), banks: m.vaults.map((v) => Math.floor(v.bank)),
+    timeLeft: Number.isFinite(m.durationSec) ? Math.max(0, Math.round(m.durationSec - m.time)) : -1, banks: m.vaults.map((v) => Math.floor(v.bank)),
     viewers: m.spectators.size, hype: Math.round(m.crowd.hype), hypeMax: CROWD.hypeMax,
     donate: m.donate.on && !m.donate.paused, region: m.region, humans: m.humans().length, locked: m.locked,
   }))

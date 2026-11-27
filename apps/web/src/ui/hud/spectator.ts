@@ -43,9 +43,22 @@ export class Spectator {
   private raf = 0;
   private lastAct = 0;
   private stake = 50;
-  private onKey = (e: KeyboardEvent) => { this.held.add(e.code); this.act(); };
+  private onKey = (e: KeyboardEvent) => {
+    this.held.add(e.code);
+    this.act();
+    if (this.active && this.mode === "follow") {
+      if (e.code === "ArrowRight") { e.preventDefault(); this.next(); }
+      else if (e.code === "ArrowLeft") { e.preventDefault(); this.prev(); }
+    }
+  };
   private onKeyUp = (e: KeyboardEvent) => this.held.delete(e.code);
+  private onCanvasClick = () => {
+    if (!this.active || this.mode !== "free") return;
+    this.lockFreeCam();
+  };
+  private onPtrLock = () => { this.updateFreeHint(); };
   private chip: HTMLElement;
+  private canvas: HTMLCanvasElement | null = null;
   /** Cấu hình donate do server gửi + lựa chọn sự kiện hiện có (main.ts cập nhật) */
   private dcfg: Extract<S2C, { t: "donateCfg" }> | null = null;
   private dpack: DonatePack = "fireworks";
@@ -53,21 +66,46 @@ export class Spectator {
   voteOptions: EventId[] = [];
   walletOk = () => false;
   constructor(private gs: GameScene, private send: (m: C2S) => void, private vaults: () => [number, number, number][]) {
+    this.canvas = document.getElementById("game") as HTMLCanvasElement | null;
     this.root = document.createElement("div");
     this.root.id = "specHud"; this.root.className = "hidden";
     this.root.innerHTML = `
-      <div class="sp-top"><div class="sp-fan">${icon("star", 18)}<span>Điểm Fan</span> <b data-fan>0</b></div>
-        <div class="sp-hype"><span>Thanh Hype</span><i><u data-hype></u></i></div></div>
-      <div class="sp-cam"><button data-cam="follow" class="on">Theo dõi</button><button data-cam="free">Tự do</button><button data-cam="director">Đạo diễn</button></div>
-      <div class="sp-side"><h4>${icon("star", 16)}Dự đoán</h4><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div><div data-qs></div></div>
-      <div class="sp-bottom"><div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}">${icon("flag", 16)}<span>Cổ vũ</span> ${n}</button>`).join("")}</div><div class="sp-don hidden" data-don></div><div class="sp-donrow"><button data-dontoggle class="don">${icon("coin", 16)}<span>Donate</span></button><div class="sp-info" data-info></div></div></div>`;
+      <div class="sp-top">
+        <div class="sp-fan">${icon("star", 15)}<span>Fan</span> <b data-fan>0</b></div>
+        <div class="sp-hype"><span>Hype</span><i><u data-hype></u></i></div>
+        <div class="sp-info" data-info></div>
+      </div>
+      <div class="sp-side">
+        <div class="sp-side-head"><h4>${icon("star", 15)}Dự đoán</h4><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div></div>
+        <div class="sp-qlist" data-qs></div>
+      </div>
+      <div class="sp-bottom">
+        <div class="sp-cam-hint hidden" data-freehint>Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột</div>
+        <div class="sp-don hidden" data-don></div>
+        <div class="sp-dock">
+          <div class="sp-cam">
+            <button data-cam="follow" class="on" title="Bám theo từng người chơi (dùng ◀ ▶ hoặc Tab để đổi)">Theo dõi</button>
+            <button data-cam="free" title="Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn">Tự do</button>
+            <button data-cam="director" title="Camera tự động quay theo pha gay cấn nhất (ôm rương, cướp két, giao tranh)">Đạo diễn</button>
+          </div>
+          <div class="sp-follow" data-follow>
+            <button type="button" data-fprev title="Người chơi trước (←)">◀</button>
+            <span class="sp-fname" data-fname>—</span>
+            <button type="button" data-fnext title="Người chơi kế tiếp (→ / Tab)">▶</button>
+          </div>
+          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="Cổ vũ đội ${n} (+1 Hype, +2 Điểm Fan)">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
+          <button data-dontoggle class="don" title="Gửi Donate ủng hộ chủ phòng">${icon("coin", 15)}<span>Donate</span></button>
+        </div>
+      </div>`;
     document.body.appendChild(this.root);
     this.chip = document.createElement("div"); this.chip.id = "crowdChip"; this.chip.className = "hidden";
     this.chip.innerHTML = `${icon("eye", 16)}<span>Khán giả</span> <b data-n>0</b>`;
     document.body.appendChild(this.chip);
     const q = <T extends Element>(s: string) => this.root.querySelector<T>(s)!;
-    this.root.querySelectorAll<HTMLButtonElement>("[data-cheer]").forEach((b) => (b.onclick = () => this.cheer(Number(b.dataset.cheer))));
+    this.root.querySelectorAll<HTMLButtonElement>("[data-cheer]").forEach((b) => (b.onclick = () => this.cheer(Number(b.dataset.cheer), b)));
     this.root.querySelectorAll<HTMLButtonElement>("[data-cam]").forEach((b) => (b.onclick = () => this.setMode(b.dataset.cam as Mode)));
+    q<HTMLButtonElement>("[data-fprev]").onclick = () => this.prev();
+    q<HTMLButtonElement>("[data-fnext]").onclick = () => this.next();
     this.root.querySelectorAll<HTMLButtonElement>("[data-st]").forEach((b) => (b.onclick = () => { this.stake = Number(b.dataset.st); this.root.querySelectorAll("[data-st]").forEach((x) => x.classList.toggle("on", x === b)); }));
     q<HTMLElement>("[data-qs]").addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
@@ -83,7 +121,26 @@ export class Spectator {
         document.dispatchEvent(new CustomEvent("bb:donate", { detail: { pack: this.dpack, msg, event: ev || undefined, cfg: this.dcfg } }));
       }
     });
-    addEventListener("pointerdown", () => this.act()); addEventListener("keydown", this.onKey); addEventListener("keyup", this.onKeyUp);
+    addEventListener("pointerdown", () => this.act());
+    addEventListener("keydown", this.onKey);
+    addEventListener("keyup", this.onKeyUp);
+    this.canvas?.addEventListener("mousedown", this.onCanvasClick);
+    document.addEventListener("pointerlockchange", this.onPtrLock);
+  }
+
+  private lockFreeCam() {
+    const cv = this.canvas;
+    if (!cv || document.pointerLockElement === cv) return;
+    try {
+      const pr = (cv.requestPointerLock as unknown as (o?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
+      if (pr && typeof (pr as Promise<void>).catch === "function") (pr as Promise<void>).catch(() => cv.requestPointerLock?.());
+    } catch { cv.requestPointerLock?.(); }
+  }
+  private updateFreeHint() {
+    const h = this.root.querySelector<HTMLElement>("[data-freehint]");
+    if (!h) return;
+    const locked = !!this.canvas && document.pointerLockElement === this.canvas;
+    h.classList.toggle("hidden", !this.active || this.mode !== "free" || locked);
   }
 
   /** Bật khi vào xem trận; tắt khi hết trận hoặc rời */
@@ -121,10 +178,18 @@ export class Spectator {
     if (!force && now - this.lastAct < 20000) return;
     this.lastAct = now; this.send({ t: "specAct" });
   }
-  private cheer(team: number) {
+  private cheer(team: number, btn?: HTMLButtonElement) {
     if (this.cheerCd > 0) return;
     this.cheerCd = CROWD.cheerCdSec;
     this.send({ t: "cheer", team });
+    if (btn) {
+      const pop = document.createElement("span");
+      pop.className = "sp-cheer-pop";
+      pop.style.setProperty("--c", TEAM_COLORS[team] ?? "#ffd23f");
+      pop.textContent = `+2 Fan · +1 Hype`;
+      btn.appendChild(pop);
+      setTimeout(() => pop.remove(), 950);
+    }
   }
   private predict(qid: string, option: number) {
     const q = this.qs.get(qid);
@@ -137,29 +202,62 @@ export class Spectator {
   setMode(m: Mode) {
     this.mode = m;
     this.root.querySelectorAll<HTMLElement>("[data-cam]").forEach((b) => b.classList.toggle("on", b.dataset.cam === m));
+    const fol = this.root.querySelector<HTMLElement>("[data-follow]");
+    if (fol) {
+      fol.classList.toggle("hidden", m === "free");
+      fol.classList.toggle("dir", m === "director");
+    }
     if (m === "free") {
       const f = this.gs.followOverride ? this.gs.animalPos(this.gs.followOverride) : null;
       this.gs.freeCam = new THREE.Vector3(f?.[0] ?? 0, (f?.[1] ?? 0) + 4, f?.[2] ?? 0);
-    } else this.gs.freeCam = null;
+      this.lockFreeCam();
+    } else {
+      this.gs.freeCam = null;
+      if (document.pointerLockElement) try { document.exitPointerLock(); } catch { /* bỏ qua */ }
+    }
     if (m !== "director") { if (m === "follow") this.gs.followOverride = null; } else this.dirTimer = 0;
+    this.updateFreeHint();
+    this.renderFollowName();
   }
-  /** Tab: đổi người theo dõi (chế độ Theo dõi) */
-  next() { if (this.mode === "follow") this.gs.spectateIdx++; }
+  /** Đổi người theo dõi trước / sau (chế độ Theo dõi) */
+  prev() { if (this.mode === "follow") { this.gs.spectateIdx--; this.renderFollowName(); } }
+  next() { if (this.mode === "follow") { this.gs.spectateIdx++; this.renderFollowName(); } }
+
+  private renderFollowName() {
+    const el = this.root.querySelector<HTMLElement>("[data-fname]");
+    if (!el || !this.last) return;
+    const list = this.last.players.filter((p) => !p.id.startsWith("decoy"));
+    if (!list.length) { el.textContent = "—"; return; }
+    const cur = this.mode === "director" && this.gs.followOverride
+      ? list.find((p) => p.id === this.gs.followOverride) ?? list[0]
+      : list[((this.gs.spectateIdx % list.length) + list.length) % list.length];
+    const idx = list.indexOf(cur) + 1;
+    el.innerHTML = `<i style="background:${TEAM_COLORS[cur.team]}"></i>${this.mode === "director" ? "Auto: " : `${idx}/${list.length} · `}${cur.name}`;
+  }
 
   private directorPick() {
     const s = this.last!, v = this.vaults();
     let best = "", bs = -1e9;
     for (const p of s.players) { if (p.id.startsWith("decoy")) continue; const sc = interestScore(s, p.id, v) + (p.id === this.gs.followOverride ? 1.5 : 0); if (sc > bs) { bs = sc; best = p.id; } }
-    if (best) this.gs.followOverride = best;
+    if (best) { this.gs.followOverride = best; this.renderFollowName(); }
   }
 
   onSnapshot(s: Snapshot) {
     this.last = s;
-    if (this.active) this.renderInfo(s);
+    if (this.active) { this.renderInfo(s); this.renderFollowName(); }
   }
 
   onMessage(m: S2C) {
-    if (m.t === "crowd") { this.chip.classList.toggle("hidden", m.n <= 0); this.chip.querySelector("[data-n]")!.textContent = String(m.n); this.gs.setCrowd(m.n, m.cheers); return; }
+    if (m.t === "crowd") {
+      this.chip.classList.toggle("hidden", m.n <= 0);
+      this.chip.querySelector("[data-n]")!.textContent = String(m.n);
+      m.cheers.forEach((cnt, i) => {
+        const cc = this.root.querySelector<HTMLElement>(`[data-cc="${i}"]`);
+        if (cc) cc.textContent = String(cnt);
+      });
+      this.gs.setCrowd(m.n, m.cheers);
+      return;
+    }
     if (m.t === "hype") { this.hype = m.v; this.root.querySelector<HTMLElement>("[data-hype]")!.style.width = `${(m.v / m.max) * 100}%`; return; }
     if (m.t === "fan") { this.fan = m.points; this.root.querySelector("[data-fan]")!.textContent = String(m.points); return; }
     if (m.t === "donateCfg") { this.dcfg = m; this.renderDonate(); return; }
@@ -192,7 +290,7 @@ export class Spectator {
   private render() {
     const box = this.root.querySelector<HTMLElement>("[data-qs]")!;
     box.innerHTML = "";
-    for (const q of [...this.qs.values()].slice(-3)) {
+    for (const q of [...this.qs.values()].slice(-2)) {
       const el = document.createElement("div"); el.className = `sp-q ${q.state}`;
       const total = q.pool.reduce((a, b) => a + b, 0) || 1;
       const bet = this.bets.get(q.id), res = this.results.get(q.id);
@@ -207,9 +305,9 @@ export class Spectator {
   private renderInfo(s: Snapshot) {
     const carriers = s.players.filter((p) => p.treasure).map((p) => `<span style="color:${TEAM_COLORS[p.team]}">${p.name}</span>`).join(", ");
     const sell = s.treasures.find((t) => t.state === "selling");
-    const nextEv = EVENT_TIMES_SEC.find((t) => t > s.time);
     this.root.querySelector<HTMLElement>("[data-info]")!.innerHTML =
-      `<span>Đang ôm rương</span>: ${carriers || "—"}${sell ? ` · <span>Đang bán</span> ${Math.round(sell.sellProgress * 100)}%` : ""}${nextEv !== undefined ? ` · <span>Sự kiện kế tiếp</span> ${Math.max(0, Math.round(nextEv - s.time))}s` : ""}`;
+      `<span>Đang ôm rương</span>: ${carriers || "—"}${sell ? ` · <span>Đang bán</span> ${Math.round(sell.sellProgress * 100)}%` : ""}`;
   }
 }
 void EVENTS;
+void EVENT_TIMES_SEC;

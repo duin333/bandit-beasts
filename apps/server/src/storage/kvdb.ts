@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { applySchema } from "./schema.js";
 
 const dbs = new Map<string, DatabaseSync>();
 export const defaultDb = () => process.env.BB_DB ?? resolve(import.meta.dirname, "../data/bb.sqlite");
@@ -13,11 +14,12 @@ export function openDb(path: string): DatabaseSync {
   if (db) return db;
   mkdirSync(dirname(path), { recursive: true });
   db = new DatabaseSync(path);
-  db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=3000;");
+  db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=3000; PRAGMA foreign_keys=ON;");
   db.exec(`CREATE TABLE IF NOT EXISTS kv (ns TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, PRIMARY KEY (ns, k));
            CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, v TEXT);
            CREATE TABLE IF NOT EXISTS pay_sig (sig TEXT PRIMARY KEY, t INTEGER NOT NULL);
            CREATE TABLE IF NOT EXISTS pay_nonce (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL);`);
+  applySchema(db);
   dbs.set(path, db);
   return db;
 }

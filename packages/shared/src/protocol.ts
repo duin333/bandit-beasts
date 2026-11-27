@@ -9,7 +9,7 @@ import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
 import type { RosterEntry } from "./codec";
 import type { SkinId } from "./skins";
-import type { FrameId, FxId } from "./cosmetics";
+import type { FrameId, FxId, StatId } from "./cosmetics";
 import type { EmoteId } from "./emotes";
 
 export type Visibility = "public" | "private";
@@ -61,10 +61,10 @@ export interface LiveInfo {
   donate: boolean; region: string; humans: number; locked: boolean;
 }
 
-export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; ready: boolean }
+export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; ready: boolean }
 
-export type WeaponKind = "fish" | "bat" | "pan" | "balloon";
-export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon"];
+export type WeaponKind = "fish" | "bat" | "pan" | "balloon" | "shovel" | "hammer" | "lollipop" | "plunger";
+export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon", "shovel", "hammer", "lollipop", "plunger"];
 export type TreasureKind = "normal" | "cursed" | "heavy";
 export const TREASURE_KINDS: TreasureKind[] = ["normal", "cursed", "heavy"];
 export type TreasureState = "incoming" | "ground" | "carried" | "selling" | "thrown";
@@ -103,17 +103,18 @@ export interface InputState {
   grab: boolean; // giữ để tóm, thả để ném
   dive: boolean;
   interact: boolean; // E: gửi/đột nhập két
+  skill?: boolean; // F: kỹ năng đặc trưng của thú
   /** "đã nhấn kể từ lần gửi trước" (latch): không mất cú bấm nhanh hơn chu kỳ gửi 30Hz */
-  jp?: boolean; pp?: boolean; gp?: boolean; dp?: boolean;
+  jp?: boolean; pp?: boolean; gp?: boolean; dp?: boolean; sp?: boolean;
   vt?: number; // thời điểm server mà client đang nhìn thấy (lag compensation)
 }
 
 // ===== Client → Server =====
 export type C2S =
-  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId }
-  | { t: "practice"; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId }
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
-  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; password?: string }
+  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
+  | { t: "practice"; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
+  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; password?: string }
   | { t: "listRooms" }
   | { t: "setRoom"; patch: Partial<RoomSettings> & { password?: string | null } }
   | { t: "kick"; playerId: string }
@@ -160,6 +161,7 @@ export interface PlayerSnap {
   skin?: SkinId;
   frame?: FrameId;
   fx?: FxId;
+  avatar?: string;
   p: [number, number, number];
   q: [number, number, number, number];
   v?: [number, number, number]; // vận tốc (m/s): dự đoán phía client dùng để đồng bộ lại chính xác
@@ -211,6 +213,7 @@ export interface CardView {
   name: string;
   tier: string;
   scope: "team" | "map";
+  icon: string;
   desc: string;
 }
 
@@ -224,6 +227,8 @@ export type S2C =
   | { t: "mapVote"; options: MapId[]; endsAt: number; tally: Record<string, number>; auto: boolean }
   | { t: "nextMatch"; map: MapId }
   | { t: "levers"; mask: number }
+  | { t: "skillCd"; readyAt: number; cd: number }
+  | { t: "skillFx"; id: string; animal: AnimalId; at: [number, number, number]; dir: [number, number] }
   | { t: "foam"; guns: [number, number, number][]; proj: [number, number, number][]; held: { id: string; ammo: number }[] }
   | { t: "chat"; from: string; name: string; team: number; text: string }
   | { t: "emote"; from: string; id: EmoteId }
@@ -235,7 +240,8 @@ export type S2C =
   | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec }
   | Snapshot
   | { t: "roster"; entries: RosterEntry[] }
-  | { t: "augVote"; phase: 1 | 2 | 3; tier: string; cards: CardView[]; endsAt: number }
+  | { t: "augVote"; phase: number; tier: string; cards: CardView[]; endsAt: number; tally?: Record<string, number> }
+  | { t: "augTally"; tally: Record<string, number> }
   | { t: "augResult"; phase: number; teamPicks: (string | null)[]; mapPick: string | null; tally: Record<string, number> }
   | { t: "eventVote"; window: number; options: EventId[]; endsAt: number; matchId: string; treasury: string | null; program: string | null; round: string | null }
   | { t: "hype"; v: number; max: number }
@@ -257,7 +263,7 @@ export type S2C =
   | { t: "resumeToken"; code: string; token: string }
   | { t: "resumed"; id: string }
   | { t: "payNonce"; nonce: string }
-  | { t: "stats"; stats: Record<"matches" | "wins" | "sold" | "emotes" | "challenges", number> }
+  | { t: "stats"; stats: Record<StatId, number> }
   | { t: "mstats"; animal: AnimalId; s: Partial<ChCounters> } // số liệu của riêng bạn trong trận vừa xong (thử thách/album)
   | { t: "prog"; prog: PeriodProg; album: Album } // tiến trình thử thách + album lưu theo ví
   | { t: "skinsOwned"; items: { skin: SkinId; asset: string }[] }

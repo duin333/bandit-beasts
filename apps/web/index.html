@@ -23,6 +23,7 @@
           <img id="hubAvatar" class="hub-av" src="" alt="" draggable="false" />
           <div class="hub-pinfo">
             <b id="hubName">Người chơi</b>
+            <div class="hub-prog-row"><span id="hubLv" class="hub-lv">Lv.1</span><span id="hubCoins" class="hub-coins">0 Xu</span></div>
           </div>
           <span class="hub-pedit" data-icon="user" data-icon-size="16"></span>
         </button>
@@ -159,13 +160,18 @@
         <header class="flow-head shop-head">
           <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
           <div class="flow-title center-title">Cửa hàng</div>
-          <div class="shop-wallet"><button id="btnWallet2" data-icon="wallet" data-icon-size="15">Kết nối ví</button><span id="walletInfo2"></span></div>
+          <span id="shopCoins" class="shop-coins">0 Xu</span>
         </header>
+        <div class="shop-wallet-bar">
+          <span id="walletInfo2" class="shop-waddr">Chưa liên kết ví Solana</span>
+          <button id="btnWallet2" type="button" data-icon="wallet" data-icon-size="14">Kết nối ví</button>
+        </div>
         <div class="tabs shop-tabs" id="shopTabs">
-          <button data-tab="skin" class="on" data-icon="skin" data-icon-size="15">Skin</button>
-          <button data-tab="emote" data-icon="star" data-icon-size="15">Emote</button>
-          <button data-tab="frame" data-icon="trophy" data-icon-size="15">Khung tên</button>
-          <button data-tab="trail" data-icon="diamond" data-icon-size="15">Hiệu ứng</button>
+          <button data-tab="beast" class="on" data-icon="users" data-icon-size="14">Thú</button>
+          <button data-tab="skin" data-icon="skin" data-icon-size="14">Skin</button>
+          <button data-tab="emote" data-icon="star" data-icon-size="14">Emote</button>
+          <button data-tab="frame" data-icon="trophy" data-icon-size="14">Khung</button>
+          <button data-tab="trail" data-icon="diamond" data-icon-size="14">Hiệu ứng</button>
         </div>
         <div class="shop-animal-bar">
           <button type="button" id="saPrev" class="gstep-btn" aria-label="Thú trước"><img src="/assets/ui/arrow-left.png" alt="" draggable="false" /></button>
@@ -177,6 +183,7 @@
           <div id="collection" class="small"></div>
         </div>
       </div>
+      <aside id="shopBeastInfo" class="shop-beast-info"></aside>
     </section>
 
     <!-- THỬ THÁCH + ALBUM -->
@@ -242,6 +249,7 @@
 
     <!-- HUD -->
     <section id="hud" class="hidden">
+      <div id="crosshair" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
       <div id="scores"></div>
       <div id="timer">0:00</div>
       <div id="tutor" class="hidden"></div>
@@ -254,6 +262,13 @@
       <div id="emoteBar" class="hidden"></div>
       <div id="sellbar" class="hidden"></div>
       <canvas id="minimap" width="160" height="160"></canvas>
+      <button id="skillBtn" type="button" class="skill-btn hidden" aria-label="Kỹ năng đặc trưng">
+        <span class="sk-ring" aria-hidden="true"></span>
+        <span class="sk-ic" id="skIcon">⚡</span>
+        <span class="sk-cd" id="skCd"></span>
+        <span class="sk-key" id="skKey">F</span>
+        <span class="sk-name" id="skName"></span>
+      </button>
       <div id="arrows"></div>
       <div id="pings"></div>
       <div id="clickToPlay" class="hidden">Bấm để điều khiển camera</div>

@@ -1,4 +1,5 @@
 import { ANIMALS, type AnimalId, type ModeId } from "@bb/shared";
+import { buyAnimalWithCoins, isAnimalUnlocked } from "../../state/progression";
 import { $, draft, saveDraft, uiHost } from "../dom";
 import { icon } from "../icons";
 import { animalCard, wireSpin } from "../components/BeastCard";
@@ -64,7 +65,13 @@ export function renderPlayStep() {
   wireSpin(body);
   body.querySelectorAll<HTMLElement>("[data-animal]").forEach((el) =>
     el.addEventListener("click", () => {
-      draft.animal = el.dataset.animal as AnimalId;
+      const id = el.dataset.animal as AnimalId;
+      if (!isAnimalUnlocked(id)) {
+        const res = buyAnimalWithCoins(id);
+        uiHost().toast(res.msg, res.ok ? "good" : "warn");
+        if (!res.ok) return;
+      }
+      draft.animal = id;
       saveDraft();
       renderPlayStep();
     }),

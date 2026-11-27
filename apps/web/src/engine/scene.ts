@@ -1,7 +1,7 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FRAMES, FX, emoteFrames, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMAL_SKILLS, FRAMES, FX, emoteFrames, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
@@ -1118,6 +1118,144 @@ export class GameScene {
     }
   }
 
+  private skillWaves: Array<{
+    mesh: THREE.Mesh;
+    mat: THREE.MeshBasicMaterial;
+    age: number;
+    dur: number;
+    r0: number;
+    r1: number;
+    vx: number;
+    vy: number;
+    vz: number;
+  }> = [];
+
+  private spawnSkillWave(
+    at: [number, number, number],
+    color: string,
+    r0: number,
+    r1: number,
+    dur: number,
+    opts: { flat?: boolean; yaw?: number; vx?: number; vy?: number; vz?: number; tube?: number } = {},
+  ) {
+    const geo = new THREE.TorusGeometry(1, opts.tube ?? 0.085, 8, 28);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(at[0], at[1], at[2]);
+    if (opts.flat !== false) {
+      mesh.rotation.x = Math.PI / 2;
+    } else if (opts.yaw !== undefined) {
+      mesh.rotation.y = opts.yaw;
+    }
+    mesh.scale.setScalar(r0);
+    this.scene.add(mesh);
+    this.skillWaves.push({ mesh, mat, age: 0, dur, r0, r1, vx: opts.vx ?? 0, vy: opts.vy ?? 0, vz: opts.vz ?? 0 });
+  }
+
+  private updateSkillWaves(dt: number) {
+    for (let i = this.skillWaves.length - 1; i >= 0; i--) {
+      const w = this.skillWaves[i];
+      w.age += dt;
+      if (w.age >= w.dur) {
+        this.scene.remove(w.mesh);
+        w.mesh.geometry.dispose();
+        w.mat.dispose();
+        this.skillWaves.splice(i, 1);
+        continue;
+      }
+      const k = w.age / w.dur;
+      const ease = 1 - (1 - k) * (1 - k);
+      w.mesh.scale.setScalar(w.r0 + (w.r1 - w.r0) * ease);
+      w.mesh.position.x += w.vx * dt;
+      w.mesh.position.y += w.vy * dt;
+      w.mesh.position.z += w.vz * dt;
+      w.mat.opacity = 0.92 * (1 - k);
+    }
+  }
+
+  /** Hiệu ứng 3D rõ rệt cho 27 kỹ năng thú: sóng xung kích, vòng năng lượng, vệt chạy, khiên cầu & tên chiêu nổi */
+  playSkillFx(id: string, animal: AnimalId, at: [number, number, number], dir: [number, number]) {
+    const sk = ANIMAL_SKILLS[animal];
+    if (!sk) return;
+    const d = this.camera.position.distanceTo(_v1.set(at[0], at[1], at[2]));
+    const vol = Math.max(0.15, 1 - d / 42);
+    const mine = id === this.myId;
+    const view = this.animals.get(id);
+    const now = performance.now();
+    const col = sk.color || "#fbbf24";
+    const yaw = Math.atan2(dir[0], dir[1]);
+
+    if (view) {
+      this.bubbleOn(view, { text: `${sk.name}!` }, 1.45, 2.45, 0.92);
+      view.flashUntil = now + 180;
+    }
+
+    if (sk.kind === "slam") {
+      const rad = sk.radius ?? 4.5;
+      this.spawnSkillWave([at[0], at[1] - 0.72, at[2]], col, 0.5, rad, 0.55, { tube: 0.11 });
+      this.spawnSkillWave([at[0], at[1] - 0.65, at[2]], "#ffffff", 0.3, rad * 0.75, 0.38, { tube: 0.07 });
+      this.vfx.burst([at[0], at[1] - 0.5, at[2]], col, 34, 7, { up: 6, life: 0.65, size: 1.35 });
+      this.vfx.burst([at[0], at[1] - 0.5, at[2]], "#ffffff", 16, 5, { up: 4, life: 0.45, size: 1.0 });
+      if (!settings.reduceMotion && (mine || d < 12)) this.vfx.shake = Math.max(this.vfx.shake, mine ? 0.65 : 0.35);
+      sfx.hit(vol);
+    } else if (sk.kind === "roar") {
+      const rad = sk.radius ?? 4.8;
+      this.spawnSkillWave([at[0], at[1] + 0.15, at[2]], col, 0.4, rad, 0.5, { tube: 0.1 });
+      this.spawnSkillWave([at[0], at[1] + 0.55, at[2]], "#fff7a8", 0.3, rad * 0.85, 0.42, { tube: 0.06, vy: 0.8 });
+      this.vfx.burst([at[0], at[1] + 0.3, at[2]], col, 30, 8, { up: 3, grav: -2, life: 0.55, size: 1.2 });
+      if (!settings.reduceMotion && (mine || d < 12)) this.vfx.shake = Math.max(this.vfx.shake, mine ? 0.5 : 0.25);
+      sfx.pop(vol);
+    } else if (sk.kind === "leap" || sk.kind === "dash") {
+      this.spawnSkillWave([at[0], at[1] - 0.7, at[2]], col, 0.35, 2.5, 0.42, { tube: 0.1 });
+      this.spawnSkillWave([at[0] + dir[0] * 0.9, at[1] + 0.1, at[2] + dir[1] * 0.9], col, 0.45, 1.85, 0.36, {
+        flat: false, yaw, vx: dir[0] * 11, vy: sk.kind === "leap" ? 2.5 : 0.4, vz: dir[1] * 11, tube: 0.09,
+      });
+      this.spawnSkillWave([at[0] + dir[0] * 1.5, at[1] + 0.2, at[2] + dir[1] * 1.5], "#ffffff", 0.3, 1.4, 0.28, {
+        flat: false, yaw, vx: dir[0] * 14, vy: sk.kind === "leap" ? 3.2 : 0.5, vz: dir[1] * 14, tube: 0.06,
+      });
+      this.vfx.burst([at[0], at[1], at[2]], col, 28, 6.5, { up: 4.5, life: 0.55, size: 1.25 });
+      this.vfx.burst([at[0], at[1] + 0.2, at[2]], "#fff7cc", 14, 4.5, { up: 3, life: 0.4, size: 0.9 });
+      if (view) {
+        view.skillTrailUntil = now + Math.max(950, (sk.dur ?? 1.1) * 1000);
+        view.skillTrailColor = col;
+      }
+      if (!settings.reduceMotion && mine) this.vfx.shake = Math.max(this.vfx.shake, 0.3);
+      sfx.throw(vol);
+    } else if (sk.kind === "shield") {
+      const durMs = (sk.dur ?? 2.5) * 1000;
+      this.spawnSkillWave([at[0], at[1] - 0.6, at[2]], col, 0.4, sk.radius ?? 3.4, 0.5, { tube: 0.1 });
+      this.vfx.burst([at[0], at[1] + 0.2, at[2]], col, 26, 5, { up: 4, grav: -3, life: 0.65, size: 1.15 });
+      if (view) {
+        if (!view.skillShield) {
+          const sGeo = new THREE.SphereGeometry(1.18, 18, 14);
+          const sMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, depthWrite: false });
+          view.skillShield = new THREE.Mesh(sGeo, sMat);
+          view.skillShield.position.set(0, 0.05, 0);
+          view.root.add(view.skillShield);
+        }
+        (view.skillShield.material as THREE.MeshBasicMaterial).color.set(col);
+        view.skillShield.visible = true;
+        view.skillShieldUntil = now + durMs;
+        view.skillTrailUntil = now + durMs;
+        view.skillTrailColor = col;
+      }
+      sfx.shield(vol);
+    } else if (sk.kind === "heal") {
+      const rad = sk.radius ?? 8;
+      this.spawnSkillWave([at[0], at[1] - 0.68, at[2]], "#34d399", 0.5, rad, 0.75, { tube: 0.1 });
+      this.spawnSkillWave([at[0], at[1] - 0.4, at[2]], "#a7f3d0", 0.4, rad * 0.65, 0.55, { tube: 0.07, vy: 1.4 });
+      this.vfx.burst([at[0], at[1], at[2]], "#34d399", 36, 6, { up: 7, grav: -2, life: 0.85, size: 1.25 });
+      if (view) { view.skillTrailUntil = now + 1800; view.skillTrailColor = "#34d399"; }
+      sfx.deposit(vol * 0.85);
+    } else if (sk.kind === "stealth") {
+      this.spawnSkillWave([at[0], at[1] - 0.6, at[2]], col, 0.35, 3.2, 0.48, { tube: 0.11 });
+      this.vfx.burst([at[0], at[1] + 0.1, at[2]], col, 32, 5, { up: 4, grav: -2, life: 0.75, size: 1.4 });
+      this.vfx.burst([at[0], at[1] + 0.2, at[2]], "#e2e8f0", 18, 3.5, { up: 3, grav: -1, life: 0.65, size: 1.3 });
+      if (view) { view.skillTrailUntil = now + (sk.dur ?? 2.4) * 1000; view.skillTrailColor = col; }
+      sfx.pop(vol);
+    }
+  }
+
   /** Biến thể đêm: ánh trăng, trời sao, đèn màu quanh két */
   setNight(on: boolean) { this.night = on; this.applyNight(); if (this.mapDef.sky !== "none" && this.mapDef.sky !== "space" && this.mapDef.sky !== "alien") void loadSky(on ? "night" : this.mapDef.sky).then((t) => { if (t && this.night === on) this.scene.background = t; }); }
   private applyNight() {
@@ -1175,6 +1313,7 @@ export class GameScene {
     if (this.orbit && this.viewerHook) { // ?viewer=animals: trang xem thú tự điều khiển camera/thú
       this.viewerHook(dt, time);
       this.vfx.update(dt);
+    this.updateSkillWaves(dt);
       this.sun.target.position.set(0, 0, 0); this.sun.position.set(30, 50, 20);
       this.renderFrame(time);
       return;
@@ -1194,6 +1333,7 @@ export class GameScene {
       if (dbg) { this.camera.position.set(...(dbg.p as [number, number, number])); this.camera.lookAt(...(dbg.l as [number, number, number])); }
       this.updateLineup(time, dt);
       this.vfx.update(dt);
+    this.updateSkillWaves(dt);
       this.sun.target.position.set(0, 0, 0); this.sun.position.set(30, 50, 20);
       if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
       this.animateMap(time, time);
@@ -1280,6 +1420,7 @@ export class GameScene {
       this.camera.position.y += (Math.sin(time * 37 + 0.6) + Math.sin(time * 23.1 + 3.1)) * 0.5 * k;
     }
     this.vfx.update(dt);
+    this.updateSkillWaves(dt);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.density += (this.fogTarget * settings.viewDist - fog.density) * (1 - Math.exp(-dt * 2));
     if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
@@ -1371,9 +1512,9 @@ export class GameScene {
 
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
     let v = this.animals.get(b.id);
-    if (!v || v.labelText !== b.name || v.skin !== b.skin || v.frame !== b.frame) {
+    if (!v || v.labelText !== b.name || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar) {
       if (v) { if (v.rag) v.rag.dead = true; this.scene.remove(v.root); }
-      v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx);
+      v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }
@@ -1381,12 +1522,28 @@ export class GameScene {
     v.root.visible = !b.dead && !hidden;
     v.fx = b.fx; // hiệu ứng có thể đổi giữa trận (nhận từ roster)
     if (v.fx && v.root.visible) this.emitFx(v, a, b, dt);
+    const nowMs = performance.now();
+    if (v.skillTrailUntil && nowMs < v.skillTrailUntil && v.root.visible) {
+      const p = v.root.position;
+      this.vfx.burst([p.x + (Math.random() - 0.5) * 0.45, p.y - 0.35 + Math.random() * 0.7, p.z + (Math.random() - 0.5) * 0.45], v.skillTrailColor ?? "#fbbf24", 2, 1.8, { up: 1.6, grav: -2, life: 0.38, size: 1.05 });
+    }
+    if (v.skillShield) {
+      const on = !!v.skillShieldUntil && nowMs < v.skillShieldUntil;
+      v.skillShield.visible = on;
+      if (on) {
+        const pulse = 1 + Math.sin(time * 12) * 0.05;
+        v.skillShield.scale.setScalar(pulse);
+      }
+    }
     v.fish.visible = !!b.weapon;
-    if (b.weapon) { // V4 §3.6: đổi màu/hình theo loại vũ khí đang cầm (cá khô / gậy / chảo / bóng nước)
+    if (b.weapon) { // Hiện đúng model 3D của 1 trong 8 loại vũ khí cận chiến/ném
       const wk = b.wk ?? "fish";
-      const ws = wk === "bat" ? [0.7, 1.7, 0.7] : wk === "pan" ? [2.2, 0.35, 2.2] : wk === "balloon" ? [1.6, 1.0, 1.6] : [1, 1, 1];
-      v.fish.scale.set(ws[0], ws[1], ws[2]);
-      (v.fish.material as THREE.MeshToonMaterial).color.set(wk === "bat" ? "#c8934f" : wk === "pan" ? "#4a4f57" : wk === "balloon" ? "#4cc3ff" : "#ff8f3d");
+      for (const [k, m] of Object.entries(v.weapons)) m.visible = k === wk;
+      if (v.model) {
+        // Vung tay rõ khi đánh đối với thú dùng model glTF
+        const swing = b.punching ? 1.35 : 0.55 + Math.sin(time * 6 + v.phase) * 0.08;
+        v.fish.rotation.x += (swing - v.fish.rotation.x) * Math.min(1, dt * 18);
+      }
     }
     // S07: thấy địch mang tiền xuyên tường trong 15m
     const xr = this.xray && b.team !== this.myTeam && b.treasure && this.latest && (() => {
@@ -1571,7 +1728,16 @@ export class GameScene {
           str.position.y = -1;
           o.add(b, str);
         } else if (h.k === "crate") {
-          o.add(withOutline(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), toon("#b07a3e"))));
+          const box = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), toon("#c68642")));
+          const band1 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.16, 1.0), toon("#ffd23f"));
+          const band2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, 1.0), toon("#ffd23f"));
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.75, 1.05, 24),
+            new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = -0.45;
+          o.add(box, band1, band2, ring);
         } else {
           for (let i = 0; i < 4; i++) {
             const c = new THREE.Mesh(new THREE.ConeGeometry(1.2 + i * 0.5, 2.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xd8e4ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
@@ -1583,8 +1749,8 @@ export class GameScene {
         this.hazards.set(h.id, o);
         this.scene.add(o);
       }
-      o.position.set(...h.p);
-      o.rotation.y = h.k === "tornado" ? time * 6 : time;
+      o.position.set(h.p[0], h.p[1] + (h.k === "crate" ? Math.sin(time * 3 + h.id) * 0.14 : 0), h.p[2]);
+      o.rotation.y = h.k === "tornado" ? time * 6 : time * 1.4;
     }
     for (const [id, o] of this.hazards) if (!seen.has(id)) { this.scene.remove(o); this.hazards.delete(id); }
   }

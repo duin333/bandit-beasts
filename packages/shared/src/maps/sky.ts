@@ -1,69 +1,54 @@
-// 2 · Ngân Hàng Trên Mây — 4 đảo két ở góc, 4 đảo cạnh, đảo giữa có toà ngân hàng. Cơ chế: vực, cầu sập, ống gió lên bục cao.
-import { baseSets, box, defineMap, ring, rot90, slab, stand, stairs, sym4, sym4p, sym4z, HALF_PI_ as HP, type MoverDef } from "../mapkit";
-
-// 4 sàn di động chạy chéo từ đảo két góc vào đảo giữa (đường tắt nhưng phải canh nhịp, rớt là ring-out)
-const shuttle = (k: number): MoverDef => ({ size: [6, 0.8, 6], from: rot90([-26, -0.4, -26], k), to: rot90([-14, -0.4, -14], k), period: 9, phase: 0, c: "#ffd23f" });
+// 2 · Ngân Hàng Trên Mây — 4 đảo bay nối pháo đài két vàng lơ lửng trên mây; cầu ánh sáng bật bằng cần gạt & ống gió nâng tầng.
+import { baseSets, defineMap, HALF_PI_ as HP, slab, stairs, stand, sym4, sym4p, sym4z } from "../mapkit";
 
 export const SKY = defineMap({
   id: "sky_bank",
   name: "Ngân Hàng Trên Mây",
-  tag: "Ống gió lên bục cao",
-  half: 56,
+  tag: "Đảo bay, cầu ánh sáng cần gạt & ống gió đẩy lên",
+  half: 54,
   sky: "day",
   below: "clouds",
-  movers: [0, 1, 2, 3].map(shuttle),
   boxes: [
-    ...sym4(slab("island", -38, -38, 20, 20, 0, 2)), // đảo két (góc)
-    ...sym4(slab("island", 0, -38, 16, 14, 0, 2)), // đảo cạnh
-    slab("island", 0, 0, 24, 24, 0, 2), // đảo giữa
-    // cầu (chồng mép 0.25m hai đầu)
-    ...sym4(box("bridge", -18, -0.4, -38, 20.5, 0.8, 9.5)),
-    ...sym4(box("bridge", 18, -0.4, -38, 20.5, 0.8, 9.5)),
-    ...sym4(box("bridge", 0, -0.4, -21.5, 10, 0.8, 19.5)),
-    // toà ngân hàng: bục cao 3.6 có cầu thang bốn phía + hàng cột
-    stand("platform", 0, 0, 10, 10, 3.6, 0, { c: "#ffd23f" }),
-        // chướng ngại trên các đảo
-    ...sym4(stand("wall", -44, -29, 4, 1, 2, 0, { m: "fantasy/wall-block", c: "#e8e0d0" })),
-    ...sym4(stand("wall", -29, -44, 1, 4, 2, 0, { m: "fantasy/wall-block", c: "#e8e0d0" })),
-    ...sym4(stand("crate", -34, -34, 2, 2, 1.5)),
-    ...sym4(stand("crate", 4, -41, 2, 2, 1.5)),
-    // chỗ nấp giữa cầu: cầu rộng 8m, giao tranh dàn ra thay vì dồn vào 1 đường hẹp
-    ...sym4(stand("crate", -18, -35, 2, 2, 1.5)),
-    ...sym4(stand("crate", -18, -41.2, 2, 2, 1.5)),
-    ...sym4(stand("crate", 2.6, -22, 2, 2, 1.5)),
-    ...stairs(0, -11.3, "z", 1, 6, 9, 0.4, 0.7).flatMap((b) => sym4(b)),
-    ...sym4(stand("block", -12, -24, 3, 3, 1.4, 0, { m: "fantasy/wall-block", c: "#d9d2c0" })),
+    // 4 đảo base góc (rộng 34×34) tách rời trên mây
+    ...sym4(slab("island", -34, -34, 34, 34, 0, 3.2, { c: "#e6ecf7" })),
+    // 4 hành lang vành ngoài nối trực tiếp giữa các đảo base
+    ...sym4(slab("bridge", 0, -36, 36, 7, 0, 1.4, { c: "#c2d8f2" })),
+    // Đảo Ngân Hàng trung tâm (2 tầng)
+    slab("island", 0, 0, 26, 26, 0, 3.4, { c: "#f2f5fb" }),
+    stand("platform", 0, 0, 14, 14, 2.0, 0, { c: "#f0c850" }),
+    stand("block", 0, 0, 5.2, 5.2, 6.2, 2.0, { m: "space/hangar_smallA" }),
+    ...stairs(0, -10.5, "z", 1, 5.2, 5, 0.4, 0.72, 0, "stair", { c: "#d8e3f5" }).flatMap(sym4),
+    // 4 cầu chéo rộng nối đảo base vào đảo trung tâm
+    ...sym4(slab("bridge", -17, -17, 13, 13, 0, 1.4, { c: "#d4e4f7" })),
+    // Trụ đá & hộp chắn tầm nhìn trên đảo base
+    ...sym4(stand("block", -24, -38, 2.4, 2.4, 4.4, 0, { m: "fantasy/pillar-stone" })),
+    ...sym4(stand("block", -38, -24, 2.4, 2.4, 4.4, 0, { m: "fantasy/pillar-stone" })),
+    ...sym4(stand("block", -28, -28, 3.2, 3.2, 2.2, 0, { m: "space/machine_generatorLarge" })),
+    ...sym4(stand("wall", -47, -38, 1.0, 7, 2.2, 0, { c: "#8fa8cc" })),
+    ...sym4(stand("wall", -38, -47, 7, 1.0, 2.2, 0, { c: "#8fa8cc" })),
   ],
   props: [
-    // vách đá lơ lửng dưới các đảo
-    ...sym4p({ a: "nature/cliff_block_rock", p: [-38, -9.5, -38], h: 9 }),
-    ...sym4p({ a: "nature/cliff_block_rock", p: [-43, -7, -33], h: 6 }),
-    ...sym4p({ a: "nature/cliff_block_rock", p: [-33, -7, -43], h: 6 }),
-    ...sym4p({ a: "nature/cliff_block_rock", p: [0, -8, -38], h: 7 }),
-    { a: "nature/cliff_block_rock", p: [0, -10, 0], h: 10 },
-    { a: "nature/cliff_block_rock", p: [-6, -7, 6], h: 6 }, { a: "nature/cliff_block_rock", p: [6, -7, -6], h: 6 },
-    // cây, bụi, hoa
-    ...sym4p({ a: "nature/tree_oak", p: [-47, 0, -47], h: 5 }),
-    ...sym4p({ a: "nature/tree_fat", p: [-30, 0, -47], h: 5 }),
-    ...sym4p({ a: "nature/tree_default", p: [-47, 0, -30], h: 5 }),
-    ...sym4p({ a: "nature/plant_bushLarge", p: [-40, 0, -46], h: 1.2 }),
-    ...sym4p({ a: "nature/flower_redA", p: [-36, 0, -40], h: 0.7 }),
-    ...sym4p({ a: "nature/flower_yellowB", p: [-41, 0, -36], h: 0.7 }),
-    ...sym4p({ a: "nature/tree_small", p: [4, 0, -43], h: 3.5 }),
-    ...sym4p({ a: "nature/statue_column", p: [-10, 0, -10], h: 4 }),
-    // toà ngân hàng
-    ...sym4p({ a: "fantasy/pillar-stone", p: [-4.2, 3.6, -4.2], h: 5 }),
-    { a: "fantasy/roof-high", p: [0, 8.6, 0], s: 11 },
-    { a: "fantasy/fountain-round", p: [0, 3.6, 0], s: 2.2 },
-    ...sym4p({ a: "fantasy/banner-red", p: [-4.5, 5, 0], h: 3 }),
-    ...sym4p({ a: "fantasy/lantern", p: [-10, 0, -3], h: 3 }),
-    ...sym4p({ a: "fantasy/hedge-large", p: [-10, 0, 7], h: 1.2, ry: HP }),
-      ],
-  zones: [
-    // ống gió ở 4 phía của bục: đứng vào là bay lên bục cao
-    ...sym4z({ k: "lift", c: [-8.5, -8.5], size: [3, 3], y: [-0.5, 4.4], v: [0, 9.5, 0] }),
+    ...sym4p({ a: "fantasy/banner-red", p: [-12, 0, -12], h: 5.5 }),
+    ...sym4p({ a: "fantasy/lantern", p: [-17, 0, -34], h: 3.6 }),
+    ...sym4p({ a: "fantasy/lantern", p: [-34, 0, -17], h: 3.6 }),
+    ...sym4p({ a: "space/satelliteDish_large", p: [-44, 0, -22], h: 4.5, ry: HP }),
+    ...sym4p({ a: "space/craft_cargoA", p: [-56, 3.5, -12], h: 4.5, ry: 0.4 }),
+    ...sym4p({ a: "space/rock_crystalsLargeA", p: [-46, 0, -46], h: 4.2 }),
+    ...sym4p({ a: "space/rock_crystalsLargeB", p: [-10, 2.0, -10], h: 2.6 }),
   ],
-  ...baseSets({ v: 40, s: 36, lane: 38, side: 38 }),
-  allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "big_head", "low_grav"],
-  theme: { sky: "#9fd3ff", fog: "#cfe9ff", water: null, colors: { island: "#7cc36b", bridge: "#b08355", platform: "#ffd23f", wall: "#e8e0d0", crate: "#c9783a", block: "#d9d2c0" } },
+  // Ống gió đẩy thẳng lên tầng két vàng giữa map + bệ bật góc
+  zones: [
+    ...sym4z({ k: "lift", c: [-10, -10], size: [3.2, 3.2], y: [-0.5, 4.2], v: [0, 9.5, 0] }),
+    ...sym4z({ k: "pad", c: [0, -36], size: [2.8, 2.8], y: [-0.5, 0.8], v: [0, 12.5, 0] }),
+  ],
+  // 4 cầu ánh sáng phụ đóng/mở bằng cần gạt ở 4 đảo
+  levers: [
+    { pos: [-22, 0, -22], shut: [], open: sym4(slab("bridge", 0, -22, 16, 5.5, 0, 1.0, { c: "#5ad1ff" })) },
+    { pos: [22, 0, -22], shut: [], open: [], link: 0 },
+    { pos: [22, 0, 22], shut: [], open: [], link: 0 },
+    { pos: [-22, 0, 22], shut: [], open: [], link: 0 },
+  ],
+  ...baseSets({ v: 42, s: 36, lane: 36, side: 17 }),
+  allowedEvents: ["foam_drop", "coin_rain", "wind", "quake", "big_head", "low_grav"],
+  theme: { sky: "#8ad4ff", fog: "#cfefff", water: null, colors: { island: "#e6ecf7", bridge: "#c2d8f2", platform: "#f0c850", wall: "#8fa8cc", block: "#9fb6d4" } },
 });

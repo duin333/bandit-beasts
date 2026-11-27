@@ -10,8 +10,9 @@ export class Input {
   mouseR = false;
   touch = { mx: 0, mz: 0, btn: new Set<string>() };
   seq = 0;
-  /** nhấn-từ-lần-gửi-trước (latch) cho nhảy/đấm/tóm/lặn: không mất cú bấm ngắn hơn chu kỳ gửi */
-  private latch = { jump: false, punch: false, grab: false, dive: false };
+  /** nhấn-từ-lần-gửi-trước (latch) cho nhảy/đấm/tóm/lặn/kỹ năng: không mất cú bấm ngắn hơn chu kỳ gửi */
+  private latch = { jump: false, punch: false, grab: false, dive: false, skill: false };
+  triggerSkill() { this.latch.skill = true; }
   isTouch = matchMedia("(pointer:coarse)").matches;
   enabled = false;
   private lastTouchCam: { id: number; x: number; y: number } | null = null;
@@ -26,6 +27,7 @@ export class Input {
         if (e.code === keybinds.punch || e.code === "KeyJ") this.latch.punch = true;
         if (e.code === keybinds.grab || e.code === "KeyK") this.latch.grab = true;
         if (e.code === keybinds.dive || e.code === "KeyC") this.latch.dive = true;
+        if (e.code === keybinds.skill) this.latch.skill = true;
       }
       this.keys.add(e.code);
       if (["Space", "ControlLeft", "Tab", keybinds.jump, keybinds.dive].includes(e.code) && this.enabled) e.preventDefault();
@@ -49,6 +51,7 @@ export class Input {
       if (mc === keybinds.grab) this.latch.grab = true;
       if (mc === keybinds.jump) this.latch.jump = true;
       if (mc === keybinds.dive) this.latch.dive = true;
+      if (mc === keybinds.skill) this.latch.skill = true;
     });
     addEventListener("mouseup", (e) => {
       this.keys.delete(mouseCode(e.button));
@@ -184,16 +187,17 @@ export class Input {
       if (!this.bodyInit) { this.bodyYaw = yaw; this.bodyInit = true; }
     }
     const touchRun = Math.hypot(this.touch.mx, this.touch.mz) > 0.95;
-    const L = this.latch, jp = L.jump, pp = L.punch, gp = L.grab, dp = L.dive;
-    if (consume) L.jump = L.punch = L.grab = L.dive = false;
+    const L = this.latch, jp = L.jump, pp = L.punch, gp = L.grab, dp = L.dive, sp = L.skill;
+    if (consume) L.jump = L.punch = L.grab = L.dive = L.skill = false;
     return {
-      seq: ++this.seq, mx, mz, yaw, by: this.bodyYaw, jp, pp, gp, dp,
+      seq: ++this.seq, mx, mz, yaw, by: this.bodyYaw, jp, pp, gp, dp, sp,
       jump: k.has(keybinds.jump) || tb.has("jump") || pd.jump,
       run: k.has(keybinds.run) || (keybinds.run === "ShiftLeft" && k.has("ShiftRight")) || touchRun || pd.run,
       punch: isPunch || tb.has("punch") || pd.punch,
       grab: isGrab || tb.has("grab") || pd.grab || this.grabLock,
       dive: isDive || tb.has("dive") || pd.dive,
       interact: k.has(keybinds.interact) || tb.has("interact") || pd.interact,
+      skill: k.has(keybinds.skill) || sp,
     };
   }
 }

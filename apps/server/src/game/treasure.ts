@@ -40,7 +40,10 @@ export class TreasureSystem {
   get airdrop() { return this.list.find((t) => t.stolenFrom < 0); }
   byCarrier(p: Player) { return p.treasure != null ? this.list.find((t) => t.id === p.treasure) : undefined; }
   private ev(e: TreasureEvent) { this.m.broadcast({ t: "treasureEvent", e }); this.m.crowd.onTreasure(e); }
-  private sellSec() { return Math.max(3, OBJECTIVE.sellSec - (this.m.mapStats.centralBank ? 3 : 0)); }
+  private sellSec(p: Player) {
+    const base = Math.max(3, OBJECTIVE.sellSec - (this.m.mapStats.centralBank ? 3 : 0));
+    return base / ((passive(p.animal).sellMul ?? 1) * this.m.teamStats[p.team].sellSpeedMul);
+  }
 
   // ---------- Thả mới ----------
   private ctx(): DropCtx {
@@ -169,7 +172,7 @@ export class TreasureSystem {
     if (!t || t.state === "thrown" || t.kind === "heavy" || m.time < p.passCd) return false; // rương nặng không chuyền được
     const me = m.pos(p);
     const fx = Math.sin(p.input.yaw), fz = Math.cos(p.input.yaw);
-    let best: Player | null = null, bd = (OBJECTIVE.passRange * (passive(p.animal).passMul ?? 1)) ** 2;
+    let best: Player | null = null, bd = (OBJECTIVE.passRange * (passive(p.animal).passMul ?? 1) * m.teamStats[p.team].throwMul) ** 2;
     for (const o of m.players.values()) {
       if (o === p || o.team !== p.team || !o.body || m.isDead(o) || m.isDazed(o) || o.treasure != null) continue;
       const ot = m.pos(o);
@@ -193,9 +196,11 @@ export class TreasureSystem {
   update(dt: number) {
     const m = this.m;
     const now = m.time;
-    // mỗi OBJECTIVE.dropEverySec giây thả một Kho Báu (không chờ bán xong); tối đa maxLive kho thả dù cùng lúc
-    if (now >= this.nextDropAt) {
-      if (this.list.filter((x) => x.stolenFrom < 0).length < OBJECTIVE.maxLive) this.newAirdrop();
+    // Quy tắc nghiêm ngặt: tuyệt đối chỉ 1 rương drop (stolenFrom < 0) trên bản đồ tới khi được bán xong.
+    // Chỉ khi có đội cướp két (stolenFrom >= 0) mới có thể xuất hiện ≥ 2 rương cùng lúc.
+    const hasDropped = this.list.some((x) => x.stolenFrom < 0);
+    if (!hasDropped && now >= this.nextDropAt) {
+      this.newAirdrop();
       this.nextDropAt = now + OBJECTIVE.dropEverySec;
     }
 
@@ -234,7 +239,7 @@ export class TreasureSystem {
       if (!p.body || m.isDead(p) || m.isDazed(p) || p.grabbedBy || p.treasure != null) continue;
       if (t.lockId === p.id && m.time < t.lockUntil) continue;
       const pt = m.pos(p);
-      const r = Math.max(OBJECTIVE.pickupRadius, m.teamStats[p.team].magnetRadius) * p.colliderScale * (passive(p.animal).pickupMul ?? 1);
+      const r = Math.max(OBJECTIVE.pickupRadius, m.teamStats[p.team].magnetRadius) * p.colliderScale * (passive(p.animal).pickupMul ?? 1) * m.teamStats[p.team].pickupMul;
       const d = (pt.x - t.p[0]) ** 2 + (pt.z - t.p[2]) ** 2;
       if (d < r * r && Math.abs(pt.y - t.p[1]) < 2.6 && d < bd) { best = p; bd = d; }
     }
@@ -280,7 +285,7 @@ export class TreasureSystem {
     const onFloor = floor !== null && pos.y - floor < 4 && m.time - p.groundedAt < 0.3; // phải vừa chạm đất (không bán khi đang rơi / bay)
     const inRing = onFloor && (pos.x - bx) ** 2 + (pos.z - bz) ** 2 < (OBJECTIVE.sellRadius * 1) ** 2;
     const holding = !m.isDazed(p) && !p.grabbedBy; // tự bán khi đứng trong vòng base đội mình (không cần giữ E)
-    const sec = this.sellSec() / (passive(p.animal).sellMul ?? 1) * (t.kind === "heavy" && !this.helped(p) ? OBJECTIVE.heavySellMul : 1);
+    const sec = this.sellSec(p) * (t.kind === "heavy" && !this.helped(p) ? OBJECTIVE.heavySellMul : 1);
     let selling = false;
     if (inRing && holding) {
       let enemies = 0, allies = 0;
@@ -322,7 +327,9 @@ export class TreasureSystem {
 
   private sold(t: Treasure, p: Player) {
     const m = this.m;
+    const wasDrop = t.stolenFrom < 0;
     this.remove(t);
+    if (wasDrop) this.nextDropAt = m.time + OBJECTIVE.afterSaleDelay;
     if (t.kind === "cursed") { // rương nguyền: không tính điểm, nổ choáng mọi người quanh két
       const [bx, , bz] = m.map.vaults[p.team];
       this.ev({ k: "cursed", team: p.team, by: p.id, p: t.p });
@@ -342,6 +349,7 @@ export class TreasureSystem {
     m.mark("sold", p.team, p.name);
     m.toastAll(`💰 Đội ${TEAM_NAMES[p.team]} đã bán Kho Báu! (${this.telemetry.sold[p.team]}/${OBJECTIVE.winCount})`, "good");
     m.checkWin(p.team);
+    if (m.state === "playing") m.onTreasureSold();
   }
 
   /** Còn kho đang bán dở? (dùng cho overtime) */

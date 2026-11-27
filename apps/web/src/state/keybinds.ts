@@ -3,7 +3,7 @@ import { key } from "../ui/icons";
 
 export type KeyAction =
   | "up" | "down" | "left" | "right"
-  | "jump" | "run" | "punch" | "grab" | "dive" | "interact"
+  | "jump" | "run" | "punch" | "grab" | "dive" | "interact" | "skill"
   | "ping" | "qc" | "emote" | "mute";
 
 export type Keybinds = Record<KeyAction, string>;
@@ -19,6 +19,7 @@ export const DEFAULT_KEYBINDS: Keybinds = {
   grab: "Mouse2",
   dive: "ControlLeft",
   interact: "KeyE",
+  skill: "KeyF",
   ping: "KeyG",
   qc: "KeyQ",
   emote: "KeyV",
@@ -36,6 +37,7 @@ export const KEYBIND_LIST: { action: KeyAction; label: string }[] = [
   { action: "grab", label: "Tóm / Chuyền rương" },
   { action: "dive", label: "Nhào lộn" },
   { action: "interact", label: "Bán / Cướp két" },
+  { action: "skill", label: "Kỹ năng đặc trưng" },
   { action: "ping", label: "Ping cho đồng đội" },
   { action: "qc", label: "Mở chat nhanh" },
   { action: "emote", label: "Mở thanh emote" },

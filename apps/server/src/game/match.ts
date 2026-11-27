@@ -6,14 +6,14 @@ import { saveCommunityMap } from "../storage/custommaps.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import {
-  mapForMode, ANIMALS, AUGMENTS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES,
+  mapForMode, ANIMALS, AUGMENTS, AUGMENT_CARDS_PER_ROUND, AUGMENT_MAX_ROUNDS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES,
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
   derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, resolveStats, rng, stepHorizontalVel, withAck,
-  type AnimalId, type EmoteId, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
+  type AnimalId, type AugmentTier, type EmoteId, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
   type BoxDef,
   hitZone, poseAt, rewindTime, POSE_HISTORY_SEC, type Pose,
-  passive,
+  passive, ANIMAL_SKILLS,
   PING_KINDS, PING_COOLDOWN_MS, PING_MAX_RANGE, isQuickChat, type PingKind, BOUNTY, LEDGE, PARTY, findLedge as findLedgeShared, ledgeClimbPos, WEAPONS, validateCustomSpec, registerCustomMap, type CustomMapSpec, type WeaponKind, emptyCh, type ChCounters,
   DONATE, ELO,
 } from "@bb/shared";
@@ -54,7 +54,7 @@ export class Match {
   /** RNG riêng cho bot (theo seed trận) — không dùng chung với `rand` để việc bot quyết định không làm lệch chuỗi loot có thể kiểm chứng */
   botRand: () => number;
   private usedAug = new Set<string>();
-  private aug: null | { phase: 1 | 2 | 3; cards: AugmentDef[]; endsAt: number; votes: Map<string, { s?: string; m?: string }> } = null;
+  private aug: null | { phase: number; tier: AugmentTier; cards: AugmentDef[]; remSec: number; votes: Map<string, string> } = null;
   private phaseIdx = 0;
   private ev: null | { window: number; options: EventId[]; endsAt: number; free: Map<string, EventId>; paid: Map<EventId, number>; closing?: boolean } = null;
   private evIdx = 0;
@@ -290,8 +290,7 @@ export class Match {
     if (this.state !== "lobby" || by !== this.hostId) return;
     if (this.practice || this.customSpec) { void this.start(by); return; }
     if (this.voteTimer) clearTimeout(this.voteTimer);
-    const others = MAP_IDS.filter((id) => id !== this.map.id).sort(() => Math.random() - 0.5).slice(0, 3);
-    this.preMapOpts = [this.map.id, ...others];
+    this.preMapOpts = [...MAP_IDS];
     this.preMapVotes.clear();
     const secs = 60;
     this.preMapEndAt = Date.now() + secs * 1000;
@@ -363,13 +362,13 @@ export class Match {
       if (keepBench && this.ps!.eliminated.includes(p.team)) { bench.push(p); n.spectators.set(p.id, p.send); if (p.sendBin) n.spectatorBin.set(p.id, p.sendBin); n.crowd.join(p.id, fanKey(p.wallet, undefined, p.id), p.send); continue; }
       const q = n.addPlayer(p.id, p.name, p.animal, false, p.send, p.team);
       if (typeof q === "string") continue;
-      q.sendBin = p.sendBin; q.wallet = p.wallet; q.skin = p.skin; q.frame = p.frame; q.fx = p.fx;
+      q.sendBin = p.sendBin; q.wallet = p.wallet; q.skin = p.skin; q.frame = p.frame; q.fx = p.fx; q.avatar = p.avatar;
     }
     if (keepBench) { n.ps = this.ps; n.psBench = bench; }
     else for (const b of bench) { // Đại tiệc đã xong: trả người bị loại về ghế người chơi
       const q = n.addPlayer(b.id, b.name, b.animal, false, b.send, b.team);
       if (typeof q === "string") continue;
-      q.sendBin = b.sendBin; q.wallet = b.wallet; q.skin = b.skin; q.frame = b.frame; q.fx = b.fx;
+      q.sendBin = b.sendBin; q.wallet = b.wallet; q.skin = b.skin; q.frame = b.frame; q.fx = b.fx; q.avatar = b.avatar;
     }
     for (const [id, send] of this.spectators) { if (!keepBench && bench.some((b) => b.id === id)) continue; n.spectators.set(id, send); const b = this.spectatorBin.get(id); if (b) n.spectatorBin.set(id, b); if (!n.crowd.keyOf(id)) n.crowd.join(id, this.crowd.keyOf(id) ?? fanKey(undefined, undefined, id), send); }
     n.partyHost = this.partyHost;
@@ -391,10 +390,11 @@ export class Match {
     if (counts[team] >= this.teamSize) return "Phòng đã đầy";
     const p: Player = {
       id, name: name.slice(0, 16) || "Thú", team, animal: ANIMALS[animal] ? animal : "bear", bot, send,
-      input: { ...EMPTY_INPUT }, prev: { ...EMPTY_INPUT }, edge: { jump: false, punch: false, grab: false, dive: false }, groundedAt: 0, inQ: [], jumpBufUntil: 0, colliderScale: 1, carry: 0, stunImmuneUntil: 0, treasure: null, passCd: 0, ready: bot, stamina: 100, dazedUntil: 0,
+      input: { ...EMPTY_INPUT }, prev: { ...EMPTY_INPUT }, edge: { jump: false, punch: false, grab: false, dive: false, skill: false }, groundedAt: 0, inQ: [], jumpBufUntil: 0, colliderScale: 1, carry: 0, stunImmuneUntil: 0, treasure: null, passCd: 0, ready: bot, stamina: 100, dazedUntil: 0,
       dmgLog: [], deadUntil: 0, punchCd: 0, punchAnimUntil: 0, diveCd: 0, diveUntil: 0, diveHit: new Set(), jumpsUsed: 0,
       grabTarget: null, grabbedBy: null, grabStart: 0, stealProgress: 0, stealVault: -1, stealWarned: false, markedUntil: 0,
       shieldUsed: false, botMem: {}, lastInputAt: 0, hist: [], invisUntil: 0, weaponHits: 0, weaponKind: "fish", mst: emptyCh(), panUntil: 0, lastHit: null, batAt: 0, batMul: 1, safe: null, hang: null, hangCd: 0, floatUntil: 0, cloneCd: 0,
+      skillCdUntil: 0, skillBuffUntil: 0, skillSpeedMul: 1,
     };
     this.players.set(id, p);
     this.broadcastLobby();
@@ -432,7 +432,7 @@ export class Match {
     if (this.state !== "lobby") return;
     this.broadcast({
       t: "lobby", code: this.code, mode: this.mode, map: this.map.id, host: this.hostId,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, ready: p.ready })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar, ready: p.ready })),
       room: this.settings(), locked: this.locked, spectators: this.spectators.size,
     });
   }
@@ -513,6 +513,11 @@ export class Match {
   sendStartTo(send: (m: S2C) => void) {
     if (this.state !== "playing") return;
     send({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night });
+    if (this.leverMask) send({ t: "levers", mask: this.leverMask });
+    if (this.bountyIds.size) send({ t: "bounty", ids: [...this.bountyIds] });
+    if (this.guns.length || this.holders.size) {
+      send({ t: "foam", guns: this.guns.map((g) => [g.x, g.y, g.z]), proj: this.foamProj.map((b) => [b.x, b.y, b.z]), held: [...this.holders].map(([id, h]) => ({ id, ammo: h.ammo })) });
+    }
   }
   resync(p: Player) {
     this.broadcastLobby();
@@ -583,6 +588,8 @@ export class Match {
     this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night });
     this.broadcast({ t: "levers", mask: 0 });
     if (ECON.ambientCoins) { this.spawnCoinWave(); this.nextCoinWave = ECON.coinWaveEverySec; }
+    // Đợt 1 (mới vào trận): luôn mở vote 5 Lõi Map và đóng băng trận 20s
+    if (!process.env.NO_START_AUG) this.openAugVote("map");
     // Test nhanh: DEBUG_AUGS=M04,M13,S10 → bật sẵn các lõi này cho mọi đội từ đầu trận
     const dbg = (process.env.DEBUG_AUGS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     for (const id of dbg) {
@@ -790,16 +797,24 @@ export class Match {
   // ---------- Vòng lặp ----------
   private tick(dt: number) {
     if (this.state !== "playing") return;
+    // Đóng băng hoàn toàn trận đấu khi đang mở bảng Chọn Lõi (không tính vào thời gian chơi)
+    if (this.aug) {
+      this.aug.remSec -= dt;
+      if (this.aug.remSec <= 0) this.closeAugVote();
+      this.snapAcc += dt;
+      if (this.snapAcc >= 1 / SNAPSHOT_HZ) { this.snapAcc = 0; this.sendSnapshot(); }
+      return;
+    }
     this.time += dt;
     const g = this.time < this.flipUntil ? 5 : PHYS.gravity * this.mapStats.gravityMul * (this.map.gravityMul ?? 1) * (this.activeEvents.has("low_grav") ? 0.5 : 1);
     this.world.gravity = { x: 0, y: g, z: 0 };
 
     for (const p of this.players.values()) {
       if (!p.bot) this.nextInput(p);
-      if (p.bot) { p.input = botThink(this, p); p.edge = { jump: p.input.jump && !p.prev.jump, punch: p.input.punch && !p.prev.punch, grab: p.input.grab && !p.prev.grab, dive: p.input.dive && !p.prev.dive }; }
+      if (p.bot) { p.input = botThink(this, p); p.edge = { jump: p.input.jump && !p.prev.jump, punch: p.input.punch && !p.prev.punch, grab: p.input.grab && !p.prev.grab, dive: p.input.dive && !p.prev.dive, skill: !!p.input.skill && !p.prev.skill }; }
       this.updatePlayer(p, dt);
       p.prev = { ...p.input };
-      p.edge = { jump: false, punch: false, grab: false, dive: false };
+      p.edge = { jump: false, punch: false, grab: false, dive: false, skill: false };
     }
     for (const p of this.players.values()) { // chặn vận tốc bất thường (cộng dồn xung lực): lên tối đa 32 m/s, tổng 45 m/s
       if (!p.body) continue;
@@ -877,6 +892,7 @@ export class Match {
       if (p.treasure != null) this.tr.lost(p);
       if (bountyOut && killer) this.bountyKill(p, killer, p.safe ? [p.safe[0], p.safe[1] + 0.3, p.safe[2]] : [this.pos(killer).x, this.pos(killer).y, this.pos(killer).z]);
       p.weaponHits = 0; p.panUntil = 0; p.batAt = 0; p.lastHit = null; // vũ khí không mang sang mạng sau
+      this.holders.delete(p.id); // rơi khỏi map → bỏ súng xốp để súng có thể hồi lại
       p.carry = 0;
       this.releaseGrab(p, false);
       p.deadUntil = this.time + PHYS.ringOutRespawn * st.respawnMul * (passive(p.animal).respawnMul ?? 1);
@@ -889,6 +905,11 @@ export class Match {
       body.lockRotations(true, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
       body.setTranslation({ x: t.x, y: t.y + 0.4, z: t.z }, true);
+      if (st.dazeCounter) {
+        p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + 2.5);
+        p.skillBuffUntil = Math.max(p.skillBuffUntil, this.time + 2.5);
+        p.skillSpeedMul = Math.max(p.skillSpeedMul, 1.2);
+      }
     }
     if (this.time < p.floatUntil) {
       const fv = body.linvel();
@@ -897,7 +918,7 @@ export class Match {
     body.setLinearDamping(this.isDazed(p) ? 1.5 : 0);
     if (this.isDazed(p) || p.grabbedBy) {
       if (p.hang) { p.hang = null; p.hangCd = this.time + LEDGE.cooldown; } // bị choáng / bị người khác chộp kéo → rơi
-      p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * (passive(p.animal).staminaRegen ?? 1) * dt);
+      p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * st.staminaRegenMul * (passive(p.animal).staminaRegen ?? 1) * dt);
       return;
     }
 
@@ -920,7 +941,7 @@ export class Match {
           p.edge.jump = false; // cú nhấn nhảy đã dùng để leo, không nhảy thêm trong cùng tick (nguyên nhân lệch 0.6 m)
           this.emit("jump", this.pos(p), p.id); p.mst.climbs++;
         } else {
-          p.stamina -= LEDGE.staminaPerSec * dt;
+          p.stamina -= (LEDGE.staminaPerSec / st.ledgeMul) * dt;
           body.setTranslation({ x: h.x, y: h.y, z: h.z }, true);
           body.setLinvel({ x: 0, y: 0, z: 0 }, true);
           p.punchCd -= dt;
@@ -928,15 +949,16 @@ export class Match {
         }
       } else if (!grounded && inp.grab && this.time >= p.hangCd && p.treasure == null && !p.grabTarget && v0y(body) < 1.5) {
         const h = this.findLedge(p, t, fx, fz);
-        if (h) { p.hang = { ...h, until: this.time + LEDGE.hangSec }; body.setTranslation({ x: h.x, y: h.y, z: h.z }, true); body.setLinvel({ x: 0, y: 0, z: 0 }, true); p.edge.grab = false; return; }
+        if (h) { p.hang = { ...h, until: this.time + LEDGE.hangSec * st.ledgeMul }; body.setTranslation({ x: h.x, y: h.y, z: h.z }, true); body.setLinvel({ x: 0, y: 0, z: 0 }, true); p.edge.grab = false; return; }
       }
     }
     const running = inp.run && p.stamina > 5 && (inp.mx || inp.mz);
     if (running) p.stamina -= STAMINA.run * dt;
-    else if (!p.grabTarget) p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * (passive(p.animal).staminaRegen ?? 1) * dt);
-    const herd = st.herd && this.teammateNear(p, t, 36) ? 1.15 : 1;
+    else if (!p.grabTarget) p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * st.staminaRegenMul * (passive(p.animal).staminaRegen ?? 1) * dt);
+    const herd = st.herd && this.teammateNear(p, t, 49) ? 1.18 : 1;
     const burden = this.tr.burdenOf(p);
-    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden); // công thức dùng chung với client
+    const skillMul = this.time < p.skillBuffUntil ? p.skillSpeedMul : 1;
+    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden) * skillMul; // công thức dùng chung với client
     const v = body.linvel();
     const ze = this.map.zones.length ? zoneEffect(this.map.zones, t.x, t.y - 0.95 * p.colliderScale, t.z) : null; // băng chuyền / sông / bệ nhảy / ống gió
     let tvx = inp.mx * speed + (ze ? ze.px : 0), tvz = inp.mz * speed + (ze ? ze.pz : 0);
@@ -972,7 +994,7 @@ export class Match {
     // ---- Đấm ----
     p.punchCd -= dt;
     if (p.edge.punch && p.punchCd <= 0 && p.treasure == null && !this.holders.has(p.id)) { // ôm rương: hai tay bận, không đấm được
-      p.punchCd = PHYS.punchCooldown;
+      p.punchCd = PHYS.punchCooldown * st.punchCdMul;
       p.punchAnimUntil = this.time + 0.2;
       const still = Math.abs(inp.mx) + Math.abs(inp.mz) < 0.1;
       let mul = st.knockbackMul * (p.animal === "bear" && still ? 1.1 : 1);
@@ -983,20 +1005,40 @@ export class Match {
         this.emit("throw", t, p.id);
         return;
       }
-      if (p.weaponHits > 0) { // vũ khí cận chiến từ thùng: cá khô ×1.6, gậy bóng chày ×2 (vung chậm 0.3s)
-        mul *= WEAPONS[p.weaponKind === "bat" ? "bat" : "fish"].mul;
+      let upMul = 1;
+      let bonusDaze = 0;
+      if (p.weaponHits > 0) { // vũ khí cận chiến từ thùng (Party Animals style)
+        const wk = p.weaponKind;
         p.weaponHits--; // mỗi lần vung đều mất một lượt, kể cả khi hụt
-        if (p.weaponKind === "bat") { p.batAt = this.time + WEAPONS.bat.windup; p.batMul = mul; p.punchCd += WEAPONS.bat.windup; p.punchAnimUntil = p.batAt + 0.2; p.invisUntil = 0; return; }
+        mul *= st.weaponMul;
+        if (wk === "bat") {
+          mul *= WEAPONS.bat.mul;
+          p.batAt = this.time + WEAPONS.bat.windup; p.batMul = mul; p.punchCd += WEAPONS.bat.windup; p.punchAnimUntil = p.batAt + 0.2; p.invisUntil = 0; return;
+        } else if (wk === "hammer") {
+          mul *= WEAPONS.hammer.mul;
+          p.batAt = this.time + WEAPONS.hammer.windup; p.batMul = mul; p.punchCd += WEAPONS.hammer.windup; p.punchAnimUntil = p.batAt + 0.24; p.invisUntil = 0; return;
+        } else if (wk === "shovel") {
+          mul *= WEAPONS.shovel.mul; upMul = WEAPONS.shovel.upPop;
+        } else if (wk === "lollipop") {
+          mul *= WEAPONS.lollipop.mul; p.punchCd = WEAPONS.lollipop.cd * st.punchCdMul;
+        } else if (wk === "plunger") {
+          mul *= WEAPONS.plunger.mul; bonusDaze = WEAPONS.plunger.bonusDaze;
+        } else {
+          mul *= WEAPONS.fish.mul;
+        }
       }
       p.invisUntil = 0; // đấm thì lộ (Bóng Đêm)
-      this.resolvePunch(p, fwd, mul, grounded);
+      this.resolvePunch(p, fwd, mul, grounded, upMul, bonusDaze);
     }
-    if (p.batAt > 0 && this.time >= p.batAt) { p.batAt = 0; this.resolvePunch(p, { x: Math.sin(inp.yaw), z: Math.cos(inp.yaw) }, p.batMul, grounded); }
+    if (p.batAt > 0 && this.time >= p.batAt) {
+      p.batAt = 0;
+      this.resolvePunch(p, { x: Math.sin(inp.yaw), z: Math.cos(inp.yaw) }, p.batMul, grounded, p.weaponKind === "hammer" ? 1.45 : 1);
+    }
 
     // ---- Lặn (dive) ----
     p.diveCd -= dt;
     if (p.edge.dive && p.diveCd <= 0 && p.stamina > 10) {
-      p.diveCd = PHYS.diveCooldown;
+      p.diveCd = PHYS.diveCooldown * st.diveCdMul;
       p.diveUntil = this.time + 0.5;
       p.diveHit.clear();
       p.stamina -= 10;
@@ -1030,8 +1072,78 @@ export class Match {
     }
     if (!inp.grab && p.prev.grab && p.grabTarget) this.releaseGrab(p, true);
 
+    // ---- Kỹ năng chủ động đặc trưng của thú (F) ----
+    if (p.edge.skill && this.time >= p.skillCdUntil) {
+      this.castAnimalSkill(p, t, fwd);
+    }
+
     // ---- Tương tác két ----
     this.updateVaultInteraction(p, dt);
+  }
+
+  /** Kích hoạt kỹ năng đặc trưng của thú (có hồi chiêu, gửi đồng bộ skillCd về client) */
+  private castAnimalSkill(p: Player, t: Vec3, fwd: { x: number; z: number }) {
+    const sk = ANIMAL_SKILLS[p.animal];
+    if (!sk) return;
+    const cd = +(sk.cd * this.teamStats[p.team].skillCdMul * this.mapStats.mapSkillCdMul).toFixed(2);
+    p.skillCdUntil = this.time + cd;
+    if (!p.bot) p.send({ t: "skillCd", readyAt: p.skillCdUntil, cd });
+    this.broadcast({ t: "skillFx", id: p.id, animal: p.animal, at: [t.x, t.y, t.z], dir: [fwd.x, fwd.z] });
+    const body = p.body!;
+    if (sk.stamina) p.stamina = Math.min(this.staminaMax(p), p.stamina + sk.stamina);
+    if (sk.dur && sk.speedMul) { p.skillBuffUntil = this.time + sk.dur; p.skillSpeedMul = sk.speedMul; }
+    if (sk.kind === "stealth") {
+      p.invisUntil = Math.max(p.invisUntil, this.time + (sk.dur ?? 2.4));
+      this.emit("pop", t, p.id);
+    } else if (sk.kind === "shield") {
+      p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + (sk.dur ?? 2.5));
+      this.emit("shield", t, p.id);
+    } else if (sk.kind === "heal") {
+      const r2 = (sk.radius ?? 8) ** 2;
+      for (const ally of this.players.values()) {
+        if (ally.team !== p.team || !ally.body || this.isDead(ally)) continue;
+        if (dist2(this.pos(ally), t) > r2) continue;
+        ally.stamina = this.staminaMax(ally);
+        if (ally.dazedUntil > this.time) ally.dazedUntil = this.time;
+        ally.stunImmuneUntil = Math.max(ally.stunImmuneUntil, this.time + 1.2);
+      }
+      this.emit("shield", t, p.id);
+    } else if (sk.kind === "leap") {
+      const vx = fwd.x * (sk.dashSpeed ?? 12);
+      const vz = fwd.z * (sk.dashSpeed ?? 12);
+      body.setLinvel({ x: vx, y: sk.leapY ?? 9.5, z: vz }, true);
+      p.groundedAt = -9;
+      p.diveUntil = Math.max(p.diveUntil, this.time + 0.42);
+      this.emit("jump", t, p.id);
+    } else if (sk.kind === "dash") {
+      const sp = sk.dashSpeed ?? 15;
+      if (sk.dur && !sk.speedMul) p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + sk.dur);
+      body.setLinvel({ x: fwd.x * sp, y: Math.max(body.linvel().y, 2.2), z: fwd.z * sp }, true);
+      p.diveUntil = Math.max(p.diveUntil, this.time + 0.42);
+      this.emit("jump", t, p.id);
+    } else {
+      // slam / roar
+      this.emit(sk.kind === "slam" ? "hit" : "pop", t, p.id, sk.force ?? 600);
+    }
+    // Tác động diện rộng lên địch (nếu kỹ năng có radius + force)
+    if (sk.radius && sk.force) {
+      const r2 = sk.radius * sk.radius;
+      const forwardBias = sk.kind === "dash" || sk.kind === "leap";
+      const cx = forwardBias ? t.x + fwd.x * 1.5 : t.x;
+      const cz = forwardBias ? t.z + fwd.z * 1.5 : t.z;
+      for (const o of this.players.values()) {
+        if (o === p || o.team === p.team || !o.body || this.isDead(o)) continue;
+        const ot = this.pos(o);
+        const dx = ot.x - cx, dz = ot.z - cz;
+        const dd = dx * dx + dz * dz;
+        if (dd > r2 || Math.abs(ot.y - t.y) > 2.6) continue;
+        const len = Math.sqrt(dd) || 1;
+        const dir = sk.kind === "dash" ? fwd : { x: dx / len, z: dz / len };
+        if (this.hit(p, o, dir, sk.force, sk.up ?? 1.2) && sk.daze) {
+          this.daze(o, p, sk.daze);
+        }
+      }
+    }
   }
 
   /** M5: có đồng đội còn sống trong bán kính² `r2` không (không cấp phát mảng tạm) */
@@ -1062,12 +1174,12 @@ export class Match {
   findLedge(p: Player, t: { x: number; y: number; z: number }, fx: number, fz: number) {
     return findLedgeShared(this.map.boxes, t.x, t.y, t.z, p.colliderScale, fx, fz);
   }
-  /** Tìm mục tiêu trước mặt và tung đòn (dùng cho cú đấm thường và cú vung gậy sau độ trễ) */
-  private resolvePunch(p: Player, fwd: { x: number; z: number }, mul: number, grounded: boolean) {
+  /** Tìm mục tiêu trước mặt và tung đòn (dùng cho cú đấm thường và các vũ khí cận chiến) */
+  private resolvePunch(p: Player, fwd: { x: number; z: number }, mul: number, grounded: boolean, upMul = 1, bonusDaze = 0) {
     const target = this.findInFront(p, fwd, PHYS.punchRange * p.colliderScale, true);
     this.stats.punches++;
     if (!target) return;
-    if (!this.hit(p, target, fwd, PHYS.punchImpulse * mul, 1)) return;
+    if (!this.hit(p, target, fwd, PHYS.punchImpulse * mul, upMul, bonusDaze)) return;
     // Vùng trúng theo độ cao tương đối tại thời điểm đã tua (hitbox đầu/thân/chân)
     const tp = poseAt(target.hist, rewindTime(this.time, p.viewTime)) ?? this.pos(target);
     const zone = hitZone(this.pos(p).y, tp.y, target.colliderScale, !grounded && p.body!.linvel().y < 0);
@@ -1076,7 +1188,7 @@ export class Match {
       else if (zone === "legs") { this.daze(target, p, 0.3); this.stats.legHits++; }
     }
   }
-  private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number) {
+  private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number, bonusDaze = 0) {
     if (this.isDead(to)) return false;
     // Chảo: đỡ 1 cú từ phía trước, phản choáng người đánh
     if (this.time < to.panUntil && from.team !== to.team) {
@@ -1091,18 +1203,18 @@ export class Match {
     }
     const b = to.body!;
     const m = b.mass();
-    const dv = (force * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1)) / m; // nội tại: lực đẩy gây ra / nhận vào
+    const dv = (force * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1) * this.teamStats[to.team].knockTakenMul) / m; // nội tại & lõi: lực đẩy gây ra / nhận vào
     const v = b.linvel();
     b.setLinvel({ x: v.x + dir.x * dv, y: Math.max(v.y, 0) + 2.5 * up, z: v.z + dir.z * dv }, true);
     this.emit("hit", b.translation(), to.id, Math.round(force));
     if (from.team === to.team) return true; // đồng đội: đẩy được nhưng không gây daze
     if (this.teamStats[to.team].clone && to.treasure != null && this.time >= to.cloneCd) {
-      to.cloneCd = this.time + 30;
+      to.cloneCd = this.time + 25;
       const tp = this.pos(to);
       this.decoys.push({ id: `decoy-${to.id}-${Math.floor(this.time)}`, src: to, x: tp.x + 0.8, y: tp.y, z: tp.z + 0.8, until: this.time + 6 });
     }
     to.lastHit = { id: from.id, t: this.time };
-    to.dmgLog.push({ t: this.time, f: force });
+    to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
     to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
     const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
     if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
@@ -1252,7 +1364,7 @@ export class Match {
         this.toastAll(`🚨 Đội ${TEAM_NAMES[p.team]} đang cướp két Đội ${TEAM_NAMES[near]}!`, "warn");
       }
     }
-    const speed = (p.animal === "cat" ? 1.2 : 1) * (passive(p.animal).stealMul ?? 1) * (this.teamStats[p.team].vaultStealPct / ECON.stealPct);
+    const speed = (p.animal === "cat" ? 1.2 : 1) * (passive(p.animal).stealMul ?? 1) * this.teamStats[p.team].vaultStealMul * (this.teamStats[p.team].vaultStealPct / ECON.stealPct);
     p.stealProgress += (dt * speed) / (OBJECTIVE.stealHoldSec * this.teamStats[near].vaultDefenseMul);
     p.stealVault = near;
     if (p.stealProgress >= 1) {
@@ -1261,7 +1373,8 @@ export class Match {
         this.stats.steals++; p.mst.steals++; this.mark("steal", p.team, p.name);
         this.emit("steal", t, p.id, 1);
         if (p.animal !== "fox") p.markedUntil = this.time + ECON.thiefMarkSec;
-        if (this.teamStats[p.team].stealth) p.invisUntil = this.time + 3;
+        if (this.teamStats[p.team].stealth) p.invisUntil = Math.max(p.invisUntil, this.time + 3.5);
+        if (this.teamStats[p.team].stealShield) p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + 2.0);
         if (!p.bot) p.send({ t: "toast", msg: "💰 Cướp được 1 Kho Báu! Ôm về base mình và bán (đứng trong vòng bán)!", kind: "good" });
       }
     }
@@ -1380,29 +1493,17 @@ export class Match {
   // ---------- Lõi (augment) ----------
   // DEMO_FAST=1: dồn timeline cho buổi demo 3 phút (lõi ở 5s/25s/45s, sự kiện ở 12s/35s/55s)
   // Trận thường: chia đều 3 giai đoạn theo thời lượng trận (15% / 45% / 75%, tối thiểu 30s cho giai đoạn 1)
-  private getPhaseTimes(): number[] {
-    if (process.env.DEMO_FAST) return [5, 25, 45];
-    const d = this.durationSec || 300;
-    if (d === 300) return PHASE_TIMES_SEC;
-    return [Math.max(30, Math.round(d * 0.15)), Math.round(d * 0.45), Math.round(d * 0.75)];
-  }
   private eventTimes = process.env.DEMO_FAST ? [12, 35, 55] : EVENT_TIMES_SEC;
 
   private updateVotes() {
-    const pt = this.getPhaseTimes();
-    if (!this.aug && this.phaseIdx < 3 && this.time >= pt[this.phaseIdx]) this.openAugVote((this.phaseIdx + 1) as 1 | 2 | 3);
-    if (this.aug && this.time >= this.aug.endsAt) this.closeAugVote();
-    if (!this.ev && this.evIdx < this.eventTimes.length && this.time >= this.eventTimes[this.evIdx]) this.openEventVote();
+    // Sự kiện Hỗn loạn đã được thay thế hoàn toàn bởi hệ thống 50 Lõi (5 thẻ đóng băng trận)
     if (this.ev && !this.ev.closing && this.time >= this.ev.endsAt) void this.closeEventVote();
   }
 
-  private rollTier(phase: 1 | 2 | 3): Tier {
-    const odds = PHASE_TIER_ODDS[phase];
-    let r = this.rand();
-    for (const tier of ["silver", "gold", "diamond"] as Tier[]) {
-      if ((r -= odds[tier]) < 0) return tier;
-    }
-    return "gold";
+  /** Gọi ngay sau khi bất kỳ đội nào bán thành công 1 Kho Báu (mà trận chưa kết thúc) → mở đợt vote 5 lõi cùng bậc */
+  onTreasureSold() {
+    if (this.state !== "playing" || this.aug || this.phaseIdx >= AUGMENT_MAX_ROUNDS) return;
+    this.openAugVote();
   }
 
   private pick<T>(arr: T[], n: number): T[] {
@@ -1414,32 +1515,53 @@ export class Match {
     return a.slice(0, n);
   }
 
-  private openAugVote(phase: 1 | 2 | 3) {
+  private buildAugTally(): Record<string, number> {
+    const tally: Record<string, number> = {};
+    if (!this.aug) return tally;
+    for (const c of this.aug.cards) tally[c.id] = 0;
+    for (const cid of this.aug.votes.values()) tally[cid] = (tally[cid] ?? 0) + 1;
+    return tally;
+  }
+
+  openAugVote(forcedTier?: AugmentTier) {
+    if (this.phaseIdx >= AUGMENT_MAX_ROUNDS) return;
     this.phaseIdx++;
-    const tier = this.rollTier(phase);
-    const avail = AUGMENTS.filter((a) => !this.usedAug.has(a.id));
-    const order = (a: AugmentDef) => (a.tier === tier ? 0 : 1); // ưu tiên đúng bậc, thiếu thì lấy bậc khác
-    const S = this.pick(avail.filter((a) => a.scope === "team"), 99).sort((x, y) => order(x) - order(y)).slice(0, 2);
-    const M = this.pick(avail.filter((a) => a.scope === "map"), 99).sort((x, y) => order(x) - order(y)).slice(0, 1);
-    const cards = [...S, ...M];
-    if (!cards.length) return;
-    this.aug = { phase, cards, endsAt: this.time + AUGMENT_VOTE_SEC, votes: new Map() };
-    const view: CardView[] = cards.map(({ id, name, tier, scope, desc }) => ({ id, name, tier, scope, desc }));
-    this.broadcast({ t: "augVote", phase, tier, cards: view, endsAt: AUGMENT_VOTE_SEC });
-    // bot vote ngẫu nhiên
-    for (const p of this.players.values()) if (p.bot) {
-      this.voteAug(p.id, this.pick(S, 1)[0]?.id);
-      if (M.length && this.rand() < 0.5) this.voteAug(p.id, M[0].id);
+    const tier: AugmentTier = forcedTier ?? (["silver", "gold", "diamond"] as const)[Math.floor(this.rand() * 3)];
+    const pool = AUGMENTS.filter((a) => a.tier === tier);
+    const fresh = pool.filter((a) => !this.usedAug.has(a.id));
+    let cards = this.pick(fresh, AUGMENT_CARDS_PER_ROUND);
+    if (cards.length < AUGMENT_CARDS_PER_ROUND) {
+      const extra = this.pick(pool.filter((a) => !cards.some((c) => c.id === a.id)), AUGMENT_CARDS_PER_ROUND - cards.length);
+      cards = [...cards, ...extra];
     }
+    if (!cards.length) return;
+    this.aug = { phase: this.phaseIdx, tier, cards, remSec: AUGMENT_VOTE_SEC, votes: new Map() };
+    // Bot vote ngẫu nhiên ngay trong 5 thẻ
+    for (const p of this.players.values()) if (p.bot) {
+      const pick = cards[Math.floor(this.rand() * cards.length)];
+      if (pick) this.aug.votes.set(p.id, pick.id);
+    }
+    const tally = this.buildAugTally();
+    const view: CardView[] = cards.map(({ id, name, tier: t, scope, icon, desc }) => ({ id, name, tier: t, scope, icon, desc }));
+    this.broadcast({ t: "augVote", phase: this.phaseIdx, tier, cards: view, endsAt: AUGMENT_VOTE_SEC, tally });
+    // Nếu không có người chơi thật (chỉ có bot) → chốt ngay
+    if (this.humans().length === 0) this.closeAugVote();
   }
 
   voteAug(pid: string, cardId?: string) {
     if (!this.aug || !cardId) return;
+    const p = this.players.get(pid);
+    if (!p) return;
     const card = this.aug.cards.find((c) => c.id === cardId);
     if (!card) return;
-    const v = this.aug.votes.get(pid) ?? {};
-    if (card.scope === "team") v.s = cardId; else v.m = v.m === cardId ? undefined : cardId; // thẻ môi trường: bấm lần nữa để bỏ
-    this.aug.votes.set(pid, v);
+    this.aug.votes.set(pid, cardId);
+    const tally = this.buildAugTally();
+    this.broadcast({ t: "augTally", tally });
+    // Đủ 100% người chơi thật đã vote → đóng bảng chọn lõi và tiếp tục trận ngay
+    const humans = this.humans();
+    if (humans.length > 0 && humans.every((h) => this.aug!.votes.has(h.id))) {
+      this.closeAugVote();
+    }
   }
 
   private lowestTeam() {
@@ -1450,39 +1572,36 @@ export class Match {
   private closeAugVote() {
     const a = this.aug!;
     this.aug = null;
-    const tally: Record<string, number> = {};
+    const tally = this.buildAugTally();
     const teamPicks = Array<string | null>(this.teamCount).fill(null);
-    const S = a.cards.filter((c) => c.scope === "team");
-    const M = a.cards.filter((c) => c.scope === "map");
-    // Thẻ S: quyết định trong nội bộ từng đội
-    for (let team = 0; team < this.teamCount; team++) {
-      const count = new Map<string, number>();
-      for (const [pid, v] of a.votes) if (v.s && this.players.get(pid)?.team === team) count.set(v.s, (count.get(v.s) ?? 0) + 1);
-      const max = Math.max(0, ...count.values());
-      const top = max ? [...count].filter(([, n]) => n === max).map(([id]) => id) : S.map((c) => c.id);
-      teamPicks[team] = top.length ? this.pick(top, 1)[0] : null;
+    let mapPick: string | null = null;
+    if (a.tier === "map") {
+      // Đợt 1 (Lõi Map): cả phòng cùng vote 5 lõi map → lõi nhiều phiếu nhất thắng (hòa ưu tiên đội thấp điểm)
+      const counts = new Map<string, number>();
+      const lowVotes = new Set<string>();
+      const low = this.lowestTeam();
+      for (const [pid, cid] of a.votes) {
+        counts.set(cid, (counts.get(cid) ?? 0) + 1);
+        if (this.players.get(pid)?.team === low) lowVotes.add(cid);
+      }
+      const max = Math.max(0, ...counts.values());
+      const top = max ? [...counts].filter(([, n]) => n === max).map(([id]) => id) : a.cards.map((c) => c.id);
+      const lowTop = top.filter((id) => lowVotes.has(id));
+      mapPick = this.pick(lowTop.length ? lowTop : top, 1)[0] ?? a.cards[0].id;
+      const mdef = AUGMENTS.find((x) => x.id === mapPick);
+      if (mdef) { this.mapMods.push(...mdef.modifiers); this.usedAug.add(mdef.id); }
+    } else {
+      // Các đợt Bạc/Vàng/Kim Cương: mỗi đội nhận lõi có nhiều phiếu nhất trong đội mình
+      for (let team = 0; team < this.teamCount; team++) {
+        const count = new Map<string, number>();
+        for (const [pid, cid] of a.votes) if (this.players.get(pid)?.team === team) count.set(cid, (count.get(cid) ?? 0) + 1);
+        const max = Math.max(0, ...count.values());
+        const top = max ? [...count].filter(([, n]) => n === max).map(([id]) => id) : a.cards.map((c) => c.id);
+        teamPicks[team] = top.length ? this.pick(top, 1)[0] : null;
+        const def = AUGMENTS.find((x) => x.id === teamPicks[team]);
+        if (def) { this.teamMods[team].push(...def.modifiers); this.usedAug.add(def.id); }
+      }
     }
-    // Thẻ M: toàn lobby; hòa → ưu tiên ý đội đang thấp điểm nhất
-    const mCount = new Map<string, number>();
-    const lowVotes = new Set<string>();
-    const low = this.lowestTeam();
-    for (const [pid, v] of a.votes) if (v.m) {
-      mCount.set(v.m, (mCount.get(v.m) ?? 0) + 1);
-      if (this.players.get(pid)?.team === low) lowVotes.add(v.m);
-    }
-    // Chỉ 1 thẻ môi trường: áp dụng khi ≥ nửa số người chơi thật bỏ phiếu; hòa nửa-nửa → theo đội đang thấp điểm
-    const humans = [...this.players.values()].filter((p) => !p.bot).length;
-    const yes = M[0] ? (mCount.get(M[0].id) ?? 0) : 0;
-    const mapPick = M[0] && humans > 0 && (yes * 2 > humans || (yes * 2 === humans && lowVotes.has(M[0].id))) ? M[0].id : null;
-    for (const [id, n] of [...mCount]) tally[id] = n;
-
-    for (let team = 0; team < this.teamCount; team++) {
-      const def = AUGMENTS.find((x) => x.id === teamPicks[team]);
-      if (def) this.teamMods[team].push(...def.modifiers);
-    }
-    const mdef = AUGMENTS.find((x) => x.id === mapPick);
-    if (mdef) this.mapMods.push(...mdef.modifiers);
-    for (const c of a.cards) this.usedAug.add(c.id);
     this.recomputeStats();
     this.broadcast({ t: "augResult", phase: a.phase, teamPicks, mapPick, tally });
   }
@@ -1634,6 +1753,31 @@ export class Match {
     }
   }
 
+  /** Tìm mặt sàn hợp lệ để đặt thùng vũ khí tại (x, z); trả về null nếu bị chướng ngại vật (tượng, tường, trụ) che kín */
+  private crateSurfaceY(x: number, z: number): number | null {
+    let ground = -Infinity;
+    for (const b of this.map.boxes) {
+      if (b.ghost) continue;
+      const hx = b.size[0] / 2, hz = b.size[2] / 2;
+      if (Math.abs(x - b.pos[0]) > hx || Math.abs(z - b.pos[2]) > hz) continue;
+      const top = b.pos[1] + b.size[1] / 2;
+      if (b.kind === "floor" || b.kind === "dock" || b.kind === "island" || b.kind === "bridge") {
+        if (top > ground) ground = top;
+      }
+    }
+    if (!Number.isFinite(ground)) return null;
+    // Từ chối nếu có khối rắn (tường/trụ/bục cao) chiếm ngay trên vị trí (x, z)
+    for (const b of this.map.boxes) {
+      if (b.ghost || b.kind === "floor" || b.kind === "dock" || b.kind === "island" || b.kind === "bridge") continue;
+      if (Math.abs(x - b.pos[0]) < b.size[0] / 2 + 0.55 && Math.abs(z - b.pos[2]) < b.size[2] / 2 + 0.55) {
+        const bot = b.pos[1] - b.size[1] / 2;
+        const top = b.pos[1] + b.size[1] / 2;
+        if (bot < ground + 1.8 && top > ground + 0.1) return null;
+      }
+    }
+    return ground;
+  }
+
   // ---------- Cơ chế của lõi Môi trường + lõi đặc biệt ----------
   private updateAugmentMechanics(dt: number) {
     const ms = this.mapStats;
@@ -1650,13 +1794,29 @@ export class Match {
     // M05 Thùng gỗ
     if (ms.crates && this.time >= this.nextCrate) {
       this.nextCrate = this.time + 40;
-      for (const sp of this.map.coinSpawns.slice(4, 8)) this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [sp[0], sp[1] + 0.2, sp[2]], born: this.time });
+      for (const sp of this.map.coinSpawns.slice(4, 8)) {
+        const gy = this.crateSurfaceY(sp[0], sp[2]);
+        if (gy !== null) this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [sp[0], gy + 0.55, sp[2]], born: this.time });
+      }
     }
-    // V4 §3.6: thùng vũ khí xuất hiện đều (không cần thẻ Thùng Gỗ), tối đa 1 thùng cùng lúc
+    // V4 §3.6: thùng vũ khí rơi đều đặn (MP02 Mưa Vũ Khí Party: rơi nhanh gấp đôi, tối đa 5 thùng)
     if (!ms.crates && this.time >= this.nextWeaponCrate) {
-      this.nextWeaponCrate = this.time + WEAPONS.crateEverySec;
-      const sp = this.map.coinSpawns[4 + Math.floor(this.rand() * 4)] ?? this.map.coinSpawns[0];
-      if (sp && !this.hazards.some((h) => h.k === "crate")) this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [sp[0], sp[1] + 0.2, sp[2]], born: this.time });
+      const every = ms.crateParty ? WEAPONS.crateEverySec * 0.5 : WEAPONS.crateEverySec;
+      const maxLive = ms.crateParty ? 5 : WEAPONS.crateMaxLive;
+      this.nextWeaponCrate = this.time + every;
+      const liveCrates = this.hazards.filter((h) => h.k === "crate");
+      if (liveCrates.length < maxLive) {
+        const valid = this.map.coinSpawns
+          .map((sp) => ({ sp, gy: this.crateSurfaceY(sp[0], sp[2]) }))
+          .filter((x): x is { sp: [number, number, number]; gy: number } =>
+            x.gy !== null
+            && !liveCrates.some((h) => Math.hypot(h.p[0] - x.sp[0], h.p[2] - x.sp[2]) < 4)
+            && !this.guns.some((g) => Math.hypot(g.x - x.sp[0], g.z - x.sp[2]) < 3));
+        const pick = valid[Math.floor(this.rand() * valid.length)];
+        if (pick) {
+          this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [pick.sp[0], pick.gy + 0.55, pick.sp[2]], born: this.time });
+        }
+      }
     }
     // Bóng nước nổ: choáng vùng quanh điểm rơi (chỉ địch)
     for (let i = this.splashes.length - 1; i >= 0; i--) {
@@ -1681,16 +1841,32 @@ export class Match {
         const p = live.find((p) => !this.isDazed(p) && near(p, h, 1.4));
         if (p) { p.floatUntil = this.time + 3; this.emit("pop", h.p, p.id); h.born = -1; }
       } else if (h.k === "crate") {
-        const p = live.find((p) => !this.isDazed(p) && near(p, h, 1.4) && (h.team === undefined || p.team === h.team || this.time >= (h.exUntil ?? 0)));
+        const p = live.find((p) => !this.isDazed(p) && near(p, h, 1.85 * this.teamStats[p.team].pickupMul) && (h.team === undefined || p.team === h.team || this.time >= (h.exUntil ?? 0)));
         if (p) {
-          const r = this.rand();
-          const kind: WeaponKind = r < 0.3 ? "fish" : r < 0.55 ? "bat" : r < 0.8 ? "pan" : "balloon";
-          p.weaponKind = kind; p.weaponHits = 0; p.panUntil = 0;
-          if (kind === "fish") p.weaponHits = WEAPONS.fish.hits; else if (kind === "bat") p.weaponHits = WEAPONS.bat.hits;
-          else if (kind === "balloon") p.weaponHits = WEAPONS.balloon.shots; else p.panUntil = this.time + WEAPONS.pan.guardSec;
+          const kinds: WeaponKind[] = ["fish", "bat", "pan", "balloon", "shovel", "hammer", "lollipop", "plunger"];
+          const kind = kinds[Math.floor(this.rand() * kinds.length)];
+          const bonus = Math.round(this.teamStats[p.team].weaponHitsAdd);
+          p.weaponKind = kind; p.weaponHits = 0; p.panUntil = 0; p.batAt = 0;
+          if (kind === "fish") p.weaponHits = WEAPONS.fish.hits + bonus;
+          else if (kind === "bat") p.weaponHits = WEAPONS.bat.hits + bonus;
+          else if (kind === "shovel") p.weaponHits = WEAPONS.shovel.hits + bonus;
+          else if (kind === "hammer") p.weaponHits = WEAPONS.hammer.hits + bonus;
+          else if (kind === "lollipop") p.weaponHits = WEAPONS.lollipop.hits + bonus;
+          else if (kind === "plunger") p.weaponHits = WEAPONS.plunger.hits + bonus;
+          else if (kind === "balloon") p.weaponHits = WEAPONS.balloon.shots + bonus;
+          else p.panUntil = this.time + WEAPONS.pan.guardSec;
           this.emit("crate", h.p, p.id); h.born = -1;
-          const msg = { fish: "🐟 Cầm cá khô: 3 cú đấm cực mạnh!", bat: "⚾ Gậy bóng chày: 3 cú hất xa gấp đôi (vung chậm)!", pan: "🍳 Chảo: đỡ 1 cú đấm từ phía trước trong 15s!", balloon: "🎈 Bóng nước: 2 quả, bấm Đấm để ném vòng cung!" }[kind];
-          if (!p.bot) p.send({ t: "toast", msg, kind: "good" });
+          const msg: Record<WeaponKind, string> = {
+            fish: "🐟 Cầm cá khô: 3 cú đấm cực mạnh!",
+            bat: "⚾ Gậy bóng chày: 3 cú hất xa gấp đôi (vung chậm)!",
+            pan: "🍳 Chảo: đỡ 1 cú đấm từ phía trước trong 15s!",
+            balloon: "🎈 Bóng nước: 2 quả, bấm Đấm để ném vòng cung!",
+            shovel: "⛏️ Xẻng sắt: 4 cú hất tung đối thủ lên trời!",
+            hammer: "🔨 Búa tạ: 2 cú nện siêu nặng hất bay cực xa!",
+            lollipop: "🍭 Kẹo mút khổng lồ: 4 cú vung siêu nhanh!",
+            plunger: "🪠 Thông cống: 3 cú gõ gây choáng cực mạnh!",
+          };
+          if (!p.bot) p.send({ t: "toast", msg: msg[kind], kind: "good" });
         }
       } else if (h.k === "tornado") {
         if (this.rand() < dt * 0.5) h.heading! += (this.rand() - 0.5) * 2;
@@ -1706,7 +1882,7 @@ export class Match {
         }
       }
     }
-    this.hazards = this.hazards.filter((h) => h.born >= 0 && (h.k === "tornado" || this.time - h.born < 25));
+    this.hazards = this.hazards.filter((h) => h.born >= 0 && (h.k === "tornado" || this.time - h.born < 45));
 
     // M08 Cầu sập
     if (ms.bridgeCollapse && this.collapsibles.length) {
@@ -1761,10 +1937,10 @@ export class Match {
     const mx = Number.isFinite(i.mx) ? i.mx : 0, mz = Number.isFinite(i.mz) ? i.mz : 0;
     const len = Math.hypot(mx, mz);
     const s = len > 1 ? 1 / len : 1;
-    const step: InputState = { seq: i.seq | 0, mx: mx * s, mz: mz * s, yaw: Number.isFinite(i.yaw) ? i.yaw : 0, by: Number.isFinite(i.by) ? i.by : undefined, jump: !!i.jump, run: !!i.run, punch: !!i.punch, grab: !!i.grab, dive: !!i.dive, interact: !!i.interact, jp: !!i.jp, pp: !!i.pp, gp: !!i.gp, dp: !!i.dp };
+    const step: InputState = { seq: i.seq | 0, mx: mx * s, mz: mz * s, yaw: Number.isFinite(i.yaw) ? i.yaw : 0, by: Number.isFinite(i.by) ? i.by : undefined, jump: !!i.jump, run: !!i.run, punch: !!i.punch, grab: !!i.grab, dive: !!i.dive, interact: !!i.interact, skill: !!i.skill, jp: !!i.jp, pp: !!i.pp, gp: !!i.gp, dp: !!i.dp, sp: !!i.sp };
     if (typeof i.vt === "number" && Number.isFinite(i.vt)) step.vt = i.vt;
     // hàng đợi chặn trên: quá 8 bước thì gộp cờ nhấn của bước cũ nhất vào bước kế tiếp rồi bỏ nó (client chạy nhanh hơn server)
-    if (p.inQ.length >= 8) { const old = p.inQ.shift()!; const nx = p.inQ[0]; if (nx) { nx.jp ||= old.jp; nx.pp ||= old.pp; nx.gp ||= old.gp; nx.dp ||= old.dp; } }
+    if (p.inQ.length >= 8) { const old = p.inQ.shift()!; const nx = p.inQ[0]; if (nx) { nx.jp ||= old.jp; nx.pp ||= old.pp; nx.gp ||= old.gp; nx.dp ||= old.dp; nx.sp ||= old.sp; } }
     p.inQ.push(step);
     p.lastInputAt = this.time;
   }
@@ -1773,7 +1949,7 @@ export class Match {
     const nx = p.inQ.shift();
     if (!nx) return;
     const pv = p.input;
-    p.edge.jump ||= !!nx.jp || (nx.jump && !pv.jump); p.edge.punch ||= !!nx.pp || (nx.punch && !pv.punch); p.edge.grab ||= !!nx.gp || (nx.grab && !pv.grab); p.edge.dive ||= !!nx.dp || (nx.dive && !pv.dive);
+    p.edge.jump ||= !!nx.jp || (nx.jump && !pv.jump); p.edge.punch ||= !!nx.pp || (nx.punch && !pv.punch); p.edge.grab ||= !!nx.gp || (nx.grab && !pv.grab); p.edge.dive ||= !!nx.dp || (nx.dive && !pv.dive); p.edge.skill ||= !!nx.sp || (!!nx.skill && !pv.skill);
     p.input = nx;
     p.viewTime = nx.vt;
   }
@@ -1783,7 +1959,7 @@ export class Match {
       const t = p.body?.translation() ?? { x: 0, y: -50, z: 0 };
       const q = p.body?.rotation() ?? { x: 0, y: 0, z: 0, w: 1 };
       return {
-        id: p.id, name: p.name, team: p.team, animal: p.animal, skin: p.skin, frame: p.frame, fx: p.fx,
+        id: p.id, name: p.name, team: p.team, animal: p.animal, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar,
         p: [+t.x.toFixed(3), +t.y.toFixed(3), +t.z.toFixed(3)] as [number, number, number],
         v: [+(p.body?.linvel().x ?? 0).toFixed(3), +(p.body?.linvel().y ?? 0).toFixed(3), +(p.body?.linvel().z ?? 0).toFixed(3)] as [number, number, number],
         q: [+q.x.toFixed(4), +q.y.toFixed(4), +q.z.toFixed(4), +q.w.toFixed(4)] as [number, number, number, number],
@@ -1807,8 +1983,8 @@ export class Match {
     const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));
     const snap: Snapshot = { t: "snap", time: +this.time.toFixed(4), players, coins, vaults, treasures: this.tr.snapshot(), fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0 };
     // Gói nhị phân (mặc định) — NET_JSON=1 để quay về JSON khi debug
-    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx }));
-    const key = roster.map((r) => `${r.id}:${r.name}:${r.skin ?? ""}:${r.frame ?? ""}:${r.fx ?? ""}`).join("|");
+    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar }));
+    const key = roster.map((r) => `${r.id}:${r.name}:${r.skin ?? ""}:${r.frame ?? ""}:${r.fx ?? ""}:${r.avatar?.length ?? 0}`).join("|");
     const bin = process.env.NET_JSON ? null : encodeSnapshot(snap, roster);
     if (this.rec && bin) { // ghi replay: roster khi đổi, rồi snapshot (ackSeq 0)
       if (this.recKey !== key) { this.recKey = key; this.rec.roster(roster); }

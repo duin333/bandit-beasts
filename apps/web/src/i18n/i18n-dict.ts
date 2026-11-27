@@ -2,6 +2,7 @@
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
 Vào chơi | Play | 开始游戏 | プレイ | 플레이
+Hướng dẫn | Guide | 指南 | ガイド | 가이드
 Tìm phòng | Find room | 查找房间 | ルーム検索 | 방 찾기
 Cửa hàng | Shop | 商店 | ショップ | 상점
 Cài đặt | Settings | 设置 | 設定 | 설정
@@ -43,6 +44,59 @@ Tên bạn | Your name | 你的名字 | あなたの名前 | 내 이름
 Chế độ | Mode | 模式 | モード | 모드
 Nội tại | Passive | 被动技能 | パッシブ | 패시브
 Hiện bản đồ nhỏ | Show minimap | 显示小地图 | ミニマップを表示 | 미니맵 표시
+Bản đồ nhỏ | Minimap | 小地图 | ミニマップ | 미니맵
+FPS & Ping | FPS & Ping | 帧率与延迟 | FPS・Ping | FPS·핑
+Gửi dữ liệu hiệu năng | Share perf data | 发送性能数据 | 性能データ送信 | 성능 데이터 전송
+Ping đồng đội | Team pings | 队友标记 | 味方ピン | 팀 핑
+Nút Ping & Chat nhanh | Ping & quick chat | 标记与快捷聊天 | ピン・定型文 | 핑·빠른 채팅
+Vương miện thưởng | Bounty crown | 悬赏皇冠 | 賞金クラウン | 현상금 왕관
+Killcam khi rơi | Fall killcam | 坠落回放 | 落下キルカム | 낙하 킬캠
+Tuỳ chỉnh bố cục nút | Customize HUD layout | 自定义按键布局 | ボタン配置編集 | 버튼 레이아웃 편집
+Chủ phòng | Host tools | 房主工具 | ホスト機能 | 방장 도구
+Huỷ dự đoán | Cancel predictions | 取消预测 | 予測を中止 | 예측 취소
+Link OBS | OBS link | OBS 链接 | OBS リンク | OBS 링크
+Giảm rung & nháy | Reduce motion | 减少抖动闪烁 | 揺れ・点滅軽減 | 흔들림·깜빡임 줄이기
+Ký hiệu đội (mù màu) | Team symbols (colorblind) | 队伍图标（色盲） | チーム記号（色覚） | 팀 기호 (색약)
+Chế độ một tay | One-hand mode | 单手模式 | 片手モード | 한 손 모드
+Replay ở màn kết thúc · Camera tự do: WASD, Q/E, Shift. | Replay on end screen · Free cam: WASD, Q/E, Shift. | 结算页可看回放 · 自由视角：WASD、Q/E、Shift。 | 結果画面でリプレイ · 自由カメラ: WASD, Q/E, Shift。 | 결과 화면에서 리플레이 · 자유 카메라: WASD, Q/E, Shift.
+Tự chỉnh phân giải | Auto resolution | 自动分辨率 | 自動解像度 | 자동 해상도
+Hiệu ứng màu | Color grading | 色彩效果 | カラー効果 | 색상 효과
+Hạt môi trường | Ambient particles | 环境粒子 | 環境パーティクル | 환경 입자
+Chống nóng (30 FPS) | Cooling (30 FPS) | 防过热（30 帧） | 発熱対策（30FPS） | 발열 방지 (30FPS)
+Vùng chết cần | Stick deadzone | 摇杆死区 | スティック死角 | 스틱 데드존
+Chạm để giữ Chộp | Tap to hold Grab | 点击保持抓取 | タップで掴み維持 | 탭하여 잡기 유지
+Xoay camera: vuốt nửa phải | Camera: swipe right half | 视角：滑动右半屏 | カメラ: 右半分スワイプ | 카메라: 오른쪽 스와이프
+Phím tắt (bấm để đổi) | Keybinds (click to change) | 快捷键（点击修改） | キー設定（クリックで変更） | 단축키 (클릭해 변경)
+Đặt lại | Reset | 重置 | リセット | 초기화
+Tỉ lệ nét khung hình 3D; giảm xuống để tăng FPS | 3D render sharpness; lower to boost FPS | 3D 渲染清晰度；降低可提升帧率 | 3D描画の鮮明さ；下げるとFPS向上 | 3D 렌더링 선명도; 낮추면 FPS 상승
+Tự động hạ độ phân giải khi FPS tụt để giữ mượt | Auto-lowers resolution on FPS drops to stay smooth | 帧率下降时自动降分辨率以保持流畅 | FPS低下時に解像度を自動調整して滑らかさを維持 | FPS 저하 시 해상도를 자동 조절해 부드럽게 유지
+Độ rộng góc camera; cao hơn thấy rộng xung quanh hơn | Camera field of view; higher shows wider area | 镜头视野宽度；数值越高视野越广 | カメラ視野角；高いほど周囲が広く見える | 카메라 시야각; 높을수록 주변이 넓게 보임
+Khoảng cách hiển thị vật thể xa trên bản đồ | Render distance for distant map objects | 地图远景物体的显示距离 | 遠くのマップオブジェクトの描画距離 | 먼 맵 오브젝트의 표시 거리
+Ánh sáng viền nổi bật nhân vật trong cảnh | Rim lighting to make beasts pop in scenes | 角色边缘高光，让动物更立体醒目 | キャラを際立たせる輪郭ライト | 캐릭터를 돋보이게 하는 외곽 조명
+Nét viền hoạt hình quanh thú và vật thể | Cartoon outlines around beasts and props | 动物与物体的卡通描边效果 | キャラや物のカートゥーン輪郭線 | 캐릭터와 오브젝트의 카툰 외곽선
+Hiệu ứng mờ nhẹ khi xoay camera nhanh | Subtle blur when turning camera quickly | 快速转动镜头时的轻微动态模糊 | カメラ急回転時の軽いモーションブラー | 카메라 빠른 회전 시 약한 모션 블러
+Quầng sáng rực rỡ ở đèn, kỹ năng và kho báu | Bright glow on lights, skills, and chests | 灯光、技能与宝箱的发光效果 | 光やスキル、宝箱の輝きエフェクト | 조명, 스킬, 보물의 발광 효과
+Tăng tương phản màu sắc và làm tối nhẹ góc màn hình | Richer color contrast with subtle edge vignette | 增强色彩对比并轻微压暗画面四角 | 色彩コントラストと四隅の軽いビネット | 색상 대비 강화 및 화면 모서리 비네팅
+Bụi bay, đom đóm và hạt không khí theo chủ đề map | Floating dust, fireflies, and map weather particles | 随地图主题飘动的尘埃、萤火虫与粒子 | マップに応じた埃や蛍などの環境粒子 | 맵 테마에 맞춘 먼지·반딧불 등 환경 입자
+Mật độ hiệu ứng va chạm, vệt chân và vụ nổ | Density of hit, trail, and explosion particles | 碰撞、足迹与爆炸特效的粒子密度 | ヒット・足跡・爆発のパーティクル量 | 타격·발자국·폭발 파티클 밀도
+Giảm đồ họa và khóa 30 FPS giúp máy mát, tiết kiệm pin | Lowers graphics and caps 30 FPS to save battery | 降低画质并锁定 30 帧，减少发热省电 | 低画質＋30FPS固定で発熱・電池消費を抑える | 저화질·30FPS 고정으로 발열과 배터리 절감
+Tốc độ xoay camera khi di chuyển chuột | Camera rotation speed when moving mouse | 移动鼠标时的视角旋转速度 | マウス移動時のカメラ回転速度 | 마우스 이동 시 카메라 회전 속도
+Tốc độ xoay camera khi vuốt màn hình | Camera rotation speed when swiping screen | 滑动屏幕时的视角旋转速度 | 画面スワイプ時のカメラ回転速度 | 화면 스와이프 시 카메라 회전 속도
+Bỏ qua độ lệch nhỏ của cần analog tay cầm | Ignores small analog stick drift on gamepads | 忽略手柄摇杆的轻微漂移 | ゲームパッドのスティックの微細なズレを無視 | 게임패드 스틱의 미세한 쏠림 무시
+Đẩy chuột lên để nhìn xuống và ngược lại | Push up to look down and vice versa | 向上推鼠标改为向下看，反之亦然 | 上入力で下を向くように反転 | 위로 밀면 아래를 보도록 반전
+Chạm 1 lần để giữ tóm, chạm lại để thả | Tap once to hold grab, tap again to release | 点一下保持抓取，再点一下松开 | 1回タップで掴み維持、再タップで解除 | 한 번 탭해 잡기 유지, 다시 탭해 해제
+Hiển thị bản đồ thu nhỏ ở góc dưới phải | Shows the minimap at the bottom-right corner | 在右下角显示小地图 | 右下にミニマップを表示 | 오른쪽 아래에 미니맵 표시
+Hiện tốc độ khung hình và độ trễ mạng | Displays live FPS and network latency | 显示实时帧率与网络延迟 | リアルタイムFPSと通信遅延を表示 | 실시간 FPS 및 네트워크 지연 표시
+Gửi số liệu FPS ẩn danh sau trận giúp tối ưu game | Sends anonymous FPS stats post-match to improve game | 赛后发送匿名帧率数据帮助优化游戏 | 試合後に匿名FPSデータを送信し最適化に協力 | 경기 후 익명 FPS 데이터를 전송해 최적화에 기여
+Hiện điểm đánh dấu chiến thuật của đồng đội | Shows tactical map pings from teammates | 显示队友发出的战术标记 | 味方の戦術ピンを表示 | 팀원의 전술 핑 표시
+Hiện vương miện trên đầu người bị treo thưởng | Shows a crown above bountied leading players | 在被悬赏的领先玩家头顶显示皇冠 | 賞金首プレイヤーの頭上に王冠を表示 | 현상금이 걸린 선두 플레이어 머리 위 왕관 표시
+Phát lại vài giây cuối khi bạn rơi khỏi bản đồ | Replays the last few seconds when you ring out | 掉出地图时回放最后几秒画面 | 場外落下時に直前の数秒をリプレイ | 맵 밖으로 떨어질 때 직전 몇 초 리플레이
+Hiện nút Ping và Chat nhanh trên màn hình cảm ứng | Shows Ping and Quick Chat buttons on touchscreens | 在触屏上显示标记与快捷聊天按钮 | タッチ画面にピン・定型文ボタンを表示 | 터치 화면에 핑·빠른 채팅 버튼 표시
+Tắt rung camera và hiệu ứng dừng khung hình khi va chạm | Disables camera shake and hit-stop freeze frames | 关闭镜头抖动与受击顿帧效果 | カメラ揺れとヒットストップを無効化 | 카메라 흔들림 및 히트스톱 효과 끄기
+Thêm biểu tượng hình học riêng cho từng màu đội | Adds distinct geometric shapes for each team color | 为每种队伍颜色添加独立几何图标 | 各チームカラーに固有の図形記号を追加 | 각 팀 색상에 고유한 도형 기호 추가
+Gom cần gạt và các nút hành động về phía ngón cái phải | Groups stick and action buttons near right thumb | 将摇杆与操作按钮集中到右手拇指侧 | スティックとボタンを右親指側に集約 | 스틱과 액션 버튼을 오른쪽 엄지 쪽으로 모음
+Phóng to hoặc thu nhỏ toàn bộ HUD trong trận | Scales the overall in-match HUD size | 放大或缩小对局内整体 HUD 界面 | 試合中のHUD全体のサイズを調整 | 경기 중 전체 HUD 크기 조절
+Điều chỉnh kích thước các nút bấm cảm ứng | Adjusts the size of touchscreen buttons | 调整触屏操作按钮的大小 | タッチ操作ボタンのサイズを調整 | 터치 조작 버튼 크기 조절
 Độ nhạy vuốt | Swipe sensitivity | 滑动灵敏度 | スワイプ感度 | 스와이프 감도
 Vùng chết cần analog | Stick deadzone | 摇杆死区 | スティックのデッドゾーン | 스틱 데드존
 Duo 4×2 | Duo 4×2 | 双人 4×2 | デュオ 4×2 | 듀오 4×2
@@ -330,6 +384,10 @@ Chảo: đỡ 1 cú đấm từ phía trước trong 15s! | Frying pan: blocks 1
 Bóng nước: 2 quả, bấm Đấm để ném vòng cung! | Water balloons: 2 shots, press Punch to lob them! | 水球:2 个,按拳击键抛出! | 水風船:2個、パンチで山なりに投げる! | 물풍선: 2개, 펀치로 포물선 투척!
 Chảo đỡ được cú đấm! | The pan blocked the punch! | 锅挡住了这一拳! | フライパンがパンチを防いだ! | 프라이팬이 펀치를 막았다!
 Cầm cá khô: 3 cú đấm cực mạnh! | Holding dried fish: 3 super punches! | 持有鱼干: 3 记超强拳! | 干し魚所持: 超強力パンチ3発! | 건어물 소지: 초강력 펀치 3회!
+Xẻng sắt: 4 cú hất tung đối thủ lên trời! | Iron shovel: 4 hits that launch foes sky-high! | 铁铲: 4 记把对手挑飞上天! | シャベル: 敵を空高く打ち上げる4発! | 삽: 상대를 하늘 높이 띄우는 4회!
+Búa tạ: 2 cú nện siêu nặng hất bay cực xa! | Sledgehammer: 2 heavy smashes with massive knockback! | 大锤: 2 记超重锤击飞极远! | ハンマー: 超強力ノックバックの2発! | 망치: 초강력 넉백 2회!
+Kẹo mút khổng lồ: 4 cú vung siêu nhanh! | Giant lollipop: 4 ultra-fast swings! | 巨型棒棒糖: 4 记超快连击! | 巨大キャンディ: 超高速スイング4発! | 대형 롤리팝: 초고속 스윙 4회!
+Thông cống: 3 cú gõ gây choáng cực mạnh! | Plunger: 3 bonks with heavy stun buildup! | 马桶搋: 3 记强力眩晕敲击! | ラバーカップ: 強い気絶効果の3発! | 뚫어뻥: 강력한 기절 효과 3회!
 Bạn làm rơi Kho Báu! | You dropped the treasure! | 你弄掉了宝藏! | 宝物を落とした! | 보물을 떨어뜨렸어요!
 Cướp được 1 Kho Báu! Ôm về base mình và bán (đứng trong vòng bán)! | Stole 1 treasure! Carry it to your base ring to sell it! | 抢到 1 个宝藏! 带回基地圈内即可出售! | 宝物を1つ奪った! 自陣サークルに持ち帰れば売却! | 보물 1개 약탈! 기지 원 안으로 가져가면 판매됩니다!
 Kho báu bị lạc! Thả lại ở vị trí mới! | Treasure got lost! Re-dropped at a new spot! | 宝藏丢失了! 已在新位置重新投放! | 宝物が迷子に! 新しい場所に再投下! | 보물이 사라졌어요! 새 위치에 다시 투하!
@@ -338,6 +396,7 @@ Trọng lực sắp đảo ngược! | Gravity is about to flip! | 重力即将�
 Khiên Bất Khuất đã chặn 1 lần choáng! | Unyielding Shield blocked a stun! | 不屈之盾抵挡了一次眩晕! | 不屈の盾がスタンを1回防いだ! | 불굴의 방패가 기절 1회를 막았습니다!
 Phòng đã đầy | Room is full | 房间已满 | ルームが満員です | 방이 가득 찼습니다
 Không tìm thấy phòng | Room not found | 找不到房间 | ルームが見つかりません | 방을 찾을 수 없습니다
+Trận đấu đã kết thúc | Match has already ended | 比赛已结束 | 試合はすでに終了しました | 경기가 이미 종료되었습니다
 Trận đã bắt đầu | The match has already started | 比赛已开始 | 試合は既に始まっています | 경기가 이미 시작되었습니다
 Chỉ chủ phòng mới đổi được | Only the host can change this | 只有房主可以更改 | ホストのみ変更できます | 방장만 변경할 수 있습니다
 Nhập sai nhiều lần, thử lại sau 30 giây | Too many wrong attempts, try again in 30 seconds | 错误次数过多,请 30 秒后重试 | 間違いが多すぎます。30秒後に再試行してください | 여러 번 틀렸습니다. 30초 후 다시 시도하세요

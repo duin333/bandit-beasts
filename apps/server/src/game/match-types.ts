@@ -13,7 +13,7 @@ import {
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
   type BoxDef,
   hitZone, poseAt, rewindTime, POSE_HISTORY_SEC, type Pose,
-  passive,
+  passive, ANIMAL_SKILLS,
   PING_KINDS, PING_COOLDOWN_MS, PING_MAX_RANGE, isQuickChat, type PingKind, BOUNTY, LEDGE, PARTY, findLedge as findLedgeShared, ledgeClimbPos, WEAPONS, validateCustomSpec, registerCustomMap, type CustomMapSpec, type WeaponKind, emptyCh, type ChCounters,
   DONATE, ELO,
 } from "@bb/shared";
@@ -46,7 +46,7 @@ export interface Player {
   input: InputState;
   prev: InputState;
   /** cạnh nhấn chờ xử lý (đặt khi nhận input hoặc từ bot, tiêu thụ trong tick) */
-  edge: { jump: boolean; punch: boolean; grab: boolean; dive: boolean };
+  edge: { jump: boolean; punch: boolean; grab: boolean; dive: boolean; skill: boolean };
   inQ: InputState[]; // hàng đợi input theo bước 60Hz của client (mỗi tick tiêu thụ 1 bước)
   jumpBufUntil: number;
   groundedAt: number; // lần cuối chạm đất (dùng để cấm bán rương khi đang rơi/lơ lửng)
@@ -93,10 +93,14 @@ export interface Player {
   hangCd: number;
   floatUntil: number;
   cloneCd: number;
+  skillCdUntil: number;
+  skillBuffUntil: number;
+  skillSpeedMul: number;
   wallet?: string; // pubkey đã xác thực SIWS
   skin?: import("@bb/shared").SkinId; // skin NFT đã kiểm tra sở hữu on-chain
   frame?: import("@bb/shared").FrameId; // khung tên (mỹ phẩm, đã lọc id hợp lệ)
   fx?: import("@bb/shared").FxId; // hiệu ứng vệt chân
+  avatar?: string; // ảnh đại diện cá nhân (data URL đã nén & kiểm duyệt kích thước)
 }
 
 export interface Decoy { id: string; src: Player; x: number; y: number; z: number; until: number }
