@@ -1,5 +1,18 @@
 # 🐾 Bandit Beasts — Sổ Tay Hướng Dẫn Toàn Tập
 
+## Native Android Captain (Dev3pack)
+
+[Native Android source and setup](mobile-native/README.md): Kotlin + Jetpack Compose,
+scaffolded from the official Solana Mobile template, with Seeker Connect / Mobile
+Wallet Adapter, server-verified devnet message signing, a native live tactical
+arena, beast commands, core votes, shake-to-rally and score haptics. This is a
+separate native Captain mode; the older `apps/web/android` Capacitor APK is the
+web edition. APK and demo downloads: https://bandit-beasts.vercel.app/download.html.
+
+The native module and transport-independent mobile SIWS endpoints were added on
+November 29, 2026. Existing web gameplay and earlier Solana features predate this
+native module; see Git history for their individual dates.
+
 **Bandit Beasts** là game hành động đối kháng đồng đội 3D thời gian thực trên trình duyệt (**Three.js + Rapier3D**), tích hợp hệ sinh thái vật phẩm số **Solana Devnet (Metaplex Core)**. Người chơi hóa thân thành một trong **27 loài thú** với kỹ năng riêng, tranh giành Kho Báu, đột nhập cướp két, vote **Lõi nâng cấp** xoay chuyển cục diện, mở **10 loại Rương (150 vật phẩm & NFT độc quyền)**, quay **Vòng Quay May Mắn** và giao dịch/đấu giá P2P trên **Chợ Solana**.
 
 > 🛡️ **Cam kết cân bằng**: Toàn bộ Skin, Khung tên, Hiệu ứng, Vật phẩm & NFT đều **100% thuần trang trí — tuyệt đối không pay-to-win**.
