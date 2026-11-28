@@ -27,7 +27,12 @@
 }
 
 /* 2. Mobile ngang: chuẩn hóa hệ kích thước đồng bộ trên tất cả màn hình */
-body.ui-mobile { font-size: 13px; }
+body.ui-mobile {
+  font-size: 13px;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
 
 body.ui-mobile button {
   min-height: 36px;
@@ -284,20 +289,192 @@ body.ui-mobile #vote .vcard .desc { font-size: 9.5px; line-height: 1.25; }
 body.ui-mobile #vote .vcard .vk { display: none; }
 body.ui-mobile .vpicked-tag { font-size: 9px; padding: 1px 5px; }
 
-body.ui-mobile #carry { max-width: 48vw; font-size: 11px; padding: 4px 10px 5px; bottom: 26px; }
+body.ui-mobile #carry {
+  top: max(50px, calc(env(safe-area-inset-top) + 46px)) !important;
+  bottom: auto !important;
+  max-width: 54vw;
+  font-size: 11px;
+  padding: 4px 10px 5px;
+}
+body.ui-mobile #scores {
+  top: max(8px, calc(env(safe-area-inset-top) + 4px));
+  left: max(10px, calc(env(safe-area-inset-left) + 6px));
+  width: 152px;
+  gap: 4px;
+}
+body.ui-mobile .score { padding: 4px 8px; font-size: 11px; }
+body.ui-mobile .score .n { font-size: 11px; }
+body.ui-mobile #effects {
+  top: max(186px, calc(env(safe-area-inset-top) + 182px));
+  left: max(10px, calc(env(safe-area-inset-left) + 6px));
+  max-width: 156px;
+}
+body.ui-mobile #timer {
+  top: max(6px, calc(env(safe-area-inset-top) + 2px));
+  font-size: 18px;
+  padding: 2px 12px 5px;
+}
+body.ui-mobile #hudSet {
+  top: max(8px, calc(env(safe-area-inset-top) + 4px));
+  right: max(10px, calc(env(safe-area-inset-right) + 6px));
+  width: 38px !important;
+  height: 38px !important;
+}
+/* Di dời Minimap lên góc trên phải — giải phóng hoàn toàn vùng ngón cái phải */
+body.ui-mobile #minimap {
+  top: max(8px, calc(env(safe-area-inset-top) + 4px)) !important;
+  right: max(54px, calc(env(safe-area-inset-right) + 50px)) !important;
+  bottom: auto !important;
+  width: 92px !important;
+  height: 92px !important;
+  border-width: 2px !important;
+  border-radius: 10px;
+}
+
+/* ---- Cụm nút cảm ứng công thái học (Thumb-Arc Landscape + Safe Area) ---- */
+body.ui-mobile #stick {
+  left: max(22px, calc(env(safe-area-inset-left) + 14px));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  width: 116px;
+  height: 116px;
+  background: rgba(20, 24, 48, 0.34);
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.32), 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+body.ui-mobile #stick.sprint {
+  border-color: #ffd23f;
+  box-shadow: inset 0 0 20px rgba(255, 210, 63, 0.32), 0 0 16px rgba(255, 210, 63, 0.55);
+}
+body.ui-mobile #stick i {
+  left: 35px;
+  top: 35px;
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d7deee 75%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+body.ui-mobile .tb {
+  width: 54px;
+  height: 54px;
+  border-radius: 50% !important;
+  opacity: 0.92;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+body.ui-mobile .tb .ic { width: 25px !important; height: 25px !important; }
+body.ui-mobile .tb.pressed { transform: scale(0.9); filter: brightness(1.22); }
+/* Nút Đấm (chính giữa tâm ngón cái phải, lớn nhất) */
+body.ui-mobile .tb[data-k=punch] {
+  width: 68px;
+  height: 68px;
+  right: max(22px, calc(env(safe-area-inset-right) + 14px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  border-image-source: url(/assets/ui/btn-red.png);
+}
+body.ui-mobile .tb[data-k=punch] .ic { width: 32px !important; height: 32px !important; }
+/* Vòng cung quanh nút Đấm */
+body.ui-mobile .tb[data-k=jump] {
+  right: max(18px, calc(env(safe-area-inset-right) + 10px));
+  bottom: max(100px, calc(env(safe-area-inset-bottom) + 92px));
+  border-image-source: url(/assets/ui/btn-green.png);
+}
+body.ui-mobile .tb[data-k=grab] {
+  right: max(86px, calc(env(safe-area-inset-right) + 78px));
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+}
+body.ui-mobile .tb[data-k=dive] {
+  right: max(102px, calc(env(safe-area-inset-right) + 94px));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+}
+body.ui-mobile .tb[data-k=interact] {
+  width: 56px;
+  height: 56px;
+  right: max(168px, calc(env(safe-area-inset-right) + 160px));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+}
+/* Nút Kỹ năng thú nằm gọn ở vòng ngoài góc 10h — không đè bất kỳ nút nào */
 body.ui-mobile #skillBtn {
-  width: 58px !important;
-  height: 58px !important;
-  right: 162px !important;
-  bottom: 24px !important;
+  width: 60px !important;
+  height: 60px !important;
+  right: max(156px, calc(env(safe-area-inset-right) + 148px)) !important;
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px)) !important;
   border-width: 3px !important;
 }
 body.ui-mobile #skillBtn .sk-ic { font-size: 24px; }
 body.ui-mobile #skillBtn .sk-cd { font-size: 18px; }
 body.ui-mobile #skillBtn .sk-key { display: none; }
-body.ui-mobile #skillBtn .sk-name { font-size: 9.5px; bottom: -19px; padding: 1px 6px; }
-body.ui-mobile #foamHud { bottom: 56px; font-size: 12px; padding: 2px 10px 5px; }
-body.ui-mobile #sellbar { top: 44px; min-width: 220px; font-size: 12px; }
+body.ui-mobile #skillBtn .sk-name { font-size: 9px; bottom: -17px; padding: 1px 5px; }
+
+/* Tách riêng 4 nút Social (Emote, Ping, Quick Chat, Chat) lên mép phải dưới nút Cài đặt */
+body.ui-mobile .tb.sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px !important;
+  opacity: 0.86;
+}
+body.ui-mobile .tb.sm .ic { width: 17px !important; height: 17px !important; }
+body.ui-mobile .tb[data-k=chat] {
+  top: max(54px, calc(env(safe-area-inset-top) + 50px));
+  right: max(10px, calc(env(safe-area-inset-right) + 6px));
+  bottom: auto;
+}
+body.ui-mobile .tb[data-k=emote] {
+  top: max(98px, calc(env(safe-area-inset-top) + 94px));
+  right: max(10px, calc(env(safe-area-inset-right) + 6px));
+  bottom: auto;
+}
+body.ui-mobile .tb[data-k=ping] {
+  top: max(106px, calc(env(safe-area-inset-top) + 102px));
+  right: max(54px, calc(env(safe-area-inset-right) + 50px));
+  bottom: auto;
+}
+body.ui-mobile .tb[data-k=qc] {
+  top: max(106px, calc(env(safe-area-inset-top) + 102px));
+  right: max(98px, calc(env(safe-area-inset-right) + 94px));
+  bottom: auto;
+}
+
+body.ui-mobile #foamHud { top: max(84px, calc(env(safe-area-inset-top) + 80px)); bottom: auto; font-size: 12px; padding: 2px 10px 5px; }
+body.ui-mobile #sellbar { top: max(84px, calc(env(safe-area-inset-top) + 80px)); min-width: 210px; font-size: 12px; }
+body.ui-mobile #chat { left: max(12px, calc(env(safe-area-inset-left) + 8px)); bottom: max(144px, calc(env(safe-area-inset-bottom) + 138px)); width: 220px; }
+
+/* ---- Kho đồ, Chợ Solana & Vòng Quay May Mắn (Mobile ngang) ---- */
+body.ui-mobile .inv-grid,
+body.ui-mobile .mkt-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important; gap: 8px; }
+body.ui-mobile .inv-thumb { height: 76px; }
+body.ui-mobile .wheel-wrap { gap: 16px; }
+body.ui-mobile .wheel-stage { width: 256px; height: 256px; }
+body.ui-mobile .wheel-disc { width: 244px; height: 244px; border-width: 5px; }
+body.ui-mobile .wheel-item { --wrad: -86px; width: 38px; height: 38px; margin: -19px 0 0 -19px; padding: 3px; }
+body.ui-mobile .wheel-hub { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+body.ui-mobile .csgo-viewport { width: min(560px, 88vw); height: 148px; }
+body.ui-mobile .csgo-slot { width: 118px; }
+
+/* ---- Nút & Banner Cài đặt PWA (iOS / Android) ---- */
+#pwaBanner {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+  transform: translateX(-50%);
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, 92vw);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(18, 22, 46, 0.95);
+  border: 2px solid rgba(255, 210, 63, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#pwaBanner.hidden { display: none !important; }
+#pwaBanner b { color: #ffd23f; }
+#pwaBanner .pwa-act { min-height: 32px; padding: 0 10px 2px; font-size: 12px; white-space: nowrap; }
+#pwaBanner .pwa-x { min-height: 28px; width: 28px; padding: 0; border-width: 4px; border-image-width: 4px; }
+
 body.ui-mobile .sp-top { top: 44px; padding: 2px 10px; gap: 10px; font-size: 12px; }
 body.ui-mobile .sp-hype i { width: 100px; height: 10px; }
 body.ui-mobile .sp-side { top: 82px; width: 210px; font-size: 11.5px; }

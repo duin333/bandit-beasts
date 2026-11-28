@@ -58,7 +58,13 @@ const log = (sessionId: string, profile: FeatureProfile, what: string) =>
 
 // ---------- HTTP ----------
 const WEB_DIST = resolve(import.meta.dirname, "../../web/dist");
-const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+const MIME: Record<string, string> = {
+  ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm",
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+  ".json": "application/json", ".webmanifest": "application/manifest+json",
+  ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".woff2": "font/woff2",
+  ".mp3": "audio/mpeg", ".ogg": "audio/ogg",
+};
 
 import { liveList } from "./game/live.js";
 const http = createServer(async (req, res) => {
@@ -164,7 +170,14 @@ const http = createServer(async (req, res) => {
   // Phục vụ bản build client (khi deploy chung 1 service)
   if (existsSync(WEB_DIST)) {
     let file = normalize(join(WEB_DIST, url.pathname));
-    if (!file.startsWith(WEB_DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(WEB_DIST, "index.html");
+    const missing = !file.startsWith(WEB_DIST) || !existsSync(file) || statSync(file).isDirectory();
+    if (missing) {
+      // Không trả index.html cho file tĩnh bị thiếu (vd .glb/.png/.js) — tránh Service Worker cache nhầm HTML
+      if (extname(url.pathname) || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/")) {
+        return json(404, { code: "NOT_FOUND" });
+      }
+      file = join(WEB_DIST, "index.html");
+    }
     res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" });
     return res.end(readFileSync(file));
   }

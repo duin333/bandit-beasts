@@ -109,6 +109,8 @@ export function lootThumb(glbUrl: string): Promise<string> {
   return p;
 }
 
+const BLANK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
+
 /** Tự điền ảnh 3D cho tất cả <img data-glb="..."> bên trong container */
 export function hydrateLootThumbs(root: ParentNode) {
   root.querySelectorAll<HTMLImageElement>("img[data-glb]").forEach((img) => {
@@ -116,6 +118,7 @@ export function hydrateLootThumbs(root: ParentNode) {
     if (!url) return;
     const hit = cache.get(url);
     if (hit) { img.src = hit; return; }
+    if (!img.getAttribute("src")) img.src = BLANK_SVG;
     void lootThumb(url).then((dataUrl) => {
       if (dataUrl && img.isConnected && img.dataset.glb === url) img.src = dataUrl;
     });

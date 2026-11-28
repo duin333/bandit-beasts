@@ -8,6 +8,7 @@ export const ITEMS: LayoutItem[] = [
   { id: "hudSet", label: "Nút cài đặt", sel: "#hudSet" },
   { id: "carry", label: "Gợi ý hành động", sel: "#carry" },
   { id: "effects", label: "Lõi đang có", sel: "#effects" },
+  { id: "skillBtn", label: "Kỹ năng thú", sel: "#skillBtn" },
   { id: "stick", label: "Cần di chuyển", sel: "#stick", touch: true },
   { id: "punch", label: "Nút Đấm", sel: ".tb[data-k=punch]", touch: true },
   { id: "grab", label: "Nút Tóm", sel: ".tb[data-k=grab]", touch: true },

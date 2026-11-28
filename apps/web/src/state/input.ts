@@ -13,7 +13,7 @@ export class Input {
   /** nhấn-từ-lần-gửi-trước (latch) cho nhảy/đấm/tóm/lặn/kỹ năng: không mất cú bấm ngắn hơn chu kỳ gửi */
   private latch = { jump: false, punch: false, grab: false, dive: false, skill: false };
   triggerSkill() { this.latch.skill = true; }
-  isTouch = matchMedia("(pointer:coarse)").matches;
+  get isTouch() { return matchMedia("(pointer: coarse)").matches || document.body.classList.contains("ui-mobile"); }
   enabled = false;
   private lastTouchCam: { id: number; x: number; y: number } | null = null;
   /** Mốc thời điểm vừa khóa chuột — bỏ qua vài chục ms đầu để tránh nhảy góc camera */
@@ -75,32 +75,56 @@ export class Input {
       if (document.pointerLockElement === canvas) this.lockAt = performance.now();
       this.onPointerLockHint(this.enabled && !this.isTouch && document.pointerLockElement !== canvas);
     });
-    if (this.isTouch) this.setupTouch();
+    this.setupTouch();
   }
 
+  private touchSprint = false;
   private setupTouch() {
     const stick = document.getElementById("stick")!;
     const knob = stick.querySelector("i") as HTMLElement;
     let sid: number | null = null;
-    const move = (t: Touch) => {
+    const movePt = (cx: number, cy: number) => {
       const r = stick.getBoundingClientRect();
-      let dx = (t.clientX - (r.left + r.width / 2)) / (r.width / 2);
-      let dy = (t.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      let dx = (cx - (r.left + r.width / 2)) / (r.width / 2);
+      let dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
       const l = Math.hypot(dx, dy);
       if (l > 1) { dx /= l; dy /= l; }
       this.touch.mx = dx;
       this.touch.mz = -dy;
-      knob.style.transform = `translate(${dx * 40}px, ${dy * 40}px)`;
+      this.touchSprint = l >= 0.84;
+      stick.classList.toggle("sprint", this.touchSprint);
+      const travel = r.width * 0.34;
+      knob.style.transform = `translate(${dx * travel}px, ${dy * travel}px)`;
     };
-    stick.addEventListener("touchstart", (e) => { sid = e.changedTouches[0].identifier; move(e.changedTouches[0]); e.preventDefault(); });
-    stick.addEventListener("touchmove", (e) => { for (const t of e.changedTouches) if (t.identifier === sid) move(t); e.preventDefault(); });
-    const endStick = () => { sid = null; this.touch.mx = this.touch.mz = 0; knob.style.transform = ""; };
+    const move = (t: Touch) => movePt(t.clientX, t.clientY);
+    stick.addEventListener("touchstart", (e) => { sid = e.changedTouches[0].identifier; move(e.changedTouches[0]); e.preventDefault(); }, { passive: false });
+    stick.addEventListener("touchmove", (e) => { for (const t of e.changedTouches) if (t.identifier === sid) move(t); e.preventDefault(); }, { passive: false });
+    const endStick = () => { sid = null; this.touch.mx = this.touch.mz = 0; this.touchSprint = false; stick.classList.remove("sprint"); knob.style.transform = ""; };
     stick.addEventListener("touchend", endStick);
     stick.addEventListener("touchcancel", endStick);
+    // Hỗ trợ kéo chuột lên joystick khi giả lập mobile trên Chrome DevTools
+    let mouseStick = false;
+    stick.addEventListener("mousedown", (e) => { if (!this.isTouch) return; mouseStick = true; movePt(e.clientX, e.clientY); e.preventDefault(); });
+    addEventListener("mousemove", (e) => { if (mouseStick) movePt(e.clientX, e.clientY); });
+    addEventListener("mouseup", () => { if (mouseStick) { mouseStick = false; endStick(); } });
+
     document.querySelectorAll<HTMLButtonElement>(".tb").forEach((b) => {
       const k = b.dataset.k!;
-      b.addEventListener("touchstart", (e) => { if (k === "grab" && settings.grabToggle) { this.grabLock = !this.grabLock; b.classList.toggle("on", this.grabLock); if (this.grabLock) this.latch.grab = true; e.preventDefault(); return; } this.touch.btn.add(k); if (k === "jump") this.latch.jump = true; else if (k === "punch") this.latch.punch = true; else if (k === "grab") this.latch.grab = true; else if (k === "dive") this.latch.dive = true; e.preventDefault(); });
-      b.addEventListener("touchend", (e) => { this.touch.btn.delete(k); e.preventDefault(); });
+      const press = (e: Event) => {
+        b.classList.add("pressed");
+        try { navigator.vibrate?.(12); } catch { /* iOS không hỗ trợ vibrate */ }
+        if (k === "grab" && settings.grabToggle) { this.grabLock = !this.grabLock; b.classList.toggle("on", this.grabLock); if (this.grabLock) this.latch.grab = true; e.preventDefault(); return; }
+        this.touch.btn.add(k);
+        if (k === "jump") this.latch.jump = true; else if (k === "punch") this.latch.punch = true; else if (k === "grab") this.latch.grab = true; else if (k === "dive") this.latch.dive = true;
+        e.preventDefault();
+      };
+      const rel = (e: Event) => { b.classList.remove("pressed"); this.touch.btn.delete(k); e.preventDefault(); };
+      b.addEventListener("touchstart", press, { passive: false });
+      b.addEventListener("touchend", rel, { passive: false });
+      b.addEventListener("touchcancel", rel, { passive: false });
+      b.addEventListener("mousedown", (e) => { if (this.isTouch) press(e); });
+      b.addEventListener("mouseup", (e) => { if (this.isTouch) rel(e); });
+      b.addEventListener("mouseleave", (e) => { if (this.isTouch && b.classList.contains("pressed")) rel(e); });
     });
     // Vuốt nửa phải màn hình để xoay camera
     this.canvas.addEventListener("touchstart", (e) => {
@@ -186,7 +210,7 @@ export class Input {
       this.bodyYaw += d * (1 - Math.exp(-16 / 60));
       if (!this.bodyInit) { this.bodyYaw = yaw; this.bodyInit = true; }
     }
-    const touchRun = Math.hypot(this.touch.mx, this.touch.mz) > 0.95;
+    const touchRun = this.touchSprint;
     const L = this.latch, jp = L.jump, pp = L.punch, gp = L.grab, dp = L.dive, sp = L.skill;
     if (consume) L.jump = L.punch = L.grab = L.dive = L.skill = false;
     return {

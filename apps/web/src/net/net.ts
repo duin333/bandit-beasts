@@ -1,4 +1,5 @@
 import { applyDelta, DELTA_TAG, decodeSnapshot, SNAP_TAG, type C2S, type RosterEntry, type S2C } from "@bb/shared";
+import { getServerWsUrl } from "../services/mobile";
 
 export class Net {
   private ws!: WebSocket;
@@ -9,7 +10,7 @@ export class Net {
   bytesIn = 0;
 
   connect() {
-    const url = import.meta.env.VITE_SERVER_URL ?? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+    const url = getServerWsUrl();
     return new Promise<void>((resolve, reject) => {
       this.ws = new WebSocket(url);
       this.lastBin = null;

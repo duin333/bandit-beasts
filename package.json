@@ -12,6 +12,8 @@
     "build": "npm run build -w @bb/web",
     "typecheck": "npm run typecheck -w @bb/server && npm run typecheck -w @bb/web",
     "test": "npm test -w @bb/server",
-    "test:chain": "bash scripts/test-localnet.sh"
+    "test:chain": "bash scripts/test-localnet.sh",
+    "mobile:sync": "npm run build && npx --workspace=@bb/web cap sync android",
+    "android:apk": "npm run mobile:sync && cd apps/web/android && ./gradlew assembleDebug"
   }
 }

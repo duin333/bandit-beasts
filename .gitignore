@@ -5,5 +5,8 @@ target
 .anchor
 test-ledger
 programs/vendor/*.so
-keys/
-apps/server/data/
+/keys/
+/apps/server/data/
+/apps/server/src/data/
+/apps/web/assets-src/
+scripts/__pycache__/

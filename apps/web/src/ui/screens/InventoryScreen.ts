@@ -222,7 +222,7 @@ export function renderInventory() {
                 : glb
                   ? `<img data-glb="${glb}" alt="${esc(s.label)}" draggable="false" />`
                   : `<span class="wheel-coin-ic">${icon(SLOT_ICON[s.kind] ?? "coin", 26)}<b>${s.qty}</b></span>`;
-              return `<div class="wheel-item" title="${esc(s.label)}" style="transform:rotate(${ang}deg) translateY(-156px) rotate(${-ang}deg)">${vis}</div>`;
+              return `<div class="wheel-item" title="${esc(s.label)}" style="transform:rotate(${ang}deg) translateY(var(--wrad,-156px)) rotate(${-ang}deg)">${vis}</div>`;
             }).join("")}
             <div class="wheel-hub">${icon("star", 32)}</div>
           </div>

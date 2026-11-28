@@ -9,6 +9,11 @@ function syncDeviceUi() {
   const mobile = coarse || (innerHeight <= 540 && innerWidth <= 980);
   document.body.classList.toggle("ui-mobile", mobile);
   document.body.classList.toggle("ui-desktop", !mobile);
+  const hudOn = !document.getElementById("hud")?.classList.contains("hidden");
+  if (hudOn) {
+    document.getElementById("touch")?.classList.toggle("hidden", !mobile || spectator);
+    document.getElementById("clickToPlay")?.classList.toggle("hidden", mobile || spectator || document.pointerLockElement === document.getElementById("game"));
+  }
 }
 syncDeviceUi();
 addEventListener("resize", syncDeviceUi);
@@ -54,6 +59,7 @@ import { Predictor } from "./net/predict";
 import * as ui from "./ui/ui";
 import { draft, saveDraft } from "./ui/dom";
 import { onSettings, saveSettings, setThermal, settings, TEAM_SYMBOLS } from "./state/settings";
+import { getServerHttpUrl, initMobileRuntime } from "./services/mobile";
 import { airdropDevnet, castVoteOnchain, connectWallet, disconnectWallet, explorerUrl, getSavedWallet, donateOnchain, payDonation, payWithMemo, sendPaidVote, signSiws, trySilentConnect } from "./services/wallet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -138,7 +144,7 @@ let wallet: string | null = getSavedWallet()?.address ?? null;
 let treasury: string | null = null;
 let cluster = "devnet";
 let spectator = false;
-const serverHttp = () => { const u = import.meta.env.VITE_SERVER_URL as string | undefined; return u ? u.replace(/^ws/, "http").replace(/\/ws$/, "") : location.origin; };
+const serverHttp = () => getServerHttpUrl();
 let lobbyIsHost = false;
 let lastCustomId = "";
 $("btnLike").addEventListener("click", () => { if (lastCustomId) { net.send({ t: "likeMap", id: lastCustomId }); $("btnLike").classList.add("hidden"); } });
@@ -1230,6 +1236,13 @@ ui.initUI({
 gs.setShowcase(true);
 show("hud", false);
 initI18n();
+initMobileRuntime(() => {
+  const modal = $("modal");
+  if (modal && !modal.classList.contains("hidden")) { modal.classList.add("hidden"); return; }
+  const mset = $("mset");
+  if (mset && !mset.classList.contains("hidden")) { mset.classList.add("hidden"); return; }
+  if (!playing && ui.currentScreen() !== "title") ui.back();
+});
 if (new URLSearchParams(location.search).has("menuedit")) import("./editors/menueditor").then((m) => m.startMenuEditor(gs)); // trang chỉnh nền menu
 if (new URLSearchParams(location.search).get("viewer") === "animals") import("./editors/viewer").then((v) => v.startAnimalViewer(gs)); // trang xem thú
 document.body.classList.add("ready");
