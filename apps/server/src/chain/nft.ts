@@ -102,16 +102,31 @@ export function lootMetadata(itemId: string) {
   };
 }
 
-/** Kiểm tra ví có thật sự sở hữu asset skin (đọc on-chain) → chống khai man skin */
+const verifiedSkinCache = new Map<string, number>();
+const SKIN_CACHE_TTL_MS = 10 * 60_000;
+const skinCacheKey = (owner: string, asset: string, skin: SkinId) => `${owner}:${asset}:${skin}`;
+export function markSkinVerified(owner: string, asset: string, skin: SkinId) {
+  verifiedSkinCache.set(skinCacheKey(owner, asset, skin), Date.now() + SKIN_CACHE_TTL_MS);
+}
+
+/** Kiểm tra ví có thật sự sở hữu asset skin (đọc on-chain, có cache 10 phút + retry 3 lần chống lỗi mạng Devnet) */
 export async function verifySkinOwnership(owner: string, asset: string, skin: SkinId): Promise<boolean> {
+  const k = skinCacheKey(owner, asset, skin);
+  const exp = verifiedSkinCache.get(k);
+  if (exp && exp > Date.now()) return true;
   const u = getUmi();
   if (!u) return false;
-  try {
-    const a = await fetchAsset(u, publicKey(asset));
-    return a.owner.toString() === owner && a.uri.endsWith(`/meta/skin/${skin}.json`) && a.updateAuthority.address?.toString() === u.identity.publicKey.toString();
-  } catch {
-    return false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const a = await fetchAsset(u, publicKey(asset));
+      const ok = a.owner.toString() === owner && a.uri.endsWith(`/meta/skin/${skin}.json`) && a.updateAuthority.address?.toString() === u.identity.publicKey.toString();
+      if (ok) markSkinVerified(owner, asset, skin);
+      return ok;
+    } catch {
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    }
   }
+  return false;
 }
 
 /**
@@ -127,6 +142,7 @@ export async function listOwnedSkins(owner: string): Promise<{ skin: SkinId; ass
     for (const a of r.items ?? []) {
       const m = /\/meta\/skin\/([a-z0-9_]+)\.json$/i.exec(a.content?.json_uri ?? "");
       if (!m || !(m[1] in SKINS) || a.ownership?.owner !== owner || !(a.authorities ?? []).some((x) => x.address === me)) continue;
+      markSkinVerified(owner, a.id, m[1] as SkinId);
       out.push({ skin: m[1] as SkinId, asset: a.id });
     }
     return out;

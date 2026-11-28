@@ -32,6 +32,7 @@ import { addStat, grantAdminCosmetics, grantOwned, mergeServerStats, isUnlocked,
 import { awardMatch, buyAnimalWithCoins, getLevelInfo, getUserAvatar, grantAdminProgress, grantReward, isAnimalUnlocked, prog } from "./state/progression";
 import { initChat, addChat, clearChat, toggleEmoteBar } from "./ui/hud/chat";
 import { mountGuide } from "./i18n/guide/guide";
+import { tr } from "./i18n/i18n";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
@@ -421,7 +422,9 @@ function renderShop() {
   $("skins").querySelectorAll<HTMLButtonElement>("[data-equip]").forEach((b) => b.onclick = (e) => {
     e.stopPropagation();
     equipped = equipped === b.dataset.equip ? null : (b.dataset.equip as SkinId);
+    shopPreview = equipped ?? undefined;
     localStorage.setItem("bb.equip", equipped ?? "");
+    gs.setRoom(true, shopAnimal, equipped ?? undefined);
     renderShop();
   });
   $("skins").querySelectorAll<HTMLButtonElement>("[data-conn]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); void walletAction(); });
@@ -1060,9 +1063,9 @@ function renderHud() {
     if (skillAnimal !== meSk.animal) {
       skillAnimal = meSk.animal;
       skBtn.style.setProperty("--sk-c", sk.color);
-      skBtn.title = `${sk.name}: ${sk.desc} (${sk.cd}s)`;
+      skBtn.title = `${tr(sk.name)}: ${tr(sk.desc)} (${sk.cd}s)`;
       $("skIcon").innerHTML = skillIcon(sk.kind, 34);
-      $("skName").textContent = sk.name;
+      $("skName").textContent = tr(sk.name);
     }
     $("skKey").textContent = keyLabel(keybinds.skill);
     const rem = Math.max(0, skillReadyAt - s.time);
@@ -1240,6 +1243,7 @@ gs.buildMap(gs.mapDef); // dựng lại map để có props 3D vừa nạp
 mountGuide();
 document.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-tut-exit]")) { tut.stop(); net.send({ t: "leaveRoom" }); resetToTitle(); } });
 document.addEventListener("bb:layout-end", () => { hudCache.scores = ""; hudCache.carry = ""; hudCache.sell = ""; hudCache.effects = ""; });
+document.addEventListener("bb:lang", () => { skillAnimal = ""; });
 initLayout();
 ui.initUI({
   send: (m) => {

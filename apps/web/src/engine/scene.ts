@@ -10,6 +10,7 @@ import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } fr
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
 import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./assets";
 import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
+import { tr } from "../i18n/i18n";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
 import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
 import { ARM, HEAD_Y } from "./rigconst";
@@ -1192,7 +1193,7 @@ export class GameScene {
     const yaw = Math.atan2(dir[0], dir[1]);
 
     if (view) {
-      this.bubbleOn(view, { text: `${sk.name}!` }, 1.45, 2.45, 0.92);
+      this.bubbleOn(view, { text: `${tr(sk.name)}!` }, 1.45, 2.45, 0.92);
       view.flashUntil = now + 180;
     }
 

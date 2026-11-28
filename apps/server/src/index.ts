@@ -15,7 +15,7 @@ import { fanKey, flushFan } from "./storage/fanstore.js";
 import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
 import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
-import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
+import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, markSkinVerified, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
 import { cancelMarketListing, claimQuestKeyOnce, completeFixedBuy, createMarketListing, equipLootItem, getInventory, getListing, getOwnedItem, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
@@ -228,6 +228,23 @@ wss.on("connection", (ws: WebSocket, req) => {
   let siws: { nonce: string; issuedAt: number } | null = null;
   let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
   let adminMode = false; // chế độ ?admin test: bỏ qua kiểm tra sở hữu skin/frame/fx & cấp full kho đồ
+  let pendingSkin: EquipSkin | undefined; // nhớ skin nếu client vào phòng trước khi SIWS/admin hoàn tất
+  const applySkin = (p: Player, mm: Match, skin?: EquipSkin) => {
+    if (!skin || !(skin.id in SKINS)) return;
+    if (adminMode) {
+      p.skin = skin.id;
+      pendingSkin = undefined;
+      mm.broadcastLobby();
+    } else if (wallet && profile.solana.enabled) {
+      pendingSkin = undefined;
+      void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
+        if (ok) { p.skin = skin.id; mm.broadcastLobby(); }
+        else send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
+      });
+    } else {
+      pendingSkin = skin;
+    }
+  };
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
   const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; avatar?: unknown }) => {
     p.sendBin = sendBin;
@@ -240,13 +257,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;
-    if (adminMode && skin && skin.id in SKINS) {
-      p.skin = skin.id;
-    } else if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
-      void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
-        if (ok) { p.skin = skin.id; mm.broadcastLobby(); } else send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
-      });
-    }
+    applySkin(p, mm, skin);
   };
   let msgCount = 0;
   const rate = setInterval(() => (msgCount = 0), 1000);
@@ -514,8 +525,9 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!token) return err("SIWS_FAILED", "Chữ ký không hợp lệ");
         log(id, profile, `siws ok ${m.pubkey}`);
         wallet = m.pubkey;
-        const me = cur()?.players.get(id);
-        if (me) me.wallet = wallet;
+        const mmCur = cur();
+        const me = mmCur?.players.get(id);
+        if (me) { me.wallet = wallet; if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin); }
         send({ t: "siwsOk", pubkey: m.pubkey, token });
         if (profile.solana.enabled) void listOwnedSkins(m.pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); }); // X: đọc túi đồ on-chain (DAS)
         send({ t: "stats", stats: getStats(m.pubkey) });
@@ -530,8 +542,9 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!pubkey) { err("SIWS_EXPIRED", "Phiên ví đã hết hạn, vui lòng kết nối lại ví"); break; }
         log(id, profile, `siws resume ${pubkey}`);
         wallet = pubkey;
-        const me = cur()?.players.get(id);
-        if (me) me.wallet = wallet;
+        const mmCur = cur();
+        const me = mmCur?.players.get(id);
+        if (me) { me.wallet = wallet; if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin); }
         send({ t: "siwsOk", pubkey, token: signToken(pubkey) });
         if (profile.solana.enabled) void listOwnedSkins(pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); });
         send({ t: "stats", stats: getStats(pubkey) });
@@ -574,6 +587,7 @@ wss.on("connection", (ws: WebSocket, req) => {
           if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ"); }
           const r = await mintSkin(buyer, m.skin);
           if (!r) return err("MINT_FAILED", "Mint skin thất bại — đã nhận tiền, liên hệ hỗ trợ kèm chữ ký " + sig.slice(0, 12)); // chữ ký đã khoá: không tự mint lại để tránh trùng
+          markSkinVerified(buyer, r.asset, m.skin);
           log(id, profile, `skin ${m.skin} → ${buyer} asset=${r.asset}`);
           send({ t: "nftMinted", kind: "skin", skin: m.skin, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
         })();
@@ -721,6 +735,11 @@ wss.on("connection", (ws: WebSocket, req) => {
       }
       case "adminGrant": {
         adminMode = true;
+        if (pendingSkin) {
+          const mmCur = cur();
+          const me = mmCur?.players.get(id);
+          if (me && mmCur) applySkin(me, mmCur, pendingSkin);
+        }
         if (m.fid) connFid = m.fid;
         const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (owner) {
