@@ -23,8 +23,8 @@ setInterval(() => {
     img.src = `/assets/emotes/${fr[emoteAnimTick % fr.length]}.png`;
   });
 }, 420);
-import { addStat, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./state/loadout";
-import { awardMatch, buyAnimalWithCoins, getLevelInfo, getUserAvatar, isAnimalUnlocked, prog } from "./state/progression";
+import { addStat, grantAdminCosmetics, grantOwned, mergeServerStats, isUnlocked, unlockText, loadout, setFrame, setFx, toggleEmote, emoteAvail, probeEmotes } from "./state/loadout";
+import { awardMatch, buyAnimalWithCoins, getLevelInfo, getUserAvatar, grantAdminProgress, grantReward, isAnimalUnlocked, prog } from "./state/progression";
 import { initChat, addChat, clearChat, toggleEmoteBar } from "./ui/hud/chat";
 import { mountGuide } from "./i18n/guide/guide";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
@@ -32,9 +32,11 @@ import { Spectator } from "./ui/hud/spectator";
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
+import { cancelWheelSpin, initInventory, playCsgoUnbox, playWheelSpin, renderInventory, setInvTab, setInventoryData } from "./ui/screens/InventoryScreen";
+import { initMarket, renderMarket, setMarketListings, setMarketTab } from "./ui/screens/MarketScreen";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  mapForMode, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
@@ -56,7 +58,7 @@ import { airdropDevnet, castVoteOnchain, connectWallet, disconnectWallet, explor
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const show = (id: string, on = true) => $(id).classList.toggle("hidden", !on);
-const screens = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "settings", "guide", "lobby", "hud", "end", "touch"];
+const screens = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "invScr", "marketScr", "settings", "guide", "lobby", "hud", "end", "touch"];
 const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s)));
 
 const gs = new GameScene($("game") as HTMLCanvasElement);
@@ -217,11 +219,19 @@ function toast(msg: string, kind: "info" | "warn" | "good" = "info") {
   while ($("toasts").children.length > 5) $("toasts").lastChild!.remove();
 }
 
-// ---------- Skin NFT ----------
+// ---------- Skin NFT & Chế độ ?admin test ----------
+const isAdminMode = new URLSearchParams(location.search).has("admin");
+if (isAdminMode) {
+  grantAdminProgress();
+  grantAdminCosmetics();
+}
 const ownedKey = () => `bb.skins.${wallet}`;
-const owned = (): EquipSkin[] => { try { return JSON.parse(localStorage.getItem(ownedKey()) ?? "[]"); } catch { return []; } };
+const owned = (): EquipSkin[] => {
+  if (isAdminMode) return (Object.keys(SKINS) as SkinId[]).map((id) => ({ id, asset: "admin-test" }));
+  try { return JSON.parse(localStorage.getItem(ownedKey()) ?? "[]"); } catch { return []; }
+};
 let equipped: SkinId | null = (localStorage.getItem("bb.equip") as SkinId) || null;
-const equipSkin = (): EquipSkin | undefined => (wallet && equipped ? owned().find((o) => o.id === equipped) : undefined);
+const equipSkin = (): EquipSkin | undefined => ((isAdminMode || wallet) && equipped ? owned().find((o) => o.id === equipped) : undefined);
 let shopAnimal: AnimalId = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear");
 let shopPreview: SkinId | undefined;
 let shopTab: "beast" | "skin" | "emote" | "frame" | "trail" = "beast";
@@ -419,9 +429,70 @@ function renderChal() {
   (chalTab === "ch" ? renderChallenges : renderAlbum)($("chalBody"));
 }
 $("chalTabs").querySelectorAll<HTMLElement>("button").forEach((b) => b.addEventListener("click", () => { chalTab = b.dataset.tab as "ch" | "album"; renderChal(); }));
+$("invTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setInvTab(b.dataset.itab as "crates" | "keys" | "items" | "wheel")));
+$("marketTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setMarketTab(b.dataset.mtab as "fixed" | "auction" | "mine")));
+
+initInventory({
+  getWallet: () => wallet,
+  getCluster: () => "devnet",
+  onRefresh: () => net.send({ t: "getInv", fid }),
+  onBuyKey: async (rarity: LootRarity) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để mua chìa khóa!", "warn"); return; }
+    if (!treasury) { toast("Chưa cấu hình ví kho bạc (TREASURY_PUBKEY)", "warn"); return; }
+    try {
+      const kdef = SOLANA_KEYS[rarity];
+      toast(`Đang ký giao dịch mua ${kdef.name}…`);
+      const nonce = await getPayNonce();
+      const signature = await payWithMemo(treasury, kdef.lamports, keyBuyMemo(rarity, nonce));
+      net.send({ t: "buyKey", rarity, nonce, signature });
+    } catch (e) { toast((e as Error).message, "warn"); }
+  },
+  onOpenCrate: (crateId) => net.send({ t: "openCrate", crateId, fid }),
+  onSpinWheel: () => net.send({ t: "spinWheel", fid }),
+  onEquip: (instanceId) => net.send({ t: "equipLoot", instanceId, fid }),
+  onMint: (instanceId) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để Mint NFT!", "warn"); return; }
+    toast("Đang mint vật phẩm lên Solana Devnet…");
+    net.send({ t: "mintLoot", instanceId });
+  },
+  onCreateListing: (instanceId, kind, priceLamports, durationSec) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để đăng bán / đấu giá!", "warn"); return; }
+    net.send({ t: "marketList", instanceId, kind, priceLamports, durationSec, sellerName: draft.name || undefined });
+  },
+  onGoMarket: () => ui.go("marketScr"),
+});
+
+initMarket({
+  getWallet: () => wallet,
+  onRefresh: () => net.send({ t: "getMarket" }),
+  onBuyFixed: async (listing) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để mua!", "warn"); return; }
+    if (!treasury) { toast("Chưa cấu hình ví kho bạc (TREASURY_PUBKEY)", "warn"); return; }
+    try {
+      toast("Đang ký giao dịch mua trên Solana Devnet…");
+      const nonce = await getPayNonce();
+      const signature = await payWithMemo(treasury, listing.priceLamports, marketBuyMemo(listing.listingId, nonce));
+      net.send({ t: "marketBuy", listingId: listing.listingId, nonce, signature });
+    } catch (e) { toast((e as Error).message, "warn"); }
+  },
+  onPlaceBid: (listing, bidLamports) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để đặt giá!", "warn"); return; }
+    net.send({ t: "marketBid", listingId: listing.listingId, bidLamports, bidderName: draft.name || undefined });
+  },
+  onCancel: (listingId) => net.send({ t: "marketCancel", listingId }),
+  onGoInv: () => { setInvTab("items"); ui.go("invScr"); },
+});
+
+document.addEventListener("bb:questKey", (e) => {
+  const { rarity, questKey } = (e as CustomEvent<{ rarity: LootRarity; questKey: string }>).detail;
+  net.send({ t: "claimQuestKey", rarity, questKey, fid });
+});
+
 document.addEventListener("bb:screen", (e) => {
-  if ((e as CustomEvent<string>).detail === "chalScr") renderChal();
   const id = (e as CustomEvent<string>).detail;
+  if (id === "chalScr") renderChal();
+  if (id === "invScr") { renderInventory(); net.send({ t: "getInv", fid }); }
+  if (id === "marketScr") { renderMarket(); net.send({ t: "getMarket" }); }
   if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); }
   else gs.setRoom(false);
 });
@@ -484,6 +555,7 @@ net.on(async (m: S2C) => {
         net.send({ t: "siwsResume", token: saved.token });
       }
       if (resumeInfo) net.send({ t: "resume", code: resumeInfo.code, token: resumeInfo.token }); // N5: tự vào lại trận đang chơi kể cả sau khi F5
+      if (isAdminMode) net.send({ t: "adminGrant", fid });
       break;
     }
     case "lobby": {
@@ -497,7 +569,7 @@ net.on(async (m: S2C) => {
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
       gs.myTeam = myTeam;
       ui.showLobby(m);
-      history.replaceState(null, "", `?room=${m.code}`);
+      history.replaceState(null, "", `?room=${m.code}${isAdminMode ? "&admin" : ""}`);
       break;
     }
     case "rooms": ui.setRooms(m); break;
@@ -678,7 +750,8 @@ net.on(async (m: S2C) => {
       gs.setShowcase(false); menuMusic(false);
       only("end");
       $("mapVote").classList.add("hidden");
-      const win = m.winner === myTeam && !spectator;
+      const isDraw = m.winner < 0;
+      const win = !isDraw && m.winner === myTeam && !spectator;
       let rewardHtml = "";
       if (!spectator && !m.partyMid) {
         addStat("matches");
@@ -705,7 +778,7 @@ net.on(async (m: S2C) => {
       (win ? sfx.win : sfx.lose)();
       $("btnLike").classList.toggle("hidden", !lastCustomId);
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
-      $("endTitle").innerHTML = medal(win ? 1 : 3, 84) + (spectator ? `Đội ${TEAM_NAMES[m.winner]} thắng` : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`);
+      $("endTitle").innerHTML = medal(isDraw ? 2 : win ? 1 : 3, 84) + (isDraw ? "Hòa trận!" : spectator ? `Đội ${TEAM_NAMES[m.winner]} thắng` : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`);
       $("endBanks").innerHTML = rewardHtml + m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>Két</span> · ${b}</small></div>`).join("");
       // Commit–reveal: kiểm chứng seed roll lõi là công bằng
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m.seedReveal)))).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -754,6 +827,9 @@ net.on(async (m: S2C) => {
         equipped = m.skin;
         localStorage.setItem("bb.equip", m.skin);
         toast(`Đã mint skin ${SKINS[m.skin].name}! Vào phòng mới để dùng`, "good");
+      } else if (m.kind === "loot") {
+        toast("Đã Mint vật phẩm thành NFT trên Solana Devnet!", "good");
+        net.send({ t: "getInv", fid });
       } else {
         const k = `bb.badges.${wallet}`;
         localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k) ?? "[]"), m.asset]));
@@ -764,8 +840,41 @@ net.on(async (m: S2C) => {
       renderShop();
       break;
     }
+    case "crateDrop": {
+      const c = CRATE_BY_ID[m.crateId];
+      const rm = RARITY_META[m.rarity];
+      toast(`Thắng trận! Rớt 1 ${c?.name ?? m.crateId} (${rm.name}) vào Kho đồ!`, "good");
+      const eb = document.getElementById("endBanks");
+      if (eb && c) {
+        eb.insertAdjacentHTML("afterbegin", `<div class="end-crate-drop">${icon("chest", 18)} Thắng trận nhận: <b style="color:${rm.color}">${c.name} (${rm.name})</b> — Mở trong Kho đồ!</div>`);
+      }
+      break;
+    }
+    case "invState":
+      setInventoryData({ crates: m.crates, keys: m.keys, spinTickets: m.spinTickets, items: m.items });
+      break;
+    case "crateOpened":
+      playCsgoUnbox(m.crateId, m.instance, m.bonusSpins);
+      break;
+    case "wheelResult":
+      if (m.coins) { grantReward(m.coins, 0); ui.refreshHub(); }
+      playWheelSpin(m.slotIndex, m.rewardLabel, m.rarity);
+      break;
+    case "marketState":
+      setMarketListings(m.listings);
+      break;
     case "error":
+      if (m.code === "SPIN_FAILED") cancelWheelSpin();
       if (m.code === "RESUME_FAILED") { saveResume(null); resetToTitle(); }
+      if (m.code === "SIWS_EXPIRED" || (m.code === "NEED_WALLET" && wallet)) {
+        wallet = null;
+        localStorage.removeItem("bb.token");
+        localStorage.removeItem("bb.wallet");
+        $("walletInfo").textContent = "Chưa liên kết ví";
+        $("btnWallet").textContent = "Kết nối ví";
+        ui.refreshHub();
+        renderShop();
+      }
       if (!playing) spectator = false;
       toast(`${m.msg}`, "warn");
       break;
@@ -956,7 +1065,7 @@ function renderVote() {
       </div>
       <div class="vbar"><i style="width:${Math.max(0, Math.min(100, ((aug.endsAt - performance.now()) / aug.totalMs) * 100))}%"></i></div>
       <div class="vcards">` +
-      aug.cards.slice(0, 5).map((c, i) => {
+      aug.cards.slice(0, 3).map((c, i) => {
         const on = aug!.pick === c.id;
         const cnt = aug!.tally[c.id] ?? 0;
         return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}">
@@ -1025,7 +1134,7 @@ addEventListener("keydown", (e) => {
   if (e.code === keybinds.mute && (e.target as HTMLElement)?.tagName !== "INPUT") toast(toggleMute() ? "Tắt tiếng" : "Bật tiếng");
   if (!playing) return;
   const n = Number(e.key);
-  if (aug && n >= 1 && n <= 5) voteCard(aug.cards[n - 1]?.id);
+  if (aug && n >= 1 && n <= 3) voteCard(aug.cards[n - 1]?.id);
   if (ev && n >= 7 && n <= 9 && ev.options[n - 7]) voteEvent(ev.options[n - 7]);
 });
 
@@ -1081,7 +1190,7 @@ function resetToTitle() {
   input.enabled = false;
   document.exitPointerLock?.();
   gs.reset(); clearChat(); clearPings(); clearBounty(); toggleEmoteBar(false);
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname + (isAdminMode ? "?admin" : ""));
   ui.afterLeft();
 }
 

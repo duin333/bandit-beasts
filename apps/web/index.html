@@ -29,6 +29,8 @@
         </button>
 
         <nav class="hub-utils" aria-label="Tiện ích">
+          <button type="button" class="hub-ubtn" data-go="invScr" data-icon="chest" data-icon-size="18"><span>Kho đồ</span></button>
+          <button type="button" class="hub-ubtn" data-go="marketScr" data-icon="coin" data-icon-size="18"><span>Chợ Solana</span></button>
           <button type="button" class="hub-ubtn" data-go="shopScr" data-icon="shirt" data-icon-size="18"><span>Cửa hàng</span></button>
           <button type="button" class="hub-ubtn" data-go="chalScr" data-icon="star" data-icon-size="18"><span>Thử thách</span></button>
           <button type="button" class="hub-ubtn" data-go="guide" data-icon="book" data-icon-size="18"><span>Hướng dẫn</span></button>
@@ -40,9 +42,9 @@
 
       <div class="hub-brand">
         <div class="logo-aura" aria-hidden="true"></div>
-        <h1 class="logo">
-          <span class="logo-top">BANDIT</span>
-          <span class="logo-bot">BEASTS</span>
+        <h1 class="logo" aria-label="BANDIT BEASTS">
+          <span class="logo-top" aria-hidden="true"><span class="lch" style="--i:0">B</span><span class="lch" style="--i:1">A</span><span class="lch" style="--i:2">N</span><span class="lch" style="--i:3">D</span><span class="lch" style="--i:4">I</span><span class="lch" style="--i:5">T</span></span>
+          <span class="logo-bot" aria-hidden="true"><span class="lch" style="--i:5">B</span><span class="lch" style="--i:4">E</span><span class="lch" style="--i:3">A</span><span class="lch" style="--i:2">S</span><span class="lch" style="--i:1">T</span><span class="lch" style="--i:0">S</span></span>
         </h1>
         <div class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
@@ -200,6 +202,43 @@
         <div id="chalBody" class="flow-body"></div>
       </div>
     </section>
+
+    <!-- KHO ĐỒ (10 loại Rương CS:GO, 5 bậc Chìa, 15 Vật phẩm Solana, Vòng quay may mắn) -->
+    <section id="invScr" class="screen scr-flow hidden">
+      <div class="flow wide">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="invTabs">
+            <button data-itab="crates" class="on" data-icon="chest" data-icon-size="16">Rương</button>
+            <button data-itab="keys" data-icon="key" data-icon-size="16">Chìa khóa</button>
+            <button data-itab="items" data-icon="diamond" data-icon-size="16">Vật phẩm</button>
+            <button data-itab="wheel" data-icon="star" data-icon-size="16">Vòng quay</button>
+          </div>
+          <div class="flow-title">Kho đồ</div>
+        </header>
+        <div id="invSummary" class="inv-summary"></div>
+        <div id="invBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- CHỢ SOLANA (Reselling cố định & Đấu giá P2P có giá sàn theo độ hiếm) -->
+    <section id="marketScr" class="screen scr-flow hidden">
+      <div class="flow wide">
+        <header class="flow-head">
+          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+          <div class="tabs" id="marketTabs">
+            <button data-mtab="fixed" class="on" data-icon="coin" data-icon-size="16">Mua ngay</button>
+            <button data-mtab="auction" data-icon="trophy" data-icon-size="16">Đấu giá</button>
+            <button data-mtab="mine" data-icon="user" data-icon-size="16">Tin của tôi</button>
+          </div>
+          <div class="flow-title">Chợ Solana</div>
+        </header>
+        <div id="marketBody" class="flow-body"></div>
+      </div>
+    </section>
+
+    <!-- OVERLAY MỞ RƯƠNG CS:GO / ĐĂNG BÁN ĐẤU GIÁ -->
+    <div id="unboxOverlay" class="modal hidden"></div>
 
     <!-- CÀI ĐẶT -->
     <section id="settings" class="screen scr-flow hidden">

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { STARTER_ANIMALS } from "@bb/shared";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const SCHEMA_PATH = resolve(import.meta.dirname, "./schema.sql");
 export const SCHEMA_SQL = readFileSync(SCHEMA_PATH, "utf8");
@@ -148,7 +148,7 @@ export function saveMatchRecord(db: DatabaseSync, m: SaveMatchInput) {
   }
 }
 
-/** Danh sách 15 bảng quan hệ chuẩn của dự án */
+/** Danh sách 21 bảng quan hệ chuẩn của dự án */
 export const RELATIONAL_TABLES = [
   "players",
   "player_stats",
@@ -165,4 +165,10 @@ export const RELATIONAL_TABLES = [
   "spectator_predictions",
   "custom_maps",
   "custom_map_likes",
+  "player_crates",
+  "player_keys",
+  "player_spin_tickets",
+  "player_nft_items",
+  "market_listings",
+  "market_bids",
 ] as const;

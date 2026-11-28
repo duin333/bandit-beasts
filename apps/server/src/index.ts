@@ -8,14 +8,15 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "n
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { DONATE, ELO, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
+import { DONATE, ELO, ITEM_BY_ID, SOLANA_KEYS, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./game/match.js";
 import { training, trainBots, stopTraining } from "./game/bot-training.js";
 import { fanKey, flushFan } from "./storage/fanstore.js";
 import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
 import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
-import { badgeMetadata, badgeSvg, listOwnedSkins, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
+import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
+import { cancelMarketListing, claimQuestKeyOnce, completeFixedBuy, createMarketListing, equipLootItem, getInventory, getListing, getOwnedItem, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
 import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch } from "./chain/donatechain.js";
@@ -142,6 +143,7 @@ const http = createServer(async (req, res) => {
   let mm: RegExpMatchArray | null;
   if ((mm = url.pathname.match(/^\/meta\/badge\/([\w-]+)\.json$/))) return json(200, badgeMetadata(mm[1], url.searchParams));
   if ((mm = url.pathname.match(/^\/meta\/skin\/(\w+)\.json$/)) && mm[1] in SKINS) return json(200, skinMetadata(mm[1] as SkinId));
+  if ((mm = url.pathname.match(/^\/meta\/loot\/([\w-]+)\.json$/)) && mm[1] in ITEM_BY_ID) return json(200, lootMetadata(mm[1]));
   if (url.pathname === "/meta/badge.svg" || ((mm = url.pathname.match(/^\/meta\/skin\/(\w+)\.svg$/)) && mm[1] in SKINS)) {
     res.writeHead(200, { "content-type": "image/svg+xml", "access-control-allow-origin": "*" });
     return res.end(url.pathname === "/meta/badge.svg" ? badgeSvg() : skinSvg(mm![1] as SkinId));
@@ -212,6 +214,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   };
   let siws: { nonce: string; issuedAt: number } | null = null;
   let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
+  let adminMode = false; // chế độ ?admin test: bỏ qua kiểm tra sở hữu skin/frame/fx & cấp full kho đồ
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
   const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; avatar?: unknown }) => {
     p.sendBin = sendBin;
@@ -219,12 +222,14 @@ wss.on("connection", (ws: WebSocket, req) => {
     p.resumeToken = randomBytes(12).toString("hex");
     send({ t: "resumeToken", code: mm.code, token: p.resumeToken });
     if (cos) { // X2: vật phẩm bán bằng SOL chỉ dùng được khi ví đã mua (server xác minh); còn lại chỉ cần id hợp lệ
-      p.frame = isFrame(cos.frame) && mayUse(wallet ?? undefined, "frame", cos.frame) ? cos.frame : undefined;
-      p.fx = isFx(cos.fx) && mayUse(wallet ?? undefined, "fx", cos.fx) ? cos.fx : undefined;
+      p.frame = isFrame(cos.frame) && (adminMode || mayUse(wallet ?? undefined, "frame", cos.frame)) ? cos.frame : undefined;
+      p.fx = isFx(cos.fx) && (adminMode || mayUse(wallet ?? undefined, "fx", cos.fx)) ? cos.fx : undefined;
       p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;
-    if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
+    if (adminMode && skin && skin.id in SKINS) {
+      p.skin = skin.id;
+    } else if (skin && wallet && profile.solana.enabled && skin.id in SKINS) {
       void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
         if (ok) { p.skin = skin.id; mm.broadcastLobby(); } else send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
       });
@@ -474,12 +479,13 @@ wss.on("connection", (ws: WebSocket, req) => {
         send({ t: "stats", stats: getStats(m.pubkey) });
         send({ t: "prog", ...getProgress(m.pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); } // đổi máy vẫn có đồ đã mua
+        if (adminMode) { const wOwner = `w:${wallet}`; grantAdminInventory(wOwner); send({ t: "invState", ...getInventory(wOwner) }); }
         break;
       }
       case "siwsResume": {
         if (!profile.wallet.siws) break;
         const pubkey = verifyToken(String(m.token ?? ""));
-        if (!pubkey) break;
+        if (!pubkey) { err("SIWS_EXPIRED", "Phiên ví đã hết hạn, vui lòng kết nối lại ví"); break; }
         log(id, profile, `siws resume ${pubkey}`);
         wallet = pubkey;
         const me = cur()?.players.get(id);
@@ -489,6 +495,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         send({ t: "stats", stats: getStats(pubkey) });
         send({ t: "prog", ...getProgress(pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); }
+        if (adminMode) { const wOwner = `w:${wallet}`; grantAdminInventory(wOwner); send({ t: "invState", ...getInventory(wOwner) }); }
         break;
       }
       case "payNonce": {
@@ -528,6 +535,157 @@ wss.on("connection", (ws: WebSocket, req) => {
           log(id, profile, `skin ${m.skin} → ${buyer} asset=${r.asset}`);
           send({ t: "nftMinted", kind: "skin", skin: m.skin, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
         })();
+        break;
+      }
+      // ---- Kho đồ, Rương CS:GO, Chìa khóa, Vòng quay may mắn & Chợ Reselling/Đấu giá Solana ----
+      case "getInv": {
+        const owner = lootOwnerKey(wallet, m.fid);
+        if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
+        send({ t: "invState", ...getInventory(owner) });
+        break;
+      }
+      case "buyKey": {
+        if (!profile.shop.paid || !profile.solana.enabled) return err("FEATURE_RESTRICTED_REGION", "Cửa hàng không khả dụng ở chế độ này");
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana (SIWS) trước");
+        const kdef = SOLANA_KEYS[m.rarity];
+        if (!kdef) return err("INVALID_KEY", "Loại chìa khóa không hợp lệ");
+        const sig = String(m.signature), nonce = String(m.nonce), buyer = wallet;
+        if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký đã dùng — hãy thanh toán lại");
+        void (async () => {
+          const paid = await verifyPayment({ signature: sig, memo: keyBuyMemo(m.rarity, nonce), minLamports: kdef.lamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
+          if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ"); }
+          const owner = `w:${buyer}`;
+          grantKey(owner, m.rarity, 1);
+          send({ t: "invState", ...getInventory(owner) });
+          send({ t: "toast", msg: `Đã mua +1 ${kdef.name}!`, kind: "good" });
+        })();
+        break;
+      }
+      case "claimQuestKey": {
+        const owner = lootOwnerKey(wallet, m.fid);
+        if (!owner || !(m.rarity in SOLANA_KEYS) || !m.questKey) return err("INVALID_REQ", "Yêu cầu không hợp lệ");
+        if (!claimQuestKeyOnce(owner, m.rarity, String(m.questKey).slice(0, 64))) {
+          return err("ALREADY_CLAIMED", "Đã nhận chìa nhiệm vụ này rồi");
+        }
+        send({ t: "invState", ...getInventory(owner) });
+        send({ t: "toast", msg: `Nhận thưởng +1 ${SOLANA_KEYS[m.rarity].name}!`, kind: "good" });
+        break;
+      }
+      case "openCrate": {
+        const owner = lootOwnerKey(wallet, m.fid);
+        if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
+        const res = openCrateAtomic(owner, String(m.crateId));
+        if (!res.ok) return err("OPEN_FAILED", res.error);
+        send({ t: "crateOpened", crateId: String(m.crateId), instance: res.instance, bonusSpins: res.bonusSpins });
+        send({ t: "invState", ...getInventory(owner) });
+        break;
+      }
+      case "spinWheel": {
+        const owner = lootOwnerKey(wallet, m.fid);
+        if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
+        const res = spinLuckyWheelAtomic(owner);
+        if (!res.ok) return err("SPIN_FAILED", res.error);
+        send({ t: "wheelResult", slotIndex: res.slotIndex, slotId: res.slotId, rewardLabel: res.rewardLabel, rarity: res.rarity, instance: res.instance, coins: res.coins });
+        send({ t: "invState", ...getInventory(owner) });
+        break;
+      }
+      case "equipLoot": {
+        const owner = lootOwnerKey(wallet, m.fid);
+        if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
+        equipLootItem(owner, m.instanceId ?? null);
+        send({ t: "invState", ...getInventory(owner) });
+        break;
+      }
+      case "mintLoot": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để Mint NFT");
+        if (!nftEnabled()) return err("NFT_OFF", "Server chưa cấu hình SERVER_KEYPAIR để Mint NFT");
+        const owner = `w:${wallet}`;
+        const item = getOwnedItem(owner, String(m.instanceId));
+        if (!item) return err("NOT_FOUND", "Không tìm thấy vật phẩm trong Kho đồ ví này");
+        if (item.mintAddress) return err("ALREADY_MINTED", "Vật phẩm này đã được Mint trên Solana rồi");
+        const minter = wallet;
+        void (async () => {
+          const r = await mintLootItemNft(minter, item.itemId, item.instanceId);
+          if (!r) return err("MINT_FAILED", "Mint NFT lên Solana Devnet thất bại (kiểm tra số dư SOL ví server)");
+          markLootMinted(owner, item.instanceId, r.asset, r.signature);
+          send({ t: "nftMinted", kind: "loot", instanceId: item.instanceId, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
+          send({ t: "invState", ...getInventory(owner) });
+        })();
+        break;
+      }
+      case "getMarket": {
+        send({ t: "marketState", listings: listActiveMarket() });
+        break;
+      }
+      case "marketList": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để đăng bán / đấu giá");
+        const owner = `w:${wallet}`;
+        const res = createMarketListing({
+          playerId: owner,
+          wallet,
+          sellerName: String(m.sellerName || `${wallet.slice(0, 4)}…${wallet.slice(-4)}`),
+          instanceId: String(m.instanceId),
+          kind: m.kind === "auction" ? "auction" : "fixed",
+          priceLamports: Number(m.priceLamports) || 0,
+          durationSec: m.durationSec,
+        });
+        if (!res.ok) return err("LIST_FAILED", res.error);
+        send({ t: "invState", ...getInventory(owner) });
+        send({ t: "marketState", listings: listActiveMarket() });
+        send({ t: "toast", msg: m.kind === "auction" ? "Đã mở phiên đấu giá trên Chợ Solana!" : "Đã đăng bán vật phẩm lên Chợ Solana!", kind: "good" });
+        break;
+      }
+      case "marketCancel": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana trước");
+        const owner = `w:${wallet}`;
+        const res = cancelMarketListing(owner, String(m.listingId));
+        if (!res.ok) return err("CANCEL_FAILED", res.error ?? "Không thể hủy");
+        send({ t: "invState", ...getInventory(owner) });
+        send({ t: "marketState", listings: listActiveMarket() });
+        break;
+      }
+      case "marketBuy": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để mua");
+        const listing = getListing(String(m.listingId));
+        if (!listing || listing.kind !== "fixed") return err("NOT_FOUND", "Món đồ không còn bán");
+        const sig = String(m.signature), nonce = String(m.nonce), buyer = wallet;
+        if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký đã dùng");
+        void (async () => {
+          const paid = await verifyPayment({ signature: sig, memo: marketBuyMemo(listing.listingId, nonce), minLamports: listing.priceLamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
+          if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ trên Solana"); }
+          const buyerOwner = `w:${buyer}`;
+          const done = completeFixedBuy(buyerOwner, listing.listingId);
+          if (!done.ok) return err("BUY_FAILED", done.error ?? "Mua thất bại");
+          send({ t: "invState", ...getInventory(buyerOwner) });
+          send({ t: "marketState", listings: listActiveMarket() });
+          send({ t: "toast", msg: `Đã mua thành công ${ITEM_BY_ID[listing.itemId]?.name ?? listing.itemId}!`, kind: "good" });
+        })();
+        break;
+      }
+      case "marketBid": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để đặt giá đấu giá");
+        const bidderOwner = `w:${wallet}`;
+        const res = placeAuctionBid({
+          bidderId: bidderOwner,
+          bidderWallet: wallet,
+          bidderName: String(m.bidderName || `${wallet.slice(0, 4)}…${wallet.slice(-4)}`),
+          listingId: String(m.listingId),
+          bidLamports: Number(m.bidLamports) || 0,
+        });
+        if (!res.ok) return err("BID_FAILED", res.error ?? "Đặt giá thất bại");
+        send({ t: "marketState", listings: listActiveMarket() });
+        send({ t: "toast", msg: "Đã đặt giá đấu giá cao nhất!", kind: "good" });
+        break;
+      }
+      case "adminGrant": {
+        adminMode = true;
+        if (m.fid) connFid = m.fid;
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
+        if (owner) {
+          grantAdminInventory(owner);
+          send({ t: "invState", ...getInventory(owner) });
+        }
+        send({ t: "toast", msg: "Admin Mode: Đã cấp full Thú, Skin, Khung, FX, Rương, Chìa, Vé quay & 150 Vật phẩm!", kind: "good" });
         break;
       }
     }

@@ -4,7 +4,7 @@ import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { generateSigner, keypairIdentity, publicKey, type Umi } from "@metaplex-foundation/umi";
 import { create, fetchAsset, mplCore } from "@metaplex-foundation/mpl-core";
 import bs58 from "bs58";
-import { SKINS, type SkinId } from "@bb/shared";
+import { ITEM_BY_ID, RARITY_META, SKINS, type SkinId } from "@bb/shared";
 import { chain } from "./chain.js";
 import { RPC_URL, rpc } from "./solana.js";
 
@@ -61,6 +61,45 @@ export async function mintSkin(owner: string, skin: SkinId): Promise<Minted | nu
     console.warn("[nft] mint skin lỗi:", (e as Error).message);
     return null;
   }
+}
+
+/** Vật phẩm độc quyền rớt từ rương: chuyển nhượng được, royalty 5% cho kho bạc */
+export async function mintLootItemNft(owner: string, itemId: string, instanceId: string): Promise<Minted | null> {
+  const def = ITEM_BY_ID[itemId];
+  const u = getUmi();
+  if (!u || !def) return null;
+  try {
+    const asset = generateSigner(u);
+    const royaltyTo = process.env.TREASURY_PUBKEY ?? u.identity.publicKey.toString();
+    const res = await create(u, {
+      asset,
+      owner: publicKey(owner),
+      name: `Bandit Beasts – ${def.name}`,
+      uri: `${PUBLIC_URL()}/meta/loot/${itemId}.json?inst=${encodeURIComponent(instanceId)}`,
+      plugins: [{ type: "Royalties", basisPoints: 500, creators: [{ address: publicKey(royaltyTo), percentage: 100 }], ruleSet: { type: "None" } }],
+    }).sendAndConfirm(u);
+    return { asset: asset.publicKey.toString(), signature: bs58.encode(res.signature) };
+  } catch (e) {
+    console.warn("[nft] mint loot lỗi:", (e as Error).message);
+    return null;
+  }
+}
+
+export function lootMetadata(itemId: string) {
+  const def = ITEM_BY_ID[itemId];
+  if (!def) return null;
+  const r = RARITY_META[def.rarity];
+  return {
+    name: `Bandit Beasts – ${def.name}`,
+    symbol: "BBLOOT",
+    description: def.desc,
+    image: `${PUBLIC_URL()}/assets/nfts/${def.id}.svg`,
+    attributes: [
+      { trait_type: "Rarity", value: r.name },
+      { trait_type: "Category", value: def.category },
+      { trait_type: "Floor SOL", value: +(def.floorLamports / 1e9).toFixed(4) },
+    ],
+  };
 }
 
 /** Kiểm tra ví có thật sự sở hữu asset skin (đọc on-chain) → chống khai man skin */

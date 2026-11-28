@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ANIMAL_SKILLS, FRAMES, FX, emoteFrames, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
-import { Vfx } from "./vfx";
+import { Vfx, type FxShape } from "./vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
@@ -14,7 +14,7 @@ import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx
 import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
 import { ARM, HEAD_Y } from "./rigconst";
 
-import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, stepSpring, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
+import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, skinTimeU, stepSpring, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
   renderer: THREE.WebGLRenderer;
@@ -61,6 +61,7 @@ export class GameScene {
   }
   /** Render 1 khung: qua hậu kỳ (bloom/chỉnh màu) nếu bật, ngược lại vẽ thẳng. Cập nhật bụi/nước. */
   private renderFrame(time = performance.now() / 1000) {
+    skinTimeU.value = time;
     this.tickWater(time);
     if (this.ambient) { this.ambient.visible = settings.ambient; if (settings.ambient) this.ambient.update(time, this.camera.position, this.night); }
     const gl = this.renderer.getContext() as WebGL2RenderingContext, tm = this.timer;
@@ -931,7 +932,12 @@ export class GameScene {
     const s = this.fakeSnap(r.animal, 0);
     this.animateBody(v, s, time, dt);
     v.root.position.y = 0.95 + (dance ? Math.abs(Math.sin(time * 6)) * 0.05 : 0);
-    v.fx = this.roomFx; if (v.fx) this.emitFxCore(v, true, dt);
+    v.fx = this.roomFx; this.emitFxCore(v, true, dt);
+    if (v.label.visible && v.label.userData.hasFrame) {
+      const p = 1 + Math.sin(time * 3.6) * 0.035;
+      v.label.scale.set(2.35 * p, 0.5 * p, 1);
+      v.label.position.y = 2.05 + Math.sin(time * 2.8) * 0.04;
+    }
     this.tickEmote(v);
     const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
     this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(portrait ? 1.0 : -0.9, 1.2, 0.8);
@@ -1304,6 +1310,7 @@ export class GameScene {
     this.renderer.info.reset(); // autoReset tắt: đếm gộp mọi pass (cảnh + post) của frame
     const time = performance.now() / 1000;
     groundTime.value = time;
+    skinTimeU.value = time;
     if (this.orbit && this.room && !this.viewerHook) {
       this.drawRoom(time, dt); this.vfx.update(dt);
       this.sun.target.position.set(0, 0, 0); this.sun.position.set(4, 8, 6);
@@ -1498,16 +1505,81 @@ export class GameScene {
   }
   private prChangedAt = 0;
 
-  /** Hiệu ứng vệt chân / hào quang (mỹ phẩm): vài hạt mỗi ~0.05–0.12s, chỉ khi người đó gần camera */
+  /** Hiệu ứng vệt chân / hào quang (18 hiệu ứng rõ nét, kích thước hạt nổi bật + vòng hào quang 3D dưới chân) */
   private emitFx(v: AnimalView, a: PlayerSnap, b: PlayerSnap, dt: number) { this.emitFxCore(v, Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) > 0.02, dt); }
   private emitFxCore(v: AnimalView, moving: boolean, dt: number) {
-    const d = FX[v.fx!]; if (!d) return;
+    const d = v.fx ? FX[v.fx] : undefined;
+    if (!d) { if (v.fxRing) v.fxRing.visible = false; return; }
     const p = v.root.position;
-    if (p.distanceToSquared(this.camera.position) > 60 * 60) return;
+    if (p.distanceToSquared(this.camera.position) > 65 * 65) return;
+    const t = skinTimeU.value;
+    // Vòng hào quang 3D phát sáng dưới chân (nhìn rõ ngay cả trong phòng Cửa hàng lẫn trong trận)
+    if (!v.fxRing) {
+      const rGeo = new THREE.TorusGeometry(0.88, 0.055, 8, 28);
+      const rMat = new THREE.MeshBasicMaterial({ color: d.colors[0], transparent: true, opacity: 0.65, depthWrite: false });
+      v.fxRing = new THREE.Mesh(rGeo, rMat);
+      v.fxRing.rotation.x = Math.PI / 2;
+      v.fxRing.position.y = -0.82;
+      v.root.add(v.fxRing);
+    }
+    v.fxRing.visible = true;
+    const rMat = v.fxRing.material as THREE.MeshBasicMaterial;
+    rMat.color.set(d.colors[Math.floor(t * 2.5) % d.colors.length]);
+    const pulse = 1 + Math.sin(t * 5 + v.phase) * 0.1;
+    v.fxRing.scale.set(pulse, pulse, 1);
+    rMat.opacity = 0.5 + 0.25 * Math.sin(t * 4.5 + v.phase);
+
     v.fxT += dt; if (v.fxT < d.every) return; v.fxT = 0;
     const col = d.colors[(Math.random() * d.colors.length) | 0];
+    const col2 = d.colors[(Math.random() * d.colors.length) | 0];
     const sp = d.spread;
-    this.vfx.burst([p.x + (Math.random() - 0.5) * sp, p.y - 0.8 + (v.fx === "aura" ? Math.random() * 1.6 : 0), p.z + (Math.random() - 0.5) * sp], col, moving ? 2 : 1, 0.6 + sp, { up: d.up, grav: d.grav, life: d.life, size: d.size });
+    // Map chính xác từng hiệu ứng sang hình thù sprite riêng (trái tim, tuyết, cánh hoa anh đào, tia sét, lửa, bóng ma...)
+    const SHAPE_OF: Record<FxId, FxShape> = {
+      bubbles: "bubble", leaves: "leaf", stars: "star", hearts: "heart",
+      snow: "snow", sakura_petals: "petal", poison_mist: "smoke", flames: "flame",
+      sparks: "bolt", wisps: "wisp", frost_nova: "crystal", cyber_matrix: "cyber",
+      lightning: "bolt", blood_moon: "crescent", rainbow: "star", aura: "halo",
+      void_rift: "void", solar_flare: "solar",
+    };
+    const shape = SHAPE_OF[d.id];
+    const sz = Math.max(0.36, d.size * 2.15);
+    const spin =
+      shape === "leaf" || shape === "petal" ? (Math.random() - 0.5) * 4.2 :
+      shape === "snow" || shape === "star" || shape === "void" || shape === "halo" ? (Math.random() < 0.5 ? 1 : -1) * 2.0 :
+      shape === "crystal" ? (Math.random() - 0.5) * 3.0 :
+      0;
+    const sway =
+      shape === "heart" || shape === "bubble" || shape === "wisp" ? 0.55 :
+      shape === "leaf" || shape === "petal" || shape === "snow" ? 0.85 :
+      0;
+    const rot =
+      shape === "heart" || shape === "flame" || shape === "wisp" || shape === "cyber" ? (Math.random() - 0.5) * 0.22 :
+      shape === "bolt" ? (Math.random() - 0.5) * 1.1 :
+      Math.random() * Math.PI * 2;
+    const opts = { up: d.up, grav: d.grav, life: d.life, size: sz, spin, sway, rot };
+
+    if (d.pattern === "spiral") {
+      const a = t * 5.2 + v.phase;
+      const r = 0.65 + sp * 0.42;
+      const yOff = ((t * 1.45) % 1.8) - 0.85;
+      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y + yOff, p.z + Math.sin(a) * r], shape, col, 2, 0.45, opts);
+      this.vfx.emitSprite([p.x - Math.cos(a) * r, p.y + yOff, p.z - Math.sin(a) * r], shape, col2, 2, 0.4, { ...opts, up: d.up * 0.9, size: sz * 0.85 });
+    } else if (d.pattern === "orbit") {
+      const a = t * 4.0 + v.phase;
+      const r = 0.82 + sp * 0.35;
+      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y + Math.sin(a) * 0.45, p.z + Math.sin(a) * r], shape, col, 2, 0.32, { ...opts, up: d.up * 0.45 });
+      this.vfx.emitSprite([p.x - Math.cos(a) * r, p.y - Math.sin(a) * 0.45, p.z - Math.sin(a) * r], shape, col2, 1, 0.28, { ...opts, up: d.up * 0.35, size: sz * 0.85 });
+    } else if (d.pattern === "rain") {
+      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.8, p.y + 1.55 + Math.random() * 0.4, p.z + (Math.random() - 0.5) * sp * 1.8], shape, col, 2, 0.55, opts);
+    } else if (d.pattern === "ember") {
+      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.15, p.y - 0.72, p.z + (Math.random() - 0.5) * sp * 1.15], shape, col, moving ? 3 : 2, 0.75, { ...opts, size: sz * 1.15 });
+    } else if (d.pattern === "pulse") {
+      const a = Math.random() * Math.PI * 2;
+      const r = 0.45 + Math.random() * sp * 0.72;
+      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y - 0.3 + Math.random() * 1.25, p.z + Math.sin(a) * r], shape, col, 3, 1.5, opts);
+    } else {
+      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.15, p.y - 0.65, p.z + (Math.random() - 0.5) * sp * 1.15], shape, col, moving ? 3 : 2, 0.6 + sp * 0.4, opts);
+    }
   }
 
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
@@ -1521,7 +1593,7 @@ export class GameScene {
     const hidden = b.invis && b.team !== this.myTeam;
     v.root.visible = !b.dead && !hidden;
     v.fx = b.fx; // hiệu ứng có thể đổi giữa trận (nhận từ roster)
-    if (v.fx && v.root.visible) this.emitFx(v, a, b, dt);
+    if (v.root.visible) this.emitFx(v, a, b, dt);
     const nowMs = performance.now();
     if (v.skillTrailUntil && nowMs < v.skillTrailUntil && v.root.visible) {
       const p = v.root.position;

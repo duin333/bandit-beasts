@@ -4,6 +4,7 @@ import type { Album, ChCounters, PeriodProg } from "./challenges";
 import type { CustomMapSpec } from "./maps/custom";
 import type { AnimalId } from "./animals";
 import type { DonatePack, ModeId } from "./constants";
+import type { LootRarity } from "./loot";
 import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
@@ -150,7 +151,21 @@ export type C2S =
   | { t: "paidVote"; signature: string; option: EventId; qty: number }
   | { t: "siwsNonce" }
   | { t: "siwsVerify"; pubkey: string; message: string; signature: string }
-  | { t: "siwsResume"; token: string };
+  | { t: "siwsResume"; token: string }
+  // ---- Kho đồ, Rương CS:GO, Chìa khóa, Vòng quay may mắn & Chợ Reselling/Đấu giá Solana ----
+  | { t: "getInv"; fid?: string }
+  | { t: "buyKey"; rarity: LootRarity; nonce: string; signature: string }
+  | { t: "claimQuestKey"; rarity: LootRarity; questKey: string; fid?: string }
+  | { t: "openCrate"; crateId: string; fid?: string }
+  | { t: "spinWheel"; fid?: string }
+  | { t: "equipLoot"; instanceId: string | null; fid?: string }
+  | { t: "mintLoot"; instanceId: string }
+  | { t: "getMarket" }
+  | { t: "marketList"; instanceId: string; kind: "fixed" | "auction"; priceLamports: number; durationSec?: number; sellerName?: string }
+  | { t: "marketCancel"; listingId: string }
+  | { t: "marketBuy"; listingId: string; nonce: string; signature: string }
+  | { t: "marketBid"; listingId: string; bidLamports: number; bidderName?: string }
+  | { t: "adminGrant"; fid?: string };
 
 // ===== Server → Client =====
 export interface PlayerSnap {
@@ -268,5 +283,43 @@ export type S2C =
   | { t: "prog"; prog: PeriodProg; album: Album } // tiến trình thử thách + album lưu theo ví
   | { t: "skinsOwned"; items: { skin: SkinId; asset: string }[] }
   | { t: "cosOwned"; kind: "frame" | "fx" | "emote"; id: string }
-  | { t: "nftMinted"; kind: "badge" | "skin"; asset: string; signature: string; skin?: SkinId; cluster: string }
+  | { t: "nftMinted"; kind: "badge" | "skin" | "loot"; asset: string; signature: string; skin?: SkinId; instanceId?: string; cluster: string }
+  // ---- Phản hồi Kho đồ, Rương CS:GO, Vòng quay & Chợ Solana ----
+  | { t: "crateDrop"; crateId: string; rarity: LootRarity }
+  | { t: "invState"; crates: Record<string, number>; keys: Record<LootRarity, number>; spinTickets: number; items: InvItemView[] }
+  | { t: "crateOpened"; crateId: string; instance: InvItemView; bonusSpins: number }
+  | { t: "wheelResult"; slotIndex: number; slotId: string; rewardLabel: string; rarity: LootRarity; instance?: InvItemView; coins?: number }
+  | { t: "marketState"; listings: MarketListingView[] }
   | { t: "error"; code: string; msg: string };
+
+export interface InvItemView {
+  instanceId: string;
+  itemId: string;
+  rarity: LootRarity;
+  mintAddress: string | null;
+  mintTxSig: string | null;
+  equipped: boolean;
+  listedId: string | null;
+  acquiredVia: string;
+  acquiredAt: number;
+}
+
+export interface MarketListingView {
+  listingId: string;
+  instanceId: string;
+  sellerId: string;
+  sellerWallet: string;
+  sellerName: string;
+  itemId: string;
+  rarity: LootRarity;
+  mintAddress: string | null;
+  kind: "fixed" | "auction";
+  priceLamports: number;
+  minFloorLamports: number;
+  highestBidLamports: number;
+  highestBidderWallet: string | null;
+  highestBidderName: string | null;
+  bidCount: number;
+  endsAt: number | null;
+  createdAt: number;
+}

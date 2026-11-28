@@ -29,7 +29,7 @@ export function go(id: string, push = true) {
   current = id;
   uiHost().only(id);
   stopRoomPolling();
-  const menu = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "settings", "guide", "lobby"].includes(id);
+  const menu = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "invScr", "marketScr", "settings", "guide", "lobby"].includes(id);
   uiHost().setShowcase(menu);
   menuMusic(menu);
   document.dispatchEvent(new CustomEvent("bb:screen", { detail: id }));
@@ -130,7 +130,7 @@ export function initUI(h: Host) {
   addEventListener("keydown", (e) => {
     if (capturingKey || (e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
     if (!$("modal").classList.contains("hidden")) return;
-    if (e.code === "Escape" && ["profileScr", "find", "live", "shopScr", "chalScr", "settings", "guide"].includes(current)) { e.preventDefault(); back(); }
+    if (e.code === "Escape" && ["profileScr", "find", "live", "shopScr", "chalScr", "invScr", "marketScr", "settings", "guide"].includes(current)) { e.preventDefault(); back(); }
   });
   refreshHub();
   go("title", false);

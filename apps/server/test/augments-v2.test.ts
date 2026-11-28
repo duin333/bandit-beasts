@@ -64,7 +64,7 @@ const stopLoop = (m: Match) => clearInterval((m as unknown as { loop?: NodeJS.Ti
   msgs.length = 0;
   m.onTreasureSold();
   const v2 = msgs.find((x): x is Extract<S2C, { t: "augVote" }> => x.t === "augVote");
-  assert.ok(v2 && v2.phase === 2 && v2.cards.length === 5, "Sau khi bán rương phải mở đợt vote 5 lõi");
+  assert.ok(v2 && v2.phase === 2 && v2.cards.length === AUGMENT_CARDS_PER_ROUND, "Sau khi bán rương phải mở đợt vote 3 lõi");
   assert.ok(["silver", "gold", "diamond"].includes(v2.tier), "Đợt 2+ phải là Bạc/Vàng/Kim Cương");
   assert.ok(v2.cards.every((c) => c.tier === v2.tier), "Cả 5 lõi trong đợt phải cùng bậc");
 

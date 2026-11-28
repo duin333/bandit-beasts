@@ -22,6 +22,7 @@ import { TreasureSystem } from "./treasure.js";
 import { Crowd } from "./crowd.js";
 import { fanKey } from "../storage/fanstore.js";
 import { applyMatch, getElo } from "../storage/elostore.js";
+import { dropWinCrate, getInventory, lootOwnerKey } from "../storage/lootstore.js";
 import { verifyPaidVote } from "../chain/solana.js";
 import { chain } from "../chain/chain.js";
 import { mintBadge, nftEnabled } from "../chain/nft.js";
@@ -1404,7 +1405,27 @@ export class Match {
       this.toastAll("⚡ HÒA! Đá luân lưu: đội nào bán được Kho Báu kế tiếp trước sẽ thắng!");
       return;
     }
-    this.end(tied.length === 1 ? tied[0] : tied[Math.floor(this.rand() * tied.length)]);
+    if (tied.length === 1) { this.end(tied[0]); return; }
+    // Hết Sudden Death vẫn hòa điểm két → xét chỉ số phụ minh bạch: Rương bán > Cướp két > Hạ gục; nếu bằng nhau tuyệt đối → Hòa (-1)
+    const teamSum = (t: number, k: "steals" | "dazes") => [...this.players.values()].filter((p) => p.team === t).reduce((s, p) => s + (p.mst[k] ?? 0), 0);
+    const metrics: Array<{ label: string; fn: (t: number) => number }> = [
+      { label: "số rương đã bán", fn: (t) => this.tr.telemetry.sold[t] ?? 0 },
+      { label: "số lần cướp két", fn: (t) => teamSum(t, "steals") },
+      { label: "tổng lượt hạ gục", fn: (t) => teamSum(t, "dazes") },
+    ];
+    let pool = tied;
+    for (const m of metrics) {
+      const best = Math.max(...pool.map(m.fn));
+      const next = pool.filter((t) => m.fn(t) === best);
+      if (next.length === 1) {
+        this.toastAll(`⚖️ Hòa điểm! Đội ${TEAM_NAMES[next[0]]} thắng nhờ hơn ${m.label}.`, "good");
+        this.end(next[0]);
+        return;
+      }
+      pool = next;
+    }
+    this.toastAll("🤝 HÒA TRẬN! Hai đội ngang tài ngang sức!", "warn");
+    this.end(-1);
   }
 
   /** Đại tiệc: kết thúc hiệp. Trả true nếu còn hiệp sau (đã loại 1 đội), false nếu là hiệp cuối / không ở chế độ Đại tiệc */
@@ -1436,10 +1457,10 @@ export class Match {
     this.state = "ended";
     this.sendSnapshot();
     this.mark("win", winner);
-    this.crowd.onEnd(winner);
+    if (winner >= 0) this.crowd.onEnd(winner);
     this.flushSpecQ();
     const ps0 = this.ps;
-    const partyMid = this.endParty(winner); // Đại tiệc: xếp hạng hiệp, loại đội thấp nhất; true = còn hiệp sau
+    const partyMid = winner >= 0 ? this.endParty(winner) : false; // Đại tiệc: xếp hạng hiệp, loại đội thấp nhất; true = còn hiệp sau
     const replayFile = this.rec?.save(); // gzip vào data/replays, giữ 48h
     this.broadcast({ t: "end", replayId: replayFile ? this.id : undefined, partyMid, winner, banks: this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}`, telemetry: { drops: this.tr.telemetry.drops, sold: this.tr.telemetry.sold, stolen: this.tr.telemetry.stolen } });
     if (this.loop) clearInterval(this.loop);
@@ -1477,8 +1498,20 @@ export class Match {
       const next = this.ps!.maps[this.ps!.round];
       this.voteTimer = setTimeout(() => { this.voteTimer = undefined; this.ps!.round++; this.broadcast({ t: "nextMatch", map: next }); this.onRematch?.(next); }, (Number(process.env.PARTY_BREAK_SEC) || PARTY.breakSec) * 1000);
     } else this.scheduleRematch();
+    // Rớt ngẫu nhiên 1 trong 10 loại Rương Solana vào Kho đồ cho mỗi người chơi thật thuộc đội thắng (CS:GO style)
+    if (winner >= 0 && !partyMid) {
+      for (const p of this.players.values()) {
+        if (p.bot || p.team !== winner) continue;
+        const rk = this.ratingKeys.get(p.id);
+        const ownerKey = lootOwnerKey(p.wallet, rk?.startsWith("f:") ? rk.slice(2) : undefined);
+        if (!ownerKey) continue;
+        const crate = dropWinCrate(ownerKey);
+        p.send({ t: "crateDrop", crateId: crate.id, rarity: crate.rarity });
+        p.send({ t: "invState", ...getInventory(ownerKey) });
+      }
+    }
     // Huy hiệu vô địch (cNFT/Core soulbound) cho người thắng đã liên kết ví — chỉ khi profile cho phép
-    if (this.profile.solana.enabled && nftEnabled() && !partyMid) {
+    if (winner >= 0 && this.profile.solana.enabled && nftEnabled() && !partyMid) {
       for (const p of this.players.values()) {
         if (p.bot || p.team !== winner || !p.wallet) continue;
         void mintBadge(p.wallet, { matchId: this.id, code: this.code, mode: this.mode, map: this.map.name, team: TEAM_NAMES[winner] }).then((r) => {
@@ -1576,20 +1609,28 @@ export class Match {
     const teamPicks = Array<string | null>(this.teamCount).fill(null);
     let mapPick: string | null = null;
     if (a.tier === "map") {
-      // Đợt 1 (Lõi Map): cả phòng cùng vote 5 lõi map → lõi nhiều phiếu nhất thắng (hòa ưu tiên đội thấp điểm)
+      // Đợt 1 (Lõi Map): cả phòng cùng vote 3 lõi map → lõi nhiều phiếu nhất thắng.
+      // Chỉ ưu tiên đội thấp điểm khi các đội thực sự chênh điểm (tránh thiên vị đội Đỏ khi đầu trận đều 0 điểm).
       const counts = new Map<string, number>();
+      const banks = this.vaults.map((v) => v.bank);
+      const hasScoreGap = Math.min(...banks) < Math.max(...banks);
+      const low = hasScoreGap ? this.lowestTeam() : -1;
       const lowVotes = new Set<string>();
-      const low = this.lowestTeam();
       for (const [pid, cid] of a.votes) {
         counts.set(cid, (counts.get(cid) ?? 0) + 1);
-        if (this.players.get(pid)?.team === low) lowVotes.add(cid);
+        if (low >= 0 && this.players.get(pid)?.team === low) lowVotes.add(cid);
       }
       const max = Math.max(0, ...counts.values());
       const top = max ? [...counts].filter(([, n]) => n === max).map(([id]) => id) : a.cards.map((c) => c.id);
-      const lowTop = top.filter((id) => lowVotes.has(id));
-      mapPick = this.pick(lowTop.length ? lowTop : top, 1)[0] ?? a.cards[0].id;
+      const lowTop = low >= 0 ? top.filter((id) => lowVotes.has(id)) : [];
+      const chosenPool = lowTop.length ? lowTop : top;
+      mapPick = this.pick(chosenPool, 1)[0] ?? a.cards[0].id;
       const mdef = AUGMENTS.find((x) => x.id === mapPick);
-      if (mdef) { this.mapMods.push(...mdef.modifiers); this.usedAug.add(mdef.id); }
+      if (mdef) {
+        this.mapMods.push(...mdef.modifiers);
+        this.usedAug.add(mdef.id);
+        if (top.length > 1) this.toastAll(`⚖️ Hòa phiếu Lõi Bản Đồ → chọn "${mdef.name}"`, "info");
+      }
     } else {
       // Các đợt Bạc/Vàng/Kim Cương: mỗi đội nhận lõi có nhiều phiếu nhất trong đội mình
       for (let team = 0; team < this.teamCount; team++) {

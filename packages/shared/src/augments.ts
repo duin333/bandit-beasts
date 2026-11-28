@@ -106,7 +106,7 @@ export const AUGMENTS: AugmentDef[] = [
 
 export const AUGMENT_VOTE_SEC = 20;
 export const AUGMENT_MAX_ROUNDS = 9;
-export const AUGMENT_CARDS_PER_ROUND = 5;
+export const AUGMENT_CARDS_PER_ROUND = 3;
 
 // Giữ export tương thích ngược cho các module cũ nếu có tham chiếu
 export const PHASE_TIER_ODDS: Record<1 | 2 | 3, Record<Tier, number>> = {

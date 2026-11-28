@@ -255,3 +255,90 @@ CREATE TABLE IF NOT EXISTS custom_map_likes (
   liked_at  INTEGER NOT NULL,
   PRIMARY KEY (map_id, voter_key)
 );
+
+-- ============================================================================
+-- PHẦN MỞ RỘNG SOLANA SPOTLIGHT: RƯƠNG CS:GO, CHÌA KHÓA, VÒNG QUAY, KHO ĐỒ & CHỢ P2P
+-- ============================================================================
+
+-- 16. Kho Rương của người chơi (10 loại rương theo 5 bậc hiếm)
+CREATE TABLE IF NOT EXISTS player_crates (
+  player_id  TEXT NOT NULL,
+  crate_id   TEXT NOT NULL,
+  qty        INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (player_id, crate_id)
+);
+
+-- 17. Kho Chìa khóa theo bậc hiếm (mua bằng SOL hoặc nhận từ Nhiệm vụ)
+CREATE TABLE IF NOT EXISTS player_keys (
+  player_id  TEXT NOT NULL,
+  rarity     TEXT NOT NULL,                                    -- common | uncommon | rare | epic | legendary
+  qty        INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (player_id, rarity)
+);
+
+-- 18. Vé Vòng Quay May Mắn (rớt phân bổ trong các rương)
+CREATE TABLE IF NOT EXISTS player_spin_tickets (
+  player_id  TEXT PRIMARY KEY,
+  qty        INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+
+-- 19. Kho 15 Vật phẩm độc quyền Solana (3D items & NFT — mỗi món 1 instance riêng, đều mint được lên Solana)
+CREATE TABLE IF NOT EXISTS player_nft_items (
+  instance_id  TEXT PRIMARY KEY,
+  player_id    TEXT NOT NULL,
+  item_id      TEXT NOT NULL,
+  rarity       TEXT NOT NULL,
+  mint_address TEXT,                                           -- Metaplex Core NFT address (khi đã mint on-chain)
+  mint_tx_sig  TEXT,                                           -- Chữ ký giao dịch mint Solana
+  equipped     INTEGER NOT NULL DEFAULT 0,
+  listed_id    TEXT,                                           -- listing_id nếu đang rao bán / đấu giá trên Chợ
+  acquired_via TEXT NOT NULL DEFAULT 'crate',                  -- crate | wheel | market | auction
+  acquired_at  INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_nft_items_owner ON player_nft_items(player_id, acquired_at DESC);
+
+-- 20. Chợ Giao dịch & Đấu giá P2P (Reselling Store — bắt buộc giá >= min_floor_lamports)
+CREATE TABLE IF NOT EXISTS market_listings (
+  listing_id            TEXT PRIMARY KEY,
+  instance_id           TEXT NOT NULL,
+  seller_id             TEXT NOT NULL,
+  seller_wallet         TEXT NOT NULL,
+  seller_name           TEXT NOT NULL DEFAULT 'Player',
+  item_id               TEXT NOT NULL,
+  rarity                TEXT NOT NULL,
+  mint_address          TEXT,
+  kind                  TEXT NOT NULL,                         -- fixed | auction
+  price_lamports        INTEGER NOT NULL,                      -- Giá bán ngay hoặc giá khởi điểm
+  min_floor_lamports    INTEGER NOT NULL,                      -- Giá sàn bắt buộc theo độ hiếm
+  highest_bid_lamports  INTEGER NOT NULL DEFAULT 0,
+  highest_bidder_id     TEXT,
+  highest_bidder_wallet TEXT,
+  highest_bidder_name   TEXT,
+  bid_count             INTEGER NOT NULL DEFAULT 0,
+  status                TEXT NOT NULL DEFAULT 'active',        -- active | sold | cancelled | expired
+  ends_at               INTEGER,                               -- Unix ms (chỉ dùng cho auction)
+  created_at            INTEGER NOT NULL,
+  settled_at            INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_market_active ON market_listings(status, rarity, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_market_active_instance ON market_listings(instance_id) WHERE status = 'active';
+
+-- 21. Lịch sử đặt giá đấu giá P2P
+CREATE TABLE IF NOT EXISTS market_bids (
+  bid_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id    TEXT NOT NULL REFERENCES market_listings(listing_id) ON DELETE CASCADE,
+  bidder_id     TEXT NOT NULL,
+  bidder_wallet TEXT NOT NULL,
+  bidder_name   TEXT NOT NULL DEFAULT 'Player',
+  bid_lamports  INTEGER NOT NULL,
+  tx_sig        TEXT,
+  created_at    INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_market_bids_listing ON market_bids(listing_id, bid_lamports DESC);
+

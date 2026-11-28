@@ -29,5 +29,6 @@ export function rng(seed: number) {
 }
 export * from "./challenges";
 export * from "./progression";
+export * from "./loot";
 export * from "./maps/custom";
 export * from "./region";

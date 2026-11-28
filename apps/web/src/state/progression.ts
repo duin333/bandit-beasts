@@ -51,6 +51,15 @@ syncStatsAndSave();
 export const getLevelInfo = () => levelFromXp(prog.xp);
 export const isAnimalUnlocked = (id: AnimalId): boolean => isStarterAnimal(id) || prog.unlockedAnimals.includes(id);
 
+/** Chế độ ?admin test: mở khóa toàn bộ 27 thú, 99.999 Xu & cấp cao */
+export function grantAdminProgress() {
+  prog.unlockedAnimals = Object.keys(ANIMALS) as AnimalId[];
+  prog.xp = Math.max(prog.xp, 50_000);
+  prog.coins = Math.max(prog.coins, 99_999);
+  prog.totalCoinsEarned = Math.max(prog.totalCoinsEarned, 99_999);
+  syncStatsAndSave();
+}
+
 export function buyAnimalWithCoins(id: AnimalId): { ok: boolean; msg: string } {
   if (isAnimalUnlocked(id)) return { ok: true, msg: `${ANIMALS[id].name} đã được mở khóa` };
   const price = ANIMAL_PRICES[id] ?? 0;

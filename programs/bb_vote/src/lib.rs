@@ -7,7 +7,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
 
-declare_id!("HEGTerpvuc4cmGgatfbHTjYFnrCPm9BQFGMEpCaxYLL1");
+declare_id!("5L4X1YPo4rqwHXxeR8JE2PJXzn7xqaqCfbXZYtxXLvUZ");
 
 pub const MAX_OPTIONS: usize = 4;
 pub const MAX_PAID_PER_WALLET: u16 = 10;

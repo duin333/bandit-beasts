@@ -791,4 +791,63 @@ Bản đồ hay | Great map | 好地图 | いいマップ | 좋은 맵
 Đặt tên nhân vật | Set player name | 设置角色名 | プレイヤー名を設定 | 플레이어 이름 설정
 Vào trận | Enter match | 进入比赛 | 試合に入る | 경기 입장
 Vào tập | Start practice | 开始练习 | 練習を始める | 연습 시작
+Kho đồ | Inventory | 背包 | インベントリ | 인벤토리
+Chợ Solana | Solana Market | Solana 市场 | Solana市場 | 솔라나 마켓
+Rương | Crates | 宝箱 | チェスト | 상자
+Chìa khóa | Keys | 钥匙 | 鍵 | 열쇠
+Chìa | Keys | 钥匙 | 鍵 | 열쇠
+Vật phẩm | Items | 物品 | アイテム | 아이템
+Vòng quay | Lucky Wheel | 幸运转盘 | ルーレット | 룰렛
+Vé quay | Spins | 抽奖券 | チケット | 티켓
+Mua ngay | Buy Now | 立即购买 | 今すぐ購入 | 즉시 구매
+Đấu giá | Auctions | 拍卖 | オークション | 경매
+Tin của tôi | My Listings | 我的上架 | 出品中 | 내 판매
+Tất cả | All | 全部 | すべて | 전체
+Thường | Common | 普通 | コモン | 일반
+Ít gặp | Uncommon | 精良 | アンコモン | 고급
+Hiếm | Rare | 稀有 | レア | 희귀
+Sử thi | Epic | 史诗 | エピック | 영웅
+Huyền thoại | Legendary | 传说 | レジェンド | 전설
+Cổ Điển | Classic | 经典 | クラシック | 클래식
+Rừng Rậm | Jungle | 丛林 | ジャングル | 정글
+Hải Tặc | Pirate | 海盗 | パイレーツ | 해적
+Băng Giá | Ice | 冰霜 | アイス | 빙하
+Dung Nham | Lava | 熔岩 | ラヴァ | 용암
+Cổ Đại | Ancient | 远古 | エンシェント | 고대
+Pha Lê | Crystal | 水晶 | クリスタル | 크리스탈
+Ma Thuật | Magic | 魔法 | マジック | 마법
+Hoàng Gia | Royal | 皇家 | ロイヤル | 로열
+Hư Không | Void | 虚空 | ヴォイド | 공허
+Rương Cổ Điển | Classic Crate | 经典宝箱 | クラシック宝箱 | 클래식 상자
+Rương Rừng Rậm | Jungle Crate | 丛林宝箱 | ジャングル宝箱 | 정글 상자
+Rương Hải Tặc | Pirate Crate | 海盗宝箱 | パイレーツ宝箱 | 해적 상자
+Rương Băng Giá | Ice Crate | 冰霜宝箱 | アイス宝箱 | 빙하 상자
+Rương Dung Nham | Lava Crate | 熔岩宝箱 | ラヴァ宝箱 | 용암 상자
+Rương Cổ Đại | Ancient Crate | 远古宝箱 | エンシェント宝箱 | 고대 상자
+Rương Pha Lê | Crystal Crate | 水晶宝箱 | クリスタル宝箱 | 크리스탈 상자
+Rương Ma Thuật | Magic Crate | 魔法宝箱 | マジック宝箱 | 마법 상자
+Rương Hoàng Gia | Royal Crate | 皇家宝箱 | ロイヤル宝箱 | 로열 상자
+Rương Hư Không | Void Crate | 虚空宝箱 | ヴォイド宝箱 | 공허 상자
+Chìa Sắt | Iron Key | 铁钥匙 | 鉄の鍵 | 철 열쇠
+Chìa Đồng | Brass Key | 铜钥匙 | 銅の鍵 | 구리 열쇠
+Chìa Cổ Ngữ | Runic Key | 符文钥匙 | ルーンの鍵 | 룬 열쇠
+Chìa Bạc Thánh | Silver Key | 圣银钥匙 | 銀の鍵 | 은 열쇠
+Chìa Hoàng Kim | Gold Key | 黄金钥匙 | 黄金の鍵 | 황금 열쇠
+15 món | 15 Items | 15件物品 | 15種 | 15종
+Mở | Open | 开启 | 開く | 열기
+Đeo | Equip | 装备 | 装備 | 장착
+Đang đeo | Equipped | 已装备 | 装備中 | 장착 중
+Bán | Sell | 出售 | 出品 | 판매
+Đăng bán | List | 上架 | 出品 | 등록
+Mở đấu giá | Start Auction | 开始拍卖 | 出品開始 | 경매 시작
+Quay ngay | Spin | 立即抽奖 | 回す | 돌리기
+Nhận | Claim | 领取 | 受け取る | 받기
+Trên Chợ | Listed | 已上架 | 出品中 | 판매 중
+Phí 5% | 5% Fee | 5% 手续费 | 手数料5% | 수수료 5%
+Hủy | Cancel | 取消 | キャンセル | 취소
+Mua | Buy | 购买 | 購入 | 구매
+Trúng | Won | 中奖 | 当選 | 당첨
+Giá | Price | 价格 | 価格 | 가격
+Khởi điểm | Start | 起拍价 | 開始価格 | 시작가
+Sàn | Floor | 底价 | 下限 | 하한
 `;

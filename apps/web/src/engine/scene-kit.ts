@@ -227,6 +227,7 @@ export interface AnimalView {
   skillTrailColor?: string;
   skillShield?: THREE.Mesh;
   skillShieldUntil?: number;
+  fxRing?: THREE.Mesh;
 }
 
 export function makeLabel(text: string, color: string, frameId?: FrameId, avatarUrl?: string) {
@@ -251,12 +252,34 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
     if (fr) {
       const gr = g.createLinearGradient(bx, 0, bx + boxW, 0);
       if (frameId === "rainbow") ["#ff5a5a", "#ffd23f", "#5aff8a", "#5ad1ff", "#b05aff"].forEach((col, i) => gr.addColorStop(i / 4, col));
+      else if (fr.style === "prism") { gr.addColorStop(0, fr.c[0]); gr.addColorStop(0.35, fr.c[1]); gr.addColorStop(0.5, "#ffffff"); gr.addColorStop(0.65, fr.c[1]); gr.addColorStop(1, fr.c[0]); }
       else { gr.addColorStop(0, fr.c[0]); gr.addColorStop(0.5, fr.c[1]); gr.addColorStop(1, fr.c[0]); }
-      if (fr.glow || fr.style === "glow") { g.shadowColor = fr.c[0]; g.shadowBlur = 9; }
-      rrect(bx, by, boxW, bh, br); g.fillStyle = "#101626e0"; g.fill();
-      g.lineWidth = 3.5; g.strokeStyle = gr; g.stroke();
+      if (fr.glow || fr.style === "glow" || fr.style === "prism" || fr.style === "cyber") { g.shadowColor = fr.glow ?? fr.c[0]; g.shadowBlur = 12; }
+      const bg = g.createLinearGradient(0, by, 0, by + bh);
+      bg.addColorStop(0, "#1a2038ee"); bg.addColorStop(1, "#0b0e1ef2");
+      rrect(bx, by, boxW, bh, br); g.fillStyle = bg; g.fill();
+      g.lineWidth = 3.8; g.strokeStyle = gr; g.stroke();
       g.shadowBlur = 0;
-      if (fr.style === "double") { rrect(bx + 5, by + 5, boxW - 10, bh - 10, br - 4); g.lineWidth = 1.8; g.strokeStyle = gr; g.stroke(); }
+      if (fr.style === "double" || fr.style === "royal") {
+        rrect(bx + 5, by + 5, boxW - 10, bh - 10, br - 4);
+        g.lineWidth = 1.6; g.strokeStyle = fr.c[1]; g.stroke();
+      }
+      if (fr.style === "royal" || fr.style === "prism") {
+        // Viên ngọc nhấn ở 2 đầu khung
+        for (const gx of [bx + 3, bx + boxW - 3]) {
+          g.save(); g.translate(gx, by + bh / 2); g.rotate(Math.PI / 4);
+          g.fillStyle = fr.c[1]; g.fillRect(-4.5, -4.5, 9, 9);
+          g.strokeStyle = "#ffffff"; g.lineWidth = 1.2; g.strokeRect(-4.5, -4.5, 9, 9);
+          g.restore();
+        }
+      } else if (fr.style === "cyber") {
+        // Góc công nghệ phát sáng
+        g.strokeStyle = fr.c[1]; g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(bx + 14, by + 1); g.lineTo(bx + 34, by + 1);
+        g.moveTo(bx + boxW - 34, by + bh - 1); g.lineTo(bx + boxW - 14, by + bh - 1);
+        g.stroke();
+      }
     }
 
     if (avImg) {
@@ -291,14 +314,76 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
     img.onload = () => draw(img);
     img.src = avatarUrl;
   }
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const frDef = frameId ? FRAMES[frameId] : undefined;
+  if (frDef) {
+    const mode = frameId === "rainbow" ? 3 : frDef.style === "prism" ? 2 : frDef.style === "cyber" ? 4 : frDef.style === "royal" || frDef.style === "glow" ? 1 : 0;
+    const c0 = new THREE.Color(frDef.c[0]);
+    const c1 = new THREE.Color(frDef.c[1]);
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = skinTimeU;
+      sh.uniforms.uFMode = { value: mode };
+      sh.uniforms.uFC0 = { value: c0 };
+      sh.uniforms.uFC1 = { value: c1 };
+      sh.fragmentShader = sh.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          uniform float uTime;
+          uniform float uFMode;
+          uniform vec3 uFC0;
+          uniform vec3 uFC1;`,
+        )
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          #ifdef USE_MAP
+          {
+            // Phát hiện phần viền màu & ánh sáng của khung (không làm chói chữ bên trong)
+            float edgeY = smoothstep(0.16, 0.34, abs(vMapUv.y - 0.5));
+            float edgeX = smoothstep(0.32, 0.48, abs(vMapUv.x - 0.5));
+            float sat = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+            float isBorder = clamp(max(edgeY, edgeX) + smoothstep(0.28, 0.65, sat) * 0.55, 0.0, 1.0);
+            // Vệt sáng kim loại lướt ngang qua khung liên tục
+            float sweep = exp(-pow(fract(vMapUv.x * 0.72 + vMapUv.y * 0.25 - uTime * 0.52) - 0.5, 2.0) * 85.0);
+            float pulse = 0.5 + 0.5 * sin(uTime * 4.4);
+            vec3 tint = mix(uFC0, uFC1, 0.5 + 0.5 * sin(uTime * 3.0 + vMapUv.x * 6.283));
+            if (uFMode > 2.5 && uFMode < 3.5) {
+              // Cầu vồng: chảy 7 sắc mượt trên viền
+              float ph = vMapUv.x * 5.0 - uTime * 2.6;
+              vec3 rb = 0.55 + 0.45 * cos(ph + vec3(0.0, 2.094, 4.188));
+              diffuseColor.rgb = mix(diffuseColor.rgb, rb * 1.25, isBorder * 0.65);
+            } else if (uFMode > 3.5) {
+              // Cyber / Glitch: vạch quét năng lượng + nhấp nháy công nghệ
+              float scan = smoothstep(0.65, 1.0, sin(vMapUv.x * 28.0 - uTime * 11.0)) * 0.45;
+              diffuseColor.rgb += tint * isBorder * (0.28 + pulse * 0.32 + scan);
+            } else if (uFMode > 1.5) {
+              // Prism / Solflare / Diamond / Galaxy: lăng kính đổi sắc rực rỡ
+              diffuseColor.rgb += tint * isBorder * (0.24 + pulse * 0.28);
+            } else {
+              // Glow / Royal / Double / Solid: hào quang thở ấm áp
+              diffuseColor.rgb += tint * isBorder * (0.16 + pulse * 0.24);
+            }
+            // Ánh lướt sáng trắng trên khung
+            diffuseColor.rgb += vec3(1.0) * sweep * (0.22 + isBorder * 0.55);
+          }
+          #endif`,
+        );
+    };
+    mat.customProgramCacheKey = () => `bb-label-fx-${mode}`;
+  }
+  const s = new THREE.Sprite(mat);
   s.scale.set(2.35, 0.5, 1);
   s.position.y = 1.68;
+  s.userData.hasFrame = !!frDef;
   return s;
 }
 
+/** Thời gian chung cho hiệu ứng shader động trên toàn bộ skin (nhấp nháy sao, ánh kim quét, cực quang, nhịp dung nham) */
+export const skinTimeU = { value: 0 };
+
 /** Vật liệu cho bộ phận Blender: "main" theo màu thú/skin, "belly" theo skin.accent, còn lại màu cố định trong file */
-export function partMaterial(m: THREE.Material | THREE.Material[], def: { color: string }, accent?: string | null, glow?: string | null, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean }) {
+export function partMaterial(m: THREE.Material | THREE.Material[], def: { color: string }, accent?: string | null, glow?: string | null, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean; shader?: string }) {
   const one = (x: THREE.Material) => {
     const src = x as THREE.MeshStandardMaterial;
     if (src.map) { const t = headMaterial(src.map, null, skin); return t; } // Pack007: texture BaseColor của đúng con thú
@@ -311,13 +396,15 @@ export function partMaterial(m: THREE.Material | THREE.Material[], def: { color:
 }
 
 /** Vật liệu thú: có skin → gradient-map theo độ sáng texture gốc (chuẩn hoá theo dải sáng của TỪNG thú) nên hoa văn, mắt, mõm vẫn còn và skin hợp với mọi con. */
-export function headMaterial(map: THREE.Texture, tint: string | null | undefined, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean }) {
+export function headMaterial(map: THREE.Texture, tint: string | null | undefined, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean; shader?: string }) {
   const mat = addRim(new THREE.MeshToonMaterial({ map, gradientMap: GRAD_SOFT, color: skin ? "#ffffff" : tint ?? "#ffffff" }), skin?.rim);
   if (!skin) return mat;
   const [lo, hi] = (map.userData.lum as [number, number] | undefined) ?? [0.1, 0.9];
+  const shId = skin.shader === "holo" ? 1 : skin.shader === "pulse" ? 2 : skin.shader === "frost" ? 3 : skin.shader === "chrome" ? 4 : 0;
   const U = {
     uR0: { value: new THREE.Color(skin.ramp[0]) }, uR1: { value: new THREE.Color(skin.ramp[1]) }, uR2: { value: new THREE.Color(skin.ramp[2]) },
     uLo: { value: lo }, uHi: { value: hi }, uSpark: { value: skin.sparkle ? 1 : 0 }, uMetal: { value: skin.metal ? 1 : 0 },
+    uShMode: { value: shId }, uTime: skinTimeU,
   };
   if (skin.glow) mat.emissive.set(skin.glow);
   const rimCompile = mat.onBeforeCompile;
@@ -326,22 +413,42 @@ export function headMaterial(map: THREE.Texture, tint: string | null | undefined
     Object.assign(sh.uniforms, U);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
-uniform vec3 uR0; uniform vec3 uR1; uniform vec3 uR2; uniform float uLo; uniform float uHi; uniform float uSpark; uniform float uMetal;
+uniform vec3 uR0; uniform vec3 uR1; uniform vec3 uR2; uniform float uLo; uniform float uHi; uniform float uSpark; uniform float uMetal; uniform float uShMode; uniform float uTime;
 float bbHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace("#include <map_fragment>", `#include <map_fragment>
       {
         float lumS = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         float tS = clamp((pow(lumS, 0.4545) - uLo) / max(0.05, uHi - uLo), 0.0, 1.0);
         vec3 cS = tS < 0.5 ? mix(uR0, uR1, tS * 2.0) : mix(uR1, uR2, (tS - 0.5) * 2.0);
-        float eyeS = 1.0 - smoothstep(0.012, 0.05, lumS);           // mắt / mũi đen giữ đen
+        float eyeS = 1.0 - smoothstep(0.012, 0.05, lumS);
+        if (uShMode > 0.5 && uShMode < 1.5) {
+          vec3 holo = 0.5 + 0.5 * cos(uTime * 2.1 + vMapUv.y * 9.0 + vMapUv.x * 5.0 + vec3(0.0, 2.1, 4.2));
+          cS = mix(cS, cS * 0.75 + holo * 0.55, 0.32 * (1.0 - eyeS));
+        } else if (uShMode > 1.5 && uShMode < 2.5) {
+          float wave = 0.5 + 0.5 * sin(uTime * 3.4 - vMapUv.y * 12.0);
+          cS += uR2 * (0.18 * wave * smoothstep(0.35, 0.9, tS)) * (1.0 - eyeS);
+        } else if (uShMode > 2.5 && uShMode < 3.5) {
+          float glint = pow(smoothstep(0.6, 1.0, tS), 2.0) * (0.65 + 0.35 * sin(uTime * 4.0 + vMapUv.x * 16.0));
+          cS += vec3(0.65, 0.92, 1.0) * glint * 0.35 * (1.0 - eyeS);
+        }
+        if (uMetal > 0.5 || uShMode > 3.5) {
+          float sweep = smoothstep(0.92, 1.0, sin((vMapUv.x + vMapUv.y) * 5.0 - uTime * 2.4) * 0.5 + 0.5);
+          cS *= 0.88 + 0.38 * smoothstep(0.45, 1.0, tS);
+          cS += vec3(1.0, 0.98, 0.9) * sweep * 0.28 * (1.0 - eyeS);
+        }
+        if (uSpark > 0.5) {
+          vec2 g = floor(vMapUv * 240.0);
+          float h = bbHash(g);
+          float tw = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * 5.5 + h * 48.0));
+          float detail = 1.0 - smoothstep(0.35, 1.5, length(fwidth(vMapUv * 240.0)));
+          cS += detail * smoothstep(0.972, 1.0, h) * tw * vec3(1.0, 0.95, 0.72) * (1.0 - eyeS);
+        }
         cS = mix(cS, vec3(0.012), eyeS);
-        if (uSpark > 0.5) { vec2 g = floor(vMapUv * 260.0); float h = bbHash(g); float detail = 1.0 - smoothstep(0.35, 1.5, length(fwidth(vMapUv * 260.0))); cS += detail * smoothstep(0.975, 1.0, h) * vec3(1.0, 0.92, 0.6) * (0.6 + 0.4 * bbHash(g + 7.0)); }
-        if (uMetal > 0.5) cS *= 0.85 + 0.35 * smoothstep(0.55, 1.0, tS);
         diffuseColor.rgb = cS;
       }`);
   };
   const rimKey = mat.customProgramCacheKey;
-  mat.customProgramCacheKey = () => "headskin2" + rimKey.call(mat);
+  mat.customProgramCacheKey = () => "headskin3" + rimKey.call(mat);
   return mat;
 }
 

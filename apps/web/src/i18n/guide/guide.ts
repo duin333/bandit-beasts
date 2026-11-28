@@ -11,7 +11,7 @@ import { KO } from "./guide-ko";
 /** Icon Kenney có sẵn của game cho từng chương, dùng chung bộ icon với phần còn lại của giao diện */
 const CH_ICON: Record<string, string> = {
   intro: "info", start: "play", controls: "gamepad", treasure: "coin", combat: "fist", ledge: "ed-under", animals: "user", weapons: "star",
-  special: "warn", augments: "diamond", team: "users", party: "trophy", maps: "map", replay: "ed-film", progress: "target", shop: "wallet", settings: "gear", tips: "check",
+  special: "warn", augments: "diamond", solana_loot: "chest", team: "users", party: "trophy", maps: "map", replay: "ed-film", progress: "target", shop: "wallet", settings: "gear", tips: "check",
 };
 
 
@@ -48,6 +48,8 @@ const VI: Chapter[] = [
         [key("mouse_right", 26) + key("keyboard_k", 26), "Tóm người, chuyền Kho Báu và bám mép"],
         [key("keyboard_ctrl", 26) + key("keyboard_c", 26), "Lao người về phía trước"],
         [key("keyboard_e", 26), "Bán Kho Báu hoặc cướp két"],
+        [kc("F"), "Kích hoạt kỹ năng chủ động đặc trưng của thú (có hồi chiêu)"],
+        [kc("1") + kc("2") + kc("3"), "Chọn nhanh 1 trong 3 thẻ Lõi khi đóng băng trận"],
         [kc("G") + kc("Chuột giữa"), "Ping cho đồng đội"],
         [kc("Q"), "Giữ để mở vòng chat nhanh, bấm số từ 1 đến 8 để gửi"],
         [kc("V"), "Giữ để mở thanh emote"],
@@ -64,7 +66,7 @@ const VI: Chapter[] = [
   {
     id: "treasure", title: "Kho Báu và két",
     blocks: [
-      { p: "Kho Báu là mục tiêu chính của trận. Chiếc máy bay thả rương xuống bản đồ, bắt đầu từ giây thứ mười lăm và lặp lại mỗi một phút ba mươi giây. Tối đa ba rương nằm trên bản đồ cùng lúc. Trước khi rương chạm đất, một dấu hiệu cảnh báo xuất hiện." },
+      { p: "Kho Báu là mục tiêu chính của trận. Tại mỗi thời điểm chỉ có đúng 1 rương thả dù trên sân cho tới khi được bán xong (chỉ cướp két địch mới có thể tạo rương thứ 2 cùng lúc)." },
       { h: "Nhặt và mang" },
       { ul: ["Đi lại gần rương để nhặt. Người vừa làm rơi rương không thể nhặt lại trong một giây.", "Khi ôm rương, bạn chạy chậm hơn và nhảy thấp hơn. Bạn cũng không thể bám mép.", "Rương nằm trên đất quá ba mươi giây mà không ai chạm vào sẽ được thả lại ở một vị trí mới.", "Khi đang ôm rương, hãy quay mặt về một đồng đội đứng phía trước trong khoảng tám mét rồi nhấn Tóm để chuyền rương cho họ. Chuyền rương giúp thoát khỏi kẻ đang đuổi. Rương nặng không chuyền được."] },
       { h: "Bán Kho Báu" },
@@ -73,7 +75,7 @@ const VI: Chapter[] = [
       { h: "Cướp két" },
       { ul: ["Đến két của đội khác, giữ phím Bán trong khoảng năm giây để cướp một Kho Báu.", "Két vừa bị cướp được bảo vệ trong sáu mươi giây, và một đội chỉ có thể bị cướp tối đa bốn lần.", "Kẻ vừa cướp bị đánh dấu trong vài giây, nên hãy chạy nhanh hoặc nhờ đồng đội chặn đường.", "Thẻ lõi Khoá Két giúp két của đội bạn khó bị phá hơn."] },
       { h: "Kết thúc trận" },
-      { ul: ["Trận kết thúc ngay khi một đội bán đủ ba Kho Báu.", "Hết giờ thì đội có nhiều điểm hơn thắng. Nếu đang có rương bán dở, trận được cộng thêm tối đa ba mươi giây.", "Nếu hoà điểm, trận chuyển sang đá luân lưu kéo dài chín mươi giây. Đội nào bán được Kho Báu kế tiếp trước sẽ thắng."] },
+      { ul: ["Trận kết thúc ngay khi một đội bán đủ ba Kho Báu.", "Hết giờ thì đội có nhiều điểm hơn thắng. Nếu đang có rương bán dở, trận được cộng thêm tối đa 30 giây (Overtime).", "Nếu hoà điểm, trận chuyển sang đá luân lưu (Sudden Death) 90 giây: đội nào bán Kho Báu trước thắng ngay.", "Nếu hết luân lưu vẫn hoà, xét chỉ số phụ theo thứ tự: Rương bán > Cướp két > Hạ gục. Nếu vẫn bằng tuyệt đối → xử Hòa trận công bằng."] },
     ],
   },
   {
@@ -120,15 +122,20 @@ const VI: Chapter[] = [
     ],
   },
   {
-    id: "weapons", title: "Vũ khí vui",
+    id: "weapons", title: "Vũ khí vui (8 loại)",
     blocks: [
-      { p: "Thùng vũ khí xuất hiện trên bản đồ, lần đầu ở giây thứ chín mươi và sau đó đều đặn mỗi bảy mươi lăm giây. Nhặt thùng để có ngẫu nhiên một trong bốn món. Vũ khí dùng bằng nút Đấm. Mỗi lần vung đều tính một lượt, kể cả khi đánh hụt. Gậy bóng chày vung chậm khoảng ba phần mười giây trước khi trúng." },
+      { p: "Thùng vũ khí rơi đều đặn trên sân (từ giây 18, mỗi 22 giây, tối đa 3 thùng cùng lúc). Nhặt thùng để nhận ngẫu nhiên 1 trong 8 vũ khí cận chiến/ném có model 3D riêng trên tay:" },
       { rows: [
-        ["Cá khô", "Ba cú đấm mạnh hơn khoảng sáu mươi phần trăm."],
-        ["Gậy", "Ba cú đánh hất xa gấp đôi, nhưng vung chậm hơn một chút."],
-        ["Chảo", "Trong mười lăm giây, chảo đỡ một cú đấm từ phía trước rồi phản lại, làm kẻ tấn công choáng ngắn."],
-        ["Bóng nước", "Hai quả. Ném theo vòng cung tối đa tám mét, nổ ra và làm choáng mọi người trong vòng hai mét."],
+        ["Cá khổng lồ", "3 cú đánh lực đẩy mạnh hơn +60%."],
+        ["Gậy bóng chày", "3 cú vung hất bay gấp đôi (lấy đà nhẹ)."],
+        ["Chảo sắt", "15 giây đỡ cú đấm từ phía trước và phản choáng đối thủ."],
+        ["Bóng nước", "2 quả ném vòng cung, nổ choáng diện rộng 2m."],
+        ["Xẻng sắt", "4 lượt hất tung đối thủ lên cao."],
+        ["Búa tạ", "2 đòn nện cực nặng hất bay siêu xa."],
+        ["Kẹo mút khổng lồ", "4 lượt vung liên hoàn cực nhanh."],
+        ["Cây thụt bồn cầu", "3 lượt đánh gây tích choáng mạnh."],
       ], head: ["Vũ khí", "Tác dụng"] },
+      { tip: "Ngoài ra trên bản đồ Trường Bắn Xốp có Súng Xốp kèm tâm ngắm giữa màn hình." },
     ],
   },
   {
@@ -143,16 +150,26 @@ const VI: Chapter[] = [
     ],
   },
   {
-    id: "augments", title: "Thẻ lõi và sự kiện",
+    id: "augments", title: "Hệ thống 50 Lõi (3 thẻ)",
     blocks: [
-      { p: "Trong trận có ba đợt chọn thẻ lõi, ở các giai đoạn đầu, giữa và cuối. Mỗi lần có thêm lựa chọn mạnh hơn. Cả đội cùng bình chọn một thẻ đội, và cả phòng cùng bình chọn một thẻ bản đồ." },
+      { p: "Đợt 1 mở ngay đầu trận (vote 3 Lõi Bản Đồ); sau mỗi lần bán Kho Báu lại mở thêm 1 đợt gồm 3 thẻ cùng bậc (Bạc / Vàng / Kim Cương), tối đa 9 đợt. Khi mở bảng chọn Lõi, trận đấu tạm dừng tối đa 20 giây (hoặc đóng ngay khi tất cả người chơi đã chọn)." },
       { rows: [
-        ["Thẻ đội", "Tăng sức mạnh cho đội bạn, ví dụ nhảy cao hơn, đấm đẩy xa hơn, hồi sinh nhanh hơn hoặc nhìn xuyên tường thấy kẻ ôm rương."],
-        ["Thẻ bản đồ", "Thay đổi luật cho tất cả mọi người, ví dụ sương mù, sàn trơn, trọng lực thấp, thuỷ triều dâng hay lốc xoáy."],
-      ], head: ["Loại", "Tác dụng"] },
-      { p: "Thẻ chia ba bậc: Bạc, Vàng và Kim Cương. Bậc càng cao càng mạnh và càng có đánh đổi đi kèm. Tổng cộng có ba mươi mốt thẻ lõi." },
-      { h: "Sự kiện hỗn loạn" },
-      { p: "Ngoài thẻ lõi, trận có thể xảy ra các sự kiện ngắn như sương mù, gió lốc, động đất, trọng lực thấp, đầu to hay thả súng xốp. Người xem trận có thể bình chọn sự kiện." },
+        ["10 Lõi Bản Đồ", "Biến đổi luật toàn sân: không trọng lực, bão cát, cầu sập, mưa thùng vũ khí, rương nặng…"],
+        ["15 Lõi Bạc", "Cường hóa cơ bản cho đội: tốc độ, nhảy cao, thể lực, hồi sinh nhanh…"],
+        ["15 Lõi Vàng", "Cường hóa chiến thuật mạnh: tàng hình cướp két, khiên choáng, nhìn xuyên tường…"],
+        ["10 Lõi Kim Cương", "Đột biến cực mạnh: cú đấm hủy diệt, khổng lồ, phân thân bóng ma…"],
+      ], head: ["Bậc Lõi", "Tác dụng"] },
+      { tip: "Khi hòa phiếu giữa các thẻ đồng hạng, hệ thống bốc ngẫu nhiên công bằng (hoặc ưu tiên đội thấp điểm khi có chênh điểm)." },
+    ],
+  },
+  {
+    id: "solana_loot", title: "Kho đồ, Rương & Chợ Solana",
+    blocks: [
+      { p: "Thắng mỗi trận đấu, thành viên đội thắng nhận ngẫu nhiên 1 trong 10 loại Rương vào Kho đồ (5 bậc: Thường, Ít gặp, Hiếm, Sử thi, Huyền thoại). Mỗi rương chứa đúng 15 vật phẩm độc quyền riêng → tổng cộng 150 vật phẩm (130 vật phẩm 3D + 20 NFT chủ lực)." },
+      { h: "Chìa khóa & Mở rương kiểu CS:GO" },
+      { ul: ["Mở rương cần 1 Chìa khóa cùng bậc (mua bằng SOL Devnet trong Kho đồ hoặc nhận miễn phí khi hoàn thành Thử thách Ngày/Tuần).", "Bấm '15 món' để xem trước toàn bộ vật phẩm bên trong từng rương.", "Khi mở rương có cơ hội rơi kèm Vé Vòng Quay May Mắn để quay trúng NFT hiếm, Chìa bậc cao, Rương Hư Không hoặc Xu thưởng."] },
+      { h: "Mint NFT & Chợ Reselling / Đấu giá P2P" },
+      { ul: ["Cả 150 vật phẩm đều có thể trang bị và Mint trực tiếp thành NFT (Metaplex Core) trên mạng Solana Devnet.", "Trong Chợ Solana, người chơi tự do đăng bán giá cố định hoặc mở phiên Đấu giá P2P giữa người chơi với nhau.", "Mỗi vật phẩm đều có Giá sàn tối thiểu (Base Min Floor Price) theo độ hiếm (từ 0.004 SOL đến 0.150 SOL). Phí sàn 5%, 95% về người bán."] },
     ],
   },
   {
@@ -385,16 +402,26 @@ const EN: Chapter[] = [
     ],
   },
   {
-    id: "augments", title: "Augments and events",
+    id: "augments", title: "50 Augments (3-Card Vote)",
     blocks: [
-      { p: "During a match there are three augment picks, in the early, middle and late phases. Each phase offers stronger choices. Your team votes on one team augment and the whole room votes on one map augment." },
+      { p: "Round 1 opens at match start with 3 Map Augments. After every non-winning treasure sale, the match freezes for up to 20s to vote on 3 cards of the same tier (Silver / Gold / Diamond), up to 9 rounds total." },
       { rows: [
-        ["Team augment", "Strengthens your team, for example higher jumps, stronger punches, faster respawns or seeing treasure carriers through walls."],
-        ["Map augment", "Changes the rules for everyone, for example fog, slippery floors, low gravity, rising tide or tornadoes."],
-      ], head: ["Type", "Effect"] },
-      { p: "Augments come in three tiers: Silver, Gold and Diamond. Higher tiers are stronger and come with trade offs. There are thirty one augments in total." },
-      { h: "Chaos events" },
-      { p: "Besides augments, short events can happen such as fog, gale, earthquake, low gravity, big heads or falling foam guns. Spectators can vote for events." },
+        ["10 Map Augments", "Mutate the entire arena: low gravity, sandstorm, collapsing bridges, weapon crate rain, heavy chests…"],
+        ["15 Silver Augments", "Core team boosts: speed, jump height, stamina, faster respawn…"],
+        ["15 Gold Augments", "Tactical upgrades: stealth raid, stun shield, x-ray carrier vision…"],
+        ["10 Diamond Augments", "Game-changing powers: mega punch, giant mode, decoy clone…"],
+      ], head: ["Tier", "Effect"] },
+      { tip: "Tied votes break fairly at random (or favor the trailing team when scores differ)." },
+    ],
+  },
+  {
+    id: "solana_loot", title: "Inventory, Crates & Solana Market",
+    blocks: [
+      { p: "Every match win drops 1 of 10 random Crates into the winning team's Inventory across 5 rarities (Common to Legendary). Each crate contains its own exclusive 15-item pool — 150 unique items total (130 3D models + 20 flagship NFTs)." },
+      { h: "Keys, CS:GO Unbox & Lucky Wheel" },
+      { ul: ["Open crates with a matching-tier Key (buy with Devnet SOL or earn free from Daily/Weekly Quests).", "Inspect any crate's 15-item pool before opening.", "Crates also drop Lucky Wheel Spin Tickets for extra chances at rare NFTs, high-tier Keys, Void Crates, or bonus Coins."] },
+      { h: "Mint NFT & P2P Reselling / Auctions" },
+      { ul: ["All 150 exclusive items can be equipped and minted on-chain as Solana Metaplex Core NFTs.", "List items in the Solana Market for Fixed-Price Buy Now or timed P2P Auctions.", "Every rarity enforces a Base Min Floor Price (0.004 to 0.150 SOL) with a 5% market fee (95% to seller)."] },
     ],
   },
   {

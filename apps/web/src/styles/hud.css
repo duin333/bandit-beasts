@@ -90,7 +90,7 @@
   }
   #vote.hidden { display: none !important; }
   #vote .vpanel {
-    @apply w-[min(1340px,96vw)] flex flex-col items-center gap-3.5;
+    @apply w-[min(980px,95vw)] flex flex-col items-center gap-3.5;
     animation: augPopIn 0.25s cubic-bezier(0.22, 1.3, 0.45, 1);
   }
   @keyframes augPopIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -117,7 +117,7 @@
   #vote.tier-diamond .vbar i { background: linear-gradient(90deg, #38bdf8, #a855f7); }
   #vote.urgent .vbar i, #eventVote.urgent .vbar i { @apply bg-brand-red; }
 
-  #vote .vcards { @apply w-full grid grid-cols-5 gap-4 items-stretch; }
+  #vote .vcards { @apply w-full grid grid-cols-3 gap-5 items-stretch; }
   #vote .vcard {
     --vc-glow: #94a3b8;
     @apply relative w-full min-h-[364px] px-4 pt-8 pb-4 flex flex-col items-center text-center gap-2.5 text-white shadow-none transition-all duration-150 cursor-pointer;

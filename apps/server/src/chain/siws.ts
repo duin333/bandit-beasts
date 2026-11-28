@@ -2,8 +2,24 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import bs58 from "bs58";
 import nacl from "tweetnacl";
+import { dbPathFor, openDb } from "../storage/kvdb.js";
 
-const SECRET = process.env.AUTH_SECRET ?? randomBytes(32).toString("hex");
+/** Lưu secret bền trong SQLite meta nếu không có AUTH_SECRET — khởi động lại server không làm mất phiên ví SIWS */
+let _secret: string | null = process.env.AUTH_SECRET ?? null;
+function getSecret(): string {
+  if (_secret) return _secret;
+  try {
+    const d = openDb(dbPathFor(undefined));
+    const row = d.prepare("SELECT v FROM meta WHERE name = 'siws_secret'").get() as { v: string } | undefined;
+    if (row?.v) { _secret = row.v; return _secret; }
+    _secret = randomBytes(32).toString("hex");
+    d.prepare("INSERT OR REPLACE INTO meta (name, v) VALUES ('siws_secret', ?)").run(_secret);
+    return _secret;
+  } catch {
+    _secret = randomBytes(32).toString("hex");
+    return _secret;
+  }
+}
 const DOMAIN = process.env.PUBLIC_DOMAIN ?? "localhost";
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60_000; // giữ phiên ví 7 ngày trên máy người dùng
 
@@ -30,7 +46,7 @@ export function verifySiws(opts: { pubkey: string; message: string; signature: s
 
 export function signToken(pubkey: string) {
   const body = Buffer.from(JSON.stringify({ sub: pubkey, exp: Date.now() + TOKEN_TTL_MS })).toString("base64url");
-  const sig = createHmac("sha256", SECRET).update(body).digest("base64url");
+  const sig = createHmac("sha256", getSecret()).update(body).digest("base64url");
   return `${body}.${sig}`;
 }
 
@@ -39,7 +55,7 @@ export function verifyToken(token: string): string | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [body, sig] = parts;
-  const expected = createHmac("sha256", SECRET).update(body).digest("base64url");
+  const expected = createHmac("sha256", getSecret()).update(body).digest("base64url");
   const a = Buffer.from(sig), b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {

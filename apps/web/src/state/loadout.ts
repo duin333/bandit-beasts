@@ -1,5 +1,5 @@
 // Mỹ phẩm đang trang bị (khung tên, hiệu ứng, bộ emote nhanh) — lưu localStorage, dùng chung giữa Cửa hàng, phòng chờ và trận.
-import { EMOTES, EMOTE_EXTRA, emoteFrames, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type StatId, type Unlock } from "@bb/shared";
+import { EMOTES, EMOTE_EXTRA, FRAMES, FX, emoteFrames, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type StatId, type Unlock } from "@bb/shared";
 
 const K = { frame: "bb.frame", fx: "bb.fx", emotes: "bb.emotes" };
 const read = <T>(k: string, ok: (v: unknown) => boolean): T | undefined => { try { const v = localStorage.getItem(k); return v && ok(v) ? (v as T) : undefined; } catch { return undefined; } };
@@ -12,6 +12,18 @@ export function mergeServerStats(s: Partial<Record<StatId, number>>) { for (cons
 export function addStat(k: StatId, n = 1) { stats[k] = (stats[k] ?? 0) + n; try { localStorage.setItem("bb.stats", JSON.stringify(stats)); } catch { /* riêng tư */ } dispatchEvent(new CustomEvent("bb:loadout")); }
 export function setStat(k: StatId, v: number) { stats[k] = v; try { localStorage.setItem("bb.stats", JSON.stringify(stats)); } catch { /* riêng tư */ } dispatchEvent(new CustomEvent("bb:loadout")); }
 export function grantOwned(kind: CosKind, id: string) { owned.add(`${kind}:${id}`); try { localStorage.setItem("bb.cosOwned", JSON.stringify([...owned])); } catch { /* riêng tư */ } dispatchEvent(new CustomEvent("bb:loadout")); }
+/** Chế độ ?admin test: mở khóa toàn bộ Khung, Hiệu ứng, Emote & chỉ số nhiệm vụ */
+export function grantAdminCosmetics() {
+  for (const id of Object.keys(FRAMES)) owned.add(`frame:${id}`);
+  for (const id of Object.keys(FX)) owned.add(`fx:${id}`);
+  for (const id of EMOTE_EXTRA) owned.add(`emote:${id}`);
+  for (const k of ["matches", "wins", "sold", "emotes", "challenges"] as const) stats[k] = Math.max(stats[k], 500);
+  try {
+    localStorage.setItem("bb.cosOwned", JSON.stringify([...owned]));
+    localStorage.setItem("bb.stats", JSON.stringify(stats));
+  } catch { /* riêng tư */ }
+  dispatchEvent(new CustomEvent("bb:loadout"));
+}
 export function isUnlocked(kind: CosKind, id: string): boolean {
   const u = cosUnlock(kind, id); if (!u) return kind === "emote" && (EMOTES as readonly string[]).includes(id);
   return u.kind === "free" || (u.kind === "quest" ? stats[u.stat] >= u.n : owned.has(`${kind}:${id}`));
