@@ -62,6 +62,33 @@ export function startDonateWatch(findMatch: (idBytes: Uint8Array) => Match | und
 }
 export const findByIdBytes = (matches: Map<string, Match>) => (b: Uint8Array) => { for (const m of matches.values()) if (sameId(matchIdBytes(m.id), b)) return m; return undefined; };
 
+/** Xác minh dự phòng giao dịch Anchor `bb_vote.donate` qua getTransaction nếu WebSocket onLogs của Devnet bị rớt */
+export async function verifyOnchainDonationTx(signature: string, findMatch: (idBytes: Uint8Array) => Match | undefined): Promise<string | null> {
+  for (let i = 0; i < 10; i++) {
+    try {
+      const tx = await rpc<{ meta?: { err: unknown; logMessages?: string[] } | null } | null>("getTransaction", [
+        signature,
+        { encoding: "json", commitment: "confirmed", maxSupportedTransactionVersion: 0 },
+      ]);
+      if (tx) {
+        if (tx.meta?.err) return "giao dịch thất bại trên chain";
+        for (const l of tx.meta?.logMessages ?? []) {
+          const m = /^Program data: (.+)$/.exec(l);
+          if (!m) continue;
+          const ev = decodeDonated(Buffer.from(m[1], "base64"));
+          if (!ev) continue;
+          return processDonation(ev, signature, findMatch);
+        }
+        return "không thấy sự kiện Donated trong giao dịch";
+      }
+    } catch (e) {
+      console.warn("[donate] fallback rpc error", e);
+    }
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+  return "chờ xác nhận giao dịch quá lâu";
+}
+
 // ---------- Solana Actions / Blinks ----------
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type, Authorization, Content-Encoding, Accept-Encoding", "x-action-version": "2.1.3" };
 export const actionsCors = CORS;

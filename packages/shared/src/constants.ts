@@ -133,12 +133,12 @@ export const CROWD = {
 /** Donate cho khán giả (V4 §2.3 E): trả SOL để làm trận vui hơn, không mua lợi thế (devnet, chỉ profile có ví) */
 export const DONATE = {
   packs: {
-    fireworks: { lamports: 1_000_000, hype: 5, name: "Pháo hoa" },
-    call: { lamports: 5_000_000, hype: 25, name: "Gọi sự kiện" },
-    now: { lamports: 20_000_000, hype: 60, name: "Sự kiện ngay" },
-    bounty: { lamports: 10_000_000, hype: 10, name: "Treo thưởng" },
+    fireworks: { lamports: 1_000_000,  hype: 10, name: "Pháo Hoa",        desc: "Pháo hoa + Alert tin nhắn nổi bật" },
+    call:      { lamports: 5_000_000,  hype: 30, name: "Gọi Hỗn Loạn",    desc: "Kích hoạt ngay 1 trong 10 sự kiện vui" },
+    bounty:    { lamports: 10_000_000, hype: 20, name: "Treo Thưởng",     desc: "Gắn vương miện truy nã kẻ dẫn đầu" },
+    now:       { lamports: 20_000_000, hype: 60, name: "Vòng Quay Combo", desc: "Quay ngẫu nhiên 2 sự kiện cùng lúc!" },
   },
-  msgMax: 40, eventCdSec: 45, maxEvents: 4, maxNowPerWallet: 3, defaultHostPct: 70, callVotes: 3,
+  msgMax: 48, eventCdSec: 25, maxEvents: 8, maxNowPerWallet: 6, defaultHostPct: 70, callVotes: 3,
 } as const;
 export type DonatePack = keyof typeof DONATE.packs;
 export const isDonatePack = (x: unknown): x is DonatePack => typeof x === "string" && x in DONATE.packs;

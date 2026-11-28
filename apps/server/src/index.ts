@@ -19,7 +19,7 @@ import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, mintLootItemNft,
 import { cancelMarketListing, claimQuestKeyOnce, completeFixedBuy, createMarketListing, equipLootItem, getInventory, getListing, getOwnedItem, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
-import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch } from "./chain/donatechain.js";
+import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
 import type { Player } from "./game/match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
@@ -442,11 +442,17 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked donate"); return err("FEATURE_RESTRICTED_REGION", "Donate không khả dụng ở chế độ này"); }
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
         if (!isDonatePack(m.pack)) return err("BAD_PACK", "Gói không hợp lệ");
-        if (!mm.crowd.donateOpen()) return err("DONATE_CLOSED", "Phòng đang không nhận donate");
-        if (mm.crowd.isPlayerWallet(wallet)) return err("NO_P2W", "Ví này đang chơi trong phòng nên không donate được");
+        const deny = mm.crowd.donateCheck(m.pack, wallet);
+        if (deny) return err("DONATE_DENIED", deny);
         if (!process.env.TREASURY_PUBKEY) return err("SHOP_OFF", "Server chưa cấu hình kho bạc (TREASURY_PUBKEY)");
         if (!mm.allow(id + "D", 3, 10000)) return;
         const sig = String(m.signature), nonce = String(m.nonce), pack = m.pack, donor = wallet;
+        if (m.onchain) {
+          void verifyOnchainDonationTx(sig, findByIdBytes(matches)).then((why) => {
+            if (why && !why.includes("đã dùng")) err("PAYMENT_NOT_FOUND", `Không xác minh được giao dịch: ${why}`);
+          });
+          break;
+        }
         const total = DONATE.packs[pack].lamports, hw = mm.hostWallet(), sp = donateSplit(total, mm.donate.pct, !!hw && hw !== donor);
         if (!consume(donor, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký không hợp lệ hoặc đã dùng — hãy thanh toán lại");
         void (async () => {
@@ -475,6 +481,8 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "donateIntent": {
         const mm = cur();
         if (!mm || !spectating || !wallet || !isDonatePack(m.pack)) return;
+        const deny = mm.crowd.donateCheck(m.pack, wallet);
+        if (deny) return err("DONATE_DENIED", deny);
         registerIntent(String(m.nonce), { id, msg: typeof m.msg === "string" ? m.msg : undefined, event: m.event, wallet });
         break;
       }

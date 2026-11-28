@@ -51,7 +51,7 @@ export async function verifyPaidVote({ signature, memo, qty }: { signature: stri
 export async function verifyPayment({ signature, memo, minLamports, from, maxAgeSec = 0 }: { signature: string; memo: string; minLamports: number; from?: string; maxAgeSec?: number }): Promise<boolean> {
   const treasury = process.env.TREASURY_PUBKEY;
   if (!treasury) return false;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     try {
       const tx = await rpc<ParsedTx | null>("getTransaction", [signature, { encoding: "jsonParsed", commitment: "confirmed", maxSupportedTransactionVersion: 0 }]);
       if (tx) {
@@ -61,12 +61,12 @@ export async function verifyPayment({ signature, memo, minLamports, from, maxAge
     } catch (e) {
       console.warn("[solana] rpc error", e);
     }
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 1200));
   }
   return false;
 }
 
-/** Donate: một giao dịch phải có memo đúng + chuyển >= treasuryLamports vào kho bạc + (nếu có host) >= hostLamports vào ví host, cùng từ ví `from` */
+/** Donate: một giao dịch phải có memo đúng + chuyển >= treasuryLamports vào kho bạc (>0) + (nếu có host) >= hostLamports vào ví host, cùng từ ví `from` */
 export function checkDonation(tx: ParsedTx | null, memo: string, treasury: string, treasuryLamports: number, host: string | null, hostLamports: number, from: string): boolean {
   if (!tx || tx.meta?.err) return false;
   const ixs = tx.transaction.message.instructions;
@@ -75,14 +75,14 @@ export function checkDonation(tx: ParsedTx | null, memo: string, treasury: strin
     const p = ix.parsed as { type?: string; info?: { source?: string; destination?: string; lamports?: number } } | undefined;
     return ix.program === "system" && p?.type === "transfer" && p.info?.destination === to && p.info?.source === from ? sum + (p.info.lamports ?? 0) : sum;
   }, 0);
-  if (sent(treasury) < treasuryLamports) return false;
+  if (treasuryLamports > 0 && sent(treasury) < treasuryLamports) return false;
   return !host || hostLamports <= 0 || sent(host) >= hostLamports;
 }
 
 export async function verifyDonation(o: { signature: string; memo: string; from: string; host: string | null; hostLamports: number; treasuryLamports: number; maxAgeSec: number }): Promise<boolean> {
   const treasury = process.env.TREASURY_PUBKEY;
   if (!treasury) return false;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     try {
       const tx = await rpc<ParsedTx | null>("getTransaction", [o.signature, { encoding: "jsonParsed", commitment: "confirmed", maxSupportedTransactionVersion: 0 }]);
       if (tx) {
@@ -90,7 +90,7 @@ export async function verifyDonation(o: { signature: string; memo: string; from:
         return checkDonation(tx, o.memo, treasury, o.treasuryLamports, o.host, o.hostLamports, o.from);
       }
     } catch (e) { console.warn("[solana] rpc error", e); }
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 1200));
   }
   return false;
 }

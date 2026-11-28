@@ -136,7 +136,7 @@ export type C2S =
   | { t: "cheer"; team: number }
   | { t: "overlaySub"; code: string; key: string }
   | { t: "donateIntent"; pack: DonatePack; nonce: string; msg?: string; event?: EventId }
-  | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId }
+  | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId; onchain?: boolean }
   | { t: "hostCmd"; cmd: "pauseDonate" | "resumeDonate" | "cancelPredict" | "overlayLink" }
   | { t: "predict"; qid: string; option: number; points: number }
   | { t: "specAct" } // khán giả báo còn đang xem (chống treo máy lấy Điểm Fan)
@@ -263,7 +263,7 @@ export type S2C =
   | { t: "donateCfg"; matchId: string; open: boolean; hostPct: number; hasHost: boolean; host: string | null; treasury: string | null; program: string | null; cdLeft: number }
   | { t: "topFans"; list: { who: string; points: number }[] }
   | { t: "overlayKey"; code: string; key: string }
-  | { t: "donated"; who: string; pack: DonatePack; msg?: string; sig: string; ev?: EventId }
+  | { t: "donated"; who: string; pack: DonatePack; msg?: string; sig: string; ev?: EventId; evs?: EventId[] }
   | { t: "prediction"; q: PredictionQ }
   | { t: "predResult"; qid: string; correct: number; stake: number; payout: number }
   | { t: "crowdEvent"; option: EventId; by: "hype" }

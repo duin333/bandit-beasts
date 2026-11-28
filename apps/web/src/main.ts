@@ -97,25 +97,29 @@ const tut = new Tutorial($("tutor"), () => input.isTouch, () => toast("Hoàn th�
 const spec = new Spectator(gs, (m) => net.send(m), () => (gs.mapDef.vaults as [number, number, number][]));
 spec.walletOk = () => !!wallet;
 document.addEventListener("bb:donate", (e) => void doDonate((e as CustomEvent).detail));
-async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg: { matchId: string; open: boolean; hostPct: number; hasHost: boolean; host: string | null; treasury: string | null; program: string | null } | null }) {
+async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg: { matchId: string; open: boolean; hostPct: number; hasHost: boolean; host: string | null; treasury: string | null; program: string | null; cdLeft?: number } | null }) {
   if (!wallet) return void walletAction();
   const c = d.cfg;
   if (!c?.open || !c.treasury) return toast("Phòng đang không nhận donate", "warn");
   if (!profile?.shop.paid) return toast("Donate không khả dụng ở chế độ này", "warn");
+  if ((d.pack === "call" || d.pack === "now") && (c.cdLeft ?? 0) > 0) return toast(`Sự kiện Donate đang hồi chiêu (${c.cdLeft}s nữa)`, "warn");
+  spec.setDonateBusy(true);
   try {
     const total = DONATE.packs[d.pack].lamports, sp = donateSplit(total, c.hostPct, c.hasHost && c.host !== wallet);
     toast("Đang ký giao dịch…", "info");
     const nonce = await getPayNonce();
-    if (c.program) { // K9: chương trình chia tiền + phát sự kiện, server nghe log
+    if (c.program) { // K9: chương trình chia tiền + phát sự kiện, đồng thời gửi chữ ký fallback phòng khi onLogs rớt
       net.send({ t: "donateIntent", pack: d.pack, nonce, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
-      await donateOnchain({ program: c.program, treasury: c.treasury, host: c.host, matchId: c.matchId, pack: d.pack, nonce, hostPct: c.hostPct });
-      toast("Đã gửi donate, đang chờ xác nhận trên chain…", "info");
+      const signature = await donateOnchain({ program: c.program, treasury: c.treasury, host: c.host, matchId: c.matchId, pack: d.pack, nonce, hostPct: c.hostPct });
+      toast("Đã xác nhận trên chain, đang kích hoạt…", "info");
+      net.send({ t: "donate", pack: d.pack, nonce, signature, msg: d.msg.slice(0, DONATE.msgMax), event: d.event, onchain: true });
       return;
     }
     const signature = await payDonation({ treasury: c.treasury, host: c.host, treasuryLamports: sp.treasury, hostLamports: sp.host, memo: donateMemo(c.matchId, d.pack, nonce) });
     toast("Đang xác minh…", "info");
     net.send({ t: "donate", pack: d.pack, nonce, signature, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
   } catch (err) { toast((err as Error).message, "warn"); }
+  finally { spec.setDonateBusy(false); }
 }
 setInterval(() => spec.tickSecond(), 1000);
 const fid = (() => { try { let f = localStorage.getItem("bb_fid"); if (!f) { f = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bb_fid", f); } return f; } catch { return ""; } })();
@@ -214,7 +218,17 @@ const activeEffects = new Map<string, { name: string; icon: string; tier?: strin
 /** Bỏ emoji/ký hiệu hình ảnh khỏi chuỗi (server cũ còn gửi kèm) → giao diện chỉ có chữ + icon SVG */
 const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
 
-// ---------- Toast ----------
+// ---------- Toast & Livestream Donate Alert ----------
+function showDonateAlert(who: string, title: string, msg?: string) {
+  document.getElementById("donateAlert")?.remove();
+  const el = document.createElement("div");
+  el.id = "donateAlert";
+  el.className = "donate-alert";
+  el.innerHTML = `<div class="da-top">${icon("star", 18)} <b>${plain(who)}</b> <span>${plain(title)}</span></div>${msg ? `<div class="da-msg">“${plain(msg)}”</div>` : ""}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("out"), 4200);
+  setTimeout(() => el.remove(), 4700);
+}
 function toast(msg: string, kind: "info" | "warn" | "good" = "info") {
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
@@ -598,11 +612,23 @@ net.on(async (m: S2C) => {
     case "hype": case "fan": case "prediction": case "predResult": case "crowd": case "donateCfg": spec.onMessage(m); break;
     case "donated": {
       const nm = DONATE.packs[m.pack].name;
-      toast(`${m.who} donate "${nm}"${m.msg ? `: ${m.msg}` : ""}`, "good"); gs.donateFx();
+      const evNames = (m.evs?.length ? m.evs : m.ev ? [m.ev] : []).map((e) => EVENTS[e]?.name ?? e);
+      const evTag = evNames.length ? ` · ${evNames.join(" + ")}` : "";
+      showDonateAlert(m.who, `${nm}${evTag}`, m.msg);
+      gs.donateFx();
+      sfx.win();
       break;
     }
     case "overlayKey": showOverlayLink(m.code, m.key); break;
-    case "crowdEvent": toast(`Khán giả gọi "${EVENTS[m.option].name}"!`, "warn"); break;
+    case "crowdEvent": {
+      const evDef = EVENTS[m.option];
+      toast(`Khán giả gọi "${evDef.name}" — ${evDef.desc}!`, "warn");
+      activeEffects.set(`ev-${m.option}`, { name: evDef.name, icon: "bolt", tier: "event" });
+      if (m.option === "fog") gs.setFog(true);
+      if (m.option === "big_head") gs.bigHead = true;
+      if (m.option === "low_grav") pred.lowGrav = true;
+      break;
+    }
     case "ping": addPing(m); break;
     case "qc": { const text = qcText(m.code); addChat({ t: "chat", from: m.from, name: m.name, team: m.team, text }); gs.showChat(m.from, text); break; }
     case "nextMatch": ui.nextMatchSoon(); $("btnReplay").classList.add("hidden"); break;
@@ -806,6 +832,7 @@ net.on(async (m: S2C) => {
       localStorage.setItem("bb.token", m.token);
       localStorage.setItem("bb.wallet", m.pubkey);
       renderShop();
+      spec.renderDonate();
       ui.refreshHub();
       break;
     case "payNonce": { nonceWaiters.shift()?.(m.nonce); break; }
@@ -880,6 +907,7 @@ net.on(async (m: S2C) => {
         $("btnWallet").textContent = "Kết nối ví";
         ui.refreshHub();
         renderShop();
+        spec.renderDonate();
       }
       if (!playing) spectator = false;
       toast(`${m.msg}`, "warn");

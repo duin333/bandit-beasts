@@ -1,6 +1,6 @@
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
-import { CROWD, DONATE, EVENTS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot } from "@bb/shared";
+import { CROWD, DONATE, DONATE_EVENTS, EVENTS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "../../engine/scene";
 import { icon } from "../icons";
@@ -63,8 +63,10 @@ export class Spectator {
   private dcfg: Extract<S2C, { t: "donateCfg" }> | null = null;
   private dpack: DonatePack = "fireworks";
   private dev: EventId | undefined;
+  private dBusy = false;
   voteOptions: EventId[] = [];
   walletOk = () => false;
+  setDonateBusy(on: boolean) { this.dBusy = on; this.renderDonate(); }
   constructor(private gs: GameScene, private send: (m: C2S) => void, private vaults: () => [number, number, number][]) {
     this.canvas = document.getElementById("game") as HTMLCanvasElement | null;
     this.root = document.createElement("div");
@@ -265,21 +267,24 @@ export class Spectator {
     if (m.t === "predResult") { this.results.set(m.qid, { payout: m.payout, stake: m.stake }); this.render(); return; }
   }
 
-  /** Bảng gói donate: giá, nơi tiền đi, ô tin nhắn (≤40), chọn sự kiện cho gói "Gọi"/"Ngay" */
+  /** Bảng gói donate: 4 tầng gói vui nhộn (Pháo Hoa, Gọi Hỗn Loạn 10 sự kiện, Treo Thưởng, Vòng Quay Combo 2 sự kiện) */
   renderDonate() {
     const box = this.root.querySelector<HTMLElement>("[data-don]")!; if (box.classList.contains("hidden")) return;
     const c = this.dcfg;
     if (!c || !c.open) { box.innerHTML = `<div class="m">${c ? "Phòng đang không nhận donate" : "Đang tải…"}</div>`; return; }
-    const need = this.dpack === "call" ? this.voteOptions : this.dpack === "now" ? this.gs.mapDef.allowedEvents : [];
+    const need: readonly EventId[] = this.dpack === "call" ? DONATE_EVENTS : [];
     const curEv = need.includes(this.dev as EventId) ? this.dev : need[0];
     if (curEv) this.dev = curEv;
     const evSel = need.length
-      ? `<div class="sp-evs">${need.map((e) => `<button type="button" data-dev-btn="${e}" class="${e === curEv ? "on" : ""}">${EVENTS[e].name}</button>`).join("")}</div>`
-      : this.dpack === "call" ? `<span class="m">Chưa có vote sự kiện đang mở</span>` : "";
+      ? `<div class="sp-evs">${need.map((e) => `<button type="button" data-dev-btn="${e}" class="${e === curEv ? "on" : ""}" title="${EVENTS[e].desc}">${EVENTS[e].name}</button>`).join("")}</div>`
+      : "";
     const split = c.hasHost ? `${c.hostPct}% cho chủ phòng · ${100 - c.hostPct}% dự án` : "100% cho dự án";
-    box.innerHTML = `<div class="sp-packs">${(Object.keys(DONATE.packs) as DonatePack[]).map((k) => `<button data-dpack="${k}" class="${k === this.dpack ? "on" : ""}"><b>${icon(PACK_ICON[k], 14)}${DONATE.packs[k].name}</b><i class="p">${DONATE.packs[k].lamports / 1e9} SOL</i></button>`).join("")}</div>`
-      + `<div class="m">${split}${this.dpack === "now" || this.dpack === "call" ? ` · Hồi sự kiện <b>${c.cdLeft}</b>s` : ""}</div>`
-      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="Tin nhắn (tuỳ chọn)" /><button data-dsend class="primary" data-x ${this.dpack === "call" && !this.voteOptions.length ? "disabled" : ""}>${this.walletOk() ? "Gửi" : "Kết nối ví"}</button></div>`;
+    const needCd = (this.dpack === "now" || this.dpack === "call") && c.cdLeft > 0;
+    const packDesc = DONATE.packs[this.dpack].desc;
+    const btnLbl = !this.walletOk() ? "Kết nối ví" : this.dBusy ? "Đang gửi…" : needCd ? `Hồi ${c.cdLeft}s` : "Gửi";
+    box.innerHTML = `<div class="sp-packs">${(Object.keys(DONATE.packs) as DonatePack[]).map((k) => `<button data-dpack="${k}" class="${k === this.dpack ? "on" : ""}" title="${DONATE.packs[k].desc}"><b>${icon(PACK_ICON[k], 14)}${DONATE.packs[k].name}</b><i class="p">${DONATE.packs[k].lamports / 1e9} SOL</i></button>`).join("")}</div>`
+      + `<div class="m"><b>${packDesc}</b> · ${split}${this.dpack === "now" || this.dpack === "call" ? ` · Hồi <b>${c.cdLeft}</b>s` : ""}</div>`
+      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="Tin nhắn nổi bật trên stream (tuỳ chọn)" /><button data-dsend class="primary" data-x ${this.dBusy || (this.walletOk() && needCd) ? "disabled" : ""}>${btnLbl}</button></div>`;
     box.querySelectorAll<HTMLButtonElement>("[data-dev-btn]").forEach((b) => b.onclick = () => {
       this.dev = b.dataset.devBtn as EventId;
       box.querySelectorAll("[data-dev-btn]").forEach((x) => x.classList.toggle("on", x === b));

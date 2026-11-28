@@ -32,6 +32,7 @@ assert.ok(!checkDonation(tx([tr("D", "T", 1_500_000), memoIx(memo)]), memo, "T",
 assert.ok(!checkDonation(tx([tr("D", "T", 1_499_999), tr("D", "H", 3_500_000), memoIx(memo)]), memo, "T", 1_500_000, "H", 3_500_000, "D"), "thiếu 1 lamport kho bạc");
 assert.ok(!checkDonation(tx([tr("D", "T", 1_500_000), tr("D", "H", 3_500_000), memoIx(memo)], { InstructionError: 1 }), memo, "T", 1_500_000, "H", 3_500_000, "D"), "tx lỗi");
 assert.ok(checkDonation(tx([tr("D", "T", 5_000_000), memoIx(memo)]), memo, "T", 5_000_000, null, 0, "D"), "không host: 100% kho bạc");
+assert.ok(checkDonation(tx([tr("D", "H", 5_000_000), memoIx(memo)]), memo, "T", 0, "H", 5_000_000, "D"), "hostPct 100%: 0 lamports kho bạc vẫn hợp lệ");
 console.log("✅ donate: chia tiền + kiểm giao dịch");
 
 // 3) hiệu ứng gói trên Match thật
@@ -65,25 +66,25 @@ async function setup() {
   const d2 = log.filter((x) => x.t === "donated").at(-1) as Extract<S2C, { t: "donated" }>;
   assert.equal(d2.who, "Ẩn danh"); assert.equal(d2.msg, undefined);
   m.donate.showName = true; m.donate.showMsg = true;
-  // Sự kiện ngay: hype chưa đầy → chỉ nạp hype; đầy → kích hoạt đúng sự kiện chọn, hype về 0
+  // Gọi Hỗn Loạn (call): kích hoạt NGAY sự kiện donor chọn không cần chờ Hype đầy
   m.crowd.hype = 0;
-  const pool = m.map.allowedEvents.filter((e) => !m.activeEvents.has(e)), pick = pool[0];
-  const ev0 = m.activeEvents.size;
-  m.crowd.applyDonation("s1", "DONORWALLET", "now", undefined, pick, "sig3");
-  assert.equal(m.activeEvents.size, ev0, "hype 60 chưa đầy: chưa có sự kiện");
-  m.crowd.applyDonation("s1", "DONORWALLET", "now", undefined, pick, "sig4");
-  assert.ok(m.activeEvents.has(pick), "hype đầy: sự kiện donor chọn chạy ngay");
-  assert.equal(m.crowd.hype, 0);
-  // thời gian hồi chung 45s: donate tiếp chỉ nạp hype
-  m.crowd.hype = CROWD.hypeMax;
-  const pool2 = m.map.allowedEvents.filter((e) => !m.activeEvents.has(e));
-  const n1 = m.activeEvents.size;
-  m.crowd.applyDonation("s1", "DONORWALLET", "now", undefined, pool2[0], "sig5");
-  assert.equal(m.activeEvents.size, n1, "trong thời gian hồi không kích hoạt thêm");
-  assert.ok(m.crowd.hype >= CROWD.hypeMax, "vẫn nạp hype");
+  const pick = "ice_floor" as const;
+  assert.equal(m.crowd.donateCheck("call", "DONORWALLET"), null, "sẵn sàng gọi sự kiện");
+  m.crowd.applyDonation("s1", "DONORWALLET", "call", undefined, pick, "sig3");
+  assert.ok(m.activeEvents.has(pick), "call: kích hoạt ngay sự kiện donor chọn");
+  // Trong thời gian hồi chiêu: donateCheck từ chối trước khi người dùng ký giao dịch
+  assert.ok(m.crowd.donateCheck("now", "DONORWALLET"), "đang hồi chiêu: chặn trước khi ký");
+  // Hết hồi chiêu → Vòng Quay Combo (now): kích hoạt ngay 2 sự kiện cùng lúc
+  m.time += DONATE.eventCdSec + 1;
+  assert.equal(m.crowd.donateCheck("now", "DONORWALLET"), null, "hết hồi chiêu: sẵn sàng quay combo");
+  const evBefore = m.activeEvents.size;
+  m.crowd.applyDonation("s1", "DONORWALLET", "now", "combo!", undefined, "sig4");
+  const dCombo = log.filter((x) => x.t === "donated").at(-1) as Extract<S2C, { t: "donated" }>;
+  assert.equal(dCombo.evs?.length, 2, "now: quay combo 2 sự kiện cùng lúc");
+  assert.ok(m.activeEvents.size >= evBefore + 2, "2 sự kiện mới đã được kích hoạt");
   // pause của host: donateOpen=false
   m.donate.paused = true; assert.ok(!m.crowd.donateOpen());
-  console.log("✅ donate: hiệu ứng gói, ẩn danh, hồi 45s, tạm dừng");
+  console.log("✅ donate: hiệu ứng gói, ẩn danh, gọi ngay, vòng quay combo 2 sự kiện, hồi chiêu, tạm dừng");
 }
 // 4) Treo thưởng: đánh dấu đội dẫn, hạ gục nhận vương miện (chỉ thông báo, không xu)
 {

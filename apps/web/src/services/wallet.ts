@@ -143,11 +143,26 @@ async function web3() {
   return import("@solana/web3.js");
 }
 
+/** Đảm bảo provider ví đã mở khóa và có publicKey trước khi ký giao dịch (tránh crash sau khi F5) */
+async function ensureConnectedProvider(): Promise<Provider> {
+  let p = getProvider();
+  if (!p) {
+    await connectWallet();
+    p = getProvider();
+  }
+  if (!p) throw new Error("Chưa tìm thấy ví Solana (hãy cài Phantom / Solflare / Backpack)");
+  if (!p.publicKey) {
+    await p.connect();
+  }
+  if (!p.publicKey) throw new Error("Ví Solana chưa được mở khóa — hãy kết nối lại ví");
+  return p;
+}
+
 /** Phiếu trả phí qua program bb_vote: cast_vote(option, qty), phí quadratic chuyển vào VoteRound PDA */
 export async function castVoteOnchain(opts: { program: string; round: string; optionIndex: number; qty: number }) {
   const { Connection, PublicKey, Transaction } = await web3();
   const { castVoteIx } = await import("@bb/shared/src/bbvote.ts");
-  const p = getProvider()!;
+  const p = await ensureConnectedProvider();
   const voter = new PublicKey(p.publicKey!.toString());
   const conn = new Connection(rpcUrl(), "confirmed");
   const tx = new Transaction().add(castVoteIx(new PublicKey(opts.program), voter, new PublicKey(opts.round), opts.optionIndex, opts.qty));
@@ -161,7 +176,7 @@ export async function castVoteOnchain(opts: { program: string; round: string; op
 export async function sendPaidVote(opts: { treasury: string; matchId: string; window: number; option: string; qty: number }) {
   const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
   const { Buffer } = await import("buffer");
-  const p = getProvider()!;
+  const p = await ensureConnectedProvider();
   const from = new PublicKey(p.publicKey!.toString());
   const conn = new Connection(rpcUrl(), "confirmed");
   const memo = `bb:${opts.matchId}:${opts.window}:${opts.option}:${opts.qty}`;
@@ -179,7 +194,7 @@ export async function sendPaidVote(opts: { treasury: string; matchId: string; wi
 export async function payWithMemo(treasury: string, lamports: number, memo: string) {
   const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
   const { Buffer } = await import("buffer");
-  const p = getProvider()!;
+  const p = await ensureConnectedProvider();
   const from = new PublicKey(p.publicKey!.toString());
   const conn = new Connection(rpcUrl(), "confirmed");
   const tx = new Transaction().add(
@@ -209,14 +224,15 @@ export async function airdropDevnet(pubkey: string) {
   }
 }
 
-/** Donate (K7): trong MỘT giao dịch gồm chuyển cho kho bạc, chuyển cho host (nếu có) và memo; server kiểm cả hai khoản */
+/** Donate (K7): trong MỘT giao dịch gồm chuyển cho kho bạc (>0), chuyển cho host (>0) và memo; server kiểm cả hai khoản */
 export async function payDonation(opts: { treasury: string; host: string | null; treasuryLamports: number; hostLamports: number; memo: string }) {
   const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = await web3();
   const { Buffer } = await import("buffer");
-  const p = getProvider()!;
+  const p = await ensureConnectedProvider();
   const from = new PublicKey(p.publicKey!.toString());
   const conn = new Connection(rpcUrl(), "confirmed");
-  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.treasury), lamports: opts.treasuryLamports }));
+  const tx = new Transaction();
+  if (opts.treasuryLamports > 0) tx.add(SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.treasury), lamports: opts.treasuryLamports }));
   if (opts.host && opts.hostLamports > 0) tx.add(SystemProgram.transfer({ fromPubkey: from, toPubkey: new PublicKey(opts.host), lamports: opts.hostLamports }));
   tx.add(new TransactionInstruction({ programId: new PublicKey(MEMO), keys: [{ pubkey: from, isSigner: true, isWritable: false }], data: Buffer.from(opts.memo) }));
   tx.feePayer = from;
@@ -226,11 +242,11 @@ export async function payDonation(opts: { treasury: string; host: string | null;
   return signature;
 }
 
-/** Donate on-chain (K9): gọi lệnh donate của bb_vote; server nghe log sự kiện Donated nên không cần gửi chữ ký */
+/** Donate on-chain (K9): gọi lệnh donate của bb_vote; đồng thời trả signature để server fallback xác minh nếu WebSocket logsSubscribe bị rớt */
 export async function donateOnchain(o: { program: string; treasury: string; host: string | null; matchId: string; pack: "fireworks" | "call" | "now" | "bounty"; nonce: string; hostPct: number }) {
   const { Connection, PublicKey, Transaction } = await web3();
   const { donateIx } = await import("@bb/shared/src/bbvote.ts");
-  const p = getProvider()!;
+  const p = await ensureConnectedProvider();
   const donor = new PublicKey(p.publicKey!.toString());
   const conn = new Connection(rpcUrl(), "confirmed");
   const tx = new Transaction().add(donateIx(new PublicKey(o.program), donor, new PublicKey(o.treasury), o.host && o.host !== donor.toBase58() ? new PublicKey(o.host) : null, o.matchId, o.pack, o.nonce, o.hostPct));

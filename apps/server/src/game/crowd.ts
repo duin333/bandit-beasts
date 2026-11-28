@@ -1,6 +1,6 @@
 // Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán kiểu pari-mutuel (chỉ bằng Điểm Fan).
 // Server là nguồn sự thật: client chỉ hiển thị. Gắn vào Match (tick, sự kiện rương, vote sự kiện, kết thúc trận).
-import { CROWD, DONATE, EVENTS, EVENT_VOTE_SEC, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
+import { CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
 import { addFan, getFan } from "../storage/fanstore.js";
 import type { Match } from "./match.js";
 
@@ -77,25 +77,67 @@ export class Crowd {
     return { t: "donateCfg", matchId: this.m.id, open: this.donateOpen(), hostPct: this.m.donate.pct, hasHost: !!hw, host: hw, treasury: process.env.TREASURY_PUBKEY ?? null, program: process.env.BB_VOTE_PROGRAM_ID ?? null, cdLeft: Math.max(0, Math.ceil(this.donEventAt + DONATE.eventCdSec - this.now())) };
   }
   pushDonateCfg() { const c = this.donateCfg(); for (const mb of this.members.values()) mb.send(c); for (const o of this.m.overlays.values()) o(c); }
-  /** Áp dụng gói sau khi giao dịch đã được xác minh. Trả về sự kiện đã kích hoạt (nếu có) */
+  /** Kiểm tra trước khi người dùng ký giao dịch để không bao giờ mất tiền khi sự kiện đang hồi chiêu */
+  donateCheck(pack: DonatePack, wallet: string): string | null {
+    if (!this.donateOpen()) return "Phòng đang không nhận donate";
+    if (this.isPlayerWallet(wallet)) return "Ví này đang chơi trong phòng nên không donate được";
+    const t = this.now();
+    if (pack === "call" || pack === "now") {
+      const cdLeft = Math.ceil(this.donEventAt + DONATE.eventCdSec - t);
+      if (cdLeft > 0) return `Sự kiện Donate đang hồi chiêu (${cdLeft}s nữa)`;
+      if (this.donEvents >= DONATE.maxEvents) return "Đã đạt giới hạn sự kiện Donate trong trận này";
+      if (this.m.durationSec > 0 && t >= this.m.durationSec - CROWD.endGuardSec) return "Trận sắp kết thúc — không thể gọi thêm sự kiện";
+      if (pack === "now" && (this.nowBy.get(wallet) ?? 0) >= DONATE.maxNowPerWallet) return "Bạn đã dùng hết lượt Vòng Quay Combo trong trận này";
+    }
+    return null;
+  }
+
+  /** Áp dụng gói sau khi giao dịch đã được xác minh. Trả về sự kiện đầu tiên đã kích hoạt (nếu có) */
   applyDonation(id: string, wallet: string, pack: DonatePack, rawMsg: string | undefined, event: EventId | undefined, sig: string): EventId | undefined {
     const mb = this.members.get(id), def = DONATE.packs[pack], t = this.now();
     const who = this.m.donate.showName ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Ẩn danh";
-    let fired: EventId | undefined;
+    const firedList: EventId[] = [];
     this.addHype(def.hype);
-    const cdOk = t - this.donEventAt >= DONATE.eventCdSec && this.donEvents < DONATE.maxEvents && t < this.m.durationSec - CROWD.endGuardSec;
-    if (pack === "call" && event && this.m.donateVote(event, DONATE.callVotes)) fired = undefined; // chỉ cộng phiếu
-    if (pack === "now" && this.hype >= CROWD.hypeMax && cdOk && (this.nowBy.get(wallet) ?? 0) < DONATE.maxNowPerWallet) {
-      const pool = this.m.map.allowedEvents.filter((e) => !this.m.activeEvents.has(e));
-      const pick = event && pool.includes(event) ? event : pool[Math.floor(this.m.rand() * pool.length)];
-      if (pick) { fired = pick; this.donEvents++; this.donEventAt = t; this.hype = 0; this.nowBy.set(wallet, (this.nowBy.get(wallet) ?? 0) + 1); this.m.activateEvent(pick); this.m.broadcast({ t: "crowdEvent", option: pick, by: "hype" }); this.m.toastAll(`${who} gọi "${EVENTS[pick].name}"!`, "warn"); }
+
+    const pool = DONATE_EVENTS.filter((e) => !this.m.activeEvents.has(e));
+    const triggerEv = (evId: EventId) => {
+      firedList.push(evId);
+      this.m.activateEvent(evId);
+      this.m.broadcast({ t: "crowdEvent", option: evId, by: "hype" });
+    };
+
+    if (pack === "call") {
+      // Gọi Hỗn Loạn: kích hoạt NGAY sự kiện khán giả chọn (không cần đợi Hype hay vote!)
+      const pick = event && DONATE_EVENTS.includes(event) && !this.m.activeEvents.has(event)
+        ? event
+        : pool[Math.floor(this.m.rand() * pool.length)] ?? DONATE_EVENTS[0];
+      if (pick) {
+        this.donEvents++;
+        this.donEventAt = t;
+        triggerEv(pick);
+      }
+    } else if (pack === "now") {
+      // Vòng Quay Combo: quay ngẫu nhiên 2 sự kiện vui nhộn cùng lúc (không bắt buộc Hype đầy 100%)
+      const shuf = [...(pool.length >= 2 ? pool : DONATE_EVENTS)];
+      for (let i = shuf.length - 1; i > 0; i--) {
+        const j = Math.floor(this.m.rand() * (i + 1));
+        [shuf[i], shuf[j]] = [shuf[j], shuf[i]];
+      }
+      const picks = shuf.slice(0, 2);
+      if (picks.length) {
+        this.donEvents++;
+        this.donEventAt = t;
+        this.nowBy.set(wallet, (this.nowBy.get(wallet) ?? 0) + 1);
+        for (const pk of picks) triggerEv(pk);
+      }
     }
     if (pack === "bounty") this.m.donateBounty(who);
+
     const text = this.m.donate.showMsg && rawMsg ? String(rawMsg).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, DONATE.msgMax) : "";
-    this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig, ev: fired });
+    this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig, ev: firedList[0], evs: firedList.length ? firedList : undefined });
     if (mb) mb.lastAct = t;
     this.pushCrowd(true); this.pushDonateCfg();
-    return fired;
+    return firedList[0];
   }
 
   // ---------- Dự đoán ----------

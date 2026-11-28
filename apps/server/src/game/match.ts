@@ -966,7 +966,8 @@ export class Match {
     const herd = st.herd && this.teammateNear(p, t, 49) ? 1.18 : 1;
     const burden = this.tr.burdenOf(p);
     const skillMul = this.time < p.skillBuffUntil ? p.skillSpeedMul : 1;
-    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden) * skillMul; // công thức dùng chung với client
+    const turboMul = this.activeEvents.has("turbo_rush") ? 1.55 : 1;
+    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden) * skillMul * turboMul; // công thức dùng chung với client
     const v = body.linvel();
     const ze = this.map.zones.length ? zoneEffect(this.map.zones, t.x, t.y - 0.95 * p.colliderScale, t.z) : null; // băng chuyền / sông / bệ nhảy / ống gió
     let tvx = inp.mx * speed + (ze ? ze.px : 0), tvz = inp.mz * speed + (ze ? ze.pz : 0);
@@ -978,7 +979,8 @@ export class Match {
       if (ze.lift !== null) vy += (ze.lift - vy) * Math.min(1, dt * 6);
     }
     const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
-    const [nvx, nvz] = diving ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, !!this.mapStats.slippery, dt);
+    const slippery = !!this.mapStats.slippery || this.activeEvents.has("ice_floor");
+    const [nvx, nvz] = diving ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, slippery, dt);
     body.setLinvel({ x: nvx, y: vy, z: nvz }, true);
     const by = inp.by ?? inp.yaw; // thân quay theo hướng chạy, còn đòn đánh dùng inp.yaw (hướng ngắm)
     body.setRotation({ x: 0, y: Math.sin(by / 2), z: 0, w: Math.cos(by / 2) }, true);
@@ -1005,7 +1007,8 @@ export class Match {
       p.punchCd = PHYS.punchCooldown * st.punchCdMul;
       p.punchAnimUntil = this.time + 0.2;
       const still = Math.abs(inp.mx) + Math.abs(inp.mz) < 0.1;
-      let mul = st.knockbackMul * (p.animal === "bear" && still ? 1.1 : 1);
+      const kbEv = this.activeEvents.has("mega_knockback") ? 1.8 : 1;
+      let mul = st.knockbackMul * kbEv * (p.animal === "bear" && still ? 1.1 : 1);
       if (p.weaponHits > 0 && p.weaponKind === "balloon") { // bóng nước: ném vòng cung, nổ choáng vùng 2m
         p.weaponHits--; p.invisUntil = 0;
         const W = WEAPONS.balloon;
@@ -1738,8 +1741,12 @@ export class Match {
   activateEvent(id: EventId) {
     const def = EVENTS[id];
     this.activeEvents.set(id, this.time + def.durationSec);
-    if (id === "coin_rain") {
-      this.tr.expedite(); // "Máy Bay Đến Sớm": kho báu kế tiếp thả ngay
+    if (id === "coin_rain" || id === "treasure_rush") {
+      this.tr.expedite(); // Thả ngay Kho Báu kế tiếp
+      if (id === "treasure_rush") {
+        // Phóng hiệu ứng mưa xu vàng khắp đấu trường
+        for (const pt of this.map.dropPoints.slice(0, 4)) this.emit("deposit", { x: pt[0], y: pt[1] + 2, z: pt[2] });
+      }
     }
     if (id === "wind") this.nextWind = this.time;
     if (id === "foam_drop") this.map.dropPoints.slice(0, FOAM.maxGuns).forEach((p) => this.guns.push({ x: p[0], y: p[1] + 0.9, z: p[2], ammo: FOAM.ammo }));
