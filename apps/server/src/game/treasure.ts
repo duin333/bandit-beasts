@@ -41,7 +41,7 @@ export class TreasureSystem {
   byCarrier(p: Player) { return p.treasure != null ? this.list.find((t) => t.id === p.treasure) : undefined; }
   private ev(e: TreasureEvent) { this.m.broadcast({ t: "treasureEvent", e }); this.m.crowd.onTreasure(e); }
   private sellSec(p: Player) {
-    const base = Math.max(3, OBJECTIVE.sellSec - (this.m.mapStats.centralBank ? 3 : 0));
+    const base = Math.max(1.5, OBJECTIVE.sellSec - (this.m.mapStats.centralBank ? 1 : 0));
     return base / ((passive(p.animal).sellMul ?? 1) * this.m.teamStats[p.team].sellSpeedMul);
   }
 
@@ -288,14 +288,16 @@ export class TreasureSystem {
     const sec = this.sellSec(p) * (t.kind === "heavy" && !this.helped(p) ? OBJECTIVE.heavySellMul : 1);
     let selling = false;
     if (inRing && holding) {
-      let enemies = 0, allies = 0;
+      let allies = 0;
       for (const o of m.players.values()) {
-        if (o === p || !o.body || m.isDead(o) || m.isDazed(o)) continue;
+        if (o === p || o.team !== p.team || !o.body || m.isDead(o) || m.isDazed(o)) continue;
         const ot = m.pos(o);
         if ((ot.x - bx) ** 2 + (ot.z - bz) ** 2 >= OBJECTIVE.sellRadius ** 2) continue;
-        if (o.team === p.team) allies++; else enemies++;
+        allies++;
       }
-      if (!enemies) { t.sellProgress += (dt / sec) * (1 + OBJECTIVE.sellAllyBonus * Math.min(OBJECTIVE.sellAllyMax, allies)); t.sellTeam = p.team; selling = true; }
+      t.sellProgress += (dt / sec) * (1 + OBJECTIVE.sellAllyBonus * Math.min(OBJECTIVE.sellAllyMax, allies));
+      t.sellTeam = p.team;
+      selling = true;
       if (t.sellProgress > 0 && m.time - t.announcedAt > 6) {
         t.announcedAt = m.time;
         this.ev({ k: "selling", team: p.team, by: p.id, p: t.p });

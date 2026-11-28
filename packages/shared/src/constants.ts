@@ -81,7 +81,7 @@ export const OBJECTIVE = {
   pickupRadius: 1.6,
   dropLockSec: 1, // người vừa làm rơi không nhặt lại ngay
   groundTimeoutSec: 30, // nằm đất không ai chạm → thả lại vị trí mới
-  sellSec: 10,
+  sellSec: 3,
   sellRadius: 5.2, // vùng bán quanh két (to hơn)
   sellAllyBonus: 0.15, // mỗi đồng đội trong vòng bán nhanh thêm
   sellAllyMax: 2,

@@ -43,10 +43,17 @@ export function addChat(m: ChatMsg) {
 }
 export function clearChat() { lines.length = 0; paintAll(); }
 
+let lastSentText = "";
+let lastSentAt = 0;
 function submit(input: HTMLInputElement) {
   const text = input.value.trim().slice(0, CHAT_MAX);
   input.value = "";
-  if (text) send({ t: "chat", text });
+  if (!text) return;
+  const now = performance.now();
+  if (text === lastSentText && now - lastSentAt < 250) return;
+  lastSentText = text;
+  lastSentAt = now;
+  send({ t: "chat", text });
 }
 
 export function sendEmote(id: EmoteId) { send({ t: "emote", id }); addStat("emotes"); }
@@ -66,7 +73,11 @@ export function initChat(s: (m: C2S) => void, getCtx: () => { inMatch: boolean }
   if (lc) {
     lc.innerHTML = `<div class="log"></div><input maxlength="${CHAT_MAX}" placeholder="Chat" autocomplete="off" />`;
     const i = lc.querySelector("input")!;
-    i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") submit(i); });
+    i.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229 || e.repeat) return;
+      if (e.key === "Enter") { e.preventDefault(); submit(i); }
+    });
   }
   // HUD: Enter mở ô nhập
   const hud = $("chat");
@@ -74,7 +85,12 @@ export function initChat(s: (m: C2S) => void, getCtx: () => { inMatch: boolean }
     hud.innerHTML = `<div class="log"></div><input maxlength="${CHAT_MAX}" autocomplete="off" class="hidden" />`;
     const i = hud.querySelector("input")!;
     const close = () => { hudOpen = false; i.classList.add("hidden"); i.blur(); hud.classList.remove("open"); setTimeout(() => { if (!hudOpen) hud.classList.remove("live"); }, 3000); };
-    i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { submit(i); close(); } if (e.key === "Escape") close(); });
+    i.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229 || e.repeat) return;
+      if (e.key === "Enter") { e.preventDefault(); submit(i); close(); }
+      if (e.key === "Escape") close();
+    });
     i.addEventListener("blur", () => { if (hudOpen) close(); });
     addEventListener("keydown", (e) => {
       if (!getCtx().inMatch || (e.target as HTMLElement)?.tagName === "INPUT") return;

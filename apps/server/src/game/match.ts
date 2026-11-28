@@ -1407,7 +1407,7 @@ export class Match {
     }
     const max = Math.max(...teams.map(t => this.vaults[t].bank));
     const tied = teams.filter(t => this.vaults[t].bank === max);
-    if (tied.length > 1 && !this.suddenDeath) {
+    if (tied.length > 1 && max > 0 && !this.suddenDeath) {
       this.suddenDeath = true;
       this.durationSec = this.time + OBJECTIVE.suddenDeathSec;
       for (const v of this.vaults) v.crackedUntil = 0;
