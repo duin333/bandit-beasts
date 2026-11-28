@@ -48,11 +48,11 @@ export interface KeyDef {
 }
 
 export const SOLANA_KEYS: Record<LootRarity, KeyDef> = {
-  common:    { rarity: "common",    name: "Chìa Sắt",        glb: "/assets/loot/keys/common.glb",    lamports: RARITY_META.common.keyLamports,    questHint: "Thử thách Ngày" },
-  uncommon:  { rarity: "uncommon",  name: "Chìa Đồng",       glb: "/assets/loot/keys/uncommon.glb",  lamports: RARITY_META.uncommon.keyLamports,  questHint: "2 Thử thách Ngày" },
-  rare:      { rarity: "rare",      name: "Chìa Cổ Ngữ",     glb: "/assets/loot/keys/rare.glb",      lamports: RARITY_META.rare.keyLamports,      questHint: "Thử thách Tuần" },
-  epic:      { rarity: "epic",      name: "Chìa Bạc Thánh",  glb: "/assets/loot/keys/epic.glb",      lamports: RARITY_META.epic.keyLamports,      questHint: "2 Thử thách Tuần" },
-  legendary: { rarity: "legendary", name: "Chìa Hoàng Kim",  glb: "/assets/loot/keys/legendary.glb", lamports: RARITY_META.legendary.keyLamports, questHint: "Vòng quay / SOL" },
+  common:    { rarity: "common",    name: "Chìa Sắt",        glb: "/assets/loot/lootkeys/common.glb",    lamports: RARITY_META.common.keyLamports,    questHint: "Thử thách Ngày" },
+  uncommon:  { rarity: "uncommon",  name: "Chìa Đồng",       glb: "/assets/loot/lootkeys/uncommon.glb",  lamports: RARITY_META.uncommon.keyLamports,  questHint: "2 Thử thách Ngày" },
+  rare:      { rarity: "rare",      name: "Chìa Cổ Ngữ",     glb: "/assets/loot/lootkeys/rare.glb",      lamports: RARITY_META.rare.keyLamports,      questHint: "Thử thách Tuần" },
+  epic:      { rarity: "epic",      name: "Chìa Bạc Thánh",  glb: "/assets/loot/lootkeys/epic.glb",      lamports: RARITY_META.epic.keyLamports,      questHint: "2 Thử thách Tuần" },
+  legendary: { rarity: "legendary", name: "Chìa Hoàng Kim",  glb: "/assets/loot/lootkeys/legendary.glb", lamports: RARITY_META.legendary.keyLamports, questHint: "Vòng quay / SOL" },
 };
 
 export type LootCategory = "accessory" | "weapon_skin" | "armor" | "relic" | "nft";
