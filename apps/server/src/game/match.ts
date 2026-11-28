@@ -286,10 +286,16 @@ export class Match {
   private preMapVotes = new Map<string, MapId>();
   private preMapEndAt = 0;
 
+  /** Danh sách người chơi thật (trừ chủ phòng) chưa bấm Sẵn sàng */
+  unreadyHumans() {
+    return this.humans().filter((p) => p.id !== this.hostId && !p.ready);
+  }
+
   /** Mở vòng vote bản đồ 60s trước khi vào trận: vote đủ người thật thì vào ngay, hết 60s chọn map nhiều phiếu nhất */
-  startMapVote(by: string) {
-    if (this.state !== "lobby" || by !== this.hostId) return;
-    if (this.practice || this.customSpec) { void this.start(by); return; }
+  startMapVote(by: string): string | null {
+    if (this.state !== "lobby" || by !== this.hostId) return null;
+    if (this.unreadyHumans().length > 0) return "Chờ tất cả người chơi bấm Sẵn sàng trước khi bắt đầu!";
+    if (this.practice || this.customSpec) { void this.start(by); return null; }
     if (this.voteTimer) clearTimeout(this.voteTimer);
     this.preMapOpts = [...MAP_IDS];
     this.preMapVotes.clear();
@@ -297,6 +303,7 @@ export class Match {
     this.preMapEndAt = Date.now() + secs * 1000;
     this.broadcastPreMapVote();
     this.voteTimer = setTimeout(() => this.finishPreMapVote(), secs * 1000);
+    return null;
   }
 
   voteMap(id: string, map: MapId) {

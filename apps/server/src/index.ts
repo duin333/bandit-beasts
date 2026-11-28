@@ -398,8 +398,21 @@ wss.on("connection", (ws: WebSocket, req) => {
 
       case "likeMap": { const mm = cur(); if (mm?.customSpec && m.id === customMapId(mm.customSpec) && mm.allow(id + "L", 3, 10000)) { const n = likeCommunityMap(m.id, wallet ?? ip); if (n >= 0) send({ t: "toast", msg: "👍 Đã bình chọn bản đồ!", kind: "good" }); } break; }
       case "leaveRoom": leave(); break;
-      case "start": void cur()?.start(id); break;
-      case "startMapVote": cur()?.startMapVote(id); break;
+      case "start": {
+        const mm = cur();
+        if (!mm) break;
+        if (mm.hostId === id && mm.unreadyHumans().length > 0) {
+          err("NOT_READY", "Chờ tất cả người chơi bấm Sẵn sàng trước khi bắt đầu!");
+          break;
+        }
+        void mm.start(id);
+        break;
+      }
+      case "startMapVote": {
+        const e = cur()?.startMapVote(id);
+        if (e) err("NOT_READY", e);
+        break;
+      }
       case "voteMap": cur()?.voteMap(id, m.map); break;
       case "input": cur()?.setInput(id, m.i); break;
       case "inputs": { const mm = cur(); if (mm && Array.isArray(m.l)) for (const st of m.l.slice(-12)) mm.setInput(id, st); break; }

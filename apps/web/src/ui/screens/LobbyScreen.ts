@@ -87,7 +87,14 @@ export function renderLobby() {
   side.querySelector("#lbPickBeast")?.addEventListener("click", () => openBeastPicker(myAnimal, (id) => { draft.animal = id; saveDraft(); s({ t: "pickAnimal", animal: id }); }));
   side.querySelector("#lbRoomCfg")?.addEventListener("click", () => openRoomSettingsModal(m));
 
-  $("btnStart").classList.toggle("hidden", !isHost);
+  const startBtn = $("btnStart") as HTMLButtonElement;
+  const others = m.players.filter((p) => !p.bot && p.id !== m.host);
+  const readyCnt = others.filter((p) => p.ready).length;
+  const allReady = others.length === 0 || readyCnt === others.length;
+  startBtn.classList.toggle("hidden", !isHost);
+  startBtn.disabled = !allReady;
+  startBtn.textContent = allReady ? "Bắt đầu" : `Chờ sẵn sàng (${readyCnt}/${others.length})`;
+  startBtn.title = allReady ? "" : "Tất cả người chơi trong phòng phải bấm Sẵn sàng";
   $("btnReady").classList.toggle("hidden", isHost);
   $("btnReady").textContent = mine?.ready ? "Huỷ sẵn sàng" : "Sẵn sàng";
   $("btnReady").classList.toggle("on", !!mine?.ready);
