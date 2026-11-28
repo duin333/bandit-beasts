@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { PROFILES, FOAM } from "@bb/shared";
 import { Match } from "../src/game/match.ts";
-const m: any = new Match("FOAM1", "duo", "h", true, PROFILES.hackathon_full, () => {}, "harbor_sunset");
+const m: any = new Match("FOAM1", "duo", "h", true, PROFILES.hackathon_full, () => {}, "foam_range");
 m.addPlayer("h", "H", "panda", false, () => {});
 await m.start("h"); clearInterval(m.loop);
+m.map.sweepers = []; // isolate shooting from moving arena hazards; stress tests cover those separately
 const me = m.players.get("h");
 const foe = [...m.players.values()].find((p: any) => p.team !== me.team);
 const tick = (n = 1) => { for (let i = 0; i < n; i++) m.tick(1 / 60); };

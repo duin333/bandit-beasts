@@ -1,0 +1,9 @@
+{
+  "dial": {
+    "color": "#e3c096",
+    "intensity": 0.7,
+    "describe": "the opal dials lit from inside the case, warm lamp amber on both faces",
+    "albedo": "#7c766b",
+    "findable": true
+  }
+}

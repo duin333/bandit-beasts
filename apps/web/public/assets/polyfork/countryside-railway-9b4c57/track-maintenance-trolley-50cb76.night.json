@@ -1,0 +1,16 @@
+{
+  "lampFront": {
+    "color": "#e7c092",
+    "intensity": 1,
+    "describe": "the two small headlamps on the engine box front either side of the grille, warm amber",
+    "albedo": "#f2f2ec",
+    "findable": true
+  },
+  "lampRear": {
+    "color": "#e4b485",
+    "intensity": 0.6,
+    "describe": "the small tail lamp at the middle of the rear deck edge, a dimmer amber",
+    "albedo": "#ede9e0",
+    "findable": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "lampFront": {
+    "color": "#e3c096",
+    "intensity": 1,
+    "describe": "the two lamps on the front (bonnet-end) buffer beam, warm amber",
+    "albedo": "#f2f2ec",
+    "findable": true
+  },
+  "lampRear": {
+    "color": "#e0b489",
+    "intensity": 0.85,
+    "describe": "the two lamps on the rear (cab-end) buffer beam, warm amber",
+    "albedo": "#ede9e0",
+    "findable": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "lamp": {
+    "color": "#fff4dc",
+    "intensity": 1,
+    "describe": "headlights burning hard white — the four square lenses in the front bezels; the two reverse lamps under the rear bumper share this zone and light with them",
+    "albedo": "#ecf1cb",
+    "findable": true
+  },
+  "taillight": {
+    "color": "#e8342a",
+    "intensity": 0.6,
+    "describe": "the six red taillight segments in the tall rear clusters, plus the rear side markers one value point away — dim, saturated red, the standard-on tail lamps rather than a brake stab",
+    "albedo": "#d13d34",
+    "findable": true
+  },
+  "turnlamp": {
+    "color": "#ff9c2e",
+    "intensity": 0.55,
+    "describe": "amber parking lamps: the turn-signal bars under the headlights and the front side markers on the fenders, glowing softly with the headlights",
+    "albedo": "#e58132",
+    "findable": true
+  }
+}

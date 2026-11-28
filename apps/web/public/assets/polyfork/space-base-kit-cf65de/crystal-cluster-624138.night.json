@@ -1,0 +1,9 @@
+{
+  "crystal": {
+    "color": "#8ef7ee",
+    "intensity": 0.65,
+    "describe": "the crystal shafts self-luminesce after dark — cooler, cleaner and a shade brighter than their daytime albedo, a soft internal glow rather than a lamp. Recolour this with the `crystal` knob and the glow follows the gem",
+    "albedo": "#7fe9e0",
+    "findable": true
+  }
+}

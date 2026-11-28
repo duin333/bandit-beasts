@@ -1,8 +1,8 @@
-import { ANIMALS, MAP_IDS, MAPS, TEAM_COLORS, type LiveInfo, type ModeId, type RoomInfo, type S2C, type Visibility } from "@bb/shared";
-import { mapThumb } from "../../engine/thumbs";
+import { ANIMALS, MAPS, TEAM_COLORS, type LiveInfo, type ModeId, type RoomInfo, type S2C, type Visibility } from "@bb/shared";
+import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost } from "../dom";
 import { icon } from "../icons";
-import { askPassword, ensureName, openMapPicker } from "../components/Modal";
+import { askPassword, ensureName, openBeastPicker } from "../components/Modal";
 import { stepperHtml, wireStepper } from "../components/Stepper";
 
 export type FindTab = "public" | "create" | "code";
@@ -69,9 +69,11 @@ export function renderFind() {
 
   if (tab === "create") {
     const durLabel = DURS.find(([v]) => v === draft.durationSec)?.[1] ?? "10 phút";
+    const curAnimal = ANIMALS[draft.animal];
     body.innerHTML = `
       <div class="create-grid">
-        <div class="create-col">
+        <div class="create-col create-card">
+          <h4 class="create-card-h">${icon("home", 16)}<span>Thông tin phòng</span></h4>
           <div class="field"><label>Tên phòng</label><input id="rName" maxlength="24" placeholder="Phòng của ${esc(draft.name || "bạn")}" value="${esc(draft.roomName)}" /></div>
           <div class="field"><label>Chế độ đấu</label>
             <div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((m) => `<button type="button" data-mode="${m}" class="${draft.mode === m ? "on" : ""}">${icon("users", 16)} ${m === "squad" ? "4v4 (2 đội)" : "Duo 4×2 (4 đội)"}</button>`).join("")}</div>
@@ -81,30 +83,33 @@ export function renderFind() {
           </div>
           <div class="field ${draft.visibility === "private" ? "" : "hidden"}"><label>Mật khẩu phòng (4–20 ký tự)</label><input id="rPw" type="password" maxlength="20" autocomplete="off" placeholder="Nhập mật khẩu…" value="${esc(draft.password)}" /></div>
         </div>
-        <div class="create-col">
-          <div class="arena-card-box">
-            <img class="arena-preview" src="${mapThumb(draft.map, draft.mode)}" alt="" />
-            <div class="arena-meta">
-              <small>Bản đồ khởi đầu</small>
-              <b>${esc(MAPS[draft.map].name)}</b>
-              <button type="button" id="rPickMap">${icon("map", 16)}Đổi bản đồ</button>
+        <div class="create-col create-card">
+          <h4 class="create-card-h">${icon("gear", 16)}<span>Luật chơi & Nhân vật</span></h4>
+          <div class="create-beast-card">
+            <img class="create-beast-av" src="${animalThumb(draft.animal, 0)}" alt="" draggable="false" />
+            <div class="create-beast-meta">
+              <small>Thú đang chọn</small>
+              <b>${esc(curAnimal.name)}</b>
+              <span class="small">${esc(curAnimal.role)}</span>
             </div>
+            <button type="button" id="rPickBeast">${icon("skin", 15)}Đổi Thú</button>
           </div>
           ${stepperHtml("createDur", "Thời gian trận", durLabel)}
           <div class="toggle-row">
             <label class="chk"><input type="checkbox" id="rBots" ${draft.bots ? "checked" : ""} /> Tự điền Bot</label>
             <label class="chk"><input type="checkbox" id="rNight" ${draft.night ? "checked" : ""} /> Ban đêm</label>
           </div>
+          <div class="create-map-note">${icon("map", 15)}<span>Bản đồ sẽ được chọn & bình chọn trong phòng chờ</span></div>
         </div>
       </div>`;
-    foot.innerHTML = `<span class="small">Thú đang chọn: <b>${esc(ANIMALS[draft.animal].name)}</b></span><button type="button" id="btnDoCreate" class="primary">${icon("home", 18)}Tạo phòng ngay</button>`;
+    foot.innerHTML = `<button type="button" id="btnDoCreate" class="primary create-go-btn">${icon("home", 18)}Tạo phòng ngay</button>`;
     body.querySelector<HTMLInputElement>("#rName")!.addEventListener("input", (e) => { draft.roomName = (e.target as HTMLInputElement).value; saveDraft(); });
     body.querySelector<HTMLInputElement>("#rPw")!.addEventListener("input", (e) => { draft.password = (e.target as HTMLInputElement).value; });
     body.querySelector<HTMLInputElement>("#rBots")!.addEventListener("change", (e) => { draft.bots = (e.target as HTMLInputElement).checked; saveDraft(); });
     body.querySelector<HTMLInputElement>("#rNight")!.addEventListener("change", (e) => { draft.night = (e.target as HTMLInputElement).checked; saveDraft(); });
     body.querySelectorAll<HTMLElement>("[data-mode]").forEach((el) => el.addEventListener("click", () => { draft.mode = el.dataset.mode as ModeId; saveDraft(); renderFind(); }));
     body.querySelectorAll<HTMLElement>("[data-vis]").forEach((el) => el.addEventListener("click", () => { draft.visibility = el.dataset.vis as Visibility; saveDraft(); renderFind(); }));
-    body.querySelector("#rPickMap")!.addEventListener("click", () => openMapPicker(draft.map, draft.mode, MAP_IDS, (id) => { draft.map = id; saveDraft(); renderFind(); }));
+    body.querySelector("#rPickBeast")!.addEventListener("click", () => openBeastPicker(draft.animal, (id) => { draft.animal = id; saveDraft(); renderFind(); }));
     wireStepper(body, "createDur", DURS, draft.durationSec, (v) => { draft.durationSec = v; saveDraft(); renderFind(); });
     body.querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (e) => e.stopPropagation()));
     foot.querySelector("#btnDoCreate")!.addEventListener("click", () => void createRoomFromDraft());

@@ -1,0 +1,9 @@
+{
+  "interior": {
+    "color": "#e2c291",
+    "intensity": 0.6,
+    "describe": "lamplight in the operating room, seen through the front window band, the end windows and the back windows",
+    "albedo": "#a6714a",
+    "findable": true
+  }
+}

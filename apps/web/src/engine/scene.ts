@@ -1,7 +1,7 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ANIMAL_SKILLS, FRAMES, FX, emoteFrames, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { ANIMAL_SKILLS, FRAMES, FX, emoteFrames, type EquippedLootVisual, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx, type FxShape } from "./vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
@@ -12,10 +12,10 @@ import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./
 import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { tr } from "../i18n/i18n";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
-import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
+import { hasModel, instantiate, playAnim, playClip, type ModelInstance } from "./models";
 import { ARM, HEAD_Y } from "./rigconst";
 
-import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, skinTimeU, stepSpring, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
+import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
   renderer: THREE.WebGLRenderer;
@@ -106,6 +106,9 @@ export class GameScene {
   }
   mapDef: MapDef = MAPS.harbor_sunset;
   private fogTarget = 0.004;
+  private activeEvents = new Set<EventId>();
+  private evFxT = 0;
+  private camFovAdd = 0;
   bigHead = false;
   vfx: Vfx;
   myId = "";
@@ -115,6 +118,7 @@ export class GameScene {
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2 });
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.25 : 2));
     this.renderer.info.autoReset = false;
     // Mất ngữ cảnh WebGL (đổi app trên điện thoại, GPU reset): dừng vẽ rồi tự hồi phục khi trình duyệt trả lại
@@ -131,18 +135,26 @@ export class GameScene {
     this.scene.background = new THREE.Color("#f6a46b");
     this.scene.fog = new THREE.FogExp2("#f6a46b", this.fogTarget);
 
-    this.hemi = new THREE.HemisphereLight("#ffe2c4", "#4a3a6a", 1.2);
+    this.hemi = new THREE.HemisphereLight("#fff4e6", "#a69e94", 1.15);
     this.scene.add(this.hemi);
-    const sun = new THREE.DirectionalLight("#fff1d6", 2.2);
+    const sun = new THREE.DirectionalLight("#fff2de", 2.3);
     sun.position.set(30, 50, 20);
     sun.castShadow = true;
     const coarse = matchMedia("(pointer:coarse)").matches;
-    sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
+    const shadowRes = coarse ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowRes, shadowRes);
+    sun.shadow.bias = 0;
+    sun.shadow.normalBias = Math.min(0.08, (56 / shadowRes) * 2);
     // P2: khung bóng nhỏ đi theo nhân vật (độ phân giải trên mỗi mét cao gấp ~2 lần so với phủ cả map)
     Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 120 });
     sun.target.position.set(0, 0, 0);
     this.scene.add(sun, sun.target);
     this.sun = sun;
+    const rim = new THREE.DirectionalLight("#dbe8ff", 0.7);
+    rim.position.set(-25, 22, -30);
+    rim.castShadow = false;
+    this.scene.add(rim);
+    this.rim = rim;
     this.basePR = Math.min(devicePixelRatio, coarse ? 1.25 : 2);
     this.curPR = this.basePR;
 
@@ -162,11 +174,19 @@ export class GameScene {
   /** Trang trí ngoài sàn (chỉ hình ảnh, không va chạm): tàu thuyền, phao, đá ngoài biển — Kenney Watercraft/Nature */
   /** Chuẩn bị 1 model: bóng đổ + đánh dấu vật liệu dùng chung (không dispose khi đổi map) */
   private prep(o: THREE.Object3D, shadow: boolean) {
-    o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = true; for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.userData.shared = true; } });
+    o.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (m.isMesh) {
+        const isNightTrim = !Array.isArray(m.material) && m.material?.name?.startsWith("pf-night-");
+        m.castShadow = shadow && !isNightTrim;
+        m.receiveShadow = true;
+        for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.userData.shared = true;
+      }
+    });
     return o;
   }
 
-  /** Model kéo giãn khít hộp (xoay quanh Y theo b.ry) */
+  /** Model kéo giãn khít hộp (xoay quanh Y theo b.ry); với Polyfork `pf/` luôn giữ tỉ lệ đều không méo */
   private fitModel(key: string, size: [number, number, number], pos: [number, number, number], ry = 0): THREE.Object3D | null {
     const src = mapModels.get(key);
     if (!src) return null;
@@ -174,30 +194,40 @@ export class GameScene {
     const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const odd = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
     const tw = odd ? size[2] : size[0], td = odd ? size[0] : size[2];
-    const sx = tw / (sz.x || 1), sy = size[1] / (sz.y || 1), sc = td / (sz.z || 1);
     const inner = new THREE.Group();
-    o.scale.set(sx, sy, sc);
-    o.position.set(-c.x * sx, -bb.min.y * sy - size[1] / 2, -c.z * sc);
+    if (key.startsWith("pf/")) {
+      const k = Math.min(tw / (sz.x || 1), size[1] / (sz.y || 1), td / (sz.z || 1));
+      o.scale.setScalar(k);
+      o.position.set(-c.x * k, -bb.min.y * k - size[1] / 2, -c.z * k);
+    } else {
+      const sx = tw / (sz.x || 1), sy = size[1] / (sz.y || 1), sc = td / (sz.z || 1);
+      o.scale.set(sx, sy, sc);
+      o.position.set(-c.x * sx, -bb.min.y * sy - size[1] / 2, -c.z * sc);
+    }
     inner.add(o);
-    inner.position.set(pos[0], pos[1], pos[2]);
-    inner.rotation.y = ry;
-    return this.prep(inner, size[0] * size[2] > 4);
+    this.prep(inner, size[0] * size[2] > 4);
+    const out = key.startsWith("pf/") ? mergeStatic(inner) : inner;
+    out.position.set(pos[0], pos[1], pos[2]);
+    out.rotation.y = ry;
+    return out;
   }
 
-  /** Model trang trí tự do: scale đều (s) hoặc theo chiều cao đích (h); đáy đặt đúng độ cao p[1] */
+  /** Model trang trí tự do: với `pf/` giữ nguyên origin_y và scale đều `s`; Kenney đặt đáy tại p[1] */
   private placeProp(pd: PropDef): THREE.Object3D | null {
     const src = mapModels.get(pd.a);
     if (!src) return null;
     const o = src.clone(true);
     const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
-    const k = pd.h ? pd.h / (sz.y || 1) : (pd.s ?? 1);
+    const isPf = pd.a.startsWith("pf/");
+    const k = isPf ? (pd.s ?? 1) : (pd.h ? pd.h / (sz.y || 1) : (pd.s ?? 1));
     const g = new THREE.Group();
     o.scale.setScalar(k);
-    o.position.set(0, -bb.min.y * k, 0);
+    o.position.set(0, isPf ? 0 : -bb.min.y * k, 0);
     g.add(o);
     g.position.set(...pd.p);
     g.rotation.y = pd.ry ?? 0;
-    return this.prep(g, k * Math.max(sz.x, sz.z) > 3);
+    const shadow = isPf ? (k * sz.y > 0.7 && k * Math.max(sz.x, sz.z) > 0.5) : (k * Math.max(sz.x, sz.z) > 3);
+    return this.prep(g, shadow);
   }
 
   private scrollers: { tex: THREE.Texture; dx: number; dz: number }[] = [];
@@ -222,6 +252,48 @@ export class GameScene {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = THREE.SRGBColorSpace;
     return (this.arrowTex = t);
+  }
+  private windRibbonTex?: THREE.CanvasTexture;
+  /** Texture dải gió xoáy bay lên cho ống gió (lift zone) — có vệt khí xoáy trắng-xanh & mũi tên hướng lên */
+  private windTex() {
+    if (this.windRibbonTex) return this.windRibbonTex;
+    const c = document.createElement("canvas"); c.width = 128; c.height = 256;
+    const g = c.getContext("2d")!;
+    g.clearRect(0, 0, 128, 256);
+    // Dải luồng gió xoáy mềm mại kéo dài từ dưới lên trên
+    const streaks = [
+      [18, 240, 34, 40, 8, 0.72],
+      [56, 250, 74, 24, 11, 0.85],
+      [96, 220, 112, 60, 7, 0.65],
+      [38, 175, 50, 95, 5, 0.55],
+      [82, 160, 94, 70, 6, 0.55],
+    ] as const;
+    for (const [x0, y0, x1, y1, w, al] of streaks) {
+      const grad = g.createLinearGradient(x0, y0, x1, y1);
+      grad.addColorStop(0, "rgba(186,230,253,0)");
+      grad.addColorStop(0.35, `rgba(224,242,254,${al})`);
+      grad.addColorStop(0.75, `rgba(255,255,255,${al})`);
+      grad.addColorStop(1, "rgba(186,230,253,0)");
+      g.strokeStyle = grad;
+      g.lineWidth = w;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.bezierCurveTo(x0 + 18, (y0 + y1) * 0.65, x1 - 16, (y0 + y1) * 0.35, x1, y1);
+      g.stroke();
+    }
+    // Mũi tên gió mảnh chỉ hướng đẩy lên
+    g.strokeStyle = "rgba(255,255,255,0.6)";
+    g.lineWidth = 4;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const [cx, cy] of [[64, 150], [28, 70], [100, 195]]) {
+      g.beginPath(); g.moveTo(cx - 10, cy + 8); g.lineTo(cx, cy - 6); g.lineTo(cx + 10, cy + 8); g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return (this.windRibbonTex = t);
   }
 
   /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
@@ -252,13 +324,17 @@ export class GameScene {
       this.waterColor = def.theme.water; this.lastWaterQ = settings.water; this.buildWater();
     } else if (def.below === "clouds") {
       const cloudM = toon("#ffffff");
+      const geos: THREE.BufferGeometry[] = [];
       for (let i = 0; i < 90; i++) {
-        const c = new THREE.Mesh(new THREE.SphereGeometry(3 + Math.random() * 5, 10, 8), cloudM);
+        const cg = new THREE.SphereGeometry(3 + Math.random() * 5, 10, 8);
         const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 110;
-        c.position.set(Math.cos(a) * r, -14 - Math.random() * 6, Math.sin(a) * r);
-        c.scale.y = 0.5;
-        g.add(c);
+        cg.scale(1, 0.5, 1);
+        cg.translate(Math.cos(a) * r, -14 - Math.random() * 6, Math.sin(a) * r);
+        geos.push(cg);
       }
+      const merged = mergeGeometries(geos, false);
+      geos.forEach((cg) => cg.dispose());
+      if (merged) g.add(new THREE.Mesh(merged, cloudM));
     } else {
       // "void" / "floor": mặt phẳng tối rất xa bên dưới để không thấy hố đen vô tận
       const f = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ color: def.theme.water ?? def.theme.fog }));
@@ -268,6 +344,8 @@ export class GameScene {
     const crateGlb = props.get("crate");
     const plain: THREE.Mesh[] = [];
     const outlineGeos: THREE.BufferGeometry[] = [];
+    const stairGroup = new THREE.Group();
+    const groundMats = new Map<string, THREE.Material>();
     def.boxes.forEach((b, i) => {
       if (b.hidden) return;
       if (b.kind === "crate" && crateGlb && !b.m) {
@@ -282,11 +360,29 @@ export class GameScene {
       const col = b.c ?? def.theme.colors[b.kind] ?? "#999999";
       // mặt đất: sàn/đảo/ván → shader thủ tục; màu tối (đường, băng chuyền) → nhựa đường; cầu → ván gỗ
       const gs: GroundStyle | null = b.kind === "bridge" ? "planks" : b.kind === "floor" || b.kind === "island" || b.kind === "dock" ? (lum(col) < 0.12 ? "asphalt" : b.kind === "dock" ? "planks" : GROUND[def.id] ?? null) : null;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), gs ? groundMaterial(col, gs, GRAD) : toon(col));
+      let mat: THREE.Material;
+      if (gs) {
+        const gKey = `${gs}|${col}`;
+        let cached = groundMats.get(gKey);
+        if (!cached) {
+          cached = groundMaterial(col, gs, GRAD);
+          cached.name = `bb-g-${gKey}`;
+          groundMats.set(gKey, cached);
+        }
+        mat = cached;
+      } else {
+        mat = toon(col);
+      }
+      mat.userData.shared = b.kind === "stair" || (!b.m && (b.kind === "dock" || b.kind === "floor" || b.kind === "island"));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), mat);
       m.position.set(...b.pos);
       m.castShadow = b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island";
       m.receiveShadow = true;
       m.userData.box = i;
+      if (!b.m && (b.kind === "stair" || b.kind === "dock" || b.kind === "floor" || b.kind === "island")) {
+        stairGroup.add(m);
+        return;
+      }
       if (b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island" && b.kind !== "stair") {
         // B2: khối tĩnh gộp chung 1 lưới viền (1 draw call thay cho hàng chục); khối sập/di chuyển giữ viền riêng
         if (b.kind === "platform" || b.kind === "bridge" || b.m) withOutline(m, 1.02);
@@ -296,6 +392,7 @@ export class GameScene {
       if (b.m) plain.push(m);
       g.add(m);
     });
+    if (stairGroup.children.length) g.add(mergeStatic(stairGroup));
     if (outlineGeos.length) { const og = mergeGeometries(outlineGeos, false); outlineGeos.forEach((x) => x.dispose()); if (og) g.add(new THREE.Mesh(og, OUTLINE)); }
     def.vaults.forEach(([x, y, z], team) => {
       const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
@@ -313,29 +410,76 @@ export class GameScene {
       g.add(v, pad);
       this.vaults.push(v);
     });
-    // vùng cơ chế: băng chuyền/sông (mũi tên chạy), bệ nhảy (vòng sáng), ống gió (trụ mờ)
+    // vùng cơ chế: băng chuyền/sông (mũi tên chạy), bệ nhảy (bệ lò xo vàng nổi trên mặt sàn), ống gió (trụ gió xoáy)
+    const padStatic = new THREE.Group();
+    const padRimMat = toon("#334155");
+    const padTopMat = new THREE.MeshBasicMaterial({ color: "#ffe14a" });
+    const padGlowMat = new THREE.MeshBasicMaterial({ color: "#fbbf24", transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    const liftMats = new Map<string, { wt1: THREE.CanvasTexture; m1: THREE.MeshBasicMaterial; wt2: THREE.CanvasTexture; m2: THREE.MeshBasicMaterial }>();
     for (const z of def.zones) {
+      const sy = groundY(def, z.c[0], z.c[1]) ?? Math.max(0, z.y[0]);
       if (z.k === "push") {
+        // Plane trong không gian cục bộ: trục dài dọc theo hướng đẩy (local +Y → world -Z sau khi xoay X=-π/2), rồi xoay quanh trục Y khớp chính xác vector vận tốc (vx, vz)
+        const alongX = Math.abs(z.v[0]) > Math.abs(z.v[2]);
+        const perpW = alongX ? z.size[1] : z.size[0];
+        const dirLen = alongX ? z.size[0] : z.size[1];
         const t = this.arrows().clone(); t.needsUpdate = true;
-        t.repeat.set(Math.max(1, Math.round(z.size[0] / 2.2)), Math.max(1, Math.round(z.size[1] / 2.2)));
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(z.size[0], z.size[1]), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.55, depthWrite: false }));
+        t.repeat.set(Math.max(1, Math.round(perpW / 2.2)), Math.max(1, Math.round(dirLen / 2.2)));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(perpW, dirLen), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.65, depthWrite: false }));
+        m.rotation.order = "YXZ";
         m.rotation.x = -Math.PI / 2;
-        // hướng mũi tên: texture trỏ +V; xoay mặt phẳng theo vận tốc
-        m.rotation.z = Math.atan2(z.v[0], -z.v[2]) + Math.PI;
-        m.position.set(z.c[0], z.y[0] + 0.05, z.c[1]);
+        m.rotation.y = Math.atan2(-z.v[0], -z.v[2]);
+        m.position.set(z.c[0], sy + 0.05, z.c[1]);
         g.add(m);
-        this.scrollers.push({ tex: t, dx: 0, dz: 0 });
+        this.scrollers.push({ tex: t, dx: 0, dz: 0.9 });
       } else if (z.k === "pad") {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(z.size[0], z.size[1]) / 2, Math.min(z.size[0], z.size[1]) / 2, 0.15, 24), new THREE.MeshBasicMaterial({ color: "#ffe14a" }));
-        m.position.set(z.c[0], z.y[0] + 0.08, z.c[1]);
-        g.add(m); this.pulsers.push(m);
+        const rad = Math.min(z.size[0], z.size[1]) / 2;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.08, 0.14, 24), padRimMat);
+        rim.position.set(z.c[0], sy + 0.07, z.c[1]);
+        const topDisc = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.84, rad * 0.84, 0.12, 24), padTopMat);
+        topDisc.position.set(z.c[0], sy + 0.14, z.c[1]);
+        const glowRing = new THREE.Mesh(new THREE.RingGeometry(rad * 0.9, rad * 1.18, 24), padGlowMat);
+        glowRing.rotation.x = -Math.PI / 2;
+        glowRing.position.set(z.c[0], sy + 0.04, z.c[1]);
+        padStatic.add(rim, glowRing);
+        g.add(topDisc);
+        this.pulsers.push(topDisc);
       } else {
-        const h = Math.max(4, z.y[1] - z.y[0]);
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(z.size[0], z.size[1]) / 2, Math.min(z.size[0], z.size[1]) / 2, h, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#bff3ff", transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
-        m.position.set(z.c[0], z.y[0] + h / 2, z.c[1]);
-        g.add(m); this.pulsers.push(m);
+        // Ống gió đẩy lên: 2 lớp trụ xoáy có texture dải gió mờ bay ngược lên + vòng quạt sáng dưới đáy
+        const h = Math.max(4, z.y[1] - sy);
+        const rad = Math.min(z.size[0], z.size[1]) / 2;
+        const lKey = h.toFixed(2);
+        let lm = liftMats.get(lKey);
+        if (!lm) {
+          const wt1 = this.windTex().clone(); wt1.needsUpdate = true;
+          wt1.repeat.set(3, Math.max(1.5, h / 3.2));
+          const m1 = new THREE.MeshBasicMaterial({ map: wt1, color: "#e0f7ff", transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+          m1.name = `bb-lift-o-${lKey}`;
+          const wt2 = this.windTex().clone(); wt2.needsUpdate = true;
+          wt2.repeat.set(2, Math.max(1.2, h / 2.6));
+          const m2 = new THREE.MeshBasicMaterial({ map: wt2, color: "#7dd3fc", transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+          m2.name = `bb-lift-i-${lKey}`;
+          lm = { wt1, m1, wt2, m2 };
+          liftMats.set(lKey, lm);
+          this.scrollers.push({ tex: wt1, dx: 0.25, dz: 1.55 });
+          this.scrollers.push({ tex: wt2, dx: -0.35, dz: 2.15 });
+        }
+        const outer = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.05, rad * 0.88, h, 24, 1, true), lm.m1);
+        outer.position.set(z.c[0], sy + h / 2, z.c[1]);
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.62, rad * 0.48, h * 0.92, 18, 1, true), lm.m2);
+        inner.position.set(z.c[0], sy + h * 0.48, z.c[1]);
+        const baseRing = new THREE.Mesh(
+          new THREE.RingGeometry(rad * 0.55, rad * 0.98, 24),
+          new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false }),
+        );
+        baseRing.rotation.x = -Math.PI / 2;
+        baseRing.position.set(z.c[0], sy + 0.06, z.c[1]);
+        padStatic.add(outer, inner);
+        g.add(baseRing);
+        this.pulsers.push(baseRing);
       }
     }
+    if (padStatic.children.length) g.add(mergeStatic(padStatic));
     // model: nạp xong mới thay khối màu bằng model + dựng props & vật chạy
     const keys = [...def.boxes.filter((b) => b.m).map((b) => b.m!), ...def.props.map((p) => p.a), ...def.sweepers.map((s) => s.a)];
     void loadMapModels([...keys, "vault", "blaster/blaster-a"]).then(() => {
@@ -371,6 +515,7 @@ export class GameScene {
         const o = this.fitModel(sw.a, sw.size, [0, sw.y + sw.size[1] / 2, 0], sw.ry ?? 0) ?? new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a"));
         g.add(o); this.sweepViews.push({ def: sw, obj: o });
       }
+      this.applyNightEmissives();
     });
     // sàn di động: thân sàn + viền vàng; vị trí cập nhật mỗi khung theo giờ trận
     for (const mv of def.movers) {
@@ -379,24 +524,31 @@ export class GameScene {
       withOutline(o, 1.02);
       g.add(o); this.moverViews.push({ def: mv, obj: o });
     }
-    // cần gạt: đế + cần (xoay khi bật) + các khối chắn/cầu bật tắt
+    // cần gạt: đế (gộp tĩnh) + cần (xoay khi bật) + các khối chắn/cầu bật tắt
+    const leverBases = new THREE.Group();
+    const leverBaseMat = toon("#5b5f6b");
     for (const lv of def.levers) {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 12), toon("#5b5f6b"));
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 12), leverBaseMat);
       base.position.set(lv.pos[0], lv.pos[1] + 0.25, lv.pos[2]);
+      base.castShadow = true;
+      leverBases.add(base);
+      const anchor = new THREE.Group();
+      anchor.position.set(lv.pos[0], lv.pos[1] + 0.25, lv.pos[2]);
       const pivot = new THREE.Group(); pivot.position.set(0, 0.25, 0);
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.3, 8), toon("#c8ccd6")); rod.position.y = 0.65;
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), toon("#e8453c")); knob.position.y = 1.35;
-      pivot.add(rod, knob); base.add(pivot);
+      pivot.add(rod, knob); anchor.add(pivot);
       // nhãn gợi ý phím
       const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
       const cx = cv.getContext("2d")!; cx.fillStyle = "rgba(20,16,32,.85)"; cx.beginPath(); cx.roundRect(8, 8, 240, 80, 24); cx.fill();
       cx.fillStyle = "#ffd23f"; cx.font = "bold 44px system-ui"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("E · Gạt", 128, 50);
       const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
-      lab.scale.set(2.4, 0.9, 1); lab.position.set(0, 2.6, 0); base.add(lab);
-      base.castShadow = true; g.add(base);
+      lab.scale.set(2.4, 0.9, 1); lab.position.set(0, 2.6, 0); anchor.add(lab);
+      g.add(anchor);
       const mk = (b: BoxDef) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), toon(b.c ?? def.theme.colors[b.kind] ?? "#8a6040")); m.position.set(...b.pos); m.castShadow = m.receiveShadow = true; withOutline(m, 1.02); g.add(m); return m; };
       this.leverViews.push({ stick: pivot, shut: lv.shut.map(mk), open: lv.open.map(mk) });
     }
+    if (leverBases.children.length) g.add(mergeStatic(leverBases));
     this.setLevers(0);
     if (!keys.length) for (const sw of def.sweepers) { const o = new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a")); g.add(o); this.sweepViews.push({ def: sw, obj: o }); }
     this.applyNight();
@@ -433,11 +585,18 @@ export class GameScene {
 
   private animateMap(time: number, matchT: number) {
     for (const mv of this.moverViews) { const [x, y, z] = moverPos(mv.def, matchT); mv.obj.position.set(x, y, z); }
-    for (const sc of this.scrollers) { sc.tex.offset.y = -((time * 0.9) % 1); }
+    for (const sc of this.scrollers) {
+      sc.tex.offset.y = -((time * (sc.dz || 0.9)) % 1);
+      if (sc.dx) sc.tex.offset.x = (time * sc.dx) % 1;
+    }
     for (const [i, m] of this.pulsers.entries()) { const k = 1 + Math.sin(time * 4 + i) * 0.06; m.scale.set(k, 1, k); }
     for (const sv of this.sweepViews) {
       const [x, z] = sweeperPos(sv.def, matchT);
       sv.obj.position.set(x, sv.def.y + sv.def.size[1] / 2, z);
+      if (sv.def.path && sv.def.path.length >= 3) {
+        const [dx, dz] = sweeperDir(sv.def, matchT);
+        sv.obj.rotation.y = Math.atan2(dx, dz) + (sv.def.ry ?? 0);
+      }
     }
   }
 
@@ -918,9 +1077,12 @@ export class GameScene {
       this.scene.add(r.view.root);
       r.danceUntil = performance.now() + 1800; // đổi skin/thú → nhảy mừng
     }
+    if (r.view) syncEquippedLoot(r.view, this.roomEquipped);
   }
   /** Hiệu ứng đang xem thử trong phòng Cửa hàng */
   roomFx: FxId | undefined;
+  /** Vật phẩm 3D đang đeo xem thử trong phòng Cửa hàng */
+  roomEquipped: EquippedLootVisual | null = null;
   /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
   setRoomFrame(f?: FrameId) { const v = this.room?.view; if (!v) return; v.label.visible = !!f; if (f) { this.scene.remove(v.label); v.root.remove(v.label); const nl = makeLabel("Bandit", TEAM_COLORS[0], f); nl.position.y = 2.05; v.label = nl; v.root.add(nl); } }
   private roomOff = false;
@@ -934,6 +1096,8 @@ export class GameScene {
     this.animateBody(v, s, time, dt);
     v.root.position.y = 0.95 + (dance ? Math.abs(Math.sin(time * 6)) * 0.05 : 0);
     v.fx = this.roomFx; this.emitFxCore(v, true, dt);
+    syncEquippedLoot(v, this.roomEquipped);
+    animateEquippedLoot(v, time);
     if (v.label.visible && v.label.userData.hasFrame) {
       const p = 1 + Math.sin(time * 3.6) * 0.035;
       v.label.scale.set(2.35 * p, 0.5 * p, 1);
@@ -959,13 +1123,31 @@ export class GameScene {
   private crowdTeam: number[] = [];
   private crowdPrev = [0, 0, 0, 0]; private crowdPulse = [0, 0, 0, 0];
   private crowdT = 0;
-  /** Pháo hoa từ donate: vài chùm trên bầu trời map */
+  /** Pháo hoa từ donate: 10 chùm nổ rực rỡ ngay tầm mắt khắp đấu trường + vòng sáng 3D + mưa hoa giấy + rung nhẹ */
   donateFx() {
-    for (let i = 0; i < 5; i++) setTimeout(() => {
-      const a = Math.random() * Math.PI * 2, r = Math.random() * this.mapDef.half * 0.7;
-      this.vfx.burst([Math.cos(a) * r, 14 + Math.random() * 8, Math.sin(a) * r], TEAM_COLORS[i % 4], 44, 7, { up: 2, grav: 3, life: 1.6 });
-      sfx.deposit(0.5);
-    }, i * 220);
+    const palette = ["#ffd166", "#ff4d6d", "#38bdf8", "#a855f7", "#34d399", "#fb923c", "#ffffff"];
+    const shapes = ["star", "solar", "halo", "crystal"] as const;
+    const half = Math.max(8, this.mapDef.half * 0.65);
+    const focus = this.myId ? this.animalPos(this.myId) : null;
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => {
+        const a = (i / 10) * Math.PI * 2 + Math.random() * 0.45;
+        const r = i < 3 ? 2.5 + Math.random() * 4.5 : 4 + Math.random() * half;
+        const cx = (i < 3 && focus ? focus[0] : 0) + Math.cos(a) * r;
+        const cz = (i < 3 && focus ? focus[2] : 0) + Math.sin(a) * r;
+        const cy = 4.2 + Math.random() * 5.2;
+        const c1 = palette[i % palette.length];
+        const c2 = palette[(i + 3) % palette.length];
+        this.spawnSkillWave([cx, cy, cz], c1, 0.4, 4.2, 0.65, { tube: 0.14 });
+        this.spawnSkillWave([cx, cy, cz], "#ffffff", 0.25, 2.8, 0.48, { tube: 0.08 });
+        this.vfx.emitSprite([cx, cy, cz], shapes[i % shapes.length], c1, 32, 9.5, { up: 3.5, grav: 5, life: 1.55, size: 1.85 });
+        this.vfx.emitSprite([cx, cy, cz], "star", c2, 24, 7.5, { up: 2, grav: 4, life: 1.35, size: 1.45 });
+        // Mưa hoa giấy rơi xuống mặt sân để người chơi thấy rõ dù đang nhìn xuống
+        this.vfx.burst([cx, cy + 1.5, cz], c1, 22, 6, { up: 1.5, grav: 2.2, life: 2.1, size: 1.5 });
+        if (!settings.reduceMotion && i % 3 === 0) this.vfx.shake = Math.max(this.vfx.shake, 0.28);
+        if (i % 2 === 0) sfx.deposit(0.75); else sfx.pop(0.65);
+      }, i * 190);
+    }
   }
   setCrowd(n: number, cheers: number[]) {
     this.crowdN = Math.min(40, Math.max(0, n));
@@ -1014,6 +1196,7 @@ export class GameScene {
   replayEnd() { this.clockOff = null; this.snaps = []; this.followOverride = null; this.freeCam = null; }
   /** Camera bám một người cụ thể (replay/killcam) */
   followOverride: string | null = null;
+  followName: string | null = null;
   /** Camera tự do khi xem replay: điểm nhìn do người xem điều khiển (null = bám thú) */
   freeCam: THREE.Vector3 | null = null;
   pushSnapshot(s: Snapshot) {
@@ -1030,6 +1213,7 @@ export class GameScene {
 
   private sun!: THREE.DirectionalLight;
   private hemi!: THREE.HemisphereLight;
+  private rim!: THREE.DirectionalLight;
   private night = false;
   private nightLights: THREE.PointLight[] = [];
   private basePR = 1; private curPR = 1; private slow = 0; private fast = 0;
@@ -1057,6 +1241,8 @@ export class GameScene {
     this.snaps = [];
     this.latest = null;
     this.bigHead = false;
+    this.activeEvents.clear();
+    this.camFovAdd = 0;
     this.setFog(false);
   }
 
@@ -1064,18 +1250,111 @@ export class GameScene {
   playFx(f: Fx) {
     const d = this.camera.position.distanceTo(_v1.set(f.p[0], f.p[1], f.p[2]));
     const vol = Math.max(0.1, 1 - d / 40);
-    const mine = f.id === this.myId;
+    const mine = f.id === this.myId || f.by === this.myId;
     const v = this.vfx;
     const view = f.id ? this.animals.get(f.id) : undefined;
     switch (f.k) {
-      case "hit":
-        v.burst(f.p, "#ffffff", 10, 5, { up: 2, life: 0.35 });
-        v.burst(f.p, "#ffe066", 5, 3, { up: 4, life: 0.5, size: 0.7 });
-        if (view) view.flashUntil = performance.now() + 120;
-        if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.35);
-        if (!settings.reduceMotion && (mine || this.near(f.p, 7))) this.hitStopUntil = performance.now() + (mine ? 60 : 45); // T4: dừng khung hình ngắn khi trúng đòn gần mình
-        sfx.hit(vol);
+      case "swing": {
+        const wk = f.wk ?? "fish";
+        const yaw = f.yaw ?? (view ? view.root.rotation.y : 0);
+        if (wk === "hammer") {
+          this.spawnSlashArc(f.p, yaw, "#ff7b24", 1.85, Math.PI * 1.15, 0.28, -0.55);
+          this.spawnSkillWave([f.p[0], Math.max(0.15, f.p[1] - 0.7), f.p[2]], "#ff9a2e", 0.35, 2.7, 0.34, { tube: 0.12 });
+          v.emitSprite(f.p, "solar", "#ffb703", 10, 6.5, { up: 2.5, life: 0.42, size: 1.35 });
+          v.burst(f.p, "#ff6b1a", 12, 5.5, { up: 3.5, life: 0.4, size: 1.05 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.35);
+          sfx.throw(vol * 1.1);
+        } else if (wk === "bat") {
+          this.spawnSlashArc(f.p, yaw, "#38bdf8", 1.75, Math.PI * 1.1, 0.24, 0.08);
+          this.spawnSlashArc(f.p, yaw, "#ffffff", 1.55, Math.PI * 0.9, 0.18, 0.08);
+          v.emitSprite(f.p, "star", "#bae6fd", 8, 6.5, { up: 1.5, life: 0.34, size: 1.1 });
+          sfx.throw(vol);
+        } else if (wk === "fish") {
+          this.spawnSlashArc(f.p, yaw, "#60d5ff", 1.5, Math.PI * 0.95, 0.22, 0.18);
+          v.emitSprite(f.p, "bubble", "#7dd3fc", 12, 5.2, { up: 2.8, grav: 5, life: 0.48, size: 1.15 });
+          sfx.throw(vol * 0.95);
+        } else if (wk === "shovel") {
+          this.spawnSlashArc(f.p, yaw, "#fbbf24", 1.6, Math.PI * 0.95, 0.24, 0.72);
+          v.burst([f.p[0], f.p[1] - 0.3, f.p[2]], "#d97706", 12, 4.5, { up: 7.5, life: 0.48, size: 1.0 });
+          v.emitSprite(f.p, "crystal", "#fde68a", 7, 5, { up: 6.5, life: 0.42, size: 1.0 });
+          sfx.throw(vol);
+        } else if (wk === "lollipop") {
+          this.spawnSlashArc(f.p, yaw, "#ff5ca8", 1.4, Math.PI * 0.9, 0.18, -0.15);
+          v.emitSprite(f.p, "heart", "#ff77b7", 7, 4.5, { up: 3.2, grav: 2, life: 0.45, size: 1.05 });
+          v.emitSprite(f.p, "star", "#ffe066", 6, 4.2, { up: 2.8, grav: 2, life: 0.4, size: 0.95 });
+          sfx.pop(vol * 0.7);
+        } else if (wk === "plunger") {
+          this.spawnSlashArc(f.p, yaw, "#c084fc", 1.35, Math.PI * 0.8, 0.2, 0.1);
+          this.spawnSkillWave(f.p, "#e63946", 0.2, 1.35, 0.24, { flat: false, yaw, tube: 0.09 });
+          v.emitSprite(f.p, "wisp", "#f43f5e", 8, 4, { up: 2.2, life: 0.38, size: 1.05 });
+          sfx.pop(vol * 0.85);
+        } else {
+          this.spawnSlashArc(f.p, yaw, "#e2e8f0", 1.4, Math.PI * 0.85, 0.2, 0.05);
+          sfx.throw(vol * 0.85);
+        }
         break;
+      }
+      case "hit": {
+        const wk = f.wk;
+        if (view) view.flashUntil = performance.now() + (wk ? 170 : 120);
+        if (wk === "hammer") {
+          this.spawnSkillWave([f.p[0], f.p[1] - 0.5, f.p[2]], "#ff7b24", 0.4, 3.6, 0.45, { tube: 0.15 });
+          this.spawnSkillWave(f.p, "#fff3b0", 0.25, 2.3, 0.32, { tube: 0.09 });
+          v.emitSprite(f.p, "solar", "#ff9a2e", 18, 9, { up: 4.5, life: 0.62, size: 1.65 });
+          v.burst(f.p, "#ff5400", 26, 8.5, { up: 6, life: 0.58, size: 1.25 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.95);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 10))) this.hitStopUntil = performance.now() + (mine ? 110 : 75);
+          sfx.daze(vol);
+          sfx.hit(vol * 1.15);
+        } else if (wk === "bat") {
+          this.spawnSkillWave(f.p, "#38bdf8", 0.3, 2.8, 0.36, { flat: false, yaw: f.yaw ?? 0, tube: 0.12 });
+          v.emitSprite(f.p, "star", "#ffe066", 16, 8.5, { up: 4, life: 0.58, size: 1.5 });
+          v.burst(f.p, "#7dd3fc", 20, 7.5, { up: 3.5, life: 0.45, size: 1.1 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.78);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 9))) this.hitStopUntil = performance.now() + (mine ? 95 : 65);
+          sfx.hit(vol * 1.15);
+          sfx.pop(vol * 0.7);
+        } else if (wk === "fish") {
+          this.spawnSkillWave(f.p, "#38bdf8", 0.25, 2.3, 0.36, { tube: 0.1 });
+          v.emitSprite(f.p, "bubble", "#7dd3fc", 20, 7, { up: 5.5, grav: 6, life: 0.65, size: 1.4 });
+          v.burst(f.p, "#e0f2fe", 16, 6, { up: 4.5, life: 0.45, size: 1.0 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.55);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 70 : 50);
+          sfx.hit(vol);
+          sfx.pop(vol * 0.65);
+        } else if (wk === "shovel") {
+          this.spawnSkillWave([f.p[0], f.p[1] - 0.4, f.p[2]], "#f59e0b", 0.3, 2.4, 0.38, { vy: 3.8, tube: 0.11 });
+          v.emitSprite(f.p, "crystal", "#fde047", 14, 6.5, { up: 10.5, life: 0.62, size: 1.35 });
+          v.burst(f.p, "#d97706", 20, 5.5, { up: 11, life: 0.6, size: 1.1 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.65);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 80 : 55);
+          sfx.hit(vol * 1.05);
+        } else if (wk === "lollipop") {
+          this.spawnSkillWave(f.p, "#ff5ca8", 0.2, 2.0, 0.3, { tube: 0.09 });
+          v.emitSprite(f.p, "heart", "#ff4d94", 12, 6, { up: 5, grav: 2, life: 0.6, size: 1.3 });
+          v.emitSprite(f.p, "star", "#ffe066", 12, 6.5, { up: 4.5, grav: 2, life: 0.55, size: 1.25 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.48);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 55 : 40);
+          sfx.pop(vol);
+          sfx.hit(vol * 0.9);
+        } else if (wk === "plunger") {
+          this.spawnSkillWave(f.p, "#c084fc", 0.2, 2.2, 0.34, { tube: 0.11 });
+          v.emitSprite([f.p[0], f.p[1] + 0.5, f.p[2]], "halo", "#e63946", 10, 5.5, { up: 4, life: 0.55, size: 1.35 });
+          v.emitSprite([f.p[0], f.p[1] + 0.6, f.p[2]], "star", "#facc15", 10, 5, { up: 5, life: 0.6, size: 1.25 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.62);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 75 : 50);
+          sfx.pop(vol * 1.1);
+          sfx.hit(vol);
+        } else {
+          // Đánh tay thường: tia sáng nhỏ gọn, khác biệt rõ so với vũ khí cận chiến
+          v.burst(f.p, "#ffffff", 9, 4.5, { up: 2, life: 0.3 });
+          v.burst(f.p, "#ffe066", 4, 2.8, { up: 3.5, life: 0.42, size: 0.65 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.3);
+          if (!settings.reduceMotion && (mine || this.near(f.p, 7))) this.hitStopUntil = performance.now() + (mine ? 50 : 38);
+          sfx.hit(vol);
+        }
+        break;
+      }
       case "daze":
         v.burst([f.p[0], f.p[1] + 1, f.p[2]], "#ffee55", 14, 2, { up: 3, grav: -4, life: 0.9 });
         if (mine && !settings.reduceMotion) this.vfx.shake = 0.8;
@@ -1106,7 +1385,14 @@ export class GameScene {
         v.burst([f.p[0], f.p[1] - 0.9, f.p[2]], "#d9b38c", 5, 2, { up: 1, life: 0.35, size: 0.8 });
         break;
       case "pop":
-        v.burst(f.p, "#ff5a5f", 16, 4, { up: 3, life: 0.5 });
+        if (f.wk === "balloon") {
+          this.spawnSkillWave([f.p[0], f.p[1] - 0.15, f.p[2]], "#38bdf8", 0.35, 2.8, 0.42, { tube: 0.13 });
+          v.emitSprite(f.p, "bubble", "#7dd3fc", 24, 7.5, { up: 6, grav: 6, life: 0.75, size: 1.5 });
+          v.burst(f.p, "#e0f2fe", 18, 6.5, { up: 5, life: 0.55, size: 1.15 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.5);
+        } else {
+          v.burst(f.p, "#ff5a5f", 16, 4, { up: 3, life: 0.5 });
+        }
         sfx.pop(vol);
         break;
       case "crate":
@@ -1119,7 +1405,14 @@ export class GameScene {
         if (mine && !settings.reduceMotion) this.vfx.shake = 1;
         break;
       case "shield":
-        v.burst(f.p, "#7fe7ff", 20, 4, { up: 3, life: 0.6 });
+        if (f.wk === "pan") {
+          this.spawnSkillWave(f.p, "#fbbf24", 0.3, 2.6, 0.38, { tube: 0.12 });
+          this.spawnSkillWave(f.p, "#e2e8f0", 0.2, 1.9, 0.28, { tube: 0.08 });
+          v.emitSprite(f.p, "star", "#fef08a", 16, 7.5, { up: 4.5, life: 0.52, size: 1.4 });
+          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.65);
+        } else {
+          v.burst(f.p, "#7fe7ff", 20, 4, { up: 3, life: 0.6 });
+        }
         sfx.shield(vol);
         break;
     }
@@ -1136,6 +1429,28 @@ export class GameScene {
     vy: number;
     vz: number;
   }> = [];
+
+  /** Vòng chém 3D phát sáng cho đòn vung vũ khí cận chiến (tái sử dụng hàng đợi skillWaves) */
+  private spawnSlashArc(
+    at: [number, number, number],
+    yaw: number,
+    color: string,
+    radius: number,
+    arcRad: number,
+    dur: number,
+    tilt = 0,
+  ) {
+    const geo = new THREE.RingGeometry(0.55, 1.0, 20, 1, -arcRad / 2, arcRad);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(at[0], at[1], at[2]);
+    mesh.rotation.order = "YXZ";
+    mesh.rotation.y = yaw - Math.PI / 2;
+    mesh.rotation.x = Math.PI / 2 + tilt;
+    mesh.scale.setScalar(radius * 0.65);
+    this.scene.add(mesh);
+    this.skillWaves.push({ mesh, mat, age: 0, dur, r0: radius * 0.65, r1: radius * 1.18, vx: Math.sin(yaw) * 2.2, vy: 0.25, vz: Math.cos(yaw) * 2.2 });
+  }
 
   private spawnSkillWave(
     at: [number, number, number],
@@ -1265,12 +1580,32 @@ export class GameScene {
 
   /** Biến thể đêm: ánh trăng, trời sao, đèn màu quanh két */
   setNight(on: boolean) { this.night = on; this.applyNight(); if (this.mapDef.sky !== "none" && this.mapDef.sky !== "space" && this.mapDef.sky !== "alien") void loadSky(on ? "night" : this.mapDef.sky).then((t) => { if (t && this.night === on) this.scene.background = t; }); }
+  private applyNightEmissives() {
+    const on = this.night;
+    this.mapGroup.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh || !m.material) return;
+      for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
+        if (x?.name?.startsWith("pf-night-")) {
+          (x as THREE.MeshStandardMaterial).emissiveIntensity = on ? ((x.userData.pfNightIntensity as number | undefined) ?? 1) : 0;
+        }
+      }
+    });
+  }
   private applyNight() {
     const n = this.night, def = this.mapDef;
-    this.hemi.intensity = n ? 0.45 : 1.2; this.hemi.color.set(n ? "#8fa4ff" : "#ffe2c4");
-    this.sun.intensity = n ? 0.8 : 2.2; this.sun.color.set(n ? "#a9bcff" : "#fff1d6");
+    this.hemi.intensity = n ? 0.45 : 1.15;
+    this.hemi.color.set(n ? "#8fa4ff" : "#fff4e6");
+    this.hemi.groundColor.set(n ? "#1e2442" : "#a69e94");
+    this.sun.intensity = n ? 0.8 : 2.3;
+    this.sun.color.set(n ? "#a9bcff" : "#fff2de");
+    this.rim.intensity = n ? 0.3 : 0.7;
+    this.rim.color.set(n ? "#6880cc" : "#dbe8ff");
     (this.scene.fog as THREE.FogExp2).color.set(n ? "#0a0f2a" : def.theme.fog);
-    if (n && (def.sky === "none" || def.sky === "space" || def.sky === "alien")) this.scene.background = new THREE.Color("#0a0f2a");
+    if (def.sky === "none" || (n && (def.sky === "space" || def.sky === "alien"))) {
+      this.scene.background = new THREE.Color(n ? "#0a0f2a" : def.theme.sky);
+    }
+    this.applyNightEmissives();
     for (const l of this.nightLights) { this.scene.remove(l); l.dispose?.(); }
     this.nightLights = [];
     if (!n) return;
@@ -1281,7 +1616,19 @@ export class GameScene {
       this.nightLights.push(l);
     });
   }
-  setFog(on: boolean) { this.fogTarget = on ? 0.06 : 0.004; }
+  setFog(on: boolean) { this.fogTarget = on ? 0.065 : 0.004; }
+  /** Bật/tắt hiệu ứng hình ảnh + camera cho các Sự kiện Hỗn loạn (Động Đất, Gió Lốc, Sàn Băng, Trọng Lực Thấp, Tăng Tốc, Đấm Siêu Văng) */
+  setEvent(id: EventId, on: boolean) {
+    if (on) this.activeEvents.add(id); else this.activeEvents.delete(id);
+    if (id === "fog") this.setFog(on);
+    if (id === "big_head") this.bigHead = on;
+    // Đổi nhẹ màu sương mù để thể hiện rõ không khí Sàn Băng / Trọng Lực Thấp / Đấm Siêu Văng
+    const fog = this.scene.fog as THREE.FogExp2;
+    if (this.activeEvents.has("ice_floor")) fog.color.set("#bae6fd");
+    else if (this.activeEvents.has("low_grav")) fog.color.set("#3b2a66");
+    else if (this.activeEvents.has("mega_knockback")) fog.color.set("#7c2d12");
+    else fog.color.set(this.night ? "#0a0f2a" : this.mapDef.theme.fog);
+  }
 
   /** Nội suy giữa 2 snapshot quanh thời điểm (now - 100ms) */
   private sample(): { a: Snapshot; b: Snapshot; k: number } | null {
@@ -1381,7 +1728,14 @@ export class GameScene {
     // Camera bám người chơi
     // Khán giả: camera theo người chơi đang được chọn (Tab để đổi)
     const specIds = this.animals.has(this.myId) ? null : [...this.animals.keys()].filter((id) => !id.startsWith("decoy"));
-    const followId = this.followOverride && this.animals.has(this.followOverride) ? this.followOverride : specIds ? specIds[((this.spectateIdx % Math.max(1, specIds.length)) + Math.max(1, specIds.length)) % Math.max(1, specIds.length)] : this.myId;
+    const byNameId = this.followName ? [...this.animals.entries()].find(([, av]) => av.labelText === this.followName)?.[0] ?? null : null;
+    const followId = this.followOverride && this.animals.has(this.followOverride)
+      ? this.followOverride
+      : byNameId
+        ? byNameId
+        : specIds
+          ? specIds[((this.spectateIdx % Math.max(1, specIds.length)) + Math.max(1, specIds.length)) % Math.max(1, specIds.length)]
+          : this.myId;
     const me = followId ? this.animals.get(followId) : undefined;
     const target = this.freeCam ? _v1.copy(this.freeCam) : me ? _v1.copy(me.root.position) : _v1.set(0, 0, 0);
     // Làm mượt góc xoay & zoom camera theo exponential damping (không phụ thuộc FPS, hết giật/cứng)
@@ -1427,6 +1781,52 @@ export class GameScene {
       this.camera.position.x += (Math.sin(time * 41) + Math.sin(time * 27.3 + 1.7)) * 0.5 * k;
       this.camera.position.y += (Math.sin(time * 37 + 0.6) + Math.sin(time * 23.1 + 3.1)) * 0.5 * k;
     }
+    // Hiệu ứng camera + đấu trường trực quan cho các Sự kiện Hỗn loạn đang hoạt động
+    const wantFovAdd = this.activeEvents.has("turbo_rush") ? 7 : 0;
+    if (Math.abs(wantFovAdd - this.camFovAdd) > 0.05) {
+      this.camFovAdd += (wantFovAdd - this.camFovAdd) * Math.min(1, dt * 6);
+      this.camera.fov = settings.fov + this.camFovAdd;
+      this.camera.updateProjectionMatrix();
+    }
+    if (this.activeEvents.size > 0) {
+      if (this.activeEvents.has("quake") && !settings.reduceMotion) {
+        const pulse = 0.55 + 0.45 * Math.abs(Math.sin(time * 9.5));
+        this.camera.position.x += Math.sin(time * 53) * 0.24 * pulse;
+        this.camera.position.y += Math.cos(time * 47) * 0.22 * pulse;
+      }
+      if (this.activeEvents.has("wind") && !settings.reduceMotion) {
+        this.camera.rotation.z += Math.sin(time * 4.2) * 0.035;
+      }
+      this.evFxT += dt;
+      if (this.evFxT >= 0.14) {
+        this.evFxT = 0;
+        const cx = fx.x, cz = fx.z;
+        if (this.activeEvents.has("quake")) {
+          const rx = cx + (Math.random() - 0.5) * 18, rz = cz + (Math.random() - 0.5) * 18;
+          this.vfx.burst([rx, 0.3, rz], "#a88b6c", 8, 5.5, { up: 5.5, grav: 14, life: 0.75, size: 1.1 });
+        }
+        if (this.activeEvents.has("wind")) {
+          const rx = cx + (Math.random() - 0.5) * 20, rz = cz + (Math.random() - 0.5) * 20;
+          this.vfx.emitSprite([rx, 1.2 + Math.random() * 3.5, rz], "wisp", "#e0f2fe", 6, 12, { up: 0.6, grav: 0, life: 0.7, size: 1.4 });
+        }
+        if (this.activeEvents.has("ice_floor")) {
+          const rx = cx + (Math.random() - 0.5) * 22, rz = cz + (Math.random() - 0.5) * 22;
+          this.vfx.emitSprite([rx, 5 + Math.random() * 3, rz], "snow", "#bae6fd", 5, 1.2, { up: -1.5, grav: 1.4, life: 1.8, size: 1.2 });
+        }
+        if (this.activeEvents.has("low_grav")) {
+          const rx = cx + (Math.random() - 0.5) * 20, rz = cz + (Math.random() - 0.5) * 20;
+          this.vfx.emitSprite([rx, 0.4, rz], "halo", "#c084fc", 4, 1.5, { up: 5.5, grav: -1.5, life: 1.4, size: 1.25 });
+        }
+        if (this.activeEvents.has("turbo_rush")) {
+          const rx = cx + (Math.random() - 0.5) * 14, rz = cz + (Math.random() - 0.5) * 14;
+          this.vfx.emitSprite([rx, 1.0, rz], "bolt", "#fde047", 4, 8, { up: 1.5, grav: 1, life: 0.5, size: 1.15 });
+        }
+        if (this.activeEvents.has("mega_knockback")) {
+          const rx = cx + (Math.random() - 0.5) * 16, rz = cz + (Math.random() - 0.5) * 16;
+          this.vfx.emitSprite([rx, 0.8, rz], "flame", "#fb7185", 5, 3.5, { up: 3.5, grav: 0.5, life: 0.8, size: 1.2 });
+        }
+      }
+    }
     this.vfx.update(dt);
     this.updateSkillWaves(dt);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -1471,6 +1871,10 @@ export class GameScene {
     this.renderer.setPixelRatio(this.curPR);
     const size = SHADOW_SIZE[settings.shadowQ];
     this.sun.castShadow = size > 0;
+    if (size) {
+      this.sun.shadow.bias = 0;
+      this.sun.shadow.normalBias = Math.min(0.08, (56 / size) * 2);
+    }
     if (size && this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     OUTLINE.visible = settings.outline;
     rimU.value = settings.rim ? 1 : 0;
@@ -1585,7 +1989,7 @@ export class GameScene {
 
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
     let v = this.animals.get(b.id);
-    if (!v || v.labelText !== b.name || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar) {
+    if (!v || v.labelText !== b.name || v.animal !== b.animal || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar || (!v.model && hasModel(b.animal))) {
       if (v) { if (v.rag) v.rag.dead = true; this.scene.remove(v.root); }
       v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
       this.animals.set(b.id, v);
@@ -1594,7 +1998,12 @@ export class GameScene {
     const hidden = b.invis && b.team !== this.myTeam;
     v.root.visible = !b.dead && !hidden;
     v.fx = b.fx; // hiệu ứng có thể đổi giữa trận (nhận từ roster)
-    if (v.root.visible) this.emitFx(v, a, b, dt);
+    syncEquippedLoot(v, b.equippedItem);
+    v.sockets.hand.visible = !b.weapon;
+    if (v.root.visible) {
+      this.emitFx(v, a, b, dt);
+      animateEquippedLoot(v, time);
+    }
     const nowMs = performance.now();
     if (v.skillTrailUntil && nowMs < v.skillTrailUntil && v.root.visible) {
       const p = v.root.position;
@@ -1613,9 +2022,18 @@ export class GameScene {
       const wk = b.wk ?? "fish";
       for (const [k, m] of Object.entries(v.weapons)) m.visible = k === wk;
       if (v.model) {
-        // Vung tay rõ khi đánh đối với thú dùng model glTF
-        const swing = b.punching ? 1.35 : 0.55 + Math.sin(time * 6 + v.phase) * 0.08;
-        v.fish.rotation.x += (swing - v.fish.rotation.x) * Math.min(1, dt * 18);
+        // Vung vũ khí rõ nét theo từng loại (búa/xẻng bổ mạnh từ trên xuống, gậy/cá/kẹo quét ngang rộng)
+        const sp = Math.min(1, dt * 22);
+        const isHeavy = wk === "hammer" || wk === "shovel";
+        const isSweep = wk === "bat" || wk === "fish" || wk === "lollipop";
+        const tgtX = b.punching ? (isHeavy ? 2.15 : isSweep ? 1.45 : 1.75) : (isHeavy ? 0.32 : 0.55) + Math.sin(time * 6 + v.phase) * 0.08;
+        const tgtY = b.punching ? (isSweep ? -1.35 : 0.15) : 0;
+        const tgtZ = b.punching ? (isSweep ? -0.95 : -0.35) : -0.22;
+        const tgtS = b.punching ? 1.24 : 1.0;
+        v.fish.rotation.x += (tgtX - v.fish.rotation.x) * sp;
+        v.fish.rotation.y += (tgtY - v.fish.rotation.y) * sp;
+        v.fish.rotation.z += (tgtZ - v.fish.rotation.z) * sp;
+        v.fish.scale.setScalar(v.fish.scale.x + (tgtS - v.fish.scale.x) * sp);
       }
     }
     // S07: thấy địch mang tiền xuyên tường trong 15m

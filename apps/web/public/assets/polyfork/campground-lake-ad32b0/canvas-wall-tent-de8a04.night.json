@@ -1,0 +1,16 @@
+{
+  "globe": {
+    "color": "#ffb347",
+    "intensity": 1,
+    "describe": "the hurricane lantern's globe, the kit's one warm lantern amber",
+    "albedo": "#dcaa42",
+    "findable": true
+  },
+  "inner": {
+    "color": "#f8a639",
+    "intensity": 0.55,
+    "describe": "lantern light on the inside of the canvas, filling the open doorway, so the tent glows amber behind the campfire",
+    "albedo": "#9b8c73",
+    "findable": true
+  }
+}

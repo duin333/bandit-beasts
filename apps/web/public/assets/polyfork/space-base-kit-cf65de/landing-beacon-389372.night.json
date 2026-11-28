@@ -1,0 +1,9 @@
+{
+  "lens": {
+    "color": "#7ff4ff",
+    "intensity": 1,
+    "describe": "the guidance lamp itself — a hard, saturated cyan that burns far brighter than the daytime albedo and is the only light the beacon puts out. Same cyan in every colorway. At lampState \"off\" the lamp is dead and should not be lit at all.",
+    "albedo": "#4ec6d2",
+    "findable": true
+  }
+}

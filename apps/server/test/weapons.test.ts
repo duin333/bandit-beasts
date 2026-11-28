@@ -2,12 +2,15 @@
 import assert from "node:assert/strict";
 import { PROFILES, WEAPONS } from "@bb/shared";
 import { Match } from "../src/game/match.ts";
+import { useFlatArena } from "./fixtures/arena.ts";
 
 async function setup() {
   const m = new Match("WPN1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
+  useFlatArena(m);
   for (let i = 0; i < 4; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, () => {});
   await m.start("h0");
   clearInterval((m as any).loop);
+  m.map.sweepers = [];
   const tick = (sec: number) => { for (let i = 0; i < Math.round(sec * 60) && m.state === "playing"; i++) (m as any).tick(1 / 60); };
   const P = (i: number) => m.players.get(`h${i}`)!;
   const place = (i: number, x: number, z: number) => { const b = P(i).body!; b.setTranslation({ x, y: 1.2, z }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); };

@@ -4,7 +4,7 @@ import type { Album, ChCounters, PeriodProg } from "./challenges";
 import type { CustomMapSpec } from "./maps/custom";
 import type { AnimalId } from "./animals";
 import type { DonatePack, ModeId } from "./constants";
-import type { LootRarity } from "./loot";
+import type { LootRarity, LootSocket } from "./loot";
 import type { EventId } from "./events";
 import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
@@ -62,7 +62,28 @@ export interface LiveInfo {
   donate: boolean; region: string; humans: number; locked: boolean;
 }
 
-export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; ready: boolean }
+export interface EquippedLootVisual {
+  itemId: string;
+  rarity: LootRarity;
+  socket: LootSocket;
+  serialNo?: number | null;
+  maxSupply?: number | null;
+  streamerTag?: string | null;
+}
+
+export interface StreamDropEvent {
+  dropId: string;
+  crateId: string;
+  rarity: LootRarity;
+  totalSlots: number;
+  claimedCount: number;
+  expiresAt: number;
+  triggeredBy: string;
+  streamerTag: string;
+  claimUrl: string;
+}
+
+export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; ready: boolean }
 
 export type WeaponKind = "fish" | "bat" | "pan" | "balloon" | "shovel" | "hammer" | "lollipop" | "plunger";
 export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon", "shovel", "hammer", "lollipop", "plunger"];
@@ -113,7 +134,7 @@ export interface InputState {
 // ===== Client → Server =====
 export type C2S =
   | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
-  | { t: "practice"; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
+  | { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
   | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
   | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; password?: string }
   | { t: "listRooms" }
@@ -151,8 +172,8 @@ export type C2S =
   | { t: "qc"; code: QuickChatId }
   | { t: "paidVote"; signature: string; option: EventId; qty: number }
   | { t: "siwsNonce" }
-  | { t: "siwsVerify"; pubkey: string; message: string; signature: string }
-  | { t: "siwsResume"; token: string }
+  | { t: "siwsVerify"; pubkey: string; message: string; signature: string; fid?: string }
+  | { t: "siwsResume"; token: string; fid?: string }
   // ---- Kho đồ, Rương CS:GO, Chìa khóa, Vòng quay may mắn & Chợ Reselling/Đấu giá Solana ----
   | { t: "getInv"; fid?: string }
   | { t: "buyKey"; rarity: LootRarity; nonce: string; signature: string }
@@ -166,6 +187,7 @@ export type C2S =
   | { t: "marketCancel"; listingId: string }
   | { t: "marketBuy"; listingId: string; nonce: string; signature: string }
   | { t: "marketBid"; listingId: string; bidLamports: number; bidderName?: string }
+  | { t: "claimStreamDrop"; dropId: string; fid?: string }
   | { t: "adminGrant"; fid?: string };
 
 // ===== Server → Client =====
@@ -178,6 +200,7 @@ export interface PlayerSnap {
   frame?: FrameId;
   fx?: FxId;
   avatar?: string;
+  equippedItem?: EquippedLootVisual | null;
   p: [number, number, number];
   q: [number, number, number, number];
   v?: [number, number, number]; // vận tốc (m/s): dự đoán phía client dùng để đồng bộ lại chính xác
@@ -206,9 +229,9 @@ export interface PredictionQ { id: string; kind: PredKind; title: string; option
 
 export interface Hazard { id: number; k: "balloon" | "crate" | "tornado"; p: [number, number, number] }
 
-export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate";
+export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate" | "swing";
 /** Sự kiện hình ảnh/âm thanh một lần (client phát hiệu ứng) */
-export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number; by?: string }
+export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number; by?: string; wk?: WeaponKind; yaw?: number }
 
 export interface Snapshot {
   t: "snap";
@@ -253,7 +276,7 @@ export type S2C =
   | { t: "ping"; from: string; name: string; team: number; k: PingKind; p: [number, number, number] }
   | { t: "qc"; from: string; name: string; team: number; code: QuickChatId }
   | { t: "treasureEvent"; e: TreasureEvent }
-  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec }
+  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec; sweeperSeed?: number }
   | Snapshot
   | { t: "roster"; entries: RosterEntry[] }
   | { t: "augVote"; phase: number; tier: string; cards: CardView[]; endsAt: number; tally?: Record<string, number> }
@@ -291,6 +314,9 @@ export type S2C =
   | { t: "crateOpened"; crateId: string; instance: InvItemView; bonusSpins: number }
   | { t: "wheelResult"; slotIndex: number; slotId: string; rewardLabel: string; rarity: LootRarity; instance?: InvItemView; coins?: number }
   | { t: "marketState"; listings: MarketListingView[] }
+  | { t: "streamDrop"; drop: StreamDropEvent }
+  | { t: "streamDropUpdate"; dropId: string; claimedCount: number; totalSlots: number }
+  | { t: "streamDropClaimed"; dropId: string; crateId: string; rarity: LootRarity; claimedCount: number; totalSlots: number; streamerTag: string }
   | { t: "error"; code: string; msg: string };
 
 export interface InvItemView {
@@ -303,6 +329,11 @@ export interface InvItemView {
   listedId: string | null;
   acquiredVia: string;
   acquiredAt: number;
+  serialNo?: number | null;
+  maxSupply?: number | null;
+  seasonId?: string;
+  origin?: string;
+  streamerTag?: string | null;
 }
 
 export interface MarketListingView {
@@ -323,4 +354,9 @@ export interface MarketListingView {
   bidCount: number;
   endsAt: number | null;
   createdAt: number;
+  serialNo?: number | null;
+  maxSupply?: number | null;
+  seasonId?: string;
+  origin?: string;
+  streamerTag?: string | null;
 }

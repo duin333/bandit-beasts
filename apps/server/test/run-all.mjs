@@ -2,11 +2,11 @@
 import { spawn } from "node:child_process";
 const SLOW = process.argv.includes("--slow");
 const LIMITS = { "drops": 900, "stress": 300, "bot-edge": 240 }; // giây; còn lại mặc định 120
-const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "stress"];
+const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "polyfork", "polyfork-a3", "polyfork-a4", "foam", "stress", "db-schema", "draw-and-crates", "b1-loot-drops"];
 const list = SLOW ? ["drops"] : FAST;
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {
-  const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true });
+  const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true, env: name === "smoke" ? process.env : { ...process.env, NO_START_AUG: "1" } });
   const timer = setTimeout(() => { console.error(`⏱ ${name}: quá ${limit / 1000}s — dừng`); try { if (process.platform === "win32") spawn("taskkill", ["/pid", String(p.pid), "/T", "/F"]); else process.kill(-p.pid, "SIGKILL"); } catch {} res(124); }, limit);
   p.on("exit", (c) => { clearTimeout(timer); res(c ?? 1); });
 });
@@ -19,3 +19,6 @@ for (const name of list) {
   if (code !== 0) failed++;
 }
 if (failed) { console.error(`${failed} test lỗi`); process.exit(1); }
+
+
+

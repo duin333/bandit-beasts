@@ -1,0 +1,9 @@
+{
+  "lit": {
+    "color": "#FFD9A0",
+    "intensity": 0.7,
+    "describe": "the warm promenade amber of the strip light in the serving hatch head, thrown down onto the counter",
+    "albedo": "#edd68f",
+    "findable": true
+  }
+}

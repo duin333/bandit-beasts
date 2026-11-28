@@ -296,10 +296,60 @@ CREATE TABLE IF NOT EXISTS player_nft_items (
   equipped     INTEGER NOT NULL DEFAULT 0,
   listed_id    TEXT,                                           -- listing_id nếu đang rao bán / đấu giá trên Chợ
   acquired_via TEXT NOT NULL DEFAULT 'crate',                  -- crate | wheel | market | auction
-  acquired_at  INTEGER NOT NULL
+  acquired_at  INTEGER NOT NULL,
+  serial_no    INTEGER,
+  max_supply   INTEGER,
+  season_id    TEXT NOT NULL DEFAULT 'S1',
+  origin       TEXT NOT NULL DEFAULT 'crate',                  -- crate | wheel | stream_drop | admin
+  streamer_tag TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_nft_items_owner ON player_nft_items(player_id, acquired_at DESC);
+
+-- 22. Bộ đếm serial tuần tự theo (item_id, season_id)
+CREATE TABLE IF NOT EXISTS item_serial_counters (
+  item_id     TEXT NOT NULL,
+  season_id   TEXT NOT NULL,
+  last_serial INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (item_id, season_id)
+);
+
+-- 23. Nguồn gốc FIFO của Rương (phân biệt Stream Drop / streamer_tag khi mở rương)
+CREATE TABLE IF NOT EXISTS player_crate_provenance (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  player_id    TEXT NOT NULL,
+  crate_id     TEXT NOT NULL,
+  origin       TEXT NOT NULL DEFAULT 'crate',
+  streamer_tag TEXT,
+  created_at   INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_crate_prov_owner ON player_crate_provenance(player_id, crate_id, id ASC);
+
+-- 24. Sự kiện Stream Drop 30s giới hạn slot
+CREATE TABLE IF NOT EXISTS stream_drops (
+  drop_id       TEXT PRIMARY KEY,
+  match_id      TEXT NOT NULL,
+  room_code     TEXT,
+  crate_id      TEXT NOT NULL,
+  rarity        TEXT NOT NULL,
+  total_slots   INTEGER NOT NULL,
+  claimed_count INTEGER NOT NULL DEFAULT 0,
+  triggered_by  TEXT NOT NULL,
+  streamer_tag  TEXT NOT NULL,
+  expires_at    INTEGER NOT NULL,
+  created_at    INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_stream_drops_expires ON stream_drops(expires_at DESC);
+
+-- 25. Lịch sử claim Stream Drop (chống nhận trùng 1 người / 1 drop)
+CREATE TABLE IF NOT EXISTS stream_drop_claims (
+  drop_id    TEXT NOT NULL REFERENCES stream_drops(drop_id) ON DELETE CASCADE,
+  player_id  TEXT NOT NULL,
+  claimed_at INTEGER NOT NULL,
+  PRIMARY KEY (drop_id, player_id)
+);
 
 -- 20. Chợ Giao dịch & Đấu giá P2P (Reselling Store — bắt buộc giá >= min_floor_lamports)
 CREATE TABLE IF NOT EXISTS market_listings (

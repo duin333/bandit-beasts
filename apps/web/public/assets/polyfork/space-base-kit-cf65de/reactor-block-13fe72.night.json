@@ -1,0 +1,16 @@
+{
+  "pane": {
+    "color": "#7ff0ff",
+    "intensity": 0.65,
+    "describe": "reactor hall light behind the viewport glass",
+    "albedo": "#1d1e26",
+    "findable": true
+  },
+  "strip": {
+    "color": "#5ff0ff",
+    "intensity": 1,
+    "describe": "the cyan status bar burning on the front face",
+    "albedo": "#434e67",
+    "findable": true
+  }
+}

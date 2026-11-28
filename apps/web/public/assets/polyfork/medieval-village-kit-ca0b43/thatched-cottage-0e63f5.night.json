@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#ffb15a",
+    "intensity": 0.6,
+    "describe": "hearth and rushlight seen through the window panes and the open doorway",
+    "albedo": "#3c4550",
+    "findable": true
+  }
+}

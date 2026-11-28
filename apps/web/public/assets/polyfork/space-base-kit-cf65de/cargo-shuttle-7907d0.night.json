@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#8ff0f2",
+    "intensity": 0.85,
+    "describe": "Cabin and instrument light through the recessed cockpit visor band — the kit cyan glow. The only surface on the shuttle that emits after dark.",
+    "albedo": "#74c9cb",
+    "findable": true
+  }
+}

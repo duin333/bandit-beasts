@@ -1,0 +1,16 @@
+{
+  "flame": {
+    "color": "#ffc46a",
+    "intensity": 1.4,
+    "describe": "The flame tongues: the kit's strongest light, warm amber, flickering. Present from fire 0.45 up.",
+    "albedo": "#dcaa42",
+    "findable": true
+  },
+  "embers": {
+    "color": "#ff6a2c",
+    "intensity": 1,
+    "describe": "The ember heap under the logs, deep orange-red, pulsing. Present from fire 0.15 up.",
+    "albedo": "#9c471c",
+    "findable": true
+  }
+}

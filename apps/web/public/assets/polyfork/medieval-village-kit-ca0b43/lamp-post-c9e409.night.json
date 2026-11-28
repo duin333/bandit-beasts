@@ -1,0 +1,16 @@
+{
+  "flame": {
+    "color": "#ffd98a",
+    "intensity": 1,
+    "describe": "the candle flames themselves, burning pale gold — the source",
+    "albedo": null,
+    "findable": false
+  },
+  "glass": {
+    "color": "#ffb04a",
+    "intensity": 0.75,
+    "describe": "the four lantern panes glowing warm amber with the candle light behind them",
+    "albedo": null,
+    "findable": false
+  }
+}

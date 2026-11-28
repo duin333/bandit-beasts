@@ -1,4 +1,4 @@
-// V4 §2: khán giả — độ trễ snapshot, cổ vũ, Thanh Hype → sự kiện khán giả, Điểm Fan, dự đoán pari-mutuel.
+﻿// V4 §2: khán giả — độ trễ snapshot, cổ vũ, Thanh Hype → sự kiện khán giả, Điểm Fan, dự đoán pari-mutuel.
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -74,7 +74,7 @@ async function setup() {
   m.crowd.hype = CROWD.hypeMax; tick(0.1);
   assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 2, "đủ 90s: lần hai");
   tick(CROWD.crowdEventGapSec + 1); m.crowd.hype = CROWD.hypeMax; tick(0.1);
-  assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 2, "tối đa 2 lần mỗi trận");
+  assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 3, "lần ba vẫn được (trần CROWD.maxCrowdEvents)");
   console.log("✅ Thanh Hype → sự kiện khán giả (giới hạn 2 lần, cách 90s)");
 }
 

@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/watch/:code", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/watch/:code", "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors https://app.bytearena.fun" }] },
+    { "source": "/", "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors https://app.bytearena.fun" }] },
+    { "source": "/editor.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/overlay.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/train.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/robots.txt", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/sitemap.xml", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ],
+  "redirects": [{ "source": "/index.html", "destination": "/", "permanent": true }]
+}

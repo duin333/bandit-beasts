@@ -1,0 +1,23 @@
+{
+  "headlamp": {
+    "color": "#fff4dc",
+    "intensity": 1,
+    "describe": "the two rectangular headlamps burning white",
+    "albedo": "#5b6e8c",
+    "findable": true
+  },
+  "taillamp": {
+    "color": "#ff3320",
+    "intensity": 0.7,
+    "describe": "the red rear lamps",
+    "albedo": "#d6452f",
+    "findable": true
+  },
+  "indicator": {
+    "color": "#ffa32a",
+    "intensity": 0.6,
+    "describe": "the amber front corner lamps and side repeaters",
+    "albedo": "#e8853a",
+    "findable": true
+  }
+}

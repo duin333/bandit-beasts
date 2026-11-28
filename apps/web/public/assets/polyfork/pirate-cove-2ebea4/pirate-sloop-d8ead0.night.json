@@ -1,0 +1,9 @@
+{
+  "pane": {
+    "color": "#ffd9a0",
+    "intensity": 0.7,
+    "describe": "Warm lamplight in the arched cabin windows of the stern castle.",
+    "albedo": "#1c6b84",
+    "findable": true
+  }
+}

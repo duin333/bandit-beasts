@@ -1,0 +1,9 @@
+{
+  "dial": {
+    "color": "#F2F7FF",
+    "intensity": 0.6,
+    "describe": "the two backlit meters on the control fascia, glowing cold work-white through the control door's sight window while the set runs",
+    "albedo": "#e8ebea",
+    "findable": true
+  }
+}

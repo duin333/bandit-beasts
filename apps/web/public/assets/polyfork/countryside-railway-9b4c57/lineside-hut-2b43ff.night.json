@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#e2c291",
+    "intensity": 0.55,
+    "describe": "the gang's stove and lamp glowing behind the window panes, and the stove's own mica firebox window",
+    "albedo": "#385d7c",
+    "findable": true
+  }
+}

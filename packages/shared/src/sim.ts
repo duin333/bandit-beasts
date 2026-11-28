@@ -23,10 +23,8 @@ export const jumpVelocity = (animal: AnimalId, jumpMul: number, burden: Burden =
 export const steerK = (grounded: boolean, slippery: boolean) => (grounded ? (slippery ? 0.05 : 0.22) : 0.1);
 
 /**
- * Chuỗi vật lý di chuyển ngang (Acceleration / Turn / Friction-Deceleration) dùng CHUNG cho server & client prediction:
- * - Tăng tốc (accel): mượt có trọng lượng thay vì giật cứng
- * - Đổi hướng ngược chiều (turn): bám nhanh, nhạy tay không bị ì
- * - Thả phím (decel/friction): hãm gọn theo mặt sàn (băng trơn trượt dài, trên không giữ quán tính)
+ * Chuỗi vật lý di chuyển ngang (Semi-Implicit Euler: Bounded Acceleration / Counter-Steer Turn / Friction Deceleration)
+ * dùng CHUNG cho server & client prediction → dứt khoát, không trễ đuôi, đồng bộ tuyệt đối giữa server & client.
  */
 export function stepHorizontalVel(
   vx: number,
@@ -38,23 +36,27 @@ export function stepHorizontalVel(
   slippery: boolean,
   dt: number,
 ): [number, number] {
-  let rate: number;
+  const dx = tvx - vx;
+  const dz = tvz - vz;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 1e-4) return [tvx, tvz];
+
+  let maxDelta: number;
   if (!hasInput) {
-    rate = grounded ? (slippery ? 2.8 : 18) : 2.5;
+    // Ma sát hãm tuyến tính (dừng gọn không bị trượt đuôi vô hạn; băng trơn giữ đà dài; trên không ít cản)
+    const decel = grounded ? (slippery ? 16 : 95) : 14;
+    maxDelta = decel * dt;
   } else {
     const turning = vx * tvx + vz * tvz < -0.1;
-    rate = grounded
-      ? (slippery ? (turning ? 4.2 : 3.2) : (turning ? 22 : 13))
-      : (turning ? 8.0 : 6.5);
+    const accel = grounded
+      ? (slippery ? (turning ? 26 : 19) : (turning ? 135 : 85))
+      : (turning ? 48 : 38);
+    maxDelta = accel * dt;
   }
-  const k = 1 - Math.exp(-dt * rate);
-  let nvx = vx + (tvx - vx) * k;
-  let nvz = vz + (tvz - vz) * k;
-  if (!hasInput && grounded && !slippery && nvx * nvx + nvz * nvz < 0.0016 && tvx === 0 && tvz === 0) {
-    nvx = 0;
-    nvz = 0;
-  }
-  return [nvx, nvz];
+
+  if (dist <= maxDelta) return [tvx, tvz];
+  const s = maxDelta / dist;
+  return [vx + dx * s, vz + dz * s];
 }
 
 // ---------- Bộ dự đoán nhẹ cho client: trụ tròn va chạm với các hộp AABB của map ----------

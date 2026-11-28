@@ -1,0 +1,9 @@
+{
+  "strip": {
+    "color": "#CFFFF4",
+    "intensity": 0.85,
+    "describe": "the pastel mint status strip in its groove, a soft cool line wrapping all four sides and both ends under the cap",
+    "albedo": "#a8f0e2",
+    "findable": true
+  }
+}

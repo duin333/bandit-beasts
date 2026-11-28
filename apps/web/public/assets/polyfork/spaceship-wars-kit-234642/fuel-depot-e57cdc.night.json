@@ -1,0 +1,16 @@
+{
+  "lens": {
+    "color": "#4ad4d4",
+    "intensity": 1,
+    "describe": "cyan status lamps in the four collar bezels and the two base beacons",
+    "albedo": "#78b58f",
+    "findable": true
+  },
+  "gauge": {
+    "color": "#ffb84a",
+    "intensity": 0.7,
+    "describe": "amber backlit pressure gauge recessed in the valve body",
+    "albedo": "#638e6e",
+    "findable": true
+  }
+}

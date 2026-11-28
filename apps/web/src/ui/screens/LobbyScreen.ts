@@ -3,7 +3,7 @@ import { menuMusic } from "../../engine/audio";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
 import { icon } from "../icons";
-import { openBeastPicker, openMapPicker, openRoomSettingsModal } from "../components/Modal";
+import { openBeastPicker, openRoomSettingsModal } from "../components/Modal";
 
 let lobby: Lobby | null = null;
 let voteTimer: ReturnType<typeof setInterval> | undefined;
@@ -42,40 +42,40 @@ export function renderLobby() {
       : `<div class="slot empty">${m.room.bots ? icon("bot", 22) : ""}</div>`).join("")}</div>`;
   }).join("");
 
-  const maps = [...(isCustomMapId(m.room.map) ? [m.room.map] : []), ...MAP_IDS];
-  const arena = MAPS[m.map];
   const durLbl = DURS.find(([v]) => v === (m.room.durationSec ?? 600))?.[1] ?? "10 phút";
   const myAnimal = mine?.animal ?? draft.animal;
+  const myDef = ANIMALS[myAnimal];
 
   const side = $("lobbySide");
   side.innerHTML = `
-    <div class="lobby-arena-card">
-      <div class="la-thumb"><img src="${mapThumb(m.map, m.mode)}" alt="" /><span class="la-badge">${m.mode === "squad" ? "4v4" : "Duo 4×2"} · ${durLbl}</span></div>
-      <div class="la-info">
-        <b>${esc(arena.name)}</b>
-        <small>${esc(arena.tag)}</small>
-        ${isHost ? `<button type="button" id="lbPickMap" class="primary">${icon("map", 16)}Đổi bản đồ</button>` : ""}
+    <div class="lobby-panel">
+      <div class="lobby-meta-row">
+        <span class="pill ok">${icon("users", 13)} ${m.mode === "squad" ? "4v4" : "Duo 4×2"}</span>
+        <span class="pill">${icon("clock", 13)} ${durLbl}</span>
+        <span class="pill">${icon(m.room.visibility === "public" ? "globe" : "lock", 13)} ${m.room.visibility === "public" ? "Public" : "Private"}</span>
+        ${m.room.bots ? `<span class="pill">${icon("bot", 13)} Bot</span>` : ""}
+        ${m.room.night ? `<span class="pill">${icon("star", 13)} Đêm</span>` : ""}
+      </div>
+
+      ${isHost ? `<div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((x) => `<button type="button" data-mode="${x}" class="${m.mode === x ? "on" : ""}">${x === "squad" ? "4v4" : "Duo 4×2"}</button>`).join("")}</div>` : ""}
+
+      ${m.mode === "duo" ? (isHost
+        ? `<label class="partybox ${m.room.party ? "on" : ""}"><input type="checkbox" data-party ${m.room.party ? "checked" : ""} /><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></label>`
+        : m.room.party ? `<div class="partybox on"><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></div>` : "") : ""}
+
+      <div class="lobby-map-strip">
+        ${icon("map", 15)}
+        <span>${isCustomMapId(m.map) ? esc(MAPS[m.map]?.name ?? "Bản đồ tự tạo") : "Bản đồ sẽ được bình chọn khi vào trận"}</span>
       </div>
     </div>
 
-    ${isHost ? `<div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((x) => `<button type="button" data-mode="${x}" class="${m.mode === x ? "on" : ""}">${x === "squad" ? "4v4" : "Duo 4×2"}</button>`).join("")}</div>` : ""}
-
-    ${m.mode === "duo" ? (isHost
-      ? `<label class="partybox ${m.room.party ? "on" : ""}"><input type="checkbox" data-party ${m.room.party ? "checked" : ""} /><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></label>`
-      : m.room.party ? `<div class="partybox on"><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></div>` : "") : ""}
-
     <div class="lobby-my-beast">
       <img src="${animalThumb(myAnimal, mine?.team ?? 0)}" alt="" />
-      <div><small>Thú của bạn</small><b>${esc(ANIMALS[myAnimal].name)}</b></div>
+      <div><small>Thú của bạn</small><b>${esc(myDef.name)}</b><span class="small">${esc(myDef.role)}</span></div>
       <button type="button" id="lbPickBeast">${icon("skin", 16)}Đổi Thú</button>
     </div>
 
-    <div class="lobby-meta-row">
-      <span class="pill">${icon(m.room.visibility === "public" ? "globe" : "lock", 13)} ${m.room.visibility === "public" ? "Public" : "Private"}</span>
-      ${m.room.bots ? `<span class="pill">${icon("bot", 13)} Bot</span>` : ""}
-      ${m.room.night ? `<span class="pill">${icon("star", 13)} Đêm</span>` : ""}
-    </div>
-    ${isHost ? `<button type="button" id="lbRoomCfg">${icon("gear", 16)}Cài đặt phòng & Donate</button>` : ""}`;
+    ${isHost ? `<button type="button" id="lbRoomCfg" class="lobby-full-btn">${icon("gear", 16)}Cài đặt phòng & Donate</button>` : ""}`;
 
   const s = (t: C2S) => host.send(t);
   const body = $("lobbyBody");
@@ -83,7 +83,6 @@ export function renderLobby() {
   body.querySelectorAll<HTMLElement>("[data-mv]").forEach((b) => b.addEventListener("click", () => s({ t: "setTeam", playerId: b.dataset.mv!, team: Number(b.dataset.team) })));
   side.querySelectorAll<HTMLElement>("[data-mode]").forEach((b) => b.addEventListener("click", () => s({ t: "setRoom", patch: { mode: b.dataset.mode as ModeId } })));
   side.querySelector<HTMLInputElement>("[data-party]")?.addEventListener("change", (e) => s({ t: "setRoom", patch: { party: (e.target as HTMLInputElement).checked } }));
-  side.querySelector("#lbPickMap")?.addEventListener("click", () => openMapPicker(m.map, m.mode, maps, (id) => s({ t: "setRoom", patch: { map: id } })));
   side.querySelector("#lbPickBeast")?.addEventListener("click", () => openBeastPicker(myAnimal, (id) => { draft.animal = id; saveDraft(); s({ t: "pickAnimal", animal: id }); }));
   side.querySelector("#lbRoomCfg")?.addEventListener("click", () => openRoomSettingsModal(m));
 

@@ -1,0 +1,23 @@
+{
+  "glass": {
+    "color": "#F0C24B",
+    "intensity": 0.55,
+    "describe": "warm room light behind the upper-floor windows",
+    "albedo": "#3c4145",
+    "findable": true
+  },
+  "shopGlass": {
+    "color": "#F7F5EF",
+    "intensity": 0.95,
+    "describe": "cool shop lighting through the glazed sliding shopfront",
+    "albedo": "#1b1d20",
+    "findable": true
+  },
+  "interior": {
+    "color": "#F7F5EF",
+    "intensity": 1,
+    "describe": "the shop interior itself, burning through the open screen",
+    "albedo": "#42352a",
+    "findable": true
+  }
+}

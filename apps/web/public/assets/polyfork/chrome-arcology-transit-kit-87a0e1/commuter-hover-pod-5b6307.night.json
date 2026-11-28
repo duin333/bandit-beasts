@@ -1,0 +1,23 @@
+{
+  "headlight": {
+    "color": "#e9fffb",
+    "intensity": 0.9,
+    "describe": "Fascia lenses and nose-side lamps: crisp pale headlights.",
+    "albedo": "#a8f0e2",
+    "findable": true
+  },
+  "tail": {
+    "color": "#ff7aa8",
+    "intensity": 0.5,
+    "describe": "Tail lamps on the rear faces of the haunch pods.",
+    "albedo": "#ff9ec7",
+    "findable": true
+  },
+  "strip": {
+    "color": "#8ff5e8",
+    "intensity": 0.7,
+    "describe": "Recessed flank light strips and the tail light bar.",
+    "albedo": "#7fe7da",
+    "findable": true
+  }
+}

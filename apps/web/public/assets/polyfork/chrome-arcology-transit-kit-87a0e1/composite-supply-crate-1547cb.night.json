@@ -1,0 +1,9 @@
+{
+  "strip": {
+    "color": "#FFD9A8",
+    "intensity": 0.8,
+    "describe": "the pastel amber status strip in the recessed band, a soft warm line wrapping all eight sides",
+    "albedo": "#ffe9b3",
+    "findable": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "pane": {
+    "color": "#ffd2a0",
+    "intensity": 0.65,
+    "describe": "crew lighting leaking out of the viewports and the hatch window",
+    "albedo": "#20242f",
+    "findable": true
+  },
+  "accent": {
+    "color": "#ff4d4d",
+    "intensity": 1,
+    "describe": "red navigation beacons on the mast tip and the dish rim",
+    "albedo": "#ba5954",
+    "findable": true
+  }
+}

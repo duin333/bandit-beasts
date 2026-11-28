@@ -1,0 +1,16 @@
+{
+  "headlamp": {
+    "color": "#f4f8ff",
+    "intensity": 1,
+    "describe": "the two headlamps burning hard white",
+    "albedo": "#edf5ff",
+    "findable": true
+  },
+  "taillamp": {
+    "color": "#ff3a2a",
+    "intensity": 0.7,
+    "describe": "the two tall red tail lamps",
+    "albedo": "#c0372f",
+    "findable": true
+  }
+}

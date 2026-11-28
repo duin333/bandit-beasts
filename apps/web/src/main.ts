@@ -42,7 +42,7 @@ import { cancelWheelSpin, initInventory, playCsgoUnbox, playWheelSpin, renderInv
 import { initMarket, renderMarket, setMarketListings, setMarketTab } from "./ui/screens/MarketScreen";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  mapForMode, withMatchSweepers, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
@@ -51,7 +51,7 @@ import { Input } from "./state/input";
 import { Net } from "./net/net";
 import { sfx, toggleMute, menuMusic, setAudioPaused } from "./engine/audio";
 import { loadModels } from "./engine/models";
-import { loadAssets } from "./engine/assets";
+import { getMissingMapModels, loadAssets } from "./engine/assets";
 import { icon, key, medal, skillIcon } from "./ui/icons";
 import { capturingKey, keybinds, keyLabel, onKeybinds, renderKeycap } from "./state/keybinds";
 import { Tutorial } from "./ui/hud/tutorial";
@@ -70,7 +70,7 @@ const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s
 
 const gs = new GameScene($("game") as HTMLCanvasElement);
 void gs.loadMenu();
-(window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X;
+(window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X; (window as any).__getMissingMapModels = getMissingMapModels;
 addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator; });
 const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
 $("skillBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); input.triggerSkill(); });
@@ -124,6 +124,15 @@ async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg
 }
 setInterval(() => spec.tickSecond(), 1000);
 const fid = (() => { try { let f = localStorage.getItem("bb_fid"); if (!f) { f = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bb_fid", f); } return f; } catch { return ""; } })();
+spec.getFid = () => fid;
+let pendingDropId: string | null = new URLSearchParams(location.search).get("drop")?.trim() || null;
+function syncRoomEquipped(items: { itemId: string; rarity: LootRarity; equipped: boolean; serialNo?: number | null; maxSupply?: number | null; streamerTag?: string | null }[]) {
+  const eq = items.find((x) => x.equipped);
+  const vis: EquippedLootVisual | null = eq
+    ? { itemId: eq.itemId, rarity: eq.rarity, socket: itemSocket(eq.itemId), serialNo: eq.serialNo, maxSupply: eq.maxSupply, streamerTag: eq.streamerTag }
+    : null;
+  gs.roomEquipped = vis;
+}
 gs.override = () => {
   const pos = pred.renderPos();
   return pos ? { pos, yaw: input.bodyYawNow() } : null;
@@ -230,6 +239,76 @@ function showDonateAlert(who: string, title: string, msg?: string) {
   setTimeout(() => el.classList.add("out"), 4200);
   setTimeout(() => el.remove(), 4700);
 }
+// ---- Hiệu ứng viền màn hình + banner nhận diện trực quan Sự kiện Hỗn loạn đang hoạt động ----
+const EV_BADGE: Record<EventId, { emo: string; cls: string }> = {
+  wind:           { emo: "🌪️", cls: "ev-wind" },
+  quake:          { emo: "🌋", cls: "ev-quake" },
+  ice_floor:      { emo: "❄️", cls: "ev-ice" },
+  low_grav:       { emo: "🪐", cls: "ev-grav" },
+  turbo_rush:     { emo: "⚡", cls: "ev-turbo" },
+  mega_knockback: { emo: "💥", cls: "ev-kb" },
+  fog:            { emo: "🌫️", cls: "ev-fog" },
+  big_head:       { emo: "🎈", cls: "ev-big" },
+  foam_drop:      { emo: "🔫", cls: "ev-foam" },
+  treasure_rush:  { emo: "💎", cls: "ev-gold" },
+  coin_rain:      { emo: "🪙", cls: "ev-gold" },
+};
+const liveEvents = new Map<EventId, number>(); // EventId -> timestamp kết thúc (ms)
+let evFxRoot: HTMLElement | null = null;
+function ensureEvFxRoot(): HTMLElement {
+  if (!evFxRoot) {
+    evFxRoot = document.createElement("div");
+    evFxRoot.id = "eventFxOverlay";
+    evFxRoot.className = "hidden";
+    evFxRoot.innerHTML = `<div class="evfx-vignette"></div><div class="evfx-streaks"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="evfx-banners"></div>`;
+    document.body.appendChild(evFxRoot);
+  }
+  return evFxRoot;
+}
+function syncEventOverlay() {
+  const root = ensureEvFxRoot();
+  const now = performance.now();
+  for (const [id, until] of liveEvents) if (now >= until) liveEvents.delete(id);
+  if (!playing || liveEvents.size === 0) {
+    root.className = "hidden";
+    return;
+  }
+  const activeIds = [...liveEvents.keys()];
+  const classes = activeIds.map((id) => EV_BADGE[id]?.cls).filter(Boolean);
+  root.className = classes.join(" ");
+  const banners = root.querySelector<HTMLElement>(".evfx-banners")!;
+  banners.innerHTML = activeIds.map((id) => {
+    const def = EVENTS[id];
+    const b = EV_BADGE[id];
+    const left = Math.max(1, Math.ceil(((liveEvents.get(id) ?? now) - now) / 1000));
+    return `<div class="evfx-pill ${b.cls}"><span class="evfx-emo">${b.emo}</span><b>${tr(def.name)}</b><span class="evfx-desc">${tr(def.desc)}</span><em class="evfx-sec">${left}s</em></div>`;
+  }).join("");
+}
+function startEventFx(id: EventId) {
+  const dur = Math.max(3, EVENTS[id]?.durationSec ?? 20);
+  liveEvents.set(id, performance.now() + dur * 1000);
+  if (id === "ice_floor") pred.iceFloor = true;
+  if (id === "turbo_rush") pred.turboRush = true;
+  if (id === "low_grav") pred.lowGrav = true;
+  gs.setEvent(id, true);
+  syncEventOverlay();
+}
+function stopEventFx(id: EventId) {
+  liveEvents.delete(id);
+  if (id === "ice_floor") pred.iceFloor = false;
+  if (id === "turbo_rush") pred.turboRush = false;
+  if (id === "low_grav") pred.lowGrav = false;
+  gs.setEvent(id, false);
+  syncEventOverlay();
+}
+function clearEventFx() {
+  liveEvents.clear();
+  pred.iceFloor = false;
+  pred.turboRush = false;
+  pred.lowGrav = false;
+  syncEventOverlay();
+}
+setInterval(() => { if (liveEvents.size > 0) syncEventOverlay(); }, 500);
 function toast(msg: string, kind: "info" | "warn" | "good" = "info") {
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
@@ -241,7 +320,12 @@ function toast(msg: string, kind: "info" | "warn" | "good" = "info") {
 }
 
 // ---------- Skin NFT & Chế độ ?admin test ----------
-const isAdminMode = new URLSearchParams(location.search).has("admin");
+if (new URLSearchParams(location.search).has("admin")) {
+  try { sessionStorage.setItem("bb.admin", "1"); } catch { /* ignore */ }
+}
+const isAdminMode = new URLSearchParams(location.search).has("admin") || (() => {
+  try { return sessionStorage.getItem("bb.admin") === "1"; } catch { return false; }
+})();
 if (isAdminMode) {
   grantAdminProgress();
   grantAdminCosmetics();
@@ -516,7 +600,7 @@ document.addEventListener("bb:screen", (e) => {
   if (id === "chalScr") renderChal();
   if (id === "invScr") { renderInventory(); net.send({ t: "getInv", fid }); }
   if (id === "marketScr") { renderMarket(); net.send({ t: "getMarket" }); }
-  if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); }
+  if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); net.send({ t: "getInv", fid }); }
   else gs.setRoom(false);
 });
 
@@ -575,10 +659,20 @@ net.on(async (m: S2C) => {
         $("walletInfo").textContent = `${saved.address.slice(0, 4)}…${saved.address.slice(-4)}`;
         $("btnWallet").textContent = "Nhận SOL devnet";
         void trySilentConnect();
-        net.send({ t: "siwsResume", token: saved.token });
+        net.send({ t: "siwsResume", token: saved.token, fid: fid || undefined });
       }
+      net.send({ t: "getInv", fid: fid || undefined });
       if (resumeInfo) net.send({ t: "resume", code: resumeInfo.code, token: resumeInfo.token }); // N5: tự vào lại trận đang chơi kể cả sau khi F5
       if (isAdminMode) net.send({ t: "adminGrant", fid });
+      if (pendingDropId) {
+        const dropId = pendingDropId;
+        pendingDropId = null;
+        net.send({ t: "claimStreamDrop", dropId, fid: fid || undefined });
+        const sp = new URLSearchParams(location.search);
+        sp.delete("drop");
+        const nextSearch = sp.toString();
+        history.replaceState(null, "", nextSearch ? `?${nextSearch}` : location.pathname);
+      }
       break;
     }
     case "lobby": {
@@ -612,7 +706,14 @@ net.on(async (m: S2C) => {
       toast(line, m.champion !== undefined ? "good" : "warn");
       break;
     }
-    case "hype": case "fan": case "prediction": case "predResult": case "crowd": case "donateCfg": spec.onMessage(m); break;
+    case "hype": case "fan": case "prediction": case "predResult": case "crowd": case "donateCfg": case "streamDrop": case "streamDropUpdate": spec.onMessage(m); break;
+    case "streamDropClaimed": {
+      spec.onMessage(m);
+      const crate = CRATE_BY_ID[m.crateId];
+      toast(`Đã nhận Stream Drop: ${crate?.name ?? m.crateId} (@${m.streamerTag})!`, "good");
+      net.send({ t: "getInv", fid: fid || undefined });
+      break;
+    }
     case "donated": {
       const nm = DONATE.packs[m.pack].name;
       const evNames = (m.evs?.length ? m.evs : m.ev ? [m.ev] : []).map((e) => EVENTS[e]?.name ?? e);
@@ -627,8 +728,7 @@ net.on(async (m: S2C) => {
       const evDef = EVENTS[m.option];
       toast(`Khán giả gọi "${evDef.name}" — ${evDef.desc}!`, "warn");
       activeEffects.set(`ev-${m.option}`, { name: evDef.name, icon: "bolt", tier: "event" });
-      if (m.option === "fog") gs.setFog(true);
-      if (m.option === "big_head") gs.bigHead = true;
+      startEventFx(m.option);
       if (m.option === "low_grav") pred.lowGrav = true;
       break;
     }
@@ -673,7 +773,9 @@ net.on(async (m: S2C) => {
       document.getElementById("foamHud")?.remove();
       if (m.customMap) registerCustomMap(m.customMap);
       lastCustomId = m.customMap ? m.mapId : "";
-      if (gs.mapDef.id !== m.mapId || gs.mapDef.vaults.length !== MODES[m.mode].teamCount) gs.buildMap(mapForMode(MAPS[m.mapId], m.mode));
+      const baseArena = mapForMode(MAPS[m.mapId], m.mode);
+      const matchArena = m.sweeperSeed !== undefined ? withMatchSweepers(baseArena, m.sweeperSeed) : baseArena;
+      gs.buildMap(matchArena);
       gs.setNight(!!m.night);
       pred.reset(); input.clearLocks();
       pred.mapId = m.mapId;
@@ -763,14 +865,13 @@ net.on(async (m: S2C) => {
       toast(`Sự kiện: ${EVENTS[m.option].name}!`, "warn");
       console.info("[event] kết quả", m.option, JSON.stringify(m.tally));
       activeEffects.set(`ev-${m.option}`, { name: EVENTS[m.option].name, icon: "warn", tier: "event" });
-      if (m.option === "fog") gs.setFog(true);
-      if (m.option === "big_head") gs.bigHead = true;
+      startEventFx(m.option);
       if (m.option === "low_grav") pred.lowGrav = true;
       break;
     case "eventEnd":
       activeEffects.delete(`ev-${m.option}`);
-      if (m.option === "fog" && !activeEffects.has("aug-MP04")) gs.setFog(false);
-      if (m.option === "big_head") gs.bigHead = false;
+      stopEventFx(m.option);
+      if (m.option === "fog" && activeEffects.has("aug-MP04")) gs.setFog(true);
       if (m.option === "low_grav") pred.lowGrav = false;
       break;
     case "toast":
@@ -779,6 +880,7 @@ net.on(async (m: S2C) => {
     case "end": {
       tut.stop(); sendTelemetry();
       playing = false;
+      clearEventFx();
       input.enabled = false;
       spec.setActive(false);
       document.exitPointerLock?.();
@@ -824,7 +926,7 @@ net.on(async (m: S2C) => {
       if (!wallet) return;
       try {
         const { message, signature } = await signSiws(m.message, wallet);
-        net.send({ t: "siwsVerify", pubkey: wallet, message, signature });
+        net.send({ t: "siwsVerify", pubkey: wallet, message, signature, fid: fid || undefined });
       } catch (e) { toast((e as Error).message, "warn"); }
       break;
     }
@@ -853,7 +955,7 @@ net.on(async (m: S2C) => {
     case "skinsOwned": {
       const have = owned(), merged = [...have];
       for (const it of m.items) if (!have.some((o) => o.id === it.skin)) merged.push({ id: it.skin, asset: it.asset });
-      if (merged.length !== have.length) { localStorage.setItem(ownedKey(), JSON.stringify(merged)); toast("Đã đồng bộ skin NFT từ ví", "good"); }
+      if (merged.length !== have.length) { localStorage.setItem(ownedKey(), JSON.stringify(merged)); toast("Đã đồng bộ skin NFT từ ví", "good"); renderShop(); }
       break;
     }
     case "nftMinted": {
@@ -887,6 +989,7 @@ net.on(async (m: S2C) => {
       break;
     }
     case "invState":
+      syncRoomEquipped(m.items);
       setInventoryData({ crates: m.crates, keys: m.keys, spinTickets: m.spinTickets, items: m.items });
       break;
     case "crateOpened":
@@ -894,12 +997,13 @@ net.on(async (m: S2C) => {
       break;
     case "wheelResult":
       if (m.coins) { grantReward(m.coins, 0); ui.refreshHub(); }
-      playWheelSpin(m.slotIndex, m.rewardLabel, m.rarity);
+      playWheelSpin(m.slotIndex, m.rewardLabel, m.rarity, m.instance);
       break;
     case "marketState":
       setMarketListings(m.listings);
       break;
     case "error":
+      spec.onDropError(m.code);
       if (m.code === "SPIN_FAILED") cancelWheelSpin();
       if (m.code === "RESUME_FAILED") { saveResume(null); resetToTitle(); }
       if (m.code === "SIWS_EXPIRED" || (m.code === "NEED_WALLET" && wallet)) {
@@ -1222,6 +1326,7 @@ function sendTelemetry() {
 function resetToTitle() {
   tut.stop();
   playing = false;
+  clearEventFx();
   spec.setActive(false); gs.setCrowd(0, [0, 0, 0, 0]);
   spectator = false;
   input.enabled = false;
@@ -1244,11 +1349,20 @@ mountGuide();
 document.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-tut-exit]")) { tut.stop(); net.send({ t: "leaveRoom" }); resetToTitle(); } });
 document.addEventListener("bb:layout-end", () => { hudCache.scores = ""; hudCache.carry = ""; hudCache.sell = ""; hudCache.effects = ""; });
 document.addEventListener("bb:lang", () => { skillAnimal = ""; });
+// F5 / đóng tab khi đang ở phòng chờ: gửi leaveRoom ngay để không bị kẹt ghost player trong phòng của Host
+const leaveLobbyOnUnload = () => {
+  if (!playing && ui.currentScreen() === "lobby") {
+    saveResume(null);
+    net.send({ t: "leaveRoom" });
+  }
+};
+addEventListener("pagehide", leaveLobbyOnUnload);
+addEventListener("beforeunload", leaveLobbyOnUnload);
 initLayout();
 ui.initUI({
   send: (m) => {
     // skin NFT đã xác minh gắn kèm khi tạo/vào phòng
-    if (m.t === "spectate" || m.t === "quick" || m.t === "create" || m.t === "join") (m as { fid?: string }).fid = fid;
+    if (m.t === "spectate" || m.t === "quick" || m.t === "create" || m.t === "join" || m.t === "practice") (m as { fid?: string }).fid = fid;
     if (m.t === "quick") (m as { region?: string }).region = regionOfTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (m.t === "practice") tut.armed = true;
     if (m.t === "create" || m.t === "join" || m.t === "quick" || m.t === "practice") { m.skin = equipSkin(); m.frame = loadout.frame; m.fx = loadout.fx; m.avatar = getUserAvatar(); }
@@ -1287,6 +1401,18 @@ document.body.classList.add("ready");
     toast((e as Error).message + " — đã chạy `npm run dev:server` chưa?", "warn");
   }
   const room = new URLSearchParams(location.search).get("room");
-  if (room) ui.prefillCode(room);
+  const watchPath = /^\/watch\/([A-Za-z0-9]+)/.exec(location.pathname)?.[1];
+  const watchCode = (watchPath ?? new URLSearchParams(location.search).get("watch") ?? "").trim().toUpperCase();
+  const watchFollow = (new URLSearchParams(location.search).get("follow") ?? "").trim();
+  if (watchCode) {
+    // Chế độ xem 3D chỉ đọc nhúng iframe cho Byte AI Streamer (cô lập hoàn toàn, tự chạy không cần click/cookie)
+    spectator = true;
+    gs.followName = watchFollow || null;
+    gs.setShowcase(false);
+    only("hud");
+    net.send({ t: "spectate", code: watchCode, fid });
+  } else if (room) {
+    ui.prefillCode(room);
+  }
   if (navigator.serviceWorker && import.meta.env.PROD) navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();

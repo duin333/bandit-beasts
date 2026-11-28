@@ -1,0 +1,16 @@
+{
+  "strip": {
+    "color": "#A8F0E2",
+    "intensity": 0.9,
+    "describe": "the recessed architectural light strip, the kit's civic accent",
+    "albedo": "#7fe7da",
+    "findable": true
+  },
+  "glass": {
+    "color": "#FFE9B3",
+    "intensity": 0.55,
+    "describe": "the lit floor beyond the ribbon window, seen through the tinted band",
+    "albedo": null,
+    "findable": false
+  }
+}

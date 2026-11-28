@@ -32,8 +32,8 @@ self.addEventListener("fetch", (e) => {
   if (e.request.mode === "navigate") {
     e.respondWith(
       fetch(e.request)
-        .then((res) => { caches.open(CACHE).then((c) => c.put("/index.html", res.clone())); return res; })
-        .catch(() => caches.match("/index.html").then((r) => r || Response.error())),
+        .then((res) => { if (res.ok && (url.pathname === "/" || url.pathname === "/index.html")) caches.open(CACHE).then((c) => c.put("/index.html", res.clone())); return res; })
+        .catch(() => (url.pathname === "/" || url.pathname === "/index.html") ? caches.match("/index.html").then((r) => r || Response.error()) : Response.error()),
     );
     return;
   }

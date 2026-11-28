@@ -86,7 +86,7 @@ export const OBJECTIVE = {
   sellAllyBonus: 0.15, // mỗi đồng đội trong vòng bán nhanh thêm
   sellAllyMax: 2,
   sellDecayMul: 0, // ra khỏi vòng/nhả E: GIỮ nguyên % đã bán (đội khác nhặt được thì mới bị reset)
-  passRange: 8,
+  passRange: 12,
   passSpeed: 14,
   passCooldownSec: 1,
   burdenSpeed: 0.75,

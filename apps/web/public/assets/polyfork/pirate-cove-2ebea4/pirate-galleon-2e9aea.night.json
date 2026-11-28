@@ -1,0 +1,16 @@
+{
+  "pane": {
+    "color": "#E0A579",
+    "intensity": 0.62,
+    "describe": "candles in the stern cabin, seen through the gallery glass",
+    "albedo": "#2e9ca8",
+    "findable": true
+  },
+  "lens": {
+    "color": "#E0B33C",
+    "intensity": 1,
+    "describe": "the oil flame burning in each quarter lantern",
+    "albedo": "#c4a46a",
+    "findable": true
+  }
+}

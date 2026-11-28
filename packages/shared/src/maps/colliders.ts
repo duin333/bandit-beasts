@@ -5,5 +5,5 @@ export interface ColliderPatch {
   add: [number, number, number, number, number, number][];
 }
 
-/** Bản vá va chạm theo từng map (để rỗng sau khi thiết kế lại toàn bộ 11 map — mỗi box tự là collider chuẩn xác) */
-export const COLLIDERS: Partial<Record<MapId, ColliderPatch>> = {};
+/** Legacy audit compatibility only. Runtime colliders come directly from measured map data. */
+export const COLLIDERS: Readonly<Partial<Record<MapId, ColliderPatch>>> = Object.freeze({});

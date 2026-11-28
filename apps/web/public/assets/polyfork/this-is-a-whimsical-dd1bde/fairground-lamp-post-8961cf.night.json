@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#ffd9a0",
+    "intensity": 0.8,
+    "describe": "The frosted globe glows warm amber after dark.",
+    "albedo": "#dcc7a9",
+    "findable": true
+  }
+}

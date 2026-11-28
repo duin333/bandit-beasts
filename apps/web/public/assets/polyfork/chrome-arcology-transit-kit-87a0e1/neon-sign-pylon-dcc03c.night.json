@@ -1,0 +1,16 @@
+{
+  "glow": {
+    "color": "#D3B9FF",
+    "intensity": 0.9,
+    "describe": "the lit acrylic panel filling the floor of the recessed channel",
+    "albedo": "#b7a6f5",
+    "findable": true
+  },
+  "glyph": {
+    "color": "#B7A6F5",
+    "intensity": 0.6,
+    "describe": "the blocky glyph slabs standing proud of that panel, held dimmer so they read as blocks silhouetted against the lightbox",
+    "albedo": "#d3b9ff",
+    "findable": true
+  }
+}

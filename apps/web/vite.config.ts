@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
+import { seo } from "./seo";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -56,8 +57,8 @@ const swVersion = (): Plugin => ({
   },
 });
 
-export default defineConfig({
-  plugins: [tailwindcss(), rigSave(), dropAnimalJson(), swVersion()],
+export default defineConfig(({ mode }) => ({
+  plugins: [tailwindcss(), rigSave(), dropAnimalJson(), seo(mode), swVersion()],
   server: {
     port: 5173,
     host: true,
@@ -68,4 +69,4 @@ export default defineConfig({
     target: "es2022", chunkSizeWarningLimit: 1500,
     rollupOptions: { output: { manualChunks(id) { if (id.includes("node_modules/three")) return "three"; if (id.includes("@dimforge")) return "rapier"; if (id.includes("@solana") || id.includes("@metaplex") || id.includes("tweetnacl") || id.includes("bs58")) return "solana"; } }, input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), editor: fileURLToPath(new URL("./editor.html", import.meta.url)), overlay: fileURLToPath(new URL("./overlay.html", import.meta.url)) } },
   },
-});
+}));

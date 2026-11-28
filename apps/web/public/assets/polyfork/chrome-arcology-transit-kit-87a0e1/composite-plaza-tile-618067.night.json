@@ -1,0 +1,9 @@
+{
+  "strip": {
+    "color": "#7fe7da",
+    "intensity": 0.75,
+    "describe": "pastel light strip recessed in the seam, a continuous line across a paved run",
+    "albedo": "#5fb3e0",
+    "findable": true
+  }
+}

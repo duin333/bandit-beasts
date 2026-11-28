@@ -1,0 +1,9 @@
+{
+  "lit": {
+    "color": "#FFD9A0",
+    "intensity": 1,
+    "describe": "the lantern glass burning the warm promenade amber, the one light that lines the seafront",
+    "albedo": "#f8f6f0",
+    "findable": true
+  }
+}

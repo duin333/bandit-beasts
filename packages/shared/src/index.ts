@@ -5,6 +5,7 @@ export * from "./skills";
 export * from "./augments";
 export * from "./events";
 export * from "./map";
+export { POLYFORK_BOUNDS, type PolyforkBound, type PolyforkNightZone } from "./polyfork-bounds";
 export * from "./profiles";
 export * from "./protocol";
 export * from "./sim";

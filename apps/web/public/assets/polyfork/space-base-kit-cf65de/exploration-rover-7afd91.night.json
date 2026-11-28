@@ -1,0 +1,23 @@
+{
+  "lamp": {
+    "color": "#fff2d6",
+    "intensity": 1,
+    "describe": "headlamps, cheek markers, drum lenses and mast beacon burning hard warm-white",
+    "albedo": "#ac7c64",
+    "findable": true
+  },
+  "tailLamp": {
+    "color": "#d24430",
+    "intensity": 0.6,
+    "describe": "rear tail lamps, dim red",
+    "albedo": "#975b44",
+    "findable": true
+  },
+  "screen": {
+    "color": "#8fd9e8",
+    "intensity": 0.7,
+    "describe": "windscreen and camera lenses lit from inside by the cabin and sensor displays",
+    "albedo": "#434e67",
+    "findable": true
+  }
+}

@@ -11,7 +11,7 @@ import {
   derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, resolveStats, rng, steerK, withAck,
   type AnimalId, type EmoteId, type MapMode, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
-  type BoxDef,
+  type BoxDef, type EquippedLootVisual,
   hitZone, poseAt, rewindTime, POSE_HISTORY_SEC, type Pose,
   passive, ANIMAL_SKILLS,
   PING_KINDS, PING_COOLDOWN_MS, PING_MAX_RANGE, isQuickChat, type PingKind, BOUNTY, LEDGE, PARTY, findLedge as findLedgeShared, ledgeClimbPos, WEAPONS, validateCustomSpec, registerCustomMap, type CustomMapSpec, type WeaponKind, emptyCh, type ChCounters,
@@ -98,9 +98,15 @@ export interface Player {
   skillSpeedMul: number;
   wallet?: string; // pubkey đã xác thực SIWS
   skin?: import("@bb/shared").SkinId; // skin NFT đã kiểm tra sở hữu on-chain
+  /** Chế độ Byte AI Streamer cô lập (không ảnh hưởng người chơi/bot thường) */
+  byteAgent?: boolean;
+  byteTactic?: string;
+  bytePendingSkill?: boolean;
+  bytePendingPass?: boolean;
   frame?: import("@bb/shared").FrameId; // khung tên (mỹ phẩm, đã lọc id hợp lệ)
   fx?: import("@bb/shared").FxId; // hiệu ứng vệt chân
   avatar?: string; // ảnh đại diện cá nhân (data URL đã nén & kiểm duyệt kích thước)
+  equippedItem?: EquippedLootVisual;
 }
 
 export interface Decoy { id: string; src: Player; x: number; y: number; z: number; until: number }

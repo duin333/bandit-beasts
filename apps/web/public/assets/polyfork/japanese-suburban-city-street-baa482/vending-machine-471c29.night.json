@@ -1,0 +1,23 @@
+{
+  "shelf": {
+    "color": "#fff3d6",
+    "intensity": 0.9,
+    "describe": "the display lightbox — shelf decks and cavity walls burning warm white behind the products",
+    "albedo": "#f7f5ef",
+    "findable": true
+  },
+  "buttons": {
+    "color": "#ffd24a",
+    "intensity": 1,
+    "describe": "illuminated selection buttons and coin slot",
+    "albedo": "#f0c24b",
+    "findable": true
+  },
+  "panel": {
+    "color": "#fff9ea",
+    "intensity": 0.75,
+    "describe": "backlit advertising panel on the door",
+    "albedo": "#f0efec",
+    "findable": true
+  }
+}

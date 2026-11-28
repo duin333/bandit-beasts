@@ -59,9 +59,26 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
 }
 export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team, 1)[0];
 
+const STATIC_MAP_THUMBS = new Set<string>([
+  "factory",
+  "rail_yard",
+  "fairy_town",
+  "suburb",
+  "wild_forest",
+  "toy_room",
+  "foam_range",
+  "moon_base",
+  "sky_bank",
+  "harbor_sunset",
+  "pirate_isle",
+]);
+
 const mapCache = new Map<string, string>();
-/** Ảnh nhìn chéo từ trên xuống của map, vẽ từ chính dữ liệu MapDef (cùng nguồn với server) */
+/** Ảnh nhìn chéo từ trên xuống của map, ưu tiên ảnh tĩnh Polyfork nếu có, ngược lại vẽ từ MapDef */
 export function mapThumb(id: MapId, mode: ModeId = "duo"): string {
+  if (!String(id).startsWith("custom_") && STATIC_MAP_THUMBS.has(id)) {
+    return `/assets/map-thumbs/${id}.jpg`;
+  }
   const key = id + mode;
   const hit = mapCache.get(key);
   if (hit) return hit;

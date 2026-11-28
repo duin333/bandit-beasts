@@ -1,7 +1,13 @@
 // Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán kiểu pari-mutuel (chỉ bằng Điểm Fan).
 // Server là nguồn sự thật: client chỉ hiển thị. Gắn vào Match (tick, sự kiện rương, vote sự kiện, kết thúc trận).
-import { CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, FREE_CHAOS, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
+import {
+  CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, FREE_CHAOS,
+  STREAM_DROP_COOLDOWN_SEC, STREAM_DROP_DEFAULT_SLOTS, STREAM_DROP_DURATION_MS, STREAM_DROP_MAX_PER_MATCH,
+  TEAM_NAMES, rollWinCrate,
+  type DonatePack, type EventId, type PredictionQ, type S2C, type StreamDropEvent, type TreasureEvent,
+} from "@bb/shared";
 import { addFan, getFan } from "../storage/fanstore.js";
+import { createStreamDrop, getStreamDrop } from "../storage/lootstore.js";
 import type { Match } from "./match.js";
 
 interface Bet { id: string; key: string; option: number; stake: number }
@@ -27,6 +33,9 @@ export class Crowd {
   private freeHypeBy = new Map<string, number>();
   private nowBy = new Map<string, number>();
   private winnerOpened = false;
+  private lastStreamDropAt = -1e9;
+  private streamDropsCount = 0;
+  private activeDrop: StreamDropEvent | null = null;
   /** Số giây trễ của snapshot gửi khán giả */
   delaySec = process.env.SPECTATOR_DELAY_SEC !== undefined ? Number(process.env.SPECTATOR_DELAY_SEC) : CROWD.delaySec;
   constructor(private m: Match) {}
@@ -34,12 +43,47 @@ export class Crowd {
   get count() { return this.members.size; }
   private now() { return this.m.time; }
 
+  syncDropUpdate(dropId: string, claimedCount: number, totalSlots: number) {
+    if (this.activeDrop && this.activeDrop.dropId === dropId) {
+      this.activeDrop.claimedCount = claimedCount;
+      this.activeDrop.totalSlots = totalSlots;
+    }
+  }
+
+  maybeSpawnStreamDrop(triggeredBy: string): StreamDropEvent | null {
+    if (this.m.state !== "playing") return null;
+    if (this.streamDropsCount >= STREAM_DROP_MAX_PER_MATCH) return null;
+    const t = this.now();
+    if (t - this.lastStreamDropAt < STREAM_DROP_COOLDOWN_SEC) return null;
+    if (this.activeDrop && Date.now() < this.activeDrop.expiresAt) return null;
+    const crate = rollWinCrate(this.m.rand);
+    const totalSlots = Math.max(STREAM_DROP_DEFAULT_SLOTS, Math.min(25, this.members.size || STREAM_DROP_DEFAULT_SLOTS));
+    const drop = createStreamDrop({
+      matchId: this.m.id,
+      roomCode: this.m.code,
+      crateId: crate.id,
+      totalSlots,
+      triggeredBy,
+      streamerTag: this.m.streamerTag(),
+      durationMs: STREAM_DROP_DURATION_MS,
+    });
+    this.lastStreamDropAt = t;
+    this.streamDropsCount++;
+    this.activeDrop = drop;
+    this.m.broadcast({ t: "streamDrop", drop });
+    return drop;
+  }
+
   join(id: string, key: string, send: (m: S2C) => void) {
     this.members.set(id, { key, send, lastAct: this.now(), watchedAt: this.now(), cheers: 0, cheerAt: -1e9 });
     this.addHype(CROWD.joinHype);
     send({ t: "fan", points: getFan(key) });
     send(this.donateCfg());
     for (const q of this.qs) if (q.state === "open" || q.state === "locked") send({ t: "prediction", q: this.view(q) });
+    if (this.activeDrop && this.activeDrop.expiresAt > Date.now()) {
+      const fresh = getStreamDrop(this.activeDrop.dropId) ?? this.activeDrop;
+      send({ t: "streamDrop", drop: fresh });
+    }
     this.pushCrowd(true);
   }
   /** Overlay OBS: nhận trạng thái hiện tại rồi các thay đổi (qua Match.broadcast / pushQ) */
@@ -49,6 +93,10 @@ export class Crowd {
     send(this.donateCfg());
     send(this.topFans());
     for (const q of this.qs) if (q.state === "open" || q.state === "locked") send({ t: "prediction", q: this.view(q) });
+    if (this.activeDrop && this.activeDrop.expiresAt > Date.now()) {
+      const fresh = getStreamDrop(this.activeDrop.dropId) ?? this.activeDrop;
+      send({ t: "streamDrop", drop: fresh });
+    }
   }
   topFans(): S2C {
     const list = [...this.members.values()].map((mb) => ({ who: mb.key.startsWith("w:") ? `${mb.key.slice(2, 6)}…${mb.key.slice(-4)}` : "Khán giả", points: getFan(mb.key) })).sort((a, b) => b.points - a.points).slice(0, 5);
@@ -135,6 +183,7 @@ export class Crowd {
       }
     }
     if (pack === "bounty") this.m.donateBounty(who);
+    if (pack === "bounty" || pack === "now") this.maybeSpawnStreamDrop(who);
 
     const text = this.m.donate.showMsg && rawMsg ? String(rawMsg).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, DONATE.msgMax) : "";
     this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig, ev: firedList[0], evs: firedList.length ? firedList : undefined });
@@ -340,6 +389,7 @@ export class Crowd {
         this.m.activateEvent(option);
         this.m.broadcast({ t: "crowdEvent", option, by: "hype" });
         this.m.toastAll(`Khán giả gọi "${EVENTS[option].name}"!`, "warn");
+        this.maybeSpawnStreamDrop("Hype 100%");
       }
     }
     if (this.m.overlays.size && t - this.lastTop >= 10) { this.lastTop = t; const f = this.topFans(); for (const o of this.m.overlays.values()) o(f); }

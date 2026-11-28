@@ -1,0 +1,9 @@
+{
+  "screen": {
+    "color": "#a8d4ff",
+    "intensity": 0.6,
+    "describe": "Control screen and illuminated push buttons on the control box front.",
+    "albedo": "#54769e",
+    "findable": true
+  }
+}

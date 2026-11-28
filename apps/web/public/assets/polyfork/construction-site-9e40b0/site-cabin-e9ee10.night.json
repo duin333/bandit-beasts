@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#F2F7FF",
+    "intensity": 0.7,
+    "describe": "strip lights behind every pane and the door vision panel; shut shutters cover them",
+    "albedo": "#262b2f",
+    "findable": true
+  }
+}

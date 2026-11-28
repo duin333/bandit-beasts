@@ -1,0 +1,16 @@
+{
+  "interior": {
+    "color": "#ffd9a0",
+    "intensity": 0.6,
+    "describe": "warm kiosk interior seen through the open hatch and doors",
+    "albedo": "#45443f",
+    "findable": true
+  },
+  "lamp": {
+    "color": "#fff1d6",
+    "intensity": 1,
+    "describe": "the lamp strip under the flap's free edge, lighting the counter",
+    "albedo": "#f3f0e9",
+    "findable": true
+  }
+}

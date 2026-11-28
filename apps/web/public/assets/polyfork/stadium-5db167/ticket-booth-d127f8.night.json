@@ -1,0 +1,9 @@
+{
+  "interior": {
+    "color": "#fff2d8",
+    "intensity": 0.6,
+    "describe": "warm white booth room seen through the glazing and the open money slot; hidden behind drawn blinds and the shut counter flap at matchday 0",
+    "albedo": "#8f8d83",
+    "findable": true
+  }
+}

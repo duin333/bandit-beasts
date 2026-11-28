@@ -1,0 +1,9 @@
+{
+  "lens": {
+    "color": "#e6ca97",
+    "intensity": 1,
+    "describe": "the glass front of every flat LED flood head, sunk behind its bezel and aimed down toward +Z. Near-black by day, warm white after dark — the park's floodlights.",
+    "albedo": "#2f2f33",
+    "findable": true
+  }
+}

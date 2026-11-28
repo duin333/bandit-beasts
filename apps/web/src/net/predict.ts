@@ -18,6 +18,8 @@ export class Predictor {
   teamMods: Modifier[] = [];
   mapMods: Modifier[] = [];
   lowGrav = false;
+  iceFloor = false;
+  turboRush = false;
   mapId: MapId = "harbor_sunset";
   animal: AnimalId = "bear";
   carry = 0;
@@ -42,6 +44,8 @@ export class Predictor {
     this.teamMods = [];
     this.mapMods = [];
     this.lowGrav = false;
+    this.iceFloor = false;
+    this.turboRush = false;
     this.offset = { x: 0, y: 0, z: 0 };
   }
 
@@ -64,9 +68,10 @@ export class Predictor {
     const ride = md.movers.map((m) => ({ p0: moverPos(m, mt), p1: moverPos(m, mt + 1 / 60), size: m.size }));
     const pressed = inp.jump || !!inp.jp; // jp = cú nhấn ngắn bị nhả trước lúc gửi
     if (!st.hang) st.stam = this.stamSnap; // thể lực: lấy từ snapshot, chỉ tự trừ khi đang treo
+    const effTeam = this.turboRush ? { ...team, speedMul: team.speedMul * 1.65 } : team;
     predictStep(st, 1 / 60, { mx: inp.mx, mz: inp.mz, run: inp.run, jump: pressed, grab: inp.grab, yaw: inp.yaw }, pj, {
-      animal: this.animal, stats: team, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery, boxes: staticBoxes, extra, others: this.others,
-      gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.5 : 1), zones: md.zones, ride,
+      animal: this.animal, stats: effTeam, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery || this.iceFloor, boxes: staticBoxes, extra, others: this.others,
+      gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.45 : 1), zones: md.zones, ride,
     });
     return pressed;
   }
@@ -98,10 +103,13 @@ export class Predictor {
       } else this.hs.push({ seq: inp.seq, inp, st: null, pj: false }); // chưa dự đoán: vẫn nhớ input để phát lại khi bắt đầu
       if (this.hs.length > 240) this.hs.shift();
     }
-    const k = 1 - Math.exp(-dt * 14);
+    const k = 1 - Math.exp(-dt * 18);
     this.offset.x -= this.offset.x * k;
     this.offset.y -= this.offset.y * k;
     this.offset.z -= this.offset.z * k;
+    if (Math.abs(this.offset.x) < 1e-3) this.offset.x = 0;
+    if (Math.abs(this.offset.y) < 1e-3) this.offset.y = 0;
+    if (Math.abs(this.offset.z) < 1e-3) this.offset.z = 0;
     return out;
   }
 
@@ -136,14 +144,18 @@ export class Predictor {
     if (!this.active || !this.state) return this.snapTo(me, s.ackSeq);
     // Đối chiếu theo seq: server đã xử lý input đến `ackSeq` → so với trạng thái ta dự đoán SAU bước đó
     const idx = this.hs.findIndex((h) => h.seq === s.ackSeq);
-    if (idx < 0) { if (this.hs.length && s.ackSeq > this.hs[this.hs.length - 1].seq) return; return this.snapTo(me, s.ackSeq); }
+    if (idx < 0) {
+      // Gói ack cũ hơn hoặc mới hơn cửa sổ lịch sử (jitter mạng): bỏ qua thay vì hard-snap giật lùi!
+      if (this.hs.length && (s.ackSeq < this.hs[0].seq || s.ackSeq > this.hs[this.hs.length - 1].seq)) return;
+      return this.snapTo(me, s.ackSeq);
+    }
     const ref = this.hs[idx].st;
     if (!ref) return this.snapTo(me, s.ackSeq);
     const err = Math.hypot(me.p[0] - ref.x, me.p[1] - ref.y, me.p[2] - ref.z);
     this.lastError = err;
-    if (err > 2.5) return this.snapTo(me, s.ackSeq);
+    if (err > 2.8) return this.snapTo(me, s.ackSeq);
     this.hs = this.hs.slice(idx);
-    if (err < 0.05) return; // vùng chết nhỏ để tránh giật vi mô do lượng tử hóa snapshot
+    if (err < 0.12) return; // vùng chết 12cm tránh giật vi mô do lượng tử hóa snapshot & sai số va chạm Rapier
     // Rewind & replay: đặt trạng thái server tại ack rồi chạy lại các input chưa được xác nhận
     const before = { x: this.state.x, y: this.state.y, z: this.state.z };
     const v = me.v ?? [ref.vx, ref.vy, ref.vz];

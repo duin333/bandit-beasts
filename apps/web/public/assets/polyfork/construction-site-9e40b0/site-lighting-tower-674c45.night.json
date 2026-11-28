@@ -1,0 +1,16 @@
+{
+  "lens": {
+    "color": "#F2F7FF",
+    "intensity": 1,
+    "describe": "the four floodlamps burning cold work-white over the dig — the light this whole machine exists to make",
+    "albedo": "#e8ebea",
+    "findable": true
+  },
+  "beacon": {
+    "color": "#FFC24A",
+    "intensity": 1,
+    "describe": "the amber beacon on the canopy roof, turning while the set is running",
+    "albedo": "#ef6a1e",
+    "findable": true
+  }
+}

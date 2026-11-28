@@ -1,0 +1,9 @@
+{
+  "lit": {
+    "color": "#EDF4FF",
+    "intensity": 1,
+    "describe": "the lifeguard tower's lamp under the front eave, the kit's cold white light besides the arcade",
+    "albedo": "#edf4ff",
+    "findable": true
+  }
+}

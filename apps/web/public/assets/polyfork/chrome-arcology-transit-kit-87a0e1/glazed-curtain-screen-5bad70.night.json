@@ -1,0 +1,23 @@
+{
+  "glassSky": {
+    "color": "#FFE9B3",
+    "intensity": 0.55,
+    "describe": "lit floor behind the head of the glazing",
+    "albedo": "#a8f0e2",
+    "findable": true
+  },
+  "glassMid": {
+    "color": "#FFD9A8",
+    "intensity": 0.6,
+    "describe": "lit floor behind the middle of the glazing",
+    "albedo": "#8fc7e8",
+    "findable": true
+  },
+  "glassDeep": {
+    "color": "#FFD9A8",
+    "intensity": 0.65,
+    "describe": "lit floor behind the sill of the glazing",
+    "albedo": "#5d6b7c",
+    "findable": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "interior": {
+    "color": "#F7F5EF",
+    "intensity": 0.9,
+    "describe": "cool-white fluorescent shop light on the walls and ceiling behind the glass",
+    "albedo": "#d8dadd",
+    "findable": true
+  },
+  "fascia": {
+    "color": "#F7F5EF",
+    "intensity": 0.85,
+    "describe": "backlit acrylic sign band over the shopfront",
+    "albedo": "#f7f5ef",
+    "findable": true
+  },
+  "stripeTop": {
+    "color": "#E8853A",
+    "intensity": 0.8,
+    "describe": "backlit top sign stripe",
+    "albedo": "#e8853a",
+    "findable": true
+  },
+  "stripeMid": {
+    "color": "#3F8A5E",
+    "intensity": 0.8,
+    "describe": "backlit middle sign stripe",
+    "albedo": "#3f8a5e",
+    "findable": true
+  },
+  "stripeLow": {
+    "color": "#D6452F",
+    "intensity": 0.8,
+    "describe": "backlit bottom sign stripe",
+    "albedo": "#d6452f",
+    "findable": true
+  }
+}

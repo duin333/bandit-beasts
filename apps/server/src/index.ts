@@ -16,10 +16,11 @@ import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
 import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
 import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, markSkinVerified, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
-import { cancelMarketListing, claimQuestKeyOnce, completeFixedBuy, createMarketListing, equipLootItem, getInventory, getListing, getOwnedItem, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
+import { cancelMarketListing, claimQuestKeyOnce, claimStreamDropAtomic, completeFixedBuy, createMarketListing, equipLootItem, getEquippedLootVisual, getInventory, getListing, getOwnedItem, getStreamDrop, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, mergeFidToWallet, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
 import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
+import { handleByteHttp } from "./byte/router.js";
 import type { Player } from "./game/match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
@@ -59,7 +60,7 @@ const log = (sessionId: string, profile: FeatureProfile, what: string) =>
 // ---------- HTTP ----------
 const WEB_DIST = resolve(import.meta.dirname, "../../web/dist");
 const MIME: Record<string, string> = {
-  ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm",
+  ".html": "text/html; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
   ".json": "application/json", ".webmanifest": "application/manifest+json",
   ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".woff2": "font/woff2",
@@ -74,6 +75,9 @@ const http = createServer(async (req, res) => {
     res.writeHead(code, { "content-type": "application/json", "access-control-allow-origin": "*" });
     res.end(JSON.stringify(body));
   };
+  if (url.pathname.startsWith("/api/byte/")) {
+    return await handleByteHttp(req, res, url, matches, newCode, MAX_ROOMS);
+  }
   if (url.pathname.startsWith("/api/bot-training")) {
     const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "");
     if (!local || req.headers["sec-fetch-site"] === "cross-site") return json(403, { error: "Chỉ huấn luyện trên máy chủ cục bộ" });
@@ -132,6 +136,51 @@ const http = createServer(async (req, res) => {
   }
   if (url.pathname === "/api/profile") return json(200, profile);
   if (url.pathname === "/api/custommaps") return json(200, topCommunityMaps(20));
+  if (url.pathname === "/api/stream-drop" && req.method === "GET") {
+    const dropId = url.searchParams.get("dropId")?.trim() ?? "";
+    if (!dropId) return json(400, { code: "BAD_REQUEST", error: "Thiếu dropId" });
+    const drop = getStreamDrop(dropId);
+    if (!drop) return json(404, { code: "DROP_NOT_FOUND", error: "Stream Drop không tồn tại" });
+    return json(200, { drop });
+  }
+  if (url.pathname === "/api/stream-drop/claim") {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" });
+      return res.end();
+    }
+    if (req.method !== "POST") return json(405, { code: "METHOD_NOT_ALLOWED", error: "Chỉ hỗ trợ POST" });
+    let size = 0; const chunks: Buffer[] = [];
+    req.on("data", (c: Buffer) => { size += c.length; if (size > 2048) { req.destroy(); return; } chunks.push(c); });
+    req.on("end", () => {
+      try {
+        const b = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dropId?: unknown; fid?: unknown; token?: unknown };
+        let pubkey: string | null = null;
+        if (typeof b.token === "string" && b.token.trim()) {
+          pubkey = verifyToken(b.token.trim());
+          if (!pubkey) return json(401, { ok: false, code: "SIWS_EXPIRED", error: "Token ví không hợp lệ hoặc đã hết hạn" });
+        }
+        const fidArg = typeof b.fid === "string" ? b.fid : undefined;
+        const owner = lootOwnerKey(pubkey, fidArg);
+        if (!owner) return json(400, { ok: false, code: "NO_OWNER", error: "Thiếu fid hoặc token ví hợp lệ" });
+        const dropId = String(b.dropId ?? "").trim();
+        if (!dropId) return json(400, { ok: false, code: "DROP_NOT_FOUND", error: "Thiếu dropId" });
+        const r = claimStreamDropAtomic(owner, dropId);
+        if (!r.ok) {
+          const status = r.code === "DROP_NOT_FOUND" ? 404 : r.code === "DROP_EXPIRED" ? 410 : 409;
+          return json(status, r);
+        }
+        const mmTarget = r.roomCode ? matches.get(r.roomCode) : undefined;
+        if (mmTarget) {
+          mmTarget.crowd.syncDropUpdate(r.dropId, r.claimedCount, r.totalSlots);
+          mmTarget.broadcast({ t: "streamDropUpdate", dropId: r.dropId, claimedCount: r.claimedCount, totalSlots: r.totalSlots });
+        }
+        return json(200, r);
+      } catch {
+        return json(400, { ok: false, code: "BAD_REQUEST", error: "JSON không hợp lệ" });
+      }
+    });
+    return;
+  }
   // Replay trận (V4 §3.9): file gzip do server ghi, giữ 48h
   let mr: RegExpMatchArray | null;
   if ((mr = url.pathname.match(/^\/replay\/([\w-]{8,64})$/))) {
@@ -169,16 +218,18 @@ const http = createServer(async (req, res) => {
   }
   // Phục vụ bản build client (khi deploy chung 1 service)
   if (existsSync(WEB_DIST)) {
+    if (url.pathname === "/index.html") { res.writeHead(301, { location: "/" + url.search }); return res.end(); }
+    if (["/editor.html", "/overlay.html", "/train.html"].includes(url.pathname) || url.searchParams.has("viewer") || url.searchParams.has("menuedit")) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     let file = normalize(join(WEB_DIST, url.pathname));
     const missing = !file.startsWith(WEB_DIST) || !existsSync(file) || statSync(file).isDirectory();
     if (missing) {
       // Không trả index.html cho file tĩnh bị thiếu (vd .glb/.png/.js) — tránh Service Worker cache nhầm HTML
-      if (extname(url.pathname) || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/")) {
+      if (url.pathname !== "/") {
         return json(404, { code: "NOT_FOUND" });
       }
       file = join(WEB_DIST, "index.html");
     }
-    res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": extname(file) === ".html" || /\/(robots\.txt|sitemap\.xml)$/.test(url.pathname) ? "no-cache" : "public, max-age=3600" });
     return res.end(readFileSync(file));
   }
   json(404, { code: "NOT_FOUND" });
@@ -235,11 +286,17 @@ wss.on("connection", (ws: WebSocket, req) => {
       p.skin = skin.id;
       pendingSkin = undefined;
       mm.broadcastLobby();
+    } else if (skin.asset === "admin-test") {
+      // Chờ adminGrant hoàn tất (tránh race khi create/practice gửi trước hoặc đồng thời với adminGrant)
+      pendingSkin = skin;
     } else if (wallet && profile.solana.enabled) {
       pendingSkin = undefined;
       void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
         if (ok) { p.skin = skin.id; mm.broadcastLobby(); }
-        else send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
+        else {
+          console.warn(`[skin] verify failed wallet=${wallet} skin=${skin.id} asset=${skin.asset}`);
+          send({ t: "toast", msg: "Không xác minh được skin NFT trong ví", kind: "warn" });
+        }
       });
     } else {
       pendingSkin = skin;
@@ -257,10 +314,22 @@ wss.on("connection", (ws: WebSocket, req) => {
       p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;
+    {
+      const owner = lootOwnerKey(wallet, connFid);
+      p.equippedItem = owner ? getEquippedLootVisual(owner) : undefined;
+    }
     applySkin(p, mm, skin);
   };
   let msgCount = 0;
   const rate = setInterval(() => (msgCount = 0), 1000);
+  // Heartbeat WS mỗi 10s: tự đóng kết nối chết (F5 / rớt mạng qua proxy) để không kẹt bóng ma trong phòng chờ
+  let wsAlive = true;
+  ws.on("pong", () => { wsAlive = true; });
+  const hb = setInterval(() => {
+    if (!wsAlive) { ws.terminate(); return; }
+    wsAlive = false;
+    try { ws.ping(); } catch { ws.terminate(); }
+  }, 10000);
   // NET_LAG_MS=150: giả lập ping (mỗi chiều một nửa) để test client prediction / nội suy
   const half = Number(process.env.NET_LAG_MS ?? 0) / 2;
   const later = (fn: () => void) => (half > 0 ? setTimeout(fn, half) : fn());
@@ -299,8 +368,8 @@ wss.on("connection", (ws: WebSocket, req) => {
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
         matches.set(code, mm);
-        attach(r, mm, m.skin, m);
         roomCode = code;
+        attach(r, mm, m.skin, m);
         mm.broadcastLobby();
         break;
       }
@@ -311,13 +380,13 @@ wss.on("connection", (ws: WebSocket, req) => {
         const region = isRegion(m.region) ? m.region : "other", rkey = eloKey(wallet ?? undefined, connFid), myElo = getElo(rkey);
         // T6: ưu tiên cùng vùng + cùng trình (Elo ±200) → cùng vùng → vùng khác chỉ khi phòng đã có ≥ 2 người; trong mỗi nhóm đông người nhất trước
         const tier = (r: Match) => (r.region === region ? (Math.abs(r.avgElo() - myElo) <= ELO.closeBand ? 0 : 1) : r.humans().length >= 2 ? 2 : 9);
-        const cands = [...matches.values()].filter((r) => r.state === "lobby" && r.visibility === "public" && !r.locked && !r.party && !r.practice && r.humans().length > 0 && tier(r) < 9)
+        const cands = [...matches.values()].filter((r) => r.state === "lobby" && r.visibility === "public" && !r.locked && !r.party && !r.practice && !r.byteMode && r.humans().length > 0 && tier(r) < 9)
           .sort((a, b) => tier(a) - tier(b) || b.humans().length - a.humans().length);
         for (const mm of cands) {
           const r = mm.addPlayer(id, name, m.animal, false, send);
           if (typeof r === "string") continue; // đầy → thử phòng khác
-          attach(r, mm, m.skin, m);
           roomCode = mm.code;
+          attach(r, mm, m.skin, m);
           return;
         }
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
@@ -327,9 +396,9 @@ wss.on("connection", (ws: WebSocket, req) => {
         mm.onRematch = (map) => rematch(mm, map);
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
- matches.set(code, mm);
-        attach(r, mm, m.skin, m);
+        matches.set(code, mm);
         roomCode = code;
+        attach(r, mm, m.skin, m);
         mm.broadcastLobby();
         setTimeout(() => { if (matches.get(code) === mm && mm.state === "lobby" && mm.humans().length > 0) void mm.start(mm.hostId); }, 4000); // 4 giây chờ người khác ghép vào rồi bot lấp chỗ
         break;
@@ -346,8 +415,8 @@ wss.on("connection", (ws: WebSocket, req) => {
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
         matches.set(code, mm);
-        attach(r, mm, m.skin, m);
         roomCode = code;
+        attach(r, mm, m.skin, m);
         mm.broadcastLobby();
         setTimeout(() => { if (matches.get(code) === mm && mm.state === "lobby") void mm.start(mm.hostId); }, 600);
         break;
@@ -365,8 +434,8 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
         const r = mm.addPlayer(id, name, m.animal, false, send);
         if (typeof r === "string") return err("JOIN_FAILED", r);
-        attach(r, mm, m.skin, m);
         roomCode = mm.code;
+        attach(r, mm, m.skin, m);
         break;
       }
       case "resume": {
@@ -386,7 +455,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         const mm = matches.get(String(m.code).toUpperCase());
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
         if (mm.state === "ended") return err("MATCH_ENDED", "Trận đấu đã kết thúc");
-        if (mm.visibility === "private" && mm.ipKey !== ip) return err("PRIVATE", "Phòng private: chỉ xem được khi cùng mạng");
+        if (mm.visibility === "private" && !mm.byteMode && mm.ipKey !== ip) return err("PRIVATE", "Phòng private: chỉ xem được khi cùng mạng");
         mm.spectators.set(id, send);
         mm.spectatorBin.set(id, sendBin);
         roomCode = mm.code;
@@ -398,7 +467,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       }
       case "listLive": send({ t: "live", matches: liveList(matches.values(), ip) }); break;
       case "listRooms": {
-        const all = [...matches.values()];
+        const all = [...matches.values()].filter((r) => !r.byteMode);
         send({
           t: "rooms",
           public: all.filter((r) => r.visibility === "public" && r.state !== "ended").map(roomInfo),
@@ -525,15 +594,28 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!token) return err("SIWS_FAILED", "Chữ ký không hợp lệ");
         log(id, profile, `siws ok ${m.pubkey}`);
         wallet = m.pubkey;
+        const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
+        if (fid) connFid = fid;
+        const mergeRes = mergeFidToWallet(fid, wallet);
+        const wOwner = `w:${wallet}`;
+        if (adminMode) grantAdminInventory(wOwner);
         const mmCur = cur();
         const me = mmCur?.players.get(id);
-        if (me) { me.wallet = wallet; if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin); }
+        if (me) {
+          me.wallet = wallet;
+          me.equippedItem = getEquippedLootVisual(wOwner);
+          if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin);
+          mmCur?.broadcastLobby();
+        }
         send({ t: "siwsOk", pubkey: m.pubkey, token });
         if (profile.solana.enabled) void listOwnedSkins(m.pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); }); // X: đọc túi đồ on-chain (DAS)
         send({ t: "stats", stats: getStats(m.pubkey) });
         send({ t: "prog", ...getProgress(m.pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); } // đổi máy vẫn có đồ đã mua
-        if (adminMode) { const wOwner = `w:${wallet}`; grantAdminInventory(wOwner); send({ t: "invState", ...getInventory(wOwner) }); }
+        send({ t: "invState", ...getInventory(wOwner) });
+        if (mergeRes.merged) {
+          send({ t: "toast", msg: "Đã gộp vật phẩm & rương từ phiên xem vào ví!", kind: "good" });
+        }
         break;
       }
       case "siwsResume": {
@@ -542,15 +624,28 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!pubkey) { err("SIWS_EXPIRED", "Phiên ví đã hết hạn, vui lòng kết nối lại ví"); break; }
         log(id, profile, `siws resume ${pubkey}`);
         wallet = pubkey;
+        const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
+        if (fid) connFid = fid;
+        const mergeRes = mergeFidToWallet(fid, wallet);
+        const wOwner = `w:${wallet}`;
+        if (adminMode) grantAdminInventory(wOwner);
         const mmCur = cur();
         const me = mmCur?.players.get(id);
-        if (me) { me.wallet = wallet; if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin); }
+        if (me) {
+          me.wallet = wallet;
+          me.equippedItem = getEquippedLootVisual(wOwner);
+          if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin);
+          mmCur?.broadcastLobby();
+        }
         send({ t: "siwsOk", pubkey, token: signToken(pubkey) });
         if (profile.solana.enabled) void listOwnedSkins(pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); });
         send({ t: "stats", stats: getStats(pubkey) });
         send({ t: "prog", ...getProgress(pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); }
-        if (adminMode) { const wOwner = `w:${wallet}`; grantAdminInventory(wOwner); send({ t: "invState", ...getInventory(wOwner) }); }
+        send({ t: "invState", ...getInventory(wOwner) });
+        if (mergeRes.merged) {
+          send({ t: "toast", msg: "Đã gộp vật phẩm & rương từ phiên xem vào ví!", kind: "good" });
+        }
         break;
       }
       case "payNonce": {
@@ -595,7 +690,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       }
       // ---- Kho đồ, Rương CS:GO, Chìa khóa, Vòng quay may mắn & Chợ Reselling/Đấu giá Solana ----
       case "getInv": {
-        const owner = lootOwnerKey(wallet, m.fid);
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
         send({ t: "invState", ...getInventory(owner) });
         break;
@@ -618,7 +713,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "claimQuestKey": {
-        const owner = lootOwnerKey(wallet, m.fid);
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (!owner || !(m.rarity in SOLANA_KEYS) || !m.questKey) return err("INVALID_REQ", "Yêu cầu không hợp lệ");
         if (!claimQuestKeyOnce(owner, m.rarity, String(m.questKey).slice(0, 64))) {
           return err("ALREADY_CLAIMED", "Đã nhận chìa nhiệm vụ này rồi");
@@ -628,7 +723,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "openCrate": {
-        const owner = lootOwnerKey(wallet, m.fid);
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
         const res = openCrateAtomic(owner, String(m.crateId));
         if (!res.ok) return err("OPEN_FAILED", res.error);
@@ -637,7 +732,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "spinWheel": {
-        const owner = lootOwnerKey(wallet, m.fid);
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
         const res = spinLuckyWheelAtomic(owner);
         if (!res.ok) return err("SPIN_FAILED", res.error);
@@ -646,9 +741,16 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "equipLoot": {
-        const owner = lootOwnerKey(wallet, m.fid);
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
         if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
-        equipLootItem(owner, m.instanceId ?? null);
+        const res = equipLootItem(owner, m.instanceId ?? null);
+        if (!res.ok) return err("EQUIP_FAILED", res.error);
+        const mmCur = cur();
+        const me = mmCur?.players.get(id);
+        if (me) {
+          me.equippedItem = res.equipped;
+          mmCur?.broadcastLobby();
+        }
         send({ t: "invState", ...getInventory(owner) });
         break;
       }
@@ -686,6 +788,14 @@ wss.on("connection", (ws: WebSocket, req) => {
           durationSec: m.durationSec,
         });
         if (!res.ok) return err("LIST_FAILED", res.error);
+        {
+          const mmCur = cur();
+          const me = mmCur?.players.get(id);
+          if (me) {
+            me.equippedItem = getEquippedLootVisual(owner);
+            mmCur?.broadcastLobby();
+          }
+        }
         send({ t: "invState", ...getInventory(owner) });
         send({ t: "marketState", listings: listActiveMarket() });
         send({ t: "toast", msg: m.kind === "auction" ? "Đã mở phiên đấu giá trên Chợ Solana!" : "Đã đăng bán vật phẩm lên Chợ Solana!", kind: "good" });
@@ -733,6 +843,28 @@ wss.on("connection", (ws: WebSocket, req) => {
         send({ t: "toast", msg: "Đã đặt giá đấu giá cao nhất!", kind: "good" });
         break;
       }
+      case "claimStreamDrop": {
+        const owner = lootOwnerKey(wallet, m.fid ?? connFid);
+        if (!owner) return err("NO_OWNER", "Không xác định được tài khoản kho đồ");
+        const res = claimStreamDropAtomic(owner, String(m.dropId ?? ""));
+        if (!res.ok) return err(res.code, res.error);
+        send({
+          t: "streamDropClaimed",
+          dropId: res.dropId,
+          crateId: res.crateId,
+          rarity: res.rarity,
+          claimedCount: res.claimedCount,
+          totalSlots: res.totalSlots,
+          streamerTag: res.streamerTag,
+        });
+        send({ t: "invState", ...getInventory(owner) });
+        const mmTarget = res.roomCode ? matches.get(res.roomCode) : undefined;
+        if (mmTarget) {
+          mmTarget.crowd.syncDropUpdate(res.dropId, res.claimedCount, res.totalSlots);
+          mmTarget.broadcast({ t: "streamDropUpdate", dropId: res.dropId, claimedCount: res.claimedCount, totalSlots: res.totalSlots });
+        }
+        break;
+      }
       case "adminGrant": {
         adminMode = true;
         if (pendingSkin) {
@@ -745,6 +877,12 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (owner) {
           grantAdminInventory(owner);
           send({ t: "invState", ...getInventory(owner) });
+          const mmCur = cur();
+          const me = mmCur?.players.get(id);
+          if (me) {
+            me.equippedItem = getEquippedLootVisual(owner);
+            mmCur?.broadcastLobby();
+          }
         }
         send({ t: "toast", msg: "Admin Mode: Đã cấp full Thú, Skin, Khung, FX, Rương, Chìa, Vé quay & 150 Vật phẩm!", kind: "good" });
         break;
@@ -770,6 +908,7 @@ wss.on("connection", (ws: WebSocket, req) => {
 
   ws.on("close", () => {
     clearInterval(rate);
+    clearInterval(hb);
     overlayOf?.overlays.delete(id);
     leave(true);
   });

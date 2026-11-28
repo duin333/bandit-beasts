@@ -1,14 +1,17 @@
-// Kịch bản có kiểm soát cho luật Kho Báu: thả → nhặt → bị đánh rơi → bán 10s (tranh chấp) → cướp két → chuyền → thắng 3.
+// Kịch bản có kiểm soát: thả → nhặt → bị đánh rơi → tự bán → cướp két → chuyền → thắng 3.
 import assert from "node:assert/strict";
 import { OBJECTIVE, PROFILES, type S2C } from "@bb/shared";
 import { Match } from "../src/game/match.ts";
+import { useFlatArena } from "./fixtures/arena.ts";
 
 async function setup() {
   const got: S2C[] = [];
   const m = new Match("TREAS1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
+  useFlatArena(m);
   for (let i = 0; i < 8; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x));
   await m.start("h0");
   clearInterval((m as any).loop);
+  m.map.sweepers = [];
   const tick = (sec: number, each?: () => void) => { for (let i = 0; i < Math.round(sec * 60) && m.state === "playing"; i++) { (m as any).tick(1 / 60); each?.(); } };
   const P = (i: number) => m.players.get(`h${i}`)!;
   const place = (i: number, x: number, z: number, y = 1) => { const b = P(i).body!; b.setTranslation({ x, y, z }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); };
@@ -56,7 +59,7 @@ async function setup() {
   console.log("✅ nhặt / không đấm / choáng làm rơi / thả lại");
 }
 
-// 3) Bán 10s, địch trong vòng thì tạm dừng, đồng đội trong vòng thì nhanh hơn, xong thì +1 và kho kế tiếp sau 5s
+// 3) Tự bán theo OBJECTIVE: địch không chặn nếu chỉ đứng gần; đồng đội tăng tốc.
 {
   const { m, tick, P, place, hold, mapV } = await setup();
   tick(OBJECTIVE.firstDropAt + OBJECTIVE.warnSec + 0.2);
@@ -65,24 +68,26 @@ async function setup() {
   const [bx, , bz] = mapV(0);
   place(0, bx, bz);
   hold(0, { interact: true });
-  tick(4);
+  tick(OBJECTIVE.sellSec * 0.2);
   assert.equal(t.state, "selling"); const mid = t.sellProgress;
-  assert.ok(mid > 0.35 && mid < 0.45, `4s đầu phải ≈40% (được ${mid.toFixed(2)})`);
+  assert.ok(mid > 0.15 && mid < 0.25, `sau 20% thời gian bán phải ≈20% (được ${mid.toFixed(2)})`);
   place(1, bx + 1, bz); // địch bước vào vòng
-  tick(2);
-  assert.ok(Math.abs(t.sellProgress - mid) < 0.01, "địch trong vòng → tạm dừng");
+  tick(OBJECTIVE.sellSec * 0.1);
+  const withEnemy = t.sellProgress;
+  assert.ok(withEnemy > mid + 0.08 && withEnemy < mid + 0.12, "địch chỉ đứng trong vòng không ngắt tự bán");
   place(1, 0, 0);
   place(4, bx + 1, bz); // đồng đội trong vòng → nhanh hơn 15%
-  tick(1); const fast = t.sellProgress - mid;
+  tick(OBJECTIVE.sellSec * 0.1); const fast = t.sellProgress - withEnemy;
   assert.ok(fast > 0.1 * 1.1 && fast < 0.1 * 1.25, `đồng đội phải bán nhanh hơn ~15% (tăng ${fast.toFixed(3)})`);
   place(4, 0, 0); place(0, 0, 0); // ra khỏi vòng → GIỮ nguyên % đã bán (không tụt)
   const p0 = t.sellProgress; tick(1);
   assert.ok(Math.abs(t.sellProgress - p0) < 1e-6, "ra khỏi vòng → tiến trình được giữ lại");
   hold(0, {}); place(0, bx, bz); // vào lại vòng, KHÔNG giữ E → vẫn tự bán tiếp
-  tick(1); assert.ok(t.sellProgress > p0 + 0.05, "đứng trong vòng là tự bán, không cần giữ E");
+  tick(OBJECTIVE.sellSec * 0.1); assert.ok(t.sellProgress > p0 + 0.05, "đứng trong vòng là tự bán, không cần giữ E");
   const p1 = t.sellProgress; m.tr.drop(P(0)); place(0, 0, 0); tick(1); // rơi rương → % vẫn còn
   assert.ok(Math.abs(t.sellProgress - p1) < 1e-6 && t.carrier == null, "làm rơi rương → giữ tiến trình");
-  place(0, t.p[0], t.p[2]); tick(5); // nhặt lại (hết khóa) rồi vào vòng
+  tick(2); // đợi rương chạm đất và hết khóa trước khi quay lại nhặt
+  place(0, t.p[0], t.p[2]); tick(0.2);
   assert.equal(t.carrier, "h0", "nhặt lại được");
   place(0, bx, bz);
   for (let i = 0; i < 60 * 12 && Math.floor(m.vaults[0].bank) < 1; i++) tick(1 / 60);
@@ -91,7 +96,7 @@ async function setup() {
   assert.ok(m.tr.nextDropAt > m.time && m.tr.nextDropAt <= m.time + OBJECTIVE.dropEverySec + 0.1, "kho kế tiếp theo lịch mỗi 90s");
   tick(OBJECTIVE.dropEverySec + 0.2);
   assert.ok(m.tr.list.filter((x) => x.stolenFrom < 0).length >= 1, "đã thả kho tiếp theo");
-  console.log("✅ bán 10s: tranh chấp, đồng đội, nhả E, kho kế tiếp");
+  console.log("✅ tự bán: địch đứng gần, đồng đội, nhả E, kho kế tiếp");
 
   // 4) Cướp két: giữ E 5s, két bị cướp miễn 60s, kho cướp thành item
   const [vx, , vz] = mapV(0);
@@ -108,7 +113,7 @@ async function setup() {
   console.log("✅ cướp két 5s + miễn cướp 60s + trả về khi mất");
 }
 
-// 5) Chuyền cho đồng đội trong 8m
+// 5) Chuyền cho đồng đội trong tầm
 {
   const { m, tick, P, place, hold } = await setup();
   tick(OBJECTIVE.firstDropAt + OBJECTIVE.warnSec + 0.2);

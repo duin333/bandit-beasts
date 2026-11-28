@@ -1,0 +1,16 @@
+{
+  "lamp": {
+    "color": "#F2F7FF",
+    "intensity": 1,
+    "describe": "the two headlamps either side of the radiator grille and the two pairs of work lamps under the cab roof's front and rear lips, burning hard cold work-white",
+    "albedo": "#f2f7ff",
+    "findable": true
+  },
+  "beacon": {
+    "color": "#FFC24A",
+    "intensity": 0.6,
+    "describe": "the faceted beacon drum on the cab roof centre line and the two rear lamp lenses on the back of the rear body, glowing the kit's one warning amber",
+    "albedo": "#ef6a1e",
+    "findable": true
+  }
+}

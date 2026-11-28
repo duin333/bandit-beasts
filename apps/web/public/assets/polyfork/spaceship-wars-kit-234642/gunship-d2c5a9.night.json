@@ -1,0 +1,23 @@
+{
+  "thruster": {
+    "color": "#ffb84a",
+    "intensity": 1,
+    "describe": "main drive plasma in the three stern nozzle bores",
+    "albedo": "#eaeaea",
+    "findable": true
+  },
+  "lamp": {
+    "color": "#fef8ec",
+    "intensity": 1,
+    "describe": "twin nav/landing lights in the prow face — the ship's forward beam",
+    "albedo": "#e2e3e5",
+    "findable": true
+  },
+  "glass": {
+    "color": "#ffd9a0",
+    "intensity": 0.6,
+    "describe": "cockpit instrument lighting behind the canopy panes",
+    "albedo": "#2d313f",
+    "findable": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "embers": {
+    "color": "#E8853A",
+    "intensity": 0.9,
+    "describe": "the charcoal bed glowing in the brazier ring round the stock pot",
+    "albedo": "#1b1d20",
+    "findable": true
+  }
+}

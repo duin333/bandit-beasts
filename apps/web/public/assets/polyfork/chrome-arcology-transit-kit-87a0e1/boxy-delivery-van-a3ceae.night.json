@@ -1,0 +1,30 @@
+{
+  "strip": {
+    "color": "#b6fdf1",
+    "intensity": 1,
+    "describe": "the neon marker strip recessed around the cargo box roof edge — a hard cold mint line that traces the whole box outline, the van's signature after dark",
+    "albedo": "#7fe7da",
+    "findable": true
+  },
+  "glass": {
+    "color": "#ffdcae",
+    "intensity": 0.55,
+    "describe": "cab lighting leaking out through the tinted glass ribbon — warm, soft, and seen through tint, so it never competes with the head lamps",
+    "albedo": "#5d6b7c",
+    "findable": true
+  },
+  "lamp": {
+    "color": "#ffffff",
+    "intensity": 1,
+    "describe": "the two round lenses in the front bumper: hard white forward beam",
+    "albedo": "#ffd9a8",
+    "findable": true
+  },
+  "tail": {
+    "color": "#ff4a3c",
+    "intensity": 0.5,
+    "describe": "the two lamp bars in the rear bumper — deep red and dim, so the tail never competes with the nose",
+    "albedo": "#ff9ec7",
+    "findable": true
+  }
+}

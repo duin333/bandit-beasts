@@ -1,14 +1,14 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FRAMES, FX, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
+import { FRAMES, FX, ITEM_BY_ID, RARITY_META, type EquippedLootVisual, type FrameId, type FxId, type LootRarity, type LootSocket, ANIMALS, MAPS, moverPos, sweeperPos, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
-import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./assets";
+import { animalParts, heads, props, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture } from "./assets";
 import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
 import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
@@ -64,8 +64,10 @@ export function mergeStatic(root: THREE.Object3D): THREE.Object3D {
     if (!m.isMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || (m as THREE.InstancedMesh).isInstancedMesh || Array.isArray(m.material) || !m.geometry.attributes.position) return;
     const g = m.geometry, names = Object.keys(g.attributes).sort().join(",");
     if (!g.boundingSphere) g.computeBoundingSphere();
-    const cc = g.boundingSphere!.center.clone().applyMatrix4(m.matrixWorld); // chia ô 20 m để mỗi lưới gộp vẫn bị cắt theo khung nhìn/bóng
-    const key = `${Math.floor(cc.x / 20)},${Math.floor(cc.z / 20)}|${matSig(m.material)}|${m.castShadow ? 1 : 0}|${names}|${g.index ? "i" : "n"}`;
+    const cc = g.boundingSphere!.center.clone().applyMatrix4(m.matrixWorld);
+    // Center the 128m cell on the arena origin so symmetric props share a batch.
+    const cell = m.material.name?.startsWith("pf-night-") ? "night" : `${Math.floor((cc.x + 64) / 128)},${Math.floor((cc.z + 64) / 128)}`;
+    const key = `${cell}|${matSig(m.material)}|${m.castShadow ? 1 : 0}|${names}|${g.index ? "i" : "n"}`;
     const ge = g.clone(); ge.applyMatrix4(m.matrixWorld);
     let e = groups.get(key); if (!e) groups.set(key, e = { mat: m.material, shadow: m.castShadow, geos: [] });
     e.geos.push(ge); dead.push(m);
@@ -109,9 +111,9 @@ export const BUB_W = 296, BUB_H = 128; // C6: canvas cố định cho bong bóng
 export function disposeTree(o: THREE.Object3D) {
   o.traverse((c) => {
     const m = c as THREE.Mesh;
-    if (m.geometry && !(m.geometry === COIN_GEO)) m.geometry.dispose();
+    if (m.geometry && m.geometry !== COIN_GEO && !m.geometry.userData?.shared) m.geometry.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-    for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) if (!x.userData.shared) x.dispose();
+    for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) if (!x.userData?.shared) x.dispose();
   });
 }
 
@@ -206,6 +208,7 @@ export interface AnimalView {
   stars: THREE.Mesh;
   ring: THREE.Mesh;
   body: THREE.Mesh;
+  animal: AnimalId;
   skin?: SkinId;
   flashUntil: number;
   model: ModelInstance | null;
@@ -228,6 +231,12 @@ export interface AnimalView {
   skillShield?: THREE.Mesh;
   skillShieldUntil?: number;
   fxRing?: THREE.Mesh;
+  sockets: Record<LootSocket, THREE.Group>;
+  equippedKey?: string;
+  equippedReq: number;
+  equippedVisual?: EquippedLootVisual | null;
+  equippedNode?: THREE.Object3D;
+  equippedAura?: THREE.Object3D;
 }
 
 export function makeLabel(text: string, color: string, frameId?: FrameId, avatarUrl?: string) {
@@ -694,6 +703,13 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
   const { group: fish, map: weapons } = makeWeaponModels();
   fish.visible = false;
   const model = articulated ? null : instantiate(animal);
+  const headSock = new THREE.Group();
+  const backSock = new THREE.Group();
+  const handSock = new THREE.Group();
+  const orbitSock = new THREE.Group();
+  orbitSock.position.set(0.85, 0.25, 0);
+  root.add(orbitSock);
+
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
     if (model.byClip) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // thú có xương: vẫn toon + skin như thú khối
@@ -702,17 +718,177 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
     fish.position.set(0.46, -0.18, 0.28);
     fish.rotation.set(0.55, 0, -0.22);
     root.add(fish);
+
+    const headBone = model.root.getObjectByName("head");
+    if (headBone) { headSock.position.set(0, 0.38, 0.02); headBone.add(headSock); }
+    else { headSock.position.set(0, 0.85, 0.02); model.root.add(headSock); }
+
+    const spineBone = model.root.getObjectByName("spine");
+    if (spineBone) { backSock.position.set(0, 0.14, -0.34); spineBone.add(backSock); }
+    else { backSock.position.set(0, 0.14, -0.34); model.root.add(backSock); }
+
+    const handBone = model.root.getObjectByName("shoulderR");
+    if (handBone) { handSock.position.set(-0.08, -0.24, 0.24); handSock.rotation.set(0.55, 0, -0.22); handBone.add(handSock); }
+    else { handSock.position.set(0.46, -0.18, 0.28); handSock.rotation.set(0.55, 0, -0.22); root.add(handSock); }
   } else {
     fish.position.set(0, -0.32, 0.14);
     fish.rotation.set(1.1, 0, 0);
     armR.add(fish);
+
+    headSock.position.set(0, 0.42, 0.02);
+    head.add(headSock);
+    backSock.position.set(0, 0.12, -0.38);
+    torso.add(backSock);
+    handSock.position.set(0, -0.32, 0.16);
+    handSock.rotation.set(1.1, 0, 0);
+    armR.add(handSock);
   }
+  const sockets: Record<LootSocket, THREE.Group> = {
+    head: headSock,
+    back: backSock,
+    orbit: orbitSock,
+    hand: handSock,
+  };
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
-    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, skin: skinId, frame: frameId, fx: fxId, avatar: avatarUrl, fxT: 0, flashUntil: 0, model, feet, fish, weapons,
+    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, animal, skin: skinId, frame: frameId, fx: fxId, avatar: avatarUrl, fxT: 0, flashUntil: 0, model, feet, fish, weapons,
+    sockets, equippedReq: 0,
     clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, divePrev: false, airT: 0 }, pose: newPose(), tgt: newPose(),
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };
+}
+
+const LOOT_GEM_GEO = new THREE.OctahedronGeometry(0.22, 0);
+const LOOT_AURA_GEO = new THREE.RingGeometry(0.22, 0.3, 20);
+const LOOT_NFT_CARD_GEO = new THREE.PlaneGeometry(0.44, 0.44);
+const LOOT_NFT_FRAME_GEO = new THREE.BoxGeometry(0.5, 0.5, 0.04);
+[LOOT_GEM_GEO, LOOT_AURA_GEO, LOOT_NFT_CARD_GEO, LOOT_NFT_FRAME_GEO].forEach((g) => (g.userData.shared = true));
+
+const LOOT_GEM_MAT: Record<LootRarity, THREE.MeshBasicMaterial> = {
+  common: new THREE.MeshBasicMaterial({ color: RARITY_META.common.color }),
+  uncommon: new THREE.MeshBasicMaterial({ color: RARITY_META.uncommon.color }),
+  rare: new THREE.MeshBasicMaterial({ color: RARITY_META.rare.color }),
+  epic: new THREE.MeshBasicMaterial({ color: RARITY_META.epic.color }),
+  legendary: new THREE.MeshBasicMaterial({ color: RARITY_META.legendary.color }),
+};
+const LOOT_AURA_MAT: Record<LootRarity, THREE.MeshBasicMaterial> = {
+  common: new THREE.MeshBasicMaterial({ color: RARITY_META.common.color, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+  uncommon: new THREE.MeshBasicMaterial({ color: RARITY_META.uncommon.color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }),
+  rare: new THREE.MeshBasicMaterial({ color: RARITY_META.rare.color, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+  epic: new THREE.MeshBasicMaterial({ color: RARITY_META.epic.color, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }),
+  legendary: new THREE.MeshBasicMaterial({ color: RARITY_META.legendary.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }),
+};
+Object.values(LOOT_GEM_MAT).forEach((m) => (m.userData.shared = true));
+Object.values(LOOT_AURA_MAT).forEach((m) => (m.userData.shared = true));
+
+const LOOT_SOCKET_SCALE: Record<LootSocket, number> = {
+  head: 0.48,
+  back: 0.68,
+  orbit: 0.42,
+  hand: 0.72,
+};
+
+function makeLootAura(rarity: LootRarity): THREE.Object3D {
+  const g = new THREE.Group();
+  const r1 = new THREE.Mesh(LOOT_AURA_GEO, LOOT_AURA_MAT[rarity]);
+  r1.rotation.x = Math.PI / 2;
+  g.add(r1);
+  if (rarity === "epic" || rarity === "legendary") {
+    const r2 = new THREE.Mesh(LOOT_AURA_GEO, LOOT_AURA_MAT[rarity]);
+    r2.scale.setScalar(1.22);
+    g.add(r2);
+  }
+  return g;
+}
+
+export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | undefined) {
+  const nextKey = eq ? `${eq.itemId}:${eq.rarity}:${eq.socket}` : "";
+  if (v.equippedKey === nextKey) return;
+  v.equippedKey = nextKey;
+  v.equippedVisual = eq ?? null;
+  const reqId = ++v.equippedReq;
+
+  if (v.equippedNode) {
+    v.equippedNode.parent?.remove(v.equippedNode);
+    disposeTree(v.equippedNode);
+    v.equippedNode = undefined;
+  }
+  if (v.equippedAura) {
+    v.equippedAura.parent?.remove(v.equippedAura);
+    disposeTree(v.equippedAura);
+    v.equippedAura = undefined;
+  }
+  if (!eq) return;
+
+  const sock = v.sockets[eq.socket] ?? v.sockets.orbit;
+  const aura = makeLootAura(eq.rarity);
+  sock.add(aura);
+  v.equippedAura = aura;
+
+  const def = ITEM_BY_ID[eq.itemId];
+  if (def?.category === "nft") {
+    const group = new THREE.Group();
+    const frame = new THREE.Mesh(LOOT_NFT_FRAME_GEO, LOOT_GEM_MAT[eq.rarity]);
+    const faceMat = LOOT_GEM_MAT[eq.rarity];
+    const front = new THREE.Mesh(LOOT_NFT_CARD_GEO, faceMat);
+    front.position.z = 0.025;
+    const back = new THREE.Mesh(LOOT_NFT_CARD_GEO, faceMat);
+    back.position.z = -0.025;
+    back.rotation.y = Math.PI;
+    group.add(frame, front, back);
+    sock.add(group);
+    v.equippedNode = group;
+    void loadNftTexture(eq.itemId).then((tex) => {
+      if (!tex || v.equippedReq !== reqId || v.rag?.dead) return;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+      front.material = mat;
+      back.material = mat;
+    });
+    return;
+  }
+
+  const cached = lootModels.get(eq.itemId);
+  if (cached) {
+    const clone = cached.clone(true);
+    clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
+    sock.add(clone);
+    v.equippedNode = clone;
+    return;
+  }
+
+  const placeholder = new THREE.Mesh(LOOT_GEM_GEO, LOOT_GEM_MAT[eq.rarity]);
+  sock.add(placeholder);
+  v.equippedNode = placeholder;
+
+  if (!lootModels.has(eq.itemId)) {
+    void loadLootModel(eq.itemId).then((tpl) => {
+      if (!tpl || v.equippedReq !== reqId || v.rag?.dead) return;
+      if (v.equippedNode) {
+        v.equippedNode.parent?.remove(v.equippedNode);
+        disposeTree(v.equippedNode);
+      }
+      const clone = tpl.clone(true);
+      clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
+      sock.add(clone);
+      v.equippedNode = clone;
+    });
+  }
+}
+
+export function animateEquippedLoot(v: AnimalView, time: number) {
+  if (!v.equippedVisual) return;
+  if (v.equippedVisual.socket === "orbit") {
+    const a = time * 1.9 + v.phase;
+    v.sockets.orbit.position.set(Math.cos(a) * 0.85, 0.25 + Math.sin(time * 2.6 + v.phase) * 0.14, Math.sin(a) * 0.85);
+    v.sockets.orbit.rotation.y = -a + time * 1.4;
+  }
+  if (v.equippedAura) {
+    v.equippedAura.rotation.z = time * 1.6;
+    if (v.equippedVisual.rarity === "epic" || v.equippedVisual.rarity === "legendary") {
+      const s = 1 + Math.sin(time * 4.2 + v.phase) * 0.08;
+      v.equippedAura.scale.setScalar(s);
+    }
+  }
 }
 
 (window as any).__makeAnimal = makeAnimal; // debug: dựng thú để chụp ảnh

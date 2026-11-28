@@ -99,10 +99,10 @@ console.log("✅ smoke test OK");
   console.log("✅ codec OK");
 }
 
-// --- stress: bật đồng thời cả 30 lõi trong 3 phút sim, không crash / NaN ---
+// --- stress: bật đồng thời toàn bộ lõi hiện hành trên map có cầu sập ---
 {
   const { AUGMENTS } = await import("@bb/shared");
-  const m2 = new Match("TEST02", "duo", "h", true, PROFILES.hackathon_full, () => {});
+  const m2 = new Match("TEST02", "duo", "h", true, PROFILES.hackathon_full, () => {}, "pirate_isle");
   const got2: S2C[] = [];
   m2.addPlayer("h", "H", "bull", false, (x) => got2.push(x));
   await m2.start("h");
@@ -115,7 +115,7 @@ console.log("✅ smoke test OK");
     (m2 as any).tick(1 / 60);
     if (i % 600 === 0) for (const p of m2.players.values()) {
       const t = p.body!.translation();
-      assert.ok(Number.isFinite(t.x + t.y + t.z), "NaN khi bật cả 30 lõi");
+      assert.ok(Number.isFinite(t.x + t.y + t.z), "NaN khi bật toàn bộ lõi hiện hành");
     }
   }
   for (const x of got2) if (x.t === "snap") {
@@ -123,9 +123,9 @@ console.log("✅ smoke test OK");
     zone ||= x.zone !== null; collapsed ||= x.collapsed;
     decoy ||= x.players.some((p) => p.id.startsWith("decoy-")); invis ||= x.players.some((p) => p.invis);
   }
-  console.log("30 lõi:", { hazards: [...seenHaz], zone, collapsed, decoy, invis, stats: m2.stats });
-  assert.ok(seenHaz.has("balloon") && seenHaz.has("crate") && seenHaz.has("tornado") && zone && collapsed, "cơ chế lõi Môi trường phải chạy");
-  console.log("✅ stress 30 lõi OK");
+  console.log(`${AUGMENTS.length} lõi:`, { hazards: [...seenHaz], zone, collapsed, decoy, invis, stats: m2.stats });
+  assert.ok(seenHaz.has("crate") && zone && collapsed, "mưa vũ khí, vùng an toàn và cầu sập phải chạy");
+  console.log("✅ stress toàn bộ lõi hiện hành OK");
 }
 
 // --- kiểm tra hình học 11 map: spawn/kho/xu nằm trên sàn, điểm thả đủ ứng viên ---

@@ -165,28 +165,34 @@ export class TreasureSystem {
     return true;
   }
 
-  /** Chuyền cho đồng đội phía trước trong 8m. Trả true nếu đã chuyền. */
+  /** Chuyền cho đồng đội gần nhất trong tầm (mọi hướng 360°, ưu tiên nhẹ đồng đội theo hướng nhìn). Trả true nếu đã chuyền. */
   pass(p: Player) {
     const t = this.byCarrier(p);
     const m = this.m;
     if (!t || t.state === "thrown" || t.kind === "heavy" || m.time < p.passCd) return false; // rương nặng không chuyền được
     const me = m.pos(p);
     const fx = Math.sin(p.input.yaw), fz = Math.cos(p.input.yaw);
-    let best: Player | null = null, bd = (OBJECTIVE.passRange * (passive(p.animal).passMul ?? 1) * m.teamStats[p.team].throwMul) ** 2;
+    const maxR = OBJECTIVE.passRange * (passive(p.animal).passMul ?? 1) * m.teamStats[p.team].throwMul;
+    const maxR2 = maxR * maxR;
+    let best: Player | null = null, bestScore = Infinity, bestDist = 0;
     for (const o of m.players.values()) {
       if (o === p || o.team !== p.team || !o.body || m.isDead(o) || m.isDazed(o) || o.treasure != null) continue;
       const ot = m.pos(o);
       const dx = ot.x - me.x, dz = ot.z - me.z;
-      const d = dx * dx + dz * dz;
-      if (d > bd || (dx * fx + dz * fz) / (Math.sqrt(d) || 1) < 0.5) continue;
-      best = o; bd = d;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > maxR2) continue;
+      const dist = Math.sqrt(d2);
+      const dot = dist > 0.01 ? (dx * fx + dz * fz) / dist : 1; // -1..1
+      // Mọi hướng 360° đều chuyền được; nếu có nhiều đồng đội cùng tầm thì ưu tiên nhẹ người gần hướng nhìn
+      const score = dist * (1 - 0.18 * dot);
+      if (score < bestScore) { best = o; bestScore = score; bestDist = dist; }
     }
     if (!best) return false;
     p.treasure = null;
     p.passCd = m.time + OBJECTIVE.passCooldownSec;
     t.carrier = null; t.state = "thrown";
     t.lockId = p.id; t.lockUntil = m.time + OBJECTIVE.dropLockSec;
-    t.flight = { from: [...t.p] as [number, number, number], to: best.id, t0: m.time, dur: Math.max(0.25, Math.sqrt(bd) / OBJECTIVE.passSpeed) };
+    t.flight = { from: [...t.p] as [number, number, number], to: best.id, t0: m.time, dur: Math.max(0.22, bestDist / OBJECTIVE.passSpeed) };
     this.ev({ k: "passed", team: p.team, by: p.id, p: t.p });
     p.mst.passes++;
     return true;

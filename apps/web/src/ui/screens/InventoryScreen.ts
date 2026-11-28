@@ -59,6 +59,32 @@ const itemImgHtml = (def: SolanaItemDef) =>
     ? `<img src="${def.img}" alt="${esc(def.name)}" draggable="false" />`
     : `<img data-glb="${def.glb}" alt="${esc(def.name)}" draggable="false" />`;
 
+const padSerial = (n: number) => String(n).padStart(3, "0");
+const ORIGIN_LABEL: Record<string, string> = {
+  crate: "Mở rương",
+  wheel: "Vòng quay",
+  stream_drop: "Stream Drop",
+  admin: "Admin",
+  market: "Chợ P2P",
+  auction: "Đấu giá",
+};
+
+export function provenanceHtml(p: {
+  serialNo?: number | null;
+  maxSupply?: number | null;
+  seasonId?: string;
+  origin?: string;
+  streamerTag?: string | null;
+}): string {
+  const serial = p.serialNo != null
+    ? `Serial #${padSerial(p.serialNo)}${p.maxSupply != null ? `/${p.maxSupply}` : ""} · ${esc(p.seasonId ?? "S1")}`
+    : "";
+  const org = p.origin ? (ORIGIN_LABEL[p.origin] ?? esc(p.origin)) : "";
+  const tag = p.streamerTag ? ` · @${esc(p.streamerTag)}` : "";
+  if (!serial && !org) return "";
+  return `<div class="inv-prov">${serial ? `<span class="inv-serial">${serial}</span>` : ""}${org ? `<small class="inv-origin${p.origin === "stream_drop" ? " stream" : ""}">${org}${tag}</small>` : ""}</div>`;
+}
+
 export function initInventory(a: InvActions) {
   actions = a;
 }
@@ -157,6 +183,7 @@ export function renderInventory() {
             </div>
             <div class="inv-thumb">${itemImgHtml(def)}</div>
             <b class="inv-name">${esc(def.name)}</b>
+            ${provenanceHtml(it)}
             <small class="inv-desc"><span>Sàn</span> ${formatSol(def.floorLamports)}</small>
             <div class="inv-act-row">
               ${it.listedId
@@ -276,6 +303,7 @@ export function playCsgoUnbox(crateId: string, instance: InvItemView, bonusSpins
       <div id="unboxResult" class="unbox-res hidden">
         <span class="rar-tag big" style="color:${rm.color}">${rm.name}</span>
         <h4>${esc(wonDef.name)}</h4>
+        ${provenanceHtml(instance)}
         <div class="small">Sàn ${formatSol(wonDef.floorLamports)}</div>
         ${bonusSpins > 0 ? `<div class="pill ok">${icon("star", 14)} +${bonusSpins} Vé quay</div>` : ""}
         <div class="row" style="justify-content:center;margin-top:8px">
@@ -310,7 +338,7 @@ export function playCsgoUnbox(crateId: string, instance: InvItemView, bonusSpins
 }
 
 /** Xoay vòng tròn đến đúng ô server roll (quay 9 vòng trong 7.2s kèm tiếng tíc chậm dần & bảng thông báo nhận thưởng) */
-export function playWheelSpin(slotIndex: number, rewardLabel: string, rarity: LootRarity) {
+export function playWheelSpin(slotIndex: number, rewardLabel: string, rarity: LootRarity, instance?: InvItemView) {
   invTab = "wheel";
   const disc = document.getElementById("luckyWheel");
   const resEl = document.getElementById("wheelRes");
@@ -370,6 +398,7 @@ export function playWheelSpin(slotIndex: number, rewardLabel: string, rarity: Lo
             <div style="display:grid;place-items:center;margin:8px 0">${vis}</div>
             <span class="rar-tag big" style="color:${rm.color}">${rm.name}</span>
             <h4>${esc(rewardLabel)}</h4>
+            ${instance ? provenanceHtml(instance) : ""}
             <div class="row" style="justify-content:center;margin-top:12px">
               <button type="button" class="ok" id="whClose">Nhận</button>
             </div>

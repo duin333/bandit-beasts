@@ -1,0 +1,16 @@
+{
+  "pane": {
+    "color": "#E0A579",
+    "intensity": 0.8,
+    "describe": "lantern burning in the crow's nest, seen through the glazed band and the shaft windows",
+    "albedo": "#1c6b84",
+    "findable": true
+  },
+  "doorway": {
+    "color": "#C9975C",
+    "intensity": 0.45,
+    "describe": "dim glow spilling out of the ladder hatch",
+    "albedo": "#2a2320",
+    "findable": true
+  }
+}

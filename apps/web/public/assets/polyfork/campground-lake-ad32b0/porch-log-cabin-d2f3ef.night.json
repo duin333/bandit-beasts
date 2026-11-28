@@ -1,0 +1,16 @@
+{
+  "glass": {
+    "color": "#ffc46b",
+    "intensity": 0.8,
+    "describe": "The four-light sash panes of both front windows: lamplight from inside the room.",
+    "albedo": "#38617b",
+    "findable": true
+  },
+  "globe": {
+    "color": "#ffd38a",
+    "intensity": 1,
+    "describe": "The porch lantern globe on its bracket beside the door.",
+    "albedo": "#dcaa42",
+    "findable": true
+  }
+}

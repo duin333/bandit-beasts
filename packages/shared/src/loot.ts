@@ -56,6 +56,22 @@ export const SOLANA_KEYS: Record<LootRarity, KeyDef> = {
 };
 
 export type LootCategory = "accessory" | "weapon_skin" | "armor" | "relic" | "nft";
+export type LootSocket = "head" | "back" | "orbit" | "hand";
+
+export const SEASON_ID = "S1" as const;
+export const MAX_SUPPLY = { nft: 50, legendary: 100, epic: 250 } as const;
+export const STREAM_DROP_DURATION_MS = 30_000;
+export const STREAM_DROP_COOLDOWN_SEC = 30;
+export const STREAM_DROP_MAX_PER_MATCH = 6;
+export const STREAM_DROP_DEFAULT_SLOTS = 10;
+
+export const CATEGORY_SOCKET: Record<LootCategory, LootSocket> = {
+  accessory: "head",
+  armor: "back",
+  relic: "orbit",
+  weapon_skin: "hand",
+  nft: "orbit",
+};
 
 export interface SolanaItemDef {
   id: string;
@@ -277,6 +293,16 @@ export const SOLANA_ITEMS: readonly SolanaItemDef[] = [
 
 export const ITEM_BY_ID: Record<string, SolanaItemDef> = Object.fromEntries(SOLANA_ITEMS.map((i) => [i.id, i]));
 
+export const itemSocket = (itemId: string): LootSocket =>
+  CATEGORY_SOCKET[ITEM_BY_ID[itemId]?.category ?? "relic"] ?? "orbit";
+
+export function itemMaxSupply(def: SolanaItemDef): number | null {
+  if (def.category === "nft") return MAX_SUPPLY.nft;
+  if (def.rarity === "legendary") return MAX_SUPPLY.legendary;
+  if (def.rarity === "epic") return MAX_SUPPLY.epic;
+  return null;
+}
+
 export const ITEMS_BY_CRATE: Record<string, SolanaItemDef[]> = Object.fromEntries(
   SOLANA_CRATES.map((c) => [c.id, SOLANA_ITEMS.filter((i) => i.crateId === c.id)]),
 );
@@ -332,15 +358,22 @@ export function rollWinCrate(rand = Math.random): CrateDef {
   return pool[Math.floor(rand() * pool.length)] ?? SOLANA_CRATES[0];
 }
 
-/** Roll kết quả mở 1 rương — chỉ roll trong đúng 15 món riêng của rương đó */
-export function rollCrateOpen(crateId: string, rand = Math.random): { item: SolanaItemDef; bonusSpins: number } {
+/** Roll kết quả mở 1 rương — chỉ roll trong đúng các món khả dụng của rương đó, giữ nguyên tỷ lệ độ hiếm */
+export function rollCrateOpenFrom(
+  crateId: string,
+  allowedItemIds?: Set<string>,
+  rand = Math.random,
+): { item: SolanaItemDef; bonusSpins: number } {
   const crate = CRATE_BY_ID[crateId] ?? SOLANA_CRATES[0];
-  const crateItems = ITEMS_BY_CRATE[crate.id] ?? SOLANA_ITEMS.slice(0, 15);
+  const allCrateItems = ITEMS_BY_CRATE[crate.id] ?? SOLANA_ITEMS.slice(0, 15);
+  const crateItems = allowedItemIds ? allCrateItems.filter((i) => allowedItemIds.has(i.id)) : allCrateItems;
+  if (!crateItems.length) throw new Error("CRATE_EXHAUSTED");
   const odds = CRATE_ODDS[crate.rarity];
-  const total = RARITY_ORDER.reduce((s, r) => s + odds[r], 0);
+  const availRarities = RARITY_ORDER.filter((r) => crateItems.some((i) => i.rarity === r));
+  const total = availRarities.reduce((s, r) => s + odds[r], 0);
   let x = rand() * total;
-  let rarity: LootRarity = crate.rarity;
-  for (const r of RARITY_ORDER) {
+  let rarity: LootRarity = availRarities[0] ?? crate.rarity;
+  for (const r of availRarities) {
     x -= odds[r];
     if (x <= 0) { rarity = r; break; }
   }
@@ -349,6 +382,11 @@ export function rollCrateOpen(crateId: string, rand = Math.random): { item: Sola
   const item = pool[Math.floor(rand() * pool.length)] ?? crateItems[0];
   const bonusSpins = rand() < crate.spinChance ? crate.spinQty : 0;
   return { item, bonusSpins };
+}
+
+/** Roll kết quả mở 1 rương — chỉ roll trong đúng 15 món riêng của rương đó */
+export function rollCrateOpen(crateId: string, rand = Math.random): { item: SolanaItemDef; bonusSpins: number } {
+  return rollCrateOpenFrom(crateId, undefined, rand);
 }
 
 export function rollLuckyWheel(rand = Math.random): { index: number; slot: WheelSlot } {

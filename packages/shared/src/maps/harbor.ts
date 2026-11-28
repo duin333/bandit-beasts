@@ -1,7 +1,32 @@
-// 1 · Cảng Cá Hoàng Hôn — Bến cảng rộng quanh đảo hải đăng 2 tầng, container xếp tầng & xe tải tuần tra.
-import { baseSets, defineMap, HALF_PI_ as HP, slab, stairs, stand, sym4, sym4p, sym4s, sym4z } from "../mapkit";
+// 1 · Cảng Cá Hoàng Hôn — Bến cảng rộng quanh tháp hải đăng trung tâm, container 2 tầng, bệ nâng & xe tải tuần tra.
+import { baseSets, defineMap, HALF_PI_ as HP, pfDecor, pfSolid, slab, splitPf, sym4Pf, sym4p, sym4s, sym4z } from "../mapkit";
 
-const CONT_A = "water/cargo-container-a", CONT_B = "water/cargo-container-b", CONT_C = "water/cargo-container-c";
+const CONT = "pf/chrome-arcology-transit-kit-87a0e1/modular-freight-container-412fd5";
+
+const SOLIDS = splitPf([
+  // Tháp hải đăng trung tâm
+  pfSolid("pf/coast-and-boardwalk-d883fd/lifeguard-tower-183c37", 0, 0, 0),
+  // Container 2 tầng đối xứng 4 góc (chừa hành lang sạch quanh mover x=±26)
+  ...sym4Pf(pfSolid(CONT, -16, 0, -17, { ry: HP })),
+  ...sym4Pf(pfSolid(CONT, -16, 0, -15, { ry: HP })),
+  ...sym4Pf(pfSolid(CONT, -16, 2.0, -16, { ry: HP })),
+  ...sym4Pf(pfSolid(CONT, -34, 0, -16)),
+  ...sym4Pf(pfSolid(CONT, -16, 0, -34, { ry: HP })),
+  // Nhà ven cảng & vật chắn tầm nhìn (lớp L1 22–26m, L2 chicane 31–32m, L3 cổng căn cứ 40m & cánh)
+  ...sym4Pf(pfSolid("pf/coast-and-boardwalk-d883fd/beach-cafe-kiosk-9e8f6d", -38, 0, -26, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/coast-and-boardwalk-d883fd/harbour-master-s-hut-226f34", -26, 0, -38)),
+  ...sym4Pf(pfSolid("pf/warehouse-and-logistics-activity-f7e79d/ibc-tote-88385a", -11.5, 0, -23, { kind: "crate", s: 1.5 })),
+  ...sym4Pf(pfSolid("pf/warehouse-and-logistics-activity-f7e79d/stretch-wrapped-pallet-load-b4169b", -23, 0, -12, { ry: HP, kind: "crate", s: 1.5 })),
+  ...sym4Pf(pfSolid(CONT, -19, 0, -26.5, { ry: HP })),
+  ...sym4Pf(pfSolid(CONT, -27, 0, -18.5)),
+  ...sym4Pf(pfSolid("pf/chrome-arcology-transit-kit-87a0e1/composite-supply-crate-1547cb", -28.5, 0, -28.5, { kind: "crate", s: 1.6 })),
+  ...sym4Pf(pfSolid("pf/warehouse-and-logistics-activity-f7e79d/ibc-tote-88385a", -40, 0, -8, { kind: "crate", s: 1.5 })),
+  ...sym4Pf(pfSolid("pf/warehouse-and-logistics-activity-f7e79d/pedestrian-safety-barrier-run-2afeca", -11, 0, -42, { kind: "wall", s: 1.5 })),
+  // Tường chắn biển & rào góc cảng (chừa rộng 4 hành lang biên cho fence.test 4/4)
+  ...sym4Pf(pfSolid("pf/coast-and-boardwalk-d883fd/sea-wall-run-91e459", -50, 0, -34, { ry: HP, kind: "wall" })),
+  ...sym4Pf(pfSolid("pf/coast-and-boardwalk-d883fd/sea-wall-run-91e459", -34, 0, -50, { kind: "wall" })),
+  ...sym4Pf(pfSolid("pf/warehouse-and-logistics-activity-f7e79d/pedestrian-safety-barrier-run-2afeca", -48, 0, -24, { ry: HP, kind: "wall", s: 1.5 })),
+]);
 
 export const HARBOR = defineMap({
   id: "harbor_sunset",
@@ -10,48 +35,30 @@ export const HARBOR = defineMap({
   half: 56,
   sky: "morning",
   below: "water",
+  keepCenter: true,
   boxes: [
     // Mặt bến cảng liền mạch rộng rãi, bao quanh bởi biển
     slab("dock", 0, 0, 108, 108, 0, 2),
-    // Đảo Hải Đăng trung tâm 2 tầng
-    stand("platform", 0, 0, 18, 18, 1.6, 0),
-    stand("block", 0, 0, 3.8, 3.8, 11.5, 1.6, { m: "pirate/tower-complete-large" }),
-    ...stairs(0, -12, "z", 1, 5.6, 4, 0.4, 0.75, 0, "stair", { c: "#c29263" }).flatMap(sym4),
-    // Container xếp tạo hành lang & tầng 2 leo bằng bệ bật
-    ...sym4(stand("block", -15, -15, 6.4, 3.2, 2.6, 0, { m: CONT_A })),
-    ...sym4(stand("block", -15, -15, 6.0, 2.8, 2.4, 2.6, { m: CONT_C })),
-    ...sym4(stand("block", -36, -16, 3.2, 6.4, 2.6, 0, { m: CONT_B, ry: HP })),
-    ...sym4(stand("block", -16, -36, 6.4, 3.2, 2.6, 0, { m: CONT_A })),
-    // Sạp chợ cá ven bến
-    ...sym4(stand("block", -38, -28, 2.4, 3.2, 1.2, 0, { m: "fantasy/stall-red" })),
-    ...sym4(stand("block", -28, -38, 3.2, 2.4, 1.2, 0, { m: "fantasy/stall", ry: HP })),
-    // Thùng gỗ & tường chắn lưng két
-    ...sym4(stand("crate", -12, -24, 2, 2, 1.5)),
-    ...sym4(stand("crate", -24, -12, 2, 2, 1.5)),
-    ...sym4(stand("wall", -49, -39, 1.1, 8, 2.2, 0, { c: "#6b4f35" })),
-    ...sym4(stand("wall", -39, -49, 8, 1.1, 2.2, 0, { c: "#6b4f35" })),
+    ...SOLIDS.boxes,
   ],
   props: [
-    // Đội tàu hàng & thuyền buồm ngoài khơi
-    { a: "water/ship-cargo-a", p: [0, -3.4, -74], h: 8.5, ry: 0.1 },
-    { a: "water/ship-cargo-b", p: [0, -3.4, 74], h: 8.5, ry: 3.2 },
-    { a: "water/ship-cargo-b", p: [-74, -3.4, 4], h: 8.5, ry: 1.6 },
-    { a: "water/ship-cargo-a", p: [74, -3.4, -4], h: 8.5, ry: -1.5 },
-    ...sym4p({ a: "water/boat-tug-a", p: [-64, -3.4, -44], h: 5, ry: 0.6 }),
-    ...sym4p({ a: "water/boat-fishing-small", p: [-60, -3.4, -20], h: 4.5, ry: 1.2 }),
-    ...sym4p({ a: "water/boat-sail-a", p: [-66, -3.4, 22], h: 7, ry: 0.4 }),
-    ...sym4p({ a: "water/buoy-flag", p: [-58, -3, -10], h: 3 }),
-    ...sym4p({ a: "water/buoy", p: [-58, -3, -34], h: 3 }),
-    ...sym4p({ a: "nature/rock_tallC", p: [-65, -3.5, -60], h: 7.5 }),
-    ...sym4p({ a: "water/cargo-pile-a", p: [-50, 0, -20], h: 2.5, ry: HP }),
-    ...sym4p({ a: "water/cargo-pile-b", p: [-20, 0, -50], h: 2.5 }),
-    ...sym4p({ a: "pirate/barrel", p: [-45, 0, -31], h: 1.3 }),
-    ...sym4p({ a: "fantasy/lantern", p: [-10, 1.6, -10], h: 3.2 }),
-    ...sym4p({ a: "survival/fish-large", p: [-38, 1.2, -28], s: 4 }),
-    ...sym4p({ a: "survival/campfire-fishing-stand", p: [-42, 0, -14], h: 2.2 }),
+    ...SOLIDS.props,
+    // Đội tàu hàng & sà lan ngoài khơi
+    ...sym4p(pfDecor("pf/pirate-cove-2ebea4/dock-cargo-barge-69dc4b", 0, -3.1, -64, { ry: HP })),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/small-fishing-boat-4ac0e3", -62, -3.1, -18, { ry: 0.2 })),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/rowing-dinghy-022673", -58, -3.1, 18, { ry: 0.6 })),
+    ...sym4p(pfDecor("pf/pirate-cove-2ebea4/sea-stack-369791", -62, -3.3, -58, { s: 1.5 })),
+    // Đèn cảng, cọc neo, bẫy tôm & pallet trang trí (0 collider)
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/seafront-lamp-post-28bada", -10, 0, -10)),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/seafront-lamp-post-28bada", -32, 0, -32)),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/mooring-bollard-2d4bc9", -52, 0, -14)),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/mooring-bollard-2d4bc9", -14, 0, -52)),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/lobster-pot-stack-d870f0", -41, 0, -26, { s: 1.8 })),
+    ...sym4p(pfDecor("pf/coast-and-boardwalk-d883fd/net-pile-0bd489", -46, 0, -16)),
+    ...sym4p(pfDecor("pf/warehouse-and-logistics-activity-f7e79d/timber-eur-pallet-a1f655", -19, 0, -16)),
   ],
   zones: [
-    ...sym4z({ k: "pad", c: [-15, -10.5], size: [2.4, 2.4], y: [-0.5, 0.8], v: [0, 12, 0] }),
+    ...sym4z({ k: "pad", c: [-16, -11.5], size: [2.4, 2.4], y: [-0.5, 0.8], v: [0, 12, 0] }),
     ...sym4z({ k: "pad", c: [-31, -16], size: [2.4, 2.4], y: [-0.5, 0.8], v: [0, 11.5, 0] }),
   ],
   // Bệ nâng container di động trên cao nối giữa các cụm container
@@ -61,7 +68,7 @@ export const HARBOR = defineMap({
     { size: [5, 0.7, 5], from: [-8, 2.3, -26], to: [8, 2.3, -26], period: 9, phase: 0.25, c: "#d99b52" },
     { size: [5, 0.7, 5], from: [8, 2.3, 26], to: [-8, 2.3, 26], period: 9, phase: 0.75, c: "#d99b52" },
   ],
-  sweepers: sym4s({ a: "car/truck", size: [4.7, 1.9, 2.4], from: [-42, -32.5], to: [42, -32.5], y: 0, period: 17, phase: 0, ry: HP }),
+  sweepers: sym4s({ a: "pf/chrome-arcology-transit-kit-87a0e1/boxy-delivery-van-a3ceae", size: [2.04, 2.9, 6.0], from: [-42, -32.5], to: [42, -32.5], y: 0, period: 17, phase: 0 }),
   ...baseSets({ v: 44, s: 38, lane: 18, side: 38 }),
   allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "quake", "big_head", "low_grav"],
   theme: { sky: "#f6a46b", fog: "#f6a46b", water: "#2a7ab5", colors: { dock: "#a8794f", platform: "#e0b25a", crate: "#c9783a", wall: "#6c8ea8", block: "#7d8ea0", bridge: "#9a6c42" } },

@@ -290,16 +290,22 @@
   #tutor .tut-dots i.on { @apply bg-brand-yellow; }
   #tutor .tut-skip { @apply pointer-events-auto mt-1.5 min-h-[30px] text-[12px] opacity-85; }
 
-  #replayBar { @apply fixed left-1/2 bottom-3.5 -translate-x-1/2 z-[60] w-[min(920px,96vw)] bg-[#0b1020]/90 border border-white/20 rounded-xl px-3.5 pt-2.5 pb-3.5 text-white text-[13px]; }
-  .rp-row { @apply flex gap-2.5 items-center; }
-  .rp-row input[type=range] { @apply flex-1; }
-  .rp-row button { @apply min-h-[32px]; }
-  .rp-t { @apply tabular-nums min-w-[86px] text-right; }
-  .rp-speeds { @apply inline-flex gap-1; }
+  #replayBar {
+    @apply fixed left-1/2 bottom-3.5 -translate-x-1/2 z-[60] w-[min(860px,95vw)] bg-[#0b1020]/92 border border-white/20 rounded-2xl px-4 py-3 text-white text-[13px] flex flex-col gap-2 shadow-2xl;
+    backdrop-filter: blur(8px);
+  }
+  .rp-seek-row { @apply flex gap-3 items-center w-full; }
+  .rp-seek-row input[type=range] { @apply flex-1 min-w-[120px] accent-brand-yellow cursor-pointer; }
+  .rp-ctrl-row { @apply flex flex-wrap gap-2 items-center justify-between w-full; }
+  .rp-acts { @apply flex flex-wrap gap-1.5 items-center; }
+  #replayBar button { @apply min-h-[34px] px-2.5 pb-0.5 text-[12.5px] shrink-0; border-width: 6px 6px 8px; border-image-width: 6px 6px 8px; }
+  .rp-t { @apply tabular-nums min-w-[92px] text-right font-bold text-white/90 shrink-0; }
+  .rp-speeds { @apply inline-flex flex-wrap gap-1 items-center; }
   .rp-speeds button { @apply min-h-[32px] px-2 pb-0.5 text-[12px]; border-width: 5px; }
   .rp-speeds button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
-  .rp-marks { @apply flex flex-wrap gap-1 mt-1.5 max-h-16 overflow-auto; }
-  .rp-mark { @apply text-[11px] px-2 py-0.5 rounded-full bg-[#223] border border-white/20 text-white; }
+  .rp-marks { @apply flex flex-wrap gap-1.5 max-h-16 overflow-auto pt-1 border-t border-white/10; }
+  .rp-marks:empty { display: none; }
+  .rp-mark { @apply text-[11px] px-2.5 py-0.5 rounded-full bg-[#1e293b] border border-white/25 text-white cursor-pointer hover:bg-[#334155]; }
   .rp-mark[data-k=steal] { border-color: #ff5a5f; }
   .rp-mark[data-k=sold] { border-color: #ffd23f; }
   .rp-mark[data-k=bounty] { border-color: #b05aff; }
@@ -314,13 +320,17 @@
 
   /* Top Broadcast Strip (Fan + Hype + Trạng thái rương gọn 1 hàng dưới #timer) */
   .sp-top {
-    @apply absolute top-[64px] left-1/2 -translate-x-1/2 flex items-center gap-3 px-3.5 py-1 text-ink max-w-[min(680px,70vw)];
+    @apply absolute top-[64px] left-1/2 -translate-x-1/2 flex items-center gap-3 px-3.5 py-1 text-ink max-w-[min(780px,78vw)] pointer-events-auto;
     border-style: solid; border-width: 7px 8px 10px;
     border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 7px 8px 10px stretch;
   }
-  .sp-fan, .sp-hype { @apply flex gap-1.5 items-center shrink-0 text-[12.5px]; }
+  .sp-fan, .sp-hype { @apply flex gap-1.5 items-center shrink-0 text-[12.5px] cursor-help; }
   .sp-hype i { @apply block w-[96px] h-3 rounded-full bg-black/20 overflow-hidden; }
   .sp-hype u { @apply block h-full w-0 transition-[width] duration-300; background: linear-gradient(90deg, #ff9f1c, #ff3d6e); }
+  .sp-hype b { @apply tabular-nums text-[12px] text-[#c1121f]; }
+  .sp-hype-hint { @apply text-[10.5px] font-bold text-ink2 opacity-85; }
+  .sp-hype.hot i { box-shadow: 0 0 10px rgba(255, 61, 110, 0.7); }
+  .sp-hype.hot .sp-hype-hint { @apply text-[#c1121f] opacity-100; }
   .sp-top .sp-info { @apply text-[12px] text-ink2 border-l border-black/15 pl-2.5 truncate; border-image: none; background: none; }
 
   /* Cột Dự đoán bên phải (chừa trọn khoảng trống cho #minimap 160px ở góc dưới phải) */
@@ -416,11 +426,62 @@
     transition: opacity 0.45s ease, transform 0.45s ease;
   }
   .donate-alert.out { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
-  .donate-alert .da-top { @apply flex items-center gap-2 text-[15px] font-extrabold tracking-tight; }
-  .donate-alert .da-top b { color: #ffd23f; }
+  .donate-alert .da-top { @apply flex items-center gap-2 text-[15px] font-extrabold tracking-tight max-w-full; }
+  .donate-alert .da-top b { color: #ffd23f; @apply max-w-[180px] truncate inline-block; }
   .donate-alert .da-top span { @apply text-[#7ef9c6]; }
   .donate-alert .da-msg { @apply text-[13.5px] font-semibold text-white/95; }
   @keyframes daPop { from { opacity: 0; transform: translate(-50%, -18px) scale(0.88); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+  /* ---- Hiệu ứng nhận diện Sự kiện Hỗn loạn toàn màn hình (#eventFxOverlay) ---- */
+  #eventFxOverlay { @apply fixed inset-0 pointer-events-none z-[7] overflow-hidden; }
+  #eventFxOverlay.hidden { display: none; }
+  .evfx-vignette { @apply absolute inset-0 transition-all duration-500; }
+  #eventFxOverlay.ev-wind .evfx-vignette { box-shadow: inset 0 0 90px rgba(125, 211, 252, 0.55); }
+  #eventFxOverlay.ev-quake .evfx-vignette { box-shadow: inset 0 0 95px rgba(217, 119, 6, 0.55); animation: evPulse 0.65s ease-in-out infinite; }
+  #eventFxOverlay.ev-ice .evfx-vignette { box-shadow: inset 0 0 110px rgba(186, 230, 253, 0.78), inset 0 0 28px rgba(56, 189, 248, 0.65); }
+  #eventFxOverlay.ev-grav .evfx-vignette { box-shadow: inset 0 0 100px rgba(168, 85, 247, 0.55); animation: evPulse 1.6s ease-in-out infinite; }
+  #eventFxOverlay.ev-turbo .evfx-vignette { box-shadow: inset 0 0 95px rgba(250, 204, 21, 0.55); animation: evPulse 0.5s ease-in-out infinite; }
+  #eventFxOverlay.ev-kb .evfx-vignette { box-shadow: inset 0 0 100px rgba(244, 63, 94, 0.6); animation: evPulse 0.8s ease-in-out infinite; }
+  #eventFxOverlay.ev-fog .evfx-vignette { box-shadow: inset 0 0 130px rgba(203, 213, 225, 0.65); }
+  #eventFxOverlay.ev-big .evfx-vignette { box-shadow: inset 0 0 80px rgba(244, 114, 182, 0.42); }
+  #eventFxOverlay.ev-foam .evfx-vignette { box-shadow: inset 0 0 80px rgba(56, 189, 248, 0.42); }
+  #eventFxOverlay.ev-gold .evfx-vignette { box-shadow: inset 0 0 95px rgba(251, 191, 36, 0.55); }
+
+  .evfx-streaks { @apply absolute inset-0 hidden; }
+  #eventFxOverlay.ev-wind .evfx-streaks, #eventFxOverlay.ev-turbo .evfx-streaks { display: block; }
+  .evfx-streaks i {
+    position: absolute; left: -35%; height: 3px; width: 32%; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.85), transparent);
+    animation: evWindSweep 0.9s linear infinite;
+  }
+  #eventFxOverlay.ev-turbo .evfx-streaks i {
+    background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.85), transparent);
+    animation-duration: 0.55s;
+  }
+  .evfx-streaks i:nth-child(1) { top: 14%; animation-delay: 0s; }
+  .evfx-streaks i:nth-child(2) { top: 28%; animation-delay: 0.25s; width: 26%; }
+  .evfx-streaks i:nth-child(3) { top: 44%; animation-delay: 0.5s; width: 38%; }
+  .evfx-streaks i:nth-child(4) { top: 62%; animation-delay: 0.15s; width: 28%; }
+  .evfx-streaks i:nth-child(5) { top: 76%; animation-delay: 0.4s; width: 34%; }
+  .evfx-streaks i:nth-child(6) { top: 88%; animation-delay: 0.65s; width: 24%; }
+
+  .evfx-banners { @apply absolute top-[106px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 max-w-[92vw]; }
+  .evfx-pill {
+    @apply flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0b1020]/82 text-white border border-white/25 shadow-lg text-[12.5px] whitespace-nowrap;
+    backdrop-filter: blur(4px);
+  }
+  .evfx-pill .evfx-emo { @apply text-[15px]; }
+  .evfx-pill b { @apply font-black tracking-wide text-[#ffd166]; }
+  .evfx-pill .evfx-desc { @apply text-white/85 font-semibold hidden sm:inline; }
+  .evfx-pill .evfx-sec { @apply not-italic font-black tabular-nums px-1.5 py-0.5 rounded-full bg-white/15 text-[11.5px]; }
+  .evfx-pill.ev-wind { border-color: #38bdf8; }
+  .evfx-pill.ev-quake { border-color: #f59e0b; }
+  .evfx-pill.ev-ice { border-color: #7dd3fc; }
+  .evfx-pill.ev-grav { border-color: #c084fc; }
+  .evfx-pill.ev-turbo { border-color: #facc15; }
+  .evfx-pill.ev-kb { border-color: #fb7185; }
+  @keyframes evPulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes evWindSweep { 0% { transform: translateX(0) skewX(-18deg); opacity: 0; } 20% { opacity: 0.9; } 80% { opacity: 0.8; } 100% { transform: translateX(460%) skewX(-18deg); opacity: 0; } }
 
   #netstats { @apply fixed bottom-1 left-1 z-50 font-mono text-[10.5px] bg-black/70 px-2 py-0.5 rounded-md pointer-events-none max-w-[calc(100vw-10px)] whitespace-nowrap overflow-hidden text-ellipsis; }
   body:has(#netstats:not(.hidden)) .screen.scr-hub { padding-bottom: max(30px, calc(env(safe-area-inset-bottom) + 26px)) !important; }

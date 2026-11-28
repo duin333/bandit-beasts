@@ -87,9 +87,10 @@ export function openReplay(gs: GameScene, data: ReplayData, onExit: () => void):
   let follow = 0;
   const setFollow = () => { const l = ids(); gs.followOverride = l.length ? l[((follow % l.length) + l.length) % l.length] : null; };
   const bar = document.createElement("div"); bar.id = "replayBar";
-  bar.innerHTML = `<div class="rp-row"><button data-a="play" data-pause>Tạm dừng</button><input type="range" min="0" max="1000" value="0" data-a="seek"><span class="rp-t">0:00</span>
-    <div class="rp-speeds" data-a="speeds">${[0.25, 0.5, 1, 2, 4].map((v) => `<button type="button" data-spd="${v}" class="${v === 1 ? "on" : ""}">${v}×</button>`).join("")}</div>
-    <button data-a="who">Đổi góc</button><button data-a="free">Camera tự do</button><button data-a="clip"><span>Quay clip 10s</span></button><button data-a="exit">Thoát</button></div><div class="rp-marks"></div>`;
+  bar.innerHTML = `<div class="rp-seek-row"><button type="button" class="primary" data-a="play" data-pause>Tạm dừng</button><input type="range" min="0" max="1000" value="0" data-a="seek"><span class="rp-t">0:00</span></div>
+    <div class="rp-ctrl-row"><div class="rp-speeds" data-a="speeds">${[0.25, 0.5, 1, 2, 4].map((v) => `<button type="button" data-spd="${v}" class="${v === 1 ? "on" : ""}">${v}×</button>`).join("")}</div>
+    <div class="rp-acts"><button type="button" data-a="who">Đổi góc</button><button type="button" data-a="free">Camera tự do</button><button type="button" data-a="clip"><span>Quay clip 10s</span></button><button type="button" class="danger" data-a="exit">Thoát</button></div></div>
+    <div class="rp-marks"></div>`;
   document.body.appendChild(bar);
   const q = <T extends HTMLElement>(a: string) => bar.querySelector<T>(`[data-a="${a}"]`)!;
   const seek = q<HTMLInputElement>("seek"), tEl = bar.querySelector<HTMLElement>(".rp-t")!;

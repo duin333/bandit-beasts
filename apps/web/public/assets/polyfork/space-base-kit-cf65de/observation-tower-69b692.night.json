@@ -1,0 +1,16 @@
+{
+  "glass": {
+    "color": "#9df4fa",
+    "intensity": 0.8,
+    "describe": "station lighting through the full cupola glazing band; cool white-cyan, a broad room glow rather than a hard lamp",
+    "albedo": "#4fc4cc",
+    "findable": true
+  },
+  "port": {
+    "color": "#ffd9a0",
+    "intensity": 0.6,
+    "describe": "warm airlock interior light through the small door porthole",
+    "albedo": "#1d1e26",
+    "findable": true
+  }
+}

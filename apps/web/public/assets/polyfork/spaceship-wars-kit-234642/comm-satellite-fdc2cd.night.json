@@ -1,0 +1,23 @@
+{
+  "lampGreen": {
+    "color": "#6ad48c",
+    "intensity": 0.9,
+    "describe": "green bus-healthy telltale in the front light housings",
+    "albedo": "#638e6e",
+    "findable": true
+  },
+  "lampRed": {
+    "color": "#ff5a4a",
+    "intensity": 0.9,
+    "describe": "red fault telltale in the front light housings",
+    "albedo": "#8d5f59",
+    "findable": true
+  },
+  "beacon": {
+    "color": "#ffb84a",
+    "intensity": 1,
+    "describe": "amber collision beacon on the roof",
+    "albedo": "#9b8779",
+    "findable": true
+  }
+}

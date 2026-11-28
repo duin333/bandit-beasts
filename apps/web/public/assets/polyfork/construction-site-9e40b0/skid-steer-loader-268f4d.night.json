@@ -1,0 +1,16 @@
+{
+  "lamp": {
+    "color": "#F2F7FF",
+    "intensity": 1,
+    "describe": "the two work lamps under the front lip of the cage roof, burning hard cold work-white over the bucket",
+    "albedo": "#f2f7ff",
+    "findable": true
+  },
+  "beacon": {
+    "color": "#FFC24A",
+    "intensity": 0.7,
+    "describe": "the faceted beacon dome on the cage roof and the two tail lenses low on the back of the engine hood, glowing the kit's one warning amber",
+    "albedo": "#ef6a1e",
+    "findable": true
+  }
+}

@@ -1,6 +1,7 @@
 // Từ điển giao diện: khoá = câu tiếng Việt gốc (đúng như trong code/HTML); cột: en | zh | ja | ko.
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
+Đã gộp vật phẩm & rương từ phiên xem vào ví! | Items and crates from your viewing session have been merged into your wallet! | 观看期间的物品和宝箱已合并到你的钱包！ | 視聴セッションのアイテムとクレートをウォレットに統合しました！ | 시청 세션의 아이템과 상자가 지갑에 통합되었습니다!
 Vào chơi | Play | 开始游戏 | プレイ | 플레이
 Hướng dẫn | Guide | 指南 | ガイド | 가이드
 Tìm phòng | Find room | 查找房间 | ルーム検索 | 방 찾기
@@ -1405,4 +1406,14 @@ Admin Mode: Đã cấp full Thú, Skin, Khung, FX, Rương, Chìa, Vé quay & 15
 Bạn đúng! | You won! | 猜对了！ | 的中！ | 적중!
 Chưa đúng | Missed | 没猜中 | ハズレ | 빗나감
 Đang ôm rương | Carrying chest | 正在搬箱 | 宝箱運搬中 | 상자 운반 중
+100% → Sự kiện | 100% → Event | 100% → 触发事件 | 100%→イベント | 100% → 이벤트
+Điểm Fan dùng để Phá Sân miễn phí hoặc đặt Dự đoán (+12/phút xem · +3 mỗi lần Cổ vũ) | Fan Points are used for Free Chaos & Predictions (+12/min watching · +3 per Cheer) | 粉丝积分可用于免费捣乱与竞猜（观战每分钟 +12 · 每次助威 +3） | ファンPtは無料カオスや予想に使用（視聴毎分+12・応援+3） | 팬 포인트는 무료 난장판 및 예측에 사용됩니다(시청 분당 +12 · 응원 +3)
+Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh | Reaching 100% Hype automatically triggers a Chaos Event! Click Cheer or Boost Hype to fill it faster | 热度条达到 100% 将自动触发混乱事件！点击助威或充能热度可快速攒满 | Hypeが100%になるとカオスイベントが自動発動！応援やブーストで加速 | Hype가 100%에 도달하면 혼돈 이벤트가 자동 발동됩니다! 응원이나 부스트로 채우세요
+Gió lốc cực mạnh! | Fierce whirlwind gust! | 强旋风来袭！ | 猛烈な突風発生！ | 강력한 회오리 돌풍!
+Thông tin phòng | Room Info | 房间信息 | ルーム情報 | 방 정보
+Luật chơi & Nhân vật | Match Rules & Beast | 规则与角色 | ルール＆キャラクター | 규칙 및 캐릭터
+Thú đang chọn | Selected Beast | 当前动物 | 選択中の動物 | 선택된 동물
+Bản đồ sẽ được chọn & bình chọn trong phòng chờ | Maps are picked & voted on inside the lobby | 地图将在大厅中选择与投票 | マップはロビーで選択・投票します | 맵은 로비에서 선택 및 투표합니다
+Bản đồ sẽ được bình chọn khi vào trận | Map will be voted on when match starts | 开局时将投票选择地图 | 試合開始時にマップ投票を行います | 경기 시작 시 맵 투표를 진행합니다
+Chọn sẵn bản đồ | Pre-select map | 预选地图 | マップを事前選択 | 맵 미리 선택
 `;

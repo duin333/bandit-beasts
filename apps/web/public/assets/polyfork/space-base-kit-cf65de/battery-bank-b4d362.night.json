@@ -1,0 +1,9 @@
+{
+  "glow": {
+    "color": "#d6fffa",
+    "intensity": 1,
+    "describe": "charge-level indicator strip burning near-white cyan; the whole bar lights, and at a charge below 1.0 only the filled portion exists as geometry, so the unfilled remainder of the slot correctly stays dark",
+    "albedo": "#7fe9e0",
+    "findable": true
+  }
+}

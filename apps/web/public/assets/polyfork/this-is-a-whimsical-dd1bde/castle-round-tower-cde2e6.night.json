@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#ffd9a0",
+    "intensity": 0.7,
+    "describe": "Warm lamplight behind the arched window panes of the inhabited tower.",
+    "albedo": "#4e4846",
+    "findable": true
+  }
+}

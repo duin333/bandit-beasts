@@ -1,0 +1,16 @@
+{
+  "glass": {
+    "color": "#ffd9a0",
+    "intensity": 0.7,
+    "describe": "Every window pane glows warm, as lit rooms behind the glass.",
+    "albedo": "#6d5b52",
+    "findable": true
+  },
+  "lamps": {
+    "color": "#fff1d6",
+    "intensity": 0.9,
+    "describe": "The three soffit downlights wash the entrance under the cantilever.",
+    "albedo": "#ede9e5",
+    "findable": true
+  }
+}

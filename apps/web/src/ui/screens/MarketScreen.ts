@@ -3,6 +3,7 @@ import { ITEM_BY_ID, MARKET_FEE_PCT, RARITY_META, RARITY_ORDER, formatSol, type 
 import { hydrateLootThumbs } from "../../engine/loot-thumbs";
 import { $, esc } from "../dom";
 import { icon } from "../icons";
+import { provenanceHtml } from "./InventoryScreen";
 
 export interface MarketActions {
   getWallet: () => string | null;
@@ -79,6 +80,7 @@ export function renderMarket() {
           </div>
           <div class="inv-thumb">${def.img ? `<img src="${def.img}" alt="${esc(def.name)}" draggable="false" />` : `<img data-glb="${def.glb}" alt="${esc(def.name)}" draggable="false" />`}</div>
           <b class="inv-name">${esc(def.name)}</b>
+          ${provenanceHtml(l)}
           <small class="inv-desc">${esc(l.sellerName)} · Sàn ${formatSol(l.minFloorLamports)}</small>
           <div class="mkt-price">
             <span>${l.kind === "auction" ? (l.bidCount > 0 ? `${l.bidCount} lượt` : "Khởi điểm") : "Giá"}</span>

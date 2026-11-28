@@ -1,4 +1,4 @@
-// E4: SQLite — nhập file JSON cũ một lần, không mất dữ liệu khi tiến trình bị giết đột ngột (SIGKILL), chữ ký thanh toán là khoá duy nhất giữa hai tiến trình.
+﻿// E4: SQLite — nhập file JSON cũ một lần, không mất dữ liệu khi tiến trình bị giết đột ngột (SIGKILL), chữ ký thanh toán là khoá duy nhất giữa hai tiến trình.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -16,12 +16,12 @@ const runChild = (code: string, env: Record<string, string>, kill = false) => ne
   c.on("close", () => res(out));
 });
 const cosEnv = { COSSTORE_FILE: legacy };
-let out = await runChild(`const s = await import("./src/cosstore.ts"); console.log("OWN", JSON.stringify(s.ownedBy("W1")));`, cosEnv);
+let out = await runChild(`const s = await import("./src/storage/cosstore.ts"); console.log("OWN", JSON.stringify(s.ownedBy("W1")));`, cosEnv);
 assert.match(out, /OWN \["frame:gold"\]/, "nhập từ JSON cũ");
 // 2) ghi rồi bị SIGKILL ngay: dữ liệu vẫn còn (ghi giao dịch tức thời)
-out = await runChild(`const s = await import("./src/cosstore.ts"); s.grant("W2", "fx", "rainbow"); console.log("WROTE"); setInterval(() => {}, 1000);`, cosEnv, true);
+out = await runChild(`const s = await import("./src/storage/cosstore.ts"); s.grant("W2", "fx", "rainbow"); console.log("WROTE"); setInterval(() => {}, 1000);`, cosEnv, true);
 assert.match(out, /WROTE/);
-out = await runChild(`const s = await import("./src/cosstore.ts"); console.log("OWN2", JSON.stringify(s.ownedBy("W2")));`, cosEnv);
+out = await runChild(`const s = await import("./src/storage/cosstore.ts"); console.log("OWN2", JSON.stringify(s.ownedBy("W2")));`, cosEnv);
 assert.match(out, /OWN2 \["fx:rainbow"\]/, "không mất dữ liệu sau SIGKILL");
 const db = new DatabaseSync(join(dir, "cos.sqlite"));
 assert.equal((db.prepare("SELECT COUNT(*) c FROM kv WHERE ns='cos'").get() as { c: number }).c, 2);
@@ -29,7 +29,7 @@ console.log("✅ kvdb: nhập JSON cũ + sống sót sau SIGKILL");
 
 // 3) hai tiến trình cùng dùng MỘT chữ ký: chỉ một bên thắng (khoá duy nhất)
 const payEnv = { PAYSTORE_FILE: join(dir, "pay.json") };
-const racer = `const s = await import("./src/paystore.ts"); const n = s.issueNonce("W"); console.log("RES", s.consume("W", n, "SAMESIG"));`;
+const racer = `const s = await import("./src/storage/paystore.ts"); const n = s.issueNonce("W"); console.log("RES", s.consume("W", n, "SAMESIG"));`;
 const results = await Promise.all([runChild(racer, payEnv), runChild(racer, payEnv), runChild(racer, payEnv)]);
 const wins = results.filter((r) => /RES true/.test(r)).length;
 assert.equal(wins, 1, `đúng 1 tiến trình dùng được chữ ký (thật ${wins})`);

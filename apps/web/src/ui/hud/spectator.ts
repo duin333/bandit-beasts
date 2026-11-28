@@ -1,8 +1,9 @@
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
-import { CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot } from "@bb/shared";
+import { CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, RARITY_META, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "../../engine/scene";
+import { esc } from "../dom";
 import { icon } from "../icons";
 
 const PACK_ICON: Record<DonatePack, string> = { fireworks: "star", call: "vote", now: "bolt", bounty: "coin" };
@@ -65,8 +66,10 @@ export class Spectator {
   private dev: EventId | undefined;
   private freeEv: EventId = "big_head";
   private dBusy = false;
+  private activeDrop: { ev: StreamDropEvent; status: "open" | "claiming" | "claimed" | "exhausted" | "expired"; hideAt?: number } | null = null;
   voteOptions: EventId[] = [];
   walletOk = () => false;
+  getFid = () => "";
   setDonateBusy(on: boolean) { this.dBusy = on; this.renderDonate(); }
   constructor(private gs: GameScene, private send: (m: C2S) => void, private vaults: () => [number, number, number][]) {
     this.canvas = document.getElementById("game") as HTMLCanvasElement | null;
@@ -74,8 +77,8 @@ export class Spectator {
     this.root.id = "specHud"; this.root.className = "hidden";
     this.root.innerHTML = `
       <div class="sp-top">
-        <div class="sp-fan">${icon("star", 15)}<span>Fan</span> <b data-fan>0</b></div>
-        <div class="sp-hype"><span>Hype</span><i><u data-hype></u></i></div>
+        <div class="sp-fan" title="Điểm Fan dùng để Phá Sân miễn phí hoặc đặt Dự đoán (+12/phút xem · +3 mỗi lần Cổ vũ)">${icon("star", 15)}<span>Điểm Fan</span> <b data-fan>0</b></div>
+        <div class="sp-hype" data-hypewrap title="Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh"><span>Hype</span><i><u data-hype></u></i><b data-hpct>0%</b><small class="sp-hype-hint">100% → Sự kiện</small></div>
         <div class="sp-info" data-info></div>
       </div>
       <div class="sp-side">
@@ -84,6 +87,7 @@ export class Spectator {
       </div>
       <div class="sp-bottom">
         <div class="sp-cam-hint hidden" data-freehint>Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột</div>
+        <div class="sp-drop hidden" data-drop></div>
         <div class="sp-don hidden" data-chaos></div>
         <div class="sp-don hidden" data-don></div>
         <div class="sp-dock">
@@ -126,6 +130,14 @@ export class Spectator {
       q<HTMLElement>("[data-don]").classList.toggle("hidden");
       this.renderDonate();
     };
+    q<HTMLElement>("[data-drop]").addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-drop-claim]");
+      if (!btn || !this.activeDrop || this.activeDrop.status !== "open") return;
+      this.activeDrop.status = "claiming";
+      this.renderDrop();
+      const f = this.getFid();
+      this.send({ t: "claimStreamDrop", dropId: this.activeDrop.ev.dropId, ...(f ? { fid: f } : {}) });
+    });
     q<HTMLElement>("[data-don]").addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       const pk = t.closest<HTMLElement>("[data-dpack]"); if (pk) { this.dpack = pk.dataset.dpack as DonatePack; this.renderDonate(); return; }
@@ -161,7 +173,7 @@ export class Spectator {
   setActive(on: boolean) {
     this.active = on;
     this.root.classList.toggle("hidden", !on);
-    if (!on) { this.setMode("follow"); this.qs.clear(); this.bets.clear(); this.results.clear(); this.render(); cancelAnimationFrame(this.raf); return; }
+    if (!on) { this.setMode("follow"); this.qs.clear(); this.bets.clear(); this.results.clear(); this.activeDrop = null; this.renderDrop(); this.render(); cancelAnimationFrame(this.raf); return; }
     this.root.querySelectorAll<HTMLElement>("[data-cheer]").forEach(b => b.classList.toggle("hidden", Number(b.dataset.cheer) >= this.vaults().length));
     this.last = null; this.lastAct = 0; this.act(true);
     cancelAnimationFrame(this.raf); this.loopT = performance.now(); this.raf = requestAnimationFrame(this.loop);
@@ -200,7 +212,7 @@ export class Spectator {
       const pop = document.createElement("span");
       pop.className = "sp-cheer-pop";
       pop.style.setProperty("--c", TEAM_COLORS[team] ?? "#ffd23f");
-      pop.textContent = `+2 Fan · +1 Hype`;
+      pop.textContent = `+${CROWD.cheerFan} Fan · +${CROWD.cheerHype} Hype`;
       btn.appendChild(pop);
       setTimeout(() => pop.remove(), 950);
     }
@@ -272,11 +284,93 @@ export class Spectator {
       this.gs.setCrowd(m.n, m.cheers);
       return;
     }
-    if (m.t === "hype") { this.hype = m.v; this.root.querySelector<HTMLElement>("[data-hype]")!.style.width = `${(m.v / m.max) * 100}%`; return; }
+    if (m.t === "hype") {
+      this.hype = m.v;
+      const pct = Math.max(0, Math.min(100, Math.round((m.v / m.max) * 100)));
+      this.root.querySelector<HTMLElement>("[data-hype]")!.style.width = `${pct}%`;
+      const pctEl = this.root.querySelector<HTMLElement>("[data-hpct]");
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      this.root.querySelector<HTMLElement>("[data-hypewrap]")?.classList.toggle("hot", pct >= 75);
+      return;
+    }
     if (m.t === "fan") { this.fan = m.points; this.root.querySelector("[data-fan]")!.textContent = String(m.points); this.renderFreeChaos(); return; }
     if (m.t === "donateCfg") { this.dcfg = m; this.renderDonate(); return; }
     if (m.t === "prediction") { this.qs.set(m.q.id, m.q); this.render(); return; }
     if (m.t === "predResult") { this.results.set(m.qid, { payout: m.payout, stake: m.stake }); this.render(); return; }
+    if (m.t === "streamDrop") {
+      this.activeDrop = { ev: m.drop, status: m.drop.claimedCount >= m.drop.totalSlots ? "exhausted" : "open" };
+      this.renderDrop();
+      return;
+    }
+    if (m.t === "streamDropUpdate" && this.activeDrop?.ev.dropId === m.dropId) {
+      this.activeDrop.ev.claimedCount = m.claimedCount;
+      this.activeDrop.ev.totalSlots = m.totalSlots;
+      if (this.activeDrop.status === "open" && m.claimedCount >= m.totalSlots) {
+        this.activeDrop.status = "exhausted";
+        this.activeDrop.hideAt = Date.now() + 3000;
+      }
+      this.renderDrop();
+      return;
+    }
+    if (m.t === "streamDropClaimed" && this.activeDrop?.ev.dropId === m.dropId) {
+      this.activeDrop.ev.claimedCount = m.claimedCount;
+      this.activeDrop.ev.totalSlots = m.totalSlots;
+      this.activeDrop.status = "claimed";
+      this.activeDrop.hideAt = Date.now() + 3000;
+      this.renderDrop();
+      return;
+    }
+  }
+
+  onDropError(code: string) {
+    if (!this.activeDrop) return;
+    if (code === "DROP_EXHAUSTED") this.activeDrop.status = "exhausted";
+    else if (code === "ALREADY_CLAIMED") this.activeDrop.status = "claimed";
+    else if (code === "DROP_EXPIRED" || code === "DROP_NOT_FOUND") this.activeDrop.status = "expired";
+    else {
+      if (this.activeDrop.status === "claiming") {
+        this.activeDrop.status = "open";
+        this.renderDrop();
+      }
+      return;
+    }
+    this.activeDrop.hideAt = Date.now() + 3000;
+    this.renderDrop();
+  }
+
+  private renderDrop() {
+    const box = this.root.querySelector<HTMLElement>("[data-drop]");
+    if (!box) return;
+    if (!this.activeDrop) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    const { ev, status } = this.activeDrop;
+    const crate = CRATE_BY_ID[ev.crateId];
+    const rm = RARITY_META[ev.rarity];
+    const leftSec = Math.max(0, Math.ceil((ev.expiresAt - Date.now()) / 1000));
+    const slotsLeft = Math.max(0, ev.totalSlots - ev.claimedCount);
+    const btnText = status === "claiming"
+      ? "Đang nhận…"
+      : status === "claimed"
+        ? "Đã nhận!"
+        : status === "exhausted"
+          ? "Hết lượt"
+          : status === "expired"
+            ? "Hết giờ"
+            : `Nhận ngay (${slotsLeft})`;
+    const disabled = status !== "open" || leftSec <= 0 || slotsLeft <= 0;
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <div class="sp-drop-info">
+        <div class="sp-drop-title">${icon("chest", 15)} <b style="color:${rm.color}">Stream Drop: ${esc(crate?.name ?? ev.crateId)}</b></div>
+        <div class="sp-drop-meta">Bởi <b>${esc(ev.triggeredBy)}</b> · @${esc(ev.streamerTag)} · Còn ${ev.claimedCount}/${ev.totalSlots} đã nhận</div>
+      </div>
+      <div class="sp-drop-act">
+        <span class="sp-drop-cd">${leftSec}s</span>
+        <button type="button" class="ok" data-drop-claim ${disabled ? "disabled" : ""}>${btnText}</button>
+      </div>`;
   }
 
   /** Bảng Phá Sân MIỄN PHÍ / Điểm Fan — bất kỳ khán giả nào cũng tác động làm trận đấu điên hơn */
@@ -340,7 +434,22 @@ export class Spectator {
     }
   }
   /** Cập nhật đếm ngược khoá mỗi giây */
-  tickSecond() { if (this.active) { for (const q of this.qs.values()) if (q.state === "open") q.lockIn = Math.max(0, q.lockIn - 1); this.render(); } }
+  tickSecond() {
+    if (!this.active) return;
+    for (const q of this.qs.values()) if (q.state === "open") q.lockIn = Math.max(0, q.lockIn - 1);
+    this.render();
+    if (this.activeDrop) {
+      const now = Date.now();
+      if (this.activeDrop.status === "open" && now >= this.activeDrop.ev.expiresAt) {
+        this.activeDrop.status = "expired";
+        this.activeDrop.hideAt = now + 3000;
+      }
+      if (this.activeDrop.hideAt && now >= this.activeDrop.hideAt) {
+        this.activeDrop = null;
+      }
+      this.renderDrop();
+    }
+  }
 
   private renderInfo(s: Snapshot) {
     const carriers = s.players.filter((p) => p.treasure).map((p) => `<span style="color:${TEAM_COLORS[p.team]}">${p.name}</span>`).join(", ");

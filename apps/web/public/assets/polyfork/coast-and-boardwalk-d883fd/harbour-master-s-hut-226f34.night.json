@@ -1,0 +1,16 @@
+{
+  "lit": {
+    "color": "#FFD9A0",
+    "intensity": 0.8,
+    "describe": "The wall lamp lens by the door, warm promenade amber.",
+    "albedo": "#edd68f",
+    "findable": true
+  },
+  "glass": {
+    "color": "#FFD9A0",
+    "intensity": 0.4,
+    "describe": "The lookout window: the harbour master is in, a warm lamp glow behind the glass.",
+    "albedo": "#474540",
+    "findable": true
+  }
+}

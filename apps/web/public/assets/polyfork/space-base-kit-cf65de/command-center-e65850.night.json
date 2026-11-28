@@ -1,0 +1,9 @@
+{
+  "window": {
+    "color": "#9df4fa",
+    "intensity": 0.8,
+    "describe": "interior station lighting through the upper-storey glazing band; cool white-cyan, a soft room glow rather than a hard lamp",
+    "albedo": "#4fc4cc",
+    "findable": true
+  }
+}

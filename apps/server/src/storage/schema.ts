@@ -4,15 +4,40 @@ import { resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { STARTER_ANIMALS } from "@bb/shared";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const SCHEMA_PATH = resolve(import.meta.dirname, "./schema.sql");
 export const SCHEMA_SQL = readFileSync(SCHEMA_PATH, "utf8");
 
-/** Áp dụng toàn bộ 15 bảng quan hệ + index vào SQLite DB (idempotent: IF NOT EXISTS) */
+/** Áp dụng toàn bộ bảng quan hệ + index + migration an toàn vào SQLite DB (idempotent) */
 export function applySchema(db: DatabaseSync) {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
+
+  const cols = new Set(
+    (db.prepare("PRAGMA table_info(player_nft_items)").all() as { name: string }[]).map((c) => c.name),
+  );
+  const migrations: [string, string][] = [
+    ["serial_no", "ALTER TABLE player_nft_items ADD COLUMN serial_no INTEGER"],
+    ["max_supply", "ALTER TABLE player_nft_items ADD COLUMN max_supply INTEGER"],
+    ["season_id", "ALTER TABLE player_nft_items ADD COLUMN season_id TEXT NOT NULL DEFAULT 'S1'"],
+    ["origin", "ALTER TABLE player_nft_items ADD COLUMN origin TEXT NOT NULL DEFAULT 'crate'"],
+    ["streamer_tag", "ALTER TABLE player_nft_items ADD COLUMN streamer_tag TEXT"],
+  ];
+  for (const [col, sql] of migrations) {
+    if (!cols.has(col)) db.exec(sql);
+  }
+
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_nft_items_serial ON player_nft_items(item_id, season_id, serial_no) WHERE serial_no IS NOT NULL;",
+  );
+  db.exec(`
+    INSERT OR IGNORE INTO item_serial_counters (item_id, season_id, last_serial)
+    SELECT item_id, COALESCE(season_id, 'S1'), COALESCE(MAX(serial_no), 0)
+    FROM player_nft_items
+    GROUP BY item_id, COALESCE(season_id, 'S1');
+  `);
+
   db.prepare("INSERT OR REPLACE INTO meta(name, v) VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
 }
 
@@ -148,7 +173,7 @@ export function saveMatchRecord(db: DatabaseSync, m: SaveMatchInput) {
   }
 }
 
-/** Danh sách 21 bảng quan hệ chuẩn của dự án */
+/** Danh sách 25 bảng quan hệ chuẩn của dự án */
 export const RELATIONAL_TABLES = [
   "players",
   "player_stats",
@@ -171,4 +196,8 @@ export const RELATIONAL_TABLES = [
   "player_nft_items",
   "market_listings",
   "market_bids",
+  "item_serial_counters",
+  "player_crate_provenance",
+  "stream_drops",
+  "stream_drop_claims",
 ] as const;

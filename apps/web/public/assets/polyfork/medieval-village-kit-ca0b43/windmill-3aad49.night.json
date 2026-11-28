@@ -1,0 +1,9 @@
+{
+  "interior": {
+    "color": "#ffb14a",
+    "intensity": 0.6,
+    "describe": "tallow lamplight on the milling floors, leaking out through the window reveals and the open doorway",
+    "albedo": "#363f4a",
+    "findable": true
+  }
+}

@@ -1,47 +1,42 @@
-// 6 · Khu Phố Ngoại Ô — Giao lộ 4 ngã có công viên tròn giữa, 4 khu nhà vườn & xe hơi phóng nhanh qua ngã tư.
-import { baseSets, defineMap, HALF_PI_ as HP, slab, stand, sym4, sym4p, sym4s } from "../mapkit";
+// Suburb: Japanese corner shops, an open crossroads and local Polyfork traffic.
+import { baseSets, defineMap, HALF_PI_ as HP, pfDecor, pfSolid, slab, splitPf, sym4, sym4Pf, sym4p, sym4s } from "../mapkit";
+import { POLYFORK_BOUNDS } from "../polyfork-bounds";
+
+const VAN = "pf/japanese-suburban-city-street-baa482/kei-van-211ed5";
+const SOLIDS = splitPf([
+  pfSolid("pf/japanese-suburban-city-street-baa482/cherry-blossom-tree-3f7ab7", 0, 0.7, 0),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/two-storey-shophouse-183790", -24, 0, -24)),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/convenience-store-c30e1d", -35, 0, -20, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/two-storey-shophouse-183790", -20, 0, -36)),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/ramen-yatai-stall-53974b", -15, 0, -15)),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/vending-machine-471c29", -21, 0, -18)),
+  ...sym4Pf(pfSolid("pf/racing-cars-kit-660d53/pickup-truck-70s-8c0080", -29, 0, -31, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/racing-cars-kit-660d53/station-wagon-70s-11d67b", -36, 0, -32)),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/ramen-yatai-stall-53974b", -35, 0, -39)),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/concrete-block-wall-02c715", -43, 0, -33, { kind: "wall" })),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/concrete-block-wall-02c715", -33, 0, -43, { ry: HP, kind: "wall" })),
+  ...sym4Pf(pfSolid("pf/japanese-suburban-city-street-baa482/concrete-block-wall-02c715", -49, 0, -28, { ry: HP, kind: "wall" })),
+]);
 
 export const SUBURB = defineMap({
-  id: "suburb",
-  name: "Khu Phố Ngoại Ô",
-  tag: "Ngã tư xe cộ chạy nhanh & 4 khu nhà vườn",
-  half: 56,
-  sky: "day",
-  below: "floor",
+  id: "suburb", name: "Khu Phố Ngoại Ô", tag: "Giao lộ, phố Nhật & xe hơi tuần tra",
+  half: 56, sky: "day", below: "void", keepCenter: true,
   boxes: [
-    // Thảm cỏ khu phố + 2 đại lộ nhựa cắt ngang tạo ngã tư
     slab("floor", 0, 0, 108, 108, 0, 2, { c: "#6ca652" }),
-    slab("dock", 0, 0, 108, 14, 0.06, 0.16, { c: "#434854" }),
-    slab("dock", 0, 0, 14, 108, 0.06, 0.16, { c: "#434854" }),
-    // Vòng xuyến công viên ở giữa ngã tư
-    stand("platform", 0, 0, 10, 10, 0.7, 0, { c: "#74b358" }),
-    stand("block", 0, 0, 2.4, 2.4, 4.2, 0.7, { m: "suburb/tree-large" }),
-    // 4 khu nhà ngoại ô đối xứng
-    ...sym4(stand("block", -24, -24, 9.5, 8.2, 6.2, 0, { m: "suburb/building-type-a" })),
-    ...sym4(stand("block", -38, -18, 7.6, 7.0, 5.4, 0, { m: "suburb/building-type-c", ry: HP })),
-    ...sym4(stand("block", -18, -38, 7.0, 7.6, 5.4, 0, { m: "suburb/building-type-e" })),
-    // Hàng rào & bồn hoa chắn góc
-    ...sym4(stand("block", -14, -14, 3.2, 3.2, 1.1, 0, { m: "suburb/planter" })),
-    ...sym4(stand("wall", -49, -39, 1.0, 8, 1.8, 0, { m: "suburb/fence-3x3" })),
-    ...sym4(stand("wall", -39, -49, 8, 1.0, 1.8, 0, { m: "suburb/fence-3x3", ry: HP })),
+    slab("dock", 0, 0, 108, 18, 0.06, 0.16, { c: "#434854" }),
+    slab("dock", 0, 0, 18, 108, 0.06, 0.16, { c: "#434854" }),
+    slab("island", 0, 0, 10, 10, 0.7, 0.7, { c: "#74b358" }),
+    ...SOLIDS.boxes,
   ],
   props: [
-    ...sym4p({ a: "suburb/tree-large", p: [-46, 0, -12], h: 6.2 }),
-    ...sym4p({ a: "suburb/tree-small", p: [-12, 0, -46], h: 4.4 }),
-    ...sym4p({ a: "suburb/tree-small", p: [-32, 0, -32], h: 4.6 }),
-    ...sym4p({ a: "suburb/driveway-long", p: [-24, 0.05, -14], h: 0.2 }),
-    ...sym4p({ a: "suburb/path-stones-long", p: [-34, 0.05, -28], h: 0.2 }),
-    ...sym4p({ a: "car/cone", p: [-9, 0, -9], h: 0.9 }),
-    ...sym4p({ a: "fantasy/lantern", p: [-10, 0, -24], h: 3.2 }),
-    ...sym4p({ a: "fantasy/lantern", p: [-24, 0, -10], h: 3.2 }),
-    ...sym4p({ a: "nature/flower_redB", p: [-4, 0.7, -4], h: 0.8 }),
+    ...SOLIDS.props,
+    ...sym4p(pfDecor("pf/japanese-suburban-city-street-baa482/cherry-blossom-tree-3f7ab7", -49, 0, -49)),
+    ...sym4p(pfDecor("pf/japanese-suburban-city-street-baa482/street-lamp-29f365", -10, 0, -24)),
+    ...sym4p(pfDecor("pf/racing-cars-kit-660d53/traffic-light-5e5ae6", -10, 0, -10)),
   ],
-  // 4 làn xe hơi tốc độ cao băng qua giao lộ
-  sweepers: [
-    ...sym4s({ a: "car/sedan-sports", size: [4.2, 1.6, 2.1], from: [-48, -3.6], to: [48, -3.6], y: 0.06, period: 9.5, phase: 0, ry: HP }),
-    ...sym4s({ a: "car/taxi", size: [4.2, 1.6, 2.1], from: [48, 3.6], to: [-48, 3.6], y: 0.06, period: 11.5, phase: 0.5, ry: -HP }),
-  ],
+  sweepers: sym4s({ a: VAN, size: POLYFORK_BOUNDS[VAN].size, from: [-48, -3.6], to: [48, -3.6], y: 0.06, period: 9.5, phase: 0 }),
   ...baseSets({ v: 44, s: 38, lane: 24, side: 32 }),
   allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "quake", "big_head"],
   theme: { sky: "#7cc8f8", fog: "#b5e2ff", water: null, colors: { floor: "#6ca652", dock: "#434854", platform: "#74b358", wall: "#d4d8e2", block: "#d9b48f" } },
 });
+

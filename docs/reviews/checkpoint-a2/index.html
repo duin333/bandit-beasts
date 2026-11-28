@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandit Beasts — Duyệt 4 map đầu</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.6 system-ui,sans-serif; background:#101725; color:#e7edf7 }
+  body { max-width:1100px; margin:auto; padding:24px }
+  h1,h2 { line-height:1.25 } h1 { font-size:28px } h2 { font-size:22px }
+  .status { border-left:4px solid #f6c65b; padding:12px 18px; background:#202c40 }
+  article { margin:32px 0; padding:20px; background:#192334; border-radius:12px }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  figure { margin:0 } img { display:block; width:100%; border-radius:8px }
+  figcaption { padding:8px 0; color:#bed0eb } a { color:#9bd6ff }
+  code { overflow-wrap:anywhere } li { margin:6px 0 }
+  @media(max-width:650px) { .pair { grid-template-columns:1fr } body { padding:14px } }
+</style>
+<h1>Duyệt 4 map Polyfork đầu</h1>
+<p>Ngày kiểm tra: 28/11/2026 · Checkpoint A2 · <a href="report.json">Kết quả kiểm tra</a></p>
+<p class="status">Người dùng đã xác nhận “duyệt A2” ngày 28/11/2026. Kiểm tra tự động đã pass: 37/37 nhóm trong npm test, không retry; typecheck và build web pass. Được tiếp tục A3–A4.</p>
+<p>Ảnh chụp từ bản build thật bằng Chrome headless / SwiftShader ở 512 × 384. Draw calls đo toàn frame ở góc nhìn tổng quan, không có người chơi. Đây chưa phải phép đo FPS/GPU hay tải trận đủ 8 người.</p>
+<article>
+  <h2>Trạm Mặt Trăng · moon_base</h2>
+  <p>Ngày: 75 · Đêm: 72 draw calls · Không thiếu model. Cần thử trọng lực 0.55g, 8 bệ phóng và đường ôm Kho Báu quanh công trình.</p>
+  <div class="pair">
+    <figure><a href="../../../apps/web/public/assets/map-thumbs/moon_base.jpg"><img src="../../../apps/web/public/assets/map-thumbs/moon_base.jpg" alt="Trạm Mặt Trăng ban ngày"></a><figcaption>Ban ngày</figcaption></figure>
+    <figure><a href="night/moon_base.jpg"><img src="night/moon_base.jpg" alt="Trạm Mặt Trăng ban đêm, cửa sổ phát sáng và đèn màu quanh két"></a><figcaption>Ban đêm</figcaption></figure>
+  </div>
+</article>
+<article>
+  <h2>Ngân Hàng Trên Mây · sky_bank</h2>
+  <p>Ngày: 124 · Đêm: 126–127 draw calls qua hai lần render · Không thiếu model. Đã sửa vượt ngưỡng 181 draw calls ở bản đêm bằng cách gộp mesh quanh tâm đấu trường. Cần thử cần gạt cầu, ống gió, độ sáng ban ngày và các lối tránh cover.</p>
+  <div class="pair">
+    <figure><a href="../../../apps/web/public/assets/map-thumbs/sky_bank.jpg"><img src="../../../apps/web/public/assets/map-thumbs/sky_bank.jpg" alt="Ngân Hàng Trên Mây ban ngày"></a><figcaption>Ban ngày</figcaption></figure>
+    <figure><a href="night/sky_bank.jpg"><img src="night/sky_bank.jpg" alt="Ngân Hàng Trên Mây ban đêm"></a><figcaption>Ban đêm</figcaption></figure>
+  </div>
+</article>
+<article>
+  <h2>Cảng Cá Hoàng Hôn · harbor_sunset</h2>
+  <p>Ngày: 86 · Đêm: 85 draw calls · Không thiếu model. Cần thử container xếp tầng, đường xe/sàn di động và các chicane từ tâm về két.</p>
+  <div class="pair">
+    <figure><a href="../../../apps/web/public/assets/map-thumbs/harbor_sunset.jpg"><img src="../../../apps/web/public/assets/map-thumbs/harbor_sunset.jpg" alt="Cảng Cá Hoàng Hôn ban ngày"></a><figcaption>Ban ngày</figcaption></figure>
+    <figure><a href="night/harbor_sunset.jpg"><img src="night/harbor_sunset.jpg" alt="Cảng Cá Hoàng Hôn ban đêm"></a><figcaption>Ban đêm</figcaption></figure>
+  </div>
+</article>
+<article>
+  <h2>Đảo Hải Tặc · pirate_isle</h2>
+  <p>Ngày: 73 · Đêm: 74 draw calls · Không thiếu model. Cần thử cầu, bậc lên đảo giữa, các cụm pháo/thùng/rào và khả năng tiếp cận két từ hai phía.</p>
+  <div class="pair">
+    <figure><a href="../../../apps/web/public/assets/map-thumbs/pirate_isle.jpg"><img src="../../../apps/web/public/assets/map-thumbs/pirate_isle.jpg" alt="Đảo Hải Tặc ban ngày"></a><figcaption>Ban ngày</figcaption></figure>
+    <figure><a href="night/pirate_isle.jpg"><img src="night/pirate_isle.jpg" alt="Đảo Hải Tặc ban đêm"></a><figcaption>Ban đêm</figcaption></figure>
+  </div>
+</article>
+<h2>Các kiểm tra đã qua</h2>
+<ul>
+  <li>Đo AABB 71 GLB cục bộ; typecheck server/web; build web.</li>
+  <li>Polyfork: đo độc lập GLB, collider xoay/scale, Rapier và prediction, emissive đêm, không thiếu model.</li>
+  <li>Sweeper: 4 map × 20 seed × 64 mẫu mỗi tuyến; stress và bot-edge qua.</li>
+  <li>Regression: 4 góc đấu trường gộp cùng ô, vật xa vẫn tách ô; bounds hình học giữ nguyên.</li>
+</ul>
+<h2>Các lỗi kiểm thử đã xử lý</h2>
+<ul>
+  <li><code>smoke</code>: chạy 50 Lõi hiện hành trên Pirate có cầu sập; xác nhận mưa vũ khí, vùng an toàn, cầu sập, không NaN và bot bán được trên Sky.</li>
+  <li><code>treasure</code>: kiểm tra luật trong hướng dẫn hiện hành (tự bán 3 giây, địch chỉ đứng gần không ngắt bán), giữ tiến trình, tăng tốc đồng đội, cướp và chuyền.</li>
+  <li><code>treasure-kinds</code>: đo tốc độ trong các khoảng ngắn theo thời gian bán, xác nhận rương chưa bán xong trước khi so sánh.</li>
+  <li><code>weapons</code>: dùng sân phẳng với Rapier thật để test vũ khí không bị collider tháp ở tâm Harbor đẩy thú ra. Các test va chạm, bot và sweeper trên map thật vẫn chạy riêng.</li>
+  <li><code>profstore</code>: kiểm tra đầy đủ cả giá trị mặc định <code>level</code> và <code>animals</code>.</li>
+  <li><code>i18n-coverage</code>: bổ sung bản dịch thông báo gộp vật phẩm/rương từ phiên xem vào ví bằng Anh, Trung, Nhật và Hàn.</li>
+</ul>
+<p>Lần chạy ở checkpoint A2: <code>npm test</code> exit 0, 37 nhóm pass, 0 lỗi, 0 retry (bao gồm <code>badnet</code>). Xem <a href="test-output.log">log toàn bộ suite</a>. Người dùng đã duyệt A2.</p>
+</html>

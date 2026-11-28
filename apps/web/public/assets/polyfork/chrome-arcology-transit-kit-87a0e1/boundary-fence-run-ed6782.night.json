@@ -1,0 +1,9 @@
+{
+  "strip": {
+    "color": "#9BF3E8",
+    "intensity": 0.75,
+    "describe": "the recessed pastel light channel ringing each post head and running the full top rail, edge-lit at dusk so the boundary line reads across a plaza",
+    "albedo": "#7fe7da",
+    "findable": true
+  }
+}

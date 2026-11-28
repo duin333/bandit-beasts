@@ -2,13 +2,16 @@
 import assert from "node:assert/strict";
 import { BOUNTY, OBJECTIVE, PROFILES, TREASURE_KINDS, encodeSnapshot, decodeSnapshot, type S2C } from "@bb/shared";
 import { Match } from "../src/game/match.ts";
+import { useFlatArena } from "./fixtures/arena.ts";
 
 async function setup() {
   const got: S2C[] = [];
   const m = new Match("TK1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
+  useFlatArena(m);
   for (let i = 0; i < 8; i++) m.addPlayer(`h${i}`, `P${i}`, "bear", false, (x) => got.push(x));
   await m.start("h0");
   clearInterval((m as any).loop);
+  m.map.sweepers = [];
   const tick = (sec: number) => { for (let i = 0; i < Math.round(sec * 60) && m.state === "playing"; i++) (m as any).tick(1 / 60); };
   const P = (i: number) => m.players.get(`h${i}`)!;
   const place = (i: number, x: number, z: number, y = 1) => { const b = P(i).body!; b.setTranslation({ x, y, z }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); };
@@ -57,10 +60,12 @@ const team = (m: Match, i: number) => m.players.get(`h${i}`)!.team;
   assert.equal(m.tr.pass(P(0)), false, "rương nặng không chuyền được");
   // bán: một mình ×1.5 lâu hơn
   const [bx, , bz] = m.map.vaults[tm];
-  place(mate, 0, 0); place(0, bx, bz); tick(3);
+  const sampleSec = OBJECTIVE.sellSec * 0.2;
+  place(mate, 0, 0); place(0, bx, bz); tick(sampleSec);
   const alone = t.sellProgress;
-  place(mate, bx + 1, bz);  const p0 = t.sellProgress; tick(3);
+  place(mate, bx + 1, bz);  const p0 = t.sellProgress; tick(sampleSec);
   const together = t.sellProgress - p0;
+  assert.ok(t.sellProgress < 1 && m.tr.list.includes(t), "đo tốc độ trước khi rương bán xong");
   assert.ok(together > alone * 1.4, `có người khiêng cùng phải nhanh hơn rõ (một mình ${alone.toFixed(2)}, hai người ${together.toFixed(2)})`);
   console.log("✅ rương nặng: chậm / bán lâu / không chuyền, đồng đội cùng khiêng gỡ phạt");
 }

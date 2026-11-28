@@ -1,0 +1,9 @@
+{
+  "pane": {
+    "color": "#ffd9a0",
+    "intensity": 0.85,
+    "describe": "warm oil flame behind the four glass panes",
+    "albedo": "#f8f3ec",
+    "findable": true
+  }
+}

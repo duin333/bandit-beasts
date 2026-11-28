@@ -1,0 +1,16 @@
+{
+  "window": {
+    "color": "#f0c05a",
+    "intensity": 0.85,
+    "describe": "lamplight through the side window pane",
+    "albedo": "#3f4d55",
+    "findable": true
+  },
+  "interior": {
+    "color": "#e2833f",
+    "intensity": 0.45,
+    "describe": "warm spill off the groundsheet and inner canvas, seen through the open door",
+    "albedo": "#3a2a1e",
+    "findable": true
+  }
+}

@@ -47,6 +47,10 @@ export async function loadModels() {
 
 export interface ModelInstance { byClip?: boolean; root: THREE.Object3D; mixer?: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; current?: string }
 
+export function hasModel(animal: string): boolean {
+  return loaded.has(animal);
+}
+
 export function instantiate(animal: string): ModelInstance | null {
   const m = loaded.get(animal);
   if (!m) return null;

@@ -1,0 +1,23 @@
+{
+  "lens": {
+    "color": "#fff1cf",
+    "intensity": 0.95,
+    "describe": "the work-light lens panel burning cool-warm white when the mast is switched on",
+    "albedo": null,
+    "findable": false
+  },
+  "bulb": {
+    "color": "#fffaf0",
+    "intensity": 1,
+    "describe": "the filament centre, the hottest point of the beam",
+    "albedo": "#c1a078",
+    "findable": true
+  },
+  "reflect": {
+    "color": "#ffe2ab",
+    "intensity": 0.55,
+    "describe": "the reflector dish glowing dimly with the spill it throws forward",
+    "albedo": "#878c94",
+    "findable": true
+  }
+}

@@ -263,9 +263,9 @@
   .scope-seg { @apply m-0; }
   .room { @apply grid grid-cols-[64px_1fr_auto_auto_auto] gap-4 items-center px-3.5 py-2.5 my-2 text-ink; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; }
   .room .mini { @apply w-16 h-12 rounded-md object-cover grid place-items-center bg-[#2a2c44] text-white; }
-  .rinfo { @apply flex flex-col gap-1; }
-  .rinfo b { @apply flex gap-1.5 items-center; }
-  .rinfo small { @apply text-ink2; }
+  .rinfo { @apply flex flex-col gap-1 min-w-0 flex-1 overflow-hidden; }
+  .rinfo b { @apply flex gap-1.5 items-center truncate max-w-full; }
+  .rinfo small { @apply text-ink2 truncate block; }
   .state { @apply text-[12px] px-3 py-1 rounded-full bg-[#c9cadb] text-ink2 font-semibold; }
   .state.lobby { @apply bg-brand-green text-white; }
   .state.playing { @apply bg-brand-yellow text-ink; }
@@ -275,9 +275,24 @@
   .code-panel { @apply max-w-[520px] mx-auto my-6 text-center; }
   .codebox { @apply flex gap-2.5 items-center justify-center flex-wrap mt-5; }
   .codebox input { @apply text-[22px] w-[220px] tracking-[6px] uppercase text-center; }
-  .create-grid { @apply grid grid-cols-2 gap-5.5 items-start; }
-  .create-col { @apply flex flex-col gap-2.5 min-w-0; }
-  .create-col .field { @apply max-w-none my-1; }
+  .create-grid { @apply grid grid-cols-2 gap-5 items-stretch max-w-[980px] mx-auto py-2; }
+  .create-col { @apply flex flex-col gap-3 min-w-0; }
+  .create-card { @apply p-4 bg-white/85 rounded-xl; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; }
+  .create-card-h { @apply m-0 pb-2 border-b border-black/10 flex items-center gap-2 text-[15px] font-black text-ink; }
+  .create-col .field { @apply max-w-none my-0.5; }
+  .create-beast-card { @apply flex items-center gap-3.5 p-2.5 rounded-xl bg-black/[0.04] border border-black/10; }
+  .create-beast-av { @apply w-14 h-14 rounded-xl object-cover bg-[#1d2238] shrink-0; }
+  .create-beast-meta { @apply flex flex-col flex-1 min-w-0 leading-tight; }
+  .create-beast-meta small { @apply text-[11px] font-bold uppercase tracking-wider text-ink2; }
+  .create-beast-meta b { @apply text-[16px] font-black text-ink truncate; }
+  .create-map-note { @apply mt-auto flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0284c7]/10 border border-[#0284c7]/25 text-[12.5px] font-bold text-[#0369a1]; }
+  .create-go-btn { @apply min-w-[220px] min-h-[44px] text-[15px] mx-auto; }
+  .lobby-panel { @apply flex flex-col gap-2.5 p-3.5 bg-white/85 rounded-xl; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; }
+  .lobby-map-strip { @apply flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0284c7]/10 border border-[#0284c7]/25 text-[12.5px] font-bold text-[#0369a1]; }
+  .lobby-map-strip span { @apply flex-1 min-w-0; }
+  .lobby-map-strip .mini-btn { @apply min-h-[30px] px-2 pb-0.5 shrink-0; border-width: 5px; }
+  .lobby-full-btn { @apply w-full; }
+  #cmapPanel > button { @apply w-full; }
   .arena-card-box { @apply grid grid-cols-[130px_1fr] gap-4 items-center p-3; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; }
   .arena-preview { @apply w-full aspect-[3/2] object-cover rounded-[5px]; }
   .arena-meta { @apply flex flex-col gap-1 items-start min-w-0; }
@@ -313,16 +328,18 @@
   .lobby-grid { @apply flex-1 grid grid-cols-2 gap-5.5 overflow-auto p-0.5 min-h-0; }
   .lcol { @apply flex flex-col gap-3 min-h-0; }
   .teams4 { @apply grid grid-cols-2 gap-3 content-start; }
-  .tc { @apply rounded-xl p-2.5 flex flex-col gap-1.5 text-white; --c: #8c93a1; background: var(--c); box-shadow: 0 4px 0 #0003; }
+  .tc { @apply rounded-xl p-2.5 flex flex-col gap-1.5 text-white min-w-0 overflow-hidden; --c: #8c93a1; background: var(--c); box-shadow: 0 4px 0 #0003; }
   .tc.t0 { --c: #e5484d; } .tc.t1 { --c: #2f8fe8; } .tc.t2 { --c: #f2b705; color: var(--ink); } .tc.t3 { --c: #2fb86a; }
   .team-heading { @apply flex items-center gap-1.5 px-1.5 pt-0.5 pb-1 text-[12px] border-b border-white/40; }
   .team-heading span { @apply ml-auto tabular-nums; }
-  .slot { @apply grid grid-cols-[48px_1fr_auto_auto] gap-3 items-center px-2 py-1.5 min-h-[60px]; }
+  .slot { @apply grid grid-cols-[44px_minmax(0,1fr)_auto_auto] gap-2.5 items-center px-2 py-1.5 min-h-[60px] min-w-0; }
   .slot.empty { @apply flex justify-center opacity-55 min-h-[28px]; }
-  .slot .av { @apply w-11 h-11 rounded-full object-cover bg-[#2a2c44] border-2 border-white/80; }
-  .slot .nm b { @apply flex gap-1.5 items-center text-[16px]; }
-  .slot .nm small { @apply text-[12px] opacity-85; }
-  .slot .rd { @apply grid; }
+  .slot .av { @apply w-11 h-11 rounded-full object-cover bg-[#2a2c44] border-2 border-white/80 shrink-0; }
+  .slot .nm { @apply min-w-0 overflow-hidden; }
+  .slot .nm b { @apply flex gap-1.5 items-center text-[15px] min-w-0; }
+  .slot .nm b span { @apply truncate block min-w-0; }
+  .slot .nm small { @apply text-[12px] opacity-85 truncate block; }
+  .slot .rd { @apply grid shrink-0; }
   .hctl { @apply flex gap-1 items-center opacity-0 transition-opacity duration-100; }
   .slot:hover .hctl { @apply opacity-100; }
   .hctl button { @apply min-h-[30px] px-2 pb-0.5; border-width: 5px 5px 8px; border-image-width: 5px 5px 8px; }
@@ -718,6 +735,10 @@
   .inv-thumb.sm { @apply w-[76px] h-[76px]; }
   .inv-thumb img { @apply w-full h-full object-contain; }
   .inv-name { @apply text-[13px] font-extrabold text-ink leading-tight; }
+  .inv-prov { @apply w-full flex flex-col items-center gap-0.5 text-[10.5px] leading-tight; }
+  .inv-serial { @apply font-extrabold text-ink tabular-nums tracking-tight; }
+  .inv-origin { @apply text-[10px] text-ink2 font-semibold; }
+  .inv-origin.stream { @apply text-brand-blue font-extrabold; }
   .inv-desc { @apply text-[11px] text-ink2 leading-snug; }
   .inv-meta { @apply inline-flex items-center gap-1 text-[10.5px] text-ink2 leading-tight; }
   .inv-act { @apply w-full mt-auto pt-1; }
@@ -794,4 +815,18 @@
     border: 8px solid transparent;
     border-image: url(/assets/ui/frame-yellow.png) 24 24 36 fill / 8px stretch;
   }
+  .sp-drop {
+    @apply pointer-events-auto flex items-center justify-between gap-3 w-[min(520px,92vw)] px-3.5 py-2 text-ink;
+    border-style: solid;
+    border-width: 8px 8px 12px;
+    border-image: url(/assets/ui/frame-yellow.png) 24 24 36 fill / 8px 8px 12px stretch;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+  .sp-drop.hidden { display: none !important; }
+  .sp-drop-info { @apply flex flex-col gap-0.5 min-w-0; }
+  .sp-drop-title { @apply text-[13px] font-extrabold truncate; }
+  .sp-drop-meta { @apply text-[11px] text-ink2 font-semibold truncate; }
+  .sp-drop-act { @apply flex items-center gap-2 shrink-0; }
+  .sp-drop-cd { @apply text-[12px] font-black tabular-nums text-[#c1121f]; }
+  .sp-drop-act button { @apply min-h-[34px] text-[12px] px-3 pb-0.5; }
 }

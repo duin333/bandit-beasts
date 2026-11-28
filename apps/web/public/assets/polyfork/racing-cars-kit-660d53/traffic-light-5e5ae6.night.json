@@ -1,0 +1,23 @@
+{
+  "lensRed": {
+    "color": "#ff3b2b",
+    "intensity": 1,
+    "describe": "stop lens burning behind its glass; hard and saturated",
+    "albedo": "#d13d34",
+    "findable": true
+  },
+  "lensAmber": {
+    "color": "#ffb43c",
+    "intensity": 1,
+    "describe": "caution lens; the warmest of the three",
+    "albedo": "#e58132",
+    "findable": true
+  },
+  "lensGreen": {
+    "color": "#3ff08f",
+    "intensity": 1,
+    "describe": "go lens; far brighter than its near-black daytime albedo",
+    "albedo": "#267466",
+    "findable": true
+  }
+}

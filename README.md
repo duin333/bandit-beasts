@@ -238,7 +238,7 @@ Khi truy cập với `?admin`, hệ thống tự động cấp:
 | `BB_VOTE_PROGRAM_ID` | — | Program ID smart contract `bb_vote` (thiếu → dùng chế độ memo dự phòng) |
 | `SERVER_KEYPAIR` | — | Đường dẫn file `.json` ví server (trả phí gas mint NFT & authority) |
 | `TREASURY_PUBKEY` | — | Địa chỉ ví kho bạc nhận thanh toán Chìa khóa / Skin / Donate |
-| `PUBLIC_URL` | `http://localhost:2567` | URL công khai trỏ metadata NFT (`/meta/loot/:id.json`, `/meta/skin/:id.json`) |
+| `PUBLIC_URL` | `http://localhost:2567` | Origin công khai dùng cho metadata NFT và làm dự phòng cho SEO lúc build web. `SEO_SITE_URL` của web được ưu tiên, bản production dùng `https://bandit-beasts.vercel.app`. Sau khi đổi cần build lại web để cập nhật canonical, sitemap và link chia sẻ. Vercel Preview sẽ noindex. |
 | `AUTH_SECRET` | *(tự sinh lưu SQLite)* | Khóa HMAC ký token SIWS |
 | `DEMO_FAST` | `0` | Đặt `1` để rút ngắn thời gian xuất hiện vòng vote Lõi (5s / 25s / 45s) |
 | `MATCH_SECONDS` | `600` | Thời lượng trận mặc định (giây) |

@@ -1,5 +1,32 @@
-// 8 · Trạm Mặt Trăng — Căn cứ vũ trụ trọng lực thấp (0.55g), bệ phóng tên lửa trung tâm & bệ nhảy cao.
-import { baseSets, defineMap, HALF_PI_ as HP, slab, stairs, stand, sym4, sym4p, sym4z } from "../mapkit";
+// 8 · Trạm Mặt Trăng — Căn cứ vũ trụ trọng lực thấp (0.55g), bệ phóng trung tâm & bệ nhảy cao.
+import { baseSets, defineMap, HALF_PI_ as HP, pfDecor, pfSolid, slab, splitPf, stairs, sym4, sym4Pf, sym4p, sym4z } from "../mapkit";
+
+const SOLIDS = splitPf([
+  // Bệ đáp & tháp quan sát trung tâm (đặt trên sàn nâng 1.6m)
+  pfSolid("pf/space-base-kit-cf65de/landing-pad-781932", 0, 1.6, 0, { kind: "floor" }),
+  pfSolid("pf/space-base-kit-cf65de/observation-tower-69b692", 0, 2.01, 0),
+  // Công trình căn cứ 4 góc đối xứng
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/command-center-e65850", -26, 0, -26)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/reactor-block-13fe72", -38, 0, -14)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/habitat-module-b8ecc4", -14, 0, -38, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/fuel-tank-3a0111", -19, 0, -19)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/cargo-crate-696892", -14, 0, -14, { s: 1.6 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/battery-bank-b4d362", -27, 0, -15.5, { s: 1.4 })),
+  // Lớp vật chắn sole (18–24m, 28–34m), cánh & cổng căn cứ (36–46m)
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/battery-bank-b4d362", -21, 0, -10.5, { ry: HP, s: 1.4 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/cargo-crate-696892", -10.5, 0, -21, { s: 1.7 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/solar-array-rack-789c93", -14, 0, -28)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/solar-array-rack-789c93", -6.5, 0, -24, { s: 1.25 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/cargo-crate-696892", -5, 0, -46, { s: 1.7 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/fuel-tank-3a0111", -36.5, 0, -28)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/cargo-crate-696892", -28, 0, -36.5, { s: 1.8 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/battery-bank-b4d362", -25, 0, -45.5, { s: 1.4 })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/comms-dish-7b129a", -46, 0, -21, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/solar-array-rack-789c93", -49, 0, -35, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/solar-array-rack-789c93", -35, 0, -49)),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/floodlight-mast-45d1a3", -45, 0, -30, { ry: HP })),
+  ...sym4Pf(pfSolid("pf/space-base-kit-cf65de/regolith-boulder-1f1f14", -49.5, 0, -49.5, { s: 1.8 })),
+]);
 
 export const MOON = defineMap({
   id: "moon_base",
@@ -9,31 +36,24 @@ export const MOON = defineMap({
   sky: "space",
   below: "void",
   gravityMul: 0.55,
+  keepCenter: true,
   boxes: [
     // Bề mặt mặt trăng liền mạch rộng rãi
     slab("floor", 0, 0, 108, 108, 0, 2.4, { c: "#7f8699" }),
-    // Bệ phóng tên lửa 2 tầng ở tâm map
-    stand("platform", 0, 0, 16, 16, 1.8, 0, { c: "#4d5670" }),
-    stand("block", 0, 0, 4.2, 4.2, 5.5, 1.8, { m: "space/rocket_baseA" }),
-    stand("block", 0, 0, 3.6, 3.6, 4.5, 7.3, { m: "space/rocket_topA" }),
-    ...stairs(0, -11, "z", 1, 5.2, 4, 0.45, 0.78, 0, "stair", { c: "#9ca4b8" }).flatMap(sym4),
-    // Nhà vòm căn cứ & trụ phát điện đối xứng
-    ...sym4(stand("block", -28, -28, 7.2, 6.2, 4.6, 0, { m: "space/hangar_largeA" })),
-    ...sym4(stand("block", -38, -14, 4.4, 3.6, 2.8, 0, { m: "space/machine_generatorLarge" })),
-    ...sym4(stand("block", -14, -38, 3.6, 4.4, 2.8, 0, { m: "space/turret_double", ry: HP })),
-    ...sym4(stand("crate", -14, -14, 2.6, 2.6, 1.8, 0, { m: "space/barrels" })),
-    ...sym4(stand("wall", -49, -39, 1.1, 8, 2.2, 0, { c: "#4d5670" })),
-    ...sym4(stand("wall", -39, -49, 8, 1.1, 2.2, 0, { c: "#4d5670" })),
+    // Bệ phóng trung tâm nâng tầng (dùng kind="floor" để không bị sập dưới tháp khi MP08)
+    slab("floor", 0, 0, 18, 18, 1.6, 1.6, { c: "#4d5670" }),
+    ...stairs(0, -12, "z", 1, 5.2, 4, 0.4, 0.75, 0, "stair", { c: "#9ca4b8" }).flatMap(sym4),
+    ...SOLIDS.boxes,
   ],
   props: [
-    ...sym4p({ a: "space/crater", p: [-40, 0, -28], h: 1.4 }),
-    ...sym4p({ a: "space/rock_crystalsLargeA", p: [-18, 0, -18], h: 3.8 }),
-    ...sym4p({ a: "space/rock_crystalsLargeB", p: [-46, 0, -46], h: 4.5 }),
-    ...sym4p({ a: "space/rover", p: [-34, 0, -22], h: 2.2, ry: 0.7 }),
-    ...sym4p({ a: "space/satelliteDish_large", p: [-46, 0, -20], h: 4.8, ry: HP }),
-    ...sym4p({ a: "space/meteor", p: [-58, 2.5, -52], h: 5.5 }),
-    ...sym4p({ a: "space/astronautA", p: [-8, 1.8, -8], h: 2.0, ry: 0.78 }),
-    ...sym4p({ a: "space/alien", p: [-44, 0, -34], h: 1.8, ry: 1.2 }),
+    ...SOLIDS.props,
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/landing-beacon-389372", -7.5, 1.6, -7.5)),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/rock-terrain-blob-ff95a3", -40, 0, -28)),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/regolith-terrain-blob-33148e", -22, 0, -44)),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/rover-tracks-decal-865580", -32, 0, -24, { ry: 0.6 })),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/crystal-cluster-624138", -7.8, 1.6, -6.2, { s: 1.9 })),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/survey-flag-fa500f", -41, 0, -41, { ry: 0.78 })),
+    ...sym4p(pfDecor("pf/space-base-kit-cf65de/cargo-shuttle-7907d0", -60, 2.5, -24, { ry: 0.4 })),
   ],
   zones: [
     // Bệ phóng trọng lực thấp — nhảy bay vút qua cả hố thiên thạch!

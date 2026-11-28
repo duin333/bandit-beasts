@@ -1,0 +1,9 @@
+{
+  "glass": {
+    "color": "#e3c096",
+    "intensity": 0.9,
+    "describe": "the four glazed faces of the lantern lit from the lamp inside, warm lamp amber",
+    "albedo": "#f2f2ec",
+    "findable": true
+  }
+}

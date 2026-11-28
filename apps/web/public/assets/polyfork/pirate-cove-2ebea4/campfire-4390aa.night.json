@@ -1,0 +1,30 @@
+{
+  "flameBase": {
+    "color": "#FF8A32",
+    "intensity": 0.95,
+    "describe": "the orange belly of the flame down in the logs",
+    "albedo": "#c9975c",
+    "findable": true
+  },
+  "flameCore": {
+    "color": "#FFC94A",
+    "intensity": 1,
+    "describe": "the gold middle of the flame",
+    "albedo": "#e0b33c",
+    "findable": true
+  },
+  "flameTip": {
+    "color": "#FFF3C4",
+    "intensity": 1,
+    "describe": "the yellow-white hottest crown tongues",
+    "albedo": "#e8d6a8",
+    "findable": true
+  },
+  "ember": {
+    "color": "#FF5A20",
+    "intensity": 0.7,
+    "describe": "the bed of coals under the logs",
+    "albedo": "#4a2e1b",
+    "findable": true
+  }
+}

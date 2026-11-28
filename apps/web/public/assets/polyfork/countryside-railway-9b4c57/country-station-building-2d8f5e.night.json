@@ -1,0 +1,16 @@
+{
+  "glass": {
+    "color": "#e6c38d",
+    "intensity": 0.6,
+    "describe": "lamplight in the booking hall and the house behind every sash, the fanlight, the doors' glazed panels and the ticket window",
+    "albedo": "#3f4140",
+    "findable": true
+  },
+  "lamp": {
+    "color": "#eed6b1",
+    "intensity": 1,
+    "describe": "gas mantles in the three wall lanterns: two flanking the platform doors and one at the road entrance",
+    "albedo": "#ede9e0",
+    "findable": true
+  }
+}
