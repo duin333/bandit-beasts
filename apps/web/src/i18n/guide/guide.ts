@@ -11,7 +11,7 @@ import { KO } from "./guide-ko";
 /** Icon Kenney có sẵn của game cho từng chương, dùng chung bộ icon với phần còn lại của giao diện */
 const CH_ICON: Record<string, string> = {
   intro: "info", start: "play", controls: "gamepad", treasure: "coin", combat: "fist", ledge: "ed-under", animals: "user", weapons: "star",
-  special: "warn", augments: "diamond", solana_loot: "chest", team: "users", party: "trophy", maps: "map", replay: "ed-film", progress: "target", shop: "wallet", settings: "gear", tips: "check",
+  special: "warn", augments: "diamond", solana_loot: "chest", stream_donate: "share", team: "users", party: "trophy", maps: "map", replay: "ed-film", progress: "target", shop: "wallet", settings: "gear", tips: "check",
 };
 
 
@@ -170,6 +170,56 @@ const VI: Chapter[] = [
       { ul: ["Mở rương cần 1 Chìa khóa cùng bậc (mua bằng SOL Devnet trong Kho đồ hoặc nhận miễn phí khi hoàn thành Thử thách Ngày/Tuần).", "Bấm '15 món' để xem trước toàn bộ vật phẩm bên trong từng rương.", "Khi mở rương có cơ hội rơi kèm Vé Vòng Quay May Mắn để quay trúng NFT hiếm, Chìa bậc cao, Rương Hư Không hoặc Xu thưởng."] },
       { h: "Mint NFT & Chợ Reselling / Đấu giá P2P" },
       { ul: ["Cả 150 vật phẩm đều có thể trang bị và Mint trực tiếp thành NFT (Metaplex Core) trên mạng Solana Devnet.", "Trong Chợ Solana, người chơi tự do đăng bán giá cố định hoặc mở phiên Đấu giá P2P giữa người chơi với nhau.", "Mỗi vật phẩm đều có Giá sàn tối thiểu (Base Min Floor Price) theo độ hiếm (từ 0.004 SOL đến 0.150 SOL). Phí sàn 5%, 95% về người bán."] },
+    ],
+  },
+  {
+    id: "stream_donate", title: "Xem Stream, Phá Sân & Donate",
+    blocks: [
+      { p: "Khán giả có thể vào xem bất kỳ phòng nào đang thi đấu mà không cần trực tiếp chơi. Hệ thống hỗ trợ đầy đủ từ tương tác miễn phí bằng Điểm Fan cho tới Donate trực tiếp trên mạng Solana Devnet — 100% vui nhộn, đối xứng và không bao giờ bán sức mạnh (No Pay-to-Win)." },
+      { h: "Góc máy xem trận & OBS Overlay" },
+      { ul: [
+        "3 chế độ camera: Theo dõi (bám sát 1 người chơi), Tự do (bay quanh sân bằng WASD, Q/E lên xuống, Shift bay nhanh) và Đạo diễn (tự động lia theo Kho Báu & giao tranh nóng nhất).",
+        "Dùng phím Tab hoặc mũi tên ← / → để đổi nhanh người chơi đang theo dõi.",
+        "Trễ phát sóng 3 giây: hình ảnh khán giả tự động trễ 3 giây để chống soi vị trí qua stream (anti-stream-snipe).",
+        "Hỗ trợ OBS Overlay (/overlay.html) hiển thị bảng điểm, Thanh Hype và thông báo sự kiện trực tiếp lên luồng livestream.",
+      ] },
+      { h: "Cổ vũ, Điểm Fan, Thanh Hype & Dự đoán" },
+      { ul: [
+        "Điểm Fan: mỗi khán giả bắt đầu với 120 Điểm Fan và nhận thêm +12 Điểm Fan mỗi phút khi đang xem và tương tác tích cực.",
+        "Cổ vũ (Cheer): bấm chọn đội để tung pháo giấy cổ vũ, cộng +2 Hype và +3 Điểm Fan (hồi 3 giây, tối đa 20 lần/trận).",
+        "Thanh Hype: đầy 100% sẽ tự động kích hoạt 1 Sự kiện Hỗn loạn ngẫu nhiên trên sân (tối đa 6 lần/trận, cách nhau tối thiểu 35 giây, tắt ở 30 giây cuối trận).",
+        "Dự đoán (Pari-mutuel): đặt 10 / 50 / 100 / 500 Điểm Fan để đoán đội thắng, đội bán rương tiếp theo hoặc két sắp bị cướp. Đoán đúng chia quỹ thưởng theo tỷ lệ cược; nếu chỉ có 1 cửa đặt thì hoàn trả toàn bộ Điểm Fan.",
+      ] },
+      { h: "Phá Sân Miễn Phí / Điểm Fan (Không cần Donate)" },
+      { p: "Mọi khán giả — kể cả chưa kết nối ví — đều có thể bấm nút ⚡ Phá Sân để trực tiếp làm trận đấu điên rồ hơn:" },
+      { rows: [
+        ["Bơm Hype (Miễn phí)", "Cộng ngay +14 Hype vào thanh toàn phòng (hồi 15 giây) để đẩy nhanh sự kiện tiếp theo."],
+        ["Thả Vũ Khí (35 Điểm Fan)", "Thả ngay 1 thùng vũ khí cận chiến bất ngờ giữa đấu trường + cộng +8 Hype (hồi 20 giây)."],
+        ["Gọi Sự Kiện (60 Điểm Fan)", "Tự chọn và kích hoạt ngay 1 trong 10 Sự kiện Hỗn loạn (hồi 25 giây)."],
+        ["Combo ×2 (100 Điểm Fan)", "Quay ngẫu nhiên kích hoạt 2 Sự kiện Hỗn loạn cùng lúc + hiện Alert toàn sân (hồi 25 giây)."],
+      ], head: ["Hành động Phá Sân", "Tác dụng"] },
+      { h: "Donate Solana Devnet (4 gói & Chia % Chủ phòng)" },
+      { p: "Khán giả đã kết nối ví Solana (Devnet) có thể Donate kèm lời nhắn tối đa 48 ký tự để hiện Livestream Alert Banner nổi bật và kích hoạt hiệu ứng ngay lập tức (hỗ trợ cả Solana Blinks). Doanh thu tự động chia cho ví Chủ phòng (mặc định 70%, chủ phòng chỉnh được trong phòng chờ) và kho bạc." },
+      { rows: [
+        ["Pháo Hoa (0.001 SOL)", "Bắn pháo hoa toàn sân + hiện Livestream Alert Banner kèm lời nhắn (+10 Hype)."],
+        ["Gọi Hỗn Loạn (0.005 SOL)", "Chọn và kích hoạt ngay 1 trong 10 Sự kiện Hỗn loạn (+30 Hype, hồi 25 giây)."],
+        ["Treo Thưởng (0.010 SOL)", "Gắn vương miện truy nã trang trí lên thành viên đội đang dẫn đầu (+20 Hype)."],
+        ["Vòng Quay Combo (0.020 SOL)", "Quay ngẫu nhiên 2 Sự kiện Hỗn loạn cùng lúc + pháo hoa + Alert Banner (+60 Hype, hồi 25 giây)."],
+      ], head: ["Gói Donate", "Hiệu ứng"] },
+      { h: "10 Sự Kiện Hỗn Loạn (Dùng cho cả Phá Sân & Donate)" },
+      { rows: [
+        ["Đầu To Khổng Lồ (45s)", "Đầu mọi thú phình to ×1.8 cực hài hước."],
+        ["Trọng Lực Thấp (30s)", "Cả sân nhảy cao và bay bổng trên không."],
+        ["Mưa Súng Xốp (30s)", "Thả 4 khẩu súng xốp giữa sân — bắn trúng đầu làm choáng ngay lập tức."],
+        ["Sàn Băng Trơn (25s)", "Toàn bộ mặt đất hóa băng trơn trượt khó phanh."],
+        ["Đấm Siêu Văng (20s)", "Mọi cú đấm và húc tăng ×1.8 lực đẩy bay."],
+        ["Tăng Tốc Hỗn Loạn (20s)", "Tất cả người chơi chạy nhanh ×1.55 toàn đấu trường."],
+        ["Động Đất Nảy Tưng (20s)", "Mặt đất rung lắc liên tục, hất tung mọi thú và rương."],
+        ["Gió Lốc Cuốn Bay (35s)", "Gió mạnh đổi hướng liên tục đẩy trượt người chơi."],
+        ["Sương Mù Huyền Bí (35s)", "Phủ sương mù dày đặc làm giảm tầm nhìn toàn sân."],
+        ["Phi Đội Kho Báu (2s)", "Thả ngay Kho Báu kế tiếp kèm hiệu ứng mưa xu vàng."],
+      ], head: ["Sự kiện", "Tác động lên đấu trường"] },
+      { tip: "Để giữ công bằng tuyệt đối, người đang trực tiếp thi đấu trong trận không được tự Donate vào trận của mình, và mọi Sự kiện Hỗn loạn đều tác động công bằng lên tất cả các đội." },
     ],
   },
   {
@@ -422,6 +472,56 @@ const EN: Chapter[] = [
       { ul: ["Open crates with a matching-tier Key (buy with Devnet SOL or earn free from Daily/Weekly Quests).", "Inspect any crate's 15-item pool before opening.", "Crates also drop Lucky Wheel Spin Tickets for extra chances at rare NFTs, high-tier Keys, Void Crates, or bonus Coins."] },
       { h: "Mint NFT & P2P Reselling / Auctions" },
       { ul: ["All 150 exclusive items can be equipped and minted on-chain as Solana Metaplex Core NFTs.", "List items in the Solana Market for Fixed-Price Buy Now or timed P2P Auctions.", "Every rarity enforces a Base Min Floor Price (0.004 to 0.150 SOL) with a 5% market fee (95% to seller)."] },
+    ],
+  },
+  {
+    id: "stream_donate", title: "Stream, Free Chaos & Donate",
+    blocks: [
+      { p: "Spectators can watch any live match and actively shape the show — from free Fan Point chaos actions to on-chain Solana Devnet donations. Every crowd effect is 100% symmetric and fun, with zero Pay-to-Win." },
+      { h: "Spectator Cameras & OBS Overlay" },
+      { ul: [
+        "3 camera modes: Follow (track a player), Free (fly around with WASD, Q/E down/up, Shift for speed), and Director (auto-follows treasure and the hottest fights).",
+        "Press Tab or ← / → to cycle between players quickly.",
+        "3-second broadcast delay prevents stream-sniping live positions.",
+        "Built-in OBS Overlay (/overlay.html) displays live scores, Hype Bar, and chaos alerts directly on your stream.",
+      ] },
+      { h: "Cheer, Fan Points, Hype Bar & Predictions" },
+      { ul: [
+        "Fan Points: every spectator starts with 120 Fan Points and earns +12/min passively while watching actively.",
+        "Cheer: root for a team with confetti for +2 Hype and +3 Fan Points (3s cooldown, up to 20 per match).",
+        "Hype Bar: reaching 100% automatically triggers a random Chaos Event (up to 6 per match, 35s minimum gap, paused in the final 30s).",
+        "Predictions (Pari-mutuel): stake 10 / 50 / 100 / 500 Fan Points on the match winner, next treasure sold, or vault raid. Winners split the pool proportionally; one-sided pools are automatically refunded.",
+      ] },
+      { h: "Free Chaos (No Donation Required)" },
+      { p: "Any spectator — even without a wallet — can open ⚡ Chaos to turn the arena upside down using free cooldowns or Fan Points:" },
+      { rows: [
+        ["Hype Boost (Free)", "Adds +14 Hype immediately to speed up the next crowd event (15s cooldown)."],
+        ["Drop Weapon (35 Fan)", "Air-drops a bonus melee weapon crate into the arena + adds +8 Hype (20s cooldown)."],
+        ["Call Event (60 Fan)", "Pick and trigger 1 of 10 Chaos Events immediately (25s cooldown)."],
+        ["Combo ×2 (100 Fan)", "Triggers 2 random Chaos Events at once + shows an arena Alert Banner (25s cooldown)."],
+      ], head: ["Free Chaos Action", "Effect"] },
+      { h: "Solana Devnet Donate (4 Packs & Host Split)" },
+      { p: "Spectators with a connected Solana Devnet wallet can donate with a custom message (up to 48 characters) to display a Livestream Alert Banner and trigger instant arena effects (Solana Blinks supported). Revenue automatically splits between the room Host (default 70%, configurable in lobby) and the treasury." },
+      { rows: [
+        ["Fireworks (0.001 SOL)", "Arena-wide fireworks + Livestream Alert Banner with your message (+10 Hype)."],
+        ["Call Chaos (0.005 SOL)", "Pick and trigger 1 of 10 Chaos Events immediately (+30 Hype, 25s cooldown)."],
+        ["Bounty Crown (0.010 SOL)", "Places a decorative bounty crown on a leading team's player (+20 Hype)."],
+        ["Combo Roulette (0.020 SOL)", "Spins 2 random Chaos Events simultaneously + fireworks + Alert Banner (+60 Hype, 25s cooldown)."],
+      ], head: ["Donate Pack", "Effect"] },
+      { h: "All 10 Chaos Events (Free Chaos & Donate)" },
+      { rows: [
+        ["Giant Heads (45s)", "Inflates every animal's head ×1.8 for pure comedy."],
+        ["Low Gravity (30s)", "Moon-style super jumps and floaty air battles."],
+        ["Foam Gun Drop (30s)", "Drops 4 foam blasters — headshots stun instantly."],
+        ["Ice Floor (25s)", "Turns the entire arena floor into slippery ice."],
+        ["Mega Knockback (20s)", "All punches and tackles launch ×1.8 farther."],
+        ["Turbo Rush (20s)", "Everyone moves at ×1.55 speed across the map."],
+        ["Bouncy Quake (20s)", "Continuous ground tremors bounce players and chests."],
+        ["Whirlwind Gust (35s)", "Shifting strong winds shove everyone across the arena."],
+        ["Mystery Fog (35s)", "Thick fog blankets the arena and cuts visibility."],
+        ["Treasure Rush (2s)", "Immediately drops the next Treasure Chest with golden coin rain."],
+      ], head: ["Event", "Arena Effect"] },
+      { tip: "To keep matches 100% fair, active players in the match cannot donate to their own match, and every Chaos Event affects all teams equally." },
     ],
   },
   {

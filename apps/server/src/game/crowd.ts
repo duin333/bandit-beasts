@@ -1,6 +1,6 @@
 // Khán giả tương tác (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, dự đoán kiểu pari-mutuel (chỉ bằng Điểm Fan).
 // Server là nguồn sự thật: client chỉ hiển thị. Gắn vào Match (tick, sự kiện rương, vote sự kiện, kết thúc trận).
-import { CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
+import { CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, FREE_CHAOS, TEAM_NAMES, type DonatePack, type EventId, type PredictionQ, type S2C, type TreasureEvent } from "@bb/shared";
 import { addFan, getFan } from "../storage/fanstore.js";
 import type { Match } from "./match.js";
 
@@ -22,6 +22,9 @@ export class Crowd {
   private lastTop = -1e9;
   private donEvents = 0;
   private donEventAt = -1e9;
+  private freeEventAt = -1e9;
+  private freeCrateAt = -1e9;
+  private freeHypeBy = new Map<string, number>();
   private nowBy = new Map<string, number>();
   private winnerOpened = false;
   /** Số giây trễ của snapshot gửi khán giả */
@@ -138,6 +141,78 @@ export class Crowd {
     if (mb) mb.lastAct = t;
     this.pushCrowd(true); this.pushDonateCfg();
     return firedList[0];
+  }
+
+  /** Tương tác Phá Sân MIỄN PHÍ / bằng Điểm Fan cho mọi khán giả xem stream (công bằng, đối xứng mọi đội) */
+  triggerFreeChaos(id: string, kind: "hype" | "crate" | "event" | "roulette", event?: EventId): string | null {
+    const mb = this.members.get(id);
+    if (!mb || this.m.state !== "playing") return "Trận đấu chưa diễn ra";
+    const t = this.now();
+    mb.lastAct = t;
+
+    if (kind === "hype") {
+      const last = this.freeHypeBy.get(id) ?? -1e9;
+      const cd = Math.ceil(last + FREE_CHAOS.hypeCdSec - t);
+      if (cd > 0) return `Bơm Hype đang hồi (${cd}s nữa)`;
+      this.freeHypeBy.set(id, t);
+      this.addHype(FREE_CHAOS.hypeBoost);
+      this.m.toastAll(`🔥 Khán giả bơm +${FREE_CHAOS.hypeBoost} Hype! (${Math.round(this.hype)}/${CROWD.hypeMax})`, "good");
+      this.pushCrowd(true);
+      return null;
+    }
+
+    if (kind === "crate") {
+      const cd = Math.ceil(this.freeCrateAt + FREE_CHAOS.crateCdSec - t);
+      if (cd > 0) return `Thả thùng vũ khí đang hồi (${cd}s nữa)`;
+      if (getFan(mb.key) < FREE_CHAOS.crateFan) return `Cần ${FREE_CHAOS.crateFan} Điểm Fan (hiện có ${getFan(mb.key)})`;
+      mb.send({ t: "fan", points: addFan(mb.key, -FREE_CHAOS.crateFan) });
+      this.freeCrateAt = t;
+      this.m.spawnBonusCrate();
+      this.addHype(8);
+      this.m.toastAll("📦 Khán giả thả Thùng Vũ Khí xuống giữa đấu trường!", "warn");
+      this.pushCrowd(true);
+      return null;
+    }
+
+    const cost = kind === "roulette" ? FREE_CHAOS.rouletteFan : FREE_CHAOS.eventFan;
+    const cd = Math.ceil(this.freeEventAt + FREE_CHAOS.eventCdSec - t);
+    if (cd > 0) return `Sự kiện khán giả đang hồi (${cd}s nữa)`;
+    if (this.m.durationSec > 0 && t >= this.m.durationSec - CROWD.endGuardSec) return "Trận sắp kết thúc";
+    if (getFan(mb.key) < cost) return `Cần ${cost} Điểm Fan (hiện có ${getFan(mb.key)})`;
+
+    mb.send({ t: "fan", points: addFan(mb.key, -cost) });
+    this.freeEventAt = t;
+    const pool = DONATE_EVENTS.filter((e) => !this.m.activeEvents.has(e));
+    const firedList: EventId[] = [];
+    const fireOne = (evId: EventId) => {
+      firedList.push(evId);
+      this.m.activateEvent(evId);
+      this.m.broadcast({ t: "crowdEvent", option: evId, by: "hype" });
+    };
+
+    if (kind === "event") {
+      const pick = event && DONATE_EVENTS.includes(event) && !this.m.activeEvents.has(event)
+        ? event
+        : pool[Math.floor(this.m.rand() * pool.length)] ?? DONATE_EVENTS[0];
+      if (pick) fireOne(pick);
+    } else {
+      const shuf = [...(pool.length >= 2 ? pool : DONATE_EVENTS)];
+      for (let i = shuf.length - 1; i > 0; i--) {
+        const j = Math.floor(this.m.rand() * (i + 1));
+        [shuf[i], shuf[j]] = [shuf[j], shuf[i]];
+      }
+      for (const pk of shuf.slice(0, 2)) fireOne(pk);
+    }
+    this.m.broadcast({
+      t: "donated",
+      who: "Khán giả",
+      pack: kind === "roulette" ? "now" : "call",
+      sig: `fan-${Date.now()}`,
+      ev: firedList[0],
+      evs: firedList,
+    });
+    this.pushCrowd(true);
+    return null;
   }
 
   // ---------- Dự đoán ----------

@@ -436,6 +436,14 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "voteAug": cur()?.voteAug(id, m.cardId); break;
       case "cheer": { const mm = cur(); if (mm && spectating) mm.crowd.cheer(id, Number(m.team)); break; }
       case "predict": { const mm = cur(); if (mm && spectating && mm.allow(id + "P", 8, 5000)) mm.crowd.predict(id, String(m.qid), Number(m.option), Number(m.points)); break; }
+      case "specChaos": {
+        const mm = cur();
+        if (!mm || !spectating) return err("NOT_SPECTATOR", "Chỉ khán giả mới dùng được Phá Sân");
+        if (!mm.allow(id + "SC", 4, 5000)) return;
+        const e = mm.crowd.triggerFreeChaos(id, m.kind, m.event);
+        if (e) err("CHAOS_DENIED", e);
+        break;
+      }
       case "donate": {
         const mm = cur();
         if (!mm || !spectating) return err("NOT_SPECTATOR", "Chỉ khán giả mới donate được (người chơi không được, chống pay-to-win)");

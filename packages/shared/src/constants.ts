@@ -122,12 +122,23 @@ export const MAX_MAP_POOL = 1;
 export const CROWD = {
   delaySec: 3,            // độ trễ snapshot gửi cho khán giả (chống lộ thông tin cho người chơi qua stream)
   hypeMax: 100, hypeDecayEverySec: 5,
-  cheerCdSec: 3, cheerMaxPerMatch: 20, cheerHype: 1, cheerFan: 2,
-  predictHype: 2, joinHype: 3,
-  maxCrowdEvents: 2, crowdEventGapSec: 90, endGuardSec: 60,
-  watchFan: 10, watchEverySec: 60, activeWindowSec: 300,
-  startFan: 100, maxStake: 500, winnerBonusFan: 20,
+  cheerCdSec: 3, cheerMaxPerMatch: 20, cheerHype: 2, cheerFan: 3,
+  predictHype: 3, joinHype: 5,
+  maxCrowdEvents: 6, crowdEventGapSec: 35, endGuardSec: 30,
+  watchFan: 12, watchEverySec: 60, activeWindowSec: 300,
+  startFan: 120, maxStake: 500, winnerBonusFan: 25,
   winnerLockSec: 180, soldLockAfterLandSec: 10, raidLockSec: 15, raidWindowSec: 60, eventLockBeforeEndSec: 5,
+} as const;
+
+/** Tương tác Phá Sân MIỄN PHÍ / bằng Điểm Fan cho mọi khán giả xem stream (không cần donate) */
+export const FREE_CHAOS = {
+  hypeBoost: 14,
+  hypeCdSec: 15,
+  crateFan: 35,
+  crateCdSec: 20,
+  eventFan: 60,
+  rouletteFan: 100,
+  eventCdSec: 25,
 } as const;
 
 /** Donate cho khán giả (V4 §2.3 E): trả SOL để làm trận vui hơn, không mua lợi thế (devnet, chỉ profile có ví) */

@@ -139,6 +139,7 @@ export type C2S =
   | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId; onchain?: boolean }
   | { t: "hostCmd"; cmd: "pauseDonate" | "resumeDonate" | "cancelPredict" | "overlayLink" }
   | { t: "predict"; qid: string; option: number; points: number }
+  | { t: "specChaos"; kind: "hype" | "crate" | "event" | "roulette"; event?: EventId }
   | { t: "specAct" } // khán giả báo còn đang xem (chống treo máy lấy Điểm Fan)
   | { t: "start" }
   | { t: "input"; i: InputState }

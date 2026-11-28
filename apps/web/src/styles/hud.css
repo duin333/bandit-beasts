@@ -386,6 +386,7 @@
   .sp-evs { @apply flex gap-1 flex-wrap w-full; }
   .sp-evs button { @apply min-h-[30px] text-[11.5px] px-2 pb-0.5; }
   .sp-evs button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  #specHud .chaos { @apply text-white ml-1; border-image-source: url(/assets/ui/btn-green.png); }
   #specHud .don { @apply text-ink ml-1; border-image-source: url(/assets/ui/btn-yellow.png); }
   #crowdChip { @apply fixed top-3 right-[66px] z-[8] flex gap-1.5 items-center px-2.5 py-0.5 font-semibold text-[12.5px] pointer-events-none; }
 

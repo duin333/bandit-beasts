@@ -1,6 +1,6 @@
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
-import { CROWD, DONATE, DONATE_EVENTS, EVENTS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot } from "@bb/shared";
+import { CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "../../engine/scene";
 import { icon } from "../icons";
@@ -63,6 +63,7 @@ export class Spectator {
   private dcfg: Extract<S2C, { t: "donateCfg" }> | null = null;
   private dpack: DonatePack = "fireworks";
   private dev: EventId | undefined;
+  private freeEv: EventId = "big_head";
   private dBusy = false;
   voteOptions: EventId[] = [];
   walletOk = () => false;
@@ -83,6 +84,7 @@ export class Spectator {
       </div>
       <div class="sp-bottom">
         <div class="sp-cam-hint hidden" data-freehint>Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột</div>
+        <div class="sp-don hidden" data-chaos></div>
         <div class="sp-don hidden" data-don></div>
         <div class="sp-dock">
           <div class="sp-cam">
@@ -95,7 +97,8 @@ export class Spectator {
             <span class="sp-fname" data-fname>—</span>
             <button type="button" data-fnext title="Người chơi kế tiếp (→ / Tab)">▶</button>
           </div>
-          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="Cổ vũ đội ${n} (+1 Hype, +2 Điểm Fan)">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
+          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="Cổ vũ đội ${n} (+2 Hype, +3 Điểm Fan)">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
+          <button data-chaostoggle class="chaos" title="Tác động vui nhộn miễn phí / bằng Điểm Fan">${icon("bolt", 15)}<span>Phá Sân</span></button>
           <button data-dontoggle class="don" title="Gửi Donate ủng hộ chủ phòng">${icon("coin", 15)}<span>Donate</span></button>
         </div>
       </div>`;
@@ -113,7 +116,16 @@ export class Spectator {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
       if (b) this.predict(b.dataset.q!, Number(b.dataset.opt));
     });
-    q<HTMLElement>("[data-dontoggle]").onclick = () => { q<HTMLElement>("[data-don]").classList.toggle("hidden"); this.renderDonate(); };
+    q<HTMLElement>("[data-chaostoggle]").onclick = () => {
+      q<HTMLElement>("[data-don]").classList.add("hidden");
+      q<HTMLElement>("[data-chaos]").classList.toggle("hidden");
+      this.renderFreeChaos();
+    };
+    q<HTMLElement>("[data-dontoggle]").onclick = () => {
+      q<HTMLElement>("[data-chaos]").classList.add("hidden");
+      q<HTMLElement>("[data-don]").classList.toggle("hidden");
+      this.renderDonate();
+    };
     q<HTMLElement>("[data-don]").addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       const pk = t.closest<HTMLElement>("[data-dpack]"); if (pk) { this.dpack = pk.dataset.dpack as DonatePack; this.renderDonate(); return; }
@@ -261,10 +273,33 @@ export class Spectator {
       return;
     }
     if (m.t === "hype") { this.hype = m.v; this.root.querySelector<HTMLElement>("[data-hype]")!.style.width = `${(m.v / m.max) * 100}%`; return; }
-    if (m.t === "fan") { this.fan = m.points; this.root.querySelector("[data-fan]")!.textContent = String(m.points); return; }
+    if (m.t === "fan") { this.fan = m.points; this.root.querySelector("[data-fan]")!.textContent = String(m.points); this.renderFreeChaos(); return; }
     if (m.t === "donateCfg") { this.dcfg = m; this.renderDonate(); return; }
     if (m.t === "prediction") { this.qs.set(m.q.id, m.q); this.render(); return; }
     if (m.t === "predResult") { this.results.set(m.qid, { payout: m.payout, stake: m.stake }); this.render(); return; }
+  }
+
+  /** Bảng Phá Sân MIỄN PHÍ / Điểm Fan — bất kỳ khán giả nào cũng tác động làm trận đấu điên hơn */
+  renderFreeChaos() {
+    const box = this.root.querySelector<HTMLElement>("[data-chaos]");
+    if (!box || box.classList.contains("hidden")) return;
+    box.innerHTML = `
+      <div class="sp-packs">
+        <button type="button" data-fchaos="hype" title="Miễn phí! Bơm +${FREE_CHAOS.hypeBoost} Hype (đầy 100% tự nổ sự kiện)"><b>${icon("star", 14)}Bơm Hype</b><i class="p">Miễn phí</i></button>
+        <button type="button" data-fchaos="crate" ${this.fan < FREE_CHAOS.crateFan ? "disabled" : ""} title="Thả ngay 1 thùng vũ khí xuống giữa sân"><b>${icon("chest", 14)}Thả Vũ Khí</b><i class="p">${FREE_CHAOS.crateFan} Fan</i></button>
+        <button type="button" data-fchaos="event" ${this.fan < FREE_CHAOS.eventFan ? "disabled" : ""} title="Kích hoạt ngay sự kiện bạn chọn bên dưới"><b>${icon("bolt", 14)}Gọi Sự Kiện</b><i class="p">${FREE_CHAOS.eventFan} Fan</i></button>
+        <button type="button" data-fchaos="roulette" ${this.fan < FREE_CHAOS.rouletteFan ? "disabled" : ""} title="Quay ngẫu nhiên 2 sự kiện chồng nhau cùng lúc!"><b>${icon("trophy", 14)}Combo x2</b><i class="p">${FREE_CHAOS.rouletteFan} Fan</i></button>
+      </div>
+      <div class="m">Điểm Fan: <b>${this.fan}</b> · Chọn sự kiện rồi bấm <b>Gọi Sự Kiện</b> hoặc thử vận may <b>Combo x2</b>!</div>
+      <div class="sp-evs">${DONATE_EVENTS.map((e) => `<button type="button" data-fev="${e}" class="${e === this.freeEv ? "on" : ""}" title="${EVENTS[e].desc}">${EVENTS[e].name}</button>`).join("")}</div>`;
+    box.querySelectorAll<HTMLButtonElement>("[data-fev]").forEach((b) => (b.onclick = () => {
+      this.freeEv = b.dataset.fev as EventId;
+      box.querySelectorAll("[data-fev]").forEach((x) => x.classList.toggle("on", x === b));
+    }));
+    box.querySelectorAll<HTMLButtonElement>("[data-fchaos]").forEach((b) => (b.onclick = () => {
+      const kind = b.dataset.fchaos as "hype" | "crate" | "event" | "roulette";
+      this.send({ t: "specChaos", kind, event: kind === "event" ? this.freeEv : undefined });
+    }));
   }
 
   /** Bảng gói donate: 4 tầng gói vui nhộn (Pháo Hoa, Gọi Hỗn Loạn 10 sự kiện, Treo Thưởng, Vòng Quay Combo 2 sự kiện) */

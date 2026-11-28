@@ -850,4 +850,559 @@ Trúng | Won | 中奖 | 当選 | 당첨
 Giá | Price | 价格 | 価格 | 가격
 Khởi điểm | Start | 起拍价 | 開始価格 | 시작가
 Sàn | Floor | 底价 | 下限 | 하한
+Đấu Trường Không Trọng Lực | Zero-Gravity Arena | 零重力竞技场 | 無重力アリーナ | 무중력 아레나
+Mưa Vũ Khí Party | Party Weapon Rain | 派对武器雨 | パーティー武器の雨 | 파티 무기 비
+Sàn Băng Vô Cực | Endless Ice Floor | 无尽冰面 | 無限の氷床 | 무한 얼음 바닥
+Đêm Săn Kho | Vault Hunt Night | 暗夜夺宝 | 暗夜の宝探し | 암흑 보물 사냥
+Khu Vực Cấm Địa | Forbidden Zone | 禁区缩圈 | 立ち入り禁止区域 | 금지 구역
+Cơn Bão Sa Mạc | Desert Storm | 沙漠风暴 | 砂漠の嵐 | 사막 폭풍
+Chợ Đen Tốc Độ | Speed Black Market | 极速黑市 | 高速ブラックマーケット | 스피드 암시장
+Cầu Tử Thần | Bridge of Doom | 死亡断桥 | 崩壊ブリッジ | 붕괴의 다리
+Kho Báu Ngàn Cân | Heavyweight Treasure | 千斤宝藏 | 超重量トレジャー | 천근 보물
+Trường Đấu Siêu Năng | Hyper Skill Arena | 超能竞技场 | 超能力アリーナ | 초능력 아레나
+Trọng lực toàn map giảm 35%, mọi cú nhảy và hất văng đều bay bổng hơn | Map gravity -35%, jumps and knockbacks fly higher | 全图重力降低 35%，跳跃与击飞更加飘逸 | マップ全体の重力-35%、ジャンプと吹き飛ばしが滞空 | 맵 전체 중력 -35%, 점프와 넉백이 더 높이 뜹니다
+Thùng vũ khí rơi nhanh gấp đôi và tối đa 5 thùng cùng lúc trên sân | Weapon crates drop 2× faster with up to 5 active on the map | 武器箱掉落速度翻倍，场上最多同时存在 5 个 | 武器クレートの落下速度2倍、最大5個同時出現 | 무기 상자 낙하 속도 2배, 최대 5개 동시 출현
+Mặt sàn trơn trượt cực mạnh, trượt đà dài khi phanh hoặc đổi hướng | Extreme icy floor — long slides when braking or turning | 地面极度湿滑，急停或转向时会大幅滑行 | 床が超ツルツルになりブレーキや方向転換で大きく滑る | 바닥이 매우 미끄러워 방향 전환 시 길게 미끄러집니다
+Sương mù bao phủ toàn bản đồ, giảm tầm nhìn và tăng kịch tính ẩn nấp | Thick fog covers the entire map, reducing vision for stealth plays | 浓雾笼罩全图，视野大幅降低，潜行更刺激 | 霧がマップ全体を覆い、視界低下でステルス戦に | 짙은 안개가 맵 전체를 덮어 시야가 줄어듭니다
+Mép bản đồ thu hẹp dần theo thời gian, đứng ngoài vùng an toàn sẽ bị choáng | Safe zone shrinks over time; standing outside stuns you | 地图安全区随时间缩小，站在区外会被眩晕 | 安全地帯が時間経過で縮小し、外にいると気絶 | 안전 구역이 점점 좁아지며 구역 밖은 기절합니다
+Cứ 20s nổi gió lớn 4s thổi ngang toàn bản đồ đẩy lệch hướng chạy | Every 20s a 4s gust blows across the map pushing everyone sideways | 每 20 秒刮起 4 秒强风横扫全图，吹偏移动方向 | 20秒ごとに4秒間の強風が吹き全員を押し流す | 20초마다 4초간 강풍이 불어 모두를 밀어냅니다
+Thời gian bán Kho Báu giảm 3 giây cho mọi đội, giao tranh dồn dập hơn | Treasure sell time -3s for all teams, sparking nonstop fights | 所有队伍出售宝藏时间减少 3 秒，交战更激烈 | 全チームの売却時間-3秒、激しい乱戦に | 모든 팀 보물 판매 시간 -3초, 격렬한 교전 유발
+Các nhịp cầu / bục trung tâm sập định kỳ 5s mỗi 35s (có cảnh báo trước) | Center bridges collapse for 5s every 35s (with warning) | 中心桥梁/平台每 35 秒坍塌 5 秒（提前预警） | 中央の橋や足場が35秒ごとに5秒間崩壊（予告あり） | 중앙 다리/발판이 35초마다 5초간 붕괴됩니다(사전 경고)
+Mọi rương rơi đều siêu nặng, cần đồng đội đứng cạnh mới chạy và bán nhanh | All dropped treasures are super heavy — team up to carry & sell fast | 所有掉落宝箱极重，需队友协同才能快速搬运与出售 | 全トレジャーが超重量化、味方と協力で高速運搬＆売却 | 모든 보물이 초중량화되어 팀원과 함께해야 빠릅니다
+Thời gian hồi chiêu kỹ năng đặc trưng của mọi thú giảm 35% toàn trận | All beasts' active skill cooldowns -35% for the whole match | 全场所有动物的主动技能冷却减少 35% | 全員の固有スキルCDが試合中ずっと-35% | 모든 동물의 고유 스킬 쿨타임이 경기 내내 -35%
+Bước Nhảy Lò Xo | Spring Leap | 弹簧跳跃 | スプリングジャンプ | 스프링 점프
+Đôi Chân Gió | Windstrider | 疾风双足 | 風の脚 | 바람의 발
+Nhịp Thở Dẻo Dai | Deep Breath | 坚韧呼吸 | タフブレス | 강인한 호흡
+Bình Thể Lực Lớn | Stamina Tank | 大容量体力瓶 | 大容量スタミナ | 대용량 스태미나
+Cú Đấm Gọn Gàng | Snappy Jab | 利落出拳 | クイックジャブ | 날렵한 펀치
+Lộn Vòng Mượt | Smooth Dive | 丝滑翻滚 | スムーズダイブ | 매끄러운 다이브
+Tỉnh Táo Nhanh | Quick Recovery | 快速清醒 | クイックリカバリー | 빠른 회복
+Vác Rương Nhẹ Tênh | Featherweight Carry | 轻盈搬箱 | 軽量キャリー | 가벼운 운반
+Tay Bắt Nhạy | Magnetic Hands | 灵敏抓握 | キャッチ上手 | 민첩한 손길
+Khởi Động Tức Thì | Quick Warmup | 瞬间启动 | クイックスタート | 즉각 시동
+Bám Mép Chuyên Nghiệp | Pro Ledge Grip | 专业扒边 | プロ崖掴み | 프로 매달리기
+Ném Xa Vượt Tầm | Power Throw | 超远投掷 | パワースロー | 파워 스로우
+Trở Lại Nhanh | Fast Respawn | 极速复活 | 高速リスポーン | 빠른 부활
+Bán Hàng Chớp Nhoáng | Flash Sale | 闪电出售 | フラッシュセール | 번개 판매
+Thợ Săn Vũ Khí | Weapon Hunter | 武器猎人 | ウェポンハンター | 무기 사냥꾼
+Độ cao nhảy tăng thêm +20% | Jump height +20% | 跳跃高度提高 +20% | ジャンプ高度+20% | 점프 높이 +20%
+Tốc độ di chuyển tăng +10% | Movement speed +10% | 移动速度提高 +10% | 移動速度+10% | 이동 속도 +10%
+Tốc độ hồi thể lực tăng +35% | Stamina regen +35% | 体力恢复速度 +35% | スタミナ回復速度+35% | 스태미나 회복 속도 +35%
+Thể lực tối đa tăng +30% | Max stamina +30% | 最大体力提高 +30% | 最大スタミナ+30% | 최대 스태미나 +30%
+Hồi chiêu đấm giảm 18% | Punch cooldown -18% | 出拳冷却减少 18% | パンチCD-18% | 펀치 쿨타임 -18%
+Cú lặn (Dive) lao xa hơn +25% | Dive distance +25% | 扑击距离增加 +25% | ダイブ距離+25% | 다이브 거리 +25%
+Thời gian bị choáng giảm 25% | Stun duration -25% | 眩晕持续时间减少 25% | 気絶時間-25% | 기절 시간 -25%
+Giảm 40% độ chậm khi đang ôm Kho Báu | Carrying treasure slow reduced by 40% | 搬运宝藏时的减速减少 40% | 宝運搬時の減速-40% | 보물 운반 감속 -40%
+Tầm nhặt Kho Báu và thùng vũ khí tăng +35% | Treasure & weapon pickup range +35% | 拾取宝藏与武器箱范围 +35% | 宝と武器箱の拾得範囲+35% | 보물 및 무기 상자 습득 범위 +35%
+Giảm 15% thời gian hồi kỹ năng đặc trưng | Active skill cooldown -15% | 主动技能冷却减少 15% | 固有スキルCD-15% | 고유 스킬 쿨타임 -15%
+Thời gian bám mép lâu gấp đôi và tốn nửa thể lực | Ledge hang lasts 2× longer and costs half stamina | 扒边时间翻倍且消耗减半 | 崖掴み時間2倍＆スタミナ消費半減 | 매달리기 시간 2배, 스태미나 소모 절반
+Lực ném đối thủ và tầm chuyền Kho Báu tăng +25% | Throw force & treasure pass range +25% | 投掷力度与传箱距离 +25% | 投げ威力＆宝パス距離+25% | 던지기 힘 및 보물 패스 거리 +25%
+Thời gian hồi sinh sau khi rơi vực giảm 25% | Respawn time after ring-out -25% | 掉落复活时间减少 25% | 落下後の復活時間-25% | 낙하 후 부활 시간 -25%
+Tốc độ bán Kho Báu trong vòng base tăng +15% | Treasure sell speed in base +15% | 基地圈内出售宝藏速度 +15% | 拠点での売却速度+15% | 기지 내 보물 판매 속도 +15%
+Mọi vũ khí nhặt từ thùng có thêm +1 lượt đánh | All crate weapons gain +1 extra hit | 武器箱武器全部 +1 次耐久 | クレート武器の使用回数+1 | 상자 무기 내구도 +1회
+Cú Đấm Sấm Sét | Thunder Punch | 雷霆重拳 | サンダーパンチ | 번개 펀치
+Bầy Đàn Hung Hãn | Pack Mentality | 狂暴狼群 | 群れの結束 | 맹렬한 무리
+Két Sắt Thép | Steel Vault | 钢铁金库 | 鋼鉄の金庫 | 강철 금고
+Bàn Tay Siêu Trộm | Master Thief | 神偷妙手 | 怪盗の手 | 전설의 괴도
+Màn Đêm Ẩn Mình | Night Cloak | 暗夜隐身 | 闇夜の隠密 | 어둠의 은신
+Gọng Kìm Khóa Chặt | Iron Vice | 铁钳死锁 | 鉄の万力 | 강철 집게
+Hồi Chiêu Thần Tốc | Rapid Cooldown | 极速冷却 | ラピッドCD | 쾌속 쿨타임
+Cơ Thể Vững Chãi | Solid Frame | 稳如磐石 | 堅牢ボディ | 단단한 체격
+Ra Đa Truy Lùng | Treasure Radar | 寻宝雷达 | トレジャーレーダー | 보물 레이더
+Lao Như Tên Bắn | Rocket Dive | 箭步飞扑 | ロケットダイブ | 로켓 다이브
+Đội Hình Bán Nhanh | Express Sell | 极速交易队 | 高速売却隊 | 쾌속 판매대
+Không Thể Chặn Bước | Unstoppable | 势不可挡 | アンストッパブル | 멈출 수 없는 질주
+Bật Dậy Phản Công | Counter Rise | 起身反击 | カウンターライズ | 반격의 기상
+Hồi Sinh Tức Khắc | Instant Respawn | 瞬间复活 | インスタント復活 | 즉각 부활
+Xung Kích Toàn Diện | Full Assault | 全面突击 | フルアサルト | 전면 돌격
+Lực đẩy khi đấm +30% và tích choáng nhanh hơn +20% | Punch knockback +30% & stun buildup +20% | 出拳击飞 +30%，眩晕累积 +20% | パンチ吹き飛ばし+30%＆気絶蓄積+20% | 펀치 넉백 +30%, 기절 누적 +20%
+Có đồng đội trong 7m: tốc độ +18% và lực đẩy +15% | Ally within 7m: speed +18% & knockback +15% | 7米内有队友：移速 +18%，击飞 +15% | 7m以内に味方がいると移動+18%＆吹き飛ばし+15% | 7m 내 아군 있으면 이동 +18%, 넉백 +15%
+Két đội mình khó phá hơn (+60% thời gian cướp) | Your vault takes +60% longer for enemies to raid | 己方金库更难破解（敌方偷取耗时 +60%） | 自チーム金庫の強奪時間+60% | 아군 금고 약탈 소요 시간 +60%
+Tốc độ cướp két địch nhanh hơn +45% | Enemy vault raid speed +45% | 偷取敌方金库速度 +45% | 敵金庫の強奪速度+45% | 적 금고 약탈 속도 +45%
+Cướp két xong tự động tàng hình 3.5 giây (đấm sẽ lộ) | Auto-stealth for 3.5s after vault raid (punching reveals) | 抢完金库自动隐身 3.5 秒（出拳现形） | 金庫強奪後3.5秒透明化（攻撃で解除） | 금고 약탈 후 3.5초 자동 은신(공격 시 해제)
+Tóm giữ địch lâu hơn +50% và ném xa hơn +35% | Grab hold +50% longer & throw force +35% | 抓取时长 +50%，投掷力度 +35% | 掴み時間+50%＆投げ威力+35% | 잡기 유지 +50%, 던지기 힘 +35%
+Giảm 30% thời gian hồi kỹ năng đặc trưng của thú | Active skill cooldown -30% | 动物主动技能冷却减少 30% | 固有スキルCD-30% | 고유 스킬 쿨타임 -30%
+Khối lượng +35%, giảm 25% lực hất văng nhận vào | Mass +35%, incoming knockback -25% | 体重 +35%，受到的击飞减少 25% | 質量+35%、受ける吹き飛ばし-25% | 질량 +35%, 받는 넉백 -25%
+Nhìn thấy kẻ địch đang ôm Kho Báu xuyên tường trong 22m | See enemy treasure carriers through walls within 22m | 22米内透视搬运宝藏的敌人 | 22m以内の宝持ち敵を壁越しに透視 | 22m 내 보물 운반 적을 벽 너머로 투시
+Lặn (Dive) hồi nhanh hơn 35% và lao xa hơn +35% | Dive cooldown -35% & distance +35% | 扑击冷却 -35%，距离 +35% | ダイブCD-35%＆距離+35% | 다이브 쿨타임 -35%, 거리 +35%
+Tốc độ bán Kho Báu tăng +30% khi đứng trong vòng base | Treasure sell speed +30% inside base ring | 基地圈内出售宝藏速度 +30% | 拠点サークル内での売却速度+30% | 기지 원 내 보물 판매 속도 +30%
+Ôm Kho Báu không còn bị giảm tốc độ chạy | Carrying treasure no longer slows you down | 搬运宝藏不再降低移速 | 宝運搬時の移動速度低下を無効化 | 보물 운반 시 이동 속도 감소 없음
+Hết choáng nhận 2.5s miễn choáng và tăng +20% tốc độ | After stun: 2.5s stun immunity & +20% speed | 眩晕结束后获得 2.5 秒免疫眩晕与 +20% 移速 | 気絶復帰後に2.5秒気絶無効＆移動+20% | 기절 해제 후 2.5초 기절 면역 및 속도 +20%
+Thời gian hồi sinh giảm mạnh 50% | Respawn time cut by 50% | 复活时间大幅减少 50% | リスポーン時間-50% | 부활 시간 -50%
+Tốc độ chạy +16% và độ cao nhảy +16% | Move speed +16% & jump height +16% | 移动速度 +16%，跳跃高度 +16% | 移動速度+16%＆ジャンプ高度+16% | 이동 속도 +16%, 점프 높이 +16%
+Người Khổng Lồ Đấu Trường | Arena Colossus | 竞技场巨人 | アリーナ巨人 | 아레나 거인
+Tí Hon Siêu Tốc | Tiny Turbo | 极速小不点 | タイニーターボ | 초고속 꼬마
+Giáp Bất Khuất | Unyielding Armor | 不屈护甲 | 不屈アーマー | 불굴의 갑옷
+Bóng Ma Phân Thân | Phantom Decoy | 幻影分身 | ファントム分身 | 환영 분신
+Đạo Chích Huyền Thoại | Legendary Burglar | 传奇大盗 | 伝説の大泥棒 | 전설의 대도
+Bậc Thầy Kỹ Năng | Skill Master | 技能大师 | スキルマスター | 스킬 마스터
+Cú Đấm Hủy Diệt | Meteor Punch | 毁灭重拳 | 破壊パンチ | 파괴의 펀치
+Cơn Lốc Thể Lực | Stamina Storm | 体力风暴 | スタミナストーム | 스태미나 폭풍
+Thương Gia Hoàng Kim | Golden Merchant | 黄金商人 | 黄金の商人 | 황금 상인
+Vũ Khí Tối Thượng | Ultimate Arsenal | 终极兵器 | アルティメット武器 | 궁극의 무기
+To ×1.35, nặng ×2.2, lực đẩy +45% (đổi lại chạy chậm 12%) | Size ×1.35, mass ×2.2, knockback +45% (-12% speed) | 体型 ×1.35、体重 ×2.2、击飞 +45%（移速 -12%） | サイズ×1.35、質量×2.2、吹き飛ばし+45%（移動-12%） | 크기 ×1.35, 질량 ×2.2, 넉백 +45%(이동 -12%)
+Nhỏ ×0.75, chạy +28%, nhảy +22% (đổi lại nhẹ hơn, dễ bay xa) | Size ×0.75, speed +28%, jump +22% (lighter) | 体型 ×0.75、移速 +28%、跳跃 +22%（体重变轻） | サイズ×0.75、移動+28%、ジャンプ+22%（軽量化） | 크기 ×0.75, 이동 +28%, 점프 +22%(가벼워짐)
+Chặn hoàn toàn lần choáng đầu mỗi mạng (rơi vực vẫn chết) | Blocks the first stun each life (ring-out still KOs) | 每条命完全免疫首次眩晕（掉落仍阵亡） | 毎ライフ最初の気絶を完全無効（落下は対象外） | 매 목숨 첫 기절 완전 방어(낙하 제외)
+Bị đánh khi ôm Kho Báu tách 1 bản sao giả chạy về két (hồi 25s) | When hit carrying treasure, spawns a decoy running to vault (25s CD) | 搬箱受击时分出 1 个假身跑向金库（冷却 25 秒） | 宝運搬中に被弾で偽分身を拠点へ走らせる（CD25秒） | 보물 운반 중 피격 시 금고로 뛰는 분신 생성(25초 CD)
+Cướp két nhanh gấp đôi và nhận lá chắn 2s khi vừa cướp xong | Raid vaults 2× faster & gain a 2s shield after stealing | 抢金库速度翻倍，得手后获得 2 秒护盾 | 金庫強奪速度2倍＆強奪直後に2秒シールド | 금고 약탈 속도 2배 및 약탈 직후 2초 보호막
+Giảm 50% thời gian hồi chiêu kỹ năng đặc trưng toàn trận | Active skill cooldown -50% for the entire match | 全场主动技能冷却减少 50% | 試合中ずっと固有スキルCD-50% | 경기 내내 고유 스킬 쿨타임 -50%
+Lực đẩy khi đấm +55% nhưng hồi chiêu đấm chậm hơn 20% | Punch knockback +55% (+20% punch cooldown) | 出拳击飞 +55%，但出拳冷却增加 20% | パンチ吹き飛ばし+55%（CD+20%） | 펀치 넉백 +55%(쿨타임 +20%)
+Thể lực tối đa ×2, hồi ×2.5 và lặn hồi nhanh gấp đôi | Max stamina ×2, regen ×2.5 & dive cooldown 2× faster | 最大体力 ×2、恢复 ×2.5、扑击冷却减半 | 最大スタミナ×2、回復×2.5、ダイブCD半減 | 최대 스태미나 ×2, 회복 ×2.5, 다이브 쿨타임 절반
+Tốc độ bán Kho Báu tăng +50% trong vòng base | Treasure sell speed +50% inside base ring | 基地圈内出售宝藏速度 +50% | 拠点サークル内での売却速度+50% | 기지 원 내 보물 판매 속도 +50%
+Vũ khí từ thùng có +2 lượt đánh và lực đẩy mạnh thêm +30% | Crate weapons gain +2 hits & +30% knockback | 武器箱武器 +2 次耐久且击飞 +30% | クレート武器の使用回数+2＆吹き飛ばし+30% | 상자 무기 내구도 +2회, 넉백 +30%
+Đập Đất | Ground Slam | 震地猛击 | グラウンドスラム | 지면 강타
+Vồ Nhanh | Swift Pounce | 迅捷猛扑 | スウィフトパウンズ | 재빠른 덮치기
+Siêu Bật | Super Bounce | 超级弹跳 | スーパーバウンス | 슈퍼 바운스
+Lăn Ủi | Rolling Charge | 翻滚冲撞 | ローリングチャージ | 구르기 돌진
+Húc Điên Cuồng | Raging Bull | 狂暴冲锋 | レイジングブル | 광란의 돌진
+Ảo Ảnh | Shadow Veil | 幻影潜行 | シャドウベール | 그림자 은신
+Hào Quang Trúc | Bamboo Aura | 竹林光环 | バンブーオーラ | 대나무 오라
+Vồ Mồi | Predator Leap | 猛虎扑食 | プレデターリープ | 맹수 도약
+Ôm Giáp | Bear Hug Shield | 护盾抱抱 | ベアハグシールド | 포옹 방패
+Đệm Len | Wool Cushion | 羊毛缓冲 | ウールクッション | 양털 쿠션
+Khói Mù | Smoke Bomb | 烟雾弹 | スモークボム | 연막탄
+Nước Rút | Full Sprint | 极速冲刺 | フルスプリント | 전력 질주
+Sủa Đuổi | Sonic Bark | 声波狂吠 | ソニックバーク | 음파 짖기
+Cú Nện Bull | Bull Smash | 斗牛重砸 | ブルスマッシュ | 불 스매시
+Tiếng Gầm Sư Tử | Lion's Roar | 狮王怒吼 | ライオンロア | 사자의 포효
+Đạp Chuồng | Barn Stomp | 踏栏震击 | バーンストンプ | 축사 밟기
+Đu Xà | Vine Swing | 飞跃荡跃 | バインスイング | 덩굴 도약
+Húc Sừng | Antler Ram | 巨角顶撞 | アントラーラム | 뿔 박치기
+Dậm Chấn Động | Quake Stomp | 地震践踏 | クエイクストンプ | 지진 밟기
+Bám Vững | Firm Anchor | 稳固锚定 | ファームアンカー | 단단한 고정
+Nhảy Cầu Vồng | Rainbow Leap | 彩虹飞跃 | レインボーリープ | 무지개 도약
+Sóng Hà Mã | Hippo Wave | 河马震波 | ヒッポウェーブ | 하마 파동
+Phi Nước Đại | Gallop Dash | 疾驰飞奔 | ギャロップダッシュ | 질주 대시
+Thiết Giáp Húc | Iron Horn | 铁甲冲撞 | アイアンホーン | 철갑 돌진
+Bật Đuôi | Tail Spring | 尾弹簧跳 | テールスプリング | 꼬리 도약
+Vọt Rừng | Forest Bound | 林间飞跃 | フォレストバウンド | 숲의 도약
+Đá Hậu | Mule Kick | 强力后踢 | ミュールキック | 뒤발차기
+Nện xuống đất hất văng địch xung quanh | Slams the ground, blasting nearby enemies away | 重击地面，震飞周围敌人 | 地面を叩き周囲の敵を吹き飛ばす | 지면을 강타해 주변 적을 날려버립니다
+Vồ xa về trước hất địch, tăng tốc & hồi lực | Leaps forward knocking foes back, boosts speed & stamina | 向前猛扑击退敌人，加速并恢复体力 | 前方へ飛びかかり敵を弾き、加速＆スタミナ回復 | 앞으로 덮쳐 적을 밀치고 속도·스태미나 회복
+Nhảy bật cực cao vượt mọi chướng ngại | Super high leap clearing any obstacle | 超高弹跳越过所有障碍 | あらゆる障害物を越える超高ジャンプ | 모든 장애물을 넘는 초고도 점프
+Lăn tròn tốc độ cao húc văng địch phía trước | High-speed roll ramming enemies ahead | 高速翻滚撞飞前方敌人 | 高速ローリングで前方の敵を吹き飛ばす | 고속 구르기로 전방의 적을 들이받습니다
+Lao thẳng húc choáng mọi địch cản đường | Charges forward stunning enemies in path | 直线冲撞并击晕挡路敌人 | 直進突進で進路の敵を気絶させる | 직선 돌진으로 앞을 막는 적을 기절시킵니다
+Tàng hình 2.5s và tăng tốc lẻn cướp két | Stealth for 2.5s with speed boost for vault raids | 隐身 2.5 秒并加速潜行偷金库 | 2.5秒透明化＆加速で金庫に忍び込む | 2.5초 은신 및 가속으로 금고에 침투합니다
+Hồi đầy thể lực & giải choáng cho đồng đội | Restores full stamina & cleanses stun for allies | 为队友回满体力并解除眩晕 | 味方のスタミナ全回復＆気絶解除 | 아군 스태미나 완전 회복 및 기절 해제
+Lao vồ cực nhanh phía trước và hất mạnh địch | Blazing forward pounce with heavy knockback | 极速前扑并强力击飞敌人 | 超高速の前方突進で敵を強く吹き飛ばす | 초고속 전방 덮치기로 적을 강하게 날립니다
+Bật khiên miễn choáng 2.5s & hồi thể lực | 2.5s stun-immune shield & stamina restore | 开启 2.5 秒免晕护盾并恢复体力 | 2.5秒気絶無効シールド＆スタミナ回復 | 2.5초 기절 면역 보호막 및 스태미나 회복
+Bật lớp len đẩy văng địch áp sát & miễn choáng | Wool barrier knocks back nearby foes & grants stun immunity | 展开羊毛护盾震飞近身敌人并免疫眩晕 | 羊毛バリアで敵を弾き気絶無効 | 양털 방벽으로 적을 밀치고 기절 면역
+Tàng hình 2.2s và tăng tốc thoát thân | Stealth 2.2s with speed burst to escape | 隐身 2.2 秒并加速脱身 | 2.2秒透明化＆加速で脱出 | 2.2초 은신 및 가속으로 탈출합니다
+Bứt tốc cực nhanh trong 2.5s & hồi thể lực | High-speed sprint for 2.5s & stamina restore | 2.5 秒极速冲刺并恢复体力 | 2.5秒間超加速＆スタミナ回復 | 2.5초 초고속 질주 및 스태미나 회복
+Sủa vang đẩy lùi địch gần & tăng tốc ngắn | Loud bark pushes nearby foes & brief speed boost | 狂吠击退近敌并短暂加速 | 吠えて周囲の敵を押し出し短時間加速 | 짖기로 주변 적을 밀고 잠시 가속합니다
+Giậm mạnh làm choáng & hất văng địch quanh | Heavy stomp stunning & knocking away nearby foes | 重踏击晕并震飞周围敌人 | 強い踏みつけで周囲の敵を気絶＆吹き飛ばし | 강한 밟기로 주변 적을 기절시키고 날립니다
+Gầm vang gây choáng diện rộng quanh thân | Mighty roar stunning enemies in a wide radius | 震耳咆哮造成大范围眩晕 | 雄叫びで広範囲の敵を気絶させる | 거대한 포효로 넓은 범위의 적을 기절시킵니다
+Dậm đất đẩy địch ra xa & hồi đầy thể lực | Ground stomp pushing foes & full stamina refill | 震地击退敌人并回满体力 | 地団駄で敵を押し出しスタミナ全回復 | 땅을 밟아 적을 밀치고 스태미나 완전 회복
+Bật nhảy cao & vọt tới trước cực xa | High leap launching far forward | 高跳并向前大幅飞跃 | 高く跳んで前方へ大きく飛ぶ | 높이 뛰어 앞으로 멀리 도약합니다
+Húc sừng cực nặng đẩy bay địch cản đường | Heavy antler ram blasting enemies away | 重角顶撞击飞沿途敌人 | 強烈な角突進で進路の敵を吹き飛ばす | 강력한 뿔 박치기로 앞의 적을 날려버립니다
+Dậm đất cực mạnh hất tung địch phạm vi rộng | Massive stomp launching foes in a huge area | 强力震地大范围击飞敌人 | 超強力な踏みつけで広範囲の敵を打ち上げ | 강력한 지진 밟기로 넓은 범위 적을 띄웁니다
+Khóa trọng tâm miễn choáng 3s & hồi thể lực | Anchors down: 3s stun immunity & stamina restore | 锁定重心 3 秒免疫眩晕并回体力 | 3秒間気絶無効＆スタミナ回復 | 3초간 기절 면역 및 스태미나 회복
+Bay vọt lên cao kèm sóng đẩy địch xung quanh | Soars upward with a shockwave pushing nearby foes | 腾空飞跃并释放震波击退周围敌人 | 衝撃波で周囲を弾きつつ高く飛ぶ | 충격파로 적을 밀며 높이 날아오릅니다
+Tạo sóng lực cực nặng hất văng địch xung quanh | Heavy shockwave blasting all nearby foes | 释放重型震波震飞周围敌人 | 重い衝撃波で周囲の敵を吹き飛ばす | 무거운 파동으로 주변 적을 모두 날립니다
+Phi vọt tốc độ cao trong 2.8s | High-speed gallop boost for 2.8s | 2.8 秒高速飞驰 | 2.8秒間高速ギャロップ | 2.8초간 고속 질주
+Xung phong miễn choáng húc bay & làm choáng | Stun-immune charge that rams & stuns foes | 免晕冲锋撞飞并击晕敌人 | 気絶無効の突進で吹き飛ばし＆気絶 | 기절 면역 돌진으로 적을 날리고 기절시킵니다
+Nhảy bật siêu nhanh & hồi thể lực tức thì | Lightning-fast hop & instant stamina refill | 极速弹跳并瞬间回体力 | 超速ホップ＆即座にスタミナ回復 | 초고속 점프 및 즉시 스태미나 회복
+Bật nhảy thanh thoát & tăng tốc nhẹ | Graceful leap with a light speed boost | 轻盈飞跃并小幅加速 | 軽やかな跳躍＆軽い加速 | 가볍게 도약하며 이동 속도 증가
+Tung cú đá cực mạnh hất bay địch gần & hồi lực | Powerful kick blasting nearby foes & restoring stamina | 强力后踢击飞近敌并回体力 | 強烈なキックで周囲を弾きスタミナ回復 | 강력한 뒤발차기로 적을 날리고 스태미나 회복
+Đầu To Khổng Lồ | Giant Heads | 超级大头 | 巨大ヘッド | 초대형 머리
+Mưa Súng Xốp | Foam Gun Rain | 泡沫枪雨 | フォームガン雨 | 폼건 비
+Sàn Băng Trơn | Slippery Ice | 极滑冰面 | ツルツル氷床 | 미끄러운 얼음
+Đấm Siêu Văng | Mega Knockback | 超级击飞 | メガノックバック | 메가 넉백
+Tăng Tốc Hỗn Loạn | Turbo Rush | 狂飙加速 | ターボラッシュ | 터보 러시
+Động Đất Nảy Tưng | Bouncy Quake | 弹跳地震 | バウンシー地震 | 통통 지진
+Gió Lốc Cuốn Bay | Sweeping Gale | 狂风横扫 | 吹き荒れる突風 | 휘몰아치는 돌풍
+Sương Mù Huyền Bí | Mystic Fog | 神秘迷雾 | 神秘の霧 | 신비의 안개
+Phi Đội Kho Báu | Treasure Squadron | 宝藏机队 | トレジャー編隊 | 보물 편대
+Đầu mọi thú phình to ×1.8 siêu hài | All beasts get ×1.8 giant hilarious heads | 所有动物头部膨胀 ×1.8 超级搞笑 | 全員の頭が×1.8に巨大化 | 모든 동물 머리 ×1.8 거대화
+Nhảy cao bay bổng 30s trên không | Floaty high jumps for 30s | 30 秒飘逸高跳 | 30秒間ふわっと高ジャンプ | 30초간 둥실 높은 점프
+Thả 4 súng xốp: bắn đầu là choáng ngay | Drops 4 foam guns: headshots stun instantly | 掉落 4 把泡沫枪：爆头立即眩晕 | フォームガン4丁落下：頭撃ちで即気絶 | 폼건 4정 투하: 헤드샷 시 즉시 기절
+Cả sân hóa băng trơn trượt 25s | Entire arena turns into slippery ice for 25s | 全场化作滑冰场 25 秒 | 25秒間アリーナ全体が氷床化 | 25초간 경기장 전체가 빙판으로 변화
+Mọi cú đấm & húc tăng ×1.8 lực văng 20s | All punches & dives deal ×1.8 knockback for 20s | 20 秒内所有出拳与冲撞击飞 ×1.8 | 20秒間パンチとダイブの吹き飛ばし×1.8 | 20초간 펀치·다이브 넉백 ×1.8
+Toàn sân chạy nhanh ×1.55 trong 20s | Everyone runs ×1.55 faster for 20s | 全场移速提升 ×1.55，持续 20 秒 | 20秒間全員の移動速度×1.55 | 20초간 전원 이동 속도 ×1.55
+Mặt đất rung lắc hất tung mọi thứ | Ground shakes violently launching everything | 地面剧烈震动弹飞一切 | 地面が激しく揺れ全てを打ち上げる | 지면이 격렬히 흔들려 모두를 띄웁니다
+Gió mạnh đổi hướng liên tục đẩy trượt sân | Strong gusts shift direction pushing everyone | 强风不断变向推滑全场 | 強風が向きを変えながら全員を押し流す | 강풍이 방향을 바꾸며 모두를 밀어냅니다
+Phủ sương mù dày đặc toàn đấu trường | Thick fog blankets the entire arena | 浓雾覆盖整个竞技场 | 濃い霧がアリーナ全体を覆う | 짙은 안개가 경기장 전체를 덮습니다
+Thả ngay Kho Báu kế tiếp + mưa xu vàng! | Drops the next Treasure immediately + gold coin rain! | 立即空投下一个宝藏 + 金币雨！ | 次の宝を即投下＋コインの雨！ | 다음 보물 즉시 투하 + 황금 코인 비!
+Pháo Hoa | Fireworks | 烟花 | 花火 | 불꽃놀이
+Gọi Hỗn Loạn | Summon Chaos | 召唤混乱 | カオス召喚 | 혼돈 소환
+Treo Thưởng | Bounty Hunt | 悬赏追击 | 賞金首 | 현상금 사냥
+Vòng Quay Combo | Combo Roulette | 连击转盘 | コンボルーレット | 콤보 룰렛
+Pháo hoa + Alert tin nhắn nổi bật | Fireworks + highlighted stream alert | 烟花 + 醒目直播弹幕提示 | 花火＋目立つ配信アラート | 불꽃놀이 + 스트림 강조 알림
+Kích hoạt ngay 1 trong 10 sự kiện vui | Instantly triggers 1 of 10 fun events | 立即触发 10 种趣味事件之一 | 10種の楽しいイベントを即発動 | 10가지 재미있는 이벤트 중 1개 즉시 발동
+Gắn vương miện truy nã kẻ dẫn đầu | Places a bounty crown on the leader | 给领先者戴上悬赏王冠 | 首位のプレイヤーに賞金王冠を付与 | 선두 플레이어에게 현상금 왕관 부여
+Quay ngẫu nhiên 2 sự kiện cùng lúc! | Spins 2 random chaos events at once! | 随机同时触发 2 个混乱事件！ | ランダムで2つのイベントを同時発動！ | 랜덤 이벤트 2개 동시 발동!
+Bậc Thầy | Taskmaster | 大师 | マスター | 마스터
+Hắc Diện | Obsidian | 黑曜石 | オブシディアン | 흑요석
+Solflare | Solflare | 索尔耀斑 | ソルフレア | 솔플레어
+Cyber Grid | Cyber Grid | 赛博网格 | サイバーグリッド | 사이버 그리드
+Thiên Giới | Celestial | 天界 | セレスティアル | 천계
+Cánh Anh Đào | Sakura Petals | 樱花瓣 | 桜の花びら | 벚꽃잎
+Khói Độc | Poison Mist | 毒雾 | 毒の霧 | 독안개
+Bão Tinh Thể | Frost Nova | 冰晶风暴 | フロストノヴァ | 서리 폭풍
+Cyber Matrix | Cyber Matrix | 赛博矩阵 | サイバーマトリックス | 사이버 매트릭스
+Lôi Đình | Thunderbolt | 雷霆 | サンダーボルト | 뇌정
+Huyết Nguyệt | Blood Moon | 血月 | ブラッドムーン | 블러드 문
+Khe Hư Không | Void Rift | 虚空裂隙 | ヴォイドリフト | 공허 균열
+Nhật Thực | Solar Flare | 日蚀 | ソーラーフレア | 일식
+Đảo Hải Tặc | Pirate Isle | 海盗岛 | パイレーツ島 | 해적섬
+Rừng Nguyên Sinh | Wild Forest | 原始森林 | 原生林 | 원시림
+Phòng Đồ Chơi | Toy Room | 玩具房 | おもちゃ部屋 | 장난감 방
+Đấu Trường Súng Xốp | Foam Range | 泡沫枪竞技场 | フォームアリーナ | 폼건 아레나
+Xe tải tuần tra vòng cảng & container 2 tầng | Patrol trucks looping the harbor & 2-story containers | 巡逻卡车环绕港口与双层集装箱 | 港を巡回するトラック＆2階建てコンテナ | 항구 순찰 트럭과 2층 컨테이너
+Đảo bay, cầu ánh sáng cần gạt & ống gió đẩy lên | Floating islands, lever light-bridges & updraft tubes | 浮空岛、拉杆光桥与上升风道 | 浮島・レバー光橋・上昇気流チューブ | 공중섬, 레버 빛다리, 상승 기류 튜브
+Pháo đài 2 tầng, đại bác & chiến thuyền hải tặc | 2-tier fortress, cannons & pirate warships | 双层堡垒、大炮与海盗战船 | 2階建て要塞・大砲・海賊船 | 2층 요새, 대포, 해적선
+Băng chuyền chạy vòng tròn & xe đẩy công nghiệp | Looping conveyor belts & industrial carts | 环形传送带与工业推车 | 循環コンベア＆工場カート | 순환 컨베이어 벨트와 공장 카트
+Cối xay gió, ngõ chợ & lối tắt nhảy mái | Windmills, market alleys & rooftop jump shortcuts | 风车、集市小巷与屋顶捷径 | 風車・市場通り・屋根ジャンプ近道 | 풍차, 시장 골목, 지붕 점프 지름길
+Ngã tư xe cộ chạy nhanh & 4 khu nhà vườn | Fast traffic crossroads & 4 garden yards | 高速车流十字路口与 4 座庭院 | 高速交通の交差点＆4つの庭 | 고속 교차로와 4개의 정원 구역
+Đoàn tàu chạy xuyên ga & cầu vượt tầng 2 | Trains speeding through the station & 2nd-floor overpass | 穿站列车与二层天桥 | 駅を貫く列車＆2階陸橋 | 역을 관통하는 열차와 2층 육교
+Trọng lực thấp 0.55g, căn cứ vũ trụ & bệ phóng | Low 0.55g gravity, space base & launch pads | 0.55g 低重力、太空基地与发射台 | 低重力0.55g・宇宙基地・ジャンプ台 | 0.55g 저중력, 우주 기지, 발사대
+Dòng sông chảy xiết, cầu thân cây & đồi cổ thụ | Rushing river, log bridges & ancient tree hills | 湍急河流、独木桥与古树山丘 | 急流の川・丸太橋・古木の丘 | 급류 강, 통나무 다리, 고목 언덕
+Đường đua xe đồ chơi & chuỗi bệ bật liên hoàn | Toy car racetrack & chained bounce pads | 玩具车赛道与连环弹跳板 | おもちゃサーキット＆連続ジャンプ台 | 장난감 트랙과 연속 점프대
+Đấu trường 3 lane chiến thuật & lô cốt bắn tỉa | 3-lane tactical arena & sniper bunkers | 三路战术竞技场与狙击碉堡 | 3レーン戦術アリーナ＆狙撃トーチカ | 3레인 전술 아레나와 저격 벙커
+Tân Binh Đấu Trường | Arena Rookie | 竞技场新秀 | アリーナルーキー | 아레나 신인
+Kẻ Cướp Két | Vault Raider | 金库大盗 | 金庫レイダー | 금고 약탈자
+Thợ Săn Kho Báu | Treasure Hunter | 宝藏猎人 | トレジャーハンター | 보물 사냥꾼
+Chiến Binh Bất Bại | Undefeated Warrior | 不败战士 | 無敗の戦士 | 무패의 전사
+Lão Làng Đấu Trường | Arena Veteran | 竞技场老将 | アリーナ古参 | 아레나 베테랑
+Nhà Sưu Tầm Thú | Beast Collector | 动物收藏家 | どうぶつコレクター | 동물 수집가
+Triệu Phú Xu | Coin Millionaire | 金币富豪 | コイン長者 | 코인 백만장자
+Huyền Thoại Bandit | Bandit Legend | 劫匪传奇 | バンディット伝説 | 밴딧 전설
+Lõi Bản Đồ | Map Core | 地图核心 | マップコア | 맵 코어
+Lõi Bạc | Silver Core | 白银核心 | シルバーコア | 실버 코어
+Lõi Vàng | Gold Core | 黄金核心 | ゴールドコア | 골드 코어
+Lõi Kim Cương | Diamond Core | 钻石核心 | ダイヤモンドコア | 다이아몬드 코어
+Kỹ năng đặc trưng | Signature Skill | 专属技能 | 固有スキル | 고유 스킬
+Hòa trận! | Draw! | 平局！ | 引き分け！ | 무승부!
+Chúc mừng trúng thưởng! | Congratulations! | 恭喜中奖！ | 当選おめでとう！ | 당첨 축하합니다!
+Đang gửi… | Sending… | 发送中… | 送信中… | 전송 중…
+Tin nhắn nổi bật trên stream (tuỳ chọn) | Highlighted stream message (optional) | 直播醒目弹幕（可选） | 配信に目立つメッセージ（任意） | 스트림 강조 메시지 (선택)
+Phiên ví đã hết hạn, vui lòng kết nối lại ví | Wallet session expired, please reconnect | 钱包会话已过期，请重新连接 | ウォレットのセッション切れです。再接続してください | 지갑 세션이 만료되었습니다. 다시 연결하세요
+Tất cả người chơi trong phòng phải bấm Sẵn sàng | All players in the room must click Ready | 房间内所有玩家必须点击准备 | ルーム内の全員が準備完了する必要があります | 방의 모든 플레이어가 준비를 눌러야 합니다
+Chờ tất cả người chơi bấm Sẵn sàng trước khi bắt đầu! | Waiting for all players to click Ready! | 请等待所有玩家点击准备后再开始！ | 全員が準備完了するまで開始できません！ | 모든 플레이어가 준비할 때까지 기다려 주세요!
+Phá Sân | Chaos | 搞事 | カオス | 난입
+Bơm Hype | Boost Hype | 充能热度 | ハイプ注入 | 하입 충전
+Thả Vũ Khí | Drop Weapon | 空投武器 | 武器投下 | 무기 투하
+Gọi Sự Kiện | Call Event | 召唤事件 | イベント召喚 | 이벤트 소환
+Combo x2 | Combo ×2 | 双倍连击 | コンボ×2 | 콤보 ×2
+Miễn phí | Free | 免费 | 無料 | 무료
+Tác động vui nhộn miễn phí / bằng Điểm Fan | Trigger fun match chaos for free or with Fan Points | 免费或使用粉丝积分触发趣味混乱 | 無料またはファンポイントで試合を盛り上げる | 무료 또는 팬 포인트로 경기 난입
+📦 Khán giả thả Thùng Vũ Khí xuống giữa đấu trường! | 📦 Spectators dropped a Weapon Crate into the arena! | 📦 观众向竞技场空投了武器箱！ | 📦 観客がアリーナに武器クレートを投下！ | 📦 관객이 경기장에 무기 상자를 투하했습니다!
+Người chơi | Player | 玩家 | プレイヤー | 플레이어
+Vote Bản Đồ | Map Vote | 地图投票 | マップ投票 | 맵 투표
+Chọn bản đồ bạn muốn chơi — đủ phiếu sẽ vào trận ngay, hết 60s chọn bản đồ nhiều phiếu nhất. | Pick a map — starts as soon as everyone votes, or highest votes after 60s. | 选择想玩的地图 — 投满立即开赛，60秒后选票最多地图获胜。 | マップを選択 — 全員投票で即開始、60秒後は最多票マップに決定。 | 원하는 맵을 선택하세요 — 전원 투표 시 즉시 시작, 60초 후 최다 득표 맵 선정.
+Chưa liên kết ví Solana | No Solana wallet linked | 未绑定 Solana 钱包 | Solanaウォレット未連携 | Solana 지갑 미연결
+Chưa liên kết ví | Wallet not linked | 未绑定钱包 | ウォレット未連携 | 지갑 미연결
+Phòng chờ | Lobby | 大厅 | ロビー | 로비
+Hồ sơ người chơi | Player Profile | 玩家资料 | プレイヤープロフィール | 플레이어 프로필
+Tiện ích | Utilities | 功能栏 | ユーティリティ | 유틸리티
+Ping mạng | Network Ping | 网络延迟 | ネットワークPing | 네트워크 핑
+Chế độ chơi | Game Mode | 游戏模式 | ゲームモード | 게임 모드
+Thú trước | Previous Beast | 上一只动物 | 前のどうぶつ | 이전 동물
+Thú sau | Next Beast | 下一只动物 | 次のどうぶつ | 다음 동물
+Bấm để sao chép mã phòng | Click to copy room code | 点击复制房间码 | クリックしてルームコードをコピー | 클릭해 방 코드 복사
+Lưu tiến trình, thử thách, tủ thú và hạng ELO đồng bộ trên mọi thiết bị khi kết nối DB. | Syncs progress, challenges, beasts, and ELO across devices when connected to DB. | 连接数据库后跨设备同步进度、挑战、动物库与 ELO 段位。 | DB接続時に進行状況・チャレンジ・どうぶつ・ELOを全端末で同期。 | DB 연결 시 진행도, 도전, 동물, ELO가 모든 기기에서 동기화됩니다.
+Tên đăng nhập | Username | 用户名 | ユーザー名 | 사용자 이름
+Nhập lại mật khẩu | Confirm password | 确认密码 | パスワード再入力 | 비밀번호 확인
+Thú đã mở | Unlocked Beasts | 已解锁动物 | 解放済みどうぶつ | 해금된 동물
+Tỉ lệ thắng | Win Rate | 胜率 | 勝率 | 승률
+EXP 10 trận gần nhất (Xanh = Thắng · Đỏ = Thua) | EXP of last 10 matches (Green = Win · Red = Loss) | 近 10 场经验（绿 = 胜 · 红 = 负） | 直近10試合のEXP（緑=勝・赤=敗） | 최근 10경기 EXP (초록=승 · 빨강=패)
+Chơi trận đầu tiên để ghi biểu đồ phong độ | Play your first match to record your form chart | 进行首场比赛以记录战绩曲线 | 最初の試合をプレイして戦績グラフを記録 | 첫 경기를 플레이해 전적 그래프를 기록하세요
+Lên cấp! | Level Up! | 升级！ | レベルアップ！ | 레벨 업!
+Chưa có lịch sử đấu. Hãy vào trận để nhận EXP, Xu và mở khóa thú mới! | No match history yet. Play a match to earn EXP, Coins, and unlock new beasts! | 暂无对战记录。快去对战赚取经验、金币并解锁新动物吧！ | 対戦履歴がありません。試合をしてEXP・コインを獲得しよう！ | 경기 기록이 없습니다. 경기를 플레이해 EXP와 코인을 얻으세요!
+Thắng một trận khi đã liên kết ví để nhận Huy hiệu Vô địch soulbound. | Win a match with a linked wallet to earn a soulbound Champion Badge. | 绑定钱包并赢得比赛即可获得灵魂绑定冠军徽章。 | ウォレット連携で勝利するとソウルバウンド優勝バッジを獲得。 | 지갑 연결 후 승리하면 소울바운드 우승 배지를 받습니다.
+Đang chọn: | Selected: | 当前选择： | 選択中： | 선택됨:
+· Đã mở: | · Unlocked: | · 已解锁： | · 解放済み： | · 해금됨:
+· Ví: | · Wallet: | · 钱包： | · ウォレット： | · 지갑:
+· Hiệu ứng: | · Effect: | · 特效： | · エフェクト： | · 효과:
+Đang đăng nhập với | Signed in as | 当前登录： | ログイン中： | 로그인 계정:
+Tiến trình, tủ thú và thành tích được gắn với tài khoản này. | Progress, beasts, and achievements are linked to this account. | 进度、动物库与成就已绑定到此账号。 | 進行・どうぶつ・実績はこのアカウントに紐付いています。 | 진행도, 동물, 업적이 이 계정에 연동됩니다.
+Đang chơi ở chế độ | Playing in mode | 当前模式： | 現在のモード： | 현재 모드:
+Khách (lưu cục bộ trên máy) | Guest (saved locally) | 游客（仅本地保存） | ゲスト（端末に保存） | 게스트 (기기 로컬 저장)
+Đăng nhập hoặc tạo tài khoản để đồng bộ tên, tiến trình và bảng xếp hạng khi bật cơ sở dữ liệu. | Sign in or create an account to sync name, progress, and leaderboard. | 登录或注册账号以同步昵称、进度与排行榜。 | ログインまたは登録で名前・進行・ランキングを同期。 | 로그인 또는 계정 생성으로 이름·진행도·랭킹을 동기화하세요.
+Tự động đồng bộ tiến trình thử thách, skin NFT và nhận Huy hiệu Vô địch. | Auto-syncs challenges, NFT skins, and Champion Badges. | 自动同步挑战进度、NFT 皮肤与冠军徽章。 | チャレンジ・NFTスキン・優勝バッジを自動同期。 | 도전 진행도, NFT 스킨, 우승 배지가 자동 동기화됩니다.
+Chưa liên kết ví Web3 | No Web3 wallet linked | 未绑定 Web3 钱包 | Web3ウォレット未連携 | Web3 지갑 미연결
+Hỗ trợ Phantom, Solflare, Backpack, OKX… Kết nối ví (Devnet) để sở hữu skin NFT & nhận huy hiệu vô địch. | Supports Phantom, Solflare, Backpack, OKX… Connect (Devnet) for NFT skins & badges. | 支持 Phantom、Solflare、Backpack、OKX… 连接 Devnet 钱包获取 NFT 皮肤与徽章。 | Phantom・Solflare・Backpack・OKX対応。Devnet接続でNFTスキン＆バッジ取得。 | Phantom, Solflare, Backpack, OKX 지원. Devnet 연결로 NFT 스킨 및 배지 획득.
+Vừa xong | Just now | 刚刚 | たった今 | 방금 전
+Tạo tài khoản Bandit Beasts | Create Bandit Beasts Account | 创建 Bandit Beasts 账号 | Bandit Beastsアカウント作成 | Bandit Beasts 계정 만들기
+Đăng nhập tài khoản | Account Login | 登录账号 | アカウントログイン | 계정 로그인
+3–20 ký tự (chữ, số, _) | 3–20 chars (letters, numbers, _) | 3–20 个字符（字母、数字、_） | 3〜20文字（英数字・_） | 3~20자 (영문, 숫자, _)
+Tối thiểu 6 ký tự | At least 6 characters | 至少 6 个字符 | 6文字以上 | 최소 6자
+Tải ảnh đại diện cá nhân | Upload custom avatar | 上传自定义头像 | カスタムアバターをアップロード | 개인 프로필 사진 업로드
+Dùng lại ảnh thú mặc định | Reset to beast avatar | 恢复默认动物头像 | デフォルトの動物アイコンに戻す | 기본 동물 사진으로 복원
+Tên hiển thị (2–16 ký tự) | Display name (2–16 chars) | 显示名称（2–16 个字符） | 表示名（2〜16文字） | 표시 이름 (2~16자)
+Thắng | Win | 胜 | 勝 | 승
+THẮNG | WIN | 胜利 | 勝利 | 승리
+THUA | LOSS | 失败 | 敗北 | 패배
+Bấm để gắn | Click to equip | 点击佩戴 | クリックして装備 | 클릭해 장착
+Đã cập nhật ảnh đại diện cá nhân! | Custom avatar updated! | 自定义头像已更新！ | カスタムアバターを更新しました！ | 프로필 사진이 업데이트되었습니다!
+Không thể đọc file ảnh này | Could not read this image file | 无法读取该图片文件 | 画像ファイルを読み込めません | 이미지 파일을 읽을 수 없습니다
+Đã khôi phục ảnh thú mặc định | Restored default beast avatar | 已恢复默认动物头像 | デフォルトの動物アイコンに戻しました | 기본 동물 사진으로 복원했습니다
+Đã trang bị danh hiệu! | Title equipped! | 已佩戴称号！ | 称号を装備しました！ | 칭호를 장착했습니다!
+Chưa đủ điều kiện mở khóa danh hiệu này | Unlock condition not met for this title | 尚未满足该称号的解锁条件 | この称号の解放条件を満たしていません | 이 칭호의 해금 조건을 충족하지 않았습니다
+Chọn ví Solana | Choose Solana Wallet | 选择 Solana 钱包 | Solanaウォレット選択 | Solana 지갑 선택
+Không khả dụng ở chế độ này | Unavailable in this mode | 当前模式不可用 | このモードでは利用できません | 이 모드에서는 사용할 수 없습니다
+Đã đăng xuất về chế độ Khách | Signed out to Guest mode | 已退出并切换为游客模式 | ゲストモードにログアウトしました | 게스트 모드로 로그아웃했습니다
+Ánh sáng & bóng | Lighting & Shadows | 光照与阴影 | 光と影 | 조명 및 그림자
+Chat / Cài đặt trong trận | Chat / In-match Settings | 聊天 / 局内设置 | チャット / 試合中設定 | 채팅 / 인게임 설정
+Di chuyển: cần trái | Move: Left stick | 移动：左摇杆 | 移動：左スティック | 이동: 왼쪽 스틱
+Tóm / chuyền rương | Grab / Pass Treasure | 抓取 / 传递宝藏 | 掴む / 宝をパス | 잡기 / 보물 패스
+Bán / cướp Kho Báu | Sell / Raid Treasure | 出售 / 抢夺宝藏 | 売却 / 宝を強奪 | 보물 판매 / 약탈
+(đang kết nối) | (connected) | （已连接） | （接続中） | (연결됨)
+(chưa phát hiện) | (not detected) | （未检测到） | （未検出） | (감지 안 됨)
+Đã khôi phục phím mặc định | Default keybinds restored | 已恢复默认按键 | デフォルトキーに戻しました | 기본 단축키로 복원했습니다
+Nhấn phím… (ESC huỷ) | Press a key… (ESC cancel) | 请按键…（ESC 取消） | キーを入力…（ESC取消） | 키 입력… (ESC 취소)
+Bán ngay | Buy Now | 一口价 | 即決購入 | 즉시 구매
+Mở rương | Open Crate | 开启宝箱 | 宝箱を開ける | 상자 열기
+2 giờ | 2 hours | 2 小时 | 2時間 | 2시간
+24 giờ | 24 hours | 24 小时 | 24時間 | 24시간
+Giá bán (SOL) | Sale Price (SOL) | 售价 (SOL) | 販売価格 (SOL) | 판매 가격 (SOL)
+Giá khởi điểm (SOL) | Starting Bid (SOL) | 起拍价 (SOL) | 開始価格 (SOL) | 시작 입찰가 (SOL)
+Chưa có vật phẩm đang rao | No active listings yet | 暂无在售物品 | 出品中のアイテムはありません | 등록된 아이템이 없습니다
+Đang chốt… | Settling… | 结算中… | 決済中… | 정산 중…
+Đang đấu giá | Live Auction | 拍卖中 | オークション中 | 경매 중
+3 hiệp loại dần đội thấp điểm nhất. | 3 rounds eliminating the lowest-scoring team each round. | 3 轮淘汰赛，每轮淘汰得分最低的队伍。 | 3ラウンド制、毎ラウンド最下位チームが脱落。 | 3라운드 동안 매 라운드 최하위 팀 탈락.
+10 phút | 10 min | 10 分钟 | 10分 | 10분
+Nhận thưởng | Claim Reward | 领取奖励 | 報酬を受け取る | 보상 받기
+Hoàn thành thử thách để nhận Xu mua thú, EXP lên cấp và mở khóa khung tên "Thử Thách". | Complete challenges for Coins, EXP, and the "Challenger" name frame. | 完成挑战赢取金币、经验并解锁「挑战」名牌框。 | チャレンジ達成でコイン・EXP・限定フレームを獲得。 | 도전을 완료해 코인, EXP, "도전" 프레임을 해금하세요.
+✔ Đã nhận | ✔ Claimed | ✔ 已领取 | ✔ 受取済 | ✔ 수령함
+Thắng trận đầu với mỗi thú nhận thêm +50 Xu & +40 EXP | First win with each beast grants +50 Coins & +40 EXP | 每只动物首胜额外奖励 +50 金币与 +40 经验 | 各どうぶつ初勝利で+50コイン＆+40 EXP | 각 동물 첫 승리 시 +50 코인 & +40 EXP 추가 지급
+Nhận +50 Xu | Claim +50 Coins | 领取 +50 金币 | +50コイン受取 | +50 코인 받기
+✔ Đã nhận thưởng | ✔ Reward Claimed | ✔ 已领奖 | ✔ 報酬受取済 | ✔ 보상 수령 완료
++50 Xu khi thắng | +50 Coins on win | 获胜 +50 金币 | 勝利で+50コイン | 승리 시 +50 코인
+Chưa chơi · +50 Xu khi thắng | Unplayed · +50 Coins on win | 未游玩 · 获胜 +50 金币 | 未プレイ・勝利で+50コイン | 미플레이 · 승리 시 +50 코인
+Chọn tên hiển thị trong trận (2–16 ký tự). Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào. | Choose your in-game name (2–16 chars). You can change it anytime in Profile. | 选择局内显示名称（2–16 字），随时可在个人资料修改。 | 試合中の表示名（2〜16文字）を入力。プロフィールでいつでも変更可。 | 게임 내 표시 이름(2~16자)을 입력하세요. 프로필에서 언제든 변경 가능.
+Chọn ví đã cài trên trình duyệt của bạn. Nhớ chuyển mạng ví sang | Choose an installed wallet. Remember to switch your wallet network to | 选择已安装的浏览器钱包，请记得将网络切换至 | インストール済みのウォレットを選択。ネットワークを次へ切替： | 설치된 지갑을 선택하세요. 지갑 네트워크를 다음으로 전환:
+Chủ phòng nhận | Host receives | 房主获得 | ホスト取り分 | 방장 배분
+4–20 ký tự | 4–20 characters | 4–20 个字符 | 4〜20文字 | 4~20자
+Nhập tên của bạn… | Enter your name… | 输入你的名字… | 名前を入力… | 이름을 입력하세요…
+Đã cài | Installed | 已安装 | 導入済 | 설치됨
+Chưa cài | Not installed | 未安装 | 未導入 | 미설치
+Không khung | No Frame | 无边框 | フレームなし | 프레임 없음
+Không hiệu ứng | No Effect | 无特效 | エフェクトなし | 효과 없음
+Mặc định | Default | 默认 | デフォルト | 기본
+Đã sở hữu | Owned | 已拥有 | 所持済 | 보유 중
+Chọn thú | Pick Beast | 选择动物 | 選択 | 선택
+Suy nghĩ… | Thinking… | 思考中… | 考え中… | 생각 중…
+Mồ hôi | Sweat | 流汗 | 汗 | 땀
+Buồn ngủ | Sleepy | 困倦 | 眠い | 졸림
+Súng xốp | Foam Gun | 泡沫枪 | フォームガン | 폼건
+Bản Đồ | Map | 地图 | マップ | 맵
+Sự kiện Hỗn loạn | Chaos Event | 混乱事件 | カオスイベント | 혼돈 이벤트
+Đã xác nhận trên chain, đang kích hoạt… | Confirmed on-chain, activating… | 链上已确认，正在激活… | オンチェーン確認済、発動中… | 온체인 확인됨, 발동 중…
+Hãy kết nối ví Solana để mua chìa khóa! | Connect a Solana wallet to buy keys! | 请先连接 Solana 钱包购买钥匙！ | 鍵の購入にはSolanaウォレット接続が必要です！ | 열쇠를 구매하려면 Solana 지갑을 연결하세요!
+Chưa cấu hình ví kho bạc (TREASURY_PUBKEY) | Treasury wallet not configured (TREASURY_PUBKEY) | 未配置国库钱包 (TREASURY_PUBKEY) | トレジャリー未設定 (TREASURY_PUBKEY) | 국고 지갑이 설정되지 않았습니다 (TREASURY_PUBKEY)
+Hãy kết nối ví Solana để Mint NFT! | Connect a Solana wallet to Mint NFT! | 请连接 Solana 钱包铸造 NFT！ | NFTミントにはSolanaウォレット接続が必要です！ | NFT 민팅을 위해 Solana 지갑을 연결하세요!
+Đang mint vật phẩm lên Solana Devnet… | Minting item to Solana Devnet… | 正在将物品铸造到 Solana Devnet… | Solana Devnetへミント中… | Solana Devnet에 민팅 중…
+Hãy kết nối ví Solana để đăng bán / đấu giá! | Connect a Solana wallet to list / auction! | 请连接 Solana 钱包上架 / 拍卖！ | 出品・オークションにはSolanaウォレット接続が必要です！ | 판매/경매 등록을 위해 Solana 지갑을 연결하세요!
+Hãy kết nối ví Solana để mua! | Connect a Solana wallet to buy! | 请连接 Solana 钱包购买！ | 購入にはSolanaウォレット接続が必要です！ | 구매를 위해 Solana 지갑을 연결하세요!
+Đang ký giao dịch mua trên Solana Devnet… | Signing purchase on Solana Devnet… | 正在 Solana Devnet 签名购买交易… | Solana Devnetで購入署名中… | Solana Devnet 구매 서명 중…
+Hãy kết nối ví Solana để đặt giá! | Connect a Solana wallet to place a bid! | 请连接 Solana 钱包出价！ | 入札にはSolanaウォレット接続が必要です！ | 입찰을 위해 Solana 지갑을 연결하세요!
+Đã ngắt kết nối ví — bạn có thể chọn ví khác | Wallet disconnected — you can pick another wallet | 已断开钱包 — 可选择其他钱包 | ウォレット切断済 — 別のウォレットを選択できます | 지갑 연결 해제됨 — 다른 지갑을 선택할 수 있습니다
+Đã Mint vật phẩm thành NFT trên Solana Devnet! | Item minted as NFT on Solana Devnet! | 物品已成功铸造为 Solana Devnet NFT！ | Solana DevnetにNFTミント完了！ | Solana Devnet NFT 민팅 완료!
+Mất kết nối đồ hoạ, đang thử khôi phục… | Graphics context lost, recovering… | 图形上下文丢失，正在恢复… | 描画コンテキスト喪失、復旧中… | 그래픽 컨텍스트 손실, 복구 중…
+Đồ hoạ đã khôi phục | Graphics restored | 图形已恢复 | 描画が復旧しました | 그래픽이 복구되었습니다
+Xu | Coins | 金币 | コイン | 코인
+Đổi ảnh | Change avatar | 更换头像 | 画像変更 | 사진 변경
+Biểu đồ phong độ | Performance Chart | 状态图表 | パフォーマンス | 성적 차트
+Lịch sử đấu gần đây | Recent Matches | 最近战绩 | 最近の試合 | 최근 경기 기록
+Huy hiệu vô địch (NFT) | Champion Badges (NFT) | 冠军徽章 (NFT) | チャンピオンバッジ (NFT) | 챔피언 배지 (NFT)
+Ví Solana (Devnet) | Solana Wallet (Devnet) | Solana 钱包 (Devnet) | Solanaウォレット (Devnet) | Solana 지갑 (Devnet)
+Nhận 1 SOL devnet | Claim 1 SOL Devnet | 领取 1 SOL 测试币 | 1 SOL Devnet受取 | 1 SOL Devnet 받기
+Đổi ví | Switch wallet | 切换钱包 | ウォレット切替 | 지갑 변경
+Chọn ví Solana | Choose Solana wallet | 选择 Solana 钱包 | Solanaウォレット選択 | Solana 지갑 선택
+Chọn ví Solana (Devnet) | Choose Solana Wallet (Devnet) | 选择 Solana 钱包 (Devnet) | Solanaウォレット選択 (Devnet) | Solana 지갑 선택 (Devnet)
+Không khả dụng ở chế độ này | Unavailable in this mode | 当前模式不可用 | このモードでは利用不可 | 이 모드에서는 사용 불가
+Tạo tài khoản Bandit Beasts | Create Bandit Beasts Account | 创建 Bandit Beasts 账号 | Bandit Beastsアカウント作成 | Bandit Beasts 계정 만들기
+Đăng nhập tài khoản | Log in to Account | 登录账号 | アカウントにログイン | 계정 로그인
+Đang chọn: | Selected: | 当前选择： | 選択中： | 선택 중:
+Đã mở: | Unlocked: | 已解锁： | 解放済： | 해금됨:
+· Đã mở: | · Unlocked: | · 已解锁： | · 解放済： | · 해금됨:
+Ví: | Balance: | 余额： | 所持： | 보유:
+· Ví: | · Balance: | · 余额： | · 所持： | · 보유:
+Khung: | Frame: | 边框： | フレーム： | 프레임:
+· Khung: | · Frame: | · 边框： | · フレーム： | · 프레임:
+Hiệu ứng: | Effect: | 特效： | エフェクト： | 이펙트:
+· Hiệu ứng: | · Effect: | · 特效： | · エフェクト： | · 이펙트:
+Không | None | 无 | なし | 없음
+THẮNG | WIN | 胜 | 勝 | 승
+THUA | LOSS | 负 | 敗 | 패
+Lên cấp! | Level Up! | 升级！ | レベルアップ！ | 레벨 업!
+Chơi 3 trận | Play 3 matches | 进行 3 场比赛 | 3試合プレイ | 3판 플레이
+Bán 5 Kho Báu | Sell 5 Treasures | 出售 5 个宝藏 | 宝物を5個売却 | 보물 5개 판매
+Thắng 3 trận | Win 3 matches | 赢得 3 场比赛 | 3勝する | 3승 달성
+Đạt Cấp 5 | Reach Lv.5 | 达到 5 级 | レベル5到達 | 레벨 5 달성
+Sở hữu 10 thú | Own 10 beasts | 拥有 10 只动物 | どうぶつ10体所持 | 동물 10마리 보유
+Kiếm tổng 1.000 Xu | Earn 1,000 Coins total | 累计获得 1,000 金币 | 累計1,000コイン獲得 | 누적 1,000 코인 획득
+Thắng 15 trận hoặc Cấp 10 | Win 15 matches or Lv.10 | 赢得 15 场或达到 10 级 | 15勝またはLv.10 | 15승 또는 레벨 10
+Đã nhận | Claimed | 已领取 | 受取済 | 수령 완료
+Thử thách Ngày | Daily Challenge | 每日挑战 | デイリー挑戦 | 일일 도전
+2 Thử thách Ngày | 2 Daily Challenges | 2 个每日挑战 | デイリー挑戦×2 | 일일 도전 2회
+Thử thách Tuần | Weekly Challenge | 每周挑战 | ウィークリー挑戦 | 주간 도전
+2 Thử thách Tuần | 2 Weekly Challenges | 2 个每周挑战 | ウィークリー挑戦×2 | 주간 도전 2회
+Vòng quay / SOL | Lucky Wheel / SOL | 转盘 / SOL | ルーレット / SOL | 룰렛 / SOL
+Phụ kiện 3D | 3D Accessory | 3D 配饰 | 3Dアクセサリ | 3D 액세서리
+Vũ khí 3D | 3D Weapon | 3D 武器 | 3D武器 | 3D 무기
+Giáp 3D | 3D Armor | 3D 护甲 | 3D防具 | 3D 방어구
+Cổ vật 3D | 3D Relic | 3D 圣物 | 3Dレリック | 3D 유물
+NFT độc quyền Solana · Mintable | Exclusive Solana NFT · Mintable | Solana 专属 NFT · 可铸造 | Solana限定NFT・ミント可能 | 솔라나 독점 NFT · 민팅 가능
+15 món cổ điển & 2 NFT Tân Binh | 15 classic items & 2 Rookie NFTs | 15 件经典物品与 2 个新秀 NFT | クラシック15種＆ルーキーNFT2種 | 클래식 15종 & 루키 NFT 2종
+15 món săn bắt & 2 NFT Rừng Sâu | 15 hunter items & 2 Jungle NFTs | 15 件狩猎物品与 2 个深林 NFT | ジャングル15種＆深林NFT2種 | 정글 15종 & 정글 NFT 2종
+15 món hải tặc & 2 NFT Đại Dương | 15 pirate items & 2 Ocean NFTs | 15 件海盗物品与 2 个海洋 NFT | 海賊15種＆海洋NFT2種 | 해적 15종 & 해양 NFT 2종
+15 món băng giá & 2 NFT Băng Vương | 15 frost items & 2 Frost King NFTs | 15 件冰霜物品与 2 个冰王 NFT | 氷霜15種＆氷王NFT2種 | 빙하 15종 & 빙왕 NFT 2종
+15 món hỏa ngục & 2 NFT Dung Nham | 15 inferno items & 2 Lava NFTs | 15 件地狱物品与 2 个熔岩 NFT | 溶岩15種＆ラヴァNFT2種 | 용암 15종 & 라바 NFT 2종
+15 món cổ đại & 2 NFT Di Tích | 15 ancient items & 2 Relic NFTs | 15 件远古物品与 2 个遗迹 NFT | 古代15種＆遺跡NFT2種 | 고대 15종 & 유적 NFT 2종
+15 món pha lê & 2 NFT Tinh Thể Solana | 15 crystal items & 2 Solana Crystal NFTs | 15 件水晶物品与 2 个 Solana 晶体 NFT | 結晶15種＆SolanaクリスタルNFT2種 | 크리스탈 15종 & 솔라나 수정 NFT 2종
+15 món ma pháp & 2 NFT Đại Pháp Sư | 15 arcane items & 2 Archmage NFTs | 15 件魔法物品与 2 个大法师 NFT | 魔法15種＆大魔導師NFT2種 | 마법 15종 & 대마법사 NFT 2종
+15 món hoàng gia & 2 NFT Vương Miện | 15 royal items & 2 Crown NFTs | 15 件皇家物品与 2 个王冠 NFT | 王室15種＆王冠NFT2種 | 왕실 15종 & 왕관 NFT 2종
+15 món hư không & 2 NFT Chúa Tể Solana | 15 void items & 2 Solana Lord NFTs | 15 件虚空物品与 2 个 Solana 领主 NFT | 虚空15種＆SolanaロードNFT2種 | 공허 15종 & 솔라나 군주 NFT 2종
+Mở rương | Open Crate | 开启宝箱 | 宝箱を開封 | 상자 열기
+Chúc mừng trúng thưởng! | Congratulations! | 恭喜中奖！ | 当選おめでとう！ | 당첨을 축하합니다!
+Giá bán (SOL) | Sale Price (SOL) | 售价 (SOL) | 販売価格 (SOL) | 판매가 (SOL)
+Giá khởi điểm (SOL) | Starting Bid (SOL) | 起拍价 (SOL) | 開始価格 (SOL) | 시작가 (SOL)
+Sàn tối thiểu: | Min floor: | 最低底价： | 最低下限： | 최소 하한:
+Độ nhạy chuột | Mouse sensitivity | 鼠标灵敏度 | マウス感度 | 마우스 감도
+Tự chỉnh phân giải | Auto resolution | 自动分辨率 | 自動解像度 | 자동 해상도
+Chống nóng (30 FPS) | Cool-down (30 FPS) | 防发热 (30 FPS) | 省電力 (30 FPS) | 발열 방지 (30 FPS)
+Đặt lại | Reset | 重置 | リセット | 초기화
+Tuỳ chỉnh bố cục nút | Customize touch layout | 自定义按键布局 | タッチ配置を編集 | 터치 배치 편집
+Bấm để đổi phím | Click to rebind | 点击改键 | クリックで変更 | 클릭하여 변경
+(đang kết nối) | (connected) | （已连接） | （接続中） | (연결됨)
+(chưa phát hiện) | (not detected) | （未检测到） | （未検出） | (감지 안 됨)
+Di chuyển tiến | Move forward | 向前移动 | 前進 | 앞으로 이동
+Di chuyển lùi | Move backward | 向后移动 | 後退 | 뒤로 이동
+Di chuyển trái | Move left | 向左移动 | 左移動 | 왼쪽 이동
+Di chuyển phải | Move right | 向右移动 | 右移動 | 오른쪽 이동
+Chạy nhanh | Sprint | 奔跑 | ダッシュ | 달리기
+Tóm / Chuyền rương | Grab / Pass chest | 抓取 / 传递宝箱 | 掴み / パス | 잡기 / 패스
+Bán / Cướp két | Sell / Raid vault | 出售 / 抢金库 | 売却 / 強奪 | 판매 / 금고 털기
+Mở chat nhanh | Quick chat wheel | 快捷聊天轮盘 | クイックチャット | 빠른 채팅
+Mở thanh emote | Emote bar | 表情栏 | エモートバー | 이모트 바
+Tắt / Bật tiếng | Mute / Unmute | 静音 / 取消静音 | ミュート切替 | 음소거 전환
+Chuột trái | Left Click | 鼠标左键 | 左クリック | 좌클릭
+Chuột phải | Right Click | 鼠标右键 | 右クリック | 우클릭
+Chuột 4 | Mouse 4 | 鼠标侧键 4 | マウス4 | 마우스 4
+Chuột 5 | Mouse 5 | 鼠标侧键 5 | マウス5 | 마우스 5
+Chọn chế độ chơi | Choose Game Mode | 选择游戏模式 | モード選択 | 게임 모드 선택
+Chọn Thú chiến đấu | Choose Your Beast | 选择出战动物 | どうぶつ選択 | 전투 동물 선택
+Bước tiếp theo: chọn loài thú và nội tại riêng. | Next step: pick your animal and unique passive. | 下一步：选择动物与专属被动。 | 次へ：動物と固有パッシブを選択。 | 다음 단계: 동물과 고유 패시브를 선택하세요.
+Vào phòng chờ | Enter Lobby | 进入大厅 | ロビーへ | 로비 입장
+4v4 · 2 Đội | 4v4 · 2 Teams | 4v4 · 2 支队伍 | 4v4・2チーム | 4v4 · 2팀
+Hai đội bốn người đối đầu trực diện, phối hợp cướp và bán 3 Kho Báu. | Two teams of four clash head-on to raid and sell 3 Treasures. | 两支四人队伍正面交锋，协作抢夺并出售 3 个宝藏。 | 4人×2チームが激突し、協力して宝物3個を奪い売る。 | 4인 2팀이 정면 대결해 보물 3개를 쟁탈하고 판매합니다.
+Duo 4×2 · 4 Đội | Duo 4×2 · 4 Teams | 双人 4×2 · 4 支队伍 | デュオ 4×2・4チーム | 듀오 4×2 · 4팀
+Bốn đội hai người hỗn chiến tranh kho báu từ mọi hướng. | Four teams of two battle for treasure from every direction. | 四支双人队伍四面混战争夺宝藏。 | 2人×4チームがあらゆる方向から宝を奪い合う乱戦。 | 2인 4팀이 사방에서 보물을 두고 난전을 벌입니다.
+Đại tiệc · 3 Hiệp | Party · 3 Rounds | 派对 · 3 回合 | パーティー・3ラウンド | 파티 · 3라운드
+Loại dần đội thấp điểm nhất sau mỗi hiệp. Đội thắng hiệp cuối vô địch! | Lowest-scoring team is eliminated each round. Final round winner takes all! | 每回合淘汰最低分队伍，最终胜者夺冠！ | 各ラウンド最下位が脱落。最終勝者がチャンピオン！ | 매 라운드 최저점 팀 탈락. 최종 승리 팀이 우승!
+Tự điền Bot cho đủ đội | Auto-fill empty slots with Bots | 自动填充机器人补位 | 空き枠をボットで補充 | 빈자리 봇 자동 채우기
+Bản đồ ban đêm | Night map | 夜间地图 | ナイトマップ | 야간 맵
+Chế độ đấu | Match Mode | 对战模式 | 対戦モード | 대전 모드
+4v4 (2 đội) | 4v4 (2 teams) | 4v4（2 队） | 4v4（2チーム） | 4v4 (2팀)
+Duo 4×2 (4 đội) | Duo 4×2 (4 teams) | 双人 4×2（4 队） | デュオ 4×2（4チーム） | 듀오 4×2 (4팀)
+Quyền riêng tư | Privacy | 房间隐私 | 公開設定 | 공개 설정
+Mật khẩu phòng (4–20 ký tự) | Room password (4–20 chars) | 房间密码（4–20 字） | パスワード（4〜20文字） | 방 비밀번호 (4~20자)
+Thú đang chọn: | Selected beast: | 当前动物： | 選択中の動物： | 선택된 동물:
+Nhập mã phòng 6 ký tự | Enter 6-character room code | 输入 6 位房间代码 | 6桁のルームコードを入力 | 6자리 방 코드 입력
+Xin mã từ chủ phòng để vào chơi cùng hoặc xem trực tiếp. | Ask the host for the code to play together or watch live. | 向房主索取代码即可一起游玩或观看直播。 | ホストからコードを聞いて参加または観戦できます。 | 방장에게 코드를 받아 함께 플레이하거나 관전하세요.
+Vào phòng | Join Room | 加入房间 | ルーム参加 | 방 입장
+Xem trận | Watch | 观战 | 観戦 | 관전
+Tạo phòng | Create Room | 创建房间 | ルーム作成 | 방 만들기
+Đang chờ | Waiting | 等待中 | 待機中 | 대기 중
+Đang chơi | In Match | 比赛中 | 試合中 | 경기 중
+Chưa có phòng nào đang mở | No open rooms yet | 暂无开放房间 | 公開中のルームはありません | 열려 있는 방이 없습니다
+Không tìm thấy phòng cùng mạng LAN | No LAN rooms found | 未找到局域网房间 | LAN内のルームが見つかりません | LAN 방을 찾을 수 없습니다
+Nổi bật | Featured | 精选 | 注目 | 추천
+Có donate | Donate ON | 开启打赏 | ドネートあり | 후원 활성
+Không donate | No donate | 无打赏 | ドネートなし | 후원 없음
+Chưa có trận nào đang diễn ra | No live matches right now | 当前没有进行中的比赛 | 現在進行中の試合はありません | 현재 진행 중인 경기가 없습니다
+Không có trận phù hợp | No matching matches | 没有符合条件的比赛 | 条件に合う試合がありません | 일치하는 경기가 없습니다
+Đổi Thú | Change Beast | 更换动物 | どうぶつ変更 | 동물 변경
+Chọn Thú | Choose Beast | 选择动物 | どうぶつ選択 | 동물 선택
+Đêm | Night | 夜晚 | 夜 | 밤
+Đang đấu giá | Bidding | 竞拍中 | 入札中 | 입찰 중
+Đổi mật khẩu phòng | Change room password | 修改房间密码 | パスワード変更 | 방 비밀번호 변경
+Lấy link overlay OBS | Copy OBS overlay link | 复制 OBS 覆盖层链接 | OBSオーバーレイURL取得 | OBS 오버레이 링크 복사
+Trước | Back | 上一步 | 前へ | 이전
+Kỹ năng thú | Beast Skill | 动物技能 | 固有スキル | 동물 스킬
+Giành Kho Báu | Capture Treasure | 争夺宝藏 | 宝物争奪 | 보물 쟁탈
+Bám theo từng người chơi (dùng ◀ ▶ hoặc Tab để đổi) | Follow a player (use ◀ ▶ or Tab to switch) | 跟随玩家视角（按 ◀ ▶ 或 Tab 切换） | プレイヤー追従（◀ ▶ または Tab で切替） | 플레이어 추적 (◀ ▶ 또는 Tab으로 전환)
+Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn | Fly freely with WASD/Q/E, click to lock mouse & look | WASD/Q/E 自由飞行，点击锁定鼠标旋转视角 | WASD/Q/Eで自由飛行、クリックで視点操作 | WASD/Q/E 자유 비행, 클릭하여 시점 회전
+Camera tự động quay theo pha gay cấn nhất (ôm rương, cướp két, giao tranh) | Auto-tracks the hottest action (treasure, raids, fights) | 自动追踪最激烈的画面（宝藏、抢金库、团战） | 最も熱い場面（宝・強奪・戦闘）を自動追跡 | 가장 치열한 장면(보물, 약탈, 교전)을 자동 추적
+Người chơi trước (←) | Previous player (←) | 上一位玩家 (←) | 前のプレイヤー (←) | 이전 플레이어 (←)
+Người chơi kế tiếp (→ / Tab) | Next player (→ / Tab) | 下一位玩家 (→ / Tab) | 次のプレイヤー (→ / Tab) | 다음 플레이어 (→ / Tab)
+Gửi Donate ủng hộ chủ phòng | Send a Donate to support the host | 打赏支持房主 | ホストを応援ドネート | 방장 후원하기
+Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột | Click arena to lock mouse & look · WASD / Q / E · ESC to unlock | 点击赛场锁定鼠标旋转视角 · WASD / Q / E · ESC 显示鼠标 | クリックで視点操作 · WASD / Q / E · ESCで解除 | 클릭하여 시점 회전 · WASD / Q / E · ESC로 해제
+Điểm Fan: | Fan Points: | 粉丝积分： | ファンPt： | 팬 포인트:
+· Chọn sự kiện rồi bấm | · Pick an event then click | · 选择事件后点击 | · イベントを選んで押す | · 이벤트 선택 후 클릭
+hoặc thử vận may | or try your luck | 或试试手气 | または運試し | 또는 행운 시험
+Phòng đang không nhận donate | Room is not accepting donations | 当前房间未开启打赏 | このルームはドネート非対応 | 이 방은 후원을 받지 않습니다
+Đang tải… | Loading… | 加载中… | 読み込み中… | 로딩 중…
+Khoá sau | Locks in | 锁定倒计时 | 締切まで | 마감까지
+Đã khoá | Locked | 已锁定 | 締切済 | 마감됨
+Hoàn điểm | Refunded | 已退还 | 返還済 | 환불됨
+Đã đặt | Staked | 已押注 | 賭け済 | 베팅됨
+Đang bán | Selling | 出售中 | 売却中 | 판매 중
+Ví Solana khác | Other Solana Wallet | 其他 Solana 钱包 | その他のSolanaウォレット | 기타 Solana 지갑
+Chưa tìm thấy ví Solana (hãy cài Phantom / Solflare / Backpack) | No Solana wallet found (install Phantom / Solflare / Backpack) | 未检测到 Solana 钱包（请安装 Phantom / Solflare / Backpack） | Solanaウォレット未検出（Phantom / Solflare / Backpackを導入） | Solana 지갑을 찾을 수 없습니다 (Phantom / Solflare / Backpack 설치)
+Ví Solana chưa được mở khóa — hãy kết nối lại ví | Solana wallet is locked — please reconnect | Solana 钱包未解锁 — 请重新连接 | Solanaウォレットがロック中 — 再接続してください | Solana 지갑이 잠겨 있습니다 — 다시 연결하세요
+Tên đăng nhập 3–20 ký tự (chữ, số, _ . -) | Username must be 3–20 chars (letters, digits, _ . -) | 用户名需 3–20 位（字母、数字、_ . -） | ユーザー名は3〜20文字（英数字・_ . -） | 아이디는 3~20자(영문, 숫자, _ . -)여야 합니다
+Mật khẩu cần 6–64 ký tự | Password must be 6–64 characters | 密码需 6–64 个字符 | パスワードは6〜64文字 | 비밀번호는 6~64자여야 합니다
+Mật khẩu nhập lại không khớp | Passwords do not match | 两次输入的密码不一致 | パスワードが一致しません | 비밀번호가 일치하지 않습니다
+Đăng nhập thất bại | Login failed | 登录失败 | ログイン失敗 | 로그인 실패
+Đăng nhập thành công | Logged in | 登录成功 | ログイン成功 | 로그인 성공
+✔ Hợp lệ | ✔ Valid | ✔ 有效 | ✔ 有効 | ✔ 유효함
+Chỉ chủ phòng mới đổi được map | Only the host can change the map | 只有房主可以更换地图 | マップ変更はホストのみ可能 | 방장만 맵을 변경할 수 있습니다
+Đã gửi lên phòng… | Sent to room… | 已发送至房间… | ルームへ送信中… | 방으로 전송됨…
+File quá lớn (tối đa 64 KB) | File too large (max 64 KB) | 文件过大（最大 64 KB） | ファイルが大きすぎます（最大64KB） | 파일이 너무 큽니다 (최대 64KB)
+Không tải được danh sách | Failed to load list | 无法加载列表 | リストの読み込みに失敗 | 목록을 불러올 수 없습니다
+Chưa có bản đồ cộng đồng nào. | No community maps yet. | 暂无社区地图。 | コミュニティマップはまだありません。 | 커뮤니티 맵이 아직 없습니다.
+Đang hồi sinh… | Respawning… | 复活中… | リスポーン中… | 부활 중…
+Choáng! | Stunned! | 眩晕！ | 気絶！ | 기절!
+Mang về vòng bán · | Carry to sell ring · | 带回出售圈 · | 販売サークルへ運ぶ・ | 판매 원으로 운반 ·
+chuyền | pass | 传递 | パス | 패스
+Giành Kho Báu · giữ | Capture Treasure · hold | 争夺宝藏 · 按住 | 宝物争奪・長押し | 보물 쟁탈 · 길게 누르기
+ở két địch để cướp | at enemy vault to raid | 在敌方金库抢夺 | 敵金庫で強奪 | 적 금고에서 약탈
+Thắng trận nhận: | Victory drop: | 获胜掉落： | 勝利ドロップ： | 승리 보상:
+— Mở trong Kho đồ! | — Open in Inventory! | — 在背包中开启！ | — インベントリで開封！ | — 인벤토리에서 열기!
+Huy hiệu NFT: | NFT Badge: | NFT 徽章： | NFTバッジ： | NFT 배지:
+xem trên Explorer | view on Explorer | 在浏览器查看 | Explorerで見る | 익스플로러에서 보기
+số rương đã bán | chests sold | 出售宝箱数 | 売却チェスト数 | 판매한 상자 수
+số lần cướp két | vault raids | 抢金库次数 | 金庫強奪回数 | 금고 약탈 횟수
+tổng lượt hạ gục | total KOs | 总击倒数 | 総KO数 | 총 처치 수
+HÒA TRẬN! Hai đội ngang tài ngang sức! | DRAW! Both teams are evenly matched! | 平局！双方势均力敌！ | 引き分け！両チーム互角！ | 무승부! 양 팀 막상막하!
+Ví này đang chơi trong phòng nên không donate được | Players in the match cannot donate | 正在参赛的钱包无法打赏 | 試合参加中のウォレットはドネート不可 | 경기 중인 지갑은 후원할 수 없습니다
+Đã đạt giới hạn sự kiện Donate trong trận này | Match donate event limit reached | 本局打赏事件已达上限 | この試合のドネートイベント上限に到達 | 이번 경기 후원 이벤트 한도 도달
+Trận sắp kết thúc — không thể gọi thêm sự kiện | Match ending soon — cannot trigger events | 比赛即将结束，无法再触发事件 | 試合終了間近のためイベント発動不可 | 경기 종료 임박 — 이벤트 호출 불가
+Bạn đã dùng hết lượt Vòng Quay Combo trong trận này | You used all Combo Roulette spins this match | 本局连招转盘次数已用完 | この試合のコンボルーレット回数上限 | 이번 경기 콤보 룰렛 횟수를 모두 사용함
+Ẩn danh | Anonymous | 匿名 | 匿名 | 익명
+Trận đấu chưa diễn ra | Match has not started | 比赛尚未开始 | 試合はまだ開始していません | 경기가 아직 시작되지 않았습니다
+Trận sắp kết thúc | Match ending soon | 比赛即将结束 | 試合終了間近 | 경기 종료 임박
+Chỉ khán giả mới dùng được Phá Sân | Only spectators can use Chaos actions | 仅观战者可使用捣乱互动 | カオス操作は観戦者のみ可能 | 관전자만 난장판 기능을 사용할 수 있습니다
+Tập luyện | Practice | 练习 | 練習 | 연습
+Không xác định được tài khoản kho đồ | Could not identify inventory account | 无法识别背包账号 | インベントリアカウント不明 | 인벤토리 계정을 확인할 수 없습니다
+Hãy kết nối ví Solana (SIWS) trước | Please connect your Solana wallet (SIWS) first | 请先连接 Solana 钱包（SIWS） | 先にSolanaウォレット（SIWS）を接続してください | 먼저 Solana 지갑(SIWS)을 연결하세요
+Loại chìa khóa không hợp lệ | Invalid key type | 无效的钥匙类型 | 無効な鍵の種類 | 유효하지 않은 열쇠 종류
+Nonce/chữ ký đã dùng — hãy thanh toán lại | Nonce/signature already used — please pay again | 交易凭证已使用，请重新支付 | 使用済みの署名です。再度お支払いください | 이미 사용된 서명입니다 — 다시 결제하세요
+Yêu cầu không hợp lệ | Invalid request | 无效请求 | 無効なリクエスト | 잘못된 요청
+Đã nhận chìa nhiệm vụ này rồi | Already claimed this quest key | 已领取过该任务钥匙 | このクエスト鍵は受取済 | 이미 이 퀘스트 열쇠를 수령했습니다
+Hãy kết nối ví Solana để Mint NFT | Connect a Solana wallet to Mint NFT | 请连接 Solana 钱包铸造 NFT | NFTミントにはSolanaウォレット接続が必要 | NFT 민팅을 위해 Solana 지갑을 연결하세요
+Server chưa cấu hình SERVER_KEYPAIR để Mint NFT | Server has not configured SERVER_KEYPAIR for NFT Mint | 服务器未配置 SERVER_KEYPAIR，无法铸造 NFT | サーバーにSERVER_KEYPAIRが未設定 | 서버에 NFT 민팅용 SERVER_KEYPAIR가 미설정됨
+Không tìm thấy vật phẩm trong Kho đồ ví này | Item not found in this wallet's Inventory | 该钱包背包中未找到此物品 | このウォレットのインベントリにアイテムなし | 이 지갑의 인벤토리에 아이템이 없습니다
+Vật phẩm này đã được Mint trên Solana rồi | This item is already minted on Solana | 该物品已在 Solana 上铸造 | このアイテムはすでにミント済み | 이미 Solana에 민팅된 아이템입니다
+Mint NFT lên Solana Devnet thất bại (kiểm tra số dư SOL ví server) | Failed to Mint NFT on Solana Devnet (check server SOL balance) | Solana Devnet 铸造 NFT 失败（请检查服务器 SOL 余额） | Solana DevnetへのNFTミント失敗（サーバー残高確認） | Solana Devnet NFT 민팅 실패 (서버 SOL 잔액 확인)
+Hãy kết nối ví Solana để đăng bán / đấu giá | Connect a Solana wallet to list / auction | 请连接 Solana 钱包上架 / 拍卖 | 出品・オークションにはSolanaウォレット接続が必要 | 판매/경매 등록을 위해 Solana 지갑을 연결하세요
+Đã mở phiên đấu giá trên Chợ Solana! | Auction started on Solana Market! | 已在 Solana 市场开启拍卖！ | Solana市場でオークション開始！ | 솔라나 마켓에 경매가 시작되었습니다!
+Đã đăng bán vật phẩm lên Chợ Solana! | Item listed on Solana Market! | 物品已上架 Solana 市场！ | Solana市場に出品しました！ | 솔라나 마켓에 아이템이 등록되었습니다!
+Hãy kết nối ví Solana trước | Connect a Solana wallet first | 请先连接 Solana 钱包 | 先にSolanaウォレットを接続してください | 먼저 Solana 지갑을 연결하세요
+Không thể hủy | Cannot cancel | 无法取消 | キャンセルできません | 취소할 수 없습니다
+Hãy kết nối ví Solana để mua | Connect a Solana wallet to buy | 请连接 Solana 钱包购买 | 購入にはSolanaウォレット接続が必要 | 구매를 위해 Solana 지갑을 연결하세요
+Món đồ không còn bán | Item is no longer for sale | 该物品已下架 | このアイテムは販売終了 | 더 이상 판매되지 않는 아이템입니다
+Nonce/chữ ký đã dùng | Nonce/signature already used | 交易凭证已使用 | 使用済みの署名 | 이미 사용된 서명
+Không thấy giao dịch thanh toán hợp lệ trên Solana | No valid payment transaction found on Solana | 未在 Solana 上找到有效支付交易 | Solana上で有効な決済が見つかりません | Solana에서 유효한 결제 내역을 찾을 수 없습니다
+Mua thất bại | Purchase failed | 购买失败 | 購入に失敗しました | 구매 실패
+Hãy kết nối ví Solana để đặt giá đấu giá | Connect a Solana wallet to place a bid | 请连接 Solana 钱包出价 | 入札にはSolanaウォレット接続が必要 | 입찰을 위해 Solana 지갑을 연결하세요
+Đặt giá thất bại | Bid failed | 出价失败 | 入札に失敗しました | 입찰 실패
+Đã đặt giá đấu giá cao nhất! | Placed highest bid! | 已成为当前最高出价！ | 最高入札額を更新！ | 최고 입찰가로 입찰했습니다!
+Admin Mode: Đã cấp full Thú, Skin, Khung, FX, Rương, Chìa, Vé quay & 150 Vật phẩm! | Admin Mode: Granted all Beasts, Skins, Frames, FX, Crates, Keys, Spins & 150 Items! | 管理员模式：已发放全动物、皮肤、边框、特效、宝箱、钥匙、转盘券与 150 件物品！ | 管理者モード：全動物・スキン・枠・FX・宝箱・鍵・チケット＆150種付与！ | 관리자 모드: 모든 동물, 스킨, 프레임, FX, 상자, 열쇠, 티켓 및 150종 지급!
+Bạn đúng! | You won! | 猜对了！ | 的中！ | 적중!
+Chưa đúng | Missed | 没猜中 | ハズレ | 빗나감
+Đang ôm rương | Carrying chest | 正在搬箱 | 宝箱運搬中 | 상자 운반 중
 `;

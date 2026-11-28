@@ -1833,6 +1833,22 @@ export class Match {
     return ground;
   }
 
+  /** Khán giả thả thêm 1 thùng vũ khí cận chiến xuống giữa đấu trường (tương tác bằng Điểm Fan) */
+  spawnBonusCrate(): boolean {
+    const pts = [...this.map.dropPoints, ...this.map.coinSpawns];
+    for (let tries = 0; tries < 8; tries++) {
+      const sp = pts[Math.floor(this.rand() * pts.length)];
+      if (!sp) break;
+      const gy = this.crateSurfaceY(sp[0], sp[2]);
+      if (gy !== null) {
+        this.hazards.push({ id: this.hazardSeq++, k: "crate", p: [sp[0], gy + 0.55, sp[2]], born: this.time });
+        this.emit("crate", { x: sp[0], y: gy + 0.8, z: sp[2] });
+        return true;
+      }
+    }
+    return false;
+  }
+
   // ---------- Cơ chế của lõi Môi trường + lõi đặc biệt ----------
   private updateAugmentMechanics(dt: number) {
     const ms = this.mapStats;
