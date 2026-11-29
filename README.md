@@ -1,310 +1,311 @@
-# 🐾 Bandit Beasts — Sổ Tay Hướng Dẫn Toàn Tập
+# Bandit Beasts
 
-**Bandit Beasts** là game hành động đối kháng đồng đội 3D thời gian thực trên trình duyệt (**Three.js + Rapier3D**), tích hợp hệ sinh thái vật phẩm số **Solana Devnet (Metaplex Core)**. Người chơi hóa thân thành một trong **27 loài thú** với kỹ năng riêng, tranh giành Kho Báu, đột nhập cướp két, vote **Lõi nâng cấp** xoay chuyển cục diện, mở **10 loại Rương (150 vật phẩm & NFT độc quyền)**, quay **Vòng Quay May Mắn** và giao dịch/đấu giá P2P trên **Chợ Solana**.
+**A Solana party brawler where friends steal treasure, build a collection, and let the crowd join the match.**
 
-> 🛡️ **Cam kết cân bằng**: Toàn bộ Skin, Khung tên, Hiệu ứng, Vật phẩm & NFT đều **100% thuần trang trí — tuyệt đối không pay-to-win**.
+[Play the web demo](https://bandit-beasts.vercel.app/) · [Download the Android APK](https://bandit-beasts-downloads.vercel.app/) · [Byte game specification](docs/byte-game.md)
 
----
+Bandit Beasts is a real-time 3D multiplayer game built with TypeScript, Three.js, Rapier, and Solana. Players work in teams to carry treasure home, protect a teammate, or raid another team's vault. Spectators can watch, vote for events, and use the configured Solana support flow to affect a match.
 
-## 📑 Mục lục
+The project is a **devnet prototype**. Use test SOL only. Playing a normal match does not require a wallet.
 
-1. [Luật chơi & Các chế độ đấu](#-1-luật-chơi--các-chế-độ-đấu)
-2. [Điều khiển & Cơ chế chiến đấu](#-2-điều-khiển--cơ-chế-chiến-đấu)
-3. [27 Thú, 27 Kỹ năng & 8 Vũ khí 3D](#-3-27-thú-27-kỹ-năng--8-vũ-khí-3d)
-4. [50 Lõi Nâng Cấp (Augments) & 12 Bản Đồ](#-4-50-lõi-nâng-cấp-augments--12-bản-đồ)
-5. [Hệ sinh thái Solana Devnet: Rương, Vòng Quay, NFT & Chợ P2P](#-5-hệ-sinh-thái-solana-devnet-rương-vòng-quay-nft--chợ-p2p)
-6. [Cửa hàng, Mỹ phẩm, Tiến trình & Khán giả](#-6-cửa-hàng-mỹ-phẩm-tiến-trình--khán-giả)
-7. [Hướng dẫn Cài đặt, Chạy Local & Chế độ Test `?admin`](#-7-hướng-dẫn-cài-đặt-chạy-local--chế-độ-test-admin)
-8. [Triển khai Solana Devnet & Cấu hình `.env`](#-8-triển-khai-solana-devnet--cấu-hình-env)
-9. [Kiến trúc hệ thống, SQLite 21 bảng & Kiểm thử](#-9-kiến-trúc-hệ-thống-sqlite-21-bảng--kiểm-thử)
-10. [Xử lý sự cố thường gặp (FAQ)](#-10-xử-lý-sự-cố-thường-gặp-faq)
+## Quick demo
 
----
+1. Open the [web demo](https://bandit-beasts.vercel.app/) and choose **Play Now**.
+2. Choose **Duo 4×2** for four teams of two, or **4v4** for two teams of four.
+3. Enable bot fill to try a full match alone, choose an animal, and start a room.
+4. Pick up treasure, carry it to your team's selling ring, and protect the carrier. The standard target is three treasures.
+5. Open **Inventory**, **Shop**, or **Solana Market** to explore progression and collecting.
+6. Connect a Solana wallet only when trying wallet-dependent features. Select **devnet** in the wallet and use test SOL.
 
-## 🏆 1. Luật chơi & Các chế độ đấu
+The live deployment and downloadable APK can be updated separately. A public download link does not imply that its APK matches the latest Git commit.
 
-### 1.1. Mục tiêu trận đấu
-- Mỗi lượt, máy bay thả dù **1 Kho Báu** xuống đấu trường (có cột sáng vàng và vòng tròn định vị mặt đất).
-- **Nhặt & Nộp Kho Báu**: Chạm vào Kho Báu để ôm, mang về **vòng bán** tại két của đội mình để ghi **+1 điểm Kho Báu**.
-- **Ba loại Kho Báu**:
-  - **Kho Báu Thường** *(vàng)*: tốc độ mang tiêu chuẩn, +1 điểm khi bán xong.
-  - **Kho Báu Nặng** *(lớn, tối màu)*: nặng hơn, làm chậm người ôm nhưng rất dễ bị đối thủ nhắm tới.
-  - **Kho Báu Nguyền** *(phát sáng tím)*: gây hiệu ứng bất lợi cho người cầm, đòi hỏi đồng đội bảo kê hoặc chuyền nhanh.
-- **Đột nhập cướp két địch**: Áp sát két của đội đối thủ và **giữ phím `E`** để phá khóa, cướp thẳng Kho Báu trong két về cho đội mình (hệ thống sẽ phát còi báo động cho cả đấu trường).
-- **Đánh choáng & Ring-out**: Đấm dồn sát thương khiến đối thủ **choáng (ragdoll mềm)** và làm rơi Kho Báu; hất đối thủ văng khỏi rìa bản đồ (**Ring-out**) để loại khỏi giao tranh tạm thời.
+### Mobile access
 
-### 1.2. Điều kiện thắng, Sudden Death & Xử Hòa
-- Đội đầu tiên đạt **mốc điểm thắng** (hoặc dẫn điểm khi hết giờ) sẽ chiến thắng.
-- Nếu hết giờ mà các đội dẫn đầu **bằng điểm Kho Báu**, trận đấu bước vào hiệp phụ **Sudden Death** — đội đầu tiên ghi thêm điểm sẽ thắng ngay.
-- Nếu kết thúc Sudden Death mà vẫn bằng điểm, hệ thống xét chỉ số phụ minh bạch theo thứ tự: **Kho Báu đã bán → Số lần cướp két → Số lần hạ gục/choáng**. Nếu mọi chỉ số vẫn hoàn toàn bằng nhau, trận đấu được xử **Hòa trận**.
+- **Android:** download and install the APK from the link above. The app packages the web game with Capacitor and connects to the game server.
+- **iPhone/iPad:** open the web demo in Safari, choose **Share → Add to Home Screen**, and play in landscape.
+- The repository also contains a Capacitor iOS project. Building and signing an iOS app requires macOS, Xcode, and appropriate Apple signing.
+- **Track eligibility:** the current mobile client is a Capacitor web-based app. It should not be described as a separate Kotlin/React Native game or assumed to qualify for a track that excludes wrapped web apps.
 
-### 1.3. Các chế độ chơi
-| Chế độ | Mô tả |
-|---|---|
-| **Squad 4v4** | 2 đội × 4 người (tối đa 8 người, bot tự điền chỗ trống nếu bật Bot). |
-| **Duo 4×2** | 4 đội × 2 người — hỗn chiến 4 phe kịch tính. |
-| **Đại tiệc (Party)** | Chỉ có ở Duo 4×2: đấu 3 hiệp liên tiếp, đội thấp điểm nhất bị loại sau mỗi hiệp và lên ghế khán giả cổ vũ. |
-| **Tập luyện (Practice)** | Trận ngắn 3 phút solo với bot kèm hướng dẫn tương tác cho người mới. |
-| **Phòng Private / LAN** | Đặt mật khẩu 4–20 ký tự, chia sẻ mã phòng 6 ký tự hoặc link `?room=MÃ`. |
-| **Xem trận (Spectate)** | Theo dõi trực tiếp trận đang diễn ra, bấm `Tab` đổi góc nhìn, tích Điểm Fan, dự đoán & Donate. |
+## Gameplay
 
-> 💡 **Quy tắc phòng chờ**: Khi có từ 2 người chơi thật trở lên trong phòng, **tất cả thành viên (trừ chủ phòng) phải bấm `Sẵn sàng`** thì nút **Bắt đầu** của chủ phòng mới mở khóa.
+### Team objectives
 
----
+Find the dropped treasure, bring it to your vault's selling ring, and sell it to score. Teammates can protect the carrier, pass treasure to each other, defend their base, or hold the interaction action near an enemy vault to raid it.
 
-## ⌨️ 2. Điều khiển & Cơ chế chiến đấu
+Combat uses punches, grabs, throws, dives, animal skills, and temporary weapons. Getting knocked off the arena interrupts a treasure run. Match settings, mode rules, and core effects can change the pace of play.
 
-### 2.1. Phím điều khiển trên PC
-| Phím | Chức năng |
-|---|---|
-| `W` `A` `S` `D` | Di chuyển theo hướng camera |
-| Chuột | Xoay góc nhìn 360° (bấm vào giữa màn hình để khóa chuột) |
-| `Space` | Nhảy (một số loài như Thỏ có thể nhảy đôi; bám mép bục khi rơi) |
-| `Shift` | Chạy nhanh (tiêu hao Thể lực) |
-| `Chuột trái` / `J` | Đấm hoặc vung vũ khí 3D đang cầm (đánh trúng nhiều lần làm choáng) |
-| `Chuột phải` / `K` | Giữ để **tóm** đối thủ / vật thể, thả để **ném**; hoặc **chuyền Kho Báu** cho đồng đội |
-| `Ctrl` / `C` | **Lặn / Húc** lao nhanh về phía trước để né đòn hoặc húc văng địch |
-| `F` | Kích hoạt **Kỹ năng đặc trưng** của loài thú đang chọn |
-| Giữ `E` | Nộp Kho Báu tại két nhà / Đột nhập cướp két đối thủ |
-| `1` · `2` · `3` | Vote nhanh chọn **1 trong 3 thẻ Lõi nâng cấp** giữa trận |
-| `Enter` / `T` | Mở khung chat nhanh trong trận |
-| `B` | Mở thanh **Emote nhanh** (tối đa 10 emote tùy chỉnh) |
-| `G` | Gửi **Ping** chỉ điểm (Kho Báu / Nguy hiểm / Di chuyển tới) |
-| `O` | Mở bảng **Cài đặt nhanh** ngay trong trận |
-| `M` | Bật / Tắt âm thanh |
-| `F3` · `F4` | Hiện thông số FPS & mạng · Bật/tắt Client Prediction |
-| `Tab` | Đổi người chơi đang theo dõi (khi ở chế độ Khán giả) |
+### Modes and systems
 
-*(Người chơi có thể đổi lại toàn bộ phím tắt trong **Cài đặt → Điều khiển**).*
+| System | What is in the code |
+| --- | --- |
+| Squad | Two teams of four with optional bot fill. |
+| Duo | Four teams of two. |
+| Party | A multi-round elimination variant. |
+| Practice | A bot match with guided controls. |
+| Animals | 27 animal definitions, passives, and active skills. |
+| Cores / augments | Team and arena effects that change a match; vote rules and timings are controlled by the server. |
+| Arenas | Built-in maps, day/night variants, and a custom map editor. |
+| Combat | Eight temporary melee weapon types, knockback, ragdolls, and ledge interactions. |
+| Progression | Coins, experience, unlocks, daily/weekly challenges, and match history. |
+| Spectating | Follow cameras, fan interactions, event votes, support effects, and an OBS overlay. |
+| Collecting | Ten crate types, five key tiers, a 150-item catalog, rarity, and collectible serial/provenance fields. |
+| Replay | Server recordings and client replay/killcam support. |
 
-### 2.2. Điều khiển trên Điện thoại / Tablet
-- Tự động chuyển sang giao diện `ui-mobile` khi phát hiện màn hình cảm ứng.
-- **Nửa trái màn hình**: Joystick ảo di chuyển.
-- **Nửa phải màn hình**: Vuốt để xoay camera + cụm nút tròn cảm ứng (Nhảy, Đấm, Tóm/Ném, Lặn, Kỹ năng `F`, Tương tác `E`).
+Equipped collectible visuals are cosmetic. Spectator-triggered effects and temporary combat weapons are gameplay systems, so they are separate from cosmetic ownership.
 
----
+### Controls
 
-## 🦁 3. 27 Thú, 27 Kỹ năng & 8 Vũ khí 3D
+| Action | Default desktop input |
+| --- | --- |
+| Move / look | WASD / mouse |
+| Jump / run | Space / Shift |
+| Punch / grab or pass treasure | Left mouse / right mouse |
+| Dive / animal skill | Ctrl / F |
+| Interact with a vault | E |
+| Vote for a displayed core | 1, 2, or 3 |
+| Ping / quick chat / emotes | G / Q / V |
+| Sound / performance overlay | M / F3 |
+| Release mouse capture | Esc |
 
-### 3.1. Hệ thống 27 Loài Thú
-- **5 Thú mở sẵn miễn phí** khi mới vào game; **22 Thú còn lại** mở khóa bằng **Xu** kiếm được từ chơi trận, lên cấp và hoàn thành Thử thách.
-- Mỗi thú được cân bằng theo 5 chỉ số (**Tốc độ · Nhảy · Tóm · Nặng · Bền**), đi kèm **1 Nội tại** và **1 Kỹ năng chủ động (`F`)** có thời gian hồi chiêu riêng:
-  - **Nhóm Dậm chấn / Gầm đẩy lùi (`slam`, `roar`)**: Gấu, Voi, Hà Mã, Tê Giác, Sư Tử, Hổ... tạo sóng xung kích hất tung đối thủ quanh bán kính lớn, cực mạnh khi thủ vòng bán.
-  - **Nhóm Lướt / Vồ nhanh (`dash`, `leap`)**: Mèo, Cáo, Sói, Báo, Thỏ, Chuột Túi... áp sát cướp Kho Báu hoặc thoát vòng vây tức thì.
-  - **Nhóm Khiên / Chống chịu (`shield`)**: Rùa, Nhím, Cá Sấu, Gấu Trúc... bật khiên cầu 3D giảm đẩy lùi và miễn choáng tạm thời.
-  - **Nhóm Tàng hình / Gây nhiễu (`stealth`)**: Tắc Kè, Cú, Chồn, Bạch Tuộc... ẩn thân đột kích két địch bất ngờ.
-  - **Nhóm Hỗ trợ / Hồi phục (`heal`)**: Hươu, Thiên Nga, Cá Heo... tạo vòng hào quang hồi thể lực & giải choáng cho đồng đội xung quanh.
+Controls can be changed in Settings. On touch devices, use the left joystick, swipe the right side to look, and use the action buttons. The **coin/vault button** is the touch equivalent of **E**.
 
-### 3.2. 8 Vũ khí cận chiến 3D
-Nhặt ngẫu nhiên tại các điểm tiếp tế trên bản đồ để tăng lực đẩy lùi và tầm đánh:
-1. **Cá Khô** · 2. **Gậy Bóng Chày** · 3. **Chảo Rán** · 4. **Bóng Bay** · 5. **Xẻng** · 6. **Búa Tạ** · 7. **Kẹo Mút Khổng Lồ** · 8. **Cây Thụt Bồn Cầu**.
+## Solana integration
 
----
+The game separates fast server-authoritative gameplay from wallet and transaction processing.
 
-## 🃏 4. 50 Lõi Nâng Cấp (Augments) & 12 Bản Đồ
+| Feature | Implementation and boundary |
+| --- | --- |
+| Wallet sign-in | Wallet connection and Sign-In With Solana (SIWS), with server verification and persistent session signing. |
+| Keys and cosmetics | Wallet payments use SOL transfers and memos; server verification is required before granting paid content. |
+| Spectator support | Donation intents, nonces, transaction verification, optional host/treasury splitting, and match effects. A custom program path and a transfer-plus-memo fallback are present. |
+| Custom program | Anchor/Rust `bb_vote` provides vote rounds, paid votes, finalization, withdrawal, and donation instructions. |
+| NFT minting | Optional Metaplex Core minting needs a funded **devnet** server signer and reachable metadata URLs. Inventory ownership alone does not mean an item has been minted on-chain. |
+| Marketplace | Fixed-price listing/purchase and auction inventory logic are implemented. Fixed-price purchases verify a treasury payment before transferring the in-game inventory record. This is not a fully audited, trustless secondary-market settlement system. |
 
-### 4.1. Cơ chế Vote Lõi Nâng Cấp
-- Giữa trận sẽ mở các vòng **Vote Lõi**: mỗi lần hiển thị **3 thẻ ngẫu nhiên** (chọn bằng chuột hoặc phím `1`, `2`, `3`).
-- Phân thành **3 bậc độ hiếm**: **Bạc** (tăng chỉ số cơ bản), **Vàng** (thay đổi chiến thuật mạnh), **Kim cương** (bẻ luật đấu trường).
-- Gồm **Lõi Đội** (áp dụng cho cả đội của bạn) và **Lõi Bản Đồ** (áp dụng toàn đấu trường như Sương mù, Trọng lực thấp, Sàn trơn...).
-- **Công bằng tuyệt đối**: Khi hòa phiếu ở vòng 1, hệ thống quay ngẫu nhiên không thiên vị bất kỳ đội nào; cuối trận hiển thị **Seed Commit–Reveal SHA-256** để người chơi tự kiểm chứng tính ngẫu nhiên công bằng.
+**Marketplace scope:** the UI displays a 5% fee, but that label is not evidence of a completed on-chain seller payout. Auction bids and inventory settlement should not be presented as escrowed SOL or automatic on-chain NFT transfers. See [the public repository review](docs/PUBLIC_REPOSITORY_REVIEW.md) for the review boundaries.
 
-### 4.2. 12 Bản Đồ & Custom Map Editor
-- **12 đấu trường đối xứng** với cơ chế địa hình riêng: băng chuyền, cầu sập theo chu kỳ, cần gạt cơ học, bệ đẩy lò xo, nước xoáy, lốc xoáy, vùng bo thu hẹp...
-- **Biến thể Đêm (`Night`)**: bầu trời đêm sao kết hợp đèn màu chiếu sáng quanh từng két đội.
-- **Trình tạo Bản đồ Tùy chỉnh**: vào phần **Tạo bản đồ** để tự thiết kế đấu trường 1/4 đối xứng, lưu và chia sẻ để cộng đồng bình chọn (**Like Map**).
+### Program address
 
----
+The source-configured `bb_vote` address, verified as an executable devnet program on November 29, 2026, is:
 
-## 🪙 5. Hệ sinh thái Solana Devnet: Rương, Vòng Quay, NFT & Chợ P2P
+```text
+5L4X1YPo4rqwHXxeR8JE2PJXzn7xqaqCfbXZYtxXLvUZ
+```
 
-### 5.1. Kết nối ví Solana (Devnet)
-1. Cài ví **Phantom**, **Solflare** hoặc **Backpack** trên trình duyệt.
-2. Mở cài đặt ví → bật **Testnet Mode / Developer Settings** → chuyển mạng sang **Solana Devnet**.
-3. Trong game, bấm **Kết nối ví** → ký tin nhắn đăng nhập **SIWS (Sign-In With Solana)**.
-   - Phiên đăng nhập được lưu bền **7 ngày** (khóa bí mật lưu trong SQLite nên restart server không bị văng phiên).
-4. Bấm **Nhận SOL devnet** ngay trên thanh công cụ để xin SOL thử nghiệm miễn phí (hoặc dùng [faucet.solana.com](https://faucet.solana.com)).
+- [View this address on Solana Explorer (devnet)](https://explorer.solana.com/address/5L4X1YPo4rqwHXxeR8JE2PJXzn7xqaqCfbXZYtxXLvUZ?cluster=devnet).
+- The address above matches [Anchor.toml](Anchor.toml) and [the Rust program declaration](programs/bb_vote/src/lib.rs).
+- A read-only `getMultipleAccounts` query at devnet slot `527447683` returned `executable: true` and the upgradeable BPF loader as owner. This verifies that an executable program account exists at this address; it does not verify the deployed binary against a reproducible build or exercise a transaction.
+- The deployment example has been aligned with this address. A deployed server still needs its own correct `BB_VOTE_PROGRAM_ID` and signer configuration.
+- [Deployment script](scripts/deploy-devnet.sh) and [program-ID sync script](scripts/sync-program-id.sh) are provided for the team's own devnet setup.
 
-### 5.2. 10 Loại Rương × 15 Vật phẩm độc quyền = 150 Vật phẩm & NFT
-- **Thắng mỗi trận đấu** → rớt ngẫu nhiên **1 trong 10 loại Rương** vào Kho đồ:
-  - *Thường*: **Rương Cổ Điển**, **Rương Rừng Rậm**
-  - *Ít gặp*: **Rương Hải Tặc**, **Rương Băng Giá**
-  - *Hiếm*: **Rương Dung Nham**, **Rương Cổ Đại**
-  - *Sử thi*: **Rương Pha Lê**, **Rương Ma Thuật**
-  - *Huyền thoại*: **Rương Hoàng Gia**, **Rương Hư Không**
-- Mỗi rương chứa đúng **15 vật phẩm độc quyền riêng biệt** (gồm **13 vật phẩm 3D `.glb`** và **2 NFT siêu hiếm**), tổng cộng **150 vật phẩm độc nhất** không trùng lặp.
-- **5 Bậc Chìa khóa** khớp với 5 bậc độ hiếm của Rương:
+### Payment checks
 
-| Bậc độ hiếm | Chìa khóa | Giá mua (SOL Devnet) | Cách nhận miễn phí | Giá sàn vật phẩm (Floor Price) |
-|---|---|---|---|---|
-| **Thường (Common)** | Chìa Sắt | `0.005 SOL` | Hoàn thành 1 Thử thách Ngày | `0.004 SOL` |
-| **Ít gặp (Uncommon)** | Chìa Đồng | `0.012 SOL` | Hoàn thành 2 Thử thách Ngày | `0.010 SOL` |
-| **Hiếm (Rare)** | Chìa Cổ Ngữ | `0.025 SOL` | Hoàn thành 1 Thử thách Tuần | `0.025 SOL` |
-| **Sử thi (Epic)** | Chìa Bạc Thánh | `0.050 SOL` | Hoàn thành 2 Thử thách Tuần | `0.060 SOL` |
-| **Huyền thoại (Legendary)** | Chìa Hoàng Kim | `0.100 SOL` | Vòng Quay May Mắn / Mua SOL | `0.150 SOL` |
+The transfer verifier checks a successful confirmed transaction, the expected memo, recipient, minimum amount, and expected payer where supplied. Payment nonces/signature storage limit reuse. The donation path also checks host/treasury transfers and the transaction age.
 
-- **Tỉ lệ rớt công bằng**: Ở cả rớt rương sau trận, mở rương và vòng quay, tổng tỉ lệ **Common + Uncommon luôn ≥ 80%** (`80%–86%`), phần còn lại (`14%–20%`) dành cho Rare / Epic / Legendary để giữ độ hiếm cho vật phẩm bậc cao.
-- **Mở Rương kiểu CS:GO**: bấm vào rương để **Xem 15 vật phẩm bên trong**, hoặc bấm **Mở rương** (tốn 1 Rương + 1 Chìa cùng bậc) để chạy hoạt ảnh trượt cuộn CS:GO và có cơ hội nhận thêm **1–3 Vé Vòng Quay May Mắn**.
+These checks do not constitute a security audit. Do not use real funds or deploy this prototype to mainnet.
 
-### 5.3. Vòng Quay May Mắn (Lucky Wheel)
-- Mở tab **Vòng quay** trong Kho đồ → tốn **1 Vé quay** cho mỗi lượt.
-- Vòng tròn 10 múi xen kẽ các phần thưởng: **+250 Xu**, **+500 Xu**, **Chìa Sắt / Đồng / Cổ Ngữ / Bạc Thánh**, **Rương Hư Không**, và các vật phẩm/NFT hiếm (**Pyroxa**, **Solprism #07**, **Solvoid #X**).
-- Quay mượt **9 vòng trong 7.2 giây** kèm tiếng tíc chậm dần và hiện **bảng thông báo Chúc mừng trúng thưởng** khi dừng.
+## Run locally
 
-### 5.4. Mint NFT (Metaplex Core) & Chợ P2P Reselling / Đấu giá
-- **Mint NFT on-chain**: Tại tab **Vật phẩm** trong Kho đồ, bấm **Mint** trên bất kỳ vật phẩm nào (kể cả vật phẩm 3D `.glb` hay NFT nghệ thuật) để đúc trực tiếp thành **Metaplex Core Asset** gửi về ví Solana của bạn kèm link kiểm tra trên Solana Explorer.
-- **Bán cố định & Đấu giá P2P**:
-  1. Bấm **Bán** trên vật phẩm đang sở hữu trong Kho đồ.
-  2. Chọn hình thức **Bán ngay (Fixed Price)** hoặc **Đấu giá (Auction)** với thời hạn `5 phút / 30 phút / 2 giờ / 24 giờ`.
-  3. Nhập giá bán (bắt buộc **≥ Giá sàn tối thiểu** theo độ hiếm để chống phá giá).
-  4. Người mua vào màn hình **Chợ Solana** để mua ngay bằng giao dịch SOL Devnet xác minh on-chain, hoặc đặt giá đấu giá (mỗi lần đặt tối thiểu cao hơn giá hiện tại **+5%**).
-  5. Khi phiên đấu giá hết giờ, server tự động chốt chuyển vật phẩm cho người trả giá cao nhất. Vật phẩm sau khi mua hoàn toàn có thể **đeo trưng bày hoặc đăng bán lại (Resell)** nhiều vòng.
+### Requirements
 
----
+- **Node.js 22.13+ or Node.js 24**, including the built-in `node:sqlite` module.
+- npm and Git.
+- A browser with WebGL support.
+- Java 21 and the Android SDK only if building the Android APK.
+- Rust, Anchor/Solana build tools, and Bash only for program development or local-validator tests.
 
-## 🎨 6. Cửa hàng, Mỹ phẩm, Tiến trình & Khán giả
+### Install
 
-- **24 Skin Shader 3D**: xử lý trực tiếp trên GPU (ánh kim quét, sao lấp lánh, cực quang đổi sắc, dung nham thở, tinh thể băng...) áp dụng chuẩn cho cả 27 loài thú.
-- **18 Khung tên 3D động**: có shader lướt sáng kim loại, nhịp hào quang, cầu vồng 7 sắc chảy mượt và quét năng lượng cyber — hiển thị sống động cả khi xem trước trong Cửa hàng lẫn trên đầu nhân vật trong trận.
-- **18 Hiệu ứng di chuyển & hào quang**: sử dụng hệ thống **billboard sprite GPU-instanced (1 draw call)** với **16 hình thù riêng sắc nét** (Trái Tim, Bong Bóng, Lá Rơi, Cánh Anh Đào, Tuyết Rơi, Sao Lấp Lánh, Lửa Cháy, Tia Sét, Khói Độc, Bóng Ma, Tinh Thể Băng, Ký Tự Cyber `01`, Trăng Lưỡi Liềm, Hào Quang, Vòng Xoáy Hư Không, Nhật Thực) kèm vòng hào quang 3D phát sáng dưới chân.
-- **Hồ sơ & Tiến trình**: tích **EXP / Cấp độ / Xu**, lịch sử 20 trận gần nhất, **Ảnh đại diện cá nhân** (tự nén `96×96` hiển thị ngay trên bảng tên trong trận), **Danh hiệu**, **Thử thách Ngày/Tuần** và **Album Thú**.
-- **Replay & Killcam**: tự động quay lại 4 giây cuối khi bị hất rơi (Killcam) và lưu file Replay nén để xem lại toàn bộ trận đấu.
-- **Đa ngôn ngữ 5 thứ tiếng**: chuyển đổi tức thì trong Cài đặt giữa **Tiếng Việt · English · 中文 · 日本語 · 한국어**.
-- **Khán giả & OBS Overlay**: chủ phòng có thể lấy link **OBS Overlay** (`/overlay.html?code=...&key=...`) để gắn trực tiếp lên livestream, nhận **Donate qua Solana Blinks** với tỉ lệ chia doanh thu tùy chỉnh.
-
----
-
-## 💻 7. Hướng dẫn Cài đặt, Chạy Local & Chế độ Test `?admin`
-
-### 7.1. Yêu cầu môi trường
-- **Node.js 22+** (đã tích hợp sẵn `node:sqlite`, không cần cài thêm SQLite bên ngoài).
-- **npm 10+**.
-
-### 7.2. Cài đặt & Khởi chạy
 ```bash
-# 1. Cài đặt toàn bộ dependencies cho monorepo
-npm install
+git clone https://github.com/duin333/bandit-beasts.git
+cd bandit-beasts
+npm ci
+```
 
-# 2. Mở Terminal 1 — Chạy Backend Game Server (HTTP + WebSocket)
+### Start a local game
+
+Use two terminals from the repository root:
+
+```bash
+# Terminal 1: HTTP and WebSocket game server
 npm run dev:server
-# → Server chạy tại http://localhost:2567 (WS: ws://localhost:2567/ws)
-
-# 3. Mở Terminal 2 — Chạy Frontend Web Client (Vite)
-npm run dev:web
-# → Client chạy tại http://localhost:5173
 ```
 
-### 7.3. Chế độ Test nhanh `?admin`
-Để kiểm thử nhanh toàn bộ tính năng mà không cần cày cuốc hay tốn SOL Devnet, chỉ cần thêm `?admin` vào URL:
-
-```text
-http://localhost:5173/?admin
-```
-
-Khi truy cập với `?admin`, hệ thống tự động cấp:
-- Toàn bộ **27 Loài Thú**, **99.999 Xu**, cấp độ cao & toàn bộ **Danh hiệu**.
-- Toàn bộ **24 Skin**, **18 Khung tên**, **18 Hiệu ứng** & **Emote** (bỏ qua kiểm tra sở hữu on-chain để xem ngay trong phòng chờ & trận đấu).
-- **100 Rương** (10 mỗi loại), **250 Chìa khóa** (50 mỗi bậc), **50 Vé Vòng Quay May Mắn** và **đủ 150 Vật phẩm / NFT** trong Kho đồ.
-- Nếu kết nối ví Solana khi đang bật `?admin`, server tự đồng bộ kho đồ test sang ví đó để bạn test luôn **Mint NFT**, **Đăng bán** và **Đấu giá** trên Chợ P2P.
-
-### 7.4. Các URL công cụ ẩn khác
-- `http://localhost:5173/?room=ABCDEF` — Tự điền mã phòng để vào nhanh.
-- `http://localhost:5173/?viewer=animals` — Trình xem trước toàn bộ 27 model thú 3D & hoạt ảnh.
-- `http://localhost:5173/?menuedit` — Trình chỉnh sửa bố cục cảnh nền 3D của màn hình chính.
-
----
-
-## ⛓️ 8. Triển khai Solana Devnet & Cấu hình `.env`
-
-Để bật tính năng **Mint Metaplex Core NFT**, **Mua Chìa/Skin bằng SOL** và **Chợ P2P** trên mạng Solana Devnet:
-
-1. Cài **Solana CLI 2.x** (`solana`, `solana-keygen`, `cargo-build-sbf`).
-2. Chạy script tự động tạo ví server, xin SOL Devnet, build + deploy program `bb_vote` và sinh file `.env`:
-   ```bash
-   bash scripts/deploy-devnet.sh
-   ```
-3. Khởi động lại server:
-   ```bash
-   npm run dev:server
-   ```
-
-### Bảng biến môi trường (`.env`)
-| Biến | Mặc định | Ý nghĩa |
-|---|---|---|
-| `PORT` | `2567` | Cổng chạy HTTP & WebSocket server |
-| `PROFILE` | `auto` | `hackathon_full` hoặc `vn_demo` (bỏ trống: tự chọn theo `CF-IPCountry`) |
-| `SOLANA_RPC` | Devnet RPC | Endpoint RPC Solana (server chặn mọi URL mainnet để đảm bảo an toàn) |
-| `SOLANA_CLUSTER` | `devnet` | Cluster dùng cho link Solana Explorer |
-| `BB_VOTE_PROGRAM_ID` | — | Program ID smart contract `bb_vote` (thiếu → dùng chế độ memo dự phòng) |
-| `SERVER_KEYPAIR` | — | Đường dẫn file `.json` ví server (trả phí gas mint NFT & authority) |
-| `TREASURY_PUBKEY` | — | Địa chỉ ví kho bạc nhận thanh toán Chìa khóa / Skin / Donate |
-| `PUBLIC_URL` | `http://localhost:2567` | Origin công khai dùng cho metadata NFT và làm dự phòng cho SEO lúc build web. `SEO_SITE_URL` của web được ưu tiên, bản production dùng `https://bandit-beasts.vercel.app`. Sau khi đổi cần build lại web để cập nhật canonical, sitemap và link chia sẻ. Vercel Preview sẽ noindex. |
-| `AUTH_SECRET` | *(tự sinh lưu SQLite)* | Khóa HMAC ký token SIWS |
-| `DEMO_FAST` | `0` | Đặt `1` để rút ngắn thời gian xuất hiện vòng vote Lõi (5s / 25s / 45s) |
-| `MATCH_SECONDS` | `600` | Thời lượng trận mặc định (giây) |
-| `NET_LAG_MS` | `0` | Giả lập ping (ms) để kiểm thử Client Prediction & nội suy |
-| `MAX_ROOMS` | `40` | Giới hạn số phòng đồng thời trên 1 instance server |
-
----
-
-## 🏗️ 9. Kiến trúc hệ thống, SQLite 21 bảng & Kiểm thử
-
-### 9.1. Kiến trúc mạng & Đồ họa
-- **Server-Authoritative 60Hz**: vật lý **Rapier3D** chạy trực tiếp trên server; client chỉ gửi chuỗi input (60Hz batch) và nhận **Snapshot nhị phân 20Hz** (~45 kbps/người chơi).
-- **Client Prediction & Interpolation**: dự đoán di chuyển tức thời cho nhân vật của mình + nội suy mượt 100ms cho các người chơi khác.
-- **Đồ họa tối ưu**: tự động điều chỉnh độ phân giải động (Dynamic Resolution) theo p95 frame time, hỗ trợ chế độ chống nóng (Thermal mode) cho điện thoại, render thumbnail `.glb` bằng `RoomEnvironment` + `PMREMGenerator` + `ACESFilmicToneMapping`.
-
-### 9.2. Cơ sở dữ liệu SQLite (21 bảng)
-Lưu trữ bền trong `apps/server/src/data/bandit.sqlite` (quản lý schema tại `apps/server/src/storage/schema.sql`, `SCHEMA_VERSION = 2`), gồm:
-- Hệ thống tài khoản, chỉ số, ELO, Điểm Fan, Thử thách, Album thú, Mỹ phẩm đã mở, Thanh toán chống replay (`pay_nonces`, `pay_sigs`), Bản đồ cộng đồng.
-- Hệ thống Kho đồ & Chợ Solana: `player_crates`, `player_keys`, `player_spin_tickets`, `player_nft_items`, `market_listings` (partial unique index cho phép bán lại nhiều vòng), `market_bids`.
-
-### 9.3. Cấu trúc Monorepo
-```text
-bandit-beasts/
-├── packages/shared/src/       # Hợp đồng & logic dùng chung client–server
-│   ├── animals.ts · skills.ts # 27 thú & 27 kỹ năng
-│   ├── augments.ts            # 50 lõi nâng cấp (3 thẻ/vòng) + StatStack
-│   ├── loot.ts                # 10 rương × 15 món = 150 items/NFT, 5 chìa, vòng quay, giá sàn
-│   ├── skins.ts · cosmetics.ts# 24 skin shader, 18 khung tên, 18 hiệu ứng, emote
-│   ├── map.ts · maps/         # 12 bản đồ đối xứng + trình xác thực Custom Map
-│   ├── protocol.ts · codec.ts # Định nghĩa gói tin C2S/S2C & nén nhị phân
-│   └── sim.ts                 # Vật lý di chuyển dùng chung cho prediction
-├── apps/server/src/           # Node.js Game Server + Solana Backend
-│   ├── index.ts               # HTTP + WebSocket, SIWS, Blinks, metadata NFT
-│   ├── game/                  # Match loop 60Hz (Rapier3D), AI bots, replay, spectator
-│   ├── storage/               # SQLite 21 bảng (schema.sql, lootstore.ts, cosstore.ts...)
-│   └── chain/                 # Metaplex Core NFT, Solana payment verifier, SIWS, Blinks
-├── apps/web/src/              # Three.js + Vite Web Client
-│   ├── engine/                # Scene, 16-shape sprite VFX, GLB thumbs, ragdoll, audio
-│   ├── ui/screens/            # Hub, Lobby, Shop, Inventory, Market, Profile, Challenges
-│   ├── state/                 # Input, keybinds, progression, loadout, settings
-│   ├── i18n/                  # Từ điển 5 ngôn ngữ & Sách hướng dẫn trong game
-│   └── services/wallet.ts     # Tích hợp Phantom / Solflare / Backpack
-├── programs/bb_vote/          # Anchor Smart Contract (Solana)
-└── scripts/                   # Script deploy Devnet & test Localnet
-```
-
-### 9.4. Lệnh kiểm thử & Build
 ```bash
-npm run typecheck        # Kiểm tra TypeScript cho cả @bb/server và @bb/web
-npm run build            # Build bản production client → apps/web/dist
-npm test                 # Chạy bộ unit/integration test (gameplay, 50 lõi, SQLite 21 bảng, rương & chợ P2P)
-npm run test:chain       # Test smart contract & mint NFT thật trên solana-test-validator
+# Terminal 2: Vite web client
+npm run dev:web
 ```
 
----
+Open the Vite URL shown in the terminal, normally **http://localhost:5173**. The server defaults to **http://localhost:2567** and **ws://localhost:2567/ws**. Vite proxies the game API and WebSocket requests to the local server. If the web port is occupied, use the next URL printed by Vite.
 
-## ❓ 10. Xử lý sự cố thường gặp (FAQ)
+A wallet is optional for gameplay. Configure the Solana values below only when testing chain-dependent features.
 
-| Vấn đề | Cách khắc phục |
-|---|---|
-| **Báo "Hãy kết nối ví Solana..." dù góc trên đã hiện địa chỉ ví** | Phiên SIWS cũ đã hết hạn hoặc bị lệch sau khi xóa DB. Hãy bấm **Kết nối ví** để ký lại SIWS 1 lần; từ các lần sau phiên sẽ tự giữ bền kể cả khi restart server. |
-| **Chủ phòng không bấm được nút `Bắt đầu`** | Kiểm tra xem tất cả người chơi thật khác trong phòng đã bấm **Sẵn sàng** (dấu tick xanh) chưa. |
-| **Không mint được NFT / lỗi giao dịch SOL** | Kiểm tra ví trình duyệt đã chuyển sang mạng **Devnet** chưa, và đã chạy `bash scripts/deploy-devnet.sh` để cấu hình `SERVER_KEYPAIR` + `TREASURY_PUBKEY` trong `.env` chưa. |
-| **Game bị giật hoặc nóng máy trên laptop/điện thoại** | Vào **Cài đặt → Đồ họa**, hạ mức chất lượng xuống **Thấp / Trung bình**, bật **Độ phân giải động** hoặc **Chế độ chống nóng**. |
-| **Không khóa được chuột khi vào trận** | Bấm chuột trái trực tiếp vào giữa màn hình đấu trường (nhấn `Esc` khi muốn hiện lại con trỏ chuột). |
+### Environment configuration
 
----
+Copy `.env.example` to `.env` at the repository root if server configuration is needed:
 
-> ⚠️ **Lưu ý**: Dự án chỉ vận hành trên **Solana Devnet** cho mục đích trình diễn và phát triển. Không phát hành token và không thu phí bằng tài sản thật.
+```bash
+# macOS / Linux / Git Bash
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Server port; default `2567`. |
+| `PROFILE` | `hackathon_full` enables the devnet feature profile; `vn_demo` disables wallet/paid features. If unset, the server can select a profile using the country header. |
+| `PUBLIC_URL` | Public backend origin for metadata and links; local example: `http://localhost:2567`. |
+| `SOLANA_CLUSTER` | Explorer cluster; use `devnet`. |
+| `SOLANA_RPC` | Solana RPC; the default is the public devnet endpoint. Do not use mainnet or private RPC credentials in public files. |
+| `BB_VOTE_PROGRAM_ID` | Program address for the custom on-chain path. |
+| `SERVER_KEYPAIR` | Secret server signer or an absolute JSON signer-file path, loaded only on the backend. Never commit it. |
+| `TREASURY_PUBKEY` | Public treasury address for verified payments. This is a public key, not a secret key. |
+| `AUTH_SECRET` | SIWS session-signing secret. If absent, the server persists a generated value in SQLite. |
+| `BB_DB` | SQLite file path; default `apps/server/src/data/bb.sqlite`. Use persistent storage for hosted servers. |
+| `MATCH_SECONDS` | Optional match-duration override. |
+| `MAX_ROOMS` | Maximum room count for a server instance. |
+
+For a separately hosted frontend or APK, set this **before building** the web bundle:
+
+```text
+VITE_SERVER_URL=wss://game-server-production-cbbc3e64.up.railway.app/ws
+VITE_SOLANA_RPC=https://api.devnet.solana.com
+```
+
+Vite reads app-local env files such as `apps/web/.env.local`, or variables exported in the build process. **Every `VITE_*` value is public in the compiled frontend. Never put a signer, auth secret, or private RPC token there.**
+
+When using a signer file, prefer an **absolute path**. The current loader resolves relative paths from the `apps/` directory; a root-level `keys/server.json` produced by the deployment helper therefore needs its path adjusted in your private configuration.
+
+### Build and serve
+
+```bash
+npm run typecheck
+npm run build
+npm run start -w @bb/server
+```
+
+The web build is written to `apps/web/dist`. The backend can serve that build and the game WebSocket from one process. Alternatively, host the frontend on Vercel and run the persistent WebSocket/SQLite backend on a server such as Railway. Vercel's static frontend is not the game simulation server.
+
+### Build the original Android app
+
+Build the web bundle with a reachable `VITE_SERVER_URL`, then sync Capacitor:
+
+```bash
+npm run mobile:android
+cd apps/web/android
+./gradlew assembleDebug
+```
+
+On Windows, use `./gradlew.bat assembleDebug` for the last command.
+
+Output: `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+For CI, see [Build Android APK](.github/workflows/android-apk.yml) and [Mobile builds](.github/workflows/mobile-build.yml). Set the WebSocket server URL in the workflow input/environment. Debug APKs are suitable for testing; distribution signing and store submission are separate steps.
+
+## Testing
+
+```bash
+npm run typecheck
+npm run build
+npm test
+```
+
+`npm test` runs the default server test suite. Longer drop-distribution tests use `npm run test:slow -w @bb/server`.
+
+Focused examples from the repository root:
+
+```bash
+node --import tsx apps/server/test/smoke.test.ts
+node --import tsx apps/server/test/db-schema.test.ts
+node --import tsx apps/server/test/b1-loot-drops.test.ts
+node --import tsx apps/server/test/donate.test.ts
+```
+
+Optional chain tests require a **local validator**, the Solana build tools, and Bash:
+
+```bash
+npm run test:chain
+```
+
+Run tests with an isolated database and without real signing credentials. The `?admin` developer mode grants artificial unlocks/inventory; it is a demo/test tool, not proof of earned ownership or successful minting. Restrict it to isolated testing rather than treating it as a production authorization mechanism.
+
+### Review on November 29, 2026
+
+At source commit `577ff35`, server/web typechecks, the production web build, and the four focused test groups above passed during the documentation review. This does not mean the complete default suite, a physical-device wallet flow, seller payouts, or a new Byte-platform run were re-tested. Full details are in [the review notes](docs/PUBLIC_REPOSITORY_REVIEW.md).
+
+## Byte integration
+
+The Byte adapter is separate from ordinary keyboard/touch gameplay:
+
+- HTTP deployment/state/action routes are under `/api/byte/`.
+- Agents send discrete tactical commands; the game server drives their character in the real-time arena.
+- Start/state/action formats and the public backend URL are documented in [docs/byte-game.md](docs/byte-game.md).
+- The adapter includes a watch route for the live arena.
+
+Having the adapter and a spec in this repository does **not** establish that the game has been submitted in Byte's **My games** or completed a full Byte run. Platform-run evidence and a video of Byte playing must be supplied separately for that track.
+
+## Built before and during the hackathon
+
+This is an **existing project**, not a claim that the entire game was created during the event. Dates below use **Vietnam time (UTC+7)**. The evidence is the Git history; merge commits and reverted experiments are not counted as additional shipped features.
+
+### Before November 27, 2026
+
+The November 21–25 history already contains the npm workspace, shared protocol, authoritative game server, Three.js client, Anchor `bb_vote` program, initial wallet/NFT integration, binary snapshots, client prediction, assets, map/editor work, and persistence.
+
+Examples: [`53d8b3f`](https://github.com/duin333/bandit-beasts/commit/53d8b3f), [`e4ddaef`](https://github.com/duin333/bandit-beasts/commit/e4ddaef), [`b8ed8d1`](https://github.com/duin333/bandit-beasts/commit/b8ed8d1), [`682c88d`](https://github.com/duin333/bandit-beasts/commit/682c88d), [`e13de80`](https://github.com/duin333/bandit-beasts/commit/e13de80).
+
+### November 27–29, 2026
+
+| Date | Work added or improved | Commit evidence |
+| --- | --- | --- |
+| Nov 27 | Bot training/navigation, physics polish, and UI/test improvements. | [`b66aeca`](https://github.com/duin333/bandit-beasts/commit/b66aeca) |
+| Nov 27 | Desktop/mobile hub redesign, animated emotes, vault-score/camera/movement fixes, and production checkbox rendering. | [`4575626`](https://github.com/duin333/bandit-beasts/commit/4575626), [`1d79b3c`](https://github.com/duin333/bandit-beasts/commit/1d79b3c), [`593d764`](https://github.com/duin333/bandit-beasts/commit/593d764), [`5870b8e`](https://github.com/duin333/bandit-beasts/commit/5870b8e) |
+| Nov 28 | Expanded cores and animal skills, weapon/VFX work, progression, avatars, and relational SQLite storage. | [`b65f8d7`](https://github.com/duin333/bandit-beasts/commit/b65f8d7) |
+| Nov 28 | Crates, keys, item catalog, lucky wheel, marketplace, mobile controls/PWA/Android packaging, and spectator support fixes. | [`36b320e`](https://github.com/duin333/bandit-beasts/commit/36b320e), [`ffb068f`](https://github.com/duin333/bandit-beasts/commit/ffb068f), [`422e1c6`](https://github.com/duin333/bandit-beasts/commit/422e1c6), [`7d5e737`](https://github.com/duin333/bandit-beasts/commit/7d5e737) |
+| Nov 28 | NFT-skin verification retries, chat fixes, and treasure-selling/timeout behavior. | [`adb60b1`](https://github.com/duin333/bandit-beasts/commit/adb60b1), [`ede7168`](https://github.com/duin333/bandit-beasts/commit/ede7168) |
+| Nov 29 | Byte tactical adapter, Polyfork maps, combat VFX, mobile lifecycle/wallet support and CI. | [`4fbfd9f`](https://github.com/duin333/bandit-beasts/commit/4fbfd9f), [`c7ab1e8`](https://github.com/duin333/bandit-beasts/commit/c7ab1e8) |
+| Nov 29 | Collectible serial/provenance checks, equipped-item sockets, NFT thumbnail rendering, and stream-drop regression evidence. | [`577ff35`](https://github.com/duin333/bandit-beasts/commit/577ff35) |
+
+The earlier Rust program is explicitly part of the pre-event foundation. New marketplace or spectator features should not be used to relabel that original program as newly written during the hackathon.
+
+## Repository map
+
+```text
+apps/web/             Three.js/Vite game, UI, PWA, and Capacitor Android/iOS projects
+apps/server/          HTTP/WebSocket server, game simulation, chain integration, SQLite
+packages/shared/     Animal/core/item definitions, protocol, codecs, shared logic
+programs/bb_vote/     Anchor/Rust Solana program
+scripts/             Asset tools, local-validator tests, devnet deployment helpers
+docs/byte-game.md    Byte game API specification
+docs/reviews/b1/     Loot/socket/stream-drop evidence from checkpoint B1
+```
+
+## Screenshots and review evidence
+
+![Inventory with collectible serial information](docs/reviews/b1/browser/inventory-serial.png)
+
+[Marketplace screenshot](docs/reviews/b1/browser/market-serial.png) · [Equipment gallery](docs/reviews/b1/browser/index.html) · [B1 verification report](docs/reviews/b1/README.md)
+
+Historical planning documents in `docs/` include Vietnamese design notes. They describe plans and experiments as well as implemented work; use the current source, this README, and linked test evidence to distinguish them.
+
+## Assets and licensing
+
+The source references Kenney, Quaternius, Polyfork, font packs, and supplied character/art/audio assets. The repository does not currently provide a complete third-party license/provenance bundle or a root source-code license.
+
+**Public visibility is not a blanket permission to reuse or redistribute every asset.** Confirm each asset's license, retain required notices, and obtain permission for supplied/designer-made artwork before redistributing it. The review also flags animal-head packs, menu music, and any designer-made penguin art for source/permission confirmation; it does not assign a license on the author's behalf.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Wallet or paid buttons are unavailable | Check `PROFILE`, devnet wallet selection, and the backend's configured treasury/program. |
+| A paid action or mint fails | Use test SOL, check the backend signer/RPC/metadata URL, and inspect the server logs. Do not repeatedly retry a real payment. |
+| The host cannot start a room | Other human players must be ready. |
+| The APK opens but cannot join a match | Build with a public `wss://…/ws` URL; `localhost` on a phone refers to that phone. |
+| A local browser connects to an older server | Remove a previously saved `?server=` override or the `bb.serverUrl` localStorage entry, then reload. |
+| Frame rate drops | Lower graphics/shadow quality, enable dynamic resolution or thermal mode, and compare FPS with network latency separately. |
+| A deployment shows older code | Check its commit/build and reload the PWA/service worker; local source, backend, web deployment, and APK are separate artifacts. |

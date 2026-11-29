@@ -1,45 +1,35 @@
-# Checkpoint B1 — hoàn tất
+# Checkpoint B1 — completed
 
-Ngày kiểm tra: 29/11/2026. Đã hoàn tất B1.1, B1.2 và B1.3; dừng tại đây theo
-yêu cầu mới nhất của người dùng, không tiếp tục checkpoint khác.
+Review date: November 29, 2026. B1.1, B1.2, and B1.3 were completed. This report records checkpoint evidence; it does not claim completion of later checkpoints.
 
-## Kết quả
+## Recorded results
 
-| Mục | Kết quả và bằng chứng |
+| Area | Result and evidence |
 | --- | --- |
-| B1.1 — Serial và nguồn gốc | Cấp serial atomic, kiểm concurrency/cap/exhaustion, merge fid→wallet; Kho đồ và Chợ hiển thị cùng serial/max/season. NFT dùng trần 50, Epic 250 và Legendary không phải NFT 100. [Unit log](b1-regression.log), [UI report](browser/serial-report.json). |
-| B1.2 — Socket 3D | **1.200 tổ hợp pass**: 150 vật phẩm × cat/rabbit/bear/elephant × Cửa hàng/trận thật. Kiểm model thật, đúng parent socket, kích thước hữu hạn, vị trí gần nhân vật, tháo trang bị và không chìm vào đầu. [Dữ liệu đầy đủ](browser/socket-report.json). |
-| Thumbnail | **130 GLB + 20 NFT** tải thành công; thêm 150 thẻ catalog cũng tải đủ. Không tính ảnh SVG trắng 1px là thumbnail hợp lệ. |
-| Texture NFT | **160 phép đọc pixel GPU** (20 NFT × 4 thú × 2 ngữ cảnh) đều có 426–452 màu phân biệt, xác nhận ảnh được render thật. |
-| B1.3 — Stream Drop | Server thật, 5 khán giả và OBS thật: khán giả nhận sau **22ms**, banner OBS **64ms**; 10 suất, cửa sổ 30 giây, claim URL cấp đúng rương, duplicate/exhausted bị chặn. [Báo cáo](drop-e2e-report.json), [log](drop-e2e.log). |
+| B1.1 — Serial and provenance | Atomic serial assignment, concurrency/cap/exhaustion checks, and guest-fingerprint-to-wallet merging. Inventory and Market show matching serial, supply, and season fields. Supply caps: NFT 50, Epic 250, non-NFT Legendary 100. [Unit log](b1-regression.log), [UI report](browser/serial-report.json). |
+| B1.2 — 3D equipment sockets | **1,200 combinations passed**: 150 items × cat/rabbit/bear/elephant × Shop/real match. Checks cover actual models, socket parents, finite size, proximity to the character, unequipping, and head penetration. [Full data](browser/socket-report.json). |
+| Thumbnails | **130 GLB + 20 NFT** thumbnails loaded, plus all 150 catalog cards. A blank 1-pixel SVG was not accepted as a valid thumbnail. |
+| NFT textures | **160 GPU pixel reads** (20 NFTs × 4 animals × 2 contexts) contained 426–452 distinct colours, confirming actual image rendering. |
+| B1.3 — Stream Drop | An isolated real server, five spectator clients, and an OBS overlay were tested. Spectator delivery: **22 ms**; OBS banner: **64 ms**. Ten claim slots, a 30-second window, correct crate grants, and duplicate/exhausted-claim rejection were verified. [Report](drop-e2e-report.json), [log](drop-e2e.log). |
 
-## Hai lỗi hiển thị đã sửa khi duyệt checkpoint
+## Two visual defects fixed during the checkpoint
 
-1. **Phụ kiện đầu bị chìm trong model.** Socket cũ dùng offset cố định 0.42m từ
-   pivot cổ; pivot của pack nằm ở `HEAD_Y=-0.1`, không phải tâm hình học của đầu.
-   Regression thực tế đo được khoảng xuyên khoảng 0.79m. Socket mới đo bounds
-   đầu/model thật, có khoảng hở cho animation, và đặt đáy model phụ kiện lên socket.
-   Lượt cuối đo 112 trường hợp phụ kiện đầu, khoảng hở dương khoảng 0.10–0.12m.
-2. **Thẻ NFT chỉ hiện khung màu.** HTML image đã tải và texture đã upload nhưng
-   phép đọc GPU chỉ có một màu; kiểm tra `image.complete` không phát hiện được lỗi.
-   Loader nay rasterize SVG có sẵn thành CanvasTexture 256×256 trước khi upload.
-   Không tạo/vẽ lại artwork. Toàn bộ 20 NFT đã qua phép đọc pixel GPU thực tế.
+1. **Head accessories intersected the model.** The old socket used a fixed 0.42 m offset from the neck pivot, but the asset pivot was at `HEAD_Y=-0.1`, rather than the geometric centre of the head. The regression measured approximately 0.79 m of penetration. The new socket measures actual model/head bounds, allows animation clearance, and places the accessory base on the socket. The final pass measured 112 head-accessory cases with positive clearance of approximately 0.10–0.12 m.
+2. **NFT cards showed only a coloured frame.** The HTML image and uploaded texture existed, but GPU reads showed a single colour; checking `image.complete` did not catch the defect. The loader now rasterizes the existing SVG to a 256×256 CanvasTexture before upload. The artwork was not replaced or redrawn. All 20 NFT textures passed the GPU pixel-read check.
 
-## Duyệt trực quan
+## Visual review
 
-Đã duyệt **40 ảnh** bao phủ bốn loài, năm category (`accessory`, `armor`, `relic`,
-`weapon_skin`, `nft`), trong Cửa hàng và trận có tám nhân vật.
+The review inspected **40 screenshots** covering four animals and five categories (`accessory`, `armor`, `relic`, `weapon_skin`, `nft`), in the Shop and an eight-character match.
 
 - [Gallery](browser/index.html).
-- [Contact sheet 40 ảnh](browser/socket-contact-sheet.png).
-- [Kho đồ](browser/inventory-serial.png), [Chợ](browser/market-serial.png).
+- [40-image contact sheet](browser/socket-contact-sheet.png).
+- [Inventory](browser/inventory-serial.png) and [Market](browser/market-serial.png).
 
-Camera được chỉnh góc trước/sau để kiểm tra; trạng thái trang bị vẫn đi qua server
-thật. Item orbit quay quanh nhân vật nên có thể bị che theo góc nhìn tại từng thời
-điểm. Slot hand giữ hành vi nhường chỗ khi nhân vật đang cầm vũ khí gameplay.
-Vật phẩm vẫn thuần cosmetic, không thêm chỉ số.
+The camera was moved to inspect front/back views. Equipment state still went through the actual server. Orbiting items can be occluded from some camera angles. Hand-slot equipment yields to temporary combat weapons. Collectible equipment remains cosmetic and adds no stats.
 
-## Kiểm tra và tái lập
+## Reproduction commands
+
+Run from the repository root with isolated test storage and no real signing credentials:
 
 ```powershell
 npm run typecheck
@@ -50,19 +40,12 @@ node --import tsx scripts/verify-b1-drop.mts
 node scripts/capture-b1-gallery.mjs
 ```
 
-Typecheck server/web, production build, unit/integration B1 và browser audit đều
-pass. [Typecheck log](typecheck.log), [build log](browser/socket-build.log),
-[socket audit log](browser/socket-audit.log).
+The recorded checkpoint passed server/web typechecks, the production build, B1 unit/integration checks, and the browser audit. See the [typecheck log](typecheck.log), [build log](browser/socket-build.log), and [socket audit log](browser/socket-audit.log).
 
-Fixture dùng ví SIWS ephemeral và server cô lập với key ký thật của máy bị bỏ
-khỏi môi trường. Admin grant chỉ bật cho fixture. Không gửi SOL hoặc mint trả phí
-trong các bài kiểm tra B1 này. Frame/icon của giao diện dùng pack hiện có.
+Fixtures used ephemeral SIWS wallets and an isolated server with the machine's actual signing key removed from the environment. Admin grants were enabled only for the fixture. These B1 tests did not send SOL or perform paid minting. UI frames/icons used the existing pack.
 
-Giữ nguyên Byte/bot và `apps/server/src/game/match.ts`. Báo cáo này đóng Checkpoint
-B1; không xác nhận mục FPS ổn định liên tục còn mở ở Track A hoặc các cổng
-marketplace Devnet/livestream/payout của B2–B4. Theo yêu cầu bổ sung, commit/push
-giới hạn ở Checkpoint B1 trên nhánh `codex/checkpoint-b1`; không shutdown.
+## Scope and handoff
 
-Nhánh bàn giao dùng worktree và dependency tree riêng để không lấy nhầm mã đang
-dang dở từ thư mục chat khác. Các hook CreatorPanel/referral chưa có module trong
-commit nền được bỏ khỏi bản B1; các thay đổi mobile đã commit được giữ nguyên.
+Byte/bot logic and `apps/server/src/game/match.ts` were unchanged. This report closes B1 only; it does not certify the outstanding sustained-FPS target from Track A or the devnet marketplace, livestream, and payout gates from B2–B4. The original handoff limited its commit/push to B1 on `codex/checkpoint-b1`, without shutting down the test environment.
+
+The handoff used a separate worktree and dependency tree to avoid including unfinished work from another chat. CreatorPanel/referral hooks whose module was missing in the base commit were removed from this B1 build. Previously committed mobile changes were retained.
