@@ -5,6 +5,8 @@ import { Network } from "@capacitor/network";
 import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
+import { tr } from "../i18n/i18n";
+import { icon } from "../ui/icons";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -154,7 +156,7 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
   const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
 
   if (isIos && isSafari) {
-    banner.innerHTML = `<span>Cài <b>Bandit Beasts</b> toàn màn hình: bấm <b>Chia sẻ ⎋</b> → <b>Thêm vào MH chính</b></span><button type="button" class="pwa-x" aria-label="Đóng">✕</button>`;
+    banner.innerHTML = `<span>${tr("Để cài Bandit Beasts toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính.")}</span><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
     banner.classList.remove("hidden");
     banner.querySelector(".pwa-x")?.addEventListener("click", dismiss);
     return;
@@ -164,7 +166,7 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as BeforeInstallPromptEvent;
-    banner.innerHTML = `<span>Cài <b>Bandit Beasts</b> làm ứng dụng toàn màn hình!</span><button type="button" class="ok pwa-act">Cài đặt</button><button type="button" class="pwa-x" aria-label="Đóng">✕</button>`;
+    banner.innerHTML = `<span>${tr("Cài Bandit Beasts làm ứng dụng toàn màn hình!")}</span><button type="button" class="ok pwa-act">${tr("Cài ứng dụng")}</button><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
     banner.classList.remove("hidden");
     banner.querySelector(".pwa-act")?.addEventListener("click", async () => {
       if (!deferred) return;

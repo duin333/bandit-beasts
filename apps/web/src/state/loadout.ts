@@ -1,7 +1,7 @@
 // Mỹ phẩm đang trang bị (khung tên, hiệu ứng, bộ emote nhanh) — lưu localStorage, dùng chung giữa Cửa hàng, phòng chờ và trận.
-import { EMOTES, EMOTE_EXTRA, FRAMES, FX, emoteFrames, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type StatId, type Unlock } from "@bb/shared";
+import { EMOTES, EMOTE_EXTRA, FRAMES, FX, emoteFrames, STAT_LABEL, cosUnlock, isFrame, isFx, type CosKind, type EmoteId, type FrameId, type FxId, type FxSlot, resolveFxSlots, type StatId, type Unlock } from "@bb/shared";
 
-const K = { frame: "bb.frame", fx: "bb.fx", emotes: "bb.emotes" };
+const K = { frame: "bb.frame", fx: "bb.fx", fxSlots: "bb.fxSlots", emotes: "bb.emotes" };
 const read = <T>(k: string, ok: (v: unknown) => boolean): T | undefined => { try { const v = localStorage.getItem(k); return v && ok(v) ? (v as T) : undefined; } catch { return undefined; } };
 // ---- tiến trình nhiệm vụ + vật phẩm đã mua (lưu trên máy; vật phẩm trả phí chỉ được ghi sau khi server xác minh giao dịch) ----
 const jr = <T>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "null") ?? d; } catch { return d; } };
@@ -36,14 +36,21 @@ export function unlockText(kind: CosKind, id: string): string {
 }
 export const loadout = {
   frame: read<FrameId>(K.frame, isFrame),
-  fx: read<FxId>(K.fx, isFx),
+  fxSlots: resolveFxSlots(jr(K.fxSlots, undefined), read<FxId>(K.fx, isFx), id => isUnlocked("fx", id)),
   emotes: (() => { try { const a = JSON.parse(localStorage.getItem(K.emotes) ?? "null"); if (Array.isArray(a)) return (a as string[]).filter((x) => (EMOTES as readonly string[]).includes(x) || (EMOTE_EXTRA as readonly string[]).includes(x)).slice(0, 10) as EmoteId[]; } catch { /* mặc định */ } return [...EMOTES] as EmoteId[]; })(),
 };
 if (loadout.frame && !isUnlocked("frame", loadout.frame)) loadout.frame = undefined;
-if (loadout.fx && !isUnlocked("fx", loadout.fx)) loadout.fx = undefined;
 const emit = () => dispatchEvent(new CustomEvent("bb:loadout"));
 export function setFrame(f: FrameId | undefined) { if (f && !isUnlocked("frame", f)) return; loadout.frame = f; try { f ? localStorage.setItem(K.frame, f) : localStorage.removeItem(K.frame); } catch { /* riêng tư */ } emit(); }
-export function setFx(f: FxId | undefined) { if (f && !isUnlocked("fx", f)) return; loadout.fx = f; try { f ? localStorage.setItem(K.fx, f) : localStorage.removeItem(K.fx); } catch { /* riêng tư */ } emit(); }
+export function setFx(slot: FxSlot, id?: FxId) {
+  if (id && (FX[id].slot !== slot || !isUnlocked("fx", id))) return;
+  if (id) loadout.fxSlots[slot] = id; else delete loadout.fxSlots[slot];
+  try {
+    localStorage.setItem(K.fxSlots, JSON.stringify(loadout.fxSlots));
+    localStorage.removeItem(K.fx);
+  } catch { /* riêng tư */ }
+  emit();
+}
 export function toggleEmote(id: EmoteId): boolean {
   const i = loadout.emotes.indexOf(id);
   if (i >= 0) { if (loadout.emotes.length <= 1) return false; loadout.emotes.splice(i, 1); }

@@ -1,13 +1,14 @@
 @font-face { font-family: 'Be Vietnam Pro'; src: url(/assets/fonts/BeVietnamPro-Regular.woff2) format('woff2'); font-display: swap; }
-html, body { margin: 0; font: 16px 'Be Vietnam Pro', system-ui, sans-serif; color: #33354d; background: #edf0f8; }
+html, body { margin: 0; font: 16px 'Be Vietnam Pro', system-ui, sans-serif; color: var(--paper-ink); background: #edf0f8; color-scheme: light; }
 * { box-sizing: border-box; }
 #remote-root { width: min(520px, 100%); margin: auto; padding: 18px 12px 28px; }
 header, footer { text-align: center; } h1 { margin: 0; font-size: 28px; } header p { margin: 6px 0 20px; } h2 { font-size: 19px; margin: 0 0 10px; } p { line-height: 1.6; }
-.remote-card { margin: 0 0 16px; padding: 12px; border: 12px solid transparent; border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 12px 12px 18px stretch; }
+.remote-card { margin: 0 0 16px; padding: 12px; }
+#remote-lang { width: auto; margin-bottom: 16px; }
 [hidden] { display: none !important; }
-button { min-height: 46px; font: 700 15px 'Be Vietnam Pro', system-ui; color: inherit; padding: 2px 10px; border: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; background: transparent; cursor: pointer; }
+button { min-height: 46px; font: 700 15px 'Be Vietnam Pro', system-ui; padding: 2px 10px; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; } button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #235d98; outline-offset: 3px; }
-input, select { font: inherit; width: 100%; min-width: 0; padding: 5px; margin: 5px 0 12px; color: inherit; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; background: transparent; }
+input, select { font: inherit; width: 100%; min-width: 0; padding: 5px; margin: 5px 0 12px; }
 label { display: block; font-weight: 700; } #remote-code { text-transform: uppercase; margin: 0; }
 .remote-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 6px; }
 .remote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }

@@ -16,20 +16,22 @@
   }
   #crosshair.hidden { display: none; }
   #crosshair.fire { transform: translate(-50%, -50%) scale(1.38); }
-  #crosshair i { @apply absolute bg-white rounded-full; }
+  #crosshair i { @apply absolute rounded-full; background: var(--xh, #ffffff); box-shadow: 0 0 4px rgba(0,0,0,.85); }
   #crosshair i:nth-child(1) { @apply left-1/2 top-0 -translate-x-1/2 w-[3px] h-[9px]; }
   #crosshair i:nth-child(2) { @apply left-1/2 bottom-0 -translate-x-1/2 w-[3px] h-[9px]; }
   #crosshair i:nth-child(3) { @apply top-1/2 left-0 -translate-y-1/2 h-[3px] w-[9px]; }
   #crosshair i:nth-child(4) { @apply top-1/2 right-0 -translate-y-1/2 h-[3px] w-[9px]; }
-  #crosshair b { @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#ffd23f] border border-black/80; }
+  #crosshair b { @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full border border-black/80; background: var(--xh, #ffd23f); }
 
   /* ---- Bảng điểm đội (#scores) ---- */
   #scores { @apply absolute top-3.5 left-3.5 flex flex-col gap-2 w-[214px]; }
   .score {
-    @apply rounded-lg px-3 py-2 text-[13px] grid grid-cols-[1fr_auto] items-center border-2 border-white/25;
+    @apply rounded-lg px-3 py-2 text-[13px] grid grid-cols-[1fr_auto] items-center border-2 border-white/35;
     --c: #8c93a1;
-    background: color-mix(in srgb, var(--c) 78%, #14162c);
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    background: var(--c);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
   }
   .score .n { @apply font-display inline-flex gap-1.5 items-center text-[13px]; }
   .score .bar { @apply col-span-2 h-1.5 bg-white/15 rounded-[3px] mt-1.5 overflow-hidden; }
@@ -42,11 +44,10 @@
 
   /* ---- Đồng hồ trận đấu (#timer) ---- */
   #timer {
-    @apply absolute top-3.5 left-1/2 -translate-x-1/2 font-display text-[26px] font-bold text-white tabular-nums px-4.5 pt-1 pb-2;
+    @apply absolute top-3.5 left-1/2 -translate-x-1/2 font-display text-[26px] font-bold text-ink tabular-nums px-4.5 pt-1 pb-2;
     border-style: solid;
     border-width: 8px 10px 12px;
     border-image: url(/assets/ui/btn-blue.png) 20 20 28 fill / 8px 10px 12px stretch;
-    text-shadow: 0 2px 0 #0006;
   }
   #timer.urgent { border-image-source: url(/assets/ui/btn-red.png); animation: timerUrgent 0.65s ease-in-out infinite; }
   @keyframes timerUrgent { 50% { transform: translateX(-50%) scale(1.07); } }
@@ -213,7 +214,7 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   }
   #skillBtn .sk-name {
-    @apply absolute left-1/2 -bottom-[24px] -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#14162c]/85 text-white text-[11px] font-bold tracking-tight pointer-events-none border border-white/25;
+    @apply absolute left-1/2 -bottom-[24px] -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#14162c] text-white text-[11px] font-bold tracking-tight pointer-events-none border border-white/25;
     text-shadow: 0 1px 2px #000;
   }
   #arrows { @apply absolute inset-0 pointer-events-none; }
@@ -488,7 +489,7 @@
 
   #loadbar { @apply fixed inset-x-0 top-0 h-[26px] z-50 pointer-events-none bg-[#0f1020]/55 text-white font-semibold text-[12px] flex items-center justify-center transition-opacity duration-400; }
   #loadbar i { @apply absolute left-0 inset-y-0 w-0 bg-brand-blue transition-[width] duration-200; }
-  #loadbar span { @apply relative; }
+  #loadbar span { @apply relative rounded px-2; color: var(--night-ink); background: #0f1020; }
   #loadbar.done { @apply opacity-0; }
 
   #rotateHint { display: none; }

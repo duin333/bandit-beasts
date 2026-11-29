@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 // T1: hướng dẫn chơi lần đầu — trận tập với bot, từng bước tự nhận biết bằng đầu vào và snapshot.
 import type { S2C } from "@bb/shared";
 import { icon, key } from "../icons";
@@ -60,12 +61,12 @@ export class Tutorial {
   private render() {
     const el = this.el; el.classList.remove("hidden");
     if (this.i >= this.steps.length) {
-      el.innerHTML = `<div class="tut-done">${icon("check", 22)}<b>Xong rồi! Bạn đã biết cách chơi.</b><small>Ra menu để vào trận thật, hoặc cứ chơi tiếp cho quen tay.</small><button data-tut-exit class="primary">Ra menu</button></div>`;
+      el.innerHTML = `<div class="tut-done">${icon("check", 22)}<b>${tr("Xong rồi! Bạn đã biết cách chơi.")}</b><small>${tr("Ra menu để vào trận thật, hoặc cứ chơi tiếp cho quen tay.")}</small><button data-tut-exit class="primary">${tr("Ra menu")}</button></div>`;
       return;
     }
     const s = this.steps[this.i];
     el.innerHTML = `<div class="tut-dots">${this.steps.map((_, k) => `<i class="${k < this.i ? "done" : k === this.i ? "on" : ""}"></i>`).join("")}</div>
       <div class="tut-now"><span class="tut-k">${this.touch() ? icon("fist", 22) : s.keys}</span><b>${s.title}</b></div>
-      <small>${this.touch() ? s.touch : ""}</small><button data-tut-exit class="tut-skip">Bỏ qua</button>`;
+      <small>${this.touch() ? s.touch : ""}</small><button data-tut-exit class="tut-skip">${tr("Bỏ qua")}</button>`;
   }
 }

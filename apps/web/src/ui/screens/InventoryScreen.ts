@@ -1,8 +1,11 @@
+import { tr } from "../../i18n/i18n";
 // Kho đồ (10 loại Rương, 5 bậc Chìa khóa, 15 Vật phẩm độc quyền Solana), Mở rương CS:GO & Vòng Quay May Mắn.
 // 100% khung/nút/icon dùng bộ Kenney GUI + HUD + Icons có sẵn; hình 3D lấy trực tiếp từ 3 gói .glb mới.
 import {
   AUCTION_DURATIONS_SEC,
   CATEGORY_LABEL,
+  FX,
+  FX_SLOTS,
   CRATE_BY_ID,
   ITEM_BY_ID,
   ITEMS_BY_CRATE,
@@ -21,6 +24,8 @@ import { hydrateLootThumbs } from "../../engine/loot-thumbs";
 import { sfx } from "../../engine/audio";
 import { $, esc } from "../dom";
 import { icon } from "../icons";
+import { loadout } from "../../state/loadout";
+import { FX_SLOT_INFO } from "../components/FxSlots";
 
 export interface InvData {
   crates: Record<string, number>;
@@ -40,6 +45,7 @@ export interface InvActions {
   onMint: (instanceId: string) => void;
   onCreateListing: (instanceId: string, kind: "fixed" | "auction", priceLamports: number, durationSec?: number) => void;
   onGoMarket: () => void;
+  onGoFx: () => void;
 }
 
 let invData: InvData = {
@@ -48,7 +54,8 @@ let invData: InvData = {
   spinTickets: 0,
   items: [],
 };
-let invTab: "crates" | "keys" | "items" | "wheel" = "crates";
+export type InventoryTab = "crates" | "keys" | "items" | "wheel" | "fx";
+let invTab: InventoryTab = "crates";
 let itemCrateFilter: string = "all";
 let actions: InvActions | null = null;
 let wheelSpinning = false;
@@ -106,7 +113,7 @@ export function getInventoryData() {
   return invData;
 }
 
-export function setInvTab(t: "crates" | "keys" | "items" | "wheel") {
+export function setInvTab(t: InventoryTab) {
   invTab = t;
   renderInventory();
 }
@@ -121,12 +128,22 @@ export function renderInventory() {
   const totalKeys = Object.values(invData.keys).reduce((s, n) => s + n, 0);
   const summary = $("invSummary");
   if (summary) {
-    summary.innerHTML = `<span class="pill">${icon("chest", 14)} <b>${totalCrates}</b> <span>Rương</span></span>
-      <span class="pill">${icon("key", 14)} <b>${totalKeys}</b> <span>Chìa</span></span>
-      <span class="pill">${icon("diamond", 14)} <b>${invData.items.length}</b> <span>Vật phẩm</span></span>
-      <span class="pill ok">${icon("star", 14)} <b>${invData.spinTickets}</b> <span>Vé quay</span></span>`;
+    summary.innerHTML = `<span class="pill">${icon("chest", 14)} <b>${totalCrates}</b> <span>${tr("Rương")}</span></span>
+      <span class="pill">${icon("key", 14)} <b>${totalKeys}</b> <span>${tr("Chìa")}</span></span>
+      <span class="pill">${icon("diamond", 14)} <b>${invData.items.length}</b> <span>${tr("Vật phẩm")}</span></span>
+      <span class="pill ok">${icon("star", 14)} <b>${invData.spinTickets}</b> <span>${tr("Vé quay")}</span></span>`;
   }
 
+  if (invTab === "fx") {
+    host.innerHTML = `<div class="inv-grid">${FX_SLOTS.map(slot => {
+      const meta = FX_SLOT_INFO[slot], id = loadout.fxSlots[slot];
+      return `<div class="inv-card">${icon(meta.icon, 22)} <b>${tr(meta.label)}</b>
+        <span class="small">${id ? tr(FX[id].name) : tr("Không hiệu ứng")}</span>
+      </div>`;
+    }).join("")}</div><button type="button" data-fx-shop>${icon("shirt", 16)} ${tr("Đổi hiệu ứng")}</button>`;
+    host.querySelector<HTMLButtonElement>("[data-fx-shop]")!.onclick = () => actions?.onGoFx();
+    return;
+  }
   if (invTab === "crates") {
     const ownedIds = SOLANA_CRATES.filter((c) => (invData.crates[c.id] ?? 0) > 0);
     const allList = ownedIds.length ? [...ownedIds, ...SOLANA_CRATES.filter((c) => !(invData.crates[c.id] ?? 0))] : [...SOLANA_CRATES];
@@ -136,14 +153,14 @@ export function renderInventory() {
         const kqty = invData.keys[c.rarity] ?? 0;
         const rm = RARITY_META[c.rarity];
         return `<div class="inv-card rar-${c.rarity} ${qty > 0 ? "has" : "empty"}">
-          <div class="inv-card-top"><span class="rar-tag" style="color:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
           <div class="inv-thumb"><img data-glb="${c.glb}" alt="${esc(c.name)}" draggable="false" /></div>
           <b class="inv-name">${esc(c.name)}</b>
           <div class="inv-meta">${icon("key", 12)} ${rm.name}: ${kqty} · ${icon("star", 12)} ${Math.round(c.spinChance * 100)}%</div>
           <div class="inv-act-row">
-            <button type="button" data-inspect-crate="${c.id}">${icon("eye", 13)} 15 món</button>
+            <button type="button" data-inspect-crate="${c.id}">${icon("eye", 13)} ${tr("15 món")}</button>
             ${qty > 0 && kqty > 0
-              ? `<button type="button" class="ok" data-open-crate="${c.id}">${icon("unlock", 14)} Mở</button>`
+              ? `<button type="button" class="ok" data-open-crate="${c.id}">${icon("unlock", 14)} ${tr("Mở")}</button>`
               : qty > 0
                 ? `<button type="button" class="primary" data-buy-key="${c.rarity}">${icon("key", 14)} ${formatSol(SOLANA_KEYS[c.rarity].lamports)}</button>`
                 : `<button type="button" disabled>×0</button>`}
@@ -160,7 +177,7 @@ export function renderInventory() {
         const rm = RARITY_META[r];
         const qty = invData.keys[r] ?? 0;
         return `<div class="inv-card rar-${r} ${qty > 0 ? "has" : ""}">
-          <div class="inv-card-top"><span class="rar-tag" style="color:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
           <div class="inv-thumb"><img data-glb="${k.glb}" alt="${esc(k.name)}" draggable="false" /></div>
           <b class="inv-name">${esc(k.name)}</b>
           <small class="inv-desc">${esc(k.questHint)}</small>
@@ -178,19 +195,19 @@ export function renderInventory() {
           const rm = RARITY_META[def.rarity];
           return `<div class="inv-card rar-${def.rarity} has ${it.equipped ? "eq" : ""}">
             <div class="inv-card-top">
-              <span class="rar-tag" style="color:${rm.color}">${rm.name}</span>
+              <span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span>
               ${it.mintAddress ? `<span class="pill ok">${icon("check", 11)} NFT</span>` : ""}
             </div>
             <div class="inv-thumb">${itemImgHtml(def)}</div>
             <b class="inv-name">${esc(def.name)}</b>
             ${provenanceHtml(it)}
-            <small class="inv-desc"><span>Sàn</span> ${formatSol(def.floorLamports)}</small>
+            <small class="inv-desc"><span>${tr("Sàn")}</span> ${formatSol(def.floorLamports)}</small>
             <div class="inv-act-row">
               ${it.listedId
-                ? `<button type="button" data-go-mkt>${icon("coin", 13)} <span>Trên Chợ</span></button>`
-                : `<button type="button" class="${it.equipped ? "ok" : ""}" data-eq="${it.instanceId}">${it.equipped ? "Đang đeo" : "Đeo"}</button>
-                   ${!it.mintAddress ? `<button type="button" class="primary" data-mint="${it.instanceId}">${icon("diamond", 13)} Mint</button>` : ""}
-                   <button type="button" data-sell="${it.instanceId}">${icon("coin", 13)} <span>Bán</span></button>`}
+                ? `<button type="button" data-go-mkt>${icon("coin", 13)} <span>${tr("Trên Chợ")}</span></button>`
+                : `<button type="button" class="${it.equipped ? "ok" : ""}" data-eq="${it.instanceId}">${tr(it.equipped ? "Đang đeo" : "Đeo")}</button>
+                   ${!it.mintAddress ? `<button type="button" class="primary" data-mint="${it.instanceId}">${icon("diamond", 13)} ${tr("Mint")}</button>` : ""}
+                   <button type="button" data-sell="${it.instanceId}">${icon("coin", 13)} <span>${tr("Bán")}</span></button>`}
             </div>
           </div>`;
         }).join("")}</div>`
@@ -200,15 +217,15 @@ export function renderInventory() {
     const catalogHtml = `
       <div class="mkt-bar">
         <div class="mkt-rars">
-          <button type="button" class="${itemCrateFilter === "all" ? "on" : ""}" data-icr="all">Tất cả</button>
-          ${SOLANA_CRATES.map((c) => `<button type="button" class="${itemCrateFilter === c.id ? "on" : ""}" data-icr="${c.id}">${esc(c.name.replace("Rương ", ""))}</button>`).join("")}
+          <button type="button" class="${itemCrateFilter === "all" ? "on" : ""}" data-icr="all">${tr("Tất cả")}</button>
+          ${SOLANA_CRATES.map((c) => `<button type="button" class="${itemCrateFilter === c.id ? "on" : ""}" data-icr="${c.id}">${esc(tr(c.name))}</button>`).join("")}
         </div>
       </div>
       <div class="inv-grid compact">${pool.map((def) => {
         const rm = RARITY_META[def.rarity];
         const count = invData.items.filter((x) => x.itemId === def.id).length;
         return `<div class="inv-card rar-${def.rarity} ${count > 0 ? "has" : "empty"}">
-          <div class="inv-card-top"><span class="rar-tag" style="color:${rm.color}">${rm.name}</span><b class="inv-qty">${count > 0 ? `×${count}` : "—"}</b></div>
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">${count > 0 ? `×${count}` : "—"}</b></div>
           <div class="inv-thumb sm">${itemImgHtml(def)}</div>
           <b class="inv-name">${esc(def.name)}</b>
           <small class="inv-desc">${formatSol(def.floorLamports)}</small>
@@ -255,7 +272,7 @@ export function renderInventory() {
           </div>
         </div>
         <div class="wheel-side">
-          <button id="btnSpinWheel" type="button" class="ok" ${invData.spinTickets < 1 || wheelSpinning ? "disabled" : ""}>${icon("play", 18)} <span>Quay ngay</span> (1)</button>
+          <button id="btnSpinWheel" type="button" class="ok" ${invData.spinTickets < 1 || wheelSpinning ? "disabled" : ""}>${icon("play", 18)} <span>${tr("Quay ngay")}</span> (1)</button>
           <div id="wheelRes" class="wheel-res"></div>
         </div>
       </div>`;
@@ -288,7 +305,7 @@ export function playCsgoUnbox(crateId: string, instance: InvItemView, bonusSpins
   ov.classList.remove("hidden");
   ov.innerHTML = `
     <div class="modal-box unbox-box">
-      <h3>${icon("chest", 18)} ${esc(crate?.name ?? "Mở rương")}</h3>
+      <h3>${icon("chest", 18)} ${esc(tr(crate?.name ?? "Mở rương"))}</h3>
       <div class="csgo-viewport">
         <div class="csgo-pin" aria-hidden="true"></div>
         <div id="csgoTrack" class="csgo-track">
@@ -301,14 +318,14 @@ export function playCsgoUnbox(crateId: string, instance: InvItemView, bonusSpins
         </div>
       </div>
       <div id="unboxResult" class="unbox-res hidden">
-        <span class="rar-tag big" style="color:${rm.color}">${rm.name}</span>
+        <span class="rar-tag big" style="--rarity:${rm.color}">${rm.name}</span>
         <h4>${esc(wonDef.name)}</h4>
         ${provenanceHtml(instance)}
-        <div class="small">Sàn ${formatSol(wonDef.floorLamports)}</div>
-        ${bonusSpins > 0 ? `<div class="pill ok">${icon("star", 14)} +${bonusSpins} Vé quay</div>` : ""}
+        <div class="small">${tr("Sàn")} ${formatSol(wonDef.floorLamports)}</div>
+        ${bonusSpins > 0 ? `<div class="pill ok">${icon("star", 14)} ${tr(`+${bonusSpins} Vé quay`)}</div>` : ""}
         <div class="row" style="justify-content:center;margin-top:8px">
-          <button type="button" class="primary" id="ubMint">${icon("diamond", 14)} Mint NFT</button>
-          <button type="button" class="ok" id="ubClose">Nhận</button>
+          <button type="button" class="primary" id="ubMint">${icon("diamond", 14)} ${tr("Mint NFT")}</button>
+          <button type="button" class="ok" id="ubClose">${tr("Nhận")}</button>
         </div>
       </div>
     </div>`;
@@ -365,14 +382,14 @@ export function playWheelSpin(slotIndex: number, rewardLabel: string, rarity: Lo
     const totalKeys = Object.values(invData.keys).reduce((s, n) => s + n, 0);
     const summary = $("invSummary");
     if (summary) {
-      summary.innerHTML = `<span class="pill">${icon("chest", 14)} <b>${totalCrates}</b> <span>Rương</span></span>
-        <span class="pill">${icon("key", 14)} <b>${totalKeys}</b> <span>Chìa</span></span>
-        <span class="pill">${icon("diamond", 14)} <b>${invData.items.length}</b> <span>Vật phẩm</span></span>
-        <span class="pill ok">${icon("star", 14)} <b>${invData.spinTickets}</b> <span>Vé quay</span></span>`;
+      summary.innerHTML = `<span class="pill">${icon("chest", 14)} <b>${totalCrates}</b> <span>${tr("Rương")}</span></span>
+        <span class="pill">${icon("key", 14)} <b>${totalKeys}</b> <span>${tr("Chìa")}</span></span>
+        <span class="pill">${icon("diamond", 14)} <b>${invData.items.length}</b> <span>${tr("Vật phẩm")}</span></span>
+        <span class="pill ok">${icon("star", 14)} <b>${invData.spinTickets}</b> <span>${tr("Vé quay")}</span></span>`;
     }
     const rm = RARITY_META[rarity];
     const res = document.getElementById("wheelRes");
-    if (res) res.innerHTML = `<span class="pill ok">${icon("trophy", 14)} <span>Trúng</span>: <b>${esc(rewardLabel)}</b> (${rm.name})</span>`;
+    if (res) res.innerHTML = `<span class="pill ok">${icon("trophy", 14)} <span>${tr("Trúng")}</span>: <b>${esc(rewardLabel)}</b> (${rm.name})</span>`;
     const btn = document.getElementById("btnSpinWheel");
     if (btn && invData.spinTickets > 0) btn.removeAttribute("disabled");
 
@@ -393,14 +410,14 @@ export function playWheelSpin(slotIndex: number, rewardLabel: string, rarity: Lo
       ov.classList.remove("hidden");
       ov.innerHTML = `
         <div class="modal-box unbox-box" style="max-width:380px">
-          <h3>${icon("trophy", 18)} Chúc mừng trúng thưởng!</h3>
+          <h3>${icon("trophy", 18)} ${tr("Chúc mừng trúng thưởng!")}</h3>
           <div class="unbox-res" style="margin-top:8px">
             <div style="display:grid;place-items:center;margin:8px 0">${vis}</div>
-            <span class="rar-tag big" style="color:${rm.color}">${rm.name}</span>
+            <span class="rar-tag big" style="--rarity:${rm.color}">${rm.name}</span>
             <h4>${esc(rewardLabel)}</h4>
             ${instance ? provenanceHtml(instance) : ""}
             <div class="row" style="justify-content:center;margin-top:12px">
-              <button type="button" class="ok" id="whClose">Nhận</button>
+              <button type="button" class="ok" id="whClose">${tr("Nhận")}</button>
             </div>
           </div>
         </div>`;
@@ -421,17 +438,17 @@ function openCrateInspect(crateId: string) {
   ov.innerHTML = `
     <div class="modal-box inspect-box">
       <div class="row" style="justify-content:space-between;width:100%;margin:0">
-        <h3>${icon("chest", 18)} ${esc(crate.name)} · 15 Vật phẩm</h3>
+        <h3>${icon("chest", 18)} ${esc(crate.name)} · ${tr("15 Vật phẩm")}</h3>
         <button type="button" id="inspClose">${icon("x", 14)}</button>
       </div>
       <div class="inv-grid compact" style="width:100%">
         ${pool.map((def) => {
           const rm = RARITY_META[def.rarity];
           return `<div class="inv-card rar-${def.rarity} has">
-            <div class="inv-card-top"><span class="rar-tag" style="color:${rm.color}">${rm.name}</span><span class="inv-qty">${CATEGORY_LABEL[def.category]}</span></div>
+            <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><span class="inv-qty">${CATEGORY_LABEL[def.category]}</span></div>
             <div class="inv-thumb sm">${itemImgHtml(def)}</div>
             <b class="inv-name">${esc(def.name)}</b>
-            <small class="inv-desc">Sàn ${formatSol(def.floorLamports)}</small>
+            <small class="inv-desc">${tr("Sàn")} ${formatSol(def.floorLamports)}</small>
           </div>`;
         }).join("")}
       </div>
@@ -456,18 +473,18 @@ function openSellModal(instanceId: string) {
     ov.innerHTML = `
       <div class="modal-box sell-modal">
         <h3>${icon("coin", 18)} ${esc(def.name)}</h3>
-        <div class="small">${RARITY_META[def.rarity].name} · Sàn tối thiểu: <b>${minSol} SOL</b></div>
+        <div class="small">${RARITY_META[def.rarity].name} · ${tr("Sàn tối thiểu:")} <b>${minSol} SOL</b></div>
         <div class="seg wide2">
-          <button type="button" class="${kind === "fixed" ? "on" : ""}" data-sk="fixed">Bán ngay</button>
-          <button type="button" class="${kind === "auction" ? "on" : ""}" data-sk="auction">Đấu giá</button>
+          <button type="button" class="${kind === "fixed" ? "on" : ""}" data-sk="fixed">${tr("Bán ngay")}</button>
+          <button type="button" class="${kind === "auction" ? "on" : ""}" data-sk="auction">${tr("Đấu giá")}</button>
         </div>
-        <label class="sell-fld"><span>${kind === "fixed" ? "Giá bán (SOL)" : "Giá khởi điểm (SOL)"}</span>
+        <label class="sell-fld"><span>${tr(kind === "fixed" ? "Giá bán (SOL)" : "Giá khởi điểm (SOL)")}</span>
           <input id="sellSol" type="number" step="0.001" min="${minSol}" value="${minSol}" />
         </label>
-        ${kind === "auction" ? `<div class="seg">${AUCTION_DURATIONS_SEC.map((d) => `<button type="button" class="${durSec === d ? "on" : ""}" data-sd="${d}">${durLabels[d]}</button>`).join("")}</div>` : ""}
+        ${kind === "auction" ? `<div class="seg">${AUCTION_DURATIONS_SEC.map((d) => `<button type="button" class="${durSec === d ? "on" : ""}" data-sd="${d}">${tr(durLabels[d])}</button>`).join("")}</div>` : ""}
         <div class="row" style="justify-content:flex-end;margin-top:10px">
-          <button type="button" id="sellCancel">Hủy</button>
-          <button type="button" class="ok" id="sellOk">${icon("check", 14)} ${kind === "fixed" ? "Đăng bán" : "Mở đấu giá"}</button>
+          <button type="button" id="sellCancel">${tr("Hủy")}</button>
+          <button type="button" class="ok" id="sellOk">${icon("check", 14)} ${tr(kind === "fixed" ? "Đăng bán" : "Mở đấu giá")}</button>
         </div>
       </div>`;
     ov.querySelectorAll<HTMLButtonElement>("[data-sk]").forEach((b) => (b.onclick = () => { kind = b.dataset.sk as "fixed" | "auction"; draw(); }));
@@ -477,7 +494,7 @@ function openSellModal(instanceId: string) {
       const val = Number((document.getElementById("sellSol") as HTMLInputElement).value);
       const lamports = Math.round(val * 1e9);
       if (!Number.isFinite(lamports) || lamports < def.floorLamports) {
-        alert(`Giá tối thiểu từ ${minSol} SOL`);
+        alert(`${tr("Sàn tối thiểu:")} ${minSol} SOL`);
         return;
       }
       ov.classList.add("hidden");

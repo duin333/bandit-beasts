@@ -1,6 +1,15 @@
 import { CRATE_BY_ID, CROWD, DONATE, FREE_CHAOS, TEAM_NAMES, type C2S, type DonatePack, type S2C, type StreamDropEvent } from "@bb/shared";
 import { getServerHttpUrl, getServerWsUrl } from "../services/mobile";
+import { getLang, initI18n, setLang, tr } from "../i18n/i18n";
+import { hydrateIcons } from "../ui/icons";
+import "../styles/kenney-surfaces.css";
 import "../styles/remote.css";
+
+initI18n(false);
+hydrateIcons();
+const language = document.querySelector<HTMLSelectElement>("#remote-lang")!;
+language.value = getLang() === "vi" ? "vi" : "en";
+language.addEventListener("change", () => setLang(language.value === "vi" ? "vi" : "en"));
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const fid = (() => { try { let id = localStorage.getItem("bb_fid"); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bb_fid", id); } return id; } catch { return crypto.randomUUID().replace(/-/g, ""); } })();
@@ -10,7 +19,7 @@ let activeDrop: StreamDropEvent | undefined, claimPending = false, boostAt = 0;
 const claimed = new Set<string>(), cheerAt = [0, 0, 0, 0];
 const receipts = new Set<string>();
 const pending = new Map<string, { resolve: (m: S2C) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
-function say(message: string) { el("remote-message").textContent = message; }
+function say(message: string) { el("remote-message").textContent = tr(message); }
 function send(message: C2S) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message)); }
 function reply<K extends S2C["t"]>(type: K, message: C2S): Promise<Extract<S2C, { t: K }>> {
   return new Promise((resolve, reject) => {
@@ -31,20 +40,23 @@ function refresh() {
   el("remote-drop").hidden = !drop || !seconds;
   if (drop) {
     const remaining = Math.max(0, drop.totalSlots - drop.claimedCount), didClaim = claimed.has(drop.dropId);
-    el("remote-drop-title").textContent = `Stream Drop · ${CRATE_BY_ID[drop.crateId]?.name ?? drop.crateId}`;
+    el("remote-drop-title").textContent = `Stream Drop · ${tr(CRATE_BY_ID[drop.crateId]?.name ?? drop.crateId)}`;
     el("remote-drop-source").textContent = `${drop.triggeredBy} · @${drop.streamerTag}`;
-    el("remote-drop-count").textContent = `Còn ${remaining} suất · ${seconds}s`;
+    el("remote-drop-count").textContent = tr(`Còn ${remaining} suất · ${seconds}s`);
     const button = el<HTMLButtonElement>("remote-drop-button"); button.disabled = !connected || busy || didClaim || claimPending || remaining === 0 || seconds === 0;
-    button.textContent = didClaim ? "Đã nhận rương" : claimPending ? "Đang nhận…" : remaining ? "Nhận rương" : "Đã hết suất";
+    button.querySelector("span")!.textContent = didClaim ? "Đã nhận rương" : claimPending ? "Đang nhận…" : remaining ? tr("Nhận rương") : "Đã hết suất";
   }
 }
 for (let team = 0; team < TEAM_NAMES.length; team++) {
-  const button = document.createElement("button"); button.type = "button"; button.dataset.cheer = String(team); button.textContent = `Cổ vũ ${TEAM_NAMES[team]}`;
+  const button = document.createElement("button"); button.type = "button"; button.classList.add("k-action"); button.dataset.cheer = String(team); button.textContent = tr(`Cổ vũ ${TEAM_NAMES[team]}`);
   button.onclick = () => { cheerAt[team] = Date.now() + CROWD.cheerCdSec * 1000; send({ t: "cheer", team }); refresh(); };
   el("remote-teams").append(button);
 }
 for (const [id, pack] of Object.entries(DONATE.packs)) {
-  const option = document.createElement("option"); option.value = id; option.textContent = `${pack.name} · ${pack.lamports / 1e9} SOL`; el("remote-pack").append(option);
+  const option = document.createElement("option"); option.value = id;
+  const updateLabel = () => { option.textContent = `${tr(pack.name)} · ${pack.lamports / 1e9} SOL`; };
+  document.addEventListener("bb:lang", updateLabel); updateLabel();
+  el("remote-pack").append(option);
 }
 el("remote-boost").onclick = () => { boostAt = Date.now() + FREE_CHAOS.hypeCdSec * 1000; send({ t: "specChaos", kind: "hype" }); refresh(); };
 el("remote-drop-button").onclick = () => { if (activeDrop) { claimPending = true; send({ t: "claimStreamDrop", dropId: activeDrop.dropId, fid }); refresh(); } };
@@ -68,7 +80,7 @@ el("remote-donate").onclick = async () => {
         if (ok.pubkey !== address) throw new Error("Không xác minh được ví");
         try { localStorage.setItem("bb.token", ok.token); } catch { /* optional session persistence */ }
       }
-      walletAddress = address; el("remote-wallet").textContent = `Ví: ${address.slice(0, 4)}…${address.slice(-4)}`;
+      walletAddress = address; el("remote-wallet").textContent = tr(`Ví: ${address.slice(0, 4)}…${address.slice(-4)}`);
     }
     refresh(); say("Xác nhận giao dịch Devnet trong ví của bạn");
     pendingSignature = await wallet.runSolanaAction(el("remote-donate").dataset.action!);
@@ -83,16 +95,16 @@ function onMsg(message: S2C) {
   if (waiter) { clearTimeout(waiter.timer); pending.delete(message.t); waiter.resolve(message); }
   if (message.t === "welcome") {
     el("remote-payment").hidden = !message.profile.solana.enabled;
-    el("remote-devnet").textContent = "DEVNET · Token thử nghiệm không có giá trị. Chọn mạng Devnet trong ví.";
+    el("remote-devnet").textContent = tr("DEVNET · Token thử nghiệm không có giá trị. Chọn mạng Devnet trong ví.");
     send({ t: "spectate", code, fid, remote: true });
-  } else if (message.t === "start") { live = true; el("remote-state").textContent = `Đã vào phòng ${code}`; }
-  else if (message.t === "end") { live = false; el("remote-state").textContent = "Trận đấu đã kết thúc"; }
+  } else if (message.t === "start") { live = true; el("remote-state").textContent = tr(`Đã vào phòng ${code}`); }
+  else if (message.t === "end") { live = false; el("remote-state").textContent = tr("Trận đấu đã kết thúc"); }
   else if (message.t === "fan") el("remote-fan").textContent = String(message.points);
   else if (message.t === "hype") { const pct = Math.max(0, Math.min(100, Math.round(message.v / message.max * 100))); el("remote-hype").textContent = `${pct}%`; el("remote-hype-fill").style.width = `${pct}%`; }
   else if (message.t === "crowd") document.querySelectorAll<HTMLButtonElement>("[data-cheer]").forEach((b, i) => { b.hidden = i >= message.cheers.length; });
   else if (message.t === "donateCfg") {
     donateCfg = message;
-    el("remote-split").textContent = message.hasHost ? `${message.hostPct}% cho chủ phòng · ${100 - message.hostPct}% cho dự án` : "Chủ phòng chưa gắn ví · 100% vào quỹ dự án";
+    el("remote-split").textContent = tr(message.hasHost ? `${message.hostPct}% cho chủ phòng · ${100 - message.hostPct}% cho dự án` : "Chủ phòng chưa gắn ví · 100% vào quỹ dự án");
   } else if (message.t === "streamDrop") { activeDrop = { ...message.drop }; claimPending = false; }
   else if (message.t === "streamDropUpdate" && activeDrop?.dropId === message.dropId) { activeDrop.claimedCount = message.claimedCount; activeDrop.totalSlots = message.totalSlots; }
   else if (message.t === "streamDropClaimed") { claimed.add(message.dropId); claimPending = false; say("Đã nhận rương vào Kho đồ của bạn"); }
@@ -102,9 +114,9 @@ function onMsg(message: S2C) {
   }
   else if (message.t === "prediction") {
     el("remote-prediction").hidden = message.q.state !== "open";
-    el("remote-question").textContent = message.q.title; el("remote-options").replaceChildren();
+    el("remote-question").textContent = tr(message.q.title); el("remote-options").replaceChildren();
     if (message.q.state === "open") message.q.options.forEach((name, index) => {
-      const button = document.createElement("button"); button.type = "button"; button.textContent = name;
+      const button = document.createElement("button"); button.type = "button"; button.classList.add("k-action"); button.textContent = tr(name);
       button.onclick = () => send({ t: "predict", qid: message.q.id, option: index, points: 10 }); el("remote-options").append(button);
     });
   } else if (message.t === "error") {
@@ -121,13 +133,13 @@ function connect(nextCode: string) {
   if (!/^[A-Z0-9]{3,12}$/.test(code)) { say("Mã phòng không hợp lệ"); return; }
   const current = ++generation; ws?.close(); live = false; connected = false; walletAddress = null; rejectPending("Đã đổi phòng");
   ws = new WebSocket(getServerWsUrl()); ws.binaryType = "arraybuffer";
-  el("remote-state").textContent = `Đang vào phòng ${code}…`;
+  el("remote-state").textContent = tr(`Đang vào phòng ${code}…`);
   ws.onopen = () => { if (current === generation) { connected = true; retry = 0; refresh(); } };
   ws.onmessage = e => { if (current === generation && typeof e.data === "string") { try { onMsg(JSON.parse(e.data) as S2C); } catch { say("Không đọc được phản hồi máy chủ"); } } };
   ws.onclose = () => {
     if (current !== generation) return;
     connected = false; live = false; walletAddress = null; rejectPending("Mất kết nối máy chủ");
-    el("remote-state").textContent = "Mất kết nối; đang thử lại…"; refresh();
+    el("remote-state").textContent = tr("Mất kết nối; đang thử lại…"); refresh();
     setTimeout(() => { if (current === generation) connect(code); }, Math.min(8000, 800 * ++retry));
   };
   ws.onerror = () => { if (current === generation) say("Không kết nối được máy chủ"); };

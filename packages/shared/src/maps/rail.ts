@@ -26,6 +26,51 @@ const SOLIDS = splitPf([
 ]);
 const trainSize = POLYFORK_BOUNDS[TRAIN].size;
 
+// Vòng ray khép kín hình tròn dẹt (oval/stadium loop): 2 đoạn thẳng ±Z và 2 vòng cung quay đầu bán kính 10m ở ±X
+const OVAL_HALF_X = 30;
+const OVAL_R = 10;
+const OVAL_CURVE_STEPS = 12;
+const OVAL_PATH: [number, number][] = (() => {
+  const pts: [number, number][] = [];
+  // Đường thẳng dưới (từ -X -> +X tại z = +OVAL_R)
+  for (let i = 0; i <= 8; i++) pts.push([-OVAL_HALF_X + (2 * OVAL_HALF_X * i) / 8, OVAL_R]);
+  // Vòng cung phải quay đầu (+OVAL_R -> -OVAL_R)
+  for (let i = 1; i < OVAL_CURVE_STEPS; i++) {
+    const a = Math.PI / 2 - (Math.PI * i) / OVAL_CURVE_STEPS;
+    pts.push([OVAL_HALF_X + Math.cos(a) * OVAL_R, Math.sin(a) * OVAL_R]);
+  }
+  // Đường thẳng trên (từ +X -> -X tại z = -OVAL_R)
+  for (let i = 0; i <= 8; i++) pts.push([OVAL_HALF_X - (2 * OVAL_HALF_X * i) / 8, -OVAL_R]);
+  // Vòng cung trái quay đầu (-OVAL_R -> +OVAL_R)
+  for (let i = 1; i < OVAL_CURVE_STEPS; i++) {
+    const a = -Math.PI / 2 - (Math.PI * i) / OVAL_CURVE_STEPS;
+    pts.push([-OVAL_HALF_X + Math.cos(a) * OVAL_R, Math.sin(a) * OVAL_R]);
+  }
+  return pts;
+})();
+
+const OVAL_TRACK_PROPS = (() => {
+  const out = [];
+  // 2 đoạn ray thẳng song song (z = ±10, x từ -28 đến +28)
+  for (const z of [-OVAL_R, OVAL_R]) {
+    for (let x = -28; x <= 28; x += 4) {
+      out.push(pfDecor(TRACK, ...at(TRACK, x, 0.35, z, HP), { ry: HP }));
+    }
+  }
+  // 2 đoạn ray cong quay đầu ở hai phía (+30 và -30)
+  for (const side of [-1, 1] as const) {
+    const cx = side * OVAL_HALF_X;
+    for (let i = 0; i < 8; i++) {
+      const a = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + ((i + 0.5) * Math.PI) / 8;
+      const px = cx + Math.cos(a) * OVAL_R;
+      const pz = Math.sin(a) * OVAL_R;
+      const ry = Math.atan2(-Math.sin(a), Math.cos(a));
+      out.push(pfDecor(TRACK, ...at(TRACK, px, 0.35, pz, ry), { ry }));
+    }
+  }
+  return out;
+})();
+
 export const RAIL = defineMap({
   id: "rail_yard", name: "Ga Tàu Hàng", tag: "Tàu chạy trên ray & cầu vượt bộ hành",
   half: 56, sky: "morning", below: "floor", keepCenter: true,
@@ -40,16 +85,16 @@ export const RAIL = defineMap({
   ],
   props: [
     ...SOLIDS.props,
-    ...Array.from({ length: 26 }, (_, i) => sym4p(pfDecor(TRACK, ...at(TRACK, (i - 12.5) * 4, 0.35, -3.5, HP), { ry: HP }))).flat(),
-    ...sym4p(pfDecor("pf/countryside-railway-9b4c57/diamond-crossing-436c20", ...at("pf/countryside-railway-9b4c57/diamond-crossing-436c20", -3.5, 0.36, -3.5))),
+    ...OVAL_TRACK_PROPS,
     ...sym4p(pfDecor("pf/countryside-railway-9b4c57/station-lamp-post-7d14dd", -46, 0.35, -25)),
     ...sym4p(pfDecor("pf/countryside-railway-9b4c57/station-clock-post-eaaf63", -23, 0.35, -44)),
     ...sym4p(pfDecor("pf/countryside-railway-9b4c57/platform-poster-board-271c7a", -14, 0.35, -42)),
   ],
   zones: sym4z({ k: "pad", c: [-14, -6], size: [2.4, 2.4], y: [0, 1.1], v: [0, 15.8, 0] }),
   sweepers: [
-    ...sym4s({ a: TRAIN, fixed: true, size: [trainSize[2], trainSize[1], trainSize[0]], from: [-48, -3.5], to: [48, -3.5], y: 0.65, period: 18, phase: 0, ry: HP }),
-    { a: TROLLEY, size: POLYFORK_BOUNDS[TROLLEY].size, from: [-32, -18], to: [32, -18], y: 0.35, period: 16, phase: 0 },
+    // Đúng 2 đoàn tàu ở 2 phía đối xứng chạy liên tục trên đường ray oval có vòng cong quay đầu
+    { a: TRAIN, fixed: true, size: [trainSize[0], trainSize[1], trainSize[2]], from: [-30, 10], to: [30, 10], path: OVAL_PATH, y: 0.65, period: 28, phase: 0, ry: 0 },
+    { a: TRAIN, fixed: true, size: [trainSize[0], trainSize[1], trainSize[2]], from: [30, -10], to: [-30, -10], path: OVAL_PATH, y: 0.65, period: 28, phase: 0.5, ry: 0 },
   ],
   ...baseSets({ v: 44, s: 38, lane: 24, side: 34, top: 0.35 }),
   allowedEvents: ["foam_drop", "fog", "coin_rain", "wind", "quake", "big_head"],

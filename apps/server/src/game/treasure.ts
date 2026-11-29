@@ -158,6 +158,8 @@ export class TreasureSystem {
     };
     this.list.push(t);
     p.treasure = t.id;
+    p.weaponHits = 0;
+    m.chaos.disarm(p);
     this.telemetry.stolen++;
     v.crackedUntil = m.time + OBJECTIVE.vaultImmuneSec;
     this.ev({ k: "stolen", team: p.team, from: victim, by: p.id, p: t.p });
@@ -251,6 +253,8 @@ export class TreasureSystem {
     }
     if (best) {
       t.state = "carried"; t.carrier = best.id; best.treasure = t.id;
+      best.weaponHits = 0;
+      m.chaos.disarm(best);
       if (t.sellTeam !== best.team) { t.sellProgress = 0; t.sellTeam = -1; } // đội khác nhặt → mất % cũ
       if (t.firstPickTeam < 0) { t.firstPickTeam = best.team; this.telemetry.firstPick[best.team]++; this.telemetry.log.push({ drop: this.telemetry.drops, D: t.dropInfo?.D, eta: t.dropInfo?.eta, pickedBy: best.team }); }
       this.ev({ k: "picked", team: best.team, by: best.id, p: t.p });
@@ -271,6 +275,8 @@ export class TreasureSystem {
     const ok = to && !m.isDead(to) && !m.isDazed(to) && to.treasure == null && Math.hypot(dest.x - t.p[0], dest.z - t.p[2]) < 2.5;
     if (ok && to) {
       t.state = "carried"; t.carrier = to.id; to.treasure = t.id;
+      to.weaponHits = 0;
+      m.chaos.disarm(to);
       if (t.sellTeam !== to.team) { t.sellProgress = 0; t.sellTeam = -1; }
       this.ev({ k: "picked", team: to.team, by: to.id, p: t.p });
     } else {
@@ -356,7 +362,7 @@ export class TreasureSystem {
     this.ev({ k: "sold", team: p.team, by: p.id, p: t.p });
     m.mark("sold", p.team, p.name);
     m.toastAll(`💰 Đội ${TEAM_NAMES[p.team]} đã bán Kho Báu! (${this.telemetry.sold[p.team]}/${OBJECTIVE.winCount})`, "good");
-    m.checkWin(p.team);
+    m.checkWin(p.team, t.p);
     if (m.state === "playing") m.onTreasureSold();
   }
 

@@ -1,27 +1,245 @@
 // Từ điển giao diện: khoá = câu tiếng Việt gốc (đúng như trong code/HTML); cột: en | zh | ja | ko.
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
-Studio streamer | Streamer Studio | 主播工作室 | 配信スタジオ | 스트리머 스튜디오
-Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu. | Connect a livestream or test interactions before going live. Tests do not create earnings. | 连接直播或在开播前测试互动。测试不会产生收入。 | 配信に接続するか、配信前に連携をテストできます。テストでは収益は発生しません。 | 방송에 연결하거나 방송 전에 상호작용을 테스트하세요. 테스트는 수익을 만들지 않습니다.
-Tên kênh | Channel name | 频道名称 | チャンネル名 | 채널 이름
-Chưa kết nối | Not connected | 未连接 | 未接続 | 연결되지 않음
-Không kết nối được | Unable to connect | 无法连接 | 接続できません | 연결할 수 없음
-Ngắt | Disconnect | 断开 | 切断 | 연결 해제
-Hàng đợi | Queue | 队列 | キュー | 대기열
-Chờ | Wait | 等待 | 待機 | 대기
-Không xử lý được tương tác TikTok | Could not process the TikTok interaction | 无法处理 TikTok 互动 | TikTokの連携を処理できませんでした | TikTok 상호작용을 처리할 수 없습니다
-Tên TikTok không hợp lệ | Invalid TikTok username | TikTok 用户名无效 | TikTokのユーザー名が無効です | 잘못된 TikTok 사용자 이름입니다
-Không kết nối được TikTok; đang thử lại | TikTok connection failed; retrying | TikTok 连接失败，正在重试 | TikTokへの接続に失敗しました。再試行中です | TikTok 연결 실패, 재시도 중입니다
-Thiếu cấu hình OAuth Twitch hoặc tên kênh không hợp lệ | Twitch OAuth is not configured or the channel name is invalid | 未配置 Twitch OAuth 或频道名称无效 | TwitchのOAuth設定がないか、チャンネル名が無効です | Twitch OAuth 설정이 없거나 채널 이름이 잘못되었습니다
-Không kết nối được Twitch; kiểm tra OAuth và quyền truy cập | Twitch connection failed; check OAuth and permissions | Twitch 连接失败，请检查 OAuth 和权限 | Twitchへの接続に失敗しました。OAuthと権限を確認してください | Twitch 연결 실패, OAuth 및 권한을 확인하세요
-Chỉ chủ phòng được thử tương tác stream | Only the host can test stream interactions | 只有房主可以测试直播互动 | 配信連携のテストはホストのみ可能です | 방장만 방송 상호작용을 테스트할 수 있습니다
-Hãy chờ trước khi thử tiếp | Please wait before testing again | 请稍候再测试 | 次のテストまでお待ちください | 다시 테스트하기 전에 기다려 주세요
-Chưa thể mở vote chat | Chat voting is currently unavailable | 暂时无法开启聊天投票 | 現在チャット投票を開始できません | 지금은 채팅 투표를 시작할 수 없습니다
-Mở vote chat | Open chat vote | 开启聊天投票 | チャット投票を開始 | 채팅 투표 시작
-Sự kiện không hợp lệ | Invalid event | 无效事件 | 無効なイベントです | 잘못된 이벤트입니다
-Hàng đợi đầy, sự kiện trùng hoặc dữ liệu không hợp lệ | Queue full, duplicate event, or invalid data | 队列已满、事件重复或数据无效 | キュー満杯、重複イベント、または無効なデータです | 대기열이 가득 찼거나 중복 이벤트 또는 잘못된 데이터입니다
 Đã gộp vật phẩm & rương từ phiên xem vào ví! | Items and crates from your viewing session have been merged into your wallet! | 观看期间的物品和宝箱已合并到你的钱包！ | 視聴セッションのアイテムとクレートをウォレットに統合しました！ | 시청 세션의 아이템과 상자가 지갑에 통합되었습니다!
 Vào chơi | Play | 开始游戏 | プレイ | 플레이
+Chưa đăng ký Creator | Creator registration required | 请先注册创作者 | クリエイター登録が必要です | 크리에이터 등록이 필요합니다
+Mã Creator cần 3–16 ký tự A-Z, 0-9 hoặc _ | Creator codes need 3–16 letters A–Z, digits or underscores | 创作者代码须由 3–16 个英文字母、数字或下划线组成 | クリエイターコードは英数字またはアンダースコアで3～16文字です | 크리에이터 코드는 영문 대문자, 숫자, 밑줄로 3~16자여야 합니다
+Mã Creator đã được dùng | That Creator code is already taken | 此创作者代码已被使用 | このクリエイターコードは使用されています | 이미 사용 중인 크리에이터 코드입니다
+Không thể đổi mã Creator đã đăng ký | A registered Creator code cannot be changed | 已注册的创作者代码无法更改 | 登録済みのクリエイターコードは変更できません | 등록한 크리에이터 코드는 변경할 수 없습니다
+Hãy kết nối ví (SIWS) trước khi rút SOL | Sign in with your wallet (SIWS) before withdrawing SOL | 提取 SOL 前请使用钱包登录（SIWS） | SOLを引き出す前にウォレットでログインしてください（SIWS） | SOL을 출금하기 전에 지갑으로 로그인하세요(SIWS)
+Mã giới thiệu không hợp lệ hoặc là mã của bạn | This referral code is invalid or belongs to you | 推荐码无效或属于您本人 | 紹介コードが無効か、ご自身のコードです | 추천 코드가 잘못되었거나 본인의 코드입니다
+Chỉ chủ phòng được chỉnh chính sách stream | Only the room host can change stream policies | 只有房主可以修改直播策略 | 配信ポリシーを変更できるのはルーム主催者だけです | 방장만 방송 정책을 변경할 수 있습니다
+Chính sách không hợp lệ | Invalid policy | 策略无效 | 無効なポリシーです | 유효하지 않은 정책입니다
+Đã đồng bộ giao dịch Chợ Solana! | Solana Market transaction synced! | Solana 市场交易已同步！ | Solanaマーケットの取引を同期しました！ | Solana 마켓 거래를 동기화했습니다!
+Thiếu chữ ký giao dịch Solana (txSig) | Missing Solana transaction signature (txSig) | 缺少 Solana 交易签名（txSig） | Solanaのトランザクション署名（txSig）がありません | Solana 거래 서명(txSig)이 없습니다
+Đã hủy tin rao trên Chợ Solana! | Solana Market listing cancelled! | 已取消 Solana 市场挂单！ | Solanaマーケットの出品を取り消しました！ | Solana 마켓 등록을 취소했습니다!
+Món đồ đã được người khác mua | Someone else already bought this item | 该物品已被他人购买 | このアイテムは他の人が購入しました | 다른 사람이 이미 이 아이템을 구매했습니다
+Hãy kết nối ví Solana để gửi hoặc quản lý Offer | Connect a Solana wallet to make or manage offers | 请连接 Solana 钱包以提交或管理报价 | オファーを作成・管理するにはSolanaウォレットを接続してください | 제안을 보내거나 관리하려면 Solana 지갑을 연결하세요
+Đã gửi Offer lên Chợ Solana! | Offer submitted to the Solana Market! | 报价已提交至 Solana 市场！ | Solanaマーケットにオファーを送信しました！ | Solana 마켓에 제안을 보냈습니다!
+Đã chấp nhận Offer và chuyển giao vật phẩm! | Offer accepted and item transferred! | 已接受报价并转移物品！ | オファーを承認し、アイテムを移転しました！ | 제안을 수락하고 아이템을 이전했습니다!
+Đã hủy Offer và hoàn SOL ký quỹ! | Offer cancelled and escrowed SOL refunded! | 已取消报价并退回托管的 SOL！ | オファーを取り消し、預託SOLを返金しました！ | 제안을 취소하고 예치된 SOL을 반환했습니다!
+Chế độ thử Kho đồ chưa được bật trên server | Inventory testing is disabled on this server | 此服务器未启用库存测试模式 | このサーバーではインベントリのテストモードが無効です | 이 서버에서 인벤토리 테스트 모드가 비활성화되어 있습니다
+Alert tối thiểu (USD) | Minimum alert amount (USD) | 最低提醒金额 (USD) | 最小アラート額 (USD) | 최소 알림 금액 (USD)
+Ẩn / hiện · H | Toggle visibility · H | 显示/隐藏 · H | 表示切替 · H | 표시 전환 · H
+Animation | Animation | 动画 | アニメーション | 애니메이션
+Áp | Apply | 应用 | 適用 | 적용
+Áp dụng | Apply | 应用 | 適用 | 적용
+Bản gốc (khung dây) | Original (wireframe) | 原始（线框） | オリジナル（ワイヤーフレーム） | 원본 (와이어프레임)
+Bandit Beasts | Bandit Beasts | Bandit Beasts | Bandit Beasts | Bandit Beasts
+Bandit Beasts cần JavaScript và WebGL để chơi. | Bandit Beasts requires JavaScript and WebGL. | Bandit Beasts 需要 JavaScript 和 WebGL 才能游玩。 | Bandit BeastsのプレイにはJavaScriptとWebGLが必要です。 | Bandit Beasts는 JavaScript와 WebGL이 필요합니다.
+Bỏ | Remove | 移除 | 削除 | 제거
+Bỏ chọn | Deselect | 取消选择 | 選択解除 | 선택 해제
+Bộ phận (chọn để dời / xoay) | Part (select to move or rotate) | 部件（选择以移动/旋转） | パーツ（選択して移動・回転） | 부위 (선택하여 이동/회전)
+Bộ phận đang chọn | Selected part | 当前部件 | 選択中のパーツ | 선택한 부위
+Bộ phận này chưa chỉnh gì (đang mặc định) nên không có gì để sao chép | This part still has its default settings. | 该部件仍为默认设置，无可复制内容。 | このパーツは初期設定のままです。 | 이 부위는 기본 설정 상태입니다.
+Bộ phận này không có bên đối diện | This part has no opposite side. | 该部件没有对称侧。 | このパーツには反対側がありません。 | 이 부위는 반대쪽이 없습니다.
+Bỏ vật cầm | Remove held prop | 移除手持道具 | 持ち物を外す | 장착 소품 제거
+Bởi | By | 作者 | 作成者 | 작성자
+Bơm Hype miễn phí | Boost Hype for free | 免费充能热度 | 無料Hypeブースト | 무료 열기 부스트
+Bot | Bot | 机器人 | ボット | 봇
+Bước 0.25m / 15° | Step 0.25 m / 15° | 步进 0.25m / 15° | ステップ 0.25m / 15° | 단위 0.25m / 15°
+Camera menu | Menu camera | 菜单镜头 | メニューカメラ | 메뉴 카메라
+Cần kết nối ví Solana! | Connect your Solana wallet first. | 请先连接 Solana 钱包。 | 先にSolanaウォレットを接続してください。 | 먼저 Solana 지갑을 연결하세요.
+Cấp | Level | 等级 | レベル | 레벨
+Chấp nhận | Accept | 接受 | 承認 | 수락
+Chép link | Copy link | 复制链接 | リンクをコピー | 링크 복사
+Chép link OBS | Copy OBS link | 复制 OBS 链接 | OBSリンクをコピー | OBS 링크 복사
+Chỉnh | Edit | 编辑 | 編集 | 편집
+Chỉnh riêng clip đang chọn / chỉnh chung mọi clip của thú | Edit the selected clip or all clips for this beast | 编辑所选片段或该动物的全部片段 | 選択クリップまたは全クリップを編集 | 선택한 클립 또는 모든 클립 편집
+Chọn đáp án · 10 Điểm Fan | Choose an answer · 10 Fan Points | 选择答案 · 10 粉丝积分 | 回答を選択・10ファンPt | 답 선택 · 10 팬 포인트
+Chọn một vật (bấm trong cảnh hoặc danh sách) để chỉnh. | Select a prop in the scene or list to edit it. | 在场景或列表中选择一个道具进行编辑。 | シーンまたは一覧から小道具を選択して編集。 | 장면이나 목록에서 소품을 선택해 편집하세요.
+Chọn nhanh phím 7 · 8 · 9 | Quick select with 7, 8 or 9 | 按 7 · 8 · 9 快速选择 | 7・8・9キーで素早く選択 | 7·8·9 키로 빠른 선택
+Chọn sự kiện rồi bấm | Select an event, then press | 选择事件后点击 | イベントを選んで押す | 이벤트 선택 후 누르기
+Chọn tất cả | Select all | 全选 | すべて選択 | 모두 선택
+Chưa chọn bộ phận | No part selected | 未选择部件 | パーツ未選択 | 부위 미선택
+Chưa chọn clip | No clip selected | 未选择片段 | クリップ未選択 | 클립 미선택
+Chưa chọn thú nào | No beast selected | 未选择动物 | 動物未選択 | 동물 미선택
+Chưa có đề nghị (Offer) nào | No offers yet | 暂无报价 | オファーはありません | 제안이 없습니다
+Chưa có giao dịch hoàn tất nào | No completed trades yet | 暂无已完成交易 | 完了した取引はありません | 완료된 거래가 없습니다
+Chưa đủ dữ liệu biểu đồ | Not enough data for a chart | 图表数据不足 | チャート用データが不足しています | 차트 데이터가 부족합니다
+Chuột phải: xoay · giữa: kéo · lăn: zoom · trái: chọn. | Right: orbit · middle: pan · wheel: zoom · left: select. | 右键旋转 · 中键平移 · 滚轮缩放 · 左键选择。 | 右：回転・中：移動・ホイール：ズーム・左：選択。 | 우클릭: 회전 · 휠클릭: 이동 · 스크롤: 확대 · 좌클릭: 선택.
+Clip này chưa chỉnh gì nên không có gì để sao chép | This clip has no edits to copy. | 该片段未修改，无可复制内容。 | このクリップにコピーする編集はありません。 | 이 클립에는 복사할 편집 내용이 없습니다.
+Công cụ (W / E / R) | Tools (W / E / R) | 工具 (W / E / R) | ツール (W / E / R) | 도구 (W / E / R)
+Creator & doanh thu | Creator & earnings | 创作者与收益 | クリエイター＆収益 | 크리에이터 및 수익
+Ctrl+Z/Y hoàn tác · Ctrl+D nhân đôi · Del xóa · F: nhìn vật đang chọn. | Ctrl+Z/Y: undo/redo · Ctrl+D: duplicate · Del: delete · F: frame selection. | Ctrl+Z/Y 撤销/重做 · Ctrl+D 复制 · Del 删除 · F 聚焦。 | Ctrl+Z/Y 元に戻す/やり直し・Ctrl+D 複製・Del 削除・F フォーカス。 | Ctrl+Z/Y 실행 취소/다시 실행 · Ctrl+D 복제 · Del 삭제 · F 포커스.
+Cục bộ / toàn cục · Q | Local / world space · Q | 局部/全局 · Q | ローカル/ワールド · Q | 로컬/월드 · Q
+Cùng chơi với streamer | Play along with the streamer | 与主播一起玩 | 配信者と一緒に遊ぶ | 스트리머와 함께 플레이
+Đã đặt lại bộ phận | Part reset | 已重置部件 | パーツをリセット | 부위 초기화됨
+Đã đặt lại cả thú | Beast reset | 已重置动物 | 動物をリセット | 동물 초기화됨
+Đã hoàn tác/làm lại chỉnh animation | Animation edit undone or redone | 已撤销/重做动画编辑 | アニメーション編集を戻す/やり直す | 애니메이션 편집 실행 취소/다시 실행됨
+Đã kết nối | Connected | 已连接 | 接続済み | 연결됨
+Đã lấy góc camera hiện tại | Current camera angle saved | 已保存当前镜头角度 | 現在のカメラ角度を保存 | 현재 카메라 각도 저장됨
+Đã lưu (rig.json + anim.json) — tải lại game để thấy | Saved rig.json and anim.json. Reload the game to see the changes. | 已保存 rig.json 与 anim.json，刷新游戏查看。 | rig.jsonとanim.jsonを保存しました。再読み込みして確認。 | rig.json 및 anim.json 저장됨. 게임을 새로고침하세요.
+Đã lưu apps/web/public/assets/menu.json — build lại (npm run build) để bản chạy thật nhận thay đổi | Saved apps/web/public/assets/menu.json. Run npm run build to ship the changes. | 已保存 menu.json，请运行 npm run build 生效。 | menu.jsonを保存しました。npm run buildで反映されます。 | menu.json 저장됨. npm run build로 반영하세요.
+Đang chấp nhận Offer trên Solana Devnet… | Accepting the offer on Solana Devnet… | 正在 Solana Devnet 接受报价… | Solana Devnetでオファーを承認中… | Solana Devnet에서 제안 수락 중…
+Đang chờ tương tác | Waiting for interactions | 等待互动中 | 連携待機中 | 상호작용 대기 중
+Đang chọn | Selected | 已选择 | 選択中 | 선택됨
+Đang gửi giao dịch rút SOL lên Solana… | Submitting the SOL withdrawal to Solana… | 正在提交 SOL 提现至 Solana… | SolanaへSOL出金を送信中… | Solana로 SOL 출금 전송 중…
+Đang kết nối… | Connecting… | 正在连接… | 接続中… | 연결 중…
+Đang ký lệnh đấu giá trên Solana Devnet… | Signing the auction on Solana Devnet… | 正在 Solana Devnet 签署出价… | Solana Devnetで入札に署名中… | Solana Devnet에서 경매 입찰 서명 중…
+Đăng ký mã | Register code | 注册代码 | コード登録 | 코드 등록
+Đang ký Offer trên Solana Devnet… | Signing the offer on Solana Devnet… | 正在 Solana Devnet 签署报价… | Solana Devnetでオファーに署名中… | Solana Devnet에서 제안 서명 중…
+Đặt lại bộ phận | Reset part | 重置部件 | パーツをリセット | 부위 초기화
+Đặt lại cả thú | Reset beast | 重置动物 | 動物をリセット | 동물 초기화
+Đặt lại nền menu về mặc định? (chưa ghi file cho tới khi bấm Lưu) | Reset the menu scene to its defaults? Changes are written when you save. | 重置菜单背景为默认？（点击保存后生效） | メニュー背景を初期状態に戻しますか？（保存で反映） | 메뉴 배경을 기본값으로 초기화할까요? (저장 시 반영)
+Đề nghị | Offer | 报价 | オファー | 제안
+Đề nghị (Offers) | Offers | 报价 | オファー | 제안
+Đều | Uniform | 均匀 | 均等 | 균일
+Devnet | Devnet | Devnet | Devnet | Devnet
+Di chuyển · G | Move · G | 移动 · G | 移動 · G | 이동 · G
+Điểm khớp | Joint | 关节点 | 関節 | 관절
+Điều phối stream | Stream controls | 直播控制 | 配信制御 | 방송 제어
+Độ dày | Thickness | 厚度 | 厚み | 두께
+Độ lệch cộng thêm lên tư thế/animation đang chạy. | Offset added to the current pose or animation. | 叠加到当前姿态/动画的偏移值。 | 現在のポーズ・アニメへの加算オフセット。 | 현재 포즈/애니메이션에 더해지는 오프셋.
+Đọc hướng dẫn chơi và luật tranh kho báu. | Read the game guide and treasure rules. | 查看玩法指南与夺宝规则。 | 遊び方と宝物争奪ルールを読む。 | 게임 가이드와 보물 규칙 읽기.
+Dời | Move | 移动 | 移動 | 이동
+Đối xứng trái / phải | Mirror left and right | 左右对称 | 左右対称 | 좌우 대칭
+Donate & Streamer | Donations & streaming | 打赏与直播 | ドネート＆配信 | 후원 및 스트리밍
+Donate SOL · Devnet | Donate SOL · Devnet | SOL 打赏 · Devnet | SOLドネート・Devnet | SOL 후원 · Devnet
+Đóng · Esc | Close · Esc | 关闭 · Esc | 閉じる · Esc | 닫기 · Esc
+Fan | Fan | 粉丝 | ファン | 팬
+Giá Offer không hợp lệ | Invalid offer price | 报价无效 | オファー価格が無効です | 유효하지 않은 제안 가격
+Giờ | Time | 时间 | 時刻 | 시간
+Giọng đọc OBS | OBS voice | OBS 语音 | OBS読み上げ | OBS 음성
+Giữ hàng đợi | Pause queue | 暂停队列 | キュー一時停止 | 대기열 일시정지
+Gói tương tác | Interaction pack | 互动礼包 | 連携パック | 상호작용 팩
+Gửi lời cổ vũ | Send a cheer | 发送助威 | 応援を送る | 응원 보내기
+Hãy kết nối ví Solana để gửi Offer! | Connect your Solana wallet to make an offer. | 请连接 Solana 钱包发送报价。 | オファーを送るにはSolanaウォレットを接続してください。 | 제안을 보내려면 Solana 지갑을 연결하세요.
+Hiện xương | Show skeleton | 显示骨骼 | ボーン表示 | 뼈대 표시
+Hoàn tác · Ctrl+Z | Undo · Ctrl+Z | 撤销 · Ctrl+Z | 元に戻す · Ctrl+Z | 실행 취소 · Ctrl+Z
+Hoàn tác (Ctrl+Z) | Undo (Ctrl+Z) | 撤销 (Ctrl+Z) | 元に戻す (Ctrl+Z) | 실행 취소 (Ctrl+Z)
+Hồi | Heal | 恢复 | 回復 | 회복
+Host | Host | 房主 | ホスト | 방장
+Huy hiệu NFT | NFT badge | NFT 徽章 | NFTバッジ | NFT 배지
+Hủy Offer | Cancel offer | 取消报价 | オファー取消 | 제안 취소
+Hype | Hype | 热度 | Hype | 열기
+Hype để thả rương | Hype required for a drop | 空投所需热度 | ドロップ必要Hype | 상자 투하 필요 열기
+kéo chuột xoay, lăn chuột zoom | Drag to orbit, scroll to zoom | 拖动旋转，滚轮缩放 | ドラッグで回転・ホイールでズーム | 드래그 회전, 스크롤 확대
+Kết nối | Connect | 连接 | 接続 | 연결
+Kết nối ví để đăng ký Creator | Connect a wallet to register as a Creator | 连接钱包注册创作者 | ウォレット接続でクリエイター登録 | 지갑 연결하여 크리에이터 등록
+khán giả | spectators | 观众 | 観客 | 관전자
+Kho Báu · cướp · hạ gục | Treasure · raids · knockouts | 宝藏 · 抢夺 · 击倒 | 宝物・強奪・KO | 보물 · 약탈 · 처치
+Không còn bước nào | No steps remaining | 已无剩余步骤 | 残りのステップはありません | 남은 단계 없음
+Không đọc được danh sách model (cần chạy bằng vite dev) | Could not load the model list. Run the Vite dev server. | 无法读取模型列表（需运行 vite dev）。 | モデル一覧を読み込めません（vite devが必要）。 | 모델 목록을 불러올 수 없습니다 (vite dev 필요).
+Không ghi được file (không chạy dev server?) → đã tải về rig.json, hãy chép vào public/assets/animals/ | Could not save directly. Copy the downloaded rig.json into public/assets/animals/. | 无法直接保存，请将下载的 rig.json 复制到 public/assets/animals/。 | 直接保存できませんでした。rig.jsonをpublic/assets/animals/へコピーしてください。 | 직접 저장할 수 없어 rig.json을 다운로드했습니다. public/assets/animals/로 복사하세요.
+Khung | Frame | 边框 | フレーム | 프레임
+Khung dây | Wireframe | 线框 | ワイヤーフレーム | 와이어프레임
+Kích hoạt ngay sự kiện bạn chọn bên dưới | Trigger the event you select below | 立即触发下方所选事件 | 下で選んだイベントを即時発動 | 아래 선택한 이벤트 즉시 발동
+Kick | Kick | 踢出 | キック | 강퇴
+Lắc nhẹ | Slight sway | 轻微摆动 | 軽く揺れる | 살짝 흔들림
+Làm lại · Ctrl+Y | Redo · Ctrl+Y | 重做 · Ctrl+Y | やり直し · Ctrl+Y | 다시 실행 · Ctrl+Y
+Làm lại (Ctrl+Y) | Redo (Ctrl+Y) | 重做 (Ctrl+Y) | やり直し (Ctrl+Y) | 다시 실행 (Ctrl+Y)
+Làm mờ bộ phận khác | Dim other parts | 淡化其他部件 | 他パーツを暗くする | 다른 부위 흐리게
+Làm mới | Refresh | 刷新 | 更新 | 새로고침
+Làm mới doanh thu | Refresh earnings | 刷新收益 | 収益を更新 | 수익 새로고침
+Lật | Flip | 翻转 | 反転 | 뒤집기
+Lật theo X | Flip X | 沿 X 翻转 | X軸反転 | X축 반전
+Lật theo Y | Flip Y | 沿 Y 翻转 | Y軸反転 | Y축 반전
+Lật theo Z | Flip Z | 沿 Z 翻转 | Z軸反転 | Z축 반전
+Lấy góc này | Use this angle | 使用此角度 | この角度を使う | 이 각도 사용
+Lịch sử giá | Price history | 价格历史 | 価格履歴 | 가격 기록
+Giá sàn | Floor price | 底价 | フロア価格 | 최저가
+Bán gần nhất | Latest sale | 最近成交 | 直近取引 | 최근 거래
+Biểu đồ giá giao dịch | Trade price chart | 成交价格图表 | 取引価格チャート | 거래 가격 차트
+Mở giao dịch trên Solana Explorer | Open transaction in Solana Explorer | 在 Solana Explorer 查看交易 | Solana Explorerで取引を開く | Solana Explorer에서 거래 보기
+Link giới thiệu | Referral link | 推荐链接 | 紹介リンク | 추천 링크
+Link OBS riêng tư · giữ kín khóa | Private OBS link · keep the key secret | 私密 OBS 链接 · 请保管密钥 | 非公開OBSリンク・キー秘匿 | 비공개 OBS 링크 · 키 보안 유지
+Link overlay OBS | OBS overlay link | OBS 覆盖层链接 | OBSオーバーレイURL | OBS 오버레이 링크
+Loài | Species | 物种 | 種族 | 종족
+Loại | Type | 类型 | 種類 | 유형
+Lời nhắn | Message | 留言 | メッセージ | 메시지
+Lưới | Grid | 网格 | グリッド | 그리드
+Lưu | Save | 保存 | 保存 | 저장
+Lưu ngưỡng | Save thresholds | 保存阈值 | しきい値を保存 | 임계값 저장
+Lưu vào game · Ctrl+S | Save to game · Ctrl+S | 保存到游戏 · Ctrl+S | ゲームに保存 · Ctrl+S | 게임에 저장 · Ctrl+S
+Mã Creator · 3–16 ký tự A–Z, 0–9, _ | Creator code · 3–16 characters: A–Z, 0–9, _ | 创作者代码 · 3–16 位 A–Z, 0–9, _ | クリエイターコード・3〜16文字 | 크리에이터 코드 · 3~16자
+Mã phòng | Room code | 房间代码 | ルームコード | 방 코드
+Mã QR mở trang cổ vũ trên điện thoại | QR code opens the Phone Remote | 扫码在手机上打开助威页 | QRコードでスマホ応援ページを開く | QR 코드로 모바일 응원 페이지 열기
+Mất kết nối, đang thử lại… | Disconnected. Reconnecting… | 连接断开，正在重连… | 切断されました。再接続中… | 연결 끊김, 재연결 중…
+Mất kết nối; đang thử lại… | Disconnected. Trying again… | 连接断开，正在重试… | 切断されました。再試行中… | 연결 끊김, 다시 시도 중…
+Mint | Mint | 铸造 | ミント | 민팅
+Mint NFT | Mint NFT | 铸造 NFT | NFTミント | NFT 민팅
+Mở trang cổ vũ | Open Phone Remote | 打开手机助威页 | スマホ応援を開く | 모바일 응원 열기
+Model | Model | 模型 | モデル | 모델
+Model đang nạp… | Loading model… | 模型加载中… | モデル読み込み中… | 모델 로딩 중…
+Nhân đôi | Duplicate | 复制 | 複製 | 복제
+Nhận rương | Claim crate | 领取宝箱 | クレートを受け取る | 상자 받기
+Nhập mã phòng để cổ vũ | Enter a room code to cheer | 输入房间代码助威 | ルームコードを入力して応援 | 응원할 방 코드 입력
+Nhập mật khẩu… | Enter password… | 输入密码… | パスワードを入力… | 비밀번호 입력…
+Nhìn gần bộ phận · F | Frame part · F | 聚焦部件 · F | パーツにフォーカス · F | 부위 포커스 · F
+Nhìn từ dưới lên (kiểm tra hở lỗ) | View from below (check for gaps) | 仰视（检查缝隙） | 下から見る（隙間確認） | 아래에서 보기 (틈 확인)
+Offer | Offer | 报价 | オファー | 제안
+Phải | Right | 右 | 右 | 오른쪽
+Phải · Numpad 3 | Right · Numpad 3 | 右 · Numpad 3 | 右 · Numpad 3 | 오른쪽 · Numpad 3
+Phát / dừng · Space | Play / pause · Space | 播放/暂停 · Space | 再生/一時停止 · Space | 재생/일시정지 · Space
+phiếu | votes | 票 | 票 | 표
+Phòng của | Room hosted by | 房主 | ホスト | 방장
+Quay ngẫu nhiên 2 sự kiện chồng nhau cùng lúc! | Roll two overlapping events at once! | 同时随机触发 2 个叠加事件！ | 2つのイベントを同時ランダム発動！ | 2개 이벤트 동시 랜덤 발동!
+Quick chat | Quick chat | 快捷聊天 | クイックチャット | 빠른 채팅
+Rút SOL | Withdraw SOL | 提取 SOL | SOL出金 | SOL 출금
+Safe Mode 30 giây cuối | Safe Mode for the final 30 seconds | 最后 30 秒安全模式 | 残り30秒セーフモード | 마지막 30초 세이프 모드
+Sàn tối thiểu | Minimum floor | 最低底价 | 最低フロア | 최소 하한
+Sao chép thông số sang thú khác | Copy settings to another beast | 复制参数到其他动物 | 他動物へ設定をコピー | 다른 동물로 설정 복사
+Sao sang bên đối diện | Copy to opposite side | 复制到对称侧 | 反対側へコピー | 반대쪽으로 복사
+Sau | Back | 后 | 後ろ | 뒤
+Scale | Scale | 缩放 | スケール | 크기
+Scale · S | Scale · S | 缩放 · S | スケール · S | 크기 · S
+Serial | Serial | 编号 | シリアル | 시리얼
+Snap · giữ Ctrl | Snap · hold Ctrl | 吸附 · 按住 Ctrl | スナップ · Ctrl長押し | 스냅 · Ctrl 누르기
+Stream Drop | Stream Drop | 直播空投 | ストリームドロップ | 스트림 드롭
+Sự kiện được phép chạy | Allowed events | 允许触发的事件 | 許可するイベント | 허용된 이벤트
+Sương mù & ánh sáng | Fog & lighting | 雾气与光照 | 霧とライト | 안개 및 조명
+Tải rig.json | Download rig.json | 下载 rig.json | rig.jsonをダウンロード | rig.json 다운로드
+Tắt giọng đọc | Mute voice | 静音播报 | 音声ミュート | 음성 음소거
+Tay cầm | Handheld | 手持 | 手持ち | 휴대용
+Test animation · T | Test animation · T | 测试动画 · T | アニメテスト · T | 애니메이션 테스트 · T
+Test Bits | Test Bits | 测试 Bits | Bitsテスト | Bits 테스트
+Test Drop | Test Drop | 测试空投 | ドロップテスト | 드롭 테스트
+Test Gift | Test Gift | 测试礼物 | ギフトテスト | 선물 테스트
+Thả ngay 1 thùng vũ khí xuống giữa sân | Drop a weapon crate in the middle of the arena | 立即在赛场中央空投武器箱 | フィールド中央に武器クレート投下 | 경기장 중앙에 무기 상자 투하
+Thắng trận nhận | Match reward | 对局奖励 | 試合報酬 | 경기 보상
+Thêm | Add | 添加 | 追加 | 추가
+Thêm key tại thời điểm đang xem (giữ giá trị hiện tại) | Add a key at the playhead using the current value | 在当前时间点添加关键帧 | 再生位置にキーを追加 | 현재 위치에 키 추가
+Thêm model (kéo vào cảnh) | Add model (drag into the scene) | 添加模型（拖入场景） | モデル追加（ドラッグ配置） | 모델 추가 (장면으로 드래그)
+Thiếu ?code=…&key=… | Missing ?code=…&key=… | 缺少 ?code=…&key=… | ?code=…&key=… が不足しています | ?code=…&key=… 누락
+thú | beasts | 只动物 | 体 | 마리
+Thú này chưa chỉnh animation nên không có gì để sao chép | This beast has no animation edits to copy. | 该动物无动画编辑可复制。 | この動物にコピーするアニメ編集はありません。 | 이 동물에는 복사할 애니메이션 편집이 없습니다.
+Thú này chưa có bản gắn xương | This beast has no rigged model yet. | 该动物暂无骨骼模型。 | この動物にはリグモデルがありません。 | 이 동물은 아직 리깅 모델이 없습니다.
+Tìm model… | Find a model… | 搜索模型… | モデル検索… | 모델 검색…
+Tìm tên / #serial… | Search name / #serial… | 搜索名称 / #编号… | 名前・#シリアル検索… | 이름 / #시리얼 검색…
+Toàn bộ thú | All beasts | 全部动物 | 全動物 | 모든 동물
+Top Fan | Top Fans | 榜首粉丝 | トップファン | 톱 팬
+Trái | Left | 左 | 左 | 왼쪽
+trận | matches | 场 | 試合 | 판
+Trang cổ vũ không tải đấu trường 3D. | Phone Remote runs without the 3D arena. | 手机助威页不加载 3D 赛场。 | スマホ応援ページは3D描画なしで動作します。 | 모바일 응원 페이지는 3D 경기장 없이 실행됩니다.
+Trên | Top | 顶 | 上 | 위
+Trên · Numpad 7 | Top · Numpad 7 | 顶 · Numpad 7 | 上 · Numpad 7 | 위 · Numpad 7
+Trước · Numpad 1 | Front · Numpad 1 | 前 · Numpad 1 | 前 · Numpad 1 | 앞 · Numpad 1
+Tư thế mặc định | Default pose | 默认姿态 | 初期ポーズ | 기본 포즈
+Ủng hộ bằng SOL | Support with SOL | 使用 SOL 支持 | SOLで応援 | SOL로 후원
+Vào game xem Kho đồ | Open your inventory in the game | 进入游戏查看背包 | ゲームでインベントリを開く | 게임에서 인벤토리 열기
+Vào xem & nhận | Watch & claim | 观战并领取 | 観戦して受け取る | 관전 및 수령
+Vật cầm | Held prop | 手持道具 | 持ち物 | 장착 소품
+Vật cầm đang nạp… | Loading held prop… | 手持道具加载中… | 持ち物読み込み中… | 장착 소품 로딩 중…
+Vật trong cảnh | Scene props | 场景道具 | シーン内の小道具 | 장면 소품
+Về thú | Back to beast | 返回动物 | 動物に戻る | 동물로 돌아가기
+Ví | Wallet | 钱包 | ウォレット | 지갑
+Vị trí | Position | 位置 | 位置 | 위치
+Vote Sự kiện Hỗn loạn! (Phím 7 · 8 · 9) | Vote for a Chaos Event! (Keys 7, 8 or 9) | 投票选择混乱事件！（键 7 · 8 · 9） | カオスイベント投票！（7・8・9キー） | 혼돈 이벤트 투표! (7·8·9 키)
+Xem góc lưu | View saved angle | 查看保存角度 | 保存角度を見る | 저장된 각도 보기
+Xem trên Solana Explorer | View on Solana Explorer | 在 Solana Explorer 查看 | Solana Explorerで見る | Solana Explorer에서 보기
+Xóa | Delete | 删除 | 削除 | 삭제
+Xoá key gần thời điểm đang xem | Remove the key nearest the playhead | 删除最近关键帧 | 最寄りのキーを削除 | 가장 가까운 키 삭제
+Xoay | Rotate | 旋转 | 回転 | 회전
+Xoay · R | Rotate · R | 旋转 · R | 回転 · R | 회전 · R
+Xoay (độ) | Rotation (degrees) | 旋转（度） | 回転（度） | 회전 (도)
+Xuống đất | Drop to ground | 落至地面 | 地面に落とす | 바닥에 놓기
+Súng tên lửa | Rocket Launcher | 火箭发射器 | ロケットランチャー | 로켓 발사기
+Bom chuyền tay | Hot Potato | 接力炸弹 | 爆弾リレー | 폭탄 돌리기
+Máy thổi gió | Super Blower | 强力吹风机 | スーパーブロワー | 슈퍼 블로어
+Chạm hoặc đấm để chuyền bom | Bump or punch to pass the bomb | 碰撞或出拳传递炸弹 | 体当たりかパンチで爆弾を渡す | 부딪치거나 주먹으로 폭탄을 넘기세요
+Ngắm xuống để bật lên | Aim down to rocket jump | 向下瞄准可火箭跳 | 下を狙ってロケットジャンプ | 아래를 조준해 로켓 점프
 Hướng dẫn | Guide | 指南 | ガイド | 가이드
 Tìm phòng | Find room | 查找房间 | ルーム検索 | 방 찾기
 Cửa hàng | Shop | 商店 | ショップ | 상점
@@ -51,8 +269,8 @@ Dùng | Equip | 使用 | 装備 | 사용
 Đang mint… | Minting… | 铸造中… | ミント中… | 민팅 중…
 Lỗi | Error | 错误 | エラー | 오류
 Gốc | Default | 默认 | デフォルト | 기본
-Hiếm | Rare | 稀有 | レア | 레어
-Sử thi | Epic | 史诗 | エピック | 에픽
+Hiếm | Rare | 稀有 | レア | 희귀
+Sử thi | Epic | 史诗 | エピック | 영웅
 Huyền thoại | Legendary | 传说 | レジェンド | 전설
 Hoa Anh Đào | Cherry Blossom | 樱花 | 桜 | 벚꽃
 Neon Đêm | Night Neon | 夜霓虹 | ナイトネオン | 나이트 네온
@@ -71,7 +289,7 @@ Ping đồng đội | Team pings | 队友标记 | 味方ピン | 팀 핑
 Nút Ping & Chat nhanh | Ping & quick chat | 标记与快捷聊天 | ピン・定型文 | 핑·빠른 채팅
 Vương miện thưởng | Bounty crown | 悬赏皇冠 | 賞金クラウン | 현상금 왕관
 Killcam khi rơi | Fall killcam | 坠落回放 | 落下キルカム | 낙하 킬캠
-Tuỳ chỉnh bố cục nút | Customize HUD layout | 自定义按键布局 | ボタン配置編集 | 버튼 레이아웃 편집
+Tuỳ chỉnh bố cục nút | Customize touch layout | 自定义按键布局 | タッチ配置を編集 | 터치 배치 편집
 Chủ phòng | Host tools | 房主工具 | ホスト機能 | 방장 도구
 Huỷ dự đoán | Cancel predictions | 取消预测 | 予測を中止 | 예측 취소
 Link OBS | OBS link | OBS 链接 | OBS リンク | OBS 링크
@@ -82,7 +300,7 @@ Replay ở màn kết thúc · Camera tự do: WASD, Q/E, Shift. | Replay on end
 Tự chỉnh phân giải | Auto resolution | 自动分辨率 | 自動解像度 | 자동 해상도
 Hiệu ứng màu | Color grading | 色彩效果 | カラー効果 | 색상 효과
 Hạt môi trường | Ambient particles | 环境粒子 | 環境パーティクル | 환경 입자
-Chống nóng (30 FPS) | Cooling (30 FPS) | 防过热（30 帧） | 発熱対策（30FPS） | 발열 방지 (30FPS)
+Chống nóng (30 FPS) | Cool-down (30 FPS) | 防发热 (30 FPS) | 省電力 (30 FPS) | 발열 방지 (30 FPS)
 Vùng chết cần | Stick deadzone | 摇杆死区 | スティック死角 | 스틱 데드존
 Chạm để giữ Chộp | Tap to hold Grab | 点击保持抓取 | タップで掴み維持 | 탭하여 잡기 유지
 Xoay camera: vuốt nửa phải | Camera: swipe right half | 视角：滑动右半屏 | カメラ: 右半分スワイプ | 카메라: 오른쪽 스와이프
@@ -128,8 +346,8 @@ Phòng | Room | 房间 | ルーム | 방
 2/4 · Thú | 2/4 · Animal | 2/4 · 动物 | 2/4 · どうぶつ | 2/4 · 동물
 3/4 · Bản đồ | 3/4 · Map | 3/4 · 地图 | 3/4 · マップ | 3/4 · 맵
 4/4 · Phòng | 4/4 · Room | 4/4 · 房间 | 4/4 · ルーム | 4/4 · 방
-Tạo phòng | Create room | 创建房间 | ルーム作成 | 방 만들기
-Vào phòng | Join room | 加入房间 | ルームに入る | 방 입장
+Tạo phòng | Create Room | 创建房间 | ルーム作成 | 방 만들기
+Vào phòng | Join Room | 加入房间 | ルーム参加 | 방 입장
 Rời phòng | Leave room | 离开房间 | ルームを出る | 방 나가기
 Xem | Watch | 观战 | 観戦 | 관전
 Đang xem | Watching | 观战中 | 観戦中 | 관전 중
@@ -162,7 +380,7 @@ Nhạc | Music | 音乐 | BGM | 배경 음악
 Chất lượng | Quality | 画质 | 画質 | 품질
 Thấp (máy yếu/điện thoại) | Low (weak PC/phone) | 低 (低配电脑/手机) | 低 (低スペック/スマホ) | 낮음 (저사양/폰)
 Vừa | Medium | 中 | 中 | 중간
-Cao | High | 高 | 高 | 높음
+Cao | Height | 高 | 高さ | 높이
 Độ phân giải động (tự giảm khi tụt FPS) | Dynamic resolution (lowers when FPS drops) | 动态分辨率 (帧数下降时自动降低) | 動的解像度 (FPS低下時に自動で下げる) | 동적 해상도 (FPS 하락 시 자동 감소)
 Bóng đổ | Shadows | 阴影 | 影 | 그림자
 Hiện FPS, ping, số draw call | Show FPS, ping, draw calls | 显示 FPS、延迟、绘制调用 | FPS・ping・描画コールを表示 | FPS, 핑, 드로우콜 표시
@@ -255,11 +473,11 @@ Vote Sự kiện Hỗn loạn! | Vote for a Chaos Event! | 为混乱事件投票
 Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn! | You're spectating. You can vote for a Chaos Event! | 你正在观战,可以为混乱事件投票! | 観戦中です。カオスイベントに投票できます! | 관전 중입니다. 혼돈 이벤트에 투표할 수 있어요!
 Trận kế tiếp | Next match | 下一场 | 次の試合 | 다음 경기
 Đội bạn thắng | Your team wins | 你的队伍获胜 | あなたのチームの勝ち | 우리 팀 승리
-Đang hồi sinh… | Respawning… | 复活中… | 復活中… | 부활 중…
+Đang hồi sinh… | Respawning… | 复活中… | リスポーン中… | 부활 중…
 Đang đột nhập két… | Breaking into the vault… | 正在破解金库… | 金庫に侵入中… | 금고 침입 중…
 Đang tóm | Grabbing | 抓取中 | つかみ中 | 잡는 중
 Choáng | Stunned | 眩晕 | スタン | 기절
-Choáng! | Stunned! | 眩晕! | スタン! | 기절!
+Choáng! | Stunned! | 眩晕！ | 気絶！ | 기절!
 Đã gửi | Sent | 已发送 | 送信済み | 전송됨
 Két | Vault | 金库 | 金庫 | 금고
 Nhào lộn | Dive | 飞扑 | ダイブ | 다이브
@@ -347,7 +565,7 @@ Kim cương | Diamond | 钻石 | ダイヤモンド | 다이아몬드
 Hợp đồng | Contract | 合约 | 契約 | 계약
 Đầu To | Big Head | 大头 | 大頭 | 큰 머리
 Ai cũng đầu to (chỉ hình ảnh) | Everyone gets a big head (visual only) | 所有人都是大头 (仅外观) | 全員が大頭に (見た目のみ) | 모두 머리가 커짐 (외형만)
-Gom xu → mang về két. Giữ E ở két địch để cướp! | Collect coins → bring them to your vault. Hold E at an enemy vault to raid it! | 收集金币 → 带回金库。在敌方金库按住 E 抢劫! | コインを集めて金庫へ。敵の金庫でEを長押しして強奪! | 코인을 모아 금고로. 적 금고에서 E를 길게 눌러 약탈! 
+Gom xu → mang về két. Giữ E ở két địch để cướp! | Collect coins → bring them to your vault. Hold E at an enemy vault to raid it! | 收集金币 → 带回金库。在敌方金库按住 E 抢劫! | コインを集めて金庫へ。敵の金庫でEを長押しして強奪! | 코인을 모아 금고로. 적 금고에서 E를 길게 눌러 약탈!
 Bấm để điều khiển camera | Click to control the camera | 点击以控制镜头 | クリックでカメラ操作 | 클릭하여 카메라 조작
 (đổi trong phòng chờ) | (change in the lobby) | (可在大厅更改) | (ロビーで変更可) | (대기실에서 변경)
 Đêm | Night | 夜晚 | 夜 | 밤
@@ -366,13 +584,13 @@ Tên cần 2–16 ký tự | Name must be 2–16 characters | 名字需要 2–1
 Server chưa cấu hình kho bạc (TREASURY_PUBKEY) | Server treasury not configured (TREASURY_PUBKEY) | 服务器未配置金库 (TREASURY_PUBKEY) | サーバーの財布が未設定 (TREASURY_PUBKEY) | 서버 금고가 설정되지 않음 (TREASURY_PUBKEY)
 Bay bổng 30s | Float for 30s | 漂浮 30 秒 | 30秒浮遊 | 30초 부양
 Đã mint huy hiệu vô địch vào ví của bạn! | Champion badge minted to your wallet! | 冠军徽章已铸造到你的钱包! | 優勝バッジをウォレットにミントしました! | 우승 배지가 지갑에 민팅되었습니다!
-Huy hiệu NFT: | NFT badge: | NFT 徽章: | NFTバッジ: | NFT 배지:
-xem trên Explorer | view on Explorer | 在浏览器中查看 | Explorerで見る | 익스플로러에서 보기
+Huy hiệu NFT: | NFT Badge: | NFT 徽章： | NFTバッジ： | NFT 배지:
+xem trên Explorer | view on Explorer | 在浏览器查看 | Explorerで見る | 익스플로러에서 보기
 Huy hiệu vô địch: | Champion badges: | 冠军徽章: | 優勝バッジ: | 우승 배지:
-Đang ôm Kho Báu: vào vòng bán ở base để tự bán · | Carrying treasure: enter your base ring to auto-sell · | 携带宝藏: 进入基地圈自动出售 · | 宝物所持中: 拠点サークルで自動売却 · | 보물 소지 중: 기지 원 안에서 자동 판매 · 
+Đang ôm Kho Báu: vào vòng bán ở base để tự bán · | Carrying treasure: enter your base ring to auto-sell · | 携带宝藏: 进入基地圈自动出售 · | 宝物所持中: 拠点サークルで自動売却 · | 보물 소지 중: 기지 원 안에서 자동 판매 ·
 để bán · | to sell · | 出售 · | で売却 · | 로 판매 ·
-chuyền | pass | 传递 | パス | 전달
-Giành Kho Báu · giữ | Grab treasure · hold | 夺取宝藏 · 按住 | 宝物を奪え · 長押し | 보물 쟁탈 · 길게 누르기
+chuyền | pass | 传递 | パス | 패스
+Giành Kho Báu · giữ | Capture Treasure · hold | 争夺宝藏 · 按住 | 宝物争奪・長押し | 보물 쟁탈 · 길게 누르기
 ở base địch để cướp 1 kho | at an enemy base to steal one | 在敌方基地抢 1 个 | 敵基地で1つ奪う | 적 기지에서 1개 약탈
 Mỗi 25s gió đẩy theo hướng ngẫu nhiên 4s | Every 25s wind pushes you in a random direction for 4s | 每 25 秒随机风向推 4 秒 | 25秒ごとにランダムな向きの風が4秒吹く | 25초마다 무작위 방향 바람이 4초간 밂
 Băng chuyền vòng + piston | Loop conveyors + pistons | 环形传送带 + 活塞 | 環状コンベア + ピストン | 순환 컨베이어 + 피스톤
@@ -435,13 +653,11 @@ Hình ảnh | Image | 画面 | 画像 | 화면
 Góc nhìn (FOV) | Field of view (FOV) | 视野 (FOV) | 視野角 (FOV) | 시야각 (FOV)
 Sương mù / tầm nhìn xa (nhỏ = xa hơn) | Fog / view distance (lower = farther) | 雾 / 视距 (越小越远) | 霧 / 描画距離 (小さいほど遠く) | 안개 / 시야 거리 (작을수록 멀리)
 Giới hạn FPS | FPS limit | 帧率限制 | FPS上限 | FPS 제한
-Không giới hạn | Unlimited | 不限制 | 無制限 | 제한 없음
-Bóng đổ | Shadows | 阴影 | 影 | 그림자
+Không giới hạn | Unlimited | 不限时 | 無制限 | 무제한
 Tắt | Off | 关 | オフ | 끄기
 Thấp | Low | 低 | 低 | 낮음
 Viền sáng (rim light) | Rim light | 边缘光 | リムライト | 림 라이트
 Viền đen quanh vật thể | Black outlines | 物体黑色描边 | オブジェクトの黒い輪郭 | 오브젝트 검은 외곽선
-Hiệu ứng | Effects | 特效 | エフェクト | 효과
 Chất lượng nước biển | Water quality | 海水质量 | 海の品質 | 바다 품질
 Đơn giản | Simple | 简单 | シンプル | 단순
 Tiêu chuẩn (sóng, bọt, phản chiếu) | Standard (waves, foam, reflections) | 标准 (波浪、泡沫、反射) | 標準 (波・泡・反射) | 표준 (파도, 거품, 반사)
@@ -461,7 +677,6 @@ Thời gian trận | Match length | 比赛时长 | 試合時間 | 경기 시간
 20 phút | 20 minutes | 20分钟 | 20分 | 20분
 30 phút | 30 minutes | 30分钟 | 30分 | 30분
 Không giới hạn — đến khi có đội thắng | Unlimited — until a team wins | 不限时 — 直到有队伍获胜 | 無制限 — どこかのチームが勝つまで | 무제한 — 승리 팀이 나올 때까지
-Không giới hạn | Unlimited | 不限时 | 無制限 | 무제한
 Tự giảm độ phân giải | Dynamic resolution | 动态分辨率 | 動的解像度 | 동적 해상도
 Tầm nhìn | Fog / view distance | 雾 / 视距 | 霧 / 描画距離 | 안개 / 시야 거리
 Tiêu chuẩn | Standard | 标准 | 標準 | 표준
@@ -519,7 +734,6 @@ Cầu thang | Stairs | 楼梯 | 階段 | 계단
 + Thêm | + Add | + 添加 | + 追加 | + 추가
 Rộng | Width | 宽 | 幅 | 너비
 Sâu | Depth | 深 | 奥行 | 깊이
-Cao | Height | 高 | 高さ | 높이
 Bấm hộp để chọn, kéo để di chuyển, bấm chỗ trống để đặt hộp mới. Chỉ vẽ 1/4 — tự nhân 4. | Click a box to select, drag to move, click empty space to place a new one. Draw one quarter only — it is mirrored x4. | 点击方块选择，拖动移动，点击空白处放置新方块。只需绘制四分之一，自动复制4份。 | ボックスをクリックで選択、ドラッグで移動、空きをクリックで新規配置。1/4だけ描けば4倍に複製されます。 | 상자를 클릭해 선택, 드래그해 이동, 빈 곳을 클릭해 새로 배치. 1/4만 그리면 4배로 복제됩니다.
 Xoá | Delete | 删除 | 削除 | 삭제
 Tường | Wall | 墙 | 壁 | 벽
@@ -574,8 +788,8 @@ Lá Rơi | Falling Leaves | 落叶 | 落ち葉 | 낙엽
 Tia Điện | Sparks | 电光 | スパーク | 전기 스파크
 Hào Quang | Aura | 光环 | オーラ | 오라
 Bóng Ma | Wisps | 幽灵 | ウィスプ | 도깨비불
-Băng Giá | Frost | 冰霜 | フロスト | 서리
-Dung Nham | Lava | 熔岩 | ラバ | 용암
+Băng Giá | Ice | 冰霜 | アイス | 빙하
+Dung Nham | Lava | 熔岩 | ラヴァ | 용암
 Rừng Xanh | Forest | 青林 | フォレスト | 숲
 Hoàng Hôn | Sunset | 黄昏 | サンセット | 석양
 Đại Dương | Ocean | 海洋 | オーシャン | 바다
@@ -595,7 +809,7 @@ Lá Thu | Autumn Leaf | 秋叶 | 秋の葉 | 가을 낙엽
 Cực Quang | Aurora | 极光 | オーロラ | 오로라
 Vào | Join | 加入 | 参加 | 입장
 Đang chờ | Waiting | 等待中 | 待機中 | 대기 중
-Đang chơi | Playing | 游戏中 | プレイ中 | 플레이 중
+Đang chơi | In Match | 比赛中 | 試合中 | 경기 중
 phút | min | 分钟 | 分 | 분
 Thoát game? | Quit game? | 退出游戏? | ゲームを終了? | 게임을 종료할까요?
 Bạn có chắc muốn thoát không? | Are you sure you want to quit? | 确定要退出吗? | 本当に終了しますか? | 정말 종료하시겠습니까?
@@ -604,8 +818,8 @@ Mua | Buy | 购买 | 購入 | 구매
 Khóa | Locked | 未解锁 | ロック中 | 잠김
 Xem thử | Preview | 预览 | プレビュー | 미리보기
 Mặc định | Default | 默认 | デフォルト | 기본
-Không khung | No frame | 无边框 | フレームなし | 프레임 없음
-Không hiệu ứng | No effect | 无特效 | エフェクトなし | 효과 없음
+Không khung | No Frame | 无边框 | フレームなし | 프레임 없음
+Không hiệu ứng | No Effect | 无特效 | エフェクトなし | 효과 없음
 Thanh nhanh có 1–10 emote | Quick bar holds 1–10 emotes | 快捷栏可放 1–10 个表情 | クイックバーは1〜10個 | 퀵 바는 1–10개
 Cửa hàng trả phí không khả dụng ở chế độ này | The paid shop isn't available in this mode | 此模式下无法使用付费商店 | このモードでは有料ショップは使えません | 이 모드에서는 유료 상점을 쓸 수 없습니다
 Đang xác minh… | Verifying… | 验证中… | 確認中… | 확인 중…
@@ -645,23 +859,23 @@ Tự do | Free | 自由 | フリー | 자유
 Dự đoán | Predictions | 预测 | 予想 | 예측
 Cổ vũ | Cheer | 加油 | 応援 | 응원
 Khán giả | Spectators | 观众 | 観客 | 관객
-Khoá sau | Locks in | 锁定倒计时 | ロックまで | 잠금까지
-Đã khoá | Locked | 已锁定 | ロック済み | 잠김
-Hoàn điểm | Refunded | 已退还 | 返却 | 환불됨
-Đã đặt | Bet | 已下注 | ベット済み | 베팅함
-Bạn đúng! | You got it! | 你猜对了！ | 正解！ | 정답!
-Chưa đúng | Not this time | 这次没猜中 | 残念 | 아쉽게 실패
-Đang ôm rương | Carrying a chest | 正抱着宝箱 | 宝箱を持っている | 상자를 든 사람
+Khoá sau | Locks in | 锁定倒计时 | 締切まで | 마감까지
+Đã khoá | Locked | 已锁定 | 締切済 | 마감됨
+Hoàn điểm | Refunded | 已退还 | 返還済 | 환불됨
+Đã đặt | Staked | 已押注 | 賭け済 | 베팅됨
+Bạn đúng! | You won! | 猜对了！ | 的中！ | 적중!
+Chưa đúng | Missed | 没猜中 | ハズレ | 빗나감
+Đang ôm rương | Carrying chest | 正在搬箱 | 宝箱運搬中 | 상자 운반 중
 Đang bán | Selling | 出售中 | 売却中 | 판매 중
 Sự kiện kế tiếp | Next event | 下一个事件 | 次のイベント | 다음 이벤트
 Đội nào thắng trận? | Which team wins? | 哪支队伍会获胜？ | どのチームが勝つ？ | 어느 팀이 이길까요?
 Đội nào bán Kho Báu kế tiếp? | Which team sells the next treasure? | 哪支队伍会卖出下一个宝藏？ | 次に宝物を売るのはどのチーム？ | 다음 보물을 파는 팀은?
 Sự kiện nào sẽ được chọn? | Which event will be chosen? | 哪个事件会被选中？ | どのイベントが選ばれる？ | 어떤 이벤트가 선택될까요?
 Có | Yes | 是 | はい | 예
-Không | No | 否 | いいえ | 아니오
+Không | None | 无 | なし | 없음
 Replay quá dài nên một phần đã bị lược bớt | The replay was too long, so part of it was trimmed | 回放过长，部分内容已被精简 | リプレイが長すぎるため一部が省略されました | 리플레이가 너무 길어 일부가 생략되었습니다
-Mất kết nối đồ hoạ, đang thử khôi phục… | Graphics context lost, trying to recover… | 图形上下文丢失，正在尝试恢复… | グラフィックが失われました。復旧を試みています… | 그래픽 연결이 끊겨 복구를 시도하는 중…
-Đồ hoạ đã khôi phục | Graphics restored | 图形已恢复 | グラフィックを復旧しました | 그래픽이 복구되었습니다
+Mất kết nối đồ hoạ, đang thử khôi phục… | Graphics context lost, recovering… | 图形上下文丢失，正在恢复… | 描画コンテキスト喪失、復旧中… | 그래픽 컨텍스트 손실, 복구 중…
+Đồ hoạ đã khôi phục | Graphics restored | 图形已恢复 | 描画が復旧しました | 그래픽이 복구되었습니다
 Máy chủ sắp khởi động lại, trận này sẽ dừng. Xin lỗi bạn! | The server is about to restart and this match will stop. Sorry! | 服务器即将重启，本局将中止。抱歉！ | サーバーが再起動するため、この試合は中断されます。ごめんなさい！ | 서버가 곧 재시작되어 이 경기가 중단됩니다. 죄송합니다!
 Chơi ngay | Play now | 立即游戏 | すぐ遊ぶ | 바로 플레이
 Luyện tập | Practice | 练习 | 練習 | 연습
@@ -696,7 +910,7 @@ Ký hiệu hình cho từng đội (người mù màu) | Shape symbols for each 
 Cỡ giao diện | Interface size | 界面大小 | UIサイズ | 인터페이스 크기
 Cỡ nút cảm ứng | Touch button size | 触控按钮大小 | タッチボタンのサイズ | 터치 버튼 크기
 Gửi số liệu hiệu năng ẩn danh khi hết trận (giúp tối ưu game) | Send anonymous performance stats after each match (helps us optimise) | 赛后发送匿名性能数据（帮助我们优化） | 試合後に匿名の性能データを送信（最適化に役立ちます） | 경기 후 익명 성능 데이터 전송 (최적화에 도움)
-Đang tải… | Loading… | 加载中… | 読み込み中… | 불러오는 중…
+Đang tải… | Loading… | 加载中… | 読み込み中… | 로딩 중…
 Máy chủ đang đầy, thử lại sau ít phút | The server is full, please try again in a few minutes | 服务器已满，请几分钟后再试 | サーバーが満員です。数分後にもう一度お試しください | 서버가 가득 찼습니다. 잠시 후 다시 시도해 주세요
 Máy tính | Computer | 电脑 | パソコン | 컴퓨터
 Điện thoại | Phone | 手机 | スマホ | 휴대폰
@@ -709,7 +923,6 @@ Bố cục | Layout | 布局 | レイアウト | 레이아웃
 Chỉnh vị trí và cỡ từng nút (máy tính và điện thoại) | Adjust position and size of each button (computer and phone) | 调整每个按钮的位置和大小（电脑和手机） | 各ボタンの位置とサイズを調整（PC・スマホ） | 각 버튼의 위치와 크기 조정 (컴퓨터·휴대폰)
 Điểm đội | Team scores | 队伍分数 | チームスコア | 팀 점수
 Đồng hồ | Clock | 时钟 | 時計 | 시계
-Bản đồ nhỏ | Minimap | 小地图 | ミニマップ | 미니맵
 Nút cài đặt | Settings button | 设置按钮 | 設定ボタン | 설정 버튼
 Gợi ý hành động | Action hint | 操作提示 | 操作ヒント | 행동 힌트
 Lõi đang có | Active cores | 当前核心 | 発動中のコア | 보유 코어
@@ -727,7 +940,7 @@ Lõi mẫu | Sample core | 示例核心 | サンプルコア | 샘플 코어
 Chỉ khán giả mới donate được (người chơi không được, chống pay-to-win) | Only spectators can donate (players cannot, anti pay-to-win) | 只有观众可以赠送（玩家不可，防止付费获胜） | ドネートできるのは観客のみ（プレイヤー不可・課金有利防止） | 관전자만 후원할 수 있습니다 (플레이어 불가, 페이투윈 방지)
 Donate không khả dụng ở chế độ này | Donations are unavailable in this mode | 此模式下无法赠送 | このモードではドネートできません | 이 모드에서는 후원할 수 없습니다
 Gói không hợp lệ | Invalid pack | 无效的礼包 | 無効なパック | 잘못된 패키지
-Phòng đang không nhận donate | This room is not accepting donations | 房间当前不接受赠送 | このルームはドネートを受け付けていません | 이 방은 후원을 받지 않습니다
+Phòng đang không nhận donate | Room is not accepting donations | 当前房间未开启打赏 | このルームはドネート非対応 | 이 방은 후원을 받지 않습니다
 Không thấy giao dịch donate hợp lệ | No valid donation transaction found | 未找到有效的赠送交易 | 有効なドネート取引が見つかりません | 유효한 후원 거래를 찾을 수 없습니다
 Chủ phòng huỷ các dự đoán (hoàn điểm) | The host cancelled the predictions (points refunded) | 房主取消了预测（返还积分） | ホストが予想を取り消しました（ポイント返却） | 방장이 예측을 취소했습니다 (포인트 환불)
 Sai mã phòng hoặc khoá overlay | Wrong room code or overlay key | 房间代码或覆盖层密钥错误 | ルームコードまたはオーバーレイキーが違います | 방 코드 또는 오버레이 키가 잘못되었습니다
@@ -747,7 +960,7 @@ Donate và streamer | Donations and streaming | 赠送与直播 | ドネート�
 Nhận donate | Accept donations | 接收赠送 | ドネートを受ける | 후원 받기
 Hiện tên | Show name | 显示名字 | 名前を表示 | 이름 표시
 Hiện tin nhắn | Show messages | 显示留言 | メッセージを表示 | 메시지 표시
-Lấy link overlay OBS | Get OBS overlay link | 获取 OBS 覆盖层链接 | OBSオーバーレイのリンクを取得 | OBS 오버레이 링크 받기
+Lấy link overlay OBS | Copy OBS overlay link | 复制 OBS 覆盖层链接 | OBSオーバーレイURL取得 | OBS 오버레이 링크 복사
 Công cụ chủ phòng | Host tools | 房主工具 | ホストツール | 방장 도구
 Tạm dừng donate | Pause donations | 暂停赠送 | ドネート一時停止 | 후원 일시 중지
 Mở lại donate | Resume donations | 恢复赠送 | ドネート再開 | 후원 다시 열기
@@ -755,20 +968,19 @@ Huỷ dự đoán (hoàn điểm) | Cancel predictions (refund) | 取消预测�
 Đã gửi donate, đang chờ xác nhận trên chain… | Donation sent, waiting for on-chain confirmation… | 赠送已发送，等待链上确认… | ドネートを送信しました。オンチェーン確認待ち… | 후원을 보냈습니다. 온체인 확인 대기 중…
 Máy có vẻ đang nóng hoặc quá tải: đã bật Chế độ chống nóng (có thể tắt trong Cài đặt) | The device seems hot or overloaded: Cooling mode was turned on (you can turn it off in Settings) | 设备似乎过热或负载过高：已开启防发热模式（可在设置中关闭） | 端末が高温または高負荷のようです：冷却モードをオンにしました（設定でオフにできます） | 기기가 뜨겁거나 과부하 상태입니다: 발열 방지 모드를 켰습니다 (설정에서 끌 수 있음)
 Chế độ một tay (cần gạt và nút gom về phía ngón cái phải) | One-handed mode (stick and buttons grouped near the right thumb) | 单手模式（摇杆和按钮集中到右手拇指附近） | 片手モード（スティックとボタンを右親指側に集約） | 한 손 모드 (스틱과 버튼을 오른쪽 엄지 쪽으로 모음)
-Xem trận | Watch live | 观看比赛 | 試合を観戦 | 경기 관전
+Xem trận | Watch | 观战 | 観戦 | 관전
 Tất cả | All | 全部 | すべて | 전체
-Có donate | Donations on | 可打赏 | ドネーションあり | 후원 가능
+Có donate | Donate ON | 开启打赏 | ドネートあり | 후원 활성
 Sắp kết thúc | Ending soon | 即将结束 | まもなく終了 | 곧 종료
-Không donate | No donations | 不可打赏 | ドネーションなし | 후원 없음
-Chưa có trận nào đang diễn ra | No live matches right now | 暂无进行中的比赛 | 進行中の試合はありません | 진행 중인 경기가 없습니다
-Không có trận phù hợp | No matching matches | 没有符合的比赛 | 該当する試合なし | 해당하는 경기가 없습니다
+Không donate | No donate | 无打赏 | ドネートなし | 후원 없음
+Chưa có trận nào đang diễn ra | No live matches right now | 当前没有进行中的比赛 | 現在進行中の試合はありません | 현재 진행 중인 경기가 없습니다
+Không có trận phù hợp | No matching matches | 没有符合条件的比赛 | 条件に合う試合がありません | 일치하는 경기가 없습니다
 Đổi thú: | Beast: | 更换动物: | 動物: | 동물:
-Đổi Thú | Change Beast | 更换动物 | 動物を変更 | 동물 변경
+Đổi Thú | Change Beast | 更换动物 | どうぶつ変更 | 동물 변경
 Đổi thú | Change beast | 更换动物 | 動物を変更 | 동물 변경
 CHƠI NGAY | PLAY NOW | 立即开始 | 今すぐプレイ | 지금 플레이
 Phòng chơi | Rooms | 房间 | ルーム | 방
 Phòng mở | Open rooms | 开放房间 | 公開ルーム | 공개 방
-Nhập mã | Enter code | 输入代码 | コード入力 | 코드 입력
 Hồ sơ | Profile | 个人资料 | プロフィール | 프로필
 Tổng quan | Overview | 概览 | 概要 | 개요
 Tủ Thú | Beast Locker | 动物仓库 | 動物ロッカー | 동물 보관함
@@ -822,17 +1034,11 @@ Vé quay | Spins | 抽奖券 | チケット | 티켓
 Mua ngay | Buy Now | 立即购买 | 今すぐ購入 | 즉시 구매
 Đấu giá | Auctions | 拍卖 | オークション | 경매
 Tin của tôi | My Listings | 我的上架 | 出品中 | 내 판매
-Tất cả | All | 全部 | すべて | 전체
 Thường | Common | 普通 | コモン | 일반
 Ít gặp | Uncommon | 精良 | アンコモン | 고급
-Hiếm | Rare | 稀有 | レア | 희귀
-Sử thi | Epic | 史诗 | エピック | 영웅
-Huyền thoại | Legendary | 传说 | レジェンド | 전설
 Cổ Điển | Classic | 经典 | クラシック | 클래식
 Rừng Rậm | Jungle | 丛林 | ジャングル | 정글
 Hải Tặc | Pirate | 海盗 | パイレーツ | 해적
-Băng Giá | Ice | 冰霜 | アイス | 빙하
-Dung Nham | Lava | 熔岩 | ラヴァ | 용암
 Cổ Đại | Ancient | 远古 | エンシェント | 고대
 Pha Lê | Crystal | 水晶 | クリスタル | 크리스탈
 Ma Thuật | Magic | 魔法 | マジック | 마법
@@ -865,7 +1071,6 @@ Nhận | Claim | 领取 | 受け取る | 받기
 Trên Chợ | Listed | 已上架 | 出品中 | 판매 중
 Phí 5% | 5% Fee | 5% 手续费 | 手数料5% | 수수료 5%
 Hủy | Cancel | 取消 | キャンセル | 취소
-Mua | Buy | 购买 | 購入 | 구매
 Trúng | Won | 中奖 | 当選 | 당첨
 Giá | Price | 价格 | 価格 | 가격
 Khởi điểm | Start | 起拍价 | 開始価格 | 시작가
@@ -1093,7 +1298,7 @@ Lõi Vàng | Gold Core | 黄金核心 | ゴールドコア | 골드 코어
 Lõi Kim Cương | Diamond Core | 钻石核心 | ダイヤモンドコア | 다이아몬드 코어
 Kỹ năng đặc trưng | Signature Skill | 专属技能 | 固有スキル | 고유 스킬
 Hòa trận! | Draw! | 平局！ | 引き分け！ | 무승부!
-Chúc mừng trúng thưởng! | Congratulations! | 恭喜中奖！ | 当選おめでとう！ | 당첨 축하합니다!
+Chúc mừng trúng thưởng! | Congratulations! | 恭喜中奖！ | 当選おめでとう！ | 당첨을 축하합니다!
 Đang gửi… | Sending… | 发送中… | 送信中… | 전송 중…
 Tin nhắn nổi bật trên stream (tuỳ chọn) | Highlighted stream message (optional) | 直播醒目弹幕（可选） | 配信に目立つメッセージ（任意） | 스트림 강조 메시지 (선택)
 Phiên ví đã hết hạn, vui lòng kết nối lại ví | Wallet session expired, please reconnect | 钱包会话已过期，请重新连接 | ウォレットのセッション切れです。再接続してください | 지갑 세션이 만료되었습니다. 다시 연결하세요
@@ -1130,10 +1335,10 @@ Chơi trận đầu tiên để ghi biểu đồ phong độ | Play your first m
 Lên cấp! | Level Up! | 升级！ | レベルアップ！ | 레벨 업!
 Chưa có lịch sử đấu. Hãy vào trận để nhận EXP, Xu và mở khóa thú mới! | No match history yet. Play a match to earn EXP, Coins, and unlock new beasts! | 暂无对战记录。快去对战赚取经验、金币并解锁新动物吧！ | 対戦履歴がありません。試合をしてEXP・コインを獲得しよう！ | 경기 기록이 없습니다. 경기를 플레이해 EXP와 코인을 얻으세요!
 Thắng một trận khi đã liên kết ví để nhận Huy hiệu Vô địch soulbound. | Win a match with a linked wallet to earn a soulbound Champion Badge. | 绑定钱包并赢得比赛即可获得灵魂绑定冠军徽章。 | ウォレット連携で勝利するとソウルバウンド優勝バッジを獲得。 | 지갑 연결 후 승리하면 소울바운드 우승 배지를 받습니다.
-Đang chọn: | Selected: | 当前选择： | 選択中： | 선택됨:
-· Đã mở: | · Unlocked: | · 已解锁： | · 解放済み： | · 해금됨:
-· Ví: | · Wallet: | · 钱包： | · ウォレット： | · 지갑:
-· Hiệu ứng: | · Effect: | · 特效： | · エフェクト： | · 효과:
+Đang chọn: | Selected: | 当前选择： | 選択中： | 선택 중:
+· Đã mở: | · Unlocked: | · 已解锁： | · 解放済： | · 해금됨:
+· Ví: | · Balance: | · 余额： | · 所持： | · 보유:
+· Hiệu ứng: | · Effect: | · 特效： | · エフェクト： | · 이펙트:
 Đang đăng nhập với | Signed in as | 当前登录： | ログイン中： | 로그인 계정:
 Tiến trình, tủ thú và thành tích được gắn với tài khoản này. | Progress, beasts, and achievements are linked to this account. | 进度、动物库与成就已绑定到此账号。 | 進行・どうぶつ・実績はこのアカウントに紐付いています。 | 진행도, 동물, 업적이 이 계정에 연동됩니다.
 Đang chơi ở chế độ | Playing in mode | 当前模式： | 現在のモード： | 현재 모드:
@@ -1144,23 +1349,23 @@ Chưa liên kết ví Web3 | No Web3 wallet linked | 未绑定 Web3 钱包 | Web
 Hỗ trợ Phantom, Solflare, Backpack, OKX… Kết nối ví (Devnet) để sở hữu skin NFT & nhận huy hiệu vô địch. | Supports Phantom, Solflare, Backpack, OKX… Connect (Devnet) for NFT skins & badges. | 支持 Phantom、Solflare、Backpack、OKX… 连接 Devnet 钱包获取 NFT 皮肤与徽章。 | Phantom・Solflare・Backpack・OKX対応。Devnet接続でNFTスキン＆バッジ取得。 | Phantom, Solflare, Backpack, OKX 지원. Devnet 연결로 NFT 스킨 및 배지 획득.
 Vừa xong | Just now | 刚刚 | たった今 | 방금 전
 Tạo tài khoản Bandit Beasts | Create Bandit Beasts Account | 创建 Bandit Beasts 账号 | Bandit Beastsアカウント作成 | Bandit Beasts 계정 만들기
-Đăng nhập tài khoản | Account Login | 登录账号 | アカウントログイン | 계정 로그인
+Đăng nhập tài khoản | Log in to Account | 登录账号 | アカウントにログイン | 계정 로그인
 3–20 ký tự (chữ, số, _) | 3–20 chars (letters, numbers, _) | 3–20 个字符（字母、数字、_） | 3〜20文字（英数字・_） | 3~20자 (영문, 숫자, _)
 Tối thiểu 6 ký tự | At least 6 characters | 至少 6 个字符 | 6文字以上 | 최소 6자
 Tải ảnh đại diện cá nhân | Upload custom avatar | 上传自定义头像 | カスタムアバターをアップロード | 개인 프로필 사진 업로드
 Dùng lại ảnh thú mặc định | Reset to beast avatar | 恢复默认动物头像 | デフォルトの動物アイコンに戻す | 기본 동물 사진으로 복원
 Tên hiển thị (2–16 ký tự) | Display name (2–16 chars) | 显示名称（2–16 个字符） | 表示名（2〜16文字） | 표시 이름 (2~16자)
 Thắng | Win | 胜 | 勝 | 승
-THẮNG | WIN | 胜利 | 勝利 | 승리
-THUA | LOSS | 失败 | 敗北 | 패배
+THẮNG | WIN | 胜 | 勝 | 승
+THUA | LOSS | 负 | 敗 | 패
 Bấm để gắn | Click to equip | 点击佩戴 | クリックして装備 | 클릭해 장착
 Đã cập nhật ảnh đại diện cá nhân! | Custom avatar updated! | 自定义头像已更新！ | カスタムアバターを更新しました！ | 프로필 사진이 업데이트되었습니다!
 Không thể đọc file ảnh này | Could not read this image file | 无法读取该图片文件 | 画像ファイルを読み込めません | 이미지 파일을 읽을 수 없습니다
 Đã khôi phục ảnh thú mặc định | Restored default beast avatar | 已恢复默认动物头像 | デフォルトの動物アイコンに戻しました | 기본 동물 사진으로 복원했습니다
 Đã trang bị danh hiệu! | Title equipped! | 已佩戴称号！ | 称号を装備しました！ | 칭호를 장착했습니다!
 Chưa đủ điều kiện mở khóa danh hiệu này | Unlock condition not met for this title | 尚未满足该称号的解锁条件 | この称号の解放条件を満たしていません | 이 칭호의 해금 조건을 충족하지 않았습니다
-Chọn ví Solana | Choose Solana Wallet | 选择 Solana 钱包 | Solanaウォレット選択 | Solana 지갑 선택
-Không khả dụng ở chế độ này | Unavailable in this mode | 当前模式不可用 | このモードでは利用できません | 이 모드에서는 사용할 수 없습니다
+Chọn ví Solana | Choose Solana wallet | 选择 Solana 钱包 | Solanaウォレット選択 | Solana 지갑 선택
+Không khả dụng ở chế độ này | Unavailable in this mode | 当前模式不可用 | このモードでは利用不可 | 이 모드에서는 사용 불가
 Đã đăng xuất về chế độ Khách | Signed out to Guest mode | 已退出并切换为游客模式 | ゲストモードにログアウトしました | 게스트 모드로 로그아웃했습니다
 Ánh sáng & bóng | Lighting & Shadows | 光照与阴影 | 光と影 | 조명 및 그림자
 Chat / Cài đặt trong trận | Chat / In-match Settings | 聊天 / 局内设置 | チャット / 試合中設定 | 채팅 / 인게임 설정
@@ -1172,14 +1377,14 @@ Bán / cướp Kho Báu | Sell / Raid Treasure | 出售 / 抢夺宝藏 | 売却 
 Đã khôi phục phím mặc định | Default keybinds restored | 已恢复默认按键 | デフォルトキーに戻しました | 기본 단축키로 복원했습니다
 Nhấn phím… (ESC huỷ) | Press a key… (ESC cancel) | 请按键…（ESC 取消） | キーを入力…（ESC取消） | 키 입력… (ESC 취소)
 Bán ngay | Buy Now | 一口价 | 即決購入 | 즉시 구매
-Mở rương | Open Crate | 开启宝箱 | 宝箱を開ける | 상자 열기
+Mở rương | Open Crate | 开启宝箱 | 宝箱を開封 | 상자 열기
 2 giờ | 2 hours | 2 小时 | 2時間 | 2시간
 24 giờ | 24 hours | 24 小时 | 24時間 | 24시간
-Giá bán (SOL) | Sale Price (SOL) | 售价 (SOL) | 販売価格 (SOL) | 판매 가격 (SOL)
-Giá khởi điểm (SOL) | Starting Bid (SOL) | 起拍价 (SOL) | 開始価格 (SOL) | 시작 입찰가 (SOL)
+Giá bán (SOL) | Sale Price (SOL) | 售价 (SOL) | 販売価格 (SOL) | 판매가 (SOL)
+Giá khởi điểm (SOL) | Starting Bid (SOL) | 起拍价 (SOL) | 開始価格 (SOL) | 시작가 (SOL)
 Chưa có vật phẩm đang rao | No active listings yet | 暂无在售物品 | 出品中のアイテムはありません | 등록된 아이템이 없습니다
 Đang chốt… | Settling… | 结算中… | 決済中… | 정산 중…
-Đang đấu giá | Live Auction | 拍卖中 | オークション中 | 경매 중
+Đang đấu giá | Bidding | 竞拍中 | 入札中 | 입찰 중
 3 hiệp loại dần đội thấp điểm nhất. | 3 rounds eliminating the lowest-scoring team each round. | 3 轮淘汰赛，每轮淘汰得分最低的队伍。 | 3ラウンド制、毎ラウンド最下位チームが脱落。 | 3라운드 동안 매 라운드 최하위 팀 탈락.
 10 phút | 10 min | 10 分钟 | 10分 | 10분
 Nhận thưởng | Claim Reward | 领取奖励 | 報酬を受け取る | 보상 받기
@@ -1197,9 +1402,6 @@ Chủ phòng nhận | Host receives | 房主获得 | ホスト取り分 | 방장
 Nhập tên của bạn… | Enter your name… | 输入你的名字… | 名前を入力… | 이름을 입력하세요…
 Đã cài | Installed | 已安装 | 導入済 | 설치됨
 Chưa cài | Not installed | 未安装 | 未導入 | 미설치
-Không khung | No Frame | 无边框 | フレームなし | 프레임 없음
-Không hiệu ứng | No Effect | 无特效 | エフェクトなし | 효과 없음
-Mặc định | Default | 默认 | デフォルト | 기본
 Đã sở hữu | Owned | 已拥有 | 所持済 | 보유 중
 Chọn thú | Pick Beast | 选择动物 | 選択 | 선택
 Suy nghĩ… | Thinking… | 思考中… | 考え中… | 생각 중…
@@ -1219,8 +1421,6 @@ Hãy kết nối ví Solana để mua! | Connect a Solana wallet to buy! | 请�
 Hãy kết nối ví Solana để đặt giá! | Connect a Solana wallet to place a bid! | 请连接 Solana 钱包出价！ | 入札にはSolanaウォレット接続が必要です！ | 입찰을 위해 Solana 지갑을 연결하세요!
 Đã ngắt kết nối ví — bạn có thể chọn ví khác | Wallet disconnected — you can pick another wallet | 已断开钱包 — 可选择其他钱包 | ウォレット切断済 — 別のウォレットを選択できます | 지갑 연결 해제됨 — 다른 지갑을 선택할 수 있습니다
 Đã Mint vật phẩm thành NFT trên Solana Devnet! | Item minted as NFT on Solana Devnet! | 物品已成功铸造为 Solana Devnet NFT！ | Solana DevnetにNFTミント完了！ | Solana Devnet NFT 민팅 완료!
-Mất kết nối đồ hoạ, đang thử khôi phục… | Graphics context lost, recovering… | 图形上下文丢失，正在恢复… | 描画コンテキスト喪失、復旧中… | 그래픽 컨텍스트 손실, 복구 중…
-Đồ hoạ đã khôi phục | Graphics restored | 图形已恢复 | 描画が復旧しました | 그래픽이 복구되었습니다
 Xu | Coins | 金币 | コイン | 코인
 Đổi ảnh | Change avatar | 更换头像 | 画像変更 | 사진 변경
 Biểu đồ phong độ | Performance Chart | 状态图表 | パフォーマンス | 성적 차트
@@ -1229,24 +1429,12 @@ Huy hiệu vô địch (NFT) | Champion Badges (NFT) | 冠军徽章 (NFT) | チ�
 Ví Solana (Devnet) | Solana Wallet (Devnet) | Solana 钱包 (Devnet) | Solanaウォレット (Devnet) | Solana 지갑 (Devnet)
 Nhận 1 SOL devnet | Claim 1 SOL Devnet | 领取 1 SOL 测试币 | 1 SOL Devnet受取 | 1 SOL Devnet 받기
 Đổi ví | Switch wallet | 切换钱包 | ウォレット切替 | 지갑 변경
-Chọn ví Solana | Choose Solana wallet | 选择 Solana 钱包 | Solanaウォレット選択 | Solana 지갑 선택
 Chọn ví Solana (Devnet) | Choose Solana Wallet (Devnet) | 选择 Solana 钱包 (Devnet) | Solanaウォレット選択 (Devnet) | Solana 지갑 선택 (Devnet)
-Không khả dụng ở chế độ này | Unavailable in this mode | 当前模式不可用 | このモードでは利用不可 | 이 모드에서는 사용 불가
-Tạo tài khoản Bandit Beasts | Create Bandit Beasts Account | 创建 Bandit Beasts 账号 | Bandit Beastsアカウント作成 | Bandit Beasts 계정 만들기
-Đăng nhập tài khoản | Log in to Account | 登录账号 | アカウントにログイン | 계정 로그인
-Đang chọn: | Selected: | 当前选择： | 選択中： | 선택 중:
 Đã mở: | Unlocked: | 已解锁： | 解放済： | 해금됨:
-· Đã mở: | · Unlocked: | · 已解锁： | · 解放済： | · 해금됨:
 Ví: | Balance: | 余额： | 所持： | 보유:
-· Ví: | · Balance: | · 余额： | · 所持： | · 보유:
 Khung: | Frame: | 边框： | フレーム： | 프레임:
 · Khung: | · Frame: | · 边框： | · フレーム： | · 프레임:
 Hiệu ứng: | Effect: | 特效： | エフェクト： | 이펙트:
-· Hiệu ứng: | · Effect: | · 特效： | · エフェクト： | · 이펙트:
-Không | None | 无 | なし | 없음
-THẮNG | WIN | 胜 | 勝 | 승
-THUA | LOSS | 负 | 敗 | 패
-Lên cấp! | Level Up! | 升级！ | レベルアップ！ | 레벨 업!
 Chơi 3 trận | Play 3 matches | 进行 3 场比赛 | 3試合プレイ | 3판 플레이
 Bán 5 Kho Báu | Sell 5 Treasures | 出售 5 个宝藏 | 宝物を5個売却 | 보물 5개 판매
 Thắng 3 trận | Win 3 matches | 赢得 3 场比赛 | 3勝する | 3승 달성
@@ -1275,19 +1463,9 @@ NFT độc quyền Solana · Mintable | Exclusive Solana NFT · Mintable | Solan
 15 món ma pháp & 2 NFT Đại Pháp Sư | 15 arcane items & 2 Archmage NFTs | 15 件魔法物品与 2 个大法师 NFT | 魔法15種＆大魔導師NFT2種 | 마법 15종 & 대마법사 NFT 2종
 15 món hoàng gia & 2 NFT Vương Miện | 15 royal items & 2 Crown NFTs | 15 件皇家物品与 2 个王冠 NFT | 王室15種＆王冠NFT2種 | 왕실 15종 & 왕관 NFT 2종
 15 món hư không & 2 NFT Chúa Tể Solana | 15 void items & 2 Solana Lord NFTs | 15 件虚空物品与 2 个 Solana 领主 NFT | 虚空15種＆SolanaロードNFT2種 | 공허 15종 & 솔라나 군주 NFT 2종
-Mở rương | Open Crate | 开启宝箱 | 宝箱を開封 | 상자 열기
-Chúc mừng trúng thưởng! | Congratulations! | 恭喜中奖！ | 当選おめでとう！ | 당첨을 축하합니다!
-Giá bán (SOL) | Sale Price (SOL) | 售价 (SOL) | 販売価格 (SOL) | 판매가 (SOL)
-Giá khởi điểm (SOL) | Starting Bid (SOL) | 起拍价 (SOL) | 開始価格 (SOL) | 시작가 (SOL)
 Sàn tối thiểu: | Min floor: | 最低底价： | 最低下限： | 최소 하한:
 Độ nhạy chuột | Mouse sensitivity | 鼠标灵敏度 | マウス感度 | 마우스 감도
-Tự chỉnh phân giải | Auto resolution | 自动分辨率 | 自動解像度 | 자동 해상도
-Chống nóng (30 FPS) | Cool-down (30 FPS) | 防发热 (30 FPS) | 省電力 (30 FPS) | 발열 방지 (30 FPS)
-Đặt lại | Reset | 重置 | リセット | 초기화
-Tuỳ chỉnh bố cục nút | Customize touch layout | 自定义按键布局 | タッチ配置を編集 | 터치 배치 편집
 Bấm để đổi phím | Click to rebind | 点击改键 | クリックで変更 | 클릭하여 변경
-(đang kết nối) | (connected) | （已连接） | （接続中） | (연결됨)
-(chưa phát hiện) | (not detected) | （未检测到） | （未検出） | (감지 안 됨)
 Di chuyển tiến | Move forward | 向前移动 | 前進 | 앞으로 이동
 Di chuyển lùi | Move backward | 向后移动 | 後退 | 뒤로 이동
 Di chuyển trái | Move left | 向左移动 | 左移動 | 왼쪽 이동
@@ -1322,24 +1500,11 @@ Mật khẩu phòng (4–20 ký tự) | Room password (4–20 chars) | 房间密
 Thú đang chọn: | Selected beast: | 当前动物： | 選択中の動物： | 선택된 동물:
 Nhập mã phòng 6 ký tự | Enter 6-character room code | 输入 6 位房间代码 | 6桁のルームコードを入力 | 6자리 방 코드 입력
 Xin mã từ chủ phòng để vào chơi cùng hoặc xem trực tiếp. | Ask the host for the code to play together or watch live. | 向房主索取代码即可一起游玩或观看直播。 | ホストからコードを聞いて参加または観戦できます。 | 방장에게 코드를 받아 함께 플레이하거나 관전하세요.
-Vào phòng | Join Room | 加入房间 | ルーム参加 | 방 입장
-Xem trận | Watch | 观战 | 観戦 | 관전
-Tạo phòng | Create Room | 创建房间 | ルーム作成 | 방 만들기
-Đang chờ | Waiting | 等待中 | 待機中 | 대기 중
-Đang chơi | In Match | 比赛中 | 試合中 | 경기 중
 Chưa có phòng nào đang mở | No open rooms yet | 暂无开放房间 | 公開中のルームはありません | 열려 있는 방이 없습니다
 Không tìm thấy phòng cùng mạng LAN | No LAN rooms found | 未找到局域网房间 | LAN内のルームが見つかりません | LAN 방을 찾을 수 없습니다
 Nổi bật | Featured | 精选 | 注目 | 추천
-Có donate | Donate ON | 开启打赏 | ドネートあり | 후원 활성
-Không donate | No donate | 无打赏 | ドネートなし | 후원 없음
-Chưa có trận nào đang diễn ra | No live matches right now | 当前没有进行中的比赛 | 現在進行中の試合はありません | 현재 진행 중인 경기가 없습니다
-Không có trận phù hợp | No matching matches | 没有符合条件的比赛 | 条件に合う試合がありません | 일치하는 경기가 없습니다
-Đổi Thú | Change Beast | 更换动物 | どうぶつ変更 | 동물 변경
 Chọn Thú | Choose Beast | 选择动物 | どうぶつ選択 | 동물 선택
-Đêm | Night | 夜晚 | 夜 | 밤
-Đang đấu giá | Bidding | 竞拍中 | 入札中 | 입찰 중
 Đổi mật khẩu phòng | Change room password | 修改房间密码 | パスワード変更 | 방 비밀번호 변경
-Lấy link overlay OBS | Copy OBS overlay link | 复制 OBS 覆盖层链接 | OBSオーバーレイURL取得 | OBS 오버레이 링크 복사
 Trước | Back | 上一步 | 前へ | 이전
 Kỹ năng thú | Beast Skill | 动物技能 | 固有スキル | 동물 스킬
 Giành Kho Báu | Capture Treasure | 争夺宝藏 | 宝物争奪 | 보물 쟁탈
@@ -1353,13 +1518,6 @@ Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện c
 Điểm Fan: | Fan Points: | 粉丝积分： | ファンPt： | 팬 포인트:
 · Chọn sự kiện rồi bấm | · Pick an event then click | · 选择事件后点击 | · イベントを選んで押す | · 이벤트 선택 후 클릭
 hoặc thử vận may | or try your luck | 或试试手气 | または運試し | 또는 행운 시험
-Phòng đang không nhận donate | Room is not accepting donations | 当前房间未开启打赏 | このルームはドネート非対応 | 이 방은 후원을 받지 않습니다
-Đang tải… | Loading… | 加载中… | 読み込み中… | 로딩 중…
-Khoá sau | Locks in | 锁定倒计时 | 締切まで | 마감까지
-Đã khoá | Locked | 已锁定 | 締切済 | 마감됨
-Hoàn điểm | Refunded | 已退还 | 返還済 | 환불됨
-Đã đặt | Staked | 已押注 | 賭け済 | 베팅됨
-Đang bán | Selling | 出售中 | 売却中 | 판매 중
 Ví Solana khác | Other Solana Wallet | 其他 Solana 钱包 | その他のSolanaウォレット | 기타 Solana 지갑
 Chưa tìm thấy ví Solana (hãy cài Phantom / Solflare / Backpack) | No Solana wallet found (install Phantom / Solflare / Backpack) | 未检测到 Solana 钱包（请安装 Phantom / Solflare / Backpack） | Solanaウォレット未検出（Phantom / Solflare / Backpackを導入） | Solana 지갑을 찾을 수 없습니다 (Phantom / Solflare / Backpack 설치)
 Ví Solana chưa được mở khóa — hãy kết nối lại ví | Solana wallet is locked — please reconnect | Solana 钱包未解锁 — 请重新连接 | Solanaウォレットがロック中 — 再接続してください | Solana 지갑이 잠겨 있습니다 — 다시 연결하세요
@@ -1374,16 +1532,10 @@ Chỉ chủ phòng mới đổi được map | Only the host can change the map 
 File quá lớn (tối đa 64 KB) | File too large (max 64 KB) | 文件过大（最大 64 KB） | ファイルが大きすぎます（最大64KB） | 파일이 너무 큽니다 (최대 64KB)
 Không tải được danh sách | Failed to load list | 无法加载列表 | リストの読み込みに失敗 | 목록을 불러올 수 없습니다
 Chưa có bản đồ cộng đồng nào. | No community maps yet. | 暂无社区地图。 | コミュニティマップはまだありません。 | 커뮤니티 맵이 아직 없습니다.
-Đang hồi sinh… | Respawning… | 复活中… | リスポーン中… | 부활 중…
-Choáng! | Stunned! | 眩晕！ | 気絶！ | 기절!
 Mang về vòng bán · | Carry to sell ring · | 带回出售圈 · | 販売サークルへ運ぶ・ | 판매 원으로 운반 ·
-chuyền | pass | 传递 | パス | 패스
-Giành Kho Báu · giữ | Capture Treasure · hold | 争夺宝藏 · 按住 | 宝物争奪・長押し | 보물 쟁탈 · 길게 누르기
 ở két địch để cướp | at enemy vault to raid | 在敌方金库抢夺 | 敵金庫で強奪 | 적 금고에서 약탈
 Thắng trận nhận: | Victory drop: | 获胜掉落： | 勝利ドロップ： | 승리 보상:
 — Mở trong Kho đồ! | — Open in Inventory! | — 在背包中开启！ | — インベントリで開封！ | — 인벤토리에서 열기!
-Huy hiệu NFT: | NFT Badge: | NFT 徽章： | NFTバッジ： | NFT 배지:
-xem trên Explorer | view on Explorer | 在浏览器查看 | Explorerで見る | 익스플로러에서 보기
 số rương đã bán | chests sold | 出售宝箱数 | 売却チェスト数 | 판매한 상자 수
 số lần cướp két | vault raids | 抢金库次数 | 金庫強奪回数 | 금고 약탈 횟수
 tổng lượt hạ gục | total KOs | 总击倒数 | 総KO数 | 총 처치 수
@@ -1422,9 +1574,6 @@ Hãy kết nối ví Solana để đặt giá đấu giá | Connect a Solana wal
 Đặt giá thất bại | Bid failed | 出价失败 | 入札に失敗しました | 입찰 실패
 Đã đặt giá đấu giá cao nhất! | Placed highest bid! | 已成为当前最高出价！ | 最高入札額を更新！ | 최고 입찰가로 입찰했습니다!
 Admin Mode: Đã cấp full Thú, Skin, Khung, FX, Rương, Chìa, Vé quay & 150 Vật phẩm! | Admin Mode: Granted all Beasts, Skins, Frames, FX, Crates, Keys, Spins & 150 Items! | 管理员模式：已发放全动物、皮肤、边框、特效、宝箱、钥匙、转盘券与 150 件物品！ | 管理者モード：全動物・スキン・枠・FX・宝箱・鍵・チケット＆150種付与！ | 관리자 모드: 모든 동물, 스킨, 프레임, FX, 상자, 열쇠, 티켓 및 150종 지급!
-Bạn đúng! | You won! | 猜对了！ | 的中！ | 적중!
-Chưa đúng | Missed | 没猜中 | ハズレ | 빗나감
-Đang ôm rương | Carrying chest | 正在搬箱 | 宝箱運搬中 | 상자 운반 중
 100% → Sự kiện | 100% → Event | 100% → 触发事件 | 100%→イベント | 100% → 이벤트
 Điểm Fan dùng để Phá Sân miễn phí hoặc đặt Dự đoán (+12/phút xem · +3 mỗi lần Cổ vũ) | Fan Points are used for Free Chaos & Predictions (+12/min watching · +3 per Cheer) | 粉丝积分可用于免费捣乱与竞猜（观战每分钟 +12 · 每次助威 +3） | ファンPtは無料カオスや予想に使用（視聴毎分+12・応援+3） | 팬 포인트는 무료 난장판 및 예측에 사용됩니다(시청 분당 +12 · 응원 +3)
 Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh | Reaching 100% Hype automatically triggers a Chaos Event! Click Cheer or Boost Hype to fill it faster | 热度条达到 100% 将自动触发混乱事件！点击助威或充能热度可快速攒满 | Hypeが100%になるとカオスイベントが自動発動！応援やブーストで加速 | Hype가 100%에 도달하면 혼돈 이벤트가 자동 발동됩니다! 응원이나 부스트로 채우세요
@@ -1435,5 +1584,128 @@ Thú đang chọn | Selected Beast | 当前动物 | 選択中の動物 | 선택�
 Bản đồ sẽ được chọn & bình chọn trong phòng chờ | Maps are picked & voted on inside the lobby | 地图将在大厅中选择与投票 | マップはロビーで選択・投票します | 맵은 로비에서 선택 및 투표합니다
 Bản đồ sẽ được bình chọn khi vào trận | Map will be voted on when match starts | 开局时将投票选择地图 | 試合開始時にマップ投票を行います | 경기 시작 시 맵 투표를 진행합니다
 Chọn sẵn bản đồ | Pre-select map | 预选地图 | マップを事前選択 | 맵 미리 선택
+Hợp lệ | Valid | 有效 | 有効 | 유효함
+Đã nhận thưởng | Reward claimed | 已领取奖励 | 報酬を受取済 | 보상 수령 완료
+Phí % | Fee % | 手续费 % | 手数料 % | 수수료 %
+Phí sàn | Market fee | 市场手续费 | 市場手数料 | 마켓 수수료
+Tx | Transaction | 交易 | 取引 | 거래
+Người mua: … | Buyer: … | 买家：… | 購入者：… | 구매자: …
+DEVNET · Token thử nghiệm không có giá trị. Chọn mạng Devnet trong ví. | DEVNET · Test tokens have no value. Select Devnet in your wallet. | DEVNET · 测试代币无实际价值，请在钱包中选择 Devnet。 | DEVNET・テストトークンに価値はありません。ウォレットでDevnetを選択してください。 | DEVNET · 테스트 토큰은 가치가 없습니다. 지갑에서 Devnet을 선택하세요.
+Tiếng Việt | Tiếng Việt | Tiếng Việt | Tiếng Việt | Tiếng Việt
+English | English | English | English | English
+15 Vật phẩm | 15 Items | 15 件物品 | アイテム15種 | 아이템 15종
++ Vé quay | + Spin tickets | + 转盘券 | + ルーレット券 | + 룰렛 티켓
+Cổ vũ streamer | Cheer for the streamer | 为主播助威 | 配信者を応援 | 스트리머 응원
+Màu sương | Fog color | 雾气颜色 | 霧の色 | 안개 색상
+Bám theo từng người chơi (dùng phím mũi tên hoặc Tab để đổi) | Follow a player (press an arrow key or Tab to switch) | 跟随玩家（按方向键或 Tab 切换） | プレイヤー追従（矢印キーまたはTabで切替） | 플레이어 추적 (화살표 또는 Tab 전환)
+Người chơi trước | Previous player | 上一位玩家 | 前のプレイヤー | 이전 플레이어
+Người chơi kế tiếp | Next player | 下一位玩家 | 次のプレイヤー | 다음 플레이어
+VD: A1B2C3 | e.g. A1B2C3 | 例：A1B2C3 | 例：A1B2C3 | 예: A1B2C3
+Thanh nhanh: | Quick bar: | 快捷栏： | クイックバー： | 퀵 바:
+CHỌN LÕI · ĐỢT | CHOOSE A CORE · WAVE | 选择核心 · 波次 | コア選択・ウェーブ | 코어 선택 · 웨이브
+Người mua: | Buyer: | 买家： | 購入者： | 구매자:
+Phí | Fee | 手续费 | 手数料 | 수수료
+Cùng mạng LAN | Same LAN | 同一局域网 | 同じLAN | 같은 LAN
+bạn | you | 你 | あなた | 나
+Còn | Remaining | 剩余 | 残り | 남음
+đã nhận | claimed | 已领取 | 受取済 | 수령함
+0 Xu | 0 Coins | 0 金币 | 0 コイン | 0 코인
+Bandit Beasts — Cổ vũ streamer | Bandit Beasts — Streamer Remote | Bandit Beasts — 直播互动遥控 | Bandit Beasts — 配信リモコン | Bandit Beasts — 스트리머 리모컨
+Bước 1/2 · Chọn chế độ chơi | Step 1/2 · Choose Game Mode | 步骤 1/2 · 选择游戏模式 | ステップ1/2・モード選択 | 1/2단계 · 게임 모드 선택
+Studio streamer | Streamer Studio | 主播工作室 | 配信スタジオ | 스트리머 스튜디오
+Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu. | Connect a livestream or test interactions before going live. Tests do not create earnings. | 连接直播或在开播前测试互动。测试不会产生收入。 | 配信に接続するか、配信前に連携をテストできます。テストでは収益は発生しません。 | 방송에 연결하거나 방송 전에 상호작용을 테스트하세요. 테스트는 수익을 만들지 않습니다.
+Kết nối livestream hoặc thử tương tác trước khi lên sóng. | Connect a livestream or test interactions before going live. | 连接直播或在开播前测试互动。 | 配信に接続するか、配信前に連携をテストできます。 | 방송에 연결하거나 방송 전에 상호작용을 테스트하세요.
+Tên kênh | Channel name | 频道名称 | チャンネル名 | 채널 이름
+Chưa kết nối | Not connected | 未连接 | 未接続 | 연결되지 않음
+Không kết nối được | Unable to connect | 无法连接 | 接続できません | 연결할 수 없음
+Ngắt | Disconnect | 断开 | 切断 | 연결 해제
+Hàng đợi | Queue | 队列 | キュー | 대기열
+Chờ | Wait | 等待 | 待機 | 대기
+Không xử lý được tương tác TikTok | Could not process the TikTok interaction | 无法处理 TikTok 互动 | TikTokの連携を処理できませんでした | TikTok 상호작용을 처리할 수 없습니다
+Tên TikTok không hợp lệ | Invalid TikTok username | TikTok 用户名无效 | TikTokのユーザー名が無効です | 잘못된 TikTok 사용자 이름입니다
+Không kết nối được TikTok; đang thử lại | TikTok connection failed; retrying | TikTok 连接失败，正在重试 | TikTokへの接続に失敗しました。再試行中です | TikTok 연결 실패, 재시도 중입니다
+Thiếu cấu hình OAuth Twitch hoặc tên kênh không hợp lệ | Twitch OAuth is not configured or the channel name is invalid | 未配置 Twitch OAuth 或频道名称无效 | TwitchのOAuth設定がないか、チャンネル名が無効です | Twitch OAuth 설정이 없거나 채널 이름이 잘못되었습니다
+Không kết nối được Twitch; kiểm tra OAuth và quyền truy cập | Twitch connection failed; check OAuth and permissions | Twitch 连接失败，请检查 OAuth 和权限 | Twitchへの接続に失敗しました。OAuthと権限を確認してください | Twitch 연결 실패, OAuth 및 권한을 확인하세요
+Chỉ chủ phòng được thử tương tác stream | Only the host can test stream interactions | 只有房主可以测试直播互动 | 配信連携のテストはホストのみ可能です | 방장만 방송 상호작용을 테스트할 수 있습니다
+Hãy chờ trước khi thử tiếp | Please wait before testing again | 请稍候再测试 | 次のテストまでお待ちください | 다시 테스트하기 전에 기다려 주세요
+Chưa thể mở vote chat | Chat voting is currently unavailable | 暂时无法开启聊天投票 | 現在チャット投票を開始できません | 지금은 채팅 투표를 시작할 수 없습니다
+Mở vote chat | Open chat vote | 开启聊天投票 | チャット投票を開始 | 채팅 투표 시작
+Sự kiện không hợp lệ | Invalid event | 无效事件 | 無効なイベントです | 잘못된 이벤트입니다
+Hàng đợi đầy, sự kiện trùng hoặc dữ liệu không hợp lệ | Queue full, duplicate event, or invalid data | 队列已满、事件重复或数据无效 | キュー満杯、重複イベント、または無効なデータです | 대기열이 가득 찼거나 중복 이벤트 또는 잘못된 데이터입니다
 Không xác định được tài khoản | Cannot identify account | 无法识别账户 | アカウントを確認できません | 계정을 확인할 수 없습니다
+LIVE · Studio streamer | LIVE · Streamer Studio | 直播中 · 主播工作室 | LIVE・配信スタジオ | LIVE · 스트리머 스튜디오
+Hàng đợi Chaos | Chaos queue | 混乱队列 | カオスキュー | 혼돈 대기열
+Đang giữ hàng đợi | Queue paused | 队列已暂停 | キュー一時停止中 | 대기열 일시정지
+Thử quà tặng | Test Gift | 测试礼物 | ギフトテスト | 선물 테스트
+Thử Quà | Test Gift | 测试礼物 | ギフトテスト | 선물 테스트
+Thử Bits | Test Bits | 测试 Bits | Bitsテスト | Bits 테스트
+Thử thả rương | Test Drop | 测试空投 | ドロップテスト | 상자 테스트
+Thử Rương | Test Drop | 测试空投 | ドロップテスト | 상자 테스트
+Cài Bandit Beasts làm ứng dụng toàn màn hình! | Install Bandit Beasts as a full-screen app! | 将 Bandit Beasts 安装为全屏应用！ | Bandit Beastsを全画面アプリとして追加！ | Bandit Beasts를 전체 화면 앱으로 설치하세요!
+Cài ứng dụng | Install app | 安装应用 | アプリをインストール | 앱 설치
+Để cài Bandit Beasts toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính. | To install Bandit Beasts as a full-screen app, choose Share, then Add to Home Screen. | 要全屏安装 Bandit Beasts，请点击分享并选择“添加到主屏幕”。 | 全画面で追加するには、共有から「ホーム画面に追加」を選択してください。 | 전체 화면으로 설치하려면 공유에서 홈 화면에 추가를 선택하세요.
+Khán giả mua thêm phiếu (devnet) | Viewers can buy extra votes (Devnet) | 观众可购买额外票数（Devnet） | 観客は追加票を購入可能（Devnet） | 관전자는 추가 표를 구매할 수 있습니다 (Devnet)
+Nhập giá đề nghị (SOL) | Enter offer amount (SOL) | 输入报价（SOL） | オファー額を入力（SOL） | 제안 금액 입력 (SOL)
+Nhập giá đấu giá (SOL) | Enter bid amount (SOL) | 输入出价（SOL） | 入札額を入力（SOL） | 입찰 금액 입력 (SOL)
+Gần nhất | Latest | 最近成交 | 直近 | 최근
+Tìm vật phẩm… | Search items… | 搜索物品… | アイテム検索… | 아이템 검색…
+Đề nghị | Offers | 报价 | オファー | 제안
+Chưa có đề nghị | No offers yet | 暂无报价 | オファーはありません | 제안이 없습니다
+Chưa có giao dịch | No trades yet | 暂无成交记录 | 取引履歴はありません | 거래 내역이 없습니다
+Lịch sử giá | Price history | 价格历史 | 価格履歴 | 가격 기록
+Giá sàn | Floor price | 底价 | フロア価格 | 최저가
+Bán gần nhất | Last sale | 最近成交 | 直近取引 | 최근 거래
+Giờ | Time | 时间 | 時刻 | 시간
+Loại | Type | 类型 | 種類 | 유형
+Giá | Price | 价格 | 価格 | 가격
+Serial | Serial | 编号 | シリアル | 시리얼
+Devnet | Devnet | Devnet | Devnet | Devnet
+Chấp nhận | Accept | 接受 | 承認 | 수락
+Hủy Offer | Cancel Offer | 取消报价 | オファー取消 | 제안 취소
+Doanh thu | Earnings | 收益 | 収益 | 수익
+Mã Creator | Creator Code | 创作者代码 | クリエイターコード | 크리에이터 코드
+3–16 ký tự A–Z, 0–9 hoặc _ | 3–16 chars: A–Z, 0–9 or _ | 3–16 位字母、数字或下划线 | 3〜16文字（A〜Z・0〜9・_） | 3~16자 (A-Z, 0-9, _)
+Link giới thiệu | Referral link | 推荐链接 | 紹介リンク | 추천 링크
+Link OBS | OBS link | OBS 链接 | OBSリンク | OBS 링크
+Link riêng tư — giữ kín khóa này | Private link — keep this key secret | 私密链接 — 请妥善保管密钥 | 非公開リンク — キーは秘密にしてください | 비공개 링크 — 키를 안전하게 보관하세요
+Chép | Copy | 复制 | コピー | 복사
+Điều phối | Controls | 播控 | 配信制御 | 방송 제어
+Safe Mode | Safe Mode | 安全模式 | セーフモード | 세이프 모드
+Giọng đọc | TTS Voice | 语音播报 | 読み上げ | 음성 읽기
+Sự kiện | Events | 事件 | イベント | 이벤트
+Ngưỡng Alert | Alert min | 提醒门槛 | アラート下限 | 알림 최소액
+Mức USD tối thiểu để hiện Alert | Minimum USD to show an Alert | 触发提醒的最低美元金额 | アラート表示の最小USD | 알림 표시 최소 USD
+Ngưỡng Hype | Hype goal | 热度目标 | Hype目標 | 열기 목표
+Điểm Hype cần đạt để thả rương | Hype required to drop a crate | 触发空投宝箱所需的热度 | クレート投下に必要なHype | 상자 투하에 필요한 열기
+Rút SOL | Withdraw SOL | 提取 SOL | SOL出金 | SOL 출금
+Chế độ Đại tiệc | Grand Feast | 盛宴模式 | 大宴会モード | 대잔치 모드
+3 hiệp loại dần đội thấp điểm nhất. | 3 rounds, eliminating the lowest team each round. | 共 3 回合，每回合淘汰得分最低的队伍。 | 3ラウンド制、各ラウンド最下位チームが脱落。 | 3라운드, 매 라운드 최저점 팀 탈락.
+Danh Hiệu Tấu Hài | Fun Awards | 趣味奖项 | おもしろ賞 | 재미 시상
+Kẻ Hủy Diệt Đồng Đội | Friendly Fire Specialist | 友军杀手 | 味方クラッシャー | 아군 파괴자
+Lần trúng đồng đội | Friendly hits | 误伤队友次数 | 味方ヒット数 | 아군 적중 횟수
+Vua Bay Khỏi Map | Ring-Out Royalty | 飞出地图之王 | 場外キング | 추락왕
+Lần rơi khỏi bản đồ | Falls off the map | 掉出地图次数 | 場外落下回数 | 맵 추락 횟수
+Chuyên Gia Chuyền Bom | Hot Potato Pro | 传炸弹大师 | 爆弾パスの達人 | 폭탄 패스 장인
+Lần chuyền bom | Bomb passes | 传递炸弹次数 | 爆弾パス回数 | 폭탄 패스 횟수
+Cú Strike Bowling | Bowling Strike | 保龄球全中 | ボウリングストライク | 볼링 스트라이크
+Đối thủ trúng Bowling | Opponents hit | 撞倒对手数 | ヒットした相手 | 볼링 적중 수
+Nạn Nhân Rương Giả | Mimic Magnet | 假宝箱受害者 | ミミックの餌食 | 미믹 피해자
+Rương giả đã mở | Mimics opened | 开启假宝箱次数 | 開けたミミック数 | 연 미믹 수
+Bỏ hiệu ứng | Remove effect | 移除特效 | エフェクト解除 | 효과 해제
+Đổi hiệu ứng | Change effects | 更换特效 | エフェクト変更 | 효과 변경
+Đầu | Head | 头部 | 頭 | 머리
+Tay và thân | Body & hands | 手与身体 | 手と体 | 손과 몸
+Dấu chân | Footprints | 脚印 | 足跡 | 발자국
+Cánh Đào Tay | Sakura Hands | 樱花之手 | 桜の拳 | 벚꽃 손길
+Băng Quyền | Frost Fists | 寒冰之拳 | 氷結の拳 | 서리 주먹
+Tinh Vân Quyền | Nebula Fists | 星云之拳 | 星雲の拳 | 성운 주먹
+Hoàng Kim Quyền | Golden Fists | 黄金之拳 | 黄金の拳 | 황금 주먹
+Bước Dung Nham | Magma Steps | 熔岩步履 | 溶岩の足跡 | 용암 발걸음
+Bước Thiên Hà | Cosmic Steps | 银河步履 | 銀河の足跡 | 은하 발걸음
+Bước Hoàng Kim | Golden Steps | 黄金步履 | 黄金の足跡 | 황금 발걸음
+Bước Cực Quang | Aurora Steps | 极光步履 | オーロラの足跡 | 오로라 발걸음
+Vòng Anh Đào | Sakura Crown | 樱花光环 | 桜の冠 | 벚꽃 왕관
+Vương Miện Băng | Frost Crown | 冰霜王冠 | 氷の王冠 | 서리 왕관
+Vòng Cyber | Cyber Halo | 赛博光环 | サイバーハロー | 사이버 헤일로
+Vầng Cực Quang | Aurora Halo | 极光光环 | オーロラハロー | 오로라 헤일로
 `;

@@ -1,16 +1,16 @@
 .cp-open { position: fixed; top: 78px; left: 12px; z-index: 35; font-size: 13px; }
 .cp-open[hidden] { display: none !important; }
-.creator-panel { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 40px); box-sizing: border-box; overflow: auto; margin: auto; padding: 18px; color: var(--color-ink, #33354d); background: transparent; border: 12px solid transparent; border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 12px 12px 18px stretch; }
+.creator-panel { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; margin: auto; padding: 18px; }
 .creator-panel::backdrop { background: #111827aa; }
 .cp-header, .cp-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cp-header { justify-content: space-between; }
 .cp-header h2 { display: flex; align-items: center; gap: 8px; font-size: 21px; margin: 0; }
-.cp-note { margin: 12px 0 20px; font-size: 14px; line-height: 1.6; }
+.cp-note { margin: 12px 0 20px; font-size: 14px; line-height: 1.6; color: var(--paper-muted); }
 .cp-providers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .cp-providers fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .cp-providers legend { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
 .cp-providers label { display: block; margin-bottom: 4px; font-size: 14px; }
-.cp-input { width: 100%; min-width: 0; box-sizing: border-box; margin: 0 0 8px; padding: 6px 8px; font: inherit; color: inherit; background: transparent; border: 8px solid transparent; border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch; }
+.cp-input { width: 100%; min-width: 0; margin: 0 0 8px; padding: 6px 8px; }
 .cp-state { min-height: 44px; margin: 8px 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .cp-tests { margin-top: 16px; }
 .creator-panel [data-stream-error] { color: #9b2335; }

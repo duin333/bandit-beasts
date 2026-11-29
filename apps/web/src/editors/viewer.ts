@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 // Trang xem thú: /?viewer=animals — chọn thú/skin/đội, phát từng clip UAL, mô phỏng trạng thái (đi/đấm/tóm/choáng), thử ragdoll, xoay camera bằng chuột.
 import * as THREE from "three";
 import { ANIMALS, SKINS, type AnimalId, type SkinId, type PlayerSnap } from "@bb/shared";
@@ -54,12 +55,12 @@ export function startAnimalViewer(gs: GameScene) {
       b.classList.toggle("on", val === cur()); arr.push(b); panel.append(b);
     }
   };
-  const title = document.createElement("div"); title.innerHTML = "<b>Xem thú</b> · kéo chuột xoay, lăn chuột zoom"; panel.append(title);
+  const title = document.createElement("div"); title.innerHTML = `<b>${tr("Xem thú")}</b> · ${tr("kéo chuột xoay, lăn chuột zoom")}`; panel.append(title);
   section("Thú", (Object.keys(ANIMALS) as AnimalId[]).map((a) => [a, ANIMALS[a].name ?? a]), () => st.animal, (v) => { st.animal = v as AnimalId; rebuild(); }, "animal");
   section("Skin", [["", "Gốc"], ...(Object.keys(SKINS) as SkinId[]).map((k): [string, string] => [k, SKINS[k].name])], () => st.skin, (v) => { st.skin = v as SkinId | ""; rebuild(); }, "skin");
   section("Đội", TEAMS.map((n, i): [string, string] => [String(i), n]), () => String(st.team), (v) => { st.team = +v; rebuild(); }, "team");
   section("Clip", [["", "Tự động (theo trạng thái)"], ...CLIPS.map((c): [string, string] => [c, c.replace(/_Loop$/, "").replace("_", " ")])], () => st.clip, (v) => { st.clip = v as ClipName | ""; }, "clip");
-  const h = document.createElement("h4"); h.textContent = "Trạng thái mô phỏng (khi Tự động)"; panel.append(h);
+  const h = document.createElement("h4"); h.textContent = tr("Trạng thái mô phỏng (khi Tự động)"); panel.append(h);
   const mk = (label: string, init: boolean, on: (v: boolean) => void) => { const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.checked = init; c.onchange = () => on(c.checked); l.append(c, " " + label); panel.append(l); };
   mk("Đang đấm (lặp)", false, (v) => (st.punching = v));
   mk("Đang tóm", false, (v) => (st.grabbing = v));
@@ -70,7 +71,7 @@ export function startAnimalViewer(gs: GameScene) {
   };
   rng("Tốc độ đi (m/s)", 0, 9, 0.1, 0, (v) => (st.move = v));
   rng("Tốc độ clip", 0.25, 2, 0.05, 1, (v) => (st.speed = v));
-  const rb = document.createElement("button"); rb.textContent = "Thử ragdoll (2.5s)";
+  const rb = document.createElement("button"); rb.textContent = tr("Thử ragdoll (2.5s)");
   rb.onclick = () => {
     if (!view || rag || !ragdollReady()) return;
     const v = view;

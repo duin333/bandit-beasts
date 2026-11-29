@@ -14,8 +14,13 @@ function loadKeypair(): Keypair | null {
   try {
     if (v.startsWith("[")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(v)));
     if (v.endsWith(".json")) {
-      const fullPath = resolve(import.meta.dirname, "../../..", v);
-      if (!existsSync(fullPath)) {
+      const candidates = [
+        resolve(import.meta.dirname, "../../../..", v), // repo root
+        resolve(process.cwd(), v),
+        resolve(import.meta.dirname, "../../..", v),
+      ];
+      const fullPath = candidates.find((p) => existsSync(p));
+      if (!fullPath) {
         console.log(`[chain] Không tìm thấy file keypair: ${v} (chạy chế độ không Solana)`);
         return null;
       }

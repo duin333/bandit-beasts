@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 // Trang chỉnh bộ phận thú (editor.html): kéo/xoay/scale/lật từng bộ phận như Blender, lưu vào public/assets/animals/rig.json.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -6,6 +7,7 @@ import { ANIMALS } from "@bb/shared";
 import { MIRROR_OF, PART_LABEL, REST } from "../engine/rigconst";
 import { IDENT, isIdent, type PartXf, type RigData } from "../engine/rig";
 import { hydrateIcons, icon } from "../ui/icons";
+import { initI18n } from "../i18n/i18n";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { DEFAULT_TUNE, chanAt, isDefaultClip, isDefaultTune, restPositions, tuneClips, tuneSkeleton, type AnimTune, type AnimTuneData, type Chan, type ClipTune, type PivotKey , type RotKey } from "../engine/animtune";
@@ -137,7 +139,7 @@ function buildPartList() {
   const box = $("parts"); box.innerHTML = "";
   for (const [name, e] of parts) {
     const el = document.createElement("div"); el.className = "part" + (e.hidden ? " hid" : ""); el.dataset.part = name;
-    el.innerHTML = `<span>${PART_LABEL[name] ?? name}</span><span class="eye" title="Ẩn / hiện · H">${icon(e.hidden ? "unlock" : "eye", 18)}</span>`;
+    el.innerHTML = `<span>${PART_LABEL[name] ?? name}</span><span class="eye" title="${tr("Ẩn / hiện · H")}">${icon(e.hidden ? "unlock" : "eye", 18)}</span>`;
     el.onclick = (ev) => { if ((ev.target as HTMLElement).closest(".eye")) { toggleHide(name); return; } select(name); };
     box.appendChild(el);
   }
@@ -235,9 +237,9 @@ function setRig(str: string) { rig = JSON.parse(str); if (cur) { for (const [n, 
 function undo() { if (animOn) { tuneHist(tuneUndo, tuneRedo); return; } if (!undoStack.length) return; redoStack.push(JSON.stringify(rig)); setRig(undoStack.pop()!); }
 function redo() { if (animOn) { tuneHist(tuneRedo, tuneUndo); return; } if (!redoStack.length) return; undoStack.push(JSON.stringify(rig)); setRig(redoStack.pop()!); }
 $("undo").onclick = undo; $("redo").onclick = redo;
-$("reset-part").onclick = () => { if (!sel) return; pushHistory(); commit(sel, clone(IDENT)); if (opt.mirror && MIRROR_OF[sel]) commit(MIRROR_OF[sel], clone(IDENT)); toast("Đã đặt lại bộ phận"); };
-$("reset-all").onclick = () => { pushHistory(); rig[cur] = {}; for (const e of parts.values()) applyXf(e, IDENT); fillInspector(); markMods(); refreshStatus(); toast("Đã đặt lại cả thú"); };
-$("copy-lr").onclick = () => { const mo = sel ? MIRROR_OF[sel] : undefined; const e = sel ? parts.get(sel) : undefined; if (!sel || !mo || !e) { toast("Bộ phận này không có bên đối diện", "bad"); return; } pushHistory(); const t = mirrorXf(readXf(e)); rig[cur][mo] = t; applyXf(parts.get(mo)!, t); markMods(); refreshStatus(); toast(`Đã sao ${PART_LABEL[sel]} → ${PART_LABEL[mo]} (đối xứng)`, "ok"); };
+$("reset-part").onclick = () => { if (!sel) return; pushHistory(); commit(sel, clone(IDENT)); if (opt.mirror && MIRROR_OF[sel]) commit(MIRROR_OF[sel], clone(IDENT)); toast(tr("Đã đặt lại bộ phận")); };
+$("reset-all").onclick = () => { pushHistory(); rig[cur] = {}; for (const e of parts.values()) applyXf(e, IDENT); fillInspector(); markMods(); refreshStatus(); toast(tr("Đã đặt lại cả thú")); };
+$("copy-lr").onclick = () => { const mo = sel ? MIRROR_OF[sel] : undefined; const e = sel ? parts.get(sel) : undefined; if (!sel || !mo || !e) { toast(tr("Bộ phận này không có bên đối diện"), "bad"); return; } pushHistory(); const t = mirrorXf(readXf(e)); rig[cur][mo] = t; applyXf(parts.get(mo)!, t); markMods(); refreshStatus(); toast(`Đã sao ${PART_LABEL[sel]} → ${PART_LABEL[mo]} (đối xứng)`, "ok"); };
 
 async function save() {
   const out = cleaned(rig); const body = JSON.stringify(out, null, 1) + "\n";
@@ -251,8 +253,8 @@ async function save() {
       if (!r2.ok) throw new Error(await r2.text());
       savedTuneStr = JSON.stringify(ct);
     }
-    refreshStatus(); toast("Đã lưu (rig.json + anim.json) — tải lại game để thấy", "ok");
-  } catch (e) { toast("Không ghi được file (không chạy dev server?) → đã tải về rig.json, hãy chép vào public/assets/animals/", "bad"); download(); console.warn(e); }
+    refreshStatus(); toast(tr("Đã lưu (rig.json + anim.json) — tải lại game để thấy"), "ok");
+  } catch (e) { toast(tr("Không ghi được file (không chạy dev server?) → đã tải về rig.json, hãy chép vào public/assets/animals/"), "bad"); download(); console.warn(e); }
 }
 function download() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(cleaned(rig), null, 1) + "\n"], { type: "application/json" })); a.download = "rig.json"; a.click(); URL.revokeObjectURL(a.href);
@@ -292,18 +294,18 @@ $("cp-all").onclick = () => { animalIds.forEach((i) => i !== cur && picked.add(i
 $("cp-none").onclick = () => { picked.clear(); buildCopyList(); };
 document.querySelectorAll<HTMLElement>("#scope button").forEach((b) => (b.onclick = () => { scope = b.dataset.s as "part" | "all"; document.querySelectorAll("#scope button").forEach((x) => x.classList.toggle("on", x === b)); }));
 $("cp-ok").onclick = () => {
-  if (!picked.size) { toast("Chưa chọn thú nào", "bad"); return; }
+  if (!picked.size) { toast(tr("Chưa chọn thú nào"), "bad"); return; }
   if (animOn) { // sao chép thông số animation (anim.json) sang thú khác
     const src = tune[cur];
     if (scope === "part") {
       const nm = clipName(), ct = src?.clip?.[nm];
-      if (!nm) { toast("Chưa chọn clip", "bad"); return; }
-      if (isDefaultClip(ct)) { closeCopy(); toast("Clip này chưa chỉnh gì nên không có gì để sao chép", "bad"); return; }
+      if (!nm) { toast(tr("Chưa chọn clip"), "bad"); return; }
+      if (isDefaultClip(ct)) { closeCopy(); toast(tr("Clip này chưa chỉnh gì nên không có gì để sao chép"), "bad"); return; }
       pushTune();
     for (const id of picked) { const t = (tune[id] ??= DEFAULT_TUNE()); (t.clip ??= {})[nm] = clone(ct!); }
       closeCopy(); refreshStatus(); toast(`Đã chép clip ${nm.replace(/_/g, " ")} sang ${picked.size} thú — bấm Lưu`, "ok");
     } else {
-      if (isDefaultTune(src)) { closeCopy(); toast("Thú này chưa chỉnh animation nên không có gì để sao chép", "bad"); return; }
+      if (isDefaultTune(src)) { closeCopy(); toast(tr("Thú này chưa chỉnh animation nên không có gì để sao chép"), "bad"); return; }
       pushTune();
     for (const id of picked) tune[id] = clone(src!);
       closeCopy(); refreshStatus(); toast(`Đã chép toàn bộ animation sang ${picked.size} thú — bấm Lưu`, "ok");
@@ -311,9 +313,9 @@ $("cp-ok").onclick = () => {
     return;
   }
   const names = scope === "all" ? [...parts.keys()] : sel ? [sel, ...(opt.mirror && MIRROR_OF[sel] && parts.has(MIRROR_OF[sel]) ? [MIRROR_OF[sel]] : [])] : [];
-  if (!names.length) { toast("Chưa chọn bộ phận", "bad"); return; }
+  if (!names.length) { toast(tr("Chưa chọn bộ phận"), "bad"); return; }
   const diff = names.filter((n) => !isIdent(rig[cur]?.[n]));
-  if (!diff.length) { closeCopy(); toast("Bộ phận này chưa chỉnh gì (đang mặc định) nên không có gì để sao chép", "bad"); return; }
+  if (!diff.length) { closeCopy(); toast(tr("Bộ phận này chưa chỉnh gì (đang mặc định) nên không có gì để sao chép"), "bad"); return; }
   pushHistory();
   for (const id of picked) { rig[id] ??= {}; for (const n of names) { const t = rig[cur]?.[n]; if (t && !isIdent(t)) rig[id][n] = clone(t); else delete rig[id][n]; } }
   const n = picked.size, first = [...picked][0];
@@ -391,9 +393,9 @@ let animG: GLTF | null = null, tune: AnimTuneData = {}, savedTuneStr = "{}", piv
 let tuneUndo: string[] = [], tuneRedo: string[] = [];
 const pushTune = () => { tuneUndo.push(JSON.stringify(tune)); if (tuneUndo.length > 200) tuneUndo.shift(); tuneRedo = []; refreshStatus(); };
 function tuneHist(from: string[], to: string[]) {
-  if (!from.length) { toast("Không còn bước nào", "bad"); return; }
+  if (!from.length) { toast(tr("Không còn bước nào"), "bad"); return; }
   to.push(JSON.stringify(tune)); tune = JSON.parse(from.pop()!) as AnimTuneData;
-  buildTunePanel(); retune(); toast("Đã hoàn tác/làm lại chỉnh animation");
+  buildTunePanel(); retune(); toast(tr("Đã hoàn tác/làm lại chỉnh animation"));
 }
 const tuneNow = (): AnimTune => (tune[cur] ??= DEFAULT_TUNE());
 const cleanTune = (d: AnimTuneData): AnimTuneData => { const o: AnimTuneData = {}; for (const [k, t] of Object.entries(d)) if (!isDefaultTune(t)) o[k] = t; return o; };
@@ -415,7 +417,7 @@ async function loadAnimModel() {
   disposeAnim(); $("clips").innerHTML = ""; animG = null;
   const id = cur;
   let g: GLTF;
-  try { g = await gltf.loadAsync(`/models/${id}.glb?t=${Date.now()}`); } catch { toast("Thú này chưa có bản gắn xương", "bad"); return; }
+  try { g = await gltf.loadAsync(`/models/${id}.glb?t=${Date.now()}`); } catch { toast(tr("Thú này chưa có bản gắn xương"), "bad"); return; }
   if (!animOn || cur !== id) return;
   animG = g;
   const box = $("clips");
@@ -451,7 +453,12 @@ function upsertKey(c: ClipTune, ch: Chan, u: number, v: [number, number, number]
   const ks = ((c.keys ??= {})[ch] ??= []); const k = ks.find((x) => Math.abs(x.t - u) < 0.02);
   if (k) k.v = v; else { ks.push({ t: +u.toFixed(4), v }); ks.sort((a, b) => a.t - b.t); }
 }
-function pauseAnim() { playing = false; $("a-play").textContent = "▶"; if (anim?.act) anim.act.paused = true; }
+function showPlayback() {
+  const button = $("a-play");
+  button.innerHTML = icon(playing ? "x" : "play", 18);
+  button.setAttribute("aria-pressed", String(playing));
+}
+function pauseAnim() { playing = false; showPlayback(); if (anim?.act) anim.act.paused = true; }
 function markClips() {
   document.querySelectorAll<HTMLElement>("#clips .part").forEach((el) => el.classList.toggle("mod", !isDefaultClip(tune[cur]?.clip?.[el.dataset.clip!])));
 }
@@ -461,7 +468,7 @@ function buildTunePanel() {
   const mk = (cls: string, text: string, on: boolean, fn: () => void) => { const c = document.createElement("div"); c.className = `${cls}${on ? " sel" : ""}`; c.textContent = text; c.onclick = fn; return c; };
   const sc = document.createElement("div"); sc.className = "chips"; sc.style.marginTop = "0";
   sc.append(mk("an", "Clip này", tuneScope === "clip", () => { tuneScope = "clip"; buildTunePanel(); }), mk("an", "Cả thú", tuneScope === "all", () => { tuneScope = "all"; buildTunePanel(); }));
-  sc.title = "Chỉnh riêng clip đang chọn / chỉnh chung mọi clip của thú";
+  sc.title = tr("Chỉnh riêng clip đang chọn / chỉnh chung mọi clip của thú");
   box.appendChild(sc);
   for (const row of TROWS) {
     const r = document.createElement("div"); r.className = "tr";
@@ -498,9 +505,9 @@ function buildTunePanel() {
       if (c.keys?.[offKey]?.length) upsertKey(c, offKey, curU(), val); else if (isPos(offKey)) (c.pos ??= {})[offKey as "body" | "foot"] = val; else (c.off ??= {})[offKey as "hips"] = val;
     }, isPos(offKey) ? 0.01 : 1, isPos(offKey) ? 3 : 1));
     const kr = document.createElement("div"); kr.className = "keys";
-    const add = document.createElement("button"); add.className = "ib sm txt on"; add.textContent = "◆"; add.title = "Thêm key tại thời điểm đang xem (giữ giá trị hiện tại)";
+    const add = document.createElement("button"); add.className = "ib sm txt on"; add.textContent = "◆"; add.title = tr("Thêm key tại thời điểm đang xem (giữ giá trị hiện tại)");
     add.onclick = () => { pauseAnim(); pushTune(); const c = ct(); upsertKey(c, offKey, curU(), chanAt(c, offKey, curU())); buildTunePanel(); retune(); };
-    const del = document.createElement("button"); del.className = "ib sm txt"; del.textContent = "◇"; del.title = "Xoá key gần thời điểm đang xem";
+    const del = document.createElement("button"); del.className = "ib sm txt"; del.textContent = "◇"; del.title = tr("Xoá key gần thời điểm đang xem");
     del.onclick = () => { const c = ct(), ks = c.keys?.[offKey]; if (!ks?.length) return; pushTune(); const u = curU(); let bi = 0; ks.forEach((k, i) => { if (Math.abs(k.t - u) < Math.abs(ks[bi].t - u)) bi = i; }); ks.splice(bi, 1); buildTunePanel(); retune(); };
     kr.append(add, del);
     const dur = anim?.act?.getClip().duration ?? 1;
@@ -532,11 +539,11 @@ function setAnimMode(on: boolean) {
   if (on) { void loadAnimModel(); } else { disposeAnim(); select(sel ?? (parts.has("head") ? "head" : null)); }
 }
 $("m-anim").onclick = () => setAnimMode(!animOn);
-$("a-play").onclick = () => { playing = !playing; $("a-play").textContent = playing ? "❚❚" : "▶"; if (anim?.act) anim.act.paused = !playing; };
+$("a-play").onclick = () => { playing = !playing; showPlayback(); if (anim?.act) anim.act.paused = !playing; };
 $("a-speed").onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $("a-speed").textContent = `${speed}×`; };
 $("a-t").addEventListener("input", () => {
   if (!anim?.act) return;
-  playing = false; $("a-play").textContent = "▶"; anim.act.paused = true;
+  pauseAnim();
   anim.act.time = (+($("a-t") as HTMLInputElement).value / 1000) * anim.act.getClip().duration; anim.mixer.update(0);
   if (tuneScope === "clip" && document.activeElement?.id === "a-t") buildTunePanel();
 });
@@ -601,6 +608,7 @@ function tickAnim() {
 }
 
 (async function init() {
+  initI18n(false);
   hydrateIcons(document);
   document.querySelectorAll<HTMLElement>("i[data-i]").forEach((el) => { el.style.setProperty("--i", `url(/assets/icons/${el.dataset.i}.png)`); el.style.width = el.style.height = "20px"; el.style.color = "#6c6f8c"; });
   try { rig = (await fetch(`/assets/animals/rig.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {}))) as RigData; } catch { rig = {}; }

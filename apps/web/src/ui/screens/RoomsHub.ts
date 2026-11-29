@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, MAPS, TEAM_COLORS, type LiveInfo, type ModeId, type RoomInfo, type S2C, type Visibility } from "@bb/shared";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost } from "../dom";
@@ -46,7 +47,7 @@ async function createRoomFromDraft() {
   if (!name) return;
   const host = uiHost();
   if (draft.visibility === "private" && (draft.password.length < 4 || draft.password.length > 20)) {
-    return host.toast("Phòng private cần mật khẩu 4–20 ký tự", "warn");
+    return host.toast(tr("Phòng private cần mật khẩu 4–20 ký tự"), "warn");
   }
   host.setSpectator(false);
   host.send({
@@ -73,36 +74,36 @@ export function renderFind() {
     body.innerHTML = `
       <div class="create-grid">
         <div class="create-col create-card">
-          <h4 class="create-card-h">${icon("home", 16)}<span>Thông tin phòng</span></h4>
-          <div class="field"><label>Tên phòng</label><input id="rName" maxlength="24" placeholder="Phòng của ${esc(draft.name || "bạn")}" value="${esc(draft.roomName)}" /></div>
-          <div class="field"><label>Chế độ đấu</label>
+          <h4 class="create-card-h">${icon("home", 16)}<span>${tr("Thông tin phòng")}</span></h4>
+          <div class="field"><label>${tr("Tên phòng")}</label><input id="rName" maxlength="24" placeholder="${esc(tr("Phòng của") + " " + (draft.name || tr("bạn")))}" value="${esc(draft.roomName)}" /></div>
+          <div class="field"><label>${tr("Chế độ đấu")}</label>
             <div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((m) => `<button type="button" data-mode="${m}" class="${draft.mode === m ? "on" : ""}">${icon("users", 16)} ${m === "squad" ? "4v4 (2 đội)" : "Duo 4×2 (4 đội)"}</button>`).join("")}</div>
           </div>
-          <div class="field"><label>Quyền riêng tư</label>
+          <div class="field"><label>${tr("Quyền riêng tư")}</label>
             <div class="seg wide2">${(["public", "private"] as Visibility[]).map((v) => `<button type="button" data-vis="${v}" class="${draft.visibility === v ? "on" : ""}">${icon(v === "public" ? "globe" : "lock", 16)} ${v === "public" ? "Công khai" : "Riêng tư"}</button>`).join("")}</div>
           </div>
-          <div class="field ${draft.visibility === "private" ? "" : "hidden"}"><label>Mật khẩu phòng (4–20 ký tự)</label><input id="rPw" type="password" maxlength="20" autocomplete="off" placeholder="Nhập mật khẩu…" value="${esc(draft.password)}" /></div>
+          <div class="field ${draft.visibility === "private" ? "" : "hidden"}"><label>${tr("Mật khẩu phòng (4–20 ký tự)")}</label><input id="rPw" type="password" maxlength="20" autocomplete="off" placeholder="${tr("Nhập mật khẩu…")}" value="${esc(draft.password)}" /></div>
         </div>
         <div class="create-col create-card">
-          <h4 class="create-card-h">${icon("gear", 16)}<span>Luật chơi & Nhân vật</span></h4>
+          <h4 class="create-card-h">${icon("gear", 16)}<span>${tr("Luật chơi & Nhân vật")}</span></h4>
           <div class="create-beast-card">
             <img class="create-beast-av" src="${animalThumb(draft.animal, 0)}" alt="" draggable="false" />
             <div class="create-beast-meta">
-              <small>Thú đang chọn</small>
+              <small>${tr("Thú đang chọn")}</small>
               <b>${esc(curAnimal.name)}</b>
               <span class="small">${esc(curAnimal.role)}</span>
             </div>
-            <button type="button" id="rPickBeast">${icon("skin", 15)}Đổi Thú</button>
+            <button type="button" id="rPickBeast">${icon("skin", 15)}${tr("Đổi Thú")}</button>
           </div>
           ${stepperHtml("createDur", "Thời gian trận", durLabel)}
           <div class="toggle-row">
-            <label class="chk"><input type="checkbox" id="rBots" ${draft.bots ? "checked" : ""} /> Tự điền Bot</label>
-            <label class="chk"><input type="checkbox" id="rNight" ${draft.night ? "checked" : ""} /> Ban đêm</label>
+            <label class="chk"><input type="checkbox" id="rBots" ${draft.bots ? "checked" : ""} /> ${tr("Tự điền Bot")}</label>
+            <label class="chk"><input type="checkbox" id="rNight" ${draft.night ? "checked" : ""} /> ${tr("Ban đêm")}</label>
           </div>
-          <div class="create-map-note">${icon("map", 15)}<span>Bản đồ sẽ được chọn & bình chọn trong phòng chờ</span></div>
+          <div class="create-map-note">${icon("map", 15)}<span>${tr("Bản đồ sẽ được chọn & bình chọn trong phòng chờ")}</span></div>
         </div>
       </div>`;
-    foot.innerHTML = `<button type="button" id="btnDoCreate" class="primary create-go-btn">${icon("home", 18)}Tạo phòng ngay</button>`;
+    foot.innerHTML = `<button type="button" id="btnDoCreate" class="primary create-go-btn">${icon("home", 18)}${tr("Tạo phòng ngay")}</button>`;
     body.querySelector<HTMLInputElement>("#rName")!.addEventListener("input", (e) => { draft.roomName = (e.target as HTMLInputElement).value; saveDraft(); });
     body.querySelector<HTMLInputElement>("#rPw")!.addEventListener("input", (e) => { draft.password = (e.target as HTMLInputElement).value; });
     body.querySelector<HTMLInputElement>("#rBots")!.addEventListener("change", (e) => { draft.bots = (e.target as HTMLInputElement).checked; saveDraft(); });
@@ -119,12 +120,12 @@ export function renderFind() {
   if (tab === "code") {
     body.innerHTML = `
       <div class="code-panel">
-        <h3>Nhập mã phòng 6 ký tự</h3>
-        <p class="small">Xin mã từ chủ phòng để vào chơi cùng hoặc xem trực tiếp.</p>
+        <h3>${tr("Nhập mã phòng 6 ký tự")}</h3>
+        <p class="small">${tr("Xin mã từ chủ phòng để vào chơi cùng hoặc xem trực tiếp.")}</p>
         <div class="codebox">
-          <input id="fCode" maxlength="6" placeholder="VD: A1B2C3" />
-          <button id="fJoin" class="primary">${icon("play", 16)}Vào phòng</button>
-          <button id="fSpec">${icon("eye", 16)}Xem trận</button>
+          <input id="fCode" maxlength="6" placeholder="${tr("VD: A1B2C3")}" />
+          <button id="fJoin" class="primary">${icon("play", 16)}${tr("Vào phòng")}</button>
+          <button id="fSpec">${icon("eye", 16)}${tr("Xem trận")}</button>
         </div>
       </div>`;
     const ci = body.querySelector<HTMLInputElement>("#fCode")!;
@@ -139,17 +140,17 @@ export function renderFind() {
   body.innerHTML = `
     <div class="scope-bar">
       <div class="seg scope-seg">
-        <button type="button" data-scope="public" class="${roomScope === "public" ? "on" : ""}">${icon("globe", 15)}Public (${rooms.public.length})</button>
-        <button type="button" data-scope="lan" class="${roomScope === "lan" ? "on" : ""}">${icon("wifi", 15)}Cùng mạng LAN (${rooms.lan.length})</button>
+        <button type="button" data-scope="public" class="${roomScope === "public" ? "on" : ""}">${icon("globe", 15)}${tr("Công khai")} (${rooms.public.length})</button>
+        <button type="button" data-scope="lan" class="${roomScope === "lan" ? "on" : ""}">${icon("wifi", 15)}${tr("Cùng mạng LAN")} (${rooms.lan.length})</button>
       </div>
-      <button type="button" id="goCreateShortcut" class="primary">${icon("plus", 16)}Tạo phòng</button>
+      <button type="button" id="goCreateShortcut" class="primary">${icon("plus", 16)}${tr("Tạo phòng")}</button>
     </div>
     ${list.length ? list.map((r) => `<div class="room">
         ${r.map === "random" ? `<div class="mini dice">${icon("dice", 24)}</div>` : `<img class="mini" src="${mapThumb(r.map)}" alt="" />`}
-        <div class="rinfo"><b>${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b><small>Host: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${r.map === "random" ? "Ngẫu nhiên" : esc(MAPS[r.map].name)}</small></div>
+        <div class="rinfo"><b>${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b><small>${tr("Host")}: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${r.map === "random" ? "Ngẫu nhiên" : esc(MAPS[r.map].name)}</small></div>
         <span class="cnt">${r.humans}/${r.maxHumans}</span><span class="state ${r.state}">${r.state === "lobby" ? "Đang chờ" : "Đang chơi"}</span>
-        ${r.state === "lobby" ? `<button class="primary" data-join="${r.code}" data-locked="${r.locked ? 1 : 0}" ${r.humans >= r.maxHumans ? "disabled" : ""}>Vào</button>` : `<button data-spec="${r.code}">Xem</button>`}</div>`).join("")
-      : `<div class="empty-box"><p class="empty">${roomScope === "public" ? "Chưa có phòng nào đang mở" : "Không tìm thấy phòng cùng mạng LAN"}</p><button type="button" id="emptyCreate" class="primary">${icon("plus", 16)}Tạo phòng đầu tiên</button></div>`}`;
+        ${r.state === "lobby" ? `<button class="primary" data-join="${r.code}" data-locked="${r.locked ? 1 : 0}" ${r.humans >= r.maxHumans ? "disabled" : ""}>${tr("Vào")}</button>` : `<button data-spec="${r.code}">${tr("Xem")}</button>`}</div>`).join("")
+      : `<div class="empty-box"><p class="empty">${roomScope === "public" ? "Chưa có phòng nào đang mở" : "Không tìm thấy phòng cùng mạng LAN"}</p><button type="button" id="emptyCreate" class="primary">${icon("plus", 16)}${tr("Tạo phòng đầu tiên")}</button></div>`}`;
   body.querySelectorAll<HTMLElement>("[data-scope]").forEach((b) => b.addEventListener("click", () => { roomScope = b.dataset.scope as "public" | "lan"; renderFind(); }));
   body.querySelector("#goCreateShortcut")?.addEventListener("click", () => { tab = "create"; renderFind(); });
   body.querySelector("#emptyCreate")?.addEventListener("click", () => { tab = "create"; renderFind(); });
@@ -174,13 +175,13 @@ const mmss = (s: number) => s < 0 ? "∞" : `${Math.floor(s / 60)}:${String(s % 
 function liveCard(r: LiveInfo, featured: boolean) {
   const hype = Math.min(100, Math.round((r.hype / Math.max(1, r.hypeMax)) * 100));
   return `<article class="lcard ${featured ? "feat" : ""}">
-    <div class="lthumb"><img src="${mapThumb(r.map)}" alt="" /><span class="ltime">${icon("clock", 12)} ${mmss(r.timeLeft)}</span>${featured ? `<span class="lbadge">${icon("star", 12)}Nổi bật</span>` : ""}</div>
+    <div class="lthumb"><img src="${mapThumb(r.map)}" alt="" /><span class="ltime">${icon("clock", 12)} ${mmss(r.timeLeft)}</span>${featured ? `<span class="lbadge">${icon("star", 12)}${tr("Nổi bật")}</span>` : ""}</div>
     <div class="lbody">
       <b class="lname">${esc(r.name)}${r.locked ? icon("lock", 14) : ""}</b>
-      <small class="lmeta">Host: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${esc(MAPS[r.map].name)}</small>
+      <small class="lmeta">${tr("Host")}: ${esc(r.host)} · ${r.mode === "squad" ? "4v4" : "Duo 4×2"} · ${esc(MAPS[r.map].name)}</small>
       <div class="lscore">${r.banks.map((b, t) => `<span style="--c:${TEAM_COLORS[t]}">${icon("coin", 12)}${b}</span>`).join("")}</div>
-      <div class="lhype" title="Hype"><i style="width:${hype}%"></i></div>
-      <div class="lfoot"><span class="cnt">${icon("eye", 14)} ${r.viewers}</span><span class="state ${r.donate ? "lobby" : "playing"}">${r.donate ? "Có donate" : "Không donate"}</span><button class="primary" data-watch="${r.code}">Xem</button></div>
+      <div class="lhype" title="${tr("Hype")}"><i style="width:${hype}%"></i></div>
+      <div class="lfoot"><span class="cnt">${icon("eye", 14)} ${r.viewers}</span><span class="state ${r.donate ? "lobby" : "playing"}">${r.donate ? "Có donate" : "Không donate"}</span><button class="primary" data-watch="${r.code}">${tr("Xem")}</button></div>
     </div></article>`;
 }
 
@@ -190,7 +191,7 @@ export function renderLive() {
   const list = live.filter((r) => liveTab === "all" || (liveTab === "don" ? r.donate : r.timeLeft >= 0 && r.timeLeft <= 60));
   const viewers = live.reduce((n, r) => n + r.viewers, 0);
   body.innerHTML = list.length
-    ? `<div class="lsum"><span>${icon("play", 14)} ${live.length} trận</span><span>${icon("eye", 14)} ${viewers} khán giả</span></div>
+    ? `<div class="lsum"><span>${icon("play", 14)} ${tr(`${live.length} trận`)}</span><span>${icon("eye", 14)} ${tr(`${viewers} khán giả`)}</span></div>
        <div class="lgrid">${list.map((r, i) => liveCard(r, i === 0 && liveTab === "all" && list.length > 1)).join("")}</div>`
     : `<p class="empty">${liveTab === "all" ? "Chưa có trận nào đang diễn ra" : "Không có trận phù hợp"}</p>`;
   body.querySelectorAll<HTMLElement>("[data-watch]").forEach((b) =>

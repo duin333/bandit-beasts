@@ -13,7 +13,7 @@ const DICT = new Map<string, string[]>();
 const EMOJI_LEAD = /^[\s\p{Extended_Pictographic}\uFE0F\u200D]+/u;
 for (const line of RAW.split("\n")) {
   const p = line.split(" | ").map((x) => x.trim());
-  if (p.length >= 5 && p[0]) {
+  if (p.length >= 2 && p[0]) {
     const vals = p.slice(1, 5);
     DICT.set(p[0], vals);
     // Nếu key có emoji/ký hiệu mở đầu (vd "✔ Đã nhận thưởng"), đăng ký thêm bản đã bỏ emoji để khớp với trSlow()
@@ -25,7 +25,13 @@ for (const line of RAW.split("\n")) {
 }
 
 const KEY = "bb.lang";
+function urlLang(): Lang | null {
+  const selected = new URLSearchParams(location.search).get("lang");
+  return LANGS.some(x => x.id === selected) ? selected as Lang : null;
+}
 function detect(): Lang {
+  const fromUrl = urlLang();
+  if (fromUrl) return fromUrl;
   const saved = localStorage.getItem(KEY) as Lang | null;
   if (saved && LANGS.some((l) => l.id === saved)) return saved;
   const n = (navigator.language || "vi").toLowerCase();
@@ -36,6 +42,15 @@ export const getLang = () => lang;
 
 // Chuỗi có tham số: regex trên bản gốc → mẫu theo ngôn ngữ ({1} = nhóm bắt đã dịch)
 const PATTERNS: [RegExp, [string, string, string, string]][] = [
+  [/^Cổ vũ (Đỏ|Xanh|Vàng|Lục)$/, ["Cheer {1}", "为{1}助威", "{1}を応援", "{1} 응원"]],
+  [/^Còn (\d+) suất( · \d+s)?$/, ["{1} slots left{2}", "剩余 {1} 个名额{2}", "残り{1}枠{2}", "{1}자리 남음{2}"]],
+  [/^Đang vào phòng ([A-Z0-9]+)…$/, ["Joining room {1}…", "正在加入房间 {1}…", "ルーム {1} に参加中…", "방 {1} 입장 중…"]],
+  [/^Đã vào phòng ([A-Z0-9]+)$/, ["Joined room {1}", "已加入房间 {1}", "ルーム {1} に参加しました", "방 {1}에 입장했습니다"]],
+  [/^Ví: (.+)$/, ["Wallet: {1}", "钱包：{1}", "ウォレット：{1}", "지갑: {1}"]],
+  [/^Hàng đợi: (\d+) · Chờ: (\d+)s$/, ["Queue: {1} · Wait: {2}s", "队列：{1} · 等待：{2}s", "キュー：{1}・待機：{2}秒", "대기열: {1} · 대기: {2}초"]],
+  [/^Đã rút ([\d.]+) SOL ·$/, ["Withdrew {1} SOL ·", "已提取 {1} SOL ·", "{1} SOL を出金しました ·", "{1} SOL 출금 완료 ·"]],
+  [/^(.+) · Có thể rút: ([\d.]+) SOL · Donate: ([\d.]+) SOL · Hoa hồng: ([\d.]+) SOL · (\d+) lượt giới thiệu$/, ["{1} · Available: {2} SOL · Donations: {3} SOL · Commission: {4} SOL · {5} referrals", "{1} · 可提取：{2} SOL · 打赏：{3} SOL · 佣金：{4} SOL · {5} 次推荐", "{1} · 出金可能：{2} SOL · ドネート：{3} SOL · 手数料：{4} SOL · 紹介 {5} 件", "{1} · 출금 가능: {2} SOL · 후원: {3} SOL · 수수료: {4} SOL · 추천 {5}건"]],
+  [/^Bước (\d+)\/(\d+) · (.+)$/, ["Step {1}/{2} · {3}", "步骤 {1}/{2} · {3}", "ステップ {1}/{2} · {3}", "단계 {1}/{2} · {3}"]],
   [/^Két đội (.+) có bị cướp trong (\d+) giây tới\?$/, ["Will team {1}'s vault be raided in the next {2} seconds?", "{1}队的金库会在接下来{2}秒内被抢吗？", "{1}チームの金庫は次の{2}秒以内に襲われる？", "{1} 팀 금고가 앞으로 {2}초 안에 털릴까요?"]],
   [/^(.+) \(đội (.+)\) hạ gục kẻ bị treo thưởng! Thùng vũ khí rơi xuống$/, ["{1} (team {2}) took down the bounty target! A weapon crate dropped", "{1}（{2}队）击倒了悬赏目标！武器箱掉落", "{1}（{2}チーム）が賞金首を倒した！武器クレートが落下", "{1}({2}팀)이(가) 현상금 대상을 쓰러뜨렸습니다! 무기 상자가 떨어졌습니다"]],
   [/^(.+) treo thưởng (.+)! Ai hạ gục sẽ nhận vương miện$/, ["{1} put a bounty on {2}! Whoever takes them down gets the crown", "{1} 悬赏 {2}！击倒者获得王冠", "{1}が{2}に懸賞！倒した人が王冠を獲得", "{1}님이 {2}에게 현상금을 걸었습니다! 쓰러뜨리면 왕관을 받습니다"]],
@@ -172,12 +187,17 @@ const PATTERNS: [RegExp, [string, string, string, string]][] = [
 
 const idx = () => (lang === "vi" ? -1 : IDX[lang]);
 const memo = new Map<string, string>(); let memoLang = "";
+const renderedCopy = new Map<string, string>();
 /** C1: dịch có nhớ đệm (HUD cập nhật liên tục lặp lại cùng chuỗi) + bỏ qua nhanh chuỗi không có chữ (số, giờ, ký hiệu) */
 export function tr(vi: string): string {
   const i = idx(); if (i < 0) return vi;
   if (memoLang !== lang) { memo.clear(); memoLang = lang; }
   const c = memo.get(vi); if (c !== undefined) return c;
   const out = trSlow(vi, i);
+  if (out !== vi) {
+    if (renderedCopy.size >= 4096) renderedCopy.clear();
+    renderedCopy.set(out.trim(), vi.trim());
+  }
   if (memo.size > 4000) memo.clear();
   memo.set(vi, out);
   return out;
@@ -200,22 +220,28 @@ const attrState = new WeakMap<Element, Record<string, { orig: string; out: strin
 const SKIP = new Set(["SCRIPT", "STYLE", "CANVAS", "TEXTAREA"]);
 
 function doText(n: Text) {
+  if (n.parentElement?.closest("[data-no-i18n]")) return;
   const st = textState.get(n);
-  const orig = st && n.data === st.out ? st.orig : n.data;
+  const orig = st && n.data === st.out ? st.orig : restoreCopy(n.data);
   const out = tr(orig);
   textState.set(n, { orig, out });
   if (n.data !== out) n.data = out;
 }
 function doAttrs(el: Element) {
+  if (el.closest("[data-no-i18n]")) return;
   const rec = attrState.get(el) ?? {}; attrState.set(el, rec);
   for (const a of ATTRS) {
     const v = el.getAttribute(a); if (v === null) continue;
     const st = rec[a];
-    const orig = st && v === st.out ? st.orig : v;
+    const orig = st && v === st.out ? st.orig : restoreCopy(v);
     const out = tr(orig);
     rec[a] = { orig, out };
     if (v !== out) el.setAttribute(a, out);
   }
+}
+function restoreCopy(value: string) {
+  const key = renderedCopy.get(value.trim());
+  return key ? value.replace(value.trim(), key) : value;
 }
 function walk(root: Node) {
   if (root.nodeType === 3) { doText(root as Text); return; }
@@ -241,10 +267,16 @@ function start() {
 }
 function observe() { obs?.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS }); }
 
+function translateDocument() {
+  const title = document.querySelector("title");
+  if (title) walk(title);
+  walk(document.body);
+}
+
 export function setLang(l: Lang) {
   lang = l; localStorage.setItem(KEY, l);
   document.documentElement.lang = l;
-  obs?.disconnect(); walk(document.body); observe();
+  obs?.disconnect(); translateDocument(); observe();
   document.dispatchEvent(new CustomEvent("bb:lang", { detail: l }));
 }
 
@@ -273,10 +305,10 @@ function mountButton() {
   render();
 }
 
-export function initI18n() {
+export function initI18n(showLanguageControl = true) {
   document.documentElement.lang = lang;
-  mountButton();
-  walk(document.body);
+  if (showLanguageControl) mountButton();
+  translateDocument();
   start();
 }
 

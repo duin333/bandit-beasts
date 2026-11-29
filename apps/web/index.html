@@ -38,7 +38,7 @@
         <button id="hubProfile" type="button" class="hub-prof" data-go="profileScr" aria-label="Hồ sơ người chơi">
           <img id="hubAvatar" class="hub-av" src="" alt="" draggable="false" />
           <div class="hub-pinfo">
-            <b id="hubName">Người chơi</b>
+            <b id="hubName"><span id="hubNameText">Người chơi</span></b>
             <div class="hub-prog-row"><span id="hubLv" class="hub-lv">Lv.1</span><span id="hubCoins" class="hub-coins">0 Xu</span></div>
           </div>
           <span class="hub-pedit" data-icon="user" data-icon-size="16"></span>
@@ -319,7 +319,7 @@
       <canvas id="minimap" width="160" height="160"></canvas>
       <button id="skillBtn" type="button" class="skill-btn hidden" aria-label="Kỹ năng đặc trưng">
         <span class="sk-ring" aria-hidden="true"></span>
-        <span class="sk-ic" id="skIcon">⚡</span>
+        <span class="sk-ic" id="skIcon" data-icon="power"></span>
         <span class="sk-cd" id="skCd"></span>
         <span class="sk-key" id="skKey">F</span>
         <span class="sk-name" id="skName"></span>
@@ -357,7 +357,7 @@
     </div>
 
     <div id="toasts"></div>
-    <div id="pwaBanner" class="hidden" role="status"></div>
+    <div id="pwaBanner" class="k-panel hidden" role="status"></div>
     <div id="netstats" class="hidden"></div>
     <div id="rotateHint" data-icon="return" data-icon-size="48">Xoay ngang điện thoại để chơi</div>
 
@@ -380,6 +380,10 @@
       <div class="flow">
         <h2 id="endTitle" class="end-title"></h2>
         <div id="endBanks" class="teams"></div>
+        <section id="funAwards" class="hidden" aria-labelledby="funAwardsTitle">
+          <h3 id="funAwardsTitle">Danh Hiệu Tấu Hài</h3>
+          <ul></ul>
+        </section>
         <p class="sub" id="endParty"></p>
         <p class="sub" id="endSeed"></p>
         <div id="mapVote" class="mapvote hidden"></div>

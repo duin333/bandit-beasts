@@ -5,6 +5,7 @@ import { addStat } from "../../state/loadout";
 import { grantReward } from "../../state/progression";
 import { uiHost } from "../dom";
 import { icon } from "../icons";
+import { tr } from "../../i18n/i18n";
 import { refreshHub } from "./HomeHub";
 
 const jr = <T>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "null") ?? d; } catch { return d; } };
@@ -62,8 +63,8 @@ function chBlock(title: string, scope: "day" | "week", key: string, cnt: ChCount
     const got = claimed.has(ck);
     const act = done
       ? (got
-          ? `<span class="ch-got">${icon("check", 13)} Đã nhận</span>`
-          : `<button type="button" class="primary ch-claim" data-claim="${ck}" data-coins="${rw.coins}" data-xp="${rw.xp}">Nhận thưởng</button>`)
+          ? `<span class="ch-got">${icon("check", 13)} ${tr("Đã nhận")}</span>`
+          : `<button type="button" class="primary ch-claim" data-claim="${ck}" data-coins="${rw.coins}" data-xp="${rw.xp}">${tr("Nhận thưởng")}</button>`)
       : `<span class="ch-prog">${v}/${c.n}</span>`;
     return `<div class="chrow ${done ? (got ? "claimed" : "done") : ""}">
       <div class="ch-main">
@@ -77,7 +78,7 @@ function chBlock(title: string, scope: "day" | "week", key: string, cnt: ChCount
       <div class="ch-act">${act}</div>
     </div>`;
   }).join("");
-  return `<section class="chblk"><div class="chblk-head"><h3>${icon(scope === "day" ? "star" : "trophy", 16)} ${title}</h3><span class="ch-reset">${icon("clock", 12)} <span data-tr>Làm mới sau</span> ${left}</span></div>${rows}</section>`;
+  return `<section class="chblk"><div class="chblk-head"><h3>${icon(scope === "day" ? "star" : "trophy", 16)} ${title}</h3><span class="ch-reset">${icon("clock", 12)} <span data-tr>${tr("Làm mới sau")}</span> ${left}</span></div>${rows}</section>`;
 }
 
 export function renderChallenges(el: HTMLElement) {
@@ -85,7 +86,7 @@ export function renderChallenges(el: HTMLElement) {
   prog = rollProg(prog, now);
   el.innerHTML = chBlock("Thử thách ngày", "day", prog.dayKey, prog.d, resetIn(msToNextDay(now)))
     + chBlock("Thử thách tuần", "week", prog.weekKey, prog.w, resetIn(msToNextWeek(now)))
-    + `<p class="small" data-tr>Hoàn thành thử thách để nhận Xu mua thú, EXP lên cấp và mở khóa khung tên "Thử Thách".</p>`;
+    + `<p class="small" data-tr>${tr("Hoàn thành thử thách để nhận Xu mua thú, EXP lên cấp và mở khóa khung tên \"Thử Thách\".")}</p>`;
   el.querySelectorAll<HTMLButtonElement>("[data-claim]").forEach((b) =>
     b.addEventListener("click", () => {
       const ck = b.dataset.claim!;
@@ -110,14 +111,14 @@ export function renderAlbum(el: HTMLElement) {
     const ck = `alb:ms:${m.n}`;
     const ok = seenCnt >= m.n, got = claimed.has(ck);
     return `<div class="alb-ms ${ok ? "ok" : ""} ${got ? "got" : ""}">
-      <b>${m.n} thú</b>
-      <small>+${m.coins} Xu · +${m.xp} EXP</small>
-      ${ok && !got ? `<button type="button" class="primary ch-claim" data-aclaim="${ck}" data-coins="${m.coins}" data-xp="${m.xp}">Nhận</button>` : got ? `<span class="ch-got">✔ Đã nhận</span>` : `<span class="alb-p">${seenCnt}/${m.n}</span>`}
+      <b>${tr(`${m.n} thú`)}</b>
+      <small>${tr(`+${m.coins} Xu`)} · +${m.xp} EXP</small>
+      ${ok && !got ? `<button type="button" class="primary ch-claim" data-aclaim="${ck}" data-coins="${m.coins}" data-xp="${m.xp}">${tr("Nhận")}</button>` : got ? `<span class="ch-got">${icon("check", 13)} ${tr("Đã nhận")}</span>` : `<span class="alb-p">${seenCnt}/${m.n}</span>`}
     </div>`;
   }).join("");
 
   el.innerHTML = `<div class="alb-head">
-      <div class="alb-sum"><b>Bộ sưu tập ra trận: ${seenCnt}/${all.length} thú</b><small>Thắng trận đầu với mỗi thú nhận thêm +50 Xu & +40 EXP</small></div>
+      <div class="alb-sum"><b>${tr(`Bộ sưu tập ra trận: ${seenCnt}/${all.length} thú`)}</b><small>${tr("Thắng trận đầu với mỗi thú nhận thêm +50 Xu & +40 EXP")}</small></div>
       <div class="alb-ms-row">${msHtml}</div>
     </div>
     <div class="album">` + all.map((id) => {
@@ -132,8 +133,8 @@ export function renderAlbum(el: HTMLElement) {
         ${seen
           ? `<span class="astat">${icon("gamepad", 13)} ${e.matches} · ${icon("trophy", 13)} ${e.wins} (${wr}%)</span>
              <span class="astat">${icon("coin", 13)} ${e.sold} · ${icon("fist", 13)} ${e.dazes}</span>
-             ${canClaimWin ? `<button type="button" class="primary ch-claim" data-aclaim="${wKey}" data-coins="50" data-xp="40">Nhận +50 Xu</button>` : winGot ? `<span class="ch-got">✔ Đã nhận thưởng</span>` : `<span class="astat">+50 Xu khi thắng</span>`}`
-          : `<span class="astat" data-tr>Chưa chơi · +50 Xu khi thắng</span>`}
+             ${canClaimWin ? `<button type="button" class="primary ch-claim" data-aclaim="${wKey}" data-coins="50" data-xp="40">${tr("Nhận +50 Xu")}</button>` : winGot ? `<span class="ch-got">${icon("check", 13)} ${tr("Đã nhận thưởng")}</span>` : `<span class="astat">${tr("+50 Xu khi thắng")}</span>`}`
+          : `<span class="astat" data-tr>${tr("Chưa chơi · +50 Xu khi thắng")}</span>`}
       </div>`;
     }).join("") + `</div>`;
 

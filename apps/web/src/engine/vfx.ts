@@ -8,13 +8,13 @@ export type FxShape =
   | "heart" | "bubble" | "leaf" | "star"
   | "snow" | "petal" | "smoke" | "flame"
   | "bolt" | "wisp" | "crystal" | "cyber"
-  | "crescent" | "halo" | "void" | "solar";
+  | "crescent" | "halo" | "void" | "solar" | "paw";
 
 const SHAPE_IDX: Record<FxShape, number> = {
   heart: 0, bubble: 1, leaf: 2, star: 3,
   snow: 4, petal: 5, smoke: 6, flame: 7,
   bolt: 8, wisp: 9, crystal: 10, cyber: 11,
-  crescent: 12, halo: 13, void: 14, solar: 15,
+  crescent: 12, halo: 13, void: 14, solar: 15, paw: 16,
 };
 
 let _atlasTex: THREE.CanvasTexture | null = null;
@@ -23,7 +23,7 @@ function getFxAtlas(): THREE.CanvasTexture {
   if (_atlasTex) return _atlasTex;
   const S = 128;
   const cv = document.createElement("canvas");
-  cv.width = S * 4; cv.height = S * 4;
+  cv.width = S * 4; cv.height = S * 5;
   const g = cv.getContext("2d")!;
   const cell = (idx: number, fn: (cx: number, cy: number, r: number) => void) => {
     const col = idx % 4, row = Math.floor(idx / 4);
@@ -287,6 +287,14 @@ function getFxAtlas(): THREE.CanvasTexture {
     g.lineWidth = 4; g.strokeStyle = "#ffffff"; g.stroke();
   });
 
+  cell(16, (cx, cy, r) => {
+    g.fillStyle = "#dedede";
+    g.beginPath(); g.ellipse(cx, cy + r * 0.3, r * 0.50, r * 0.39, 0, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 4; i++) {
+      const x = (-0.63 + i * 0.42) * r;
+      g.beginPath(); g.ellipse(cx + x, cy - r * 0.47 + Math.abs(x) * 0.28, r * 0.15, r * 0.23, x / r * 0.53, 0, Math.PI * 2); g.fill();
+    }
+  });
   _atlasTex = new THREE.CanvasTexture(cv);
   _atlasTex.colorSpace = THREE.SRGBColorSpace;
   _atlasTex.needsUpdate = true;
@@ -316,7 +324,14 @@ export class Vfx {
 
   shake = 0;
   private scale = 1;
+  private cosmeticBudget = 0;
   setScale(k: number) { this.scale = k; }
+  beginCosmeticFrame() { this.cosmeticBudget = this.lowQuality ? 22 : 52; }
+  cosmeticSprite(at: [number, number, number], shape: FxShape, color: string, opts: { life: number; size: number; up: number; rot?: number; flat?: boolean }) {
+    if (this.cosmeticBudget <= 0 || this.sAlive >= (this.lowQuality ? 150 : 320)) return;
+    this.cosmeticBudget--;
+    this.emitSprite(at, shape, color, 1, opts.flat ? 0 : 0.2, { ...opts, grav: 0 });
+  }
 
   constructor(scene: THREE.Scene, private lowQuality = false) {
     this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX);
@@ -355,12 +370,13 @@ export class Vfx {
           vec3 camUp    = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
           float c = cos(aMeta.y), s = sin(aMeta.y);
           vec2 rp = vec2(position.x * c - position.y * s, position.x * s + position.y * c) * aMeta.x;
-          vec3 wp = aPos + camRight * rp.x + camUp * rp.y;
+          bool onFloor = aMeta.w >= 32.0;
+          vec3 wp = aPos + (onFloor ? vec3(rp.x, 0.0, -rp.y) : camRight * rp.x + camUp * rp.y);
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
-          float idx = floor(aMeta.w + 0.5);
+          float idx = mod(floor(aMeta.w + 0.5), 32.0);
           float col = mod(idx, 4.0);
-          float row = 3.0 - floor(idx / 4.0);
-          vUv = (uv + vec2(col, row)) * 0.25;
+          float row = 4.0 - floor(idx / 4.0);
+          vUv = (uv + vec2(col, row)) * vec2(0.25, 0.20);
           vColor = aColor;
           vAlpha = aMeta.z;
         }
@@ -418,7 +434,7 @@ export class Vfx {
     color: string | number,
     n: number,
     speed = 1,
-    opts: { up?: number; grav?: number; life?: number; size?: number; spin?: number; sway?: number; rot?: number } = {},
+    opts: { up?: number; grav?: number; life?: number; size?: number; spin?: number; sway?: number; rot?: number; vx?: number; vz?: number; flat?: boolean } = {},
   ) {
     if (this.lowQuality) n = Math.ceil(n / 2);
     n = Math.max(1, Math.ceil(n * this.scale));
@@ -429,7 +445,7 @@ export class Vfx {
       p.pos.set(at[0], at[1], at[2]);
       const a = Math.random() * Math.PI * 2;
       const r = 0.25 + Math.random() * 0.75;
-      p.vel.set(Math.cos(a) * speed * r, (opts.up ?? 1.8) * (0.6 + Math.random() * 0.7), Math.sin(a) * speed * r);
+      p.vel.set((opts.vx ?? 0) + Math.cos(a) * speed * r, (opts.up ?? 1.8) * (0.6 + Math.random() * 0.7), (opts.vz ?? 0) + Math.sin(a) * speed * r);
       p.life = 0;
       p.max = (opts.life ?? 0.9) * (0.75 + Math.random() * 0.5);
       p.size = (opts.size ?? 0.42) * (0.78 + Math.random() * 0.45);
@@ -438,7 +454,7 @@ export class Vfx {
       p.spin = opts.spin ?? 0;
       p.sway = opts.sway ?? 0;
       p.ph = Math.random() * Math.PI * 2;
-      p.cell = cell;
+      p.cell = cell + (opts.flat ? 32 : 0);
       p.color.copy(c);
     }
   }

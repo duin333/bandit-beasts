@@ -9,50 +9,50 @@
   @font-face { font-family: 'Be Vietnam Pro'; src: local('Be Vietnam Pro'); }
   html, body { margin: 0; background: transparent; font: 700 20px 'Be Vietnam Pro', system-ui, sans-serif; color: #fff; text-shadow: 0 2px 0 #0008; overflow: hidden; }
   #ov { position: fixed; inset: 0; padding: 16px; display: grid; grid-template-columns: 360px 1fr 280px; gap: 16px; align-items: start; }
-  .card { color: #1b1d33; text-shadow: none; padding: 4px 8px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; }
-  .card h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .card { text-shadow: none; padding: 4px 8px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
   .bar { height: 22px; border-radius: 11px; background: #0003; overflow: hidden; box-shadow: inset 0 2px 0 #0003; } .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb703, #ff5d8f); transition: width .4s; }
   .q { margin-top: 8px; } .q .t { font-size: 15px; margin-bottom: 4px; } .opt { position: relative; height: 24px; border-radius: 8px; background: #0002; margin: 3px 0; overflow: hidden; font-size: 13px; }
   .opt u { position: absolute; inset: 0 auto 0 0; background: #1e9bd7aa; } .opt span { position: relative; padding: 0 8px; line-height: 24px; }
   .opt.win u { background: #1bb976cc; }
-  #feed { display: flex; flex-direction: column; align-items: center; gap: 8px; } .don { color: #1b1d33; text-shadow: none; padding: 4px 14px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; animation: in .4s; max-width: 90%; } .don small { display: block; font-weight: 600; font-size: 14px; }
+  #feed { display: flex; flex-direction: column; align-items: center; gap: 8px; } .don { text-shadow: none; padding: 4px 14px; animation: in .4s; max-width: 90%; } .don small { display: block; font-weight: 600; font-size: 14px; }
   @keyframes in { from { transform: translateY(-16px) scale(.9); opacity: 0; } }
-  #stream-drop { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100% - 32px)); padding: 12px 16px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; color: #1b1d33; text-shadow: none; }
+  #stream-drop { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100% - 32px)); padding: 12px 16px; text-shadow: none; }
   #stream-drop[hidden], #drop-link[hidden] { display: none; }
   #drop-title { margin: 0; font-size: 22px; }
   #drop-source { margin: 6px 0 12px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .drop-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 17px; }
   #drop-time { font-variant-numeric: tabular-nums; }
-  #drop-link { margin-left: auto; color: #1b1d33; padding: 4px 10px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; text-shadow: none; text-decoration: none; }
+  #drop-link { margin-left: auto; padding: 4px 10px; color: var(--paper-ink); text-decoration: none; }
   #drop-link:focus-visible { outline: 3px solid #1b1d33; outline-offset: 4px; }
   #chaos-queue { margin-top: 14px; font-size: 14px; }
   #chaos-queue p { margin: 5px 0; overflow-wrap: anywhere; }
   #remote-card { position: fixed; bottom: 16px; left: 16px; width: 216px; box-sizing: border-box; text-align: center; }
   #remote-qr { display: block; width: 144px; height: 144px; margin: 4px auto; }
   #remote-link { color: #1b1d33; font-size: 13px; text-shadow: none; }
-  #tts-toggle { display: block; margin: 8px auto 0; padding: 2px 8px; color: #1b1d33; font: 700 13px system-ui; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; background: transparent; cursor: pointer; }
+  #tts-toggle { display: block; margin: 8px auto 0; padding: 2px 8px; font: 700 13px system-ui; cursor: pointer; }
   #tts-toggle:focus-visible { outline: 3px solid #1b1d33; outline-offset: 3px; }
   #tts-toggle:disabled { opacity: .7; cursor: default; }
   .don-preview { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
   .don-preview canvas { display: block; width: 96px !important; height: 96px !important; }
   @media (prefers-reduced-motion: reduce) { .don { animation: none; } }
   @media (max-width: 800px) { #ov { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; } #feed { grid-column: 1 / -1; grid-row: 2; } #ov > .card:last-child { grid-column: 2; grid-row: 1; } #remote-card { transform: scale(.75); transform-origin: bottom left; } }
-  #fans div { display: flex; justify-content: space-between; font-size: 15px; margin: 2px 0; } #msg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; opacity: .8; }
+  #fans div { display: flex; justify-content: space-between; font-size: 15px; margin: 2px 0; } #msg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; text-shadow: none; } #msg:empty { display: none; }
 </style>
 </head>
 <body>
 <div id="ov">
-  <div class="card"><h3>Thanh Hype</h3><div class="bar"><i id="hype"></i></div><div id="crowd" style="margin-top:6px;font-size:14px"></div><div id="qs"></div><div id="chaos-queue"></div><div id="stream-vote" hidden></div></div>
+  <div class="card k-panel"><h3>Thanh Hype</h3><div class="bar"><i id="hype"></i></div><div id="crowd" style="margin-top:6px;font-size:14px"></div><div id="qs"></div><div id="chaos-queue"></div><div id="stream-vote" hidden></div></div>
   <div id="feed"></div>
-  <div class="card"><h3>Top Fan</h3><div id="fans"></div></div>
+  <div class="card k-panel"><h3>Top Fan</h3><div id="fans"></div></div>
 </div>
-<aside id="remote-card" class="card"><h3>Cùng chơi với streamer</h3><img id="remote-qr" alt="Mã QR mở trang cổ vũ trên điện thoại" /><a id="remote-link" target="_blank" rel="noopener noreferrer">Mở trang cổ vũ</a><button type="button" id="tts-toggle" aria-pressed="true">Tắt giọng đọc</button></aside>
-<section id="stream-drop" hidden aria-labelledby="drop-title">
+<aside id="remote-card" class="card k-panel"><h3>Cùng chơi với streamer</h3><img id="remote-qr" alt="Mã QR mở trang cổ vũ trên điện thoại" /><a id="remote-link" target="_blank" rel="noopener noreferrer">Mở trang cổ vũ</a><button type="button" id="tts-toggle" class="k-action" aria-pressed="true">Tắt giọng đọc</button></aside>
+<section id="stream-drop" class="k-panel" hidden aria-labelledby="drop-title">
   <h2 id="drop-title" role="status"></h2>
   <p id="drop-source"></p>
-  <div class="drop-footer"><span id="drop-slots"></span><span id="drop-time" role="timer"></span><a id="drop-link" target="_blank" rel="noopener noreferrer">Vào xem & nhận</a></div>
+  <div class="drop-footer"><span id="drop-slots"></span><span id="drop-time" role="timer"></span><a id="drop-link" class="k-action" target="_blank" rel="noopener noreferrer">Vào xem & nhận</a></div>
 </section>
-<div id="msg">Đang kết nối…</div>
+<div id="msg" class="k-panel" role="status">Đang kết nối…</div>
 <script type="module" src="/src/editors/overlay.ts"></script>
 </body>
 </html>

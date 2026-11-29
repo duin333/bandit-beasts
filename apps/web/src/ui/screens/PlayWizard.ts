@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, type AnimalId, type ModeId } from "@bb/shared";
 import { buyAnimalWithCoins, isAnimalUnlocked } from "../../state/progression";
 import { $, draft, saveDraft, uiHost } from "../dom";
@@ -16,35 +17,35 @@ export function prevPlayStep() { if (playStep > 1) { playStep--; renderPlayStep(
 
 export function renderPlayStep() {
   $("stepDots").innerHTML = PLAY_STEPS.map((_, i) => `<i class="${i + 1 === playStep ? "on" : i + 1 < playStep ? "done" : ""}"></i>`).join("");
-  $("stepTitle").textContent = `Bước ${playStep}/2 · ${PLAY_STEPS[playStep - 1]}`;
-  $("stepNext").innerHTML = playStep === 2 ? `${icon("play", 18)}Vào phòng chờ` : `Tiếp tục${icon("next", 18)}`;
+  $("stepTitle").textContent = tr(`Bước ${playStep}/2 · ${PLAY_STEPS[playStep - 1]}`);
+  $("stepNext").innerHTML = playStep === 2 ? `${icon("play", 18)}${tr("Vào phòng chờ")}` : `${tr("Tiếp tục")}${icon("next", 18)}`;
   const body = $("stepBody");
   const hint = $("stepHint");
 
   if (playStep === 1) {
     const modePick = playParty ? "party" : draft.mode;
-    hint.textContent = "Bước tiếp theo: chọn loài thú và nội tại riêng.";
+    hint.textContent = tr("Bước tiếp theo: chọn loài thú và nội tại riêng.");
     body.innerHTML = `
       <div class="mode-pick-grid">
         <button type="button" class="card3d mode-card ${modePick === "squad" ? "sel" : ""}" data-pmode="squad">
           <span class="mc-ic">${icon("users", 40)}</span>
-          <b>4v4 · 2 Đội</b>
-          <small>Hai đội bốn người đối đầu trực diện, phối hợp cướp và bán 3 Kho Báu.</small>
+          <b>${tr("4v4 · 2 Đội")}</b>
+          <small>${tr("Hai đội bốn người đối đầu trực diện, phối hợp cướp và bán 3 Kho Báu.")}</small>
         </button>
         <button type="button" class="card3d mode-card ${modePick === "duo" ? "sel" : ""}" data-pmode="duo">
           <span class="mc-ic">${icon("flag", 40)}</span>
-          <b>Duo 4×2 · 4 Đội</b>
-          <small>Bốn đội hai người hỗn chiến tranh kho báu từ mọi hướng.</small>
+          <b>${tr("Duo 4×2 · 4 Đội")}</b>
+          <small>${tr("Bốn đội hai người hỗn chiến tranh kho báu từ mọi hướng.")}</small>
         </button>
         <button type="button" class="card3d mode-card ${modePick === "party" ? "sel" : ""}" data-pmode="party">
           <span class="mc-ic">${icon("trophy", 40)}</span>
-          <b>Đại tiệc · 3 Hiệp</b>
-          <small>Loại dần đội thấp điểm nhất sau mỗi hiệp. Đội thắng hiệp cuối vô địch!</small>
+          <b>${tr("Đại tiệc · 3 Hiệp")}</b>
+          <small>${tr("Loại dần đội thấp điểm nhất sau mỗi hiệp. Đội thắng hiệp cuối vô địch!")}</small>
         </button>
       </div>
       <div class="toggle-row step-toggles">
-        <label class="chk"><input type="checkbox" id="pBots" ${draft.bots ? "checked" : ""} /> Tự điền Bot cho đủ đội</label>
-        <label class="chk"><input type="checkbox" id="pNight" ${draft.night ? "checked" : ""} /> Bản đồ ban đêm</label>
+        <label class="chk"><input type="checkbox" id="pBots" ${draft.bots ? "checked" : ""} /> ${tr("Tự điền Bot cho đủ đội")}</label>
+        <label class="chk"><input type="checkbox" id="pNight" ${draft.night ? "checked" : ""} /> ${tr("Bản đồ ban đêm")}</label>
       </div>`;
     body.querySelectorAll<HTMLElement>("[data-pmode]").forEach((el) =>
       el.addEventListener("click", () => {

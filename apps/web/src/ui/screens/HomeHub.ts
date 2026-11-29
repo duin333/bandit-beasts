@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, frameCss } from "@bb/shared";
 import { animalThumb } from "../../engine/thumbs";
 import { getAccount } from "../../services/auth";
@@ -14,14 +15,17 @@ export function refreshHub() {
   if (av) av.src = getUserAvatar() || animalThumb(draft.animal, 0);
   const nm = document.getElementById("hubName");
   if (nm) {
-    nm.textContent = draft.name.trim() || "Người chơi mới";
+    const nameText = nm.querySelector("span")!;
+    const name = draft.name.trim();
+    nameText.toggleAttribute("data-no-i18n", Boolean(name));
+    nameText.textContent = name || tr("Người chơi mới");
     nm.setAttribute("style", loadout.frame ? frameCss(loadout.frame) : "");
     nm.classList.toggle("has-frame", !!loadout.frame);
   }
   const acc = getAccount();
   const tag = document.getElementById("hubAccTag");
   if (tag) {
-    tag.textContent = acc.mode === "account" && acc.username ? `@${acc.username}` : "Khách";
+    tag.textContent = acc.mode === "account" && acc.username ? `@${acc.username}` : tr("Khách");
     tag.classList.toggle("acc-on", acc.mode === "account");
   }
   const wins = document.getElementById("hubWins");

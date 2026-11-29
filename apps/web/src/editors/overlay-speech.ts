@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import { DEFAULT_STREAMER_POLICY, sanitizeStreamText, type StreamerPolicy } from "@bb/shared";
 
 /** Bounded speech backlog; reconnects and duplicate donated/streamAlert packets never repeat speech. */
@@ -59,6 +60,6 @@ export class OverlaySpeech {
   private render() {
     this.button.disabled = !this.supported || !this.policy.ttsEnabled;
     this.button.setAttribute("aria-pressed", String(this.localOn && this.policy.ttsEnabled && this.supported));
-    this.button.textContent = !this.supported ? "Trình duyệt không hỗ trợ giọng đọc" : !this.policy.ttsEnabled ? "Chủ phòng đã tắt giọng đọc" : this.localOn ? "Tắt giọng đọc" : "Bật giọng đọc";
+    this.button.textContent = !this.supported ? "Trình duyệt không hỗ trợ giọng đọc" : !this.policy.ttsEnabled ? "Chủ phòng đã tắt giọng đọc" : this.localOn ? tr("Tắt giọng đọc") : "Bật giọng đọc";
   }
 }

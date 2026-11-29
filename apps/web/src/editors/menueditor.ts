@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 // Trang chỉnh nền menu (mở bằng /?menuedit): kéo thả mọi model GLB vào cảnh, chỉnh vị trí / xoay / scale / lật gương,
 // đổi thú đứng trên sân, góc camera, sương mù, ánh sáng. Lưu thẳng vào public/assets/menu.json (chỉ khi chạy `vite` dev).
 import * as THREE from "three";
@@ -92,27 +93,27 @@ export async function startMenuEditor(gs: GameScene) {
   const root = document.createElement("div"); root.id = "medit";
   root.innerHTML = `
   <div class="pn l">
-    <h4 data-icon="plus" data-icon-size="14">Thêm model (kéo vào cảnh)</h4>
-    <input id="mq" placeholder="Tìm model…" autocomplete="off" />
+    <h4 data-icon="plus" data-icon-size="14">${tr("Thêm model (kéo vào cảnh)")}</h4>
+    <input id="mq" placeholder="${tr("Tìm model…")}" autocomplete="off" />
     <div class="lst f1" id="mcat"></div>
-    <h4 data-icon="list" data-icon-size="14">Vật trong cảnh <span id="mcnt"></span></h4>
+    <h4 data-icon="list" data-icon-size="14">${tr("Vật trong cảnh")} <span id="mcnt"></span></h4>
     <div class="lst f2" id="mlist"></div>
   </div>
   <div class="pn r">
-    <div class="row"><button id="mUndo" class="sq s" data-icon="ed-undo" title="Hoàn tác (Ctrl+Z)"></button><button id="mRedo" class="sq s" data-icon="ed-redo" title="Làm lại (Ctrl+Y)"></button><button id="mSave" class="go" data-icon="ed-save">Lưu</button></div>
-    <div class="row"><button id="mReset" data-icon="return">Mặc định</button><button id="mExit" data-icon="exit">Thoát</button></div>
-    <h4 data-icon="wrench" data-icon-size="14">Công cụ (W / E / R)</h4>
-    <div class="row"><button data-m="translate" class="on" data-icon="ed-move">Dời</button><button data-m="rotate" data-icon="ed-local">Xoay</button><button data-m="scale" data-icon="ed-scale">Scale</button></div>
-    <div class="row"><label class="fl"><input type="checkbox" id="mSnap" /> Bước 0.25m / 15°</label></div>
+    <div class="row"><button id="mUndo" class="sq s" data-icon="ed-undo" title="${tr("Hoàn tác (Ctrl+Z)")}"></button><button id="mRedo" class="sq s" data-icon="ed-redo" title="${tr("Làm lại (Ctrl+Y)")}"></button><button id="mSave" class="go" data-icon="ed-save">${tr("Lưu")}</button></div>
+    <div class="row"><button id="mReset" data-icon="return">${tr("Mặc định")}</button><button id="mExit" data-icon="exit">${tr("Thoát")}</button></div>
+    <h4 data-icon="wrench" data-icon-size="14">${tr("Công cụ (W / E / R)")}</h4>
+    <div class="row"><button data-m="translate" class="on" data-icon="ed-move">${tr("Dời")}</button><button data-m="rotate" data-icon="ed-local">${tr("Xoay")}</button><button data-m="scale" data-icon="ed-scale">${tr("Scale")}</button></div>
+    <div class="row"><label class="fl"><input type="checkbox" id="mSnap" /> ${tr("Bước 0.25m / 15°")}</label></div>
     <div id="minsp"></div>
-    <h4 data-icon="monitor" data-icon-size="14">Camera menu</h4>
-    <div class="row"><button id="mCamSet" data-icon="target">Lấy góc này</button><button id="mCamGo" data-icon="eye">Xem góc lưu</button></div>
-    <div class="row"><span>Lắc nhẹ</span><input type="range" id="mSway" min="0" max="3" step="0.1" /></div>
-    <h4 data-icon="globe" data-icon-size="14">Sương mù & ánh sáng</h4>
-    <div class="row"><span>Màu sương</span><input type="color" id="mFogC" /></div>
-    <div class="row"><span>Độ dày</span><input type="range" id="mFogD" min="0" max="0.02" step="0.0005" /></div>
-    <div class="row"><span>Ánh sáng</span><input type="range" id="mLight" min="0.4" max="2" step="0.05" /></div>
-    <div class="tip">Chuột phải: xoay · giữa: kéo · lăn: zoom · trái: chọn.<br />Ctrl+Z/Y hoàn tác · Ctrl+D nhân đôi · Del xóa · F: nhìn vật đang chọn.</div>
+    <h4 data-icon="monitor" data-icon-size="14">${tr("Camera menu")}</h4>
+    <div class="row"><button id="mCamSet" data-icon="target">${tr("Lấy góc này")}</button><button id="mCamGo" data-icon="eye">${tr("Xem góc lưu")}</button></div>
+    <div class="row"><span>${tr("Lắc nhẹ")}</span><input type="range" id="mSway" min="0" max="3" step="0.1" /></div>
+    <h4 data-icon="globe" data-icon-size="14">${tr("Sương mù & ánh sáng")}</h4>
+    <div class="row"><span>${tr("Màu sương")}</span><input type="color" id="mFogC" /></div>
+    <div class="row"><span>${tr("Độ dày")}</span><input type="range" id="mFogD" min="0" max="0.02" step="0.0005" /></div>
+    <div class="row"><span>${tr("Ánh sáng")}</span><input type="range" id="mLight" min="0.4" max="2" step="0.05" /></div>
+    <div class="tip">${tr("Chuột phải: xoay · giữa: kéo · lăn: zoom · trái: chọn.")}<br />${tr("Ctrl+Z/Y hoàn tác · Ctrl+D nhân đôi · Del xóa · F: nhìn vật đang chọn.")}</div>
   </div>
   <div id="mtoast"></div>`;
   document.body.append(root); hydrateIcons(root);
@@ -121,7 +122,7 @@ export async function startMenuEditor(gs: GameScene) {
 
   // danh mục model
   let catalog: string[] = [];
-  try { catalog = await (await fetch("/__menu/models")).json(); } catch { toast("Không đọc được danh sách model (cần chạy bằng vite dev)"); }
+  try { catalog = await (await fetch("/__menu/models")).json(); } catch { toast(tr("Không đọc được danh sách model (cần chạy bằng vite dev)")); }
   const paintCat = () => {
     const q = inp("mq").value.trim().toLowerCase();
     $("mcat").replaceChildren(...catalog.filter((k) => !q || k.toLowerCase().includes(q)).slice(0, 400).map((k) => {
@@ -165,7 +166,7 @@ export async function startMenuEditor(gs: GameScene) {
   const num = (v: number) => String(r2(v));
   function paintInspector() {
     const box = $("minsp");
-    if (!sel) { box.innerHTML = `<div class="tip">Chọn một vật (bấm trong cảnh hoặc danh sách) để chỉnh.</div>`; tc.detach(); return; }
+    if (!sel) { box.innerHTML = `<div class="tip">${tr("Chọn một vật (bấm trong cảnh hoặc danh sách) để chỉnh.")}</div>`; tc.detach(); return; }
     const cur: NonNullable<Sel> = sel;
     const g3 = (label: string, v: V3, key: string, step: string) => `<div class="g3"><b>${label}</b>${["x", "y", "z"].map((a, n) => `<input type="number" step="${step}" data-f="${key}${n}" value="${num(v[n])}" />`).join("")}</div>`;
     const bindFields = () => box.querySelectorAll<HTMLInputElement>("[data-f]").forEach((el) => el.addEventListener("change", () => { pushUndo(); applyField(el.dataset.f!, Number(el.value)); }));
@@ -173,9 +174,9 @@ export async function startMenuEditor(gs: GameScene) {
     if (cur.t === "part") {
       const x = partXf(cur.r, cur.k);
       box.innerHTML = `<h4>${PART_NAME[cur.k]} · ${ROLE_NAME[cur.r]}</h4>
-        <div class="tip">Độ lệch cộng thêm lên tư thế/animation đang chạy.</div>
+        <div class="tip">${tr("Độ lệch cộng thêm lên tư thế/animation đang chạy.")}</div>
         ${g3("Dời", x.p, "p", "0.01")}${g3("Xoay°", [x.r[0] / RAD, x.r[1] / RAD, x.r[2] / RAD], "r", "5")}
-        <div class="row"><button id="mPReset" data-icon="return">Đặt lại</button><button id="mBack" data-icon="back">Về thú</button></div>`;
+        <div class="row"><button id="mPReset" data-icon="return">${tr("Đặt lại")}</button><button id="mBack" data-icon="back">${tr("Về thú")}</button></div>`;
       hydrateIcons(box); bindFields();
       box.querySelector("#mPReset")?.addEventListener("click", () => { pushUndo(); delete data.actors[cur.r].parts?.[cur.k]; paintInspector(); });
       box.querySelector("#mBack")?.addEventListener("click", () => select({ t: "actor", r: cur.r }));
@@ -185,12 +186,12 @@ export async function startMenuEditor(gs: GameScene) {
     // ---- vật cầm ----
     if (cur.t === "held") {
       const h = data.actors[cur.r].held; const o = heldObj(cur.r);
-      if (!h || !o) { box.innerHTML = `<div class="tip">Vật cầm đang nạp…</div>`; tc.detach(); return; }
-      box.innerHTML = `<h4>Vật cầm · ${ROLE_NAME[cur.r]}</h4>
-        <div class="row"><span>Model</span><select id="mHK">${[...new Set([h.k, ...catalog])].map((k) => `<option ${k === h.k ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+      if (!h || !o) { box.innerHTML = `<div class="tip">${tr("Vật cầm đang nạp…")}</div>`; tc.detach(); return; }
+      box.innerHTML = `<h4>${tr("Vật cầm")} · ${ROLE_NAME[cur.r]}</h4>
+        <div class="row"><span>${tr("Model")}</span><select id="mHK">${[...new Set([h.k, ...catalog])].map((k) => `<option ${k === h.k ? "selected" : ""}>${k}</option>`).join("")}</select></div>
         ${g3("Vị trí", h.p, "p", "0.05")}${g3("Xoay°", [h.r[0] / RAD, h.r[1] / RAD, h.r[2] / RAD], "r", "5")}${g3("Scale", h.s, "s", "0.05")}
-        <div class="row"><span>Đều</span><input type="number" step="0.05" id="mUni" value="${num(h.s[0])}" /><button id="mUniB" class="s" data-icon="check">Áp</button></div>
-        <div class="row"><button id="mHDel" class="bad" data-icon="trash">Bỏ vật cầm</button><button id="mBack" data-icon="back">Về thú</button></div>`;
+        <div class="row"><span>${tr("Đều")}</span><input type="number" step="0.05" id="mUni" value="${num(h.s[0])}" /><button id="mUniB" class="s" data-icon="check">${tr("Áp")}</button></div>
+        <div class="row"><button id="mHDel" class="bad" data-icon="trash">${tr("Bỏ vật cầm")}</button><button id="mBack" data-icon="back">${tr("Về thú")}</button></div>`;
       hydrateIcons(box); bindFields();
       box.querySelector("#mHK")?.addEventListener("change", (e) => { pushUndo(); h.k = (e.target as HTMLSelectElement).value; gs.rebuildHeld(cur.r); });
       box.querySelector("#mUniB")?.addEventListener("click", () => { pushUndo(); const v = Number(inp("mUni").value) || 1; h.s = [v, v, v]; o.scale.set(v, v, v); paintInspector(); });
@@ -199,7 +200,7 @@ export async function startMenuEditor(gs: GameScene) {
       tc.attach(o); tc.setMode(mode); return;
     }
     const obj = selObj();
-    if (!obj) { box.innerHTML = `<div class="tip">Model đang nạp…</div>`; tc.detach(); return; }
+    if (!obj) { box.innerHTML = `<div class="tip">${tr("Model đang nạp…")}</div>`; tc.detach(); return; }
     const isItem = cur.t === "item";
     const it = cur.t === "item" ? data.items[cur.i] : null;
     const A = cur.t === "actor" ? data.actors[cur.r] : null;
@@ -207,19 +208,19 @@ export async function startMenuEditor(gs: GameScene) {
     const rot: V3 = isItem ? it!.r : [0, A!.ry, 0];
     box.innerHTML = `
       <h4>${cur.t === "item" ? it!.k + " #" + cur.i : ROLE_NAME[cur.r]}</h4>
-      ${!isItem ? `<div class="row"><span>Loài</span><select id="mSp">${Object.keys(ANIMALS).map((a) => `<option ${a === A!.a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
-      <div class="row"><span data-icon="play" data-icon-size="14">Animation</span><select id="mAn"><option value="">Tư thế mặc định</option>${clipNames().map((c) => `<option ${c === A!.anim ? "selected" : ""}>${c}</option>`).join("")}</select></div>
-      <div class="row"><span>Tốc độ</span><input type="range" id="mAnSp" min="0.2" max="2" step="0.05" value="${A!.speed ?? 1}" /><b id="mAnSpV">${(A!.speed ?? 1).toFixed(2)}×</b></div>` : ""}
+      ${!isItem ? `<div class="row"><span>${tr("Loài")}</span><select id="mSp">${Object.keys(ANIMALS).map((a) => `<option ${a === A!.a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+      <div class="row"><span data-icon="play" data-icon-size="14">${tr("Animation")}</span><select id="mAn"><option value="">${tr("Tư thế mặc định")}</option>${clipNames().map((c) => `<option ${c === A!.anim ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div class="row"><span>${tr("Tốc độ")}</span><input type="range" id="mAnSp" min="0.2" max="2" step="0.05" value="${A!.speed ?? 1}" /><b id="mAnSpV">${(A!.speed ?? 1).toFixed(2)}×</b></div>` : ""}
       ${g3("Vị trí", pos, "p", "0.05")}
       ${g3("Xoay°", [rot[0] / RAD, rot[1] / RAD, rot[2] / RAD], "r", "5")}
       ${isItem ? `${g3("Scale", it!.s, "s", "0.05")}
-      <div class="row"><span>Đều</span><input type="number" step="0.05" id="mUni" value="${num(it!.s[0])}" /><button id="mUniB" class="s" data-icon="check">Áp</button></div>
-      <div class="row"><span data-icon="ed-mirror" data-icon-size="14">Lật</span>${["X", "Y", "Z"].map((a, n) => `<label class="fl"><input type="checkbox" data-fl="${n}" ${it!.flip?.[n] ? "checked" : ""} /> ${a}</label>`).join("")}</div>` : ""}
-      ${!isItem ? `<h4 data-icon="skin" data-icon-size="14">Bộ phận (chọn để dời / xoay)</h4>
+      <div class="row"><span>${tr("Đều")}</span><input type="number" step="0.05" id="mUni" value="${num(it!.s[0])}" /><button id="mUniB" class="s" data-icon="check">${tr("Áp")}</button></div>
+      <div class="row"><span data-icon="ed-mirror" data-icon-size="14">${tr("Lật")}</span>${["X", "Y", "Z"].map((a, n) => `<label class="fl"><input type="checkbox" data-fl="${n}" ${it!.flip?.[n] ? "checked" : ""} /> ${a}</label>`).join("")}</div>` : ""}
+      ${!isItem ? `<h4 data-icon="skin" data-icon-size="14">${tr("Bộ phận (chọn để dời / xoay)")}</h4>
       <div class="row">${PART_KEYS.map((k) => `<button class="s ${data.actors[cur.r as Role].parts?.[k] ? "on" : ""}" data-part="${k}">${PART_NAME[k]}</button>`).join("")}</div>
-      <h4 data-icon="chest" data-icon-size="14">Vật cầm</h4>
-      ${A!.held ? `<div class="row"><span>${A!.held.k}</span><button id="mHEdit" data-icon="ed-move">Chỉnh</button><button id="mHDel" class="bad" data-icon="trash">Bỏ</button></div>` : `<div class="row"><select id="mHNew">${catalog.map((k) => `<option ${k === "chest" ? "selected" : ""}>${k}</option>`).join("")}</select><button id="mHAdd" class="go" data-icon="plus">Thêm</button></div>`}` : ""}
-      <div class="row">${isItem ? `<button id="mDup" data-icon="ed-copy">Nhân đôi</button>` : ""}<button id="mGround" data-icon="ed-under">Xuống đất</button>${isItem ? `<button id="mDel" class="bad" data-icon="trash">Xóa</button>` : ""}</div>`;
+      <h4 data-icon="chest" data-icon-size="14">${tr("Vật cầm")}</h4>
+      ${A!.held ? `<div class="row"><span>${A!.held.k}</span><button id="mHEdit" data-icon="ed-move">${tr("Chỉnh")}</button><button id="mHDel" class="bad" data-icon="trash">${tr("Bỏ")}</button></div>` : `<div class="row"><select id="mHNew">${catalog.map((k) => `<option ${k === "chest" ? "selected" : ""}>${k}</option>`).join("")}</select><button id="mHAdd" class="go" data-icon="plus">${tr("Thêm")}</button></div>`}` : ""}
+      <div class="row">${isItem ? `<button id="mDup" data-icon="ed-copy">${tr("Nhân đôi")}</button>` : ""}<button id="mGround" data-icon="ed-under">${tr("Xuống đất")}</button>${isItem ? `<button id="mDel" class="bad" data-icon="trash">${tr("Xóa")}</button>` : ""}</div>`;
     hydrateIcons(box); bindFields();
     box.querySelectorAll<HTMLInputElement>("[data-fl]").forEach((el) => el.addEventListener("change", () => { pushUndo(); const f = (it!.flip ??= [false, false, false]); f[Number(el.dataset.fl)] = el.checked; applyMenuXf(obj, it!); }));
     box.querySelector("#mUniB")?.addEventListener("click", () => { pushUndo(); const v = Number(inp("mUni").value) || 1; it!.s = [v, v, v]; applyMenuXf(obj, it!); paintInspector(); });
@@ -345,7 +346,7 @@ export async function startMenuEditor(gs: GameScene) {
   inp("mFogD").addEventListener("input", () => { data.env.fogD = Number(inp("mFogD").value); });
   inp("mLight").addEventListener("input", () => { data.env.light = Number(inp("mLight").value); });
   for (const id of ["mSway", "mFogC", "mFogD", "mLight"]) inp(id).addEventListener("pointerdown", () => pushUndo());
-  $("mCamSet").onclick = () => { pushUndo(); const p = camera.position, t = orbit.target; data.cam.pos = [r2(p.x), r2(p.y), r2(p.z)]; data.cam.target = [r2(t.x), r2(t.y), r2(t.z)]; toast("Đã lấy góc camera hiện tại"); };
+  $("mCamSet").onclick = () => { pushUndo(); const p = camera.position, t = orbit.target; data.cam.pos = [r2(p.x), r2(p.y), r2(p.z)]; data.cam.target = [r2(t.x), r2(t.y), r2(t.z)]; toast(tr("Đã lấy góc camera hiện tại")); };
   $("mCamGo").onclick = () => setCam(data.cam.pos, data.cam.target);
 
   // ---- hoàn tác / lưu ----
@@ -353,9 +354,9 @@ export async function startMenuEditor(gs: GameScene) {
   const doUndo = () => { const j = undo.pop(); if (!j) return; redo.push(JSON.stringify(data)); restore(j); };
   const doRedo = () => { const j = redo.pop(); if (!j) return; undo.push(JSON.stringify(data)); restore(j); };
   $("mUndo").onclick = doUndo; $("mRedo").onclick = doRedo;
-  $("mReset").onclick = () => { if (!confirm("Đặt lại nền menu về mặc định? (chưa ghi file cho tới khi bấm Lưu)")) return; pushUndo(); data = DEFAULT_MENU(); gs.menu = data; syncEnv(); sel = null; rebuildStage(); };
+  $("mReset").onclick = () => { if (!confirm(tr("Đặt lại nền menu về mặc định? (chưa ghi file cho tới khi bấm Lưu)"))) return; pushUndo(); data = DEFAULT_MENU(); gs.menu = data; syncEnv(); sel = null; rebuildStage(); };
   $("mSave").onclick = async () => {
-    try { const r = await fetch("/__menu/save", { method: "POST", body: JSON.stringify(data) }); if (!r.ok) throw new Error(await r.text()); setDirty(false); toast("Đã lưu apps/web/public/assets/menu.json — build lại (npm run build) để bản chạy thật nhận thay đổi"); } catch (e) { toast("Lưu lỗi: " + (e as Error).message); }
+    try { const r = await fetch("/__menu/save", { method: "POST", body: JSON.stringify(data) }); if (!r.ok) throw new Error(await r.text()); setDirty(false); toast(tr("Đã lưu apps/web/public/assets/menu.json — build lại (npm run build) để bản chạy thật nhận thay đổi")); } catch (e) { toast("Lưu lỗi: " + (e as Error).message); }
   };
   $("mExit").onclick = () => { location.search = ""; };
 

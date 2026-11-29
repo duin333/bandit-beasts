@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, frameCss, isCustomMapId, MAP_IDS, MAPS, MODES, TEAM_NAMES, type C2S, type MapId, type ModeId, type S2C } from "@bb/shared";
 import { menuMusic } from "../../engine/audio";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
@@ -38,7 +39,7 @@ export function renderLobby() {
     return `<div class="tc t${t}"><div class="team-heading">${icon("flag", 14)}<b>${TEAM_NAMES[t]}</b><span>${ps.length}/${size}</span></div>${slots.map((p) => p ? `<div class="slot">
         <img class="av" src="${p.avatar || animalThumb(p.animal, t)}" alt="" /><div class="nm"><b><span style="${p.frame ? frameCss(p.frame) : ""}">${esc(p.name)}</span>${m.host === p.id ? icon("crown", 13) : ""}</b><small>${esc(ANIMALS[p.animal].name)}</small></div>
         <span class="rd">${p.ready && m.host !== p.id ? icon("check", 18) : ""}</span>
-        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="Kick">${icon("x", 14)}</button>${teamIds.filter((x) => x !== t).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
+        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="${tr("Kick")}">${icon("x", 14)}</button>${teamIds.filter((x) => x !== t).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
       : `<div class="slot empty">${m.room.bots ? icon("bot", 22) : ""}</div>`).join("")}</div>`;
   }).join("");
 
@@ -53,15 +54,15 @@ export function renderLobby() {
         <span class="pill ok">${icon("users", 13)} ${m.mode === "squad" ? "4v4" : "Duo 4×2"}</span>
         <span class="pill">${icon("clock", 13)} ${durLbl}</span>
         <span class="pill">${icon(m.room.visibility === "public" ? "globe" : "lock", 13)} ${m.room.visibility === "public" ? "Public" : "Private"}</span>
-        ${m.room.bots ? `<span class="pill">${icon("bot", 13)} Bot</span>` : ""}
-        ${m.room.night ? `<span class="pill">${icon("star", 13)} Đêm</span>` : ""}
+        ${m.room.bots ? `<span class="pill">${icon("bot", 13)} ${tr("Bot")}</span>` : ""}
+        ${m.room.night ? `<span class="pill">${icon("star", 13)} ${tr("Đêm")}</span>` : ""}
       </div>
 
       ${isHost ? `<div class="seg wide2" data-seg="mode">${(["squad", "duo"] as ModeId[]).map((x) => `<button type="button" data-mode="${x}" class="${m.mode === x ? "on" : ""}">${x === "squad" ? "4v4" : "Duo 4×2"}</button>`).join("")}</div>` : ""}
 
       ${m.mode === "duo" ? (isHost
-        ? `<label class="partybox ${m.room.party ? "on" : ""}"><input type="checkbox" data-party ${m.room.party ? "checked" : ""} /><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></label>`
-        : m.room.party ? `<div class="partybox on"><span><b>Chế độ Đại tiệc</b><small>3 hiệp loại dần đội thấp điểm nhất.</small></span></div>` : "") : ""}
+        ? `<label class="partybox ${m.room.party ? "on" : ""}"><input type="checkbox" data-party ${m.room.party ? "checked" : ""} /><span><b>${tr("Chế độ Đại tiệc")}</b><small>${tr("3 hiệp loại dần đội thấp điểm nhất.")}</small></span></label>`
+        : m.room.party ? `<div class="partybox on"><span><b>${tr("Chế độ Đại tiệc")}</b><small>${tr("3 hiệp loại dần đội thấp điểm nhất.")}</small></span></div>` : "") : ""}
 
       <div class="lobby-map-strip">
         ${icon("map", 15)}
@@ -71,11 +72,11 @@ export function renderLobby() {
 
     <div class="lobby-my-beast">
       <img src="${animalThumb(myAnimal, mine?.team ?? 0)}" alt="" />
-      <div><small>Thú của bạn</small><b>${esc(myDef.name)}</b><span class="small">${esc(myDef.role)}</span></div>
-      <button type="button" id="lbPickBeast">${icon("skin", 16)}Đổi Thú</button>
+      <div><small>${tr("Thú của bạn")}</small><b>${esc(myDef.name)}</b> <span class="small">· ${esc(myDef.role)}</span></div>
+      <button type="button" id="lbPickBeast">${icon("skin", 16)}${tr("Đổi Thú")}</button>
     </div>
 
-    ${isHost ? `<button type="button" id="lbRoomCfg" class="lobby-full-btn">${icon("gear", 16)}Cài đặt phòng & Donate</button>` : ""}`;
+    ${isHost ? `<button type="button" id="lbRoomCfg" class="lobby-full-btn">${icon("gear", 16)}${tr("Cài đặt phòng & Donate")}</button><button type="button" id="lbStudio" class="lobby-full-btn">${icon("star", 16)}${tr("Studio streamer")}</button>` : ""}`;
 
   const s = (t: C2S) => host.send(t);
   const body = $("lobbyBody");
@@ -85,6 +86,7 @@ export function renderLobby() {
   side.querySelector<HTMLInputElement>("[data-party]")?.addEventListener("change", (e) => s({ t: "setRoom", patch: { party: (e.target as HTMLInputElement).checked } }));
   side.querySelector("#lbPickBeast")?.addEventListener("click", () => openBeastPicker(myAnimal, (id) => { draft.animal = id; saveDraft(); s({ t: "pickAnimal", animal: id }); }));
   side.querySelector("#lbRoomCfg")?.addEventListener("click", () => openRoomSettingsModal(m));
+  side.querySelector("#lbStudio")?.addEventListener("click", () => document.getElementById("creator-open")?.click());
 
   const startBtn = $("btnStart") as HTMLButtonElement;
   const others = m.players.filter((p) => !p.bot && p.id !== m.host);
@@ -92,10 +94,10 @@ export function renderLobby() {
   const allReady = others.length === 0 || readyCnt === others.length;
   startBtn.classList.toggle("hidden", !isHost);
   startBtn.disabled = !allReady;
-  startBtn.textContent = allReady ? "Bắt đầu" : `Chờ sẵn sàng (${readyCnt}/${others.length})`;
-  startBtn.title = allReady ? "" : "Tất cả người chơi trong phòng phải bấm Sẵn sàng";
+  startBtn.textContent = allReady ? tr("Bắt đầu") : `Chờ sẵn sàng (${readyCnt}/${others.length})`;
+  startBtn.title = allReady ? "" : tr("Tất cả người chơi trong phòng phải bấm Sẵn sàng");
   $("btnReady").classList.toggle("hidden", isHost);
-  $("btnReady").textContent = mine?.ready ? "Huỷ sẵn sàng" : "Sẵn sàng";
+  $("btnReady").textContent = mine?.ready ? tr("Huỷ sẵn sàng") : tr("Sẵn sàng");
   $("btnReady").classList.toggle("on", !!mine?.ready);
 }
 
@@ -121,7 +123,7 @@ export function renderMapVote(m: Extract<S2C, { t: "mapVote" }>, activeScreen: s
       const cnt = m.tally[id] ?? 0;
       const sel = myMapPick === id;
       return `<button type="button" class="card3d mv-card ${sel ? "sel" : ""}" data-mv="${id}">
-        <div class="mv-thumb"><img src="${mapThumb(id, modeNow)}" alt="" draggable="false" />${cnt > 0 ? `<span class="mv-tally">${icon("check", 13)} ${cnt} phiếu</span>` : ""}</div>
+        <div class="mv-thumb"><img src="${mapThumb(id, modeNow)}" alt="" draggable="false" />${cnt > 0 ? `<span class="mv-tally">${icon("check", 13)} ${tr(`${cnt} phiếu`)}</span>` : ""}</div>
         <b>${esc(MAPS[id].name)}</b>
         <small>${esc(MAPS[id].tag)}</small>
       </button>`;
@@ -155,7 +157,7 @@ export function renderMapVote(m: Extract<S2C, { t: "mapVote" }>, activeScreen: s
   clearInterval(voteTimer);
   const paint = () => {
     const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
-    box.innerHTML = `<h3>Trận kế tiếp <b>${left}s</b></h3>`;
+    box.innerHTML = `<h3>${tr("Trận kế tiếp")} <b>${left}s</b></h3>`;
   };
   paint();
   voteTimer = setInterval(paint, 500);

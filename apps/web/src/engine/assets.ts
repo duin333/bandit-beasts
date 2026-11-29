@@ -61,6 +61,40 @@ export const missingMapModels = new Set<string>();
 export const getMissingMapModels = () => [...missingMapModels];
 const mapLoading = new Map<string, Promise<void>>();
 
+const CHAOS_MODELS = {
+  plane: "plane.glb", parachute: "parachute.glb", chest: "chest.glb", mimic: "mimic.glb",
+  fish: "fish.glb", bat: "bat.glb", pan: "pan.glb", balloon: "balloon.glb",
+  shovel: "shovel.glb", hammer: "hammer.glb", lollipop: "lollipop.glb", plunger: "plunger.glb",
+  rocket: "rocket.glb", "rocket-projectile": "rocket-projectile.glb",
+  hot_potato: "hot-potato.glb", blower: "blower.glb", "power-pad": "power-pad.glb",
+} as const;
+export type ChaosModel = keyof typeof CHAOS_MODELS;
+export const chaosModels = new Map<ChaosModel, THREE.Group>();
+const chaosLoading = new Map<ChaosModel, Promise<THREE.Group | null>>();
+
+export function loadChaosModel(key: ChaosModel): Promise<THREE.Group | null> {
+  const pending = chaosLoading.get(key);
+  if (pending) return pending;
+  const url = `/assets/polyfork/chaos-gameplay/${CHAOS_MODELS[key]}`;
+  const job = new GLTFLoader().loadAsync(url).then(({ scene }) => {
+    scene.traverse(child => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.userData.shared = true;
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        material.userData.shared = true;
+      }
+    });
+    chaosModels.set(key, scene);
+    return scene;
+  }).catch(err => {
+    console.warn(`[assets] using fallback for ${key}`, err);
+    return null;
+  });
+  chaosLoading.set(key, job);
+  return job;
+}
+
 function extractTriangles(srcGeo: THREE.BufferGeometry, tris: number[]): THREE.BufferGeometry {
   const out = new THREE.BufferGeometry();
   const srcIdx = srcGeo.getIndex();
@@ -354,19 +388,11 @@ export function loadNftTexture(itemId: string): Promise<THREE.Texture | null> {
     nftTextures.set(itemId, null);
     return Promise.resolve(null);
   }
-  const p = new THREE.TextureLoader().loadAsync(def.img).then((loaded) => {
-    // Rasterize the existing SVG before GPU upload: direct SVG textures can upload blank pixels.
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { loaded.dispose(); throw new Error("NFT canvas context unavailable"); }
-    ctx.drawImage(loaded.image, 0, 0, canvas.width, canvas.height);
-    loaded.dispose();
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.userData.shared = true;
-    nftTextures.set(itemId, texture);
-    return texture;
+  const p = new THREE.TextureLoader().loadAsync(def.img).then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.userData.shared = true;
+    nftTextures.set(itemId, t);
+    return t;
   }).catch(() => {
     nftTextures.set(itemId, null);
     return null;
@@ -391,8 +417,7 @@ export function loadAssets(): Promise<void> {
       const jobs: Promise<unknown>[] = [
         loadClips().catch(() => {}),
         ...Object.keys(animalMeta).map((id) => loadAnimalParts(id).catch(() => {})),
-        ...["chest", "crate", "barrel", "cannon", "palm-straight", "rocks-a", "boat-row-large", "boat-fishing-small", "boat-sail-a", "boat-tug-a", "ship-cargo-a", "buoy", "buoy-flag", "cargo-container-a", "cargo-pile-a", "rock_smallA", "rock_tallC", "stone_tallA", "tree_palmBend", "plant_bush"].map((n) =>
-          gl.loadAsync(`/assets/props/${n}.glb`).then((g) => { props.set(n, g.scene); }).catch(() => {})),
+        gl.loadAsync("/assets/props/crate.glb").then((g) => { props.set("crate", g.scene); }).catch(() => {}),
       ];
       // A6: tiến độ tải thật theo số tệp xong
       let done = 0; const total = jobs.length;

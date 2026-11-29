@@ -12,6 +12,7 @@ export * from "./sim";
 export * from "./codec";
 export * from "./skins";
 export * from "./drops";
+export * from "./chaos";
 export * from "./emotes";
 export * from "./cosmetics";
 export * from "./hitzones";

@@ -214,7 +214,7 @@ export class Input {
     const L = this.latch, jp = L.jump, pp = L.punch, gp = L.grab, dp = L.dive, sp = L.skill;
     if (consume) L.jump = L.punch = L.grab = L.dive = L.skill = false;
     return {
-      seq: ++this.seq, mx, mz, yaw, by: this.bodyYaw, jp, pp, gp, dp, sp,
+      seq: ++this.seq, mx, mz, yaw, pitch: this.gs.camPitch, by: this.bodyYaw, jp, pp, gp, dp, sp,
       jump: k.has(keybinds.jump) || tb.has("jump") || pd.jump,
       run: k.has(keybinds.run) || (keybinds.run === "ShiftLeft" && k.has("ShiftRight")) || touchRun || pd.run,
       punch: isPunch || tb.has("punch") || pd.punch,

@@ -62,7 +62,7 @@ export function drawBounty(gs: GameScene, players: { id: string; p: [number, num
   for (const pl of players) {
     if (!bountyIds.has(pl.id) || pl.dead) { crowns.get(pl.id)?.remove(); crowns.delete(pl.id); continue; }
     let el = crowns.get(pl.id);
-    if (!el) { el = document.createElement("div"); el.className = "crown"; el.textContent = "👑"; root.appendChild(el); crowns.set(pl.id, el); }
+    if (!el) { el = document.createElement("div"); el.className = "crown"; el.innerHTML = icon("crown", 20); root.appendChild(el); crowns.set(pl.id, el); }
     el.dataset.foe = myTeamIds.has(pl.id) ? "0" : "1"; // kẻ địch bị treo thưởng → viền đỏ hơn
     const s = gs.project(pl.p[0], pl.p[1] + 3.1, pl.p[2]);
     el.style.display = s.behind || !settings.showBounty ? "none" : "";

@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 // Trang "Bố cục giao diện": kéo thả và chỉnh cỡ từng phần tử HUD/nút cảm ứng, lưu riêng cho máy tính ("desk") và điện thoại ("touch").
 // Áp bằng thuộc tính CSS `translate` + `scale` (cộng dồn với `transform` sẵn có, không đụng vào bố cục gốc).
 export interface LayoutItem { id: string; label: string; sel: string; touch?: boolean }
@@ -53,7 +54,7 @@ function fillSample() {
   put("scores", ["#ee2746", "#1e9bd7", "#ffcd00", "#1bb976"].map((c, i) => `<div class="score ${i === 0 ? "me" : ""}" style="--c:${c}"><b>${["Đỏ", "Xanh", "Vàng", "Lục"][i]}</b><span class="n">0 / 5</span><div class="bar"><i style="width:${20 * i}%;background:${c}"></i></div></div>`).join(""));
   if ($("timer").textContent === "0:00") { $("timer").textContent = "5:00"; filledSample.push($("timer")); }
   put("carry", "Giành Kho Báu");
-  put("effects", "<span>Lõi mẫu</span><span>Lõi mẫu</span>");
+  put("effects", `<span>${tr("Lõi mẫu")}</span><span>${tr("Lõi mẫu")}</span>`);
   const mm = $<HTMLCanvasElement>("minimap"), g = mm.getContext("2d"); if (g) { g.fillStyle = "#8a6a3a"; g.fillRect(0, 0, mm.width, mm.height); g.fillStyle = "#ffd23f"; g.fillRect(mm.width / 2 - 8, mm.height / 2 - 8, 16, 16); }
 }
 function clearSample() { for (const e of filledSample) { if (e.id === "timer") e.textContent = "0:00"; else e.innerHTML = ""; } filledSample = []; }
@@ -66,7 +67,7 @@ function select(it: LayoutItem | null) {
   sel = it;
   document.querySelectorAll(".lay-sel").forEach((e) => e.classList.remove("lay-sel"));
   const el = it && q(it); el?.classList.add("lay-sel");
-  $("layName").textContent = it ? it.label : "Chạm vào một phần tử để chọn";
+  $("layName").textContent = it ? it.label : tr("Chạm vào một phần tử để chọn");
   const sc = $<HTMLInputElement>("layScale"); sc.disabled = !it; sc.value = String(it ? xfOf(it.id).s : 1);
   $("layScaleV").textContent = it ? `${Math.round(xfOf(it.id).s * 100)}%` : "";
   ($("layOne") as HTMLButtonElement).disabled = !it;

@@ -46,6 +46,17 @@ export const ANIMALS: Record<AnimalId, AnimalDef> = {
   donkey: { id: "donkey", name: "Lừa", role: "Hỗ trợ", mass: 6, speed: 5, jump: 4, grip: 6, stamina: 9, passive: "__P__", color: "#7fa6d4" },
 };
 
+export type AttackStyle = "headbutt" | "bite_lunge" | "paw_swipe" | "wing_kick";
+
+export const ANIMAL_ATTACK: Record<AnimalId, AttackStyle> = {
+  pig: "headbutt", bull: "headbutt", sheep: "headbutt", cow: "headbutt", moose: "headbutt",
+  elephant: "headbutt", rhino: "headbutt", deer: "headbutt", unicorn: "headbutt",
+  bear: "bite_lunge", tiger: "bite_lunge", lion: "bite_lunge", bulldog: "bite_lunge", hippo: "bite_lunge",
+  cat: "paw_swipe", fox: "paw_swipe", panda: "paw_swipe", teddy: "paw_swipe", raccoon: "paw_swipe",
+  dog: "paw_swipe", monkey: "paw_swipe", koala: "paw_swipe", squirrel: "paw_swipe", rabbit: "paw_swipe",
+  zebra: "wing_kick", horse: "wing_kick", donkey: "wing_kick",
+};
+
 // Gắn mô tả nội tại cho thú mới (định nghĩa ở passives.ts)
 for (const a of Object.values(ANIMALS)) if (a.passive === "__P__") a.passive = PASSIVE_TEXT[a.id] ?? "";
 

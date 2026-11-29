@@ -97,6 +97,27 @@ export function botThink(m: Match, p: Player): InputState {
     const foes = [...m.players.values()].filter((o) => o.team !== p.team && o.body && !m.isDead(o)).map((o) => { const op = m.pos(o); return { o, d: d2(op.x, op.z), x: op.x, z: op.z }; }).filter((f) => f.d < 15 * 15).sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
     if (foes.length) { inp.yaw = Math.atan2(foes[0].x - t.x, foes[0].z - t.z); inp.punch = mem.tick % 18 === 0; }
   }
+  // Bot dùng Power Weapon (Rocket / Bom / Máy thổi gió) & vũ khí cận chiến chủ động
+  const pw = m.chaos.weapon(p);
+  if (!carrying && (pw || p.weaponHits > 0)) {
+    const maxRange = pw?.kind === "blower" ? 6.2 : pw ? 18 : 2.8;
+    const minRange = pw?.kind === "rocket" ? 3.5 : 0;
+    const foes = [...m.players.values()]
+      .filter((o) => o.team !== p.team && o.body && !m.isDead(o))
+      .map((o) => { const op = m.pos(o); return { o, d: Math.hypot(op.x - t.x, op.z - t.z), x: op.x, y: op.y, z: op.z }; })
+      .filter((f) => f.d >= minRange && f.d <= maxRange)
+      .sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
+    if (foes.length) {
+      const f = foes[0];
+      inp.yaw = Math.atan2(f.x - t.x, f.z - t.z);
+      if (pw?.kind === "rocket") {
+        inp.pitch = Math.max(-0.5, Math.min(0.6, Math.atan2(t.y - f.y, Math.max(1, f.d))));
+      } else if (pw?.kind === "hot_potato") {
+        inp.pitch = Math.max(-0.4, Math.min(0.4, 0.25 - f.d * 0.02));
+      }
+      inp.punch = mem.tick % (pw ? 14 : 10) < 3;
+    }
+  }
   if (interact) inp.interact = true;
   if (!hold && len > 0.6) {
     inp.mx = dx / len;

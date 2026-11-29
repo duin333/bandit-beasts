@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 // Chat + emote nhanh. Một nguồn tin nhắn, hiển thị ở 2 nơi: phòng chờ (#lobbyChat) và HUD (#chat).
 // Mọi chuỗi người khác gửi chỉ đi qua textContent → không chèn được HTML.
 import { addStat, loadout } from "../../state/loadout";
@@ -71,7 +72,7 @@ export function initChat(s: (m: C2S) => void, getCtx: () => { inMatch: boolean }
   // phòng chờ
   const lc = $("lobbyChat");
   if (lc) {
-    lc.innerHTML = `<div class="log"></div><input maxlength="${CHAT_MAX}" placeholder="Chat" autocomplete="off" />`;
+    lc.innerHTML = `<div class="log"></div><input maxlength="${CHAT_MAX}" placeholder="${tr("Chat")}" autocomplete="off" />`;
     const i = lc.querySelector("input")!;
     i.addEventListener("keydown", (e) => {
       e.stopPropagation();

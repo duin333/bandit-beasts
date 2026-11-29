@@ -21,7 +21,7 @@ export function chanAt(ct: ClipTune | undefined, ch: Chan, u: number): [number, 
   return st ? [...st] : [0, 0, 0];
 }
 export interface AnimTune { rot: Record<RotKey, number>; foot: number; root: number; pivot: Partial<Record<PivotKey, [number, number, number]>>; clip?: Record<string, ClipTune> }
-export type PivotKey = "hips" | "spine" | "head" | "shoulder";
+export type PivotKey = "hips" | "spine" | "head" | "shoulder" | "foot";
 export type AnimTuneData = Record<string, AnimTune>;
 export const DEFAULT_TUNE = (): AnimTune => ({ rot: { hips: 1, spine: 1, head: 1, arm: 1 }, foot: 1, root: 1, pivot: {}, clip: {} });
 export const isDefaultClip = (c: ClipTune | undefined) => !c || (Object.keys(c.rot ?? {}).length === 0 && c.foot === undefined && c.root === undefined && Object.values(c.off ?? {}).every((o) => !o || o.every((x) => Math.abs(x) < 1e-3)) && Object.values(c.pos ?? {}).every((o) => !o || o.every((x) => Math.abs(x) < 1e-4)) && Object.values(c.keys ?? {}).every((k) => !k || k.length === 0));
@@ -35,10 +35,10 @@ export const setAnimTune = (d: AnimTuneData) => { animTune = d; };
 
 const ROT_KEY: Record<string, keyof AnimTune["rot"]> = { hips: "hips", spine: "spine", head: "head", shoulderR: "arm", shoulderL: "arm" };
 const pivotOf = (t: AnimTune, bone: string): THREE.Vector3 => {
-  const key: PivotKey | null = bone === "hips" ? "hips" : bone === "spine" ? "spine" : bone === "head" ? "head" : bone.startsWith("shoulder") ? "shoulder" : null;
+  const key: PivotKey | null = bone === "hips" ? "hips" : bone === "spine" ? "spine" : bone === "head" ? "head" : bone.startsWith("shoulder") ? "shoulder" : bone.startsWith("foot") ? "foot" : null;
   const p = key ? t.pivot[key] : undefined;
   if (!p) return new THREE.Vector3();
-  return new THREE.Vector3(bone === "shoulderL" ? -p[0] : p[0], p[1], p[2]); // vai trái = đối xứng của vai phải qua x (shoulderR nằm ở −x)
+  return new THREE.Vector3(bone === "shoulderL" || bone === "footL" ? -p[0] : p[0], p[1], p[2]);
 };
 /** Clip đã chỉnh: biên độ xoay theo xương, biên độ chân/nhún, bù vị trí khi dời khớp, rồi (nếu có) ghi đè riêng của từng clip. Trả bản sao, không đụng clip gốc. */
 export function tuneClips(clips: THREE.AnimationClip[], t: AnimTune | undefined, rest: Record<string, THREE.Vector3>): THREE.AnimationClip[] {
@@ -68,7 +68,7 @@ export function tuneClips(clips: THREE.AnimationClip[], t: AnimTune | undefined,
         const isHips = bone === "hips", isFoot = bone.startsWith("foot");
         if (!isHips && !isFoot) continue;
         const s = isHips ? (ct?.root ?? tt.root) : (ct?.foot ?? tt.foot);
-        const d = isHips ? pivotOf(tt, "hips") : pivotOf(tt, "hips").negate();
+        const d = isHips ? pivotOf(tt, "hips") : pivotOf(tt, bone).sub(pivotOf(tt, "hips"));
         const chn: "body" | "foot" = isHips ? "body" : "foot", sx = bone === "footL" ? -1 : 1;
         const v = tr.values;
         for (let i = 0; i < times.length; i++) {
@@ -100,5 +100,10 @@ export function tuneSkeleton(obj: THREE.Object3D, t: AnimTune | undefined) {
     for (const c of o.children) if ((c as THREE.Bone).isBone) c.position.sub(d);
   });
   obj.updateMatrixWorld(true);
-  obj.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.calculateInverses(); });
+  obj.traverse(o => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh) return;
+    m.skeleton.boneInverses = [...m.skeleton.boneInverses];
+    m.skeleton.calculateInverses();
+  });
 }

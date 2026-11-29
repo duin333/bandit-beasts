@@ -8,7 +8,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "n
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { DONATE, ELO, ITEM_BY_ID, SEASON_ID, SOLANA_KEYS, itemMaxSupply, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
+import { DONATE, ELO, ITEM_BY_ID, SEASON_ID, SOLANA_KEYS, itemMaxSupply, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, resolveFxSlots, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./game/match.js";
 import { training, trainBots, stopTraining } from "./game/bot-training.js";
 import { fanKey, flushFan } from "./storage/fanstore.js";
@@ -347,7 +347,7 @@ wss.on("connection", (ws: WebSocket, req) => {
     }
   };
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
-  const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; avatar?: unknown }) => {
+  const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; fxSlots?: unknown; avatar?: unknown }) => {
     jsonOnly = false;
     p.sendBin = sendBin;
     { const rk = eloKey(wallet ?? undefined, connFid); if (rk) mm.ratingKeys.set(p.id, rk); }
@@ -355,7 +355,8 @@ wss.on("connection", (ws: WebSocket, req) => {
     send({ t: "resumeToken", code: mm.code, token: p.resumeToken });
     if (cos) { // X2: vật phẩm bán bằng SOL chỉ dùng được khi ví đã mua (server xác minh); còn lại chỉ cần id hợp lệ
       p.frame = isFrame(cos.frame) && (adminMode || mayUse(wallet ?? undefined, "frame", cos.frame)) ? cos.frame : undefined;
-      p.fx = isFx(cos.fx) && (adminMode || mayUse(wallet ?? undefined, "fx", cos.fx)) ? cos.fx : undefined;
+      p.fxSlots = resolveFxSlots(cos.fxSlots, cos.fx, id => adminMode || mayUse(wallet ?? undefined, "fx", id));
+      p.fx = Object.values(p.fxSlots)[0];
       p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;

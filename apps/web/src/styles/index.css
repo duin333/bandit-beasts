@@ -9,8 +9,8 @@
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
   --font-display: "Be Vietnam Pro", system-ui, sans-serif;
   --font-logo: "Kenney Future", "Be Vietnam Pro", sans-serif;
-  --color-ink: #33354d;
-  --color-ink2: #6c6f8c;
+  --color-ink: #1a1d36;
+  --color-ink2: #3d4466;
   --color-paper: #dadbe6;
   --color-brand-blue: #1e9bd7;
   --color-brand-green: #1bb976;
@@ -20,8 +20,8 @@
 }
 
 :root {
-  --ink: #33354d;
-  --ink2: #6c6f8c;
+  --ink: #1a1d36;
+  --ink2: #3d4466;
   --paper: #dadbe6;
   --blue: #1e9bd7;
   --green: #1bb976;
@@ -33,10 +33,18 @@
 }
 
 @layer base {
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  img { -webkit-user-drag: none; }
+  input, textarea, [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
   }
   *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
@@ -49,7 +57,10 @@
   h3 { @apply text-[16px] my-1 mb-2; }
   h3 small { @apply font-normal text-ink2 text-[12px] ml-1.5; }
   h4 { @apply text-[14px] mb-2; }
-  a { @apply text-brand-blue; }
+  a { color: var(--night-link); }
+  .flow a, .modal-box a { color: var(--paper-link); }
+  dialog { color: var(--paper-ink); color-scheme: light; }
+  h3 small { color: inherit; }
   label { @apply inline-flex gap-2.5 items-center; }
 }
 

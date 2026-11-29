@@ -42,23 +42,24 @@
   .hub-pinfo { @apply flex flex-col items-start min-w-0 gap-0.5; }
   .hub-pinfo b { @apply overflow-hidden text-ellipsis whitespace-nowrap max-w-[180px] text-[15px] leading-tight text-white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75); }
   .hub-pinfo b.has-frame { @apply text-white! rounded-lg text-[14px]! px-2.5! py-0.5!; text-shadow: 0 1px 2px #0008; }
+  #hubNameText { display: inline; padding: 0 4px; border-radius: 4px; color: var(--night-ink); background: #0f1020; }
   .hub-pinfo small { @apply text-white/85 flex items-center; }
   .hub-tag { @apply inline-block rounded-full bg-black/25 font-bold; }
-  .hub-tag.acc-on { @apply bg-brand-green text-white; }
+  .hub-tag.acc-on { @apply bg-brand-green text-ink; }
   .hub-pedit { @apply hidden; }
 
   .hub-utils { @apply flex items-center flex-wrap justify-end ml-auto; }
-  .hub-ubtn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .hub-ubtn:hover { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   .hub-ping { @apply font-display font-bold text-[12px] bg-[#0f1020]/75 text-[#9be8b8] px-2.5 py-1.5 rounded-lg border-2 border-white/20 min-w-[48px] text-center; }
 
   /* Language Button inside Home Hub */
   #langBox { @apply fixed top-3 right-3 z-[60] font-bold text-[13px]; }
   #langBtn { @apply w-[42px] h-[42px] grid place-items-center text-ink p-0 pb-0.5 cursor-pointer; }
-  #langBtn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  #langBtn:hover { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   #langMenu { @apply absolute top-11 right-0 flex flex-col gap-1 min-w-[164px] p-1.5; border-style: solid; border-width: 10px 10px 14px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 10px 10px 14px stretch; }
   #langMenu[hidden] { display: none; }
   #langMenu button { @apply min-h-[36px] text-[13px] w-full justify-start whitespace-nowrap px-3; }
-  #langMenu button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  #langMenu button.on { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   #hubLangSlot { @apply relative inline-flex; }
   #langBox.in-hub { @apply relative left-auto top-auto right-auto z-40; }
   #langBox.in-hub #langBtn { @apply w-auto inline-flex items-center justify-center gap-1.5 whitespace-nowrap; }
@@ -177,10 +178,9 @@
   #walletInfo:empty { display: none; }
   .hub-dock { @apply flex flex-col items-end ml-auto; }
   .hub-sub-actions { @apply flex flex-wrap justify-end; }
-  .hub-sbtn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .hub-sbtn:hover { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   .hub-play-btn {
-    @apply text-white font-extrabold tracking-wider;
-    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    @apply text-ink font-extrabold tracking-wider;
     border-image: url(/assets/ui/btn-green-gloss.png) 20 20 28 fill / 8px 8px 12px stretch;
   }
   .hub-play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -188,6 +188,7 @@
   /* ---- Step-by-Step Play Wizard (#play) ---- */
   .play-head-mid { @apply flex flex-col items-center gap-1.5 flex-1 min-w-0; }
   .play-foot { @apply justify-between; }
+  #stepHint { padding: 2px 6px; border-radius: 4px; color: var(--paper-ink); background: #f5f7ff; }
   .mode-pick-grid { @apply grid grid-cols-3 gap-4 py-3 px-1; }
   .card3d.mode-card { @apply px-4 py-5.5 gap-2.5 items-center justify-center text-center min-h-[210px]; }
   .card3d.mode-card .mc-ic { @apply w-16 h-16 rounded-2xl bg-[#e6ecfa] text-brand-blue grid place-items-center; }
@@ -226,7 +227,7 @@
   .card3d.mv-card.sel { border-image-source: url(/assets/ui/frame-green.png); }
   .mv-thumb { @apply relative w-full overflow-hidden rounded-lg bg-[#23263d] flex-none; height: clamp(120px, 22vh, 185px); }
   .mv-thumb img { @apply w-full h-full object-cover block; }
-  .mv-tally { @apply absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-green text-white text-[12.5px] font-extrabold shadow-md; }
+  .mv-tally { @apply absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-green text-ink text-[12.5px] font-extrabold shadow-md; }
   .mv-foot { @apply justify-center; }
 
   /* ---- Profile & Account (#profileScr) ---- */
@@ -235,7 +236,7 @@
   .prof-av { @apply w-24 h-24 rounded-full object-cover bg-[#2a2c44] border-[3px] border-white shadow-md; }
   .prof-av-acts { @apply flex items-center gap-1; }
   .prof-av-acts button { @apply min-h-[28px]! px-2! py-0.5! text-[11px]!; border-width: 4px 4px 6px !important; border-image-width: 4px 4px 6px !important; }
-  .prof-beast-badge { @apply text-[11px] font-bold bg-brand-blue text-white px-2 py-0.5 rounded-full; }
+  .prof-beast-badge { @apply text-[11px] font-bold bg-brand-blue text-ink px-2 py-0.5 rounded-full; }
   .prof-meta { @apply flex flex-col gap-3 min-w-0; }
   .prof-name-row { @apply flex gap-2 flex-wrap; }
   .prof-name-row input { @apply flex-1 min-w-[160px] max-w-[300px]; }
@@ -267,7 +268,7 @@
   .rinfo b { @apply flex gap-1.5 items-center truncate max-w-full; }
   .rinfo small { @apply text-ink2 truncate block; }
   .state { @apply text-[12px] px-3 py-1 rounded-full bg-[#c9cadb] text-ink2 font-semibold; }
-  .state.lobby { @apply bg-brand-green text-white; }
+  .state.lobby { @apply bg-brand-green text-ink; }
   .state.playing { @apply bg-brand-yellow text-ink; }
   .empty { @apply text-ink2 text-center p-9; }
   .empty-box { @apply flex flex-col items-center gap-2.5 py-7 px-3; }
@@ -328,12 +329,12 @@
   .lobby-grid { @apply flex-1 grid grid-cols-2 gap-5.5 overflow-auto p-0.5 min-h-0; }
   .lcol { @apply flex flex-col gap-3 min-h-0; }
   .teams4 { @apply grid grid-cols-2 gap-3 content-start; }
-  .tc { @apply rounded-xl p-2.5 flex flex-col gap-1.5 text-white min-w-0 overflow-hidden; --c: #8c93a1; background: var(--c); box-shadow: 0 4px 0 #0003; }
-  .tc.t0 { --c: #e5484d; } .tc.t1 { --c: #2f8fe8; } .tc.t2 { --c: #f2b705; color: var(--ink); } .tc.t3 { --c: #2fb86a; }
+  .tc { @apply rounded-xl p-2.5 flex flex-col gap-1.5 text-white min-w-0 overflow-hidden; --c: #8c93a1; background: var(--c); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
+  .tc.t0 { --c: #e5484d; } .tc.t1 { --c: #2f8fe8; } .tc.t2 { --c: #f2b705; color: #1a1d36; text-shadow: none; } .tc.t3 { --c: #2fb86a; }
   .team-heading { @apply flex items-center gap-1.5 px-1.5 pt-0.5 pb-1 text-[12px] border-b border-white/40; }
   .team-heading span { @apply ml-auto tabular-nums; }
   .slot { @apply grid grid-cols-[44px_minmax(0,1fr)_auto_auto] gap-2.5 items-center px-2 py-1.5 min-h-[60px] min-w-0; }
-  .slot.empty { @apply flex justify-center opacity-55 min-h-[28px]; }
+  .slot.empty { @apply flex justify-center min-h-[28px]; color: var(--paper-muted); }
   .slot .av { @apply w-11 h-11 rounded-full object-cover bg-[#2a2c44] border-2 border-white/80 shrink-0; }
   .slot .nm { @apply min-w-0 overflow-hidden; }
   .slot .nm b { @apply flex gap-1.5 items-center text-[15px] min-w-0; }
@@ -392,21 +393,32 @@
 
   /* ---- EXP, Coin, Level, Pro Profile Charts, Titles & Match History ---- */
   .hub-prog-row { @apply flex items-center gap-1.5 mt-0.5; }
-  .hub-lv { @apply text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#1e9bd7] text-white leading-none; }
+  .hub-lv { @apply text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#1e9bd7] text-ink leading-none; }
   .hub-coins { @apply inline-flex items-center gap-1 text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#ffd23f] text-ink leading-none; }
   .shop-coins { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffd23f] text-ink font-extrabold text-[13px] border-2 border-white shadow-sm; }
   .beast-sw { @apply grid place-items-center bg-[#232640]! overflow-hidden; }
   .beast-sw img { @apply w-14 h-14 object-contain; }
+  .skin-sw { @apply relative overflow-hidden; }
+  .scr-shop .skin .cosprev { @apply relative; }
+  .fx-ic-wrap { @apply grid place-items-center w-9 h-9 rounded-full bg-white/85 shadow-sm; }
+  .fx-theme-pill { @apply absolute bottom-1 right-1 text-[10px] font-extrabold px-1.5 py-px rounded-full bg-[#0f1222]/80 text-white border leading-tight; }
   .beast-card.locked-beast { @apply opacity-80; }
   .beast-card.locked-beast img.thumb { filter: grayscale(0.55) brightness(0.85); }
   .beast-lock-pill { @apply absolute top-1.5 right-1.5 z-[2] inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#14162c]/90 text-[#ffd23f] text-[11px] font-extrabold border border-[#ffd23f]/60; }
 
   .end-reward { @apply col-span-full flex flex-wrap items-center justify-center gap-2 mb-1; }
+  #funAwards { @apply mt-3 text-left; }
+  #funAwards h3 { @apply m-0 mb-1 text-base font-extrabold text-ink; }
+  #funAwards ul { @apply m-0 flex list-none flex-wrap gap-2 p-0; }
+  .fun-award { @apply flex min-w-[148px] flex-1 flex-col gap-0.5 px-1.5 pb-1.5 text-sm; }
+  .fun-award b { @apply flex items-center gap-1.5; }
+  .fun-award > span { overflow-wrap: anywhere; }
+  .fun-award small { color: var(--paper-muted); }
   .rw-pill { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold text-[13px] border-2 border-white/40; }
   .rw-pill.xp { @apply bg-[#2563eb] text-white; }
   .rw-pill.coin { @apply bg-[#ffd23f] text-ink; }
   .rw-pill.lv { @apply bg-[#14162c]/80 text-white; }
-  .rw-pill.lvup { @apply bg-[#16a34a] text-white; }
+  .rw-pill.lvup { @apply bg-[#16a34a] text-ink; }
 
   .prof-title-badge {
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-extrabold text-white border-2;
@@ -446,10 +458,11 @@
     @apply flex flex-col items-start text-left gap-0.5 px-2.5 py-1.5 rounded-lg min-h-0 bg-white border-2 border-black/10 text-ink;
     border-image: none !important;
   }
-  .title-chip b { @apply inline-flex items-center gap-1 text-[12px] font-extrabold leading-tight; color: var(--tc); }
+  .title-chip b { @apply inline-flex items-center gap-1 text-[12px] font-extrabold leading-tight text-ink; }
+  .title-chip.on b .ic { color: var(--paper-link); }
   .title-chip small { @apply text-[10.5px] text-ink2 leading-tight; }
   .title-chip.on { background: color-mix(in srgb, var(--tc) 14%, #ffffff); border-color: var(--tc); }
-  .title-chip.lk { @apply opacity-60; }
+  .title-chip.lk b { color: var(--paper-muted); }
 
   .hist-list { @apply flex flex-col gap-1.5; }
   .hist-row {
@@ -499,7 +512,7 @@
   .scr-shop .skin:hover { transform: translateY(-2px); }
   .scr-shop .skin.prev { border-image-source: url(/assets/ui/frame-blue.png); }
   .scr-shop .skin.on { border-image-source: url(/assets/ui/frame-green.png); }
-  .scr-shop .skin.lockedc { @apply opacity-55; }
+  .scr-shop .skin.lockedc .sw { filter: saturate(.55); }
   .scr-shop .skin .sw { @apply h-[62px] rounded-lg border-2 border-black/10 flex items-center justify-center bg-[#eef0f7] overflow-hidden; }
   .scr-shop .skin b { @apply text-[14px] text-ink whitespace-nowrap overflow-hidden text-ellipsis; }
   .scr-shop .skin small { @apply text-[11.5px] text-ink2 min-h-[18px] flex items-center justify-center; }
@@ -527,6 +540,15 @@
     filter: drop-shadow(0 10px 22px rgba(15, 16, 32, 0.35));
   }
   body:has(#netstats:not(.hidden)) .shop-beast-info { bottom: 30px; }
+  @media (orientation: landscape) and (max-height: 620px) {
+    .scr-shop:has(#shopTabs :is([data-tab="skin"], [data-tab="trail"]).on) .shop-beast-info > :not(.sbi-head) {
+      display: none;
+    }
+    .scr-shop:has(#shopTabs :is([data-tab="skin"], [data-tab="trail"]).on) .sbi-head {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+  }
   .sbi-head { @apply flex items-center justify-between gap-2 pb-1.5 border-b-2 border-[#c6c8da]; }
   .sbi-head > div { @apply flex items-center gap-2; }
   .sbi-head b { @apply font-display text-[17px] leading-none text-ink font-extrabold; }
@@ -544,7 +566,7 @@
     border: 6px solid transparent;
     border-image: url(/assets/ui/input.png) 20 20 fill / 6px stretch;
   }
-  .sbi-sec small { @apply block text-[10.5px] font-extrabold uppercase tracking-wider text-brand-blue mb-0.5; }
+  .sbi-sec small { @apply block text-[10.5px] font-extrabold uppercase tracking-wider mb-0.5; color: var(--paper-link); }
   .sbi-sec p { @apply m-0 text-[12px] leading-snug text-ink font-medium; }
   .sbi-skic { @apply inline-grid place-items-center w-6 h-6 rounded-full text-white mr-1.5 align-middle border border-white/80 shadow-sm; }
 
@@ -564,7 +586,7 @@
   .kb-lbl { @apply text-[13.5px] font-semibold text-ink; }
   .kb-btn { @apply min-w-[74px] min-h-[34px] h-[34px] px-2.5 py-0 pb-0.5 text-[12px] justify-center; border-width: 6px 6px 8px; border-image-width: 6px 6px 8px; }
   .kb-btn img.key, .kb-val img.key { @apply h-[24px]! w-auto! bg-[#3b3d57] rounded-md px-[3px] py-[2px]; }
-  .kb-btn:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .kb-btn:hover { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   .kb-btn.wait { @apply text-ink font-extrabold; border-image-source: url(/assets/ui/btn-yellow.png); animation: kbPulse 0.7s ease-in-out infinite; }
   @keyframes kbPulse { 50% { filter: brightness(1.1); } }
   .kb-val { @apply inline-flex items-center gap-1.5; }
@@ -627,7 +649,7 @@
     border-image-source: url(/assets/ui/tab-grey.png);
     border-image-width: 6px;
   }
-  .guide-nav button.on { @apply text-white; border-image-source: url(/assets/ui/tab-blue.png); }
+  .guide-nav button.on { @apply text-ink; border-image-source: url(/assets/ui/tab-blue.png); }
   .guide-body { @apply overflow-auto px-4.5 pt-3.5 pb-10 text-ink text-[15px] leading-relaxed scroll-smooth bg-[#eff0f7] border-[3px] border-b-[5px] border-[#b4b8cf] rounded-[10px]; }
   .guide-body article { @apply pb-5.5 mb-5.5; background: url(/assets/ui/divider.png) repeat-x bottom / 32px 2px; }
   .guide-body article:last-child { background: none; }
@@ -638,7 +660,7 @@
   .guide-body ul, .guide-body ol { @apply mb-3 pl-5.5; }
   .guide-body li { @apply mb-1.5; }
   .gtab { @apply w-full border-separate border-spacing-0 mt-1.5 mb-3.5 text-[14.5px]; }
-  .gtab th { @apply text-left px-3 py-2 text-white font-extrabold bg-brand-blue; }
+  .gtab th { @apply text-left px-3 py-2 text-ink font-extrabold bg-brand-blue; }
   .gtab th:first-child { @apply rounded-tl-lg; }
   .gtab th:last-child { @apply rounded-tr-lg; }
   .gtab td { @apply px-3 py-2 border-b-2 border-[#2b2f4a]/10 align-middle; }
@@ -667,11 +689,11 @@
 
   .wallet-list { @apply flex flex-col gap-2 mt-2.5; }
   .wallet-opt { @apply w-full min-h-[52px] px-3.5 pt-1 pb-1.5 justify-start gap-3; }
-  .wallet-opt.inst:hover { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .wallet-opt.inst:hover { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   .wallet-opt:not(.inst) { @apply opacity-70; }
   .wdot { @apply w-3.5 h-3.5 rounded-full border-2 border-white shadow flex-none; }
   .wbadge { @apply ml-auto text-[11.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#d8dce8] text-ink2; }
-  .wbadge.ok { @apply bg-brand-green text-white; }
+  .wbadge.ok { @apply bg-brand-green text-ink; }
 
   /* End Match Screen */
   .end-title { @apply text-[32px] mb-3 font-extrabold text-center; }
@@ -679,8 +701,14 @@
   .mapvote h3 b { @apply font-bold text-brand-blue; }
   .teams { @apply grid grid-cols-2 gap-2 my-2.5; }
   .team { @apply rounded-[10px] px-3 py-2.5 text-white min-h-[56px]; --c: #8c93a1; background: var(--c); }
+  #end .team { color: var(--paper-ink); background: color-mix(in srgb, var(--c) 35%, #fff); }
   .team div { @apply text-[14px] opacity-90; }
   .team.win { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c); }
+  body.ui-mobile #endTitle { @apply mb-2 text-[25px]; }
+  body.ui-mobile #endTitle .medal { height: 54px; width: auto; }
+  @media (min-width: 700px) {
+    body.ui-mobile #endBanks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 
   /* Custom Map Modal */
   .cmap-host { @apply col-span-full; }
@@ -702,7 +730,7 @@
   .cmfoot { @apply flex justify-end gap-2.5 mt-3 pt-2.5; background: url(/assets/ui/divider.png) repeat-x top / 32px 2px; }
   .cmkinds { @apply flex gap-1 flex-wrap; }
   .cmkinds button { @apply min-h-[34px] text-[12px] px-2.5 pb-0.5; }
-  .cmkinds button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .cmkinds button.on { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
   .cmedit input[type=number] { @apply w-[4em]! min-h-[34px] h-[34px] m-0 px-1 text-center; }
 
   /* ---- KHO ĐỒ, MỞ RƯƠNG CS:GO, VÒNG QUAY MAY MẮN & CHỢ SOLANA (100% Kenney GUI + Icons) ---- */
@@ -711,12 +739,13 @@
   .inv-grid.keys-5 { @apply grid-cols-5; }
   .inv-grid.compact { @apply grid-cols-5 gap-2.5; }
   .inv-card {
-    @apply flex flex-col items-center text-center gap-1.5 px-2.5 py-2 text-ink bg-transparent;
+    @apply flex flex-col items-center text-center gap-1.5 px-2.5 py-2 text-ink;
+    background: #f5f7ff;
     border-style: solid;
     border-width: 10px 10px 14px;
-    border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 10px 10px 14px stretch;
+    border-image: url(/assets/ui/frame-grey.png) 24 24 36 / 10px 10px 14px stretch;
   }
-  .inv-card.empty { @apply opacity-60; }
+  .inv-card.empty .inv-thumb img { filter: saturate(.55); }
   .inv-card.eq { border-image-source: url(/assets/ui/frame-green.png); }
   .inv-card.rar-common    { border-image-source: url(/assets/ui/frame-grey.png); }
   .inv-card.rar-uncommon  { border-image-source: url(/assets/ui/frame-green.png); }
@@ -724,7 +753,8 @@
   .inv-card.rar-epic      { border-image-source: url(/assets/ui/frame-yellow.png); }
   .inv-card.rar-legendary { border-image-source: url(/assets/ui/frame-red.png); }
   .inv-card-top { @apply w-full flex items-center justify-between gap-1 text-[11px] font-extrabold; }
-  .rar-tag { @apply uppercase tracking-wider font-extrabold text-[11px]; }
+  .rar-tag { @apply inline-flex items-center gap-1 uppercase tracking-wider font-extrabold text-[11px]; color: var(--paper-ink); }
+  .rar-tag::before { content: ""; width: .65em; height: .65em; border-radius: 50%; background: var(--rarity, currentColor); border: 1px solid currentColor; }
   .rar-tag.big { @apply text-[13px]; }
   .inv-qty { @apply text-ink text-[12px] tabular-nums; }
   .inv-thumb {
@@ -738,7 +768,7 @@
   .inv-prov { @apply w-full flex flex-col items-center gap-0.5 text-[10.5px] leading-tight; }
   .inv-serial { @apply font-extrabold text-ink tabular-nums tracking-tight; }
   .inv-origin { @apply text-[10px] text-ink2 font-semibold; }
-  .inv-origin.stream { @apply text-brand-blue font-extrabold; }
+  .inv-origin.stream { @apply font-extrabold; color: var(--paper-link); }
   .inv-desc { @apply text-[11px] text-ink2 leading-snug; }
   .inv-meta { @apply inline-flex items-center gap-1 text-[10.5px] text-ink2 leading-tight; }
   .inv-act { @apply w-full mt-auto pt-1; }
@@ -797,16 +827,74 @@
   .wheel-res { @apply min-h-[28px]; }
 
   /* Chợ Solana & Modal Đăng bán */
-  .mkt-bar { @apply flex flex-wrap items-center justify-between gap-2 mb-3; }
-  .mkt-rars, .mkt-tools { @apply flex flex-wrap items-center gap-1.5; }
-  .mkt-rars button, .mkt-tools button { @apply min-h-[34px] text-[12px] px-2.5 pb-0.5; }
-  .mkt-rars button.on { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
+  .mkt-bar { @apply flex flex-col items-stretch gap-2 mb-3; }
+  .mkt-rars, .mkt-tools { @apply flex flex-wrap items-center gap-2; }
+  .mkt-rars button, .mkt-tools button { @apply h-[36px] min-h-[36px] text-[12px] px-3 pb-0.5; box-sizing: border-box; }
+  .mkt-search {
+    height: 36px;
+    min-height: 36px;
+    flex: 1 1 200px;
+    max-width: 280px;
+    padding: 0 10px;
+    font-size: 13px;
+    line-height: 1;
+    box-sizing: border-box;
+    border-width: 6px;
+    border-image-width: 6px;
+  }
+  .mkt-hist-dlg {
+    width: min(640px, calc(100vw - 24px));
+    margin: auto;
+    padding: 16px;
+    color: var(--paper-ink);
+    background: #eef1fa;
+    border: 10px solid transparent;
+    border-image: url(/assets/ui/panel.png) 24 24 fill / 10px stretch;
+  }
+  .mkt-hist-dlg::backdrop { background: rgba(15, 16, 32, 0.72); }
+  .mkt-hist { margin: 0; padding: 0; min-width: 0; }
+  .mkt-hist-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .mkt-hist table { width: 100%; font-size: 12px; margin-top: 8px; border-collapse: collapse; }
+  .mkt-hist th, .mkt-hist td { padding: 5px 6px; text-align: left; border-bottom: 1px solid rgba(26, 29, 54, 0.12); }
+  .mkt-rars button.on { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
+  .bb-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    vertical-align: middle;
+  }
+  .bb-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #0f1020;
+    color: #f5f7ff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    z-index: 90;
+  }
+  .bb-tip:hover::after, .bb-tip:focus-visible::after { opacity: 1; }
   .mkt-price {
     @apply w-full flex items-center justify-between text-[12px] px-2 py-1;
     border: 4px solid transparent;
     border-image: url(/assets/ui/input.png) 20 20 fill / 4px stretch;
   }
-  .mkt-price b { @apply text-brand-blue text-[13px] font-extrabold; }
+  .mkt-price b { @apply text-[13px] font-extrabold; color: var(--paper-link); }
   .sell-modal { @apply w-[min(420px,94vw)] flex flex-col gap-2.5 px-4 pt-3 pb-4; }
   .sell-fld { @apply flex flex-col items-stretch gap-1 text-[13px] font-bold text-ink; }
   .sell-fld input { @apply w-full; }

@@ -1,3 +1,5 @@
+import { applySkinShader } from "./skin-shader";
+import type { SkinDef, FxSlots } from "@bb/shared";
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -8,11 +10,13 @@ import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
-import { animalParts, heads, props, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture } from "./assets";
+import { animalParts, heads, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture, chaosModels, loadChaosModel, type ChaosModel } from "./assets";
+import type { WeaponKind } from "@bb/shared";
 import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
 import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
 import { ARM, HEAD_Y } from "./rigconst";
+import type { DampedValue } from "./game-feel";
 
 /** Lò xo tắt dần 1 chiều: dùng cho tay/đầu "ragdoll hình ảnh" */
 export interface Spring { x: number; v: number }
@@ -110,6 +114,7 @@ OUTLINE.userData.shared = true; COIN_MAT.userData.shared = true;
 export const BUB_W = 296, BUB_H = 128; // C6: canvas cố định cho bong bóng chat/emote
 export function disposeTree(o: THREE.Object3D) {
   o.traverse((c) => {
+    if (c.userData.chaosVisual) c.userData.disposed = true;
     const m = c as THREE.Mesh;
     if (m.geometry && m.geometry !== COIN_GEO && !m.geometry.userData?.shared) m.geometry.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
@@ -133,43 +138,63 @@ export interface TreasureView {
   ringMat: THREE.MeshBasicMaterial;
   pos: THREE.Vector3;
   init: boolean;
+  mimic?: THREE.Group;
+  mimicLegs?: THREE.Mesh[];
 }
 
 export const GOLD = toon("#ffcf3f"); export const WOOD = toon("#9a5b2b");
-export const CHUTE_RED = toon("#ff5a5f"); export const CHUTE_WHITE = toon("#ffffff");
-export const BEAM_GEO = new THREE.CylinderGeometry(0.45, 0.45, 70, 10, 1, true);
-export const RING_GEO = new THREE.RingGeometry(1.4, 1.9, 28);
-[GOLD, WOOD, CHUTE_RED, CHUTE_WHITE].forEach((m) => (m.userData.shared = true));
+const CHUTE_RED = toon("#ff5a5f");
+const BEAM_GEO = new THREE.CylinderGeometry(0.45, 0.45, 70, 10, 1, true);
+const RING_GEO = new THREE.RingGeometry(1.4, 1.9, 28);
+[GOLD, WOOD, CHUTE_RED, BEAM_GEO, RING_GEO].forEach(resource => { resource.userData.shared = true; });
+
+export function makeChaosVisual(key: ChaosModel, fallback: () => THREE.Object3D, tintable = false): THREE.Group {
+  const view = new THREE.Group();
+  view.userData.chaosVisual = key;
+  const showModel = (template: THREE.Group) => {
+    const model = template.clone(true);
+    model.traverse(child => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = key !== "parachute";
+      if (tintable && !Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.clone();
+        mesh.material.userData.shared = false;
+      }
+    });
+    view.add(model);
+    view.userData.assetReady = true;
+  };
+  const cached = chaosModels.get(key);
+  if (cached) showModel(cached);
+  else {
+    const placeholder = fallback();
+    view.add(placeholder);
+    void loadChaosModel(key).then(template => {
+      if (!template || view.userData.disposed) return;
+      view.remove(placeholder);
+      disposeTree(placeholder);
+      showModel(template);
+    });
+  }
+  return view;
+}
 
 export function makeTreasure(): TreasureView {
   const g = new THREE.Group();
-  const chest = new THREE.Group();
-  const base = withOutline(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 0.75), WOOD), 1.05);
-  const lid = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 1.1, 12, 1, false, 0, Math.PI), WOOD), 1.05);
-  lid.rotation.z = Math.PI / 2; lid.rotation.y = Math.PI / 2; lid.position.y = 0.3;
-  const band = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.12, 0.78), GOLD); band.position.y = 0.05;
-  const lock = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), GOLD); lock.position.set(0, 0.28, 0.4);
-  base.castShadow = true;
-  const glb = props.get("chest");
-  if (glb) {
-    const m = glb.clone(true); m.scale.setScalar(1.15); m.position.y = -0.4; m.rotation.y = Math.PI;
-    m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) { x.castShadow = true; (x.material as THREE.Material).userData.shared = true; } });
-    chest.add(m);
-  } else chest.add(base, lid, band, lock);
+  const chest = makeChaosVisual("chest", () => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.75), WOOD);
+    base.castShadow = true;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.12, 0.78), GOLD);
+    band.position.y = 0.16;
+    return new THREE.Group().add(base, band);
+  }, true);
   chest.scale.setScalar(1.25);
-  const chute = new THREE.Group();
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), CHUTE_RED);
-  canopy.position.y = 3.2;
-  const stripe = new THREE.Mesh(new THREE.SphereGeometry(1.82, 12, 6, 0, Math.PI / 2, 0, Math.PI / 2), CHUTE_WHITE);
-  stripe.position.y = 3.2;
-  chute.add(canopy, stripe);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.3, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    line.position.set(Math.cos(a) * 0.9, 1.65, Math.sin(a) * 0.9);
-    line.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3);
-    chute.add(line);
-  }
+  const chute = makeChaosVisual("parachute", () => {
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), CHUTE_RED);
+    canopy.position.y = 3.2;
+    return canopy;
+  });
   const beam = new THREE.Mesh(BEAM_GEO, new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
   beam.position.y = 35;
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xff3344, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
@@ -180,16 +205,12 @@ export function makeTreasure(): TreasureView {
 }
 
 export function makePlane() {
-  const g = new THREE.Group();
-  const gray = toon("#e8edf2"); const red = toon("#ff5a5f");
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.7, 8, 10), gray); body.rotation.z = Math.PI / 2;
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), red); nose.position.x = 4;
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 14), red); wing.position.x = 0.5;
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.2, 4.5), red); tail.position.x = -3.6;
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.8, 0.2), red); fin.position.set(-3.6, 0.9, 0);
-  g.add(body, nose, wing, tail, fin);
-  g.scale.setScalar(1.6);
-  return g;
+  return makeChaosVisual("plane", () => {
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(1.05, 11, 4, 8), toon("#e8edf2"));
+    body.rotation.z = -Math.PI / 2;
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 22), CHUTE_RED);
+    return new THREE.Group().add(body, wing);
+  });
 }
 
 export interface AnimalView {
@@ -201,7 +222,8 @@ export interface AnimalView {
   bag: THREE.Mesh;
   label: THREE.Sprite;
   labelText: string;
-  frame?: FrameId; fx?: FxId; avatar?: string; fxT: number;
+  frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string;
+  cosmetic?: { bodyAt: number; headAt: number; step: number; wasAttacking?: boolean; handIdx?: number };
   emote?: { sp: THREE.Sprite; t0: number; w: number; h: number; dur: number; y: number; step?: (age: number) => void };
   /** C6: bong bóng chat/emote tái dùng canvas + texture + sprite của chính thú này (không tạo mới mỗi lần) */
   bub?: { sp: THREE.Sprite; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture };
@@ -215,11 +237,12 @@ export interface AnimalView {
   feet: THREE.Mesh[];
   prevPos: THREE.Vector3 | null;
   vel: THREE.Vector3;
+  feel?: { lean: DampedValue; squash: DampedValue; lastVy: number };
   fish: THREE.Group;
   weapons: Record<string, THREE.Object3D>;
   torso: THREE.Group;
   rag?: Ragdoll;
-  clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; divePrev: boolean; airT: number };
+  clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; divePrev: boolean; airT: number; groundT: number };
   pose: ClipPose;
   tgt: ClipPose;
   tail?: THREE.Object3D;
@@ -230,7 +253,6 @@ export interface AnimalView {
   skillTrailColor?: string;
   skillShield?: THREE.Mesh;
   skillShieldUntil?: number;
-  fxRing?: THREE.Mesh;
   sockets: Record<LootSocket, THREE.Group>;
   equippedKey?: string;
   equippedReq: number;
@@ -392,12 +414,13 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
 export const skinTimeU = { value: 0 };
 
 /** Vật liệu cho bộ phận Blender: "main" theo màu thú/skin, "belly" theo skin.accent, còn lại màu cố định trong file */
-export function partMaterial(m: THREE.Material | THREE.Material[], def: { color: string }, accent?: string | null, glow?: string | null, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean; shader?: string }) {
+export function partMaterial(m: THREE.Material | THREE.Material[], def: { color: string }, accent?: string | null, glow?: string | null, skin?: SkinDef) {
   const one = (x: THREE.Material) => {
     const src = x as THREE.MeshStandardMaterial;
     if (src.map) { const t = headMaterial(src.map, null, skin); return t; } // Pack007: texture BaseColor của đúng con thú
     const isMain = /^main(\.\d+)?$/.test(x.name), isBelly = /^belly(\.\d+)?$/.test(x.name);
-    const t = addRim(toon(isMain ? def.color : isBelly && accent ? accent : src.color.getHex()));
+    const color = isMain ? def.color : isBelly && accent ? accent : "#" + src.color.getHexString();
+    const t = headMaterial(undefined, color, isMain || isBelly ? skin : undefined);
     if (isMain && glow) t.emissive.set(glow);
     return t;
   };
@@ -405,63 +428,134 @@ export function partMaterial(m: THREE.Material | THREE.Material[], def: { color:
 }
 
 /** Vật liệu thú: có skin → gradient-map theo độ sáng texture gốc (chuẩn hoá theo dải sáng của TỪNG thú) nên hoa văn, mắt, mõm vẫn còn và skin hợp với mọi con. */
-export function headMaterial(map: THREE.Texture, tint: string | null | undefined, skin?: { ramp: [string, string, string]; rim: string; glow: string | null; sparkle?: boolean; metal?: boolean; shader?: string }) {
-  const mat = addRim(new THREE.MeshToonMaterial({ map, gradientMap: GRAD_SOFT, color: skin ? "#ffffff" : tint ?? "#ffffff" }), skin?.rim);
-  if (!skin) return mat;
-  const [lo, hi] = (map.userData.lum as [number, number] | undefined) ?? [0.1, 0.9];
-  const shId = skin.shader === "holo" ? 1 : skin.shader === "pulse" ? 2 : skin.shader === "frost" ? 3 : skin.shader === "chrome" ? 4 : 0;
-  const U = {
-    uR0: { value: new THREE.Color(skin.ramp[0]) }, uR1: { value: new THREE.Color(skin.ramp[1]) }, uR2: { value: new THREE.Color(skin.ramp[2]) },
-    uLo: { value: lo }, uHi: { value: hi }, uSpark: { value: skin.sparkle ? 1 : 0 }, uMetal: { value: skin.metal ? 1 : 0 },
-    uShMode: { value: shId }, uTime: skinTimeU,
-  };
-  if (skin.glow) mat.emissive.set(skin.glow);
-  const rimCompile = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh, r) => {
-    rimCompile.call(mat, sh, r);
-    Object.assign(sh.uniforms, U);
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>
-uniform vec3 uR0; uniform vec3 uR1; uniform vec3 uR2; uniform float uLo; uniform float uHi; uniform float uSpark; uniform float uMetal; uniform float uShMode; uniform float uTime;
-float bbHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
-      .replace("#include <map_fragment>", `#include <map_fragment>
-      {
-        float lumS = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        float tS = clamp((pow(lumS, 0.4545) - uLo) / max(0.05, uHi - uLo), 0.0, 1.0);
-        vec3 cS = tS < 0.5 ? mix(uR0, uR1, tS * 2.0) : mix(uR1, uR2, (tS - 0.5) * 2.0);
-        float eyeS = 1.0 - smoothstep(0.012, 0.05, lumS);
-        if (uShMode > 0.5 && uShMode < 1.5) {
-          vec3 holo = 0.5 + 0.5 * cos(uTime * 2.1 + vMapUv.y * 9.0 + vMapUv.x * 5.0 + vec3(0.0, 2.1, 4.2));
-          cS = mix(cS, cS * 0.75 + holo * 0.55, 0.32 * (1.0 - eyeS));
-        } else if (uShMode > 1.5 && uShMode < 2.5) {
-          float wave = 0.5 + 0.5 * sin(uTime * 3.4 - vMapUv.y * 12.0);
-          cS += uR2 * (0.18 * wave * smoothstep(0.35, 0.9, tS)) * (1.0 - eyeS);
-        } else if (uShMode > 2.5 && uShMode < 3.5) {
-          float glint = pow(smoothstep(0.6, 1.0, tS), 2.0) * (0.65 + 0.35 * sin(uTime * 4.0 + vMapUv.x * 16.0));
-          cS += vec3(0.65, 0.92, 1.0) * glint * 0.35 * (1.0 - eyeS);
-        }
-        if (uMetal > 0.5 || uShMode > 3.5) {
-          float sweep = smoothstep(0.92, 1.0, sin((vMapUv.x + vMapUv.y) * 5.0 - uTime * 2.4) * 0.5 + 0.5);
-          cS *= 0.88 + 0.38 * smoothstep(0.45, 1.0, tS);
-          cS += vec3(1.0, 0.98, 0.9) * sweep * 0.28 * (1.0 - eyeS);
-        }
-        if (uSpark > 0.5) {
-          vec2 g = floor(vMapUv * 240.0);
-          float h = bbHash(g);
-          float tw = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * 5.5 + h * 48.0));
-          float detail = 1.0 - smoothstep(0.35, 1.5, length(fwidth(vMapUv * 240.0)));
-          cS += detail * smoothstep(0.972, 1.0, h) * tw * vec3(1.0, 0.95, 0.72) * (1.0 - eyeS);
-        }
-        cS = mix(cS, vec3(0.012), eyeS);
-        diffuseColor.rgb = cS;
-      }`);
-  };
-  const rimKey = mat.customProgramCacheKey;
-  mat.customProgramCacheKey = () => "headskin3" + rimKey.call(mat);
-  return mat;
+export function headMaterial(map: THREE.Texture | undefined, tint: string | null | undefined, skin?: SkinDef) {
+  const color = map && skin ? "#ffffff" : tint ?? "#ffffff";
+  const mat = addRim(new THREE.MeshToonMaterial({ map: map ?? null, gradientMap: GRAD_SOFT, color }), skin?.rim);
+  return skin ? applySkinShader(mat, skin, skinTimeU) : mat;
 }
 
 export { ARM, HEAD_Y };
+
+/** Procedural placeholders used while Polyfork match weapons load. */
+const WEAPON_FALLBACKS: Record<WeaponKind, (group: THREE.Group) => void> = {
+  // 1. Cá khổng lồ
+  fish(g) {
+    const body = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), toon("#ff8f3d")));
+    body.scale.set(0.65, 1.85, 0.95);
+    body.position.set(0, 0.42, 0);
+    const tail = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 4), toon("#ff6b1a")));
+    tail.rotation.x = Math.PI;
+    tail.position.set(0, 0.02, 0);
+    const fin = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), toon("#ffd166")));
+    fin.rotation.x = -Math.PI * 0.45;
+    fin.position.set(0, 0.48, -0.2);
+    const eyeM = toon("#181a28");
+    for (const s of [-1, 1]) {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), eyeM);
+      e.position.set(s * 0.13, 0.68, 0.08);
+      g.add(e);
+    }
+    g.add(body, tail, fin);
+  },
+
+  // 2. Gậy bóng chày
+  bat(g) {
+    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.045, 1.05, 10), toon("#c8934f")));
+    shaft.position.set(0, 0.5, 0);
+    const grip = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.28, 10), toon("#2b2d42")));
+    grip.position.set(0, 0.08, 0);
+    const cap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), toon("#c8934f")));
+    cap.position.set(0, 1.02, 0);
+    g.add(shaft, grip, cap);
+  },
+
+  // 3. Chảo sắt
+  pan(g) {
+    const handle = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.48, 8), toon("#2b2f38")));
+    handle.position.set(0, 0.2, 0);
+    const rim = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.11, 16), toon("#3c424d")));
+    rim.rotation.z = Math.PI / 2;
+    rim.rotation.y = Math.PI / 2;
+    rim.position.set(0, 0.68, 0);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.25, 0.04, 16), toon("#1f232a"));
+    inner.rotation.z = Math.PI / 2;
+    inner.rotation.y = Math.PI / 2;
+    inner.position.set(0, 0.68, 0.045);
+    g.add(handle, rim, inner);
+  },
+
+  // 4. Bóng nước
+  balloon(g) {
+    const ball = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), toon("#38bdf8")));
+    ball.scale.set(1, 1.12, 1);
+    ball.position.set(0, 0.34, 0);
+    const knot = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 8), toon("#0284c7")));
+    knot.position.set(0, 0.02, 0);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), toon("#e0f2fe"));
+    shine.position.set(0.11, 0.46, 0.18);
+    g.add(ball, knot, shine);
+  },
+
+  // 5. Xẻng sắt
+  shovel(g) {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.85, 8), toon("#a97442")));
+    stick.position.set(0, 0.38, 0);
+    const blade = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.06), toon("#94a3b8")));
+    blade.position.set(0, 0.96, 0);
+    const tip = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.22, 4), toon("#cbd5e1")));
+    tip.rotation.y = Math.PI / 4;
+    tip.position.set(0, 1.24, 0);
+    g.add(stick, blade, tip);
+  },
+
+  // 6. Búa tạ
+  hammer(g) {
+    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.95, 8), toon("#8b5a2b")));
+    shaft.position.set(0, 0.44, 0);
+    const head = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.62), toon("#475569")));
+    head.position.set(0, 0.95, 0);
+    const band = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.14), toon("#fbbf24")));
+    band.position.set(0, 0.95, 0);
+    g.add(shaft, head, band);
+  },
+
+  // 7. Kẹo mút khổng lồ
+  lollipop(g) {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.68, 8), toon("#f8fafc")));
+    stick.position.set(0, 0.3, 0);
+    const candy = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.13, 18), toon("#ff4d94")));
+    candy.rotation.x = Math.PI / 2;
+    candy.position.set(0, 0.88, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 18), toon("#ffffff"));
+    ring.position.set(0, 0.88, 0.055);
+    const ringB = ring.clone();
+    ringB.position.z = -0.055;
+    g.add(stick, candy, ring, ringB);
+  },
+
+  // 8. Cây thụt bồn cầu
+  plunger(g) {
+    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.82, 8), toon("#d4a373")));
+    stick.position.set(0, 0.36, 0);
+    const cup = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), toon("#e63946")));
+    cup.rotation.x = Math.PI;
+    cup.position.set(0, 0.94, 0);
+    g.add(stick, cup);
+  },
+};
+
+export function showMatchWeapon(view: AnimalView, kind: WeaponKind) {
+  if (!view.weapons[kind]) {
+    const weapon = makeChaosVisual(kind, () => {
+      const group = new THREE.Group();
+      WEAPON_FALLBACKS[kind](group);
+      return group;
+    });
+    view.weapons[kind] = weapon;
+    view.fish.add(weapon);
+  }
+  for (const [key, weapon] of Object.entries(view.weapons)) weapon.visible = key === kind;
+}
 
 export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId, articulated = false, avatarUrl?: string): AnimalView {
   const P = animalParts.get(animal);
@@ -469,7 +563,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   const skin = skinId ? SKINS[skinId] : undefined;
   const def = skin ? { ...ANIMALS[animal], color: skin.body } : ANIMALS[animal];
   const root = new THREE.Group();
-  const bodyMat: THREE.MeshToonMaterial = P?.body && (P.body.material as THREE.MeshBasicMaterial).map ? (partMaterial(P.body.material, def, skin?.accent, skin?.glow, skin) as THREE.MeshToonMaterial) : addRim(toon(def.color));
+  const bodyMat: THREE.MeshToonMaterial = P?.body && (P.body.material as THREE.MeshBasicMaterial).map ? (partMaterial(P.body.material, def, skin?.accent, skin?.glow, skin) as THREE.MeshToonMaterial) : headMaterial(undefined, def.color, skin);
   if (skin?.glow) bodyMat.emissive.set(skin.glow);
   const body = withOutline(new THREE.Mesh(P?.body ? P.body.geometry : new THREE.CapsuleGeometry(0.45, 1.0, 6, 14), bodyMat));
   body.castShadow = true;
@@ -539,7 +633,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
     head.add(hm);
   }
   if (!asset) { const fb = new THREE.Group(); fb.position.y = 0.55 - HEAD_Y; head.children.slice().forEach((c) => fb.add(c)); head.add(fb); } // đầu dựng tay (không có asset) vẽ quanh tâm cũ
-  const armM = toon(def.color);
+  const armM = headMaterial(undefined, def.color, skin);
   const arm = (side: -1 | 1) => { const ap = side < 0 ? P?.armR : (P?.armL ?? P?.armR); return withOutline(new THREE.Mesh(ap ? ap.geometry : new THREE.CapsuleGeometry(0.12, 0.35, 4, 8), ap ? (partMaterial(ap.material, def, skin?.accent, skin?.glow, skin) as THREE.Material) : armM)); }; // mỗi tay dùng lưới riêng (đối xứng gương)
   const armR = arm(-1), armL = arm(1);
   armR.position.set(-ARM.x, ARM.y - 0.17, 0.05);
@@ -579,128 +673,9 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
     root.add(f);
     return f;
   });
-/** Dựng 8 model 3D vũ khí cận chiến/ném (Party Animals style) dễ nhận biết ngay khi cầm trên tay */
-function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Object3D> } {
-  const group = new THREE.Group();
-  const map: Record<string, THREE.Object3D> = {};
-  const add = (name: string, build: (g: THREE.Group) => void) => {
-    const g = new THREE.Group();
-    build(g);
-    g.visible = false;
-    group.add(g);
-    map[name] = g;
-  };
-
-  // 1. Cá khổng lồ
-  add("fish", (g) => {
-    const body = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), toon("#ff8f3d")));
-    body.scale.set(0.65, 1.85, 0.95);
-    body.position.set(0, 0.42, 0);
-    const tail = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 4), toon("#ff6b1a")));
-    tail.rotation.x = Math.PI;
-    tail.position.set(0, 0.02, 0);
-    const fin = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), toon("#ffd166")));
-    fin.rotation.x = -Math.PI * 0.45;
-    fin.position.set(0, 0.48, -0.2);
-    const eyeM = toon("#181a28");
-    for (const s of [-1, 1]) {
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), eyeM);
-      e.position.set(s * 0.13, 0.68, 0.08);
-      g.add(e);
-    }
-    g.add(body, tail, fin);
-  });
-
-  // 2. Gậy bóng chày
-  add("bat", (g) => {
-    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.045, 1.05, 10), toon("#c8934f")));
-    shaft.position.set(0, 0.5, 0);
-    const grip = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.28, 10), toon("#2b2d42")));
-    grip.position.set(0, 0.08, 0);
-    const cap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), toon("#c8934f")));
-    cap.position.set(0, 1.02, 0);
-    g.add(shaft, grip, cap);
-  });
-
-  // 3. Chảo sắt
-  add("pan", (g) => {
-    const handle = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.48, 8), toon("#2b2f38")));
-    handle.position.set(0, 0.2, 0);
-    const rim = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.11, 16), toon("#3c424d")));
-    rim.rotation.z = Math.PI / 2;
-    rim.rotation.y = Math.PI / 2;
-    rim.position.set(0, 0.68, 0);
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.25, 0.04, 16), toon("#1f232a"));
-    inner.rotation.z = Math.PI / 2;
-    inner.rotation.y = Math.PI / 2;
-    inner.position.set(0, 0.68, 0.045);
-    g.add(handle, rim, inner);
-  });
-
-  // 4. Bóng nước
-  add("balloon", (g) => {
-    const ball = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), toon("#38bdf8")));
-    ball.scale.set(1, 1.12, 1);
-    ball.position.set(0, 0.34, 0);
-    const knot = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 8), toon("#0284c7")));
-    knot.position.set(0, 0.02, 0);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), toon("#e0f2fe"));
-    shine.position.set(0.11, 0.46, 0.18);
-    g.add(ball, knot, shine);
-  });
-
-  // 5. Xẻng sắt
-  add("shovel", (g) => {
-    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.85, 8), toon("#a97442")));
-    stick.position.set(0, 0.38, 0);
-    const blade = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.06), toon("#94a3b8")));
-    blade.position.set(0, 0.96, 0);
-    const tip = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.22, 4), toon("#cbd5e1")));
-    tip.rotation.y = Math.PI / 4;
-    tip.position.set(0, 1.24, 0);
-    g.add(stick, blade, tip);
-  });
-
-  // 6. Búa tạ
-  add("hammer", (g) => {
-    const shaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.95, 8), toon("#8b5a2b")));
-    shaft.position.set(0, 0.44, 0);
-    const head = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.62), toon("#475569")));
-    head.position.set(0, 0.95, 0);
-    const band = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.14), toon("#fbbf24")));
-    band.position.set(0, 0.95, 0);
-    g.add(shaft, head, band);
-  });
-
-  // 7. Kẹo mút khổng lồ
-  add("lollipop", (g) => {
-    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.68, 8), toon("#f8fafc")));
-    stick.position.set(0, 0.3, 0);
-    const candy = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.13, 18), toon("#ff4d94")));
-    candy.rotation.x = Math.PI / 2;
-    candy.position.set(0, 0.88, 0);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 18), toon("#ffffff"));
-    ring.position.set(0, 0.88, 0.055);
-    const ringB = ring.clone();
-    ringB.position.z = -0.055;
-    g.add(stick, candy, ring, ringB);
-  });
-
-  // 8. Cây thụt bồn cầu
-  add("plunger", (g) => {
-    const stick = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.82, 8), toon("#d4a373")));
-    stick.position.set(0, 0.36, 0);
-    const cup = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), toon("#e63946")));
-    cup.rotation.x = Math.PI;
-    cup.position.set(0, 0.94, 0);
-    g.add(stick, cup);
-  });
-
-  return { group, map };
-}
-
   // Model glTF thật (nếu có) thay phần thân dựng khối
-  const { group: fish, map: weapons } = makeWeaponModels();
+  const fish = new THREE.Group();
+  const weapons: Record<string, THREE.Object3D> = {};
   fish.visible = false;
   const model = articulated ? null : instantiate(animal);
   const headSock = new THREE.Group();
@@ -712,12 +687,8 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
 
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
-    if (model.byClip) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // thú có xương: vẫn toon + skin như thú khối
+    if (model.byClip || skin) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // luôn áp toon + skin cho mọi model thú GLB
     root.add(model.root);
-    // Gắn trực tiếp vào root (bên tay phải) để KHÔNG bị ẩn theo armR.visible = false
-    fish.position.set(0.46, -0.18, 0.28);
-    fish.rotation.set(0.55, 0, -0.22);
-    root.add(fish);
 
     const headBone = model.root.getObjectByName("head");
     if (headBone) { headSock.position.set(0, 0.38, 0.02); headBone.add(headSock); }
@@ -727,9 +698,15 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
     if (spineBone) { backSock.position.set(0, 0.14, -0.34); spineBone.add(backSock); }
     else { backSock.position.set(0, 0.14, -0.34); model.root.add(backSock); }
 
+    // Gắn cả handSock và vũ khí (`fish`) trực tiếp vào xương tay phải (`shoulderR`) để tay cầm & tay đánh luôn đồng bộ 100%
     const handBone = model.root.getObjectByName("shoulderR");
-    if (handBone) { handSock.position.set(-0.08, -0.24, 0.24); handSock.rotation.set(0.55, 0, -0.22); handBone.add(handSock); }
-    else { handSock.position.set(0.46, -0.18, 0.28); handSock.rotation.set(0.55, 0, -0.22); root.add(handSock); }
+    if (handBone) {
+      handSock.position.set(-0.08, -0.24, 0.24); handSock.rotation.set(0.55, 0, -0.22); handBone.add(handSock);
+      fish.position.set(-0.06, -0.26, 0.24); fish.rotation.set(0.85, 0, -0.15); handBone.add(fish);
+    } else {
+      handSock.position.set(-0.46, -0.18, 0.28); handSock.rotation.set(0.55, 0, -0.22); root.add(handSock);
+      fish.position.set(-0.46, -0.18, 0.28); fish.rotation.set(0.85, 0, -0.15); root.add(fish);
+    }
   } else {
     fish.position.set(0, -0.32, 0.14);
     fish.rotation.set(1.1, 0, 0);
@@ -743,15 +720,6 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
     handSock.rotation.set(1.1, 0, 0);
     armR.add(handSock);
   }
-  // Pack heads are baked around the neck pivot, not around their visual center.
-  // Measure the visible head/model before attaching loot instead of assuming a fixed 0.42m offset.
-  const headBounds = new THREE.Box3().setFromObject(model?.root ?? head);
-  if (!headBounds.isEmpty() && headSock.parent) {
-    const top = headSock.parent.getWorldPosition(new THREE.Vector3());
-    // Leave room for the idle/running head pose, whose skinned bounds move above the rest pose.
-    top.y = headBounds.max.y + 0.12;
-    headSock.position.copy(headSock.parent.worldToLocal(top));
-  }
   const sockets: Record<LootSocket, THREE.Group> = {
     head: headSock,
     back: backSock,
@@ -760,9 +728,9 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
   };
   const z = (): Spring => ({ x: 0, v: 0 });
   return {
-    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, animal, skin: skinId, frame: frameId, fx: fxId, avatar: avatarUrl, fxT: 0, flashUntil: 0, model, feet, fish, weapons,
+    root, head, armR, armL, torso, tail, extras, bag, label, labelText: name, stars, ring, body, animal, skin: skinId, frame: frameId, fx: fxId, avatar: avatarUrl, flashUntil: 0, model, feet, fish, weapons,
     sockets, equippedReq: 0,
-    clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, divePrev: false, airT: 0 }, pose: newPose(), tgt: newPose(),
+    clip: { name: "Idle_Loop", t: 0, fromPose: newPose(), fade: 1, punchPrev: false, punchAlt: false, divePrev: false, airT: 0, groundT: 0 }, pose: newPose(), tgt: newPose(),
     prevPos: null, vel: new THREE.Vector3(), sp: { armR: z(), armL: z(), armOut: z(), head: z(), headSide: z(), lean: z() }, phase: 0,
   };
 }
@@ -808,16 +776,6 @@ function makeLootAura(rarity: LootRarity): THREE.Object3D {
     g.add(r2);
   }
   return g;
-}
-
-function cloneLootForSocket(template: THREE.Group, socket: LootSocket) {
-  const clone = template.clone(true);
-  clone.scale.setScalar(LOOT_SOCKET_SCALE[socket]);
-  if (socket === "head") {
-    const bounds = new THREE.Box3().setFromObject(clone);
-    if (!bounds.isEmpty()) clone.position.y -= bounds.min.y;
-  }
-  return clone;
 }
 
 export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | undefined) {
@@ -868,7 +826,8 @@ export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | 
 
   const cached = lootModels.get(eq.itemId);
   if (cached) {
-    const clone = cloneLootForSocket(cached, eq.socket);
+    const clone = cached.clone(true);
+    clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
     sock.add(clone);
     v.equippedNode = clone;
     return;
@@ -885,7 +844,8 @@ export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | 
         v.equippedNode.parent?.remove(v.equippedNode);
         disposeTree(v.equippedNode);
       }
-      const clone = cloneLootForSocket(tpl, eq.socket);
+      const clone = tpl.clone(true);
+      clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
       sock.add(clone);
       v.equippedNode = clone;
     });

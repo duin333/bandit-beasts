@@ -90,6 +90,8 @@ export function menuMusic(on: boolean) {
 /** vol theo khoảng cách tới camera (0..1) */
 export const sfx = {
   hit: (v = 1) => play(v > 0.8 ? "hit_heavy" : "hit", 0.9 * v),
+  blast: (v = 1) => play("hit_heavy", 0.95 * v, 0.72),
+  bombBeep: (v = 1, urgency = 0) => play("ui_select", 0.55 * v, 1 + urgency),
   daze: (v = 1) => play("daze", 0.7 * v),
   pickup: (v = 1) => play("pickup", 0.8 * v),
   deposit: (v = 1) => { play("deposit", 0.9 * v); play("chest", 0.6 * v); },

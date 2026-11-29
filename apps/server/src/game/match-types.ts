@@ -53,6 +53,8 @@ export interface Player {
   body?: RAPIER.RigidBody;
   collider?: RAPIER.Collider;
   colliderScale: number;
+  massBurdened?: boolean;
+  launchUntil?: number;
   carry: number;
   treasure: number | null; // id kho báu đang ôm
   passCd: number;
@@ -104,6 +106,7 @@ export interface Player {
   bytePendingSkill?: boolean;
   bytePendingPass?: boolean;
   frame?: import("@bb/shared").FrameId; // khung tên (mỹ phẩm, đã lọc id hợp lệ)
+  fxSlots?: import("@bb/shared").FxSlots;
   fx?: import("@bb/shared").FxId; // hiệu ứng vệt chân
   avatar?: string; // ảnh đại diện cá nhân (data URL đã nén & kiểm duyệt kích thước)
   equippedItem?: EquippedLootVisual;

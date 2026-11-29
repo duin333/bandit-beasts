@@ -10,7 +10,7 @@ import type { FeatureProfile } from "./profiles";
 import type { MapId } from "./map";
 import type { RosterEntry } from "./codec";
 import type { SkinId } from "./skins";
-import type { FrameId, FxId, StatId } from "./cosmetics";
+import type { FrameId, FxId, FxSlots, StatId } from "./cosmetics";
 import type { EmoteId } from "./emotes";
 import type { ChaosQueueView, StreamTriggerEvent, StreamStatusSnap, StreamerPolicy, CreatorDashboardSnap, StreamPlatform, StreamVoteView } from "./stream";
 
@@ -84,10 +84,16 @@ export interface StreamDropEvent {
   claimUrl: string;
 }
 
-export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3; ready: boolean }
+export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3; ready: boolean }
 
 export type WeaponKind = "fish" | "bat" | "pan" | "balloon" | "shovel" | "hammer" | "lollipop" | "plunger";
 export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon", "shovel", "hammer", "lollipop", "plunger"];
+export type PowerWeaponKind = "rocket" | "hot_potato" | "blower";
+export interface PowerPadDef { id: number; pos: [number, number, number]; weapon: PowerWeaponKind; respawnSec: number }
+export interface PowerPadSnap { id: number; p: [number, number, number]; kind: PowerWeaponKind; readyIn: number }
+export interface ProjectileSnap { id: number; kind: Exclude<PowerWeaponKind, "blower">; p: [number, number, number]; v: [number, number, number] }
+export interface PowerWeaponSnap { kind: PowerWeaponKind; ammo: number }
+export type MimicState = "idle" | "arming" | "fleeing";
 export type TreasureKind = "normal" | "cursed" | "heavy";
 export const TREASURE_KINDS: TreasureKind[] = ["normal", "cursed", "heavy"];
 export type TreasureState = "incoming" | "ground" | "carried" | "selling" | "thrown";
@@ -102,6 +108,9 @@ export interface TreasureSnap {
   landAt: number; // giờ server khi chạm đất (state incoming)
   stolenFrom: number; // -1 = kho thả dù
   kind?: TreasureKind; // thiếu = normal
+  isMimic?: boolean;
+  mimicState?: MimicState;
+  mimicYaw?: number;
 }
 
 export interface TreasureEvent {
@@ -119,6 +128,7 @@ export interface InputState {
   mx: number; // -1..1 trục ngang (đã xoay theo camera ở client)
   mz: number;
   yaw: number; // hướng nhìn / ngắm của camera (đấm, chộp, lao dùng hướng này)
+  pitch?: number; // camera tilt, used to aim a rocket near the player's feet
   by?: number; // hướng thân thú (quay theo hướng chạy); thiếu thì dùng yaw
   jump: boolean;
   run: boolean;
@@ -134,10 +144,10 @@ export interface InputState {
 
 // ===== Client → Server =====
 export type C2S =
-  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
-  | { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string }
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
-  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; avatar?: string; password?: string }
+  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string }
+  | { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string }
+  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
+  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; password?: string }
   | { t: "listRooms" }
   | { t: "setRoom"; patch: Partial<RoomSettings> & { password?: string | null } }
   | { t: "kick"; playerId: string }
@@ -216,7 +226,7 @@ export interface PlayerSnap {
   animal: AnimalId;
   skin?: SkinId;
   frame?: FrameId;
-  fx?: FxId;
+  fx?: FxId; fxSlots?: FxSlots;
   avatar?: string;
   equippedItem?: EquippedLootVisual | null;
   vipRank?: 1 | 2 | 3;
@@ -239,6 +249,8 @@ export interface PlayerSnap {
   hang?: boolean; // đang bám mép bục (V4 §3.5)
   stam?: number; // thể lực hiện tại (0..255, làm tròn) cho dự đoán bám mép
   treasure?: boolean; // đang ôm kho báu
+  pw?: PowerWeaponSnap;
+  bombT?: number; // seconds remaining on an attached Hot Potato
   decoy?: boolean; // S17 bản sao giả (chỉ server biết là giả, client hiển thị như thường)
 }
 
@@ -248,9 +260,13 @@ export interface PredictionQ { id: string; kind: PredKind; title: string; option
 
 export interface Hazard { id: number; k: "balloon" | "crate" | "tornado"; p: [number, number, number] }
 
-export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate" | "swing";
+export type FxKind = "hit" | "daze" | "pickup" | "deposit" | "steal" | "ringout" | "throw" | "jump" | "shield" | "pop" | "lightning" | "crate" | "swing"
+  | "power_fire" | "explosion" | "blower" | "bomb_pass" | "bowling" | "mimic_pop" | "photo_finish";
 /** Sự kiện hình ảnh/âm thanh một lần (client phát hiệu ứng) */
-export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number; by?: string; wk?: WeaponKind; yaw?: number }
+export interface Fx { k: FxKind; p: [number, number, number]; id?: string; v?: number; by?: string; wk?: WeaponKind; yaw?: number; slowmo?: true }
+
+export const FUN_AWARD_IDS = ["friendlyHits", "ringOuts", "bombsPassed", "bowlingHits", "mimicsOpened"] as const;
+export interface FunAward { id: typeof FUN_AWARD_IDS[number]; playerName: string; count: number }
 
 export interface Snapshot {
   t: "snap";
@@ -261,6 +277,8 @@ export interface Snapshot {
   fx: Fx[];
   hazards: Hazard[];
   treasures: TreasureSnap[];
+  powerPads?: PowerPadSnap[];
+  projectiles?: ProjectileSnap[];
   zone: number | null; // M11: nửa cạnh vùng an toàn
   collapsed: boolean; // M08: bục/cầu đang sập
   ackSeq: number;
@@ -315,7 +333,7 @@ export type S2C =
   | { t: "eventResult"; window: number; option: EventId; tally: Record<string, number> }
   | { t: "eventEnd"; option: EventId }
   | { t: "toast"; msg: string; kind?: "info" | "warn" | "good" }
-  | { t: "end"; replayId?: string; partyMid?: boolean; winner: number; banks: number[]; seedReveal: string; telemetry?: { drops: number; sold: number[]; stolen: number } }
+  | { t: "end"; replayId?: string; partyMid?: boolean; winner: number; banks: number[]; seedReveal: string; telemetry?: { drops: number; sold: number[]; stolen: number }; awards?: FunAward[] }
   | { t: "siwsNonce"; nonce: string; message: string }
   | { t: "siwsOk"; pubkey: string; token: string }
   | { t: "resumeToken"; code: string; token: string }

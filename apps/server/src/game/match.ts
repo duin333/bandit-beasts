@@ -15,7 +15,7 @@ import {
   hitZone, poseAt, rewindTime, POSE_HISTORY_SEC, type Pose,
   passive, ANIMAL_SKILLS,
   PING_KINDS, PING_COOLDOWN_MS, PING_MAX_RANGE, isQuickChat, type PingKind, BOUNTY, LEDGE, PARTY, findLedge as findLedgeShared, ledgeClimbPos, WEAPONS, validateCustomSpec, registerCustomMap, type CustomMapSpec, type WeaponKind, emptyCh, type ChCounters,
-  DONATE, ELO,
+  DONATE, ELO, BOMB_SPEED_MUL,
 } from "@bb/shared";
 import { botThink } from "./bots.js";
 import { byteThink, recordByteHighlight } from "../byte/autopilot.js";
@@ -27,9 +27,19 @@ import { dropWinCrate, getInventory, lootOwnerKey } from "../storage/lootstore.j
 import { verifyPaidVote } from "../chain/solana.js";
 import { chain } from "../chain/chain.js";
 import { mintBadge, nftEnabled } from "../chain/nft.js";
+import { rayVsExpandedAABB } from "./swept-sphere.js";
+import { ChaosGameplay } from "./chaos-gameplay.js";
 
 import { v0y, EMPTY_INPUT, HH, R, dist2, RESUME_GRACE_MS, type Vec3, type Stats, type Player, type Decoy, type HazardState, type Coin } from "./match-types.js";
 export { EMPTY_INPUT, RESUME_GRACE_MS, type Player } from "./match-types.js";
+const CARRIER_MASS = 1.35;
+const PLAYER_FRICTION = 0.18;
+const ICE_FRICTION = 0.025;
+const FOAM_RADIUS = 0.06;
+const FOAM_SHAPE = new RAPIER.Ball(FOAM_RADIUS);
+const IDENTITY_ROTATION = { x: 0, y: 0, z: 0, w: 1 };
+const STATIC_VELOCITY = { x: 0, y: 0, z: 0 };
+
 export class Match {
   readonly id = randomUUID();
   state: "lobby" | "playing" | "ended" = "lobby";
@@ -89,9 +99,13 @@ export class Match {
   byteMode = false; // chế độ Byte AI Streamer cô lập: private, không hiện listRooms/quick, không ảnh hưởng Elo
   onByteEnd?: (m: Match, winner: number) => void;
   private fx: Fx[] = [];
-  emit(k: Fx["k"], at: { x: number; y: number; z: number } | [number, number, number], id?: string, v?: number, by?: string, wk?: WeaponKind, yaw?: number) {
+  emit(k: Fx["k"], at: { x: number; y: number; z: number } | [number, number, number], id?: string, v?: number, by?: string, wk?: WeaponKind, yaw?: number, slowmo = false) {
     const p: [number, number, number] = Array.isArray(at) ? [+at[0].toFixed(2), +at[1].toFixed(2), +at[2].toFixed(2)] : [+at.x.toFixed(2), +at.y.toFixed(2), +at.z.toFixed(2)];
-    if (this.fx.length < 64) this.fx.push({ k, p, id, v, by, ...(wk ? { wk } : {}), ...(yaw !== undefined ? { yaw: +yaw.toFixed(2) } : {}) });
+    if (this.fx.length === 64) {
+      if (!slowmo) return;
+      this.fx.pop();
+    }
+    this.fx.push({ k, p, id, v, by, ...(wk ? { wk } : {}), ...(yaw !== undefined ? { yaw: +yaw.toFixed(2) } : {}), ...(slowmo ? { slowmo: true } : {}) });
   }
   stats = { selfFalls: 0, steals: 0, dazes: 0, deposits: 0, ringOuts: 0, punches: 0, grabs: 0, throws: 0, headHits: 0, legHits: 0 }; // telemetry
   private nextCoinWave = 0;
@@ -127,6 +141,8 @@ export class Match {
   /** bóng nước đang bay: nổ khi đến giờ */
   splashes: { at: number; x: number; y: number; z: number; team: number; by: string }[] = [];
   private collapsibles: RAPIER.Collider[] = [];
+  private projectileBoxes: { collider: RAPIER.Collider; half: Vec3; center?: Vec3; moves?: boolean }[] = [];
+  private iceFriction = false;
   private moverBodies: RAPIER.RigidBody[] = [];
   private leverCols: { shut: RAPIER.Collider[]; open: RAPIER.Collider[] }[] = [];
   private leverMask = 0;
@@ -154,6 +170,7 @@ export class Match {
   durationSec: number;
   private target: number;
   tr = new TreasureSystem(this);
+  readonly chaos = new ChaosGameplay(this);
 
   constructor(
     public readonly code: string,
@@ -379,13 +396,13 @@ export class Match {
       if (keepBench && this.ps!.eliminated.includes(p.team)) { bench.push(p); n.spectators.set(p.id, p.send); if (p.sendBin) n.spectatorBin.set(p.id, p.sendBin); n.crowd.join(p.id, fanKey(p.wallet, undefined, p.id), p.send); continue; }
       const q = n.addPlayer(p.id, p.name, p.animal, false, p.send, p.team);
       if (typeof q === "string") continue;
-      q.sendBin = p.sendBin; q.wallet = p.wallet; q.skin = p.skin; q.frame = p.frame; q.fx = p.fx; q.avatar = p.avatar; q.equippedItem = p.equippedItem;
+      q.sendBin = p.sendBin; q.wallet = p.wallet; q.skin = p.skin; q.frame = p.frame; q.fx = p.fx; q.fxSlots = p.fxSlots; q.avatar = p.avatar; q.equippedItem = p.equippedItem;
     }
     if (keepBench) { n.ps = this.ps; n.psBench = bench; }
     else for (const b of bench) { // Đại tiệc đã xong: trả người bị loại về ghế người chơi
       const q = n.addPlayer(b.id, b.name, b.animal, false, b.send, b.team);
       if (typeof q === "string") continue;
-      q.sendBin = b.sendBin; q.wallet = b.wallet; q.skin = b.skin; q.frame = b.frame; q.fx = b.fx; q.avatar = b.avatar; q.equippedItem = b.equippedItem;
+      q.sendBin = b.sendBin; q.wallet = b.wallet; q.skin = b.skin; q.frame = b.frame; q.fx = b.fx; q.fxSlots = b.fxSlots; q.avatar = b.avatar; q.equippedItem = b.equippedItem;
     }
     for (const [id, send] of this.spectators) { if (!keepBench && bench.some((b) => b.id === id)) continue; n.spectators.set(id, send); const b = this.spectatorBin.get(id); if (b) n.spectatorBin.set(id, b); if (!n.crowd.keyOf(id)) n.crowd.join(id, this.crowd.keyOf(id) ?? fanKey(undefined, undefined, id), send); }
     n.partyHost = this.partyHost;
@@ -449,7 +466,7 @@ export class Match {
     if (this.state !== "lobby") return;
     this.broadcast({
       t: "lobby", code: this.code, mode: this.mode, map: this.map.id, host: this.hostId,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar, equippedItem: p.equippedItem, ready: p.ready })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, fxSlots: p.fxSlots, avatar: p.avatar, equippedItem: p.equippedItem, ready: p.ready })),
       room: this.settings(), locked: this.locked, spectators: this.spectators.size,
     });
   }
@@ -574,16 +591,21 @@ export class Match {
     this.map = mapForMode(this.map, this.mode);
     this.world = new RAPIER.World({ x: 0, y: PHYS.gravity, z: 0 });
     this.world.timestep = 1 / TICK_HZ;
+    this.world.maxCcdSubsteps = 4;
+    this.projectileBoxes.length = 0;
+    this.iceFriction = !!this.mapStats.slippery;
     for (const b of this.map.boxes) {
       if (b.ghost) continue;
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(...b.pos));
       const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
+      this.projectileBoxes.push({ collider: col, half: col.halfExtents()!, center: body.translation() });
       if (b.kind === "platform" || b.kind === "bridge") this.collapsibles.push(col);
     }
     // sàn di động: thân kinematic, vị trí tính theo giờ trận (client dự đoán cùng công thức)
     this.moverBodies = this.map.movers.map((m) => {
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(...moverPos(m, 0)));
-      this.world.createCollider(RAPIER.ColliderDesc.cuboid(m.size[0] / 2, m.size[1] / 2, m.size[2] / 2).setFriction(1.2), body);
+      const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(m.size[0] / 2, m.size[1] / 2, m.size[2] / 2).setFriction(1.2), body);
+      this.projectileBoxes.push({ collider: col, half: col.halfExtents()!, moves: true });
       return body;
     });
     // cần gạt: collider của "shut" bật khi tắt, của "open" bật khi bật
@@ -592,6 +614,7 @@ export class Match {
       const mk = (b: BoxDef, on: boolean) => {
         const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(...b.pos));
         const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
+        this.projectileBoxes.push({ collider: col, half: col.halfExtents()!, center: body.translation() });
         col.setEnabled(on);
         return col;
       };
@@ -602,6 +625,7 @@ export class Match {
     this.state = "playing";
     if (this.customSpec) saveCommunityMap(this.customSpec, this.players.get(this.hostId)?.name ?? "");
     this.map = withMatchSweepers(this.map, this.sweeperSeed);
+    this.chaos.start();
     if (!process.env.REPLAY_OFF) this.rec = new ReplayRecorder({ id: this.id, mapId: this.map.id, night: this.night, mode: this.mode, seedCommit: this.seedCommit, startedAt: Date.now() });
     this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
     this.broadcast({ t: "levers", mask: 0 });
@@ -669,6 +693,7 @@ export class Match {
     }
     p.stamina = this.staminaMax(p);
     p.dazedUntil = 0;
+    p.launchUntil = 0;
     p.shieldUsed = false;
     p.dmgLog = [];
   }
@@ -679,13 +704,24 @@ export class Match {
     const st = this.teamStats[p.team];
     const s = st.scale;
     if (p.collider) this.world.removeCollider(p.collider, true);
-    const mass = derive(ANIMALS[p.animal]).massKg * st.massMul * (passive(p.animal).massMul ?? 1);
-    // ma sát 0: vận tốc do code điều khiển (khớp công thức dự đoán ở client); khi choáng dùng damping để dừng trượt
+    p.massBurdened = p.treasure != null;
+    const mass = derive(ANIMALS[p.animal]).massKg * st.massMul * (passive(p.animal).massMul ?? 1) * (p.massBurdened ? CARRIER_MASS : 1);
+    // Rapier resolves contact impulses, Coulomb friction and penetration correction.
     p.collider = this.world.createCollider(
-      RAPIER.ColliderDesc.capsule(HH * s, R * s).setMass(mass).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min),
+      RAPIER.ColliderDesc.capsule(HH * s, R * s).setMass(mass)
+        .setRestitution(0.16).setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min)
+        .setFriction(this.iceFriction ? ICE_FRICTION : PLAYER_FRICTION).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min),
       p.body!,
     );
     p.colliderScale = s;
+  }
+
+  private syncCarrierMass(p: Player) {
+    const burdened = p.treasure != null;
+    if (!p.collider || !p.body || burdened === p.massBurdened) return;
+    p.collider.setMass(p.collider.mass() * (burdened ? CARRIER_MASS : 1 / CARRIER_MASS));
+    p.body.recomputeMassPropertiesFromColliders();
+    p.massBurdened = burdened;
   }
 
   /** Vật chạy theo lịch (cẩu, tàu, xe…): chạm thân = bị hất theo chiều chạy + choáng. Nhảy qua được nếu vật thấp. */
@@ -727,6 +763,21 @@ export class Match {
     if (Math.floor(this.time * 60) % 120 === 0) this.broadcast({ t: "levers", mask: this.leverMask }); // gửi lại định kỳ cho người mới vào
   }
 
+  projectileWallTime(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean) {
+    let first = Infinity;
+    for (const { collider, half, center, moves } of this.projectileBoxes) {
+      if (!collider.isEnabled()) continue;
+      const from = center ?? collider.translation();
+      const next = moves && includeMotion ? collider.parent()?.nextTranslation() : undefined;
+      const relative = next
+        ? { x: delta.x + from.x - next.x, y: delta.y + from.y - next.y, z: delta.z + from.z - next.z }
+        : delta;
+      const t = rayVsExpandedAABB(origin, relative, from, half, radius);
+      if (t !== null) first = Math.min(first, t);
+    }
+    return first;
+  }
+
   /** Súng xốp: nhặt, bắn (chuột trái), đạn bay có trọng lực nhẹ; trúng đầu → choáng 0.5s + rơi kho, trúng thân → đẩy lùi */
   private updateFoam(dt: number) {
     // Trường Bắn Xốp: luôn có súng, thùng súng hồi lại mỗi 30s khi không còn súng nào trên sân
@@ -749,11 +800,15 @@ export class Match {
           if (fire && h.cd <= 0) {
             h.cd = FOAM.cooldown; h.ammo--;
             const yaw = p.input.yaw, dx = Math.sin(yaw), dz = Math.cos(yaw);
-            this.foamProj.push({ x: t.x + dx * 0.7, y: t.y + 0.6, z: t.z + dz * 0.7, vx: dx * FOAM.speed, vy: 0, vz: dz * FOAM.speed, owner: p.id, life: FOAM.rangeSec });
+            const origin = { x: t.x, y: t.y + 0.6, z: t.z };
+            const muzzle = { x: dx * 0.7, y: 0, z: dz * 0.7 };
+            if (this.projectileWallTime(origin, muzzle, FOAM_RADIUS, false) > 1) {
+              this.foamProj.push({ x: origin.x + muzzle.x, y: origin.y, z: origin.z + muzzle.z, vx: dx * FOAM.speed, vy: 0, vz: dz * FOAM.speed, owner: p.id, life: FOAM.rangeSec });
+            }
             this.emit("hit", t, p.id, 120);
           }
         }
-      } else if (p.treasure == null && !this.isDazed(p)) {
+      } else if (p.treasure == null && !this.isDazed(p) && !this.chaos.weapon(p)) {
         const gi = this.guns.findIndex((g) => Math.hypot(g.x - t.x, g.z - t.z) < FOAM.pickupRadius && Math.abs(g.y - t.y) < 2.5);
         if (gi >= 0) { this.holders.set(p.id, { ammo: this.guns[gi].ammo, until: this.time + FOAM.holdSec, cd: 0.2 }); this.guns.splice(gi, 1); }
       }
@@ -763,22 +818,29 @@ export class Match {
     for (let i = this.foamProj.length - 1; i >= 0; i--) {
       const b = this.foamProj[i];
       b.life -= dt; b.vy -= FOAM.gravity * dt;
-      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-      let dead = b.life <= 0 || this.map.boxes.some((bx) => !bx.ghost && bx.kind !== "bridge" && Math.abs(b.x - bx.pos[0]) < bx.size[0] / 2 && Math.abs(b.y - bx.pos[1]) < bx.size[1] / 2 && Math.abs(b.z - bx.pos[2]) < bx.size[2] / 2);
-      if (!dead) {
-        for (const p of live) {
-          if (p.id === b.owner) continue;
-          const t = p.body!.translation(), s = p.colliderScale;
-          if (Math.hypot(t.x - b.x, t.z - b.z) > 0.6 * s || b.y < t.y - 0.95 * s || b.y > t.y + 0.95 * s) continue;
-          const by = this.players.get(b.owner);
-          if (by && by.team === p.team) continue; // không bắn đồng đội
-          const len = Math.hypot(b.vx, b.vz) || 1, dir = { x: b.vx / len, z: b.vz / len };
-          if (b.y > t.y + 0.3 * s) { if (by) this.daze(p, by, FOAM.headStun); this.emit("hit", t, p.id, 400); }
-          else if (by) this.hit(by, p, dir, FOAM.bodyImpulse * p.body!.mass(), 0.3);
-          dead = true; break;
-        }
+      if (b.life <= 0) { this.foamProj.splice(i, 1); continue; }
+      const delta = { x: b.vx * dt, y: b.vy * dt, z: b.vz * dt };
+      let fraction = this.projectileWallTime(b, delta, FOAM_RADIUS, true);
+      const by = this.players.get(b.owner);
+      let target: Player | undefined;
+      for (const p of live) {
+        if (p.id === b.owner || (by && by.team === p.team) || !p.collider?.isEnabled()) continue;
+        const hit = p.collider.castShape(STATIC_VELOCITY, FOAM_SHAPE, b, IDENTITY_ROTATION, delta, 0, Math.min(1, fraction), true);
+        if (!hit || hit.time_of_impact >= fraction) continue;
+        fraction = hit.time_of_impact;
+        target = p;
       }
-      if (dead) this.foamProj.splice(i, 1);
+      if (target) {
+        const t = target.body!.translation();
+        const len = Math.hypot(b.vx, b.vz) || 1;
+        const dir = { x: b.vx / len, z: b.vz / len };
+        if (b.y + delta.y * fraction > t.y + 0.3 * target.colliderScale) {
+          if (by) this.daze(target, by, FOAM.headStun);
+          this.emit("hit", t, target.id, 400, by?.id, undefined, Math.atan2(dir.x, dir.z));
+        } else if (by) this.hit(by, target, dir, FOAM.bodyImpulse * target.body!.mass(), 0.3);
+      }
+      if (fraction <= 1) this.foamProj.splice(i, 1);
+      else { b.x += delta.x; b.y += delta.y; b.z += delta.z; }
     }
     // gửi trạng thái 20Hz (3 tick/lần) + 1 lần rỗng cuối để client dọn
     if (++this.foamTick % 3 === 0) {
@@ -788,6 +850,13 @@ export class Match {
       if (!sig || sig !== this.foamSig) this.broadcast(msg);
       this.foamSig = sig;
     }
+  }
+
+  dropFoam(p: Player) {
+    const held = this.holders.get(p.id);
+    if (!held) return;
+    this.holders.delete(p.id);
+    if (held.ammo > 0 && this.time < held.until) this.guns.push({ ...this.pos(p), ammo: held.ammo });
   }
 
   private updateSweepers() {
@@ -848,7 +917,14 @@ export class Match {
     this.updateGrabs(dt);
     this.updateEvents(dt);
     this.updateAugmentMechanics(dt);
+    const icy = !!this.mapStats.slippery || this.activeEvents.has("ice_floor");
+    for (const p of this.players.values()) {
+      this.syncCarrierMass(p);
+      if (icy !== this.iceFriction) p.collider?.setFriction(icy ? ICE_FRICTION : PLAYER_FRICTION);
+    }
+    this.iceFriction = icy;
     this.world.step();
+    this.chaos.update(dt);
     for (const q of this.players.values()) { // lịch sử tư thế cho lag compensation
       if (!q.body) continue;
       const tr = q.body.translation();
@@ -879,7 +955,7 @@ export class Match {
   isDead(p: Player) { return this.time < p.deadUntil; }
   pos(p: Player) { return p.body!.translation(); }
 
-  private grounded(p: Player) {
+  grounded(p: Player) {
     const t = p.body!.translation();
     const ray = new RAPIER.Ray({ x: t.x, y: t.y, z: t.z }, { x: 0, y: -1, z: 0 });
     const hit = this.world.castRay(ray, (HH + R) * p.colliderScale + 0.15, true, undefined, undefined, undefined, p.body);
@@ -906,6 +982,7 @@ export class Match {
     // Ring-out
     if (t.y < PHYS.ringOutY) {
       this.stats.ringOuts++;
+      this.chaos.count(p, "ringOuts");
       const killer = p.lastHit && this.time - p.lastHit.t <= 3 ? this.players.get(p.lastHit.id) : undefined;
       if (!killer && p.bot) this.stats.selfFalls++; // bot tự rơi (không bị đẩy)
       this.emit("ringout", t, p.id, p.carry, killer?.id);
@@ -913,6 +990,7 @@ export class Match {
       if (p.treasure != null) this.tr.lost(p);
       if (bountyOut && killer) this.bountyKill(p, killer, p.safe ? [p.safe[0], p.safe[1] + 0.3, p.safe[2]] : [this.pos(killer).x, this.pos(killer).y, this.pos(killer).z]);
       p.weaponHits = 0; p.panUntil = 0; p.batAt = 0; p.lastHit = null; // vũ khí không mang sang mạng sau
+      this.chaos.disarm(p);
       this.holders.delete(p.id); // rơi khỏi map → bỏ súng xốp để súng có thể hồi lại
       p.carry = 0;
       this.releaseGrab(p, false);
@@ -936,7 +1014,7 @@ export class Match {
       const fv = body.linvel();
       body.setLinvel({ x: fv.x, y: Math.max(fv.y, 2.5), z: fv.z }, true);
     }
-    body.setLinearDamping(this.isDazed(p) ? 1.5 : 0);
+    body.setLinearDamping(this.isDazed(p) && !this.chaos.isCannonball(p) ? 1.5 : 0);
     if (this.isDazed(p) || p.grabbedBy) {
       if (p.hang) { p.hang = null; p.hangCd = this.time + LEDGE.cooldown; } // bị choáng / bị người khác chộp kéo → rơi
       p.stamina = Math.min(this.staminaMax(p), p.stamina + STAMINA.regen * st.staminaRegenMul * (passive(p.animal).staminaRegen ?? 1) * dt);
@@ -980,7 +1058,8 @@ export class Match {
     const burden = this.tr.burdenOf(p);
     const skillMul = this.time < p.skillBuffUntil ? p.skillSpeedMul : 1;
     const turboMul = this.activeEvents.has("turbo_rush") ? 1.65 : 1;
-    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden) * skillMul * turboMul; // công thức dùng chung với client
+    const speed = moveSpeed(p.animal, st, p.carry, !!running, herd, burden) * skillMul * turboMul
+      * (this.chaos.bombTime(p) !== undefined ? BOMB_SPEED_MUL : 1);
     const v = body.linvel();
     const ze = this.map.zones.length ? zoneEffect(this.map.zones, t.x, t.y - 0.95 * p.colliderScale, t.z) : null; // băng chuyền / sông / bệ nhảy / ống gió
     let tvx = inp.mx * speed + (ze ? ze.px : 0), tvz = inp.mz * speed + (ze ? ze.pz : 0);
@@ -993,7 +1072,8 @@ export class Match {
     }
     const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
     const slippery = !!this.mapStats.slippery || this.activeEvents.has("ice_floor");
-    const [nvx, nvz] = diving ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, slippery, dt);
+    const launched = (this.chaos.isCannonball(p) || this.time < (p.launchUntil ?? 0)) && (!grounded || v.y > 0.1);
+    const [nvx, nvz] = diving || launched ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, slippery, dt);
     body.setLinvel({ x: nvx, y: vy, z: nvz }, true);
     const by = inp.by ?? inp.yaw; // thân quay theo hướng chạy, còn đòn đánh dùng inp.yaw (hướng ngắm)
     body.setRotation({ x: 0, y: Math.sin(by / 2), z: 0, w: Math.cos(by / 2) }, true);
@@ -1016,9 +1096,14 @@ export class Match {
 
     // ---- Đấm ----
     p.punchCd -= dt;
-    if (p.edge.punch && p.punchCd <= 0 && p.treasure == null && !this.holders.has(p.id)) { // ôm rương: hai tay bận, không đấm được
+    const throwing = p.edge.punch && p.grabTarget !== null;
+    if (throwing) this.releaseGrab(p, true);
+    if (!throwing && p.edge.punch && p.punchCd <= 0 && p.treasure == null && !this.holders.has(p.id)) {
       p.punchCd = PHYS.punchCooldown * st.punchCdMul;
       p.punchAnimUntil = this.time + 0.2;
+      const bombTarget = this.chaos.bombTime(p) !== undefined ? this.findInFront(p, fwd, PHYS.punchRange * p.colliderScale, true) : null;
+      if (bombTarget && this.chaos.passBomb(p, bombTarget)) return;
+      if (this.chaos.attack(p)) { p.invisUntil = 0; return; }
       const still = Math.abs(inp.mx) + Math.abs(inp.mz) < 0.1;
       const kbEv = this.activeEvents.has("mega_knockback") ? 2.0 : 1;
       let mul = st.knockbackMul * kbEv * (p.animal === "bear" && still ? 1.1 : 1);
@@ -1092,7 +1177,7 @@ export class Match {
     else if (p.edge.grab && !p.grabTarget) {
       const target = this.findInFront(p, fwd, PHYS.grabRange * p.colliderScale);
       if (target && !target.grabbedBy && !target.grabTarget) {
-        if (target.treasure != null) this.tr.drop(target, t); // bị tóm → rơi kho
+        if (target.treasure != null && target.team !== p.team) this.tr.drop(target, t);
         p.grabTarget = target.id;
         p.grabStart = this.time;
         target.grabbedBy = p.id;
@@ -1233,11 +1318,12 @@ export class Match {
       }
     }
     const b = to.body!;
-    const m = b.mass();
-    const dv = (force * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1) * this.teamStats[to.team].knockTakenMul) / m; // nội tại & lõi: lực đẩy gây ra / nhận vào
+    this.syncCarrierMass(to);
+    const impulse = force * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1) * this.teamStats[to.team].knockTakenMul;
     const v = b.linvel();
-    b.setLinvel({ x: v.x + dir.x * dv, y: Math.max(v.y, 0) + 2.5 * up, z: v.z + dir.z * dv }, true);
-    this.emit("hit", b.translation(), to.id, Math.round(force), from.id, wk, from.input.yaw);
+    b.applyImpulse({ x: dir.x * impulse, y: (Math.max(-v.y, 0) + 2.5 * up) * b.mass(), z: dir.z * impulse }, true);
+    if (up > 0) to.launchUntil = this.time + 0.32;
+    this.emit("hit", b.translation(), to.id, Math.round(force), from.id, wk, Math.atan2(dir.x, dir.z));
     if (from.team === to.team) return true; // đồng đội: đẩy được nhưng không gây daze
     if (this.teamStats[to.team].clone && to.treasure != null && this.time >= to.cloneCd) {
       to.cloneCd = this.time + 25;
@@ -1266,6 +1352,7 @@ export class Match {
     // Vịt: đồng đội trong 8m hồi choáng nhanh 30%
     const pandaNear = [...this.players.values()].some((d) => d !== p && d.animal === "panda" && d.team === p.team && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
     p.dazedUntil = this.time + (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1);
+    this.chaos.disarm(p);
     this.stats.dazes++;
     if (by && by.team !== p.team) by.mst.dazes++;
     this.emit("daze", p.body!.translation(), p.id);
@@ -1308,10 +1395,12 @@ export class Match {
     if (throwIt && o.body) {
       this.stats.throws++;
       this.emit("throw", o.body.translation(), o.id);
+      if (this.chaos.launchPlayer(p, o)) return;
       const yaw = p.input.yaw;
       const grip = ANIMALS[p.animal].grip;
       const sp = PHYS.throwSpeed * (grip / 6) * (p.animal === "tiger" ? 1.2 : 1) * this.teamStats[p.team].throwMul;
       o.body.setLinvel({ x: Math.sin(yaw) * sp, y: 5, z: Math.cos(yaw) * sp }, true);
+      o.launchUntil = this.time + 0.32;
     }
   }
 
@@ -1411,9 +1500,11 @@ export class Match {
     }
   }
 
-  checkWin(sellingTeam: number) {
+  checkWin(sellingTeam: number, at = this.map.vaults[sellingTeam]) {
     if (this.state !== "playing") return;
-    if (this.suddenDeath || this.tr.telemetry.sold[sellingTeam] >= this.target) this.end(sellingTeam);
+    const wins = this.suddenDeath || this.tr.telemetry.sold[sellingTeam] >= this.target;
+    if (wins || this.time >= this.durationSec - 5) this.emit("photo_finish", at, undefined, undefined, undefined, undefined, undefined, true);
+    if (wins) this.end(sellingTeam);
   }
 
   private overtimeUntil = 0;
@@ -1492,7 +1583,7 @@ export class Match {
     const ps0 = this.ps;
     const partyMid = winner >= 0 ? this.endParty(winner) : false; // Đại tiệc: xếp hạng hiệp, loại đội thấp nhất; true = còn hiệp sau
     const replayFile = this.rec?.save(); // gzip vào data/replays, giữ 48h
-    this.broadcast({ t: "end", replayId: replayFile ? this.id : undefined, partyMid, winner, banks: this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}`, telemetry: { drops: this.tr.telemetry.drops, sold: this.tr.telemetry.sold, stolen: this.tr.telemetry.stolen } });
+    this.broadcast({ t: "end", replayId: replayFile ? this.id : undefined, partyMid, winner, banks: this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}`, telemetry: { drops: this.tr.telemetry.drops, sold: this.tr.telemetry.sold, stolen: this.tr.telemetry.stolen }, awards: this.chaos.awards() });
     if (this.loop) clearInterval(this.loop);
     this.loop = undefined;
     if (this.byteMode) {
@@ -2057,6 +2148,7 @@ export class Match {
     const s = len > 1 ? 1 / len : 1;
     const step: InputState = { seq: i.seq | 0, mx: mx * s, mz: mz * s, yaw: Number.isFinite(i.yaw) ? i.yaw : 0, by: Number.isFinite(i.by) ? i.by : undefined, jump: !!i.jump, run: !!i.run, punch: !!i.punch, grab: !!i.grab, dive: !!i.dive, interact: !!i.interact, skill: !!i.skill, jp: !!i.jp, pp: !!i.pp, gp: !!i.gp, dp: !!i.dp, sp: !!i.sp };
     if (typeof i.vt === "number" && Number.isFinite(i.vt)) step.vt = i.vt;
+    if (typeof i.pitch === "number" && Number.isFinite(i.pitch)) step.pitch = Math.max(-0.2, Math.min(1.2, i.pitch));
     // hàng đợi chặn trên: quá 8 bước thì gộp cờ nhấn của bước cũ nhất vào bước kế tiếp rồi bỏ nó (client chạy nhanh hơn server)
     if (p.inQ.length >= 8) { const old = p.inQ.shift()!; const nx = p.inQ[0]; if (nx) { nx.jp ||= old.jp; nx.pp ||= old.pp; nx.gp ||= old.gp; nx.dp ||= old.dp; nx.sp ||= old.sp; } }
     p.inQ.push(step);
@@ -2077,13 +2169,14 @@ export class Match {
       const t = p.body?.translation() ?? { x: 0, y: -50, z: 0 };
       const q = p.body?.rotation() ?? { x: 0, y: 0, z: 0, w: 1 };
       return {
-        id: p.id, name: p.name, team: p.team, animal: p.animal, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar, equippedItem: p.equippedItem,
+        id: p.id, name: p.name, team: p.team, animal: p.animal, skin: p.skin, frame: p.frame, fx: p.fx, fxSlots: p.fxSlots, avatar: p.avatar, equippedItem: p.equippedItem,
         p: [+t.x.toFixed(3), +t.y.toFixed(3), +t.z.toFixed(3)] as [number, number, number],
         v: [+(p.body?.linvel().x ?? 0).toFixed(3), +(p.body?.linvel().y ?? 0).toFixed(3), +(p.body?.linvel().z ?? 0).toFixed(3)] as [number, number, number],
         q: [+q.x.toFixed(4), +q.y.toFixed(4), +q.z.toFixed(4), +q.w.toFixed(4)] as [number, number, number, number],
         hang: p.hang != null || undefined, stam: p.stamina, wk: p.weaponHits > 0 || p.batAt > 0 || this.time < p.panUntil ? p.weaponKind : undefined,
         carry: Math.floor(p.carry), treasure: p.treasure != null, dazed: this.isDazed(p), dead: this.isDead(p), grabbing: p.grabTarget,
         punching: this.time < p.punchAnimUntil, diving: this.time < p.diveUntil, stealing: +p.stealProgress.toFixed(2), marked: this.time < p.markedUntil,
+        pw: this.chaos.weapon(p), bombT: this.chaos.bombTime(p),
         scale: p.colliderScale, bot: p.bot, invis: this.time < p.invisUntil, weapon: p.weaponHits > 0 || p.batAt > 0 || this.time < p.panUntil,
       };
     });
@@ -2092,17 +2185,22 @@ export class Match {
       if (!src) continue;
       const [vx, , vz] = this.map.vaults[d.src.team];
       const yaw = Math.atan2(vx - d.x, vz - d.z);
-      players.push({ ...src, id: d.id, p: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)], q: [0, +Math.sin(yaw / 2).toFixed(4), 0, +Math.cos(yaw / 2).toFixed(4)], dazed: false, dead: false, grabbing: null, punching: false, diving: false, stealing: 0, marked: false, invis: false });
+      players.push({ ...src, id: d.id, p: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)], q: [0, +Math.sin(yaw / 2).toFixed(4), 0, +Math.cos(yaw / 2).toFixed(4)], dazed: false, dead: false, grabbing: null, punching: false, diving: false, stealing: 0, marked: false, invis: false, pw: undefined, bombT: undefined });
     }
     const coins = this.coins.map((c) => ({ id: c.id, p: c.p, v: c.v }));
     const vaults = this.vaults.map((v) => ({ team: v.team, bank: Math.floor(v.bank), sold: this.tr.telemetry.sold[v.team], cracked: this.time < v.crackedUntil }));
     const fx = this.fx;
     this.fx = [];
     const hazards: Hazard[] = this.hazards.map((h) => ({ id: h.id, k: h.k, p: [+h.p[0].toFixed(2), +h.p[1].toFixed(2), +h.p[2].toFixed(2)] }));
-    const snap: Snapshot = { t: "snap", time: +this.time.toFixed(4), players, coins, vaults, treasures: this.tr.snapshot(), fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0 };
+    const snap: Snapshot = {
+      t: "snap", time: +this.time.toFixed(4), players, coins, vaults,
+      treasures: [...this.tr.snapshot(), ...this.chaos.mimicSnapshot()],
+      powerPads: this.chaos.padSnapshot(), projectiles: this.chaos.projectileSnapshot(),
+      fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0,
+    };
     // Gói nhị phân (mặc định) — NET_JSON=1 để quay về JSON khi debug
-    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, avatar: p.avatar, equippedItem: p.equippedItem }));
-    const key = roster.map((r) => `${r.id}:${r.name}:${r.skin ?? ""}:${r.frame ?? ""}:${r.fx ?? ""}:${r.avatar?.length ?? 0}:${r.equippedItem?.itemId ?? ""}:${r.equippedItem?.serialNo ?? ""}`).join("|");
+    const roster: RosterEntry[] = players.map((p) => ({ id: p.id, name: p.name, team: p.team, animal: p.animal, bot: p.bot, skin: p.skin, frame: p.frame, fx: p.fx, fxSlots: p.fxSlots, avatar: p.avatar, equippedItem: p.equippedItem }));
+    const key = roster.map((r) => `${r.id}:${r.name}:${r.skin ?? ""}:${r.frame ?? ""}:${r.fx ?? ""}:${JSON.stringify(r.fxSlots ?? {})}:${r.avatar?.length ?? 0}:${r.equippedItem?.itemId ?? ""}:${r.equippedItem?.serialNo ?? ""}`).join("|");
     const bin = process.env.NET_JSON ? null : encodeSnapshot(snap, roster);
     if (this.rec && bin) { // ghi replay: roster khi đổi, rồi snapshot (ackSeq 0)
       if (this.recKey !== key) { this.recKey = key; this.rec.roster(roster); }

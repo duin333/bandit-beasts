@@ -1,20 +1,17 @@
+@import "./kenney-surfaces.css";
+
 /* ==========================================================================
    KENNEY 9-SLICE PRIMITIVES + CONTROLS (Tailwind CSS v4 @apply)
    ========================================================================== */
 
 @layer components {
-  .ic {
-    @apply inline-block flex-none bg-current align-[-0.2em];
-    -webkit-mask: var(--i) center / contain no-repeat;
-    mask: var(--i) center / contain no-repeat;
-  }
   img.key { @apply align-middle; image-rendering: auto; }
   .keys img.key { @apply bg-[#3b3d57] rounded-md px-[3px] py-[2px]; }
   img.medal { @apply block mx-auto mb-1.5; }
 
   .small { @apply text-[12px] text-ink2; }
   .sub { @apply text-ink2 mt-1 mb-3; }
-  .gh { @apply mt-2.5 mb-0.5 text-[12px] tracking-[0.08em] uppercase opacity-65; }
+  .gh { @apply mt-2.5 mb-0.5 text-[12px] tracking-[0.08em] uppercase; }
   .row { @apply flex gap-2 items-center flex-wrap my-2; }
 
   /* ---- Khung 9-slice Kenney ---- */
@@ -41,9 +38,9 @@
   button:focus-visible, .card3d:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
   button:disabled { @apply opacity-50 cursor-default grayscale-[60%]; }
 
-  button.primary, .gbtn.main { @apply text-white; border-image-source: url(/assets/ui/btn-blue.png); }
-  button.ok, #btnReady.on, .seg button.on { @apply text-white; border-image-source: url(/assets/ui/btn-green.png); }
-  button.danger, .hctl button[data-kick] { @apply text-white; border-image-source: url(/assets/ui/btn-red.png); }
+  button.primary, .gbtn.main { @apply text-ink; border-image-source: url(/assets/ui/btn-blue.png); }
+  button.ok, #btnReady.on, .seg button.on { @apply text-ink; border-image-source: url(/assets/ui/btn-green.png); }
+  button.danger, .hctl button[data-kick] { @apply text-ink; border-image-source: url(/assets/ui/btn-red.png); }
   button.back { @apply min-w-[44px]; }
 
   .tabs { @apply flex gap-1.5; }
@@ -54,7 +51,7 @@
     border-image-width: 6px;
     border-bottom-width: 6px;
   }
-  .tabs button.on { @apply text-white; border-image-source: url(/assets/ui/tab-blue.png); }
+  .tabs button.on { @apply text-ink; border-image-source: url(/assets/ui/tab-blue.png); }
 
   .seg { @apply flex gap-1.5 my-2 flex-wrap; }
   .seg button { @apply flex-1 min-h-[38px] text-[13px]; }
@@ -70,8 +67,8 @@
     border: 8px solid transparent;
     border-image: url(/assets/ui/input.png) 20 20 fill / 8px stretch;
   }
-  select { @apply bg-white rounded-md border-2 border-[#b8b9cb] p-2; border-image: none; }
-  input::placeholder { @apply text-[#9c9eb5]; }
+  select { color: var(--paper-ink); color-scheme: light; background-color: #f5f7ff; }
+  input::placeholder, textarea::placeholder { color: var(--paper-muted); opacity: 1; }
 
   input[type=range] { @apply p-0 border-0 h-7 appearance-none bg-transparent; border-image: none; --p: 50%; }
   input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; border: 2px solid #fff; background: linear-gradient(90deg, var(--blue) var(--p), #a9abc0 var(--p)); }

@@ -1,22 +1,27 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ANIMAL_SKILLS, FRAMES, FX, emoteFrames, type EquippedLootVisual, type FrameId, type FxId, ANIMALS, MAPS, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
-import { Vfx, type FxShape } from "./vfx";
+import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
+import { Vfx } from "./vfx";
+import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
-import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./assets";
+import { animalParts, heads, props, loadSky, mapModels, loadMapModels, loadChaosModel } from "./assets";
 import { isMobilePlatform, onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { haptic } from "../services/mobile";
 import { tr } from "../i18n/i18n";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
-import { hasModel, instantiate, playAnim, playClip, type ModelInstance } from "./models";
+import { finishRigPose, hasModel, instantiate, playAnim, playClip, playSpeciesAttack, type ModelInstance } from "./models";
+import { ANIMAL_ATTACK } from "@bb/shared";
 import { ARM, HEAD_Y } from "./rigconst";
+import { HIT_STOP_MS, SlowMotionClock, smoothDamp, type DampedValue } from "./game-feel";
+import { ChaosVisuals, chaosPlaceholder } from "./chaos-visuals";
+import { makeChaosVisual } from "./scene-kit";
 
-import { AnimalView, BEAM_GEO, BUB_W, CHUTE_RED, CHUTE_WHITE, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, RING_GEO, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
+import { AnimalView, BUB_W, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, showMatchWeapon, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
   renderer: THREE.WebGLRenderer;
@@ -80,6 +85,7 @@ export class GameScene {
   // R9: tái dùng cấu trúc tạm mỗi frame (tránh rác GC)
   private _seenN = new Set<number>(); private _seenS = new Set<string>(); private _prevMap = new Map<string, PlayerSnap>();
   private camFocus = new THREE.Vector3(); private camInit = false;
+  private camSpring: [DampedValue, DampedValue, DampedValue] = [{ x: 0, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }];
   /** hệ số zoom camera (cuộn chuột / chụm 2 ngón), 0.45..1.5 */
   camZoom = 1;
   private camLen = 7.5; // khoảng cách camera hiện tại (đã tính vật chắn, kéo vào nhanh – nới ra chậm)
@@ -112,6 +118,7 @@ export class GameScene {
   private camFovAdd = 0;
   bigHead = false;
   vfx: Vfx;
+  private chaosVisuals: ChaosVisuals;
   myId = "";
   /** vị trí dự đoán của mình (client prediction), null = dùng nội suy server */
   override: (() => { pos: [number, number, number]; yaw: number } | null) | null = null;
@@ -167,7 +174,8 @@ export class GameScene {
     this.zoneLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x, 0.06, z))), new THREE.LineBasicMaterial({ color: 0x33ccff }));
     this.zoneLine.visible = false;
     this.scene.add(this.zoneLine);
-    this.vfx = new Vfx(this.scene, matchMedia("(pointer:coarse)").matches);
+    this.vfx = new Vfx(this.scene, isMobilePlatform);
+    this.chaosVisuals = new ChaosVisuals(this.scene, this.vfx);
     this.resize();
     addEventListener("resize", () => this.resize());
   }
@@ -483,6 +491,10 @@ export class GameScene {
     if (padStatic.children.length) g.add(mergeStatic(padStatic));
     // model: nạp xong mới thay khối màu bằng model + dựng props & vật chạy
     const keys = [...def.boxes.filter((b) => b.m).map((b) => b.m!), ...def.props.map((p) => p.a), ...def.sweepers.map((s) => s.a)];
+    void loadChaosModel("plane");
+    void loadChaosModel("parachute");
+    void loadChaosModel("chest");
+    void loadChaosModel("mimic");
     void loadMapModels([...keys, "vault", "blaster/blaster-a"]).then(() => {
       if (this.mapDef !== def) return;
       // két Blender thay khối màu: vật liệu "team" nhuộm theo đội
@@ -645,16 +657,17 @@ export class GameScene {
       const carried = t.state === "carried" || t.state === "selling";
       let y = t.p[1];
       if (incoming) y = t.p[1] + (falling ? (left / FALL) * 42 : 0);
-      else if (t.state === "ground") y = t.p[1] + 0.35 + Math.sin(time * 2.5 + t.id) * 0.12;
+      else if (t.state === "ground" && t.mimicState !== "fleeing") y = t.p[1] + 0.35 + Math.sin(time * 2.5 + t.id) * 0.12;
       if (!v.init) { v.pos.set(t.p[0], y, t.p[2]); v.init = true; }
-      const k = carried || t.state === "thrown" ? Math.min(1, dt * 18) : 1;
+      const k = carried || t.state === "thrown" || t.mimicState === "fleeing" ? Math.min(1, dt * 18) : 1;
       v.pos.x += (t.p[0] - v.pos.x) * k; v.pos.z += (t.p[2] - v.pos.z) * k; v.pos.y += (y - v.pos.y) * k;
       v.chest.visible = !incoming || falling;
       v.chute.visible = incoming && falling;
       v.g.position.copy(v.pos);
       v.chest.rotation.y = carried ? 0 : time * 0.8;
+      if (t.isMimic) this.drawMimic(v, t, time);
       // cột sáng + vòng đỏ ở điểm rơi (kẹp theo mặt đất, không đi theo rương đang rơi)
-      const onGround = incoming || t.state === "ground";
+      const onGround = incoming || (t.state === "ground" && (!t.isMimic || t.mimicState === "idle"));
       v.beam.visible = onGround;
       v.ring.visible = onGround;
       if (onGround) {
@@ -695,8 +708,43 @@ export class GameScene {
     });
   }
 
+  private drawMimic(view: TreasureView, snapshot: TreasureSnap, time: number) {
+    if (!snapshot.mimicState || snapshot.mimicState === "idle") {
+      view.chest.rotation.z = !settings.reduceMotion && this.near(snapshot.p, 6) ? Math.sin(time * 23) * 0.075 : 0;
+      return;
+    }
+    view.chest.visible = false;
+    if (!view.mimic) {
+      view.mimic = makeChaosVisual("mimic", () => chaosPlaceholder("#9c5237", 1.1, 0.7, 0.73), true);
+      view.g.add(view.mimic);
+    }
+    const fleeing = snapshot.mimicState === "fleeing";
+    view.mimic.rotation.y = snapshot.mimicYaw ?? 0;
+    const pulse = settings.reduceMotion ? 0.5 : 0.65 + Math.sin(time * 28) * 0.35;
+    view.mimic.rotation.z = settings.reduceMotion ? 0 : Math.sin(time * (fleeing ? 15 : 31)) * (fleeing ? 0.14 : 0.09);
+    if (!fleeing) {
+      view.mimic.traverse(child => {
+        const material = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (material?.emissive && !material.userData.shared) {
+          material.emissive.set("#ff2818"); material.emissiveIntensity = pulse * 1.5;
+        }
+      });
+      return;
+    }
+    if (!view.mimicLegs) {
+      view.mimicLegs = [];
+      for (const x of [-0.48, 0.48]) for (const z of [-0.26, 0.27]) {
+        const leg = chaosPlaceholder("#67362a", 0.14, 0.39, 0.13);
+        leg.position.set(x, -0.49, z);
+        view.mimic.add(leg);
+        view.mimicLegs.push(leg);
+      }
+    }
+    view.mimicLegs.forEach((leg, i) => { leg.rotation.x = settings.reduceMotion ? 0 : Math.sin(time * 22 + i * Math.PI / 2) * 0.58; });
+  }
+
   /** Vị trí đội (trên màn hình) của kho báu quan trọng nhất để vẽ mũi tên chỉ hướng */
-  treasureTargets(): TreasureSnap[] { return this.latest?.treasures ?? []; }
+  treasureTargets(): TreasureSnap[] { return this.latest?.treasures.filter(t => !t.isMimic || t.mimicState === "idle") ?? []; }
 
   /** Giờ server ước lượng (giây) từ đồng hồ đã đồng bộ */
   serverTime() { return this.clockOff === null ? 0 : (performance.now() - this.clockOff) / 1000 - INTERP_DELAY / 1000; }
@@ -1016,7 +1064,7 @@ export class GameScene {
   }
 
   // ---- Phòng (cửa hàng skin): nền trong nhà thay cho map ----
-  private room: { g: THREE.Group; view: AnimalView | null; animal: AnimalId; skin?: SkinId; bg: THREE.Color | THREE.Texture | null; fogD: number; danceUntil: number } | null = null;
+  private room: { g: THREE.Group; view: AnimalView | null; animal: AnimalId; skin?: SkinId; bg: THREE.Color | THREE.Texture | null; fogD: number; yaw: number; dragging: boolean; lastX: number; manualUntil: number; cleanup?: () => void } | null = null;
   private buildRoom(): THREE.Group {
     const g = new THREE.Group();
     const mat = (c: string) => new THREE.MeshToonMaterial({ color: c, gradientMap: GRAD });
@@ -1056,6 +1104,7 @@ export class GameScene {
   setRoom(on: boolean, animal: AnimalId = "bear", skin?: SkinId) {
     if (!on) {
       if (!this.room) return;
+      this.room.cleanup?.();
       if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) this.scene.remove(this.room.view.root);
       this.stageVisible(true);
       this.scene.background = this.room.bg as THREE.Color | THREE.Texture | null; (this.scene.fog as THREE.FogExp2).density = this.room.fogD;
@@ -1063,25 +1112,46 @@ export class GameScene {
       this.room = null; return;
     }
     if (!this.room) {
-      this.room = { g: this.buildRoom(), view: null, animal, skin, bg: this.scene.background, fogD: (this.scene.fog as THREE.FogExp2).density, danceUntil: 0 };
+      const r: NonNullable<GameScene["room"]> = { g: this.buildRoom(), view: null, animal, skin, bg: this.scene.background, fogD: (this.scene.fog as THREE.FogExp2).density, yaw: 0.08, dragging: false, lastX: 0, manualUntil: 0 };
+      const onDown = (e: PointerEvent) => {
+        if ((e.target as HTMLElement | null)?.closest(".shopflow,.shop-beast-info,button,input,select,a,dialog")) return;
+        r.dragging = true; r.lastX = e.clientX; r.manualUntil = performance.now() + 3500;
+      };
+      const onMove = (e: PointerEvent) => {
+        if (!r.dragging) return;
+        r.yaw += (e.clientX - r.lastX) * 0.012;
+        r.lastX = e.clientX;
+        r.manualUntil = performance.now() + 3500;
+      };
+      const onUp = () => { r.dragging = false; };
+      window.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+      r.cleanup = () => {
+        window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      this.room = r;
       this.scene.add(this.room.g);
       this.stageVisible(false);
       this.scene.background = new THREE.Color("#cfe9ee"); (this.scene.fog as THREE.FogExp2).density = 0;
       this.mapGroup.visible = false; if (this.water) this.water.visible = false; if (this.show) this.show.visible = false;
     }
     const r = this.room;
-    if (!r.view || r.animal !== animal || r.skin !== skin) {
+    if (!r.view || r.animal !== animal || r.skin !== skin || (!r.view.model && hasModel(animal))) {
       if (r.view) this.scene.remove(r.view.root);
       r.animal = animal; r.skin = skin;
       r.view = makeAnimal(animal, 0, "", skin); r.view.label.visible = false;
-      r.view.root.position.set(1.4, 0.95, 1.6);
+      r.view.root.position.set(0, 0.95, 0.2);
       this.scene.add(r.view.root);
-      r.danceUntil = performance.now() + 1800; // đổi skin/thú → nhảy mừng
     }
     if (r.view) syncEquippedLoot(r.view, this.roomEquipped);
   }
   /** Hiệu ứng đang xem thử trong phòng Cửa hàng */
-  roomFx: FxId | undefined;
+  roomFxSlots: FxSlots | undefined;
   /** Vật phẩm 3D đang đeo xem thử trong phòng Cửa hàng */
   roomEquipped: EquippedLootVisual | null = null;
   /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
@@ -1089,14 +1159,26 @@ export class GameScene {
   private roomOff = false;
   private drawRoom(time: number, dt: number) {
     const r = this.room!; if (!r.view) return;
+    if (!r.view.model && hasModel(r.animal)) {
+      const label = r.view.label;
+      this.setRoom(true, r.animal, r.skin);
+      if (label.visible && r.view) {
+        r.view.root.remove(r.view.label);
+        r.view.root.add(label);
+        r.view.label = label;
+      }
+    }
     const v = r.view;
-    v.root.rotation.y = 0.35 + Math.sin(time * 0.7) * 0.5;
-    const dance = performance.now() < r.danceUntil;
-    v.clip.force = dance ? "Dance_Loop" : "Idle_Loop";
-    const s = this.fakeSnap(r.animal, 0);
+    v.root.rotation.y = r.yaw;
+    v.root.position.x = 0;
+    v.root.position.z = 0.2;
+    const punching = !!this.roomFxSlots?.body_hand && time % 2.1 < 0.30;
+    v.clip.force = undefined;
+    const s = this.fakeSnap(r.animal, 0, { punching });
     this.animateBody(v, s, time, dt);
-    v.root.position.y = 0.95 + (dance ? Math.abs(Math.sin(time * 6)) * 0.05 : 0);
-    v.fx = this.roomFx; this.emitFxCore(v, true, dt);
+    v.root.position.y = 0.95;
+    v.fxSlots = this.roomFxSlots;
+    drawCosmeticFx(this.vfx, v, dt, time, s.punching, () => 0, true);
     syncEquippedLoot(v, this.roomEquipped);
     animateEquippedLoot(v, time);
     if (v.label.visible && v.label.userData.hasFrame) {
@@ -1106,7 +1188,9 @@ export class GameScene {
     }
     this.tickEmote(v);
     const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
-    this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(portrait ? 1.0 : -0.9, 1.2, 0.8);
+    const widePreview = innerWidth > innerHeight && innerHeight <= 620 && (!!r.skin || !!this.roomFxSlots);
+    const focusX = portrait ? 1.0 : widePreview ? -1.75 : -0.9;
+    this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(focusX, 1.2, 0.8);
     if (portrait) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
     else if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; }
   }
@@ -1192,9 +1276,9 @@ export class GameScene {
   }
 
   /** Bỏ bộ đệm nội suy (quay lại từ tab ẩn: tránh nội suy qua khoảng trống dài) */
-  flushSnapshots() { this.clockOff = null; this.snaps = []; }
+  flushSnapshots() { this.clockOff = null; this.snaps = []; this.slowMotion.reset(); this.photoFinishUntil = 0; }
 
-  replayEnd() { this.clockOff = null; this.snaps = []; this.followOverride = null; this.freeCam = null; }
+  replayEnd() { this.flushSnapshots(); this.followOverride = null; this.freeCam = null; }
   /** Camera bám một người cụ thể (replay/killcam) */
   followOverride: string | null = null;
   followName: string | null = null;
@@ -1202,6 +1286,13 @@ export class GameScene {
   freeCam: THREE.Vector3 | null = null;
   pushSnapshot(s: Snapshot) {
     this.latest = s;
+    if (s.time < this.lastSnapTime) { this.slowMotion.reset(); this.photoFinishUntil = 0; }
+    if (!settings.reduceMotion && !this.orbit && s.fx?.some(f => f.slowmo)) {
+      const now = performance.now();
+      const finish = s.fx.some(f => f.k === "photo_finish" && f.slowmo);
+      this.slowMotion.trigger(now, finish);
+      if (finish) this.photoFinishUntil = now + this.slowMotion.remaining(now);
+    }
     for (const f of s.fx ?? []) this.playFx(f);
     // P9: nội suy theo đồng hồ server (snap.time) + độ lệch đồng hồ làm mượt, không phụ thuộc jitter thời điểm gói tới
     const sample = performance.now() - s.time * 1000;
@@ -1228,7 +1319,13 @@ export class GameScene {
 
   reset() {
     this.clockOff = null;
-    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.scene.remove(a.root); }
+    this.slowMotion.reset();
+    this.photoFinishUntil = 0;
+    this.hitStopUntil = 0;
+    this.impactTrauma = 0;
+    this.camInit = false;
+    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.chaosVisuals.removeActor(a); this.scene.remove(a.root); }
+    this.chaosVisuals.reset();
     this.stepRag(0);
     this.coinInst.body.count = this.coinInst.hull.count = 0;
     for (const h of this.hazards.values()) this.scene.remove(h);
@@ -1237,7 +1334,7 @@ export class GameScene {
     this.animals.clear();
     for (const v of this.treasures.values()) { this.scene.remove(v.g); disposeTree(v.g); }
     this.treasures.clear();
-    for (const pl of this.planes) this.scene.remove(pl.g);
+    for (const pl of this.planes) { this.scene.remove(pl.g); disposeTree(pl.g); }
     this.planes = [];
     this.snaps = [];
     this.latest = null;
@@ -1255,6 +1352,52 @@ export class GameScene {
     const v = this.vfx;
     const view = f.id ? this.animals.get(f.id) : undefined;
     switch (f.k) {
+      case "power_fire":
+        v.emitSprite(f.p, f.v ? "flame" : "star", f.v ? "#ffad5b" : "#ff6570", 7, 3.8, { life: 0.25, size: 0.6 });
+        sfx.throw(vol);
+        if (mine) haptic("medium");
+        break;
+      case "explosion": {
+        const local = this.latest?.players.find(p => p.id === this.myId)?.p ?? this.animalPos(this.myId);
+        const radius = f.v ?? 4.5;
+        const range = local ? Math.hypot(local[0] - f.p[0], local[1] - f.p[1], local[2] - f.p[2]) : Infinity;
+        this.spawnSkillWave(f.p, "#ff974b", 0.32, radius, 0.34, { tube: 0.12 });
+        v.emitSprite(f.p, "solar", "#ffb74d", settings.reduceMotion ? 9 : 20, 9, { up: 5, life: 0.42, size: 1.55 });
+        v.emitSprite(f.p, "smoke", "#807080", 12, 5, { up: 3, life: 0.78, size: 1.25 });
+        if (local && range <= 12) {
+          this.impactFeedback(Math.atan2(local[0] - f.p[0], local[2] - f.p[2]), range <= radius ? 0.95 : 0.48, !f.slowmo);
+          if (range <= radius) haptic("heavy");
+        }
+        sfx.blast(vol);
+        break;
+      }
+      case "photo_finish":
+        if (!settings.reduceMotion) this.spawnSkillWave(f.p, "#ffd23f", 0.26, 3.2, 0.24);
+        break;
+      case "blower": {
+        const yaw = f.yaw ?? 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+        const start: [number, number, number] = [f.p[0] + dx * 0.6, f.p[1] + 0.15, f.p[2] + dz * 0.6];
+        v.emitSprite(start, "wisp", "#e8fcff", 18, 1.55, { vx: dx * 10, vz: dz * 10, up: 0.2, grav: 0, life: 0.58, size: 0.95, spin: 10 });
+        this.spawnSkillWave(start, "#b3f4fc", 0.24, 1.35, 0.4, { flat: false, yaw, vx: dx * 12, vz: dz * 12, tube: 0.07 });
+        sfx.jump(vol);
+        if (mine) haptic("medium");
+        break;
+      }
+      case "bomb_pass":
+        v.emitSprite(f.p, "star", "#fd5266", 8, 3.4, { up: 2.6, life: 0.35 });
+        sfx.bombBeep(vol, 0.35);
+        if (mine) haptic("medium");
+        break;
+      case "bowling":
+        v.emitSprite(f.p, "star", "#ffe373", 13, 7, { up: 3.2, life: 0.55, size: 0.9 });
+        sfx.pop(vol); sfx.hit(vol);
+        if (mine) { this.impactFeedback(f.yaw ?? this.camYaw, 0.62, false); haptic("medium"); }
+        break;
+      case "mimic_pop":
+        v.emitSprite(f.p, f.v === 2 ? "smoke" : "star", "#e68872", 8, 3, { up: 1.4, life: 0.52 });
+        sfx.pop(vol);
+        if (mine) haptic("light");
+        break;
       case "swing": {
         const wk = f.wk ?? "fish";
         const yaw = f.yaw ?? (view ? view.root.rotation.y : 0);
@@ -1298,29 +1441,27 @@ export class GameScene {
       case "hit": {
         const wk = f.wk;
         if (view) view.flashUntil = performance.now() + (wk ? 170 : 120);
+        const heavy = wk === "hammer" || wk === "bat" || (f.v ?? 0) >= 560;
+        if (mine || (heavy && this.near(f.p, 9))) {
+          this.impactFeedback(f.yaw ?? this.camYaw, mine ? (heavy ? 0.9 : 0.35) : 0.5, heavy);
+        }
         if (wk === "hammer") {
           this.spawnSkillWave([f.p[0], f.p[1] - 0.5, f.p[2]], "#ff7b24", 0.4, 3.6, 0.45, { tube: 0.15 });
           this.spawnSkillWave(f.p, "#fff3b0", 0.25, 2.3, 0.32, { tube: 0.09 });
           v.emitSprite(f.p, "solar", "#ff9a2e", 18, 9, { up: 4.5, life: 0.62, size: 1.65 });
           v.burst(f.p, "#ff5400", 26, 8.5, { up: 6, life: 0.58, size: 1.25 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.95);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 10))) this.hitStopUntil = performance.now() + (mine ? 110 : 75);
           sfx.daze(vol);
           sfx.hit(vol * 1.15);
         } else if (wk === "bat") {
           this.spawnSkillWave(f.p, "#38bdf8", 0.3, 2.8, 0.36, { flat: false, yaw: f.yaw ?? 0, tube: 0.12 });
           v.emitSprite(f.p, "star", "#ffe066", 16, 8.5, { up: 4, life: 0.58, size: 1.5 });
           v.burst(f.p, "#7dd3fc", 20, 7.5, { up: 3.5, life: 0.45, size: 1.1 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.78);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 9))) this.hitStopUntil = performance.now() + (mine ? 95 : 65);
           sfx.hit(vol * 1.15);
           sfx.pop(vol * 0.7);
         } else if (wk === "fish") {
           this.spawnSkillWave(f.p, "#38bdf8", 0.25, 2.3, 0.36, { tube: 0.1 });
           v.emitSprite(f.p, "bubble", "#7dd3fc", 20, 7, { up: 5.5, grav: 6, life: 0.65, size: 1.4 });
           v.burst(f.p, "#e0f2fe", 16, 6, { up: 4.5, life: 0.45, size: 1.0 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.55);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 70 : 50);
           sfx.hit(vol);
       if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
           sfx.pop(vol * 0.65);
@@ -1328,23 +1469,17 @@ export class GameScene {
           this.spawnSkillWave([f.p[0], f.p[1] - 0.4, f.p[2]], "#f59e0b", 0.3, 2.4, 0.38, { vy: 3.8, tube: 0.11 });
           v.emitSprite(f.p, "crystal", "#fde047", 14, 6.5, { up: 10.5, life: 0.62, size: 1.35 });
           v.burst(f.p, "#d97706", 20, 5.5, { up: 11, life: 0.6, size: 1.1 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.65);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 80 : 55);
           sfx.hit(vol * 1.05);
         } else if (wk === "lollipop") {
           this.spawnSkillWave(f.p, "#ff5ca8", 0.2, 2.0, 0.3, { tube: 0.09 });
           v.emitSprite(f.p, "heart", "#ff4d94", 12, 6, { up: 5, grav: 2, life: 0.6, size: 1.3 });
           v.emitSprite(f.p, "star", "#ffe066", 12, 6.5, { up: 4.5, grav: 2, life: 0.55, size: 1.25 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.48);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 55 : 40);
           sfx.pop(vol);
           sfx.hit(vol * 0.9);
         } else if (wk === "plunger") {
           this.spawnSkillWave(f.p, "#c084fc", 0.2, 2.2, 0.34, { tube: 0.11 });
           v.emitSprite([f.p[0], f.p[1] + 0.5, f.p[2]], "halo", "#e63946", 10, 5.5, { up: 4, life: 0.55, size: 1.35 });
           v.emitSprite([f.p[0], f.p[1] + 0.6, f.p[2]], "star", "#facc15", 10, 5, { up: 5, life: 0.6, size: 1.25 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.62);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 75 : 50);
           sfx.pop(vol * 1.1);
           sfx.hit(vol);
       if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
@@ -1352,8 +1487,6 @@ export class GameScene {
           // Đánh tay thường: tia sáng nhỏ gọn, khác biệt rõ so với vũ khí cận chiến
           v.burst(f.p, "#ffffff", 9, 4.5, { up: 2, life: 0.3 });
           v.burst(f.p, "#ffe066", 4, 2.8, { up: 3.5, life: 0.42, size: 0.65 });
-          if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.3);
-          if (!settings.reduceMotion && (mine || this.near(f.p, 7))) this.hitStopUntil = performance.now() + (mine ? 50 : 38);
           sfx.hit(vol);
       if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
         }
@@ -1636,32 +1769,49 @@ export class GameScene {
   }
 
   /** Nội suy giữa 2 snapshot quanh thời điểm (now - 100ms) */
-  private sample(): { a: Snapshot; b: Snapshot; k: number } | null {
+  private sample(at: number): { a: Snapshot; b: Snapshot; k: number } | null {
     if (!this.snaps.length) return null;
-    const t = performance.now() - INTERP_DELAY;
+    const t = at - INTERP_DELAY;
     for (let i = this.snaps.length - 1; i > 0; i--) {
       const A = this.snaps[i - 1], B = this.snaps[i];
       if (A.at <= t && t <= B.at) return { a: A.s, b: B.s, k: (t - A.at) / Math.max(1, B.at - A.at) };
     }
-    const last = this.snaps[this.snaps.length - 1].s;
-    return { a: last, b: last, k: 0 };
+    const edge = t < this.snaps[0].at ? this.snaps[0].s : this.snaps[this.snaps.length - 1].s;
+    return { a: edge, b: edge, k: 0 };
   }
 
   ctxLost = false;
   private timer: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
   private gpuQ: WebGLQuery | null = null; private gpuMs = 0; private cpuMs = 0; private postMs = 0;
   private frameNo = 0;
-  /** T4: thời điểm kết thúc đoạn dừng khung hình khi trúng đòn */
-  hitStopUntil = 0;
+  private hitStopUntil = 0;
+  private slowMotion = new SlowMotionClock();
+  private photoFinishUntil = 0;
+  photoFinishRemaining() { return settings.reduceMotion ? 0 : Math.max(0, this.photoFinishUntil - performance.now()); }
+  private impactYaw = 0;
+  private impactTrauma = 0;
+  private impactFeedback(yaw: number, trauma: number, heavy: boolean) {
+    if (settings.reduceMotion) return;
+    if (heavy) this.hitStopUntil = performance.now() + HIT_STOP_MS;
+    if (trauma >= this.impactTrauma) {
+      this.impactYaw = yaw;
+      this.impactTrauma = trauma;
+    }
+  }
   /** Điểm `p` cách thú của mình dưới `r` mét? (dùng cho hit-stop đòn gần) */
   near(p: [number, number, number], r: number): boolean { const me = this.animalPos(this.myId); return !!me && Math.hypot(me[0] - p[0], me[2] - p[2]) < r; }
   render(dt: number) {
     if (this.ctxLost) return;
     if (matchMedia("(pointer:coarse)").matches) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0; } // B4: bóng đổ 30 lần/giây trên điện thoại
-    if (performance.now() < this.hitStopUntil) dt *= 0.06; // hit-stop: gần như đứng hình 45–60 ms
+    const hitStopped = !settings.reduceMotion && performance.now() < this.hitStopUntil;
     const _rt0 = performance.now();
+    this.vfx.beginCosmeticFrame();
     this.renderer.info.reset(); // autoReset tắt: đếm gộp mọi pass (cảnh + post) của frame
-    const time = performance.now() / 1000;
+    const now = performance.now();
+    const useSlowMotion = !settings.reduceMotion && !this.orbit;
+    const visualNow = useSlowMotion ? this.slowMotion.at(now) : now;
+    const visualDt = useSlowMotion ? (visualNow - this.slowMotion.at(now - dt * 1000)) / 1000 : dt;
+    const time = visualNow / 1000;
     groundTime.value = time;
     skinTimeU.value = time;
     if (this.orbit && this.room && !this.viewerHook) {
@@ -1700,20 +1850,44 @@ export class GameScene {
       this.renderFrame(time);
       return;
     }
-    const smp = this.sample();
+    const smp = this.sample(visualNow);
     if (smp) {
-      const prev = this._prevMap; prev.clear();
-      for (const p of smp.a.players) prev.set(p.id, p);
-      const seen = this._seenS; seen.clear();
-      for (const pb of smp.b.players) {
-        const pa = prev.get(pb.id) ?? pb;
-        seen.add(pb.id);
-        this.drawPlayer(pa, pb, smp.k, time, dt);
+      if (!hitStopped) {
+        const prev = this._prevMap; prev.clear();
+        for (const p of smp.a.players) prev.set(p.id, p);
+        const seen = this._seenS; seen.clear();
+        for (const pb of smp.b.players) {
+          const pa = prev.get(pb.id) ?? pb;
+          seen.add(pb.id);
+          this.drawPlayer(pa, pb, smp.k, time, visualDt, smp.b.time);
+        }
+        for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.chaosVisuals.removeActor(v); this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
+        this.stepRag(visualDt);
       }
-      for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
-      this.stepRag(dt);
       this.drawCoins(smp.b, time);
-      this.drawTreasures(smp.b, time, dt);
+      this.drawTreasures(smp.b, time, visualDt);
+      this.chaosVisuals.draw(smp.a, smp.b, smp.k, time);
+      const myView = this.myId ? this.animals.get(this.myId) : undefined;
+      const mySnap = this.myId ? smp.b.players.find((p) => p.id === this.myId) : undefined;
+      const pwKind = mySnap?.pw?.kind;
+      const hasMelee = !!mySnap?.weapon && !pwKind;
+      this.chaosVisuals.drawAimGuide(
+        myView && mySnap && !mySnap.dead ? [myView.root.position.x, myView.root.position.y, myView.root.position.z] : null,
+        this.camYaw,
+        this.camPitch,
+        pwKind,
+        (x, z) => groundY(this.mapDef, x, z),
+        hasMelee,
+      );
+      const xh = document.getElementById("crosshair");
+      if (xh) {
+        const showXh = !!(mySnap && !mySnap.dead && (pwKind || hasMelee));
+        xh.classList.toggle("hidden", !showXh);
+        if (showXh) {
+          xh.style.setProperty("--xh", pwKind === "rocket" ? "#ff9550" : pwKind === "hot_potato" ? "#ff4d6d" : pwKind === "blower" ? "#57d9ed" : "#ffd23f");
+          xh.classList.toggle("fire", !!mySnap?.punching);
+        }
+      }
       this.drawHazards(smp.b.hazards ?? [], time);
       const z = smp.b.zone;
       this.zoneLine.visible = z != null;
@@ -1729,7 +1903,7 @@ export class GameScene {
       });
     }
     this.updatePlanes();
-    this.updateCrowd(dt);
+    this.updateCrowd(visualDt);
     // Camera bám người chơi
     // Khán giả: camera theo người chơi đang được chọn (Tab để đổi)
     const specIds = this.animals.has(this.myId) ? null : [...this.animals.keys()].filter((id) => !id.startsWith("decoy"));
@@ -1744,8 +1918,11 @@ export class GameScene {
     const me = followId ? this.animals.get(followId) : undefined;
     const target = this.freeCam ? _v1.copy(this.freeCam) : me ? _v1.copy(me.root.position) : _v1.set(0, 0, 0);
     // Làm mượt góc xoay & zoom camera theo exponential damping (không phụ thuộc FPS, hết giật/cứng)
+    const [focusX, focusY, focusZ] = this.camSpring;
     if (!this.camInit || this.camFocus.distanceToSquared(target) > 100) {
       this.camFocus.copy(target);
+      focusX.x = target.x; focusY.x = target.y; focusZ.x = target.z;
+      focusX.v = focusY.v = focusZ.v = 0;
       this.camYawCur = this.camYaw;
       this.camPitchCur = this.camPitch;
       this.camZoomCur = this.camZoom;
@@ -1757,11 +1934,10 @@ export class GameScene {
       this.camYawCur += dYaw * kAng;
       this.camPitchCur += (this.camPitch - this.camPitchCur) * kAng;
       this.camZoomCur += (this.camZoom - this.camZoomCur) * (1 - Math.exp(-dt * 10));
-      const kXZ = 1 - Math.exp(-dt * 12);
-      const kY = 1 - Math.exp(-dt * 7.5);
-      this.camFocus.x += (target.x - this.camFocus.x) * kXZ;
-      this.camFocus.y += (target.y - this.camFocus.y) * kY;
-      this.camFocus.z += (target.z - this.camFocus.z) * kXZ;
+      smoothDamp(focusX, target.x, 0.12, dt);
+      smoothDamp(focusY, target.y, 0.18, dt);
+      smoothDamp(focusZ, target.z, 0.12, dt);
+      this.camFocus.set(focusX.x, focusY.x, focusZ.x);
     }
     const dist = this.camLen;
     const off = _v2.set(
@@ -1785,6 +1961,13 @@ export class GameScene {
       const k = this.vfx.shake * this.vfx.shake * 0.3;
       this.camera.position.x += (Math.sin(time * 41) + Math.sin(time * 27.3 + 1.7)) * 0.5 * k;
       this.camera.position.y += (Math.sin(time * 37 + 0.6) + Math.sin(time * 23.1 + 3.1)) * 0.5 * k;
+    }
+    if (settings.reduceMotion) this.impactTrauma = 0;
+    if (this.impactTrauma > 0) {
+      const shake = this.impactTrauma ** 2 * (0.65 + 0.35 * Math.cos(time * 62)) * 0.32;
+      this.camera.position.x += Math.sin(this.impactYaw) * shake;
+      this.camera.position.z += Math.cos(this.impactYaw) * shake;
+      this.impactTrauma = Math.max(0, this.impactTrauma - 3.8 * dt);
     }
     // Hiệu ứng camera + đấu trường trực quan cho các Sự kiện Hỗn loạn đang hoạt động
     const wantFovAdd = this.activeEvents.has("turbo_rush") ? 7 : 0;
@@ -1832,8 +2015,8 @@ export class GameScene {
         }
       }
     }
-    this.vfx.update(dt);
-    this.updateSkillWaves(dt);
+    this.vfx.update(visualDt);
+    this.updateSkillWaves(visualDt);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.density += (this.fogTarget * settings.viewDist - fog.density) * (1 - Math.exp(-dt * 2));
     if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
@@ -1916,98 +2099,31 @@ export class GameScene {
   }
   private prChangedAt = 0;
 
-  /** Hiệu ứng vệt chân / hào quang (18 hiệu ứng rõ nét, kích thước hạt nổi bật + vòng hào quang 3D dưới chân) */
-  private emitFx(v: AnimalView, a: PlayerSnap, b: PlayerSnap, dt: number) { this.emitFxCore(v, Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) > 0.02, dt); }
-  private emitFxCore(v: AnimalView, moving: boolean, dt: number) {
-    const d = v.fx ? FX[v.fx] : undefined;
-    if (!d) { if (v.fxRing) v.fxRing.visible = false; return; }
-    const p = v.root.position;
-    if (p.distanceToSquared(this.camera.position) > 65 * 65) return;
-    const t = skinTimeU.value;
-    // Vòng hào quang 3D phát sáng dưới chân (nhìn rõ ngay cả trong phòng Cửa hàng lẫn trong trận)
-    if (!v.fxRing) {
-      const rGeo = new THREE.TorusGeometry(0.88, 0.055, 8, 28);
-      const rMat = new THREE.MeshBasicMaterial({ color: d.colors[0], transparent: true, opacity: 0.65, depthWrite: false });
-      v.fxRing = new THREE.Mesh(rGeo, rMat);
-      v.fxRing.rotation.x = Math.PI / 2;
-      v.fxRing.position.y = -0.82;
-      v.root.add(v.fxRing);
+  private footprintFloor = (x: number, z: number, y: number) => {
+    let top: number | null = null;
+    for (const b of this.mapDef.boxes) {
+      if (b.ghost || b.kind === "wall") continue;
+      const t = b.pos[1] + b.size[1] / 2;
+      if (Math.abs(t - y) >= 0.32 || (top !== null && t <= top)) continue;
+      if (Math.abs(x - b.pos[0]) <= b.size[0] / 2 && Math.abs(z - b.pos[2]) <= b.size[2] / 2) top = t;
     }
-    v.fxRing.visible = true;
-    const rMat = v.fxRing.material as THREE.MeshBasicMaterial;
-    rMat.color.set(d.colors[Math.floor(t * 2.5) % d.colors.length]);
-    const pulse = 1 + Math.sin(t * 5 + v.phase) * 0.1;
-    v.fxRing.scale.set(pulse, pulse, 1);
-    rMat.opacity = 0.5 + 0.25 * Math.sin(t * 4.5 + v.phase);
+    return top;
+  };
 
-    v.fxT += dt; if (v.fxT < d.every) return; v.fxT = 0;
-    const col = d.colors[(Math.random() * d.colors.length) | 0];
-    const col2 = d.colors[(Math.random() * d.colors.length) | 0];
-    const sp = d.spread;
-    // Map chính xác từng hiệu ứng sang hình thù sprite riêng (trái tim, tuyết, cánh hoa anh đào, tia sét, lửa, bóng ma...)
-    const SHAPE_OF: Record<FxId, FxShape> = {
-      bubbles: "bubble", leaves: "leaf", stars: "star", hearts: "heart",
-      snow: "snow", sakura_petals: "petal", poison_mist: "smoke", flames: "flame",
-      sparks: "bolt", wisps: "wisp", frost_nova: "crystal", cyber_matrix: "cyber",
-      lightning: "bolt", blood_moon: "crescent", rainbow: "star", aura: "halo",
-      void_rift: "void", solar_flare: "solar",
-    };
-    const shape = SHAPE_OF[d.id];
-    const sz = Math.max(0.36, d.size * 2.15);
-    const spin =
-      shape === "leaf" || shape === "petal" ? (Math.random() - 0.5) * 4.2 :
-      shape === "snow" || shape === "star" || shape === "void" || shape === "halo" ? (Math.random() < 0.5 ? 1 : -1) * 2.0 :
-      shape === "crystal" ? (Math.random() - 0.5) * 3.0 :
-      0;
-    const sway =
-      shape === "heart" || shape === "bubble" || shape === "wisp" ? 0.55 :
-      shape === "leaf" || shape === "petal" || shape === "snow" ? 0.85 :
-      0;
-    const rot =
-      shape === "heart" || shape === "flame" || shape === "wisp" || shape === "cyber" ? (Math.random() - 0.5) * 0.22 :
-      shape === "bolt" ? (Math.random() - 0.5) * 1.1 :
-      Math.random() * Math.PI * 2;
-    const opts = { up: d.up, grav: d.grav, life: d.life, size: sz, spin, sway, rot };
-
-    if (d.pattern === "spiral") {
-      const a = t * 5.2 + v.phase;
-      const r = 0.65 + sp * 0.42;
-      const yOff = ((t * 1.45) % 1.8) - 0.85;
-      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y + yOff, p.z + Math.sin(a) * r], shape, col, 2, 0.45, opts);
-      this.vfx.emitSprite([p.x - Math.cos(a) * r, p.y + yOff, p.z - Math.sin(a) * r], shape, col2, 2, 0.4, { ...opts, up: d.up * 0.9, size: sz * 0.85 });
-    } else if (d.pattern === "orbit") {
-      const a = t * 4.0 + v.phase;
-      const r = 0.82 + sp * 0.35;
-      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y + Math.sin(a) * 0.45, p.z + Math.sin(a) * r], shape, col, 2, 0.32, { ...opts, up: d.up * 0.45 });
-      this.vfx.emitSprite([p.x - Math.cos(a) * r, p.y - Math.sin(a) * 0.45, p.z - Math.sin(a) * r], shape, col2, 1, 0.28, { ...opts, up: d.up * 0.35, size: sz * 0.85 });
-    } else if (d.pattern === "rain") {
-      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.8, p.y + 1.55 + Math.random() * 0.4, p.z + (Math.random() - 0.5) * sp * 1.8], shape, col, 2, 0.55, opts);
-    } else if (d.pattern === "ember") {
-      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.15, p.y - 0.72, p.z + (Math.random() - 0.5) * sp * 1.15], shape, col, moving ? 3 : 2, 0.75, { ...opts, size: sz * 1.15 });
-    } else if (d.pattern === "pulse") {
-      const a = Math.random() * Math.PI * 2;
-      const r = 0.45 + Math.random() * sp * 0.72;
-      this.vfx.emitSprite([p.x + Math.cos(a) * r, p.y - 0.3 + Math.random() * 1.25, p.z + Math.sin(a) * r], shape, col, 3, 1.5, opts);
-    } else {
-      this.vfx.emitSprite([p.x + (Math.random() - 0.5) * sp * 1.15, p.y - 0.65, p.z + (Math.random() - 0.5) * sp * 1.15], shape, col, moving ? 3 : 2, 0.6 + sp * 0.4, opts);
-    }
-  }
-
-  private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number) {
+  private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number, snapshotTime = 0) {
     let v = this.animals.get(b.id);
     if (!v || v.labelText !== b.name || v.animal !== b.animal || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar || (!v.model && hasModel(b.animal))) {
-      if (v) { if (v.rag) v.rag.dead = true; this.scene.remove(v.root); }
+      if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); this.scene.remove(v.root); }
       v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }
     const hidden = b.invis && b.team !== this.myTeam;
     v.root.visible = !b.dead && !hidden;
-    v.fx = b.fx; // hiệu ứng có thể đổi giữa trận (nhận từ roster)
+    v.fx = b.fx; v.fxSlots = b.fxSlots;
     syncEquippedLoot(v, b.equippedItem);
-    v.sockets.hand.visible = !b.weapon;
+    v.sockets.hand.visible = !b.weapon && !b.pw;
     if (v.root.visible) {
-      this.emitFx(v, a, b, dt);
       animateEquippedLoot(v, time);
     }
     const nowMs = performance.now();
@@ -2023,10 +2139,10 @@ export class GameScene {
         v.skillShield.scale.setScalar(pulse);
       }
     }
-    v.fish.visible = !!b.weapon;
-    if (b.weapon) { // Hiện đúng model 3D của 1 trong 8 loại vũ khí cận chiến/ném
+    v.fish.visible = !!(b.weapon || b.pw);
+    if (b.weapon && !b.pw) {
       const wk = b.wk ?? "fish";
-      for (const [k, m] of Object.entries(v.weapons)) m.visible = k === wk;
+      showMatchWeapon(v, wk);
       if (v.model) {
         // Vung vũ khí rõ nét theo từng loại (búa/xẻng bổ mạnh từ trên xuống, gậy/cá/kẹo quét ngang rộng)
         const sp = Math.min(1, dt * 22);
@@ -2042,6 +2158,12 @@ export class GameScene {
         v.fish.scale.setScalar(v.fish.scale.x + (tgtS - v.fish.scale.x) * sp);
       }
     }
+    if (b.pw) {
+      for (const weapon of Object.values(v.weapons)) weapon.visible = false;
+      v.fish.rotation.set(v.model ? 0.45 : 1.1, 0, v.model ? -0.22 : 0);
+      v.fish.scale.setScalar(1);
+    }
+    this.chaosVisuals.actor(v, b, snapshotTime, this.serverTime(), b.id === this.myId || this.near(b.p, 9));
     // S07: thấy địch mang tiền xuyên tường trong 15m
     const xr = this.xray && b.team !== this.myTeam && b.treasure && this.latest && (() => {
       const me = this.latest.players.find((x) => x.id === this.myId);
@@ -2064,6 +2186,17 @@ export class GameScene {
     v.head.scale.setScalar(this.bigHead ? 1.8 : 1);
     v.head.position.y = HEAD_Y;
     this.animateBody(v, b, time, dt);
+    if (v.root.visible && v.root.position.distanceToSquared(this.camera.position) < 42 ** 2) {
+      if (b.punching) v.root.updateMatrixWorld();
+      drawCosmeticFx(this.vfx, v, dt, time, b.punching, this.footprintFloor);
+    }
+    if (!settings.reduceMotion && !b.dead && !b.dazed && v.feel) {
+      v.root.quaternion.multiply(_qa.setFromAxisAngle(_v1.set(0, 0, 1), v.feel.lean.x));
+      const stretch = v.feel.squash.x;
+      v.root.scale.y *= 1 + stretch;
+      v.root.scale.x *= 1 / Math.sqrt(1 + stretch);
+      v.root.scale.z *= 1 / Math.sqrt(1 + stretch);
+    }
     this.ragLife(v, b);
     v.bag.visible = false; // túi xu cũ: thay bằng rương Kho Báu (drawTreasures)
     v.stars.visible = b.dazed;
@@ -2105,11 +2238,13 @@ export class GameScene {
     if (dt <= 0) return;
     const pos = v.root.position;
     // dịch chuyển tức thời (hồi sinh / snap snapshot): bỏ qua, không biến thành vận tốc khổng lồ làm tay-đầu-ragdoll văng lên trời
-    if (v.prevPos && v.prevPos.distanceToSquared(pos) > 2.5 * 2.5) { v.prevPos.copy(pos); v.vel.set(0, 0, 0); }
+    if (v.prevPos && v.prevPos.distanceToSquared(pos) > 2.5 * 2.5) {
+      v.prevPos.copy(pos); v.vel.set(0, 0, 0); v.feel = undefined;
+    }
     const newVel = v.prevPos ? _v2.copy(pos).sub(v.prevPos).divideScalar(dt) : _v2.set(0, 0, 0);
     if (newVel.lengthSq() > 40 * 40) newVel.setLength(40);
     const acc = _v3.copy(newVel).sub(v.vel).divideScalar(dt);
-    v.vel.lerp(newVel, 0.5);
+    v.vel.lerp(newVel, 1 - Math.exp(-dt * 42));
     if (v.prevPos) v.prevPos.copy(pos); else v.prevPos = pos.clone();
     const fwd = _v4.set(0, 0, 1).applyQuaternion(v.root.quaternion);
     const right = _v5.set(1, 0, 0).applyQuaternion(v.root.quaternion);
@@ -2117,6 +2252,16 @@ export class GameScene {
     const aR = THREE.MathUtils.clamp(acc.dot(right), -60, 60);
     const speed = Math.hypot(v.vel.x, v.vel.z);
     const grounded = Math.abs(v.vel.y) < 1.5;
+    if (settings.reduceMotion || b.dead || b.dazed || b.hang) v.feel = undefined;
+    else {
+      const vy = b.v?.[1] ?? v.vel.y;
+      const feel = (v.feel ??= { lean: { x: 0, v: 0 }, squash: { x: 0, v: 0 }, lastVy: vy });
+      smoothDamp(feel.lean, THREE.MathUtils.clamp(-aR * 0.006, -0.22, 0.22), 0.105, dt);
+      if (feel.lastVy <= 1.5 && vy > 2.5) feel.squash.v = 5;
+      if (feel.lastVy < -2 && Math.abs(vy) < 1.5) feel.squash.v = -Math.min(7, -feel.lastVy * 0.8);
+      feel.lastVy = vy;
+      smoothDamp(feel.squash, 0, 0.13, dt);
+    }
     v.phase += dt * (4 + speed * 2.2) * (speed > 0.5 && grounded ? 1 : 0);
     const swing = Math.sin(v.phase) * Math.min(1, speed / 5);
     const dazed = b.dazed;
@@ -2149,6 +2294,10 @@ export class GameScene {
     this.applyClip(v, b, speed, grounded, dazed, dt);
     if (v.model) {
       v.model.mixer?.update(dt);
+      if (v.model.byClip && v.model.current) {
+        const motion = settings.reduceMotion ? 0 : 1;
+        finishRigPose(v.model, sp.lean.x * 0.3 * motion, sp.head.x * 0.22 * motion, sp.headSide.x * 0.28 * motion);
+      }
       if (!v.model.byClip) { playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle"); v.model.root.rotation.x = sp.lean.x; }
     }
   }
@@ -2158,26 +2307,47 @@ export class GameScene {
     if (!clipsReady() && !v.model?.byClip) return;
     if (v.model && !v.model.byClip) return;
     const c = v.clip;
+    // Vertical velocity also falls close to zero at the top of a jump.
+    if (c.airT > 0) {
+      c.groundT = Math.abs(v.vel.y) < 0.45 ? c.groundT + dt : 0;
+      grounded = c.groundT >= 0.075;
+    }
     let want: ClipName; let loopRate = 1;
     if (b.punching && !c.punchPrev) c.punchAlt = !c.punchAlt; // cạnh lên của đấm → đổi tay, bắt đầu lại clip
     const punchClip: ClipName = c.punchAlt ? "Punch_Cross" : "Punch_Jab";
     const punchRising = b.punching && !c.punchPrev;
+    const speciesAttack = !!v.model?.rig && !b.weapon && !b.pw;
     const diveRising = !!b.diving && !c.divePrev;
     c.punchPrev = b.punching;
     c.divePrev = !!b.diving;
     if (dazed) want = "Hit_Head";
     else if (b.diving) want = "Roll";
-    else if (b.punching || (c.name === punchClip && c.t < clipDuration(punchClip) * 0.7)) want = punchClip;
+    else if (!speciesAttack && (b.punching || (c.name === punchClip && c.t < clipDuration(punchClip) * 0.7))) want = punchClip;
     else if (b.grabbing) want = "Push_Loop";
     else if (!grounded) { c.airT += dt; want = v.vel.y > 1.5 && c.airT < 0.5 ? "Jump_Start" : "Jump_Loop"; }
     else if (speed > 6.5) { want = "Sprint_Loop"; loopRate = Math.min(1.5, speed / 7.5); }
     else if (speed > 3.3) { want = "Jog_Fwd_Loop"; loopRate = speed / 4.5; }
     else if (speed > 0.5) { want = "Walk_Loop"; loopRate = Math.max(0.6, speed / 2); }
     else want = "Idle_Loop";
-    if (grounded) c.airT = 0;
+    if (grounded) {
+      if (!dazed && !b.diving && !b.grabbing && (c.airT > 0.12 || (c.name === "Jump_Land" && c.t < 0.18))) want = "Jump_Land";
+      c.airT = 0;
+      c.groundT = 0;
+    }
     if (c.force) { want = c.force; loopRate = 1; }
     const restart = punchRising || diveRising;
-    if (v.model?.byClip) { playClip(v.model, want, loopRate, restart); return; }
+    if (v.model?.byClip) {
+      if (punchRising && speciesAttack && !dazed && !b.dead && !b.diving && !b.grabbing && !c.force) {
+        playSpeciesAttack(v.model, ANIMAL_ATTACK[v.animal], c.punchAlt);
+      } else if (v.model.attack && (dazed || b.dead || b.diving || b.grabbing)) {
+        v.model.attack.fadeOut(0.06);
+        v.model.attack = undefined;
+      }
+      if (want !== c.name) { c.name = want; c.t = 0; }
+      c.t += dt * loopRate;
+      playClip(v.model, want, loopRate, (!speciesAttack && punchRising) || diveRising);
+      return;
+    }
     if (want !== c.name || restart) {
       c.fromPose.torso.copy(v.pose.torso); c.fromPose.head.copy(v.pose.head); c.fromPose.armR.copy(v.pose.armR); c.fromPose.armL.copy(v.pose.armL);
       c.fromPose.footR.copy(v.pose.footR); c.fromPose.footL.copy(v.pose.footL); c.fromPose.rootY = v.pose.rootY; c.fromPose.rootZ = v.pose.rootZ;

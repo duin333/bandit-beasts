@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, ANIMAL_PRICES, type AnimalId } from "@bb/shared";
 import { animalFrames, animalThumb } from "../../engine/thumbs";
 import { isAnimalUnlocked } from "../../state/progression";
@@ -17,10 +18,10 @@ export const animalCard = (id: AnimalId, selected: boolean) => {
     ["Bền", a.stamina],
   ] as const;
   return `<button type="button" class="card3d beast-card ${selected ? "sel" : ""} ${unlocked ? "" : "locked-beast"}" data-animal="${id}" data-locked="${unlocked ? "0" : "1"}" aria-pressed="${selected}">
-    ${unlocked ? "" : `<span class="beast-lock-pill">${icon("lock", 12)} ${price} Xu</span>`}
+    ${unlocked ? "" : `<span class="beast-lock-pill">${icon("lock", 12)} ${tr(`${price} Xu`)}</span>`}
     <span class="beast-profile"><img class="thumb" src="${animalThumb(id, 0)}" alt="" draggable="false"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span>
     <span class="beast-stats">${statsList.map(([label, value]) => `<span class="beast-stat"><span>${label}</span><strong>${value}</strong><i style="--value:${value * 10}%"></i></span>`).join("")}</span>
-    <span class="beast-power"><strong>Nội tại</strong><span>${esc(a.passive)}</span></span></button>`;
+    <span class="beast-power"><strong>${tr("Nội tại")}</strong><span>${esc(a.passive)}</span></span></button>`;
 };
 
 export function wireSpin(root: HTMLElement) {

@@ -8,6 +8,9 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { animTune, loadAnimTune, restPositions, tuneClips, tuneSkeleton } from "./animtune";
 import { isMobilePlatform } from "../state/settings";
+import type { AttackStyle } from "@bb/shared";
+import { speciesAttackClip } from "./clips";
+import { insetRig, sealRig } from "./rig-visuals";
 
 export interface ModelEntry { file: string; scale?: number; rotY?: number; anims?: { idle?: string; run?: string; daze?: string }; raw?: boolean; clips?: boolean }
 
@@ -43,12 +46,13 @@ export async function loadModel(id: string): Promise<void> {
       const box = new THREE.Box3().setFromObject(gltf.scene);
       const h = box.max.y - box.min.y || 1;
       const fit = entry.raw ? 1 : (1.9 / h) * (entry.scale ?? 1);
+      if (entry.clips) sealRig(gltf.scene);
       loaded.set(id, {
         gltf,
         entry,
         fit,
         offsetY: entry.raw ? 0 : -box.min.y * fit - 0.95,
-        clips: entry.clips ? tuneClips(gltf.animations, animTune[id], restPositions(gltf.scene)) : gltf.animations,
+        clips: entry.clips ? tuneClips(gltf.animations, insetRig(animTune[id]), restPositions(gltf.scene)) : gltf.animations,
       });
       console.info(`[models] ${id} ← ${entry.file}`);
     } catch (e) {
@@ -77,7 +81,11 @@ export async function loadModels() {
   await Promise.all(Array.from({ length: Math.min(4, entries.length) }, () => worker()));
 }
 
-export interface ModelInstance { byClip?: boolean; root: THREE.Object3D; mixer?: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; current?: string }
+export interface ModelInstance {
+  byClip?: boolean; root: THREE.Object3D; mixer?: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; current?: string;
+  rig?: { head: THREE.Object3D; spine: THREE.Object3D; shoulders: THREE.Object3D[]; feet: THREE.Object3D[] };
+  attack?: THREE.AnimationAction;
+}
 
 export function hasModel(animal: string): boolean {
   if (!loaded.has(animal) && isMobilePlatform && manifestCache?.[animal] && !inFlight.has(animal)) {
@@ -93,12 +101,18 @@ export function instantiate(animal: string): ModelInstance | null {
     return null;
   }
   const root = SkeletonUtils.clone(m.gltf.scene);
+  if (m.entry.clips) tuneSkeleton(root, insetRig(animTune[animal]));
   root.scale.setScalar(m.fit);
   root.position.y = m.offsetY;
   root.rotation.y = m.entry.rotY ?? 0;
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
-  if (m.entry.clips) tuneSkeleton(root, animTune[animal]);
   const inst: ModelInstance = { root, actions: {}, byClip: !!m.entry.clips };
+  if (inst.byClip) {
+    const head = root.getObjectByName("head"), spine = root.getObjectByName("spine");
+    const shoulders = [root.getObjectByName("shoulderR"), root.getObjectByName("shoulderL")].filter((bone): bone is THREE.Object3D => !!bone);
+    const feet = [root.getObjectByName("footR"), root.getObjectByName("footL")].filter((bone): bone is THREE.Object3D => !!bone);
+    if (head && spine) inst.rig = { head, spine, shoulders, feet };
+  }
   if (m.gltf.animations.length) {
     inst.mixer = new THREE.AnimationMixer(root);
     if (m.entry.clips) for (const c of m.clips) inst.actions[c.name] = inst.mixer.clipAction(c);
@@ -108,6 +122,30 @@ export function instantiate(animal: string): ModelInstance | null {
     }
   }
   return inst;
+}
+
+export function playSpeciesAttack(inst: ModelInstance, style: AttackStyle, left: boolean) {
+  if (!inst.mixer || !inst.rig) return;
+  inst.attack?.stop();
+  inst.attack = inst.mixer.clipAction(speciesAttackClip(style, left)).reset().setLoop(THREE.LoopOnce, 1).play();
+}
+
+const euler = new THREE.Euler(0, 0, 0, "YXZ");
+const clamp = THREE.MathUtils.clamp;
+export function finishRigPose(inst: ModelInstance, lean: number, headPitch: number, headRoll: number) {
+  const rig = inst.rig;
+  if (!rig) return;
+  euler.setFromQuaternion(rig.head.quaternion);
+  euler.set(clamp(euler.x + headPitch, -0.68, 0.68), clamp(euler.y, -0.65, 0.65), clamp(euler.z + headRoll, -0.38, 0.38));
+  rig.head.quaternion.setFromEuler(euler);
+  euler.setFromQuaternion(rig.spine.quaternion);
+  euler.x = clamp(euler.x + lean, -0.69, 0.69);
+  rig.spine.quaternion.setFromEuler(euler);
+  for (const shoulder of rig.shoulders) {
+    euler.setFromQuaternion(shoulder.quaternion);
+    euler.set(clamp(euler.x, -2.48, 1.35), clamp(euler.y, -1.1, 1.1), clamp(euler.z, -1.25, 1.25));
+    shoulder.quaternion.setFromEuler(euler);
+  }
 }
 
 export function playAnim(inst: ModelInstance, key: "idle" | "run" | "daze") {

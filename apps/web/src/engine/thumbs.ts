@@ -1,7 +1,7 @@
 // Ảnh preview 3D cho card thú / map: render một lần bằng renderer ngoài màn hình rồi cache thành data-URL.
 // Thú có 12 khung xoay 360° (sinh lười khi rê chuột) → card "xoay" khi hover mà không tốn GPU lúc chơi.
 import * as THREE from "three";
-import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId } from "@bb/shared";
+import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId, type SkinId } from "@bb/shared";
 import { makeAnimal } from "./scene";
 
 const SIZE = 256;
@@ -58,6 +58,58 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
   return frames;
 }
 export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team, 1)[0];
+
+const skinCache = new Map<string, string>();
+const skinQueue: Array<{ animal: AnimalId; skin: SkinId; img: HTMLImageElement }> = [];
+let skinRaf = 0;
+
+/** Render ảnh preview 3D thật của thú đang mặc đúng skin (shader + họa tiết thật), cache theo animal:skin */
+export function skinThumb(animal: AnimalId, skin: SkinId): string {
+  const key = `${animal}:${skin}`;
+  const hit = skinCache.get(key);
+  if (hit) return hit;
+  const r = renderer();
+  const scene = new THREE.Scene();
+  lights(scene);
+  const a = makeAnimal(animal, 0, "", skin);
+  a.label.visible = false;
+  a.stars.visible = false; a.ring.visible = false; a.bag.visible = false; a.fish.visible = false;
+  a.root.position.y = -0.2;
+  a.root.rotation.y = 0.28;
+  scene.add(a.root);
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  cam.position.set(0, 0.9, 4.1);
+  cam.lookAt(0, 0.35, 0);
+  r.render(scene, cam);
+  const url = r.domElement.toDataURL("image/png");
+  skinCache.set(key, url);
+  return url;
+}
+
+export function getCachedSkinThumb(animal: AnimalId, skin: SkinId): string | undefined {
+  return skinCache.get(`${animal}:${skin}`);
+}
+
+/** Nạp lười từng đợt 4 skin/frame để mở tab Skin mượt tức thì không khựng UI */
+export function queueSkinThumb(animal: AnimalId, skin: SkinId, img: HTMLImageElement) {
+  const hit = skinCache.get(`${animal}:${skin}`);
+  if (hit) { img.src = hit; img.classList.add("ready"); return; }
+  skinQueue.push({ animal, skin, img });
+  if (!skinRaf) {
+    const pump = () => {
+      skinRaf = 0;
+      let budget = 4;
+      while (budget-- > 0 && skinQueue.length > 0) {
+        const job = skinQueue.shift()!;
+        if (!job.img.isConnected) continue;
+        job.img.src = skinThumb(job.animal, job.skin);
+        job.img.classList.add("ready");
+      }
+      if (skinQueue.length > 0) skinRaf = requestAnimationFrame(pump);
+    };
+    skinRaf = requestAnimationFrame(pump);
+  }
+}
 
 const STATIC_MAP_THUMBS = new Set<string>([
   "factory",

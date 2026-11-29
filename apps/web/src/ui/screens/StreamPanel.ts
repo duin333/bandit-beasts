@@ -12,19 +12,19 @@ export class StreamPanel {
   private playing = false;
   constructor(private send: (message: C2S) => void, onOpenChange: (open: boolean) => void) {
     this.trigger.id = "creator-open"; this.trigger.className = "cp-open"; this.trigger.type = "button"; this.trigger.hidden = true;
-    this.trigger.innerHTML = `${icon("gear", 16)}<span>Studio streamer</span>`;
-    this.dialog.id = "creator-panel"; this.dialog.className = "creator-panel"; this.dialog.setAttribute("aria-labelledby", "creator-panel-title");
+    this.trigger.innerHTML = `${icon("gear", 16)}<span>${tr("Studio streamer")}</span>`;
+    this.dialog.id = "creator-panel"; this.dialog.className = "creator-panel k-panel"; this.dialog.setAttribute("aria-labelledby", "creator-panel-title");
     this.dialog.innerHTML = `
-      <header class="cp-header"><h2 id="creator-panel-title">${icon("gear")} Studio streamer</h2><button type="button" data-creator-close>Đóng</button></header>
-      <p class="cp-note">Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu.</p>
+      <header class="cp-header"><h2 id="creator-panel-title">${icon("gear")} ${tr("Studio streamer")}</h2><button type="button" data-creator-close>${tr("Đóng")}</button></header>
+      <p class="cp-note">${tr("Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu.")}</p>
       <div class="cp-providers">${(["tiktok", "twitch"] as const).map(platform => `
         <fieldset><legend>${platform === "tiktok" ? "TikTok Live" : "Twitch"}</legend>
-          <label for="cp-${platform}">Tên kênh</label>
+          <label for="cp-${platform}">${tr("Tên kênh")}</label>
           <input class="cp-input" id="cp-${platform}" data-stream-handle="${platform}" maxlength="32" autocomplete="off" placeholder="${platform === "tiktok" ? "@username" : "channel"}" />
-          <div class="cp-actions"><button type="button" class="primary" data-stream-connect="${platform}">Kết nối</button><button type="button" data-stream-disconnect="${platform}">Ngắt</button></div>
-          <p class="cp-state" data-stream-state="${platform}" role="status">Chưa kết nối</p>
+          <div class="cp-actions"><button type="button" class="primary" data-stream-connect="${platform}">${tr("Kết nối")}</button><button type="button" data-stream-disconnect="${platform}">${tr("Ngắt")}</button></div>
+          <p class="cp-state" data-stream-state="${platform}" role="status">${tr("Chưa kết nối")}</p>
         </fieldset>`).join("")}</div>
-      <div class="cp-actions cp-tests"><button type="button" data-stream-test="gift">${icon("star", 16)} Test Gift</button><button type="button" data-stream-test="bits">${icon("coin", 16)} Test Bits</button><button type="button" data-stream-test="drop">${icon("chest", 16)} Test Drop</button></div>
+      <div class="cp-actions cp-tests"><button type="button" data-stream-test="gift">${icon("star", 16)} ${tr("Thử quà tặng")}</button><button type="button" data-stream-test="bits">${icon("coin", 16)} ${tr("Thử Bits")}</button><button type="button" data-stream-test="drop">${icon("chest", 16)} ${tr("Thử thả rương")}</button></div>
       <p data-stream-queue role="status"></p>
       <div class="cp-actions"><button type="button" data-stream-open-vote disabled>${tr("Mở vote chat")}</button></div>
       <p data-stream-vote role="status" hidden></p>
@@ -57,7 +57,7 @@ export class StreamPanel {
     if (!host) {
       this.connectedPlatforms.clear(); this.voteOpen = false;
       this.dialog.querySelector<HTMLElement>("[data-stream-vote]")!.hidden = true;
-      this.trigger.querySelector("span")!.textContent = "Studio streamer";
+      this.trigger.querySelector("span")!.textContent = tr("Studio streamer");
       this.updateVoteButton();
       if (this.dialog.open) this.dialog.close();
     }
@@ -68,7 +68,7 @@ export class StreamPanel {
     }
     if (message.t === "streamStatus") {
       if (message.state === "connected") this.connectedPlatforms.add(message.platform); else this.connectedPlatforms.delete(message.platform);
-      this.trigger.querySelector("span")!.textContent = this.connectedPlatforms.size ? "LIVE · Studio streamer" : "Studio streamer";
+      this.trigger.querySelector("span")!.textContent = this.connectedPlatforms.size ? tr("LIVE · Studio streamer") : tr("Studio streamer");
       const target = this.dialog.querySelector(`[data-stream-state="${message.platform}"]`);
       const labels = { connecting: "Đang kết nối…", connected: "Đã kết nối", disconnected: "Chưa kết nối", error: "Không kết nối được" };
       if (target) target.textContent = tr(message.message ?? labels[message.state]);
@@ -82,7 +82,7 @@ export class StreamPanel {
         : "";
       this.updateVoteButton();
     } else if (message.t === "chaosQueue") {
-      this.dialog.querySelector("[data-stream-queue]")!.textContent = `${tr("Hàng đợi")}: ${message.items.length} · ${tr("Chờ")}: ${message.cooldownLeftSec}s`;
+      this.dialog.querySelector("[data-stream-queue]")!.textContent = tr(`Hàng đợi: ${message.items.length} · Chờ: ${message.cooldownLeftSec}s`);
     } else if (message.t === "error" && message.code.startsWith("STREAM_")) {
       this.dialog.querySelector("[data-stream-error]")!.textContent = tr(message.msg);
     }

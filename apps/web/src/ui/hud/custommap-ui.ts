@@ -1,5 +1,6 @@
 // Bảng "Bản đồ tự tạo" trong phòng chờ (V4 §3.10): mẫu / nhập-xuất JSON / xem trước từ trên xuống / thư viện cộng đồng.
 import { icon } from "../icons";
+import { tr } from "../../i18n/i18n";
 import { buildCustomMap, customTemplate, sym4, validateCustomSpec, type CustomMapSpec, type MapDef } from "@bb/shared";
 
 type Send = (m: { t: "setRoom"; patch: { customMap: CustomMapSpec | null } }) => void;
@@ -24,25 +25,25 @@ function preview(cv: HTMLCanvasElement, def: MapDef, sel?: { x: number; z: numbe
 
 const q0 = (h: HTMLElement, a: string) => h.querySelector<HTMLButtonElement>(`[data-a="${a}"]`)!;
 export function mountCustomMapPanel(host: HTMLElement, opts: { send: Send; isHost: () => boolean; fetchTop: () => Promise<{ id: string; name: string; author: string; likes: number; spec: CustomMapSpec }[]> }) {
-  host.innerHTML = `<button data-a="open" class="cmopen">${icon("map", 18)}<span>Bản đồ tự tạo</span></button>
+  host.innerHTML = `<button data-a="open" class="cmopen">${icon("map", 18)}<span>${tr("Bản đồ tự tạo")}</span></button>
     <div class="modal cmodal hidden"><div class="modal-box cmbox">
-      <header class="cmhead"><h3>Bản đồ tự tạo</h3><button data-a="close" class="sq" aria-label="Đóng">${icon("x", 16)}</button></header>
-      <p class="small">Vẽ một phần tư bản đồ, game tự nhân thành bốn góc đối xứng cho bốn đội. Chỉ dùng khối màu, không dùng model ngoài.</p>
+      <header class="cmhead"><h3>${tr("Bản đồ tự tạo")}</h3><button data-a="close" class="sq" aria-label="${tr("Đóng")}">${icon("x", 16)}</button></header>
+      <p class="small">${tr("Vẽ một phần tư bản đồ, game tự nhân thành bốn góc đối xứng cho bốn đội. Chỉ dùng khối màu, không dùng model ngoài.")}</p>
       <div class="cmcols">
         <div class="cmleft">
           <textarea spellcheck="false" rows="12"></textarea>
-          <div class="cmrow"><button data-a="tpl">Mẫu</button><button data-a="check">Kiểm tra</button><button data-a="exp">Xuất .json</button><label class="filebtn">Nhập file<input type="file" accept=".json,application/json" hidden></label><button data-a="comm">Cộng đồng</button></div>
+          <div class="cmrow"><button data-a="tpl">${tr("Mẫu")}</button><button data-a="check">${tr("Kiểm tra")}</button><button data-a="exp">${tr("Xuất .json")}</button><label class="filebtn">${tr("Nhập file")}<input type="file" accept=".json,application/json" hidden></label><button data-a="comm">${tr("Cộng đồng")}</button></div>
           <div class="cmmsg small"></div><div class="cmlist"></div>
         </div>
         <div class="cmright">
           <canvas width="300" height="300" style="touch-action:none;cursor:crosshair"></canvas>
           <div class="cmrow cmedit cmkinds" data-a="kindbar">${([["platform", "Bục"], ["wall", "Tường"], ["block", "Khối"], ["crate", "Thùng"], ["stair", "Cầu thang"]] as const).map(([v, l], i) => `<button type="button" data-kind="${v}" class="${i === 0 ? "on" : ""}">${l}</button>`).join("")}</div>
-          <div class="cmrow cmedit"><button data-a="add" class="primary">+ Thêm</button><button data-a="del" class="danger">Xoá</button></div>
-          <div class="cmrow cmedit small">Rộng <input data-a="w" type="number" min="1" max="40" style="width:3.4em"> Sâu <input data-a="d" type="number" min="1" max="40" style="width:3.4em"> Cao <input data-a="h" type="number" min="0.5" max="30" step="0.5" style="width:3.4em"></div>
-          <div class="small">Bấm hộp để chọn, kéo để di chuyển, bấm chỗ trống để đặt hộp mới. Chỉ vẽ 1/4, tự nhân 4.</div>
+          <div class="cmrow cmedit"><button data-a="add" class="primary">${tr("+ Thêm")}</button><button data-a="del" class="danger">${tr("Xoá")}</button></div>
+          <div class="cmrow cmedit small">${tr("Rộng")} <input data-a="w" type="number" min="1" max="40" style="width:3.4em"> ${tr("Sâu")} <input data-a="d" type="number" min="1" max="40" style="width:3.4em"> ${tr("Cao")} <input data-a="h" type="number" min="0.5" max="30" step="0.5" style="width:3.4em"></div>
+          <div class="small">${tr("Bấm hộp để chọn, kéo để di chuyển, bấm chỗ trống để đặt hộp mới. Chỉ vẽ 1/4, tự nhân 4.")}</div>
         </div>
       </div>
-      <footer class="cmfoot"><button data-a="off">Về map gốc</button><button data-a="use" class="primary">Dùng cho phòng</button></footer>
+      <footer class="cmfoot"><button data-a="off">${tr("Về map gốc")}</button><button data-a="use" class="primary">${tr("Dùng cho phòng")}</button></footer>
     </div></div>`;
   const modal = host.querySelector<HTMLElement>(".cmodal")!;
   q0(host, "open").onclick = () => modal.classList.remove("hidden");
@@ -54,13 +55,13 @@ export function mountCustomMapPanel(host: HTMLElement, opts: { send: Send; isHos
     let raw: unknown; try { raw = JSON.parse(ta.value); } catch (e) { msg.textContent = "JSON sai cú pháp: " + (e as Error).message; return null; }
     const v = validateCustomSpec(raw);
     if (!v.ok) { msg.innerHTML = v.errors.map((e) => `• ${esc(e)}`).join("<br>"); return null; }
-    msg.textContent = "✔ Hợp lệ"; cur = JSON.parse(JSON.stringify(v.spec)); redraw(); syncInputs(); return v.spec;
+    msg.innerHTML = `${icon("check", 14)} ${tr("Hợp lệ")}`; cur = JSON.parse(JSON.stringify(v.spec)); redraw(); syncInputs(); return v.spec;
   };
   // ---- Trình sửa trực quan: thao tác trực tiếp trên bản xem trước, ghi ngược vào JSON ----
   let cur: CustomMapSpec | null = null, selIdx = -1;
   const redraw = () => { if (!cur) return; const sp = cur.boxes[selIdx]; preview(cv, buildCustomMap(cur), sp ? { x: sp.x, z: sp.z, w: sp.w, d: sp.d } : null); };
   let vTimer: ReturnType<typeof setTimeout> | undefined;
-  const validateNow = () => { if (!cur) return; const v = validateCustomSpec(cur); msg.innerHTML = v.ok ? "✔ Hợp lệ" : v.errors.map((e) => `• ${esc(e)}`).join("<br>"); };
+  const validateNow = () => { if (!cur) return; const v = validateCustomSpec(cur); msg.innerHTML = v.ok ? `${icon("check", 14)} ${tr("Hợp lệ")}` : v.errors.map((e) => `• ${esc(e)}`).join("<br>"); };
   /** fast = đang kéo chuột: chỉ vẽ lại, hoãn kiểm tra liên thông (BFS) tới khi thả chuột/200 ms */
   const commit = (fast = false) => { if (!cur) return; ta.value = JSON.stringify(cur, null, 1); redraw(); syncInputs(); clearTimeout(vTimer); if (fast) vTimer = setTimeout(validateNow, 200); else validateNow(); };
   const inp = (a: string) => host.querySelector<HTMLInputElement>(`input[data-a="${a}"]`)!;
@@ -96,21 +97,21 @@ export function mountCustomMapPanel(host: HTMLElement, opts: { send: Send; isHos
   const setSpec = (s: CustomMapSpec) => { ta.value = JSON.stringify(s, null, 1); cur = JSON.parse(JSON.stringify(s)); selIdx = -1; parse(); };
   q("tpl").onclick = () => setSpec(customTemplate());
   q("check").onclick = () => { parse(); };
-  q("use").onclick = () => { setTimeout(() => modal.classList.add("hidden"), 0); if (!opts.isHost()) { msg.textContent = "Chỉ chủ phòng mới đổi được map"; return; } const s = parse(); if (s) { opts.send({ t: "setRoom", patch: { customMap: s } }); msg.textContent = "Đã gửi lên phòng…"; } };
+  q("use").onclick = () => { setTimeout(() => modal.classList.add("hidden"), 0); if (!opts.isHost()) { msg.textContent = tr("Chỉ chủ phòng mới đổi được map"); return; } const s = parse(); if (s) { opts.send({ t: "setRoom", patch: { customMap: s } }); msg.textContent = tr("Đã gửi lên phòng…"); } };
   q("off").onclick = () => { if (opts.isHost()) opts.send({ t: "setRoom", patch: { customMap: null } }); };
   q("exp").onclick = () => { const s = parse(); if (!s) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: "application/json" })); a.download = `${s.name.replace(/\W+/g, "_")}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
   host.querySelector<HTMLInputElement>("input[type=file]")!.onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
-    if (f.size > 64 * 1024) { msg.textContent = "File quá lớn (tối đa 64 KB)"; return; }
+    if (f.size > 64 * 1024) { msg.textContent = tr("File quá lớn (tối đa 64 KB)"); return; }
     ta.value = await f.text(); parse();
   };
   q("comm").onclick = async () => {
     list.textContent = "…";
     try {
       const top = await opts.fetchTop();
-      list.innerHTML = top.length ? top.map((m, i) => `<button data-i="${i}" class="cmitem"><b>${esc(m.name)}</b> <small>${esc(m.author)} · 👍 ${m.likes}</small></button>`).join("") : `<span class="small">Chưa có bản đồ cộng đồng nào.</span>`;
+      list.innerHTML = top.length ? top.map((m, i) => `<button data-i="${i}" class="cmitem"><b>${esc(m.name)}</b> <small>${esc(m.author)} · ${icon("star", 12)} ${m.likes}</small></button>`).join("") : `<span class="small">${tr("Chưa có bản đồ cộng đồng nào.")}</span>`;
       list.querySelectorAll<HTMLElement>(".cmitem").forEach((b) => b.onclick = () => setSpec(top[Number(b.dataset.i)].spec));
-    } catch { list.textContent = "Không tải được danh sách"; }
+    } catch { list.textContent = tr("Không tải được danh sách"); }
   };
   return { show: (s: CustomMapSpec) => { if (document.activeElement !== ta) setSpec(s); } };
 }

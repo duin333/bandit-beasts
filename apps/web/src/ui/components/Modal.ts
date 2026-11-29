@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ANIMALS, MAPS, type AnimalId, type C2S, type MapId, type ModeId, type RoomSettings, type Visibility } from "@bb/shared";
 import { buyAnimalWithCoins, isAnimalUnlocked } from "../../state/progression";
 import { mapThumb } from "../../engine/thumbs";
@@ -21,7 +22,7 @@ export function modal<T>(html: string, wire: (close: (v: T) => void, root: HTMLE
 
 export const askPassword = (title: string) =>
   modal<string | null>(
-    `<h3>${esc(title)}</h3><input id="mPw" type="password" maxlength="20" placeholder="4–20 ký tự" autocomplete="off" /><div class="row modal-foot"><button id="mNo">Huỷ</button><button id="mOk" class="primary">OK</button></div>`,
+    `<h3>${esc(title)}</h3><input id="mPw" type="password" maxlength="20" placeholder="${tr("4–20 ký tự")}" autocomplete="off" /><div class="row modal-foot"><button id="mNo">${tr("Huỷ")}</button><button id="mOk" class="primary">OK</button></div>`,
     (close, r) => {
       const i = r.querySelector<HTMLInputElement>("#mPw")!;
       i.focus();
@@ -36,13 +37,13 @@ export async function ensureName(ctaLabel = "Tiếp tục"): Promise<string | nu
   const cur = cleanName(draft.name).trim();
   if (cur.length >= 2) return cur;
   const n = await modal<string | null>(
-    `<h3>Đặt tên nhân vật</h3><p class="small">Chọn tên hiển thị trong trận (2–16 ký tự). Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào.</p><input id="mName" maxlength="16" placeholder="Nhập tên của bạn…" autocomplete="off" value="${esc(draft.name)}" /><div class="row modal-foot"><button id="mNo">Huỷ</button><button id="mOk" class="primary">${esc(ctaLabel)}</button></div>`,
+    `<h3>${tr("Đặt tên nhân vật")}</h3><p class="small">${tr("Chọn tên hiển thị trong trận (2–16 ký tự). Bạn có thể đổi lại trong Hồ sơ bất cứ lúc nào.")}</p><input id="mName" maxlength="16" placeholder="${tr("Nhập tên của bạn…")}" autocomplete="off" value="${esc(draft.name)}" /><div class="row modal-foot"><button id="mNo">${tr("Huỷ")}</button><button id="mOk" class="primary">${esc(ctaLabel)}</button></div>`,
     (close, r) => {
       const i = r.querySelector<HTMLInputElement>("#mName")!;
       i.focus();
       const ok = () => {
         const v = cleanName(i.value).trim();
-        if (v.length < 2) { uiHost().toast("Tên cần 2–16 ký tự", "warn"); return; }
+        if (v.length < 2) { uiHost().toast(tr("Tên cần 2–16 ký tự"), "warn"); return; }
         close(v);
       };
       i.addEventListener("input", () => { const c = cleanName(i.value); if (c !== i.value) i.value = c; });
@@ -60,8 +61,8 @@ export async function ensureName(ctaLabel = "Tiếp tục"): Promise<string | nu
 export function openWalletPicker(): Promise<string | null> {
   const wallets = listWallets();
   return modal<string | null>(
-    `<div class="modal-head"><h3>${icon("wallet", 18)}Chọn ví Solana (Devnet)</h3><button type="button" class="sq" id="wpClose">${icon("x", 16)}</button></div>
-     <p class="small">Chọn ví đã cài trên trình duyệt của bạn. Nhớ chuyển mạng ví sang <b>Devnet</b>.</p>
+    `<div class="modal-head"><h3>${icon("wallet", 18)}${tr("Chọn ví Solana (Devnet)")}</h3><button type="button" class="sq" id="wpClose">${icon("x", 16)}</button></div>
+     <p class="small">${tr("Chọn ví đã cài trên trình duyệt của bạn. Nhớ chuyển mạng ví sang")} <b>${tr("Devnet")}</b>.</p>
      <div class="wallet-list">${wallets.map((wl) => `
        <button type="button" class="wallet-opt ${wl.installed ? "inst" : ""}" data-wid="${wl.id}" data-wurl="${wl.url}" data-winst="${wl.installed ? 1 : 0}">
          <span class="wdot" style="background:${wl.color}"></span>
@@ -83,7 +84,7 @@ export function openWalletPicker(): Promise<string | null> {
 
 export function openMapPicker(cur: MapId, mode: ModeId, maps: MapId[], onPick: (id: MapId) => void) {
   void modal<void>(
-    `<div class="modal-head"><h3>${icon("map", 18)}Chọn bản đồ</h3><button type="button" class="sq" id="mpClose">${icon("x", 16)}</button></div>
+    `<div class="modal-head"><h3>${icon("map", 18)}${tr("Chọn bản đồ")}</h3><button type="button" class="sq" id="mpClose">${icon("x", 16)}</button></div>
      <div class="map-pick-grid">${maps.map((id) => `<button type="button" class="card3d map-card ${id === cur ? "sel" : ""}" data-mp="${id}"><img class="thumb" src="${mapThumb(id, mode)}" alt="" draggable="false" /><b>${esc(MAPS[id].name)}</b><small>${esc(MAPS[id].tag)}</small></button>`).join("")}</div>`,
     (close, r) => {
       r.querySelector("#mpClose")!.addEventListener("click", () => close());
@@ -95,7 +96,7 @@ export function openMapPicker(cur: MapId, mode: ModeId, maps: MapId[], onPick: (
 
 export function openBeastPicker(cur: AnimalId, onPick: (id: AnimalId) => void) {
   void modal<void>(
-    `<div class="modal-head"><h3>${icon("skin", 18)}Chọn Thú</h3><button type="button" class="sq" id="bpClose">${icon("x", 16)}</button></div>
+    `<div class="modal-head"><h3>${icon("skin", 18)}${tr("Chọn Thú")}</h3><button type="button" class="sq" id="bpClose">${icon("x", 16)}</button></div>
      <div class="beast-grid">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === cur)).join("")}</div>`,
     (close, r) => {
       r.querySelector("#bpClose")!.addEventListener("click", () => close());
@@ -123,26 +124,26 @@ export function openRoomSettingsModal(m: Lobby) {
   const durCur = m.room.durationSec ?? 600;
   const durLbl = DURS.find(([v]) => v === durCur)?.[1] ?? "10 phút";
   void modal<void>(
-    `<div class="modal-head"><h3>${icon("gear", 18)}Cài đặt phòng</h3><button type="button" class="sq" id="rsClose">${icon("x", 16)}</button></div>
+    `<div class="modal-head"><h3>${icon("gear", 18)}${tr("Cài đặt phòng")}</h3><button type="button" class="sq" id="rsClose">${icon("x", 16)}</button></div>
      <div class="rs-body">
        <div class="seg wide2">
-         <button type="button" data-vis="public" class="${m.room.visibility === "public" ? "on" : ""}">${icon("globe", 16)}Công khai</button>
-         <button type="button" data-vis="private" class="${m.room.visibility === "private" ? "on" : ""}">${icon("lock", 16)}Riêng tư</button>
+         <button type="button" data-vis="public" class="${m.room.visibility === "public" ? "on" : ""}">${icon("globe", 16)}${tr("Công khai")}</button>
+         <button type="button" data-vis="private" class="${m.room.visibility === "private" ? "on" : ""}">${icon("lock", 16)}${tr("Riêng tư")}</button>
        </div>
-       ${m.room.visibility === "private" ? `<button type="button" id="rsPw">${icon("key", 16)}Đổi mật khẩu phòng</button>` : ""}
+       ${m.room.visibility === "private" ? `<button type="button" id="rsPw">${icon("key", 16)}${tr("Đổi mật khẩu phòng")}</button>` : ""}
        ${stepperHtml("rsDur", "Thời gian trận", durLbl)}
        <div class="toggle-row">
-         <label class="chk"><input type="checkbox" id="rsBots" ${m.room.bots ? "checked" : ""} /> Tự điền Bot</label>
-         <label class="chk"><input type="checkbox" id="rsNight" ${m.room.night ? "checked" : ""} /> Ban đêm</label>
+         <label class="chk"><input type="checkbox" id="rsBots" ${m.room.bots ? "checked" : ""} /> ${tr("Tự điền Bot")}</label>
+         <label class="chk"><input type="checkbox" id="rsNight" ${m.room.night ? "checked" : ""} /> ${tr("Ban đêm")}</label>
        </div>
-       <h4 class="gh">Donate & Streamer</h4>
+       <h4 class="gh">${tr("Donate & Streamer")}</h4>
        <div class="toggle-row">
-         <label class="chk"><input type="checkbox" id="rsDon" ${m.room.donate !== false ? "checked" : ""} /> Nhận donate</label>
-         <label class="chk"><input type="checkbox" id="rsDonName" ${m.room.donateName !== false ? "checked" : ""} /> Hiện tên</label>
-         <label class="chk"><input type="checkbox" id="rsDonMsg" ${m.room.donateMsg !== false ? "checked" : ""} /> Hiện tin nhắn</label>
+         <label class="chk"><input type="checkbox" id="rsDon" ${m.room.donate !== false ? "checked" : ""} /> ${tr("Nhận donate")}</label>
+         <label class="chk"><input type="checkbox" id="rsDonName" ${m.room.donateName !== false ? "checked" : ""} /> ${tr("Hiện tên")}</label>
+         <label class="chk"><input type="checkbox" id="rsDonMsg" ${m.room.donateMsg !== false ? "checked" : ""} /> ${tr("Hiện tin nhắn")}</label>
        </div>
-       <label class="row2">Chủ phòng nhận<input type="range" id="rsPct" min="0" max="100" step="5" value="${m.room.donatePct ?? 70}" style="--p:${m.room.donatePct ?? 70}%" /><span>${m.room.donatePct ?? 70}%</span></label>
-       <button type="button" id="rsOvl">${icon("share", 16)}Lấy link overlay OBS</button>
+       <label class="row2">${tr("Chủ phòng nhận")}<input type="range" id="rsPct" min="0" max="100" step="5" value="${m.room.donatePct ?? 70}" style="--p:${m.room.donatePct ?? 70}%" /><span>${m.room.donatePct ?? 70}%</span></label>
+       <button type="button" id="rsOvl">${icon("share", 16)}${tr("Lấy link overlay OBS")}</button>
      </div>`,
     (close, r) => {
       r.querySelector("#rsClose")!.addEventListener("click", () => close());

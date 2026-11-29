@@ -1,7 +1,7 @@
 // Client prediction cho nhân vật của mình: chạy bộ mô phỏng nhẹ (shared/sim.ts) ngay khi bấm phím,
 // rồi so với server: lệch nhỏ thì kéo dần về, lệch lớn (> 2.5m) thì nhảy thẳng về vị trí server.
 // Khi bị choáng / bị tóm / đã chết → tắt dự đoán, dùng vị trí server (vì va chạm giữa người chơi do server quyết).
-import { MAPS, OBJECTIVE, PHYS, dynamicBoxes, moverPos, predictStep, resolveStats, type AnimalId, type BoxDef, type InputState, type MapId, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
+import { BOMB_SPEED_MUL, MAPS, OBJECTIVE, PHYS, dynamicBoxes, moverPos, predictStep, resolveStats, type AnimalId, type BoxDef, type InputState, type MapId, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
 
 export class Predictor {
   enabled = typeof localStorage === "undefined" || localStorage.getItem("bb.predict") !== "0";
@@ -68,14 +68,15 @@ export class Predictor {
     const ride = md.movers.map((m) => ({ p0: moverPos(m, mt), p1: moverPos(m, mt + 1 / 60), size: m.size }));
     const pressed = inp.jump || !!inp.jp; // jp = cú nhấn ngắn bị nhả trước lúc gửi
     if (!st.hang) st.stam = this.stamSnap; // thể lực: lấy từ snapshot, chỉ tự trừ khi đang treo
-    const effTeam = this.turboRush ? { ...team, speedMul: team.speedMul * 1.65 } : team;
+    const speedMul = (this.turboRush ? 1.65 : 1) * (this.bombBoost ? BOMB_SPEED_MUL : 1);
+    const effTeam = speedMul === 1 ? team : { ...team, speedMul: team.speedMul * speedMul };
     predictStep(st, 1 / 60, { mx: inp.mx, mz: inp.mz, run: inp.run, jump: pressed, grab: inp.grab, yaw: inp.yaw }, pj, {
       animal: this.animal, stats: effTeam, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery || this.iceFloor, boxes: staticBoxes, extra, others: this.others,
       gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.45 : 1), zones: md.zones, ride,
     });
     return pressed;
   }
-  private stamSnap: number | undefined; private grabbingNow = false;
+  private stamSnap: number | undefined; private grabbingNow = false; private bombBoost = false;
   private sbCache: { key: string; boxes: BoxDef[] } | null = null;
   private staticBoxes(md: (typeof MAPS)[MapId]): BoxDef[] {
     const key = this.mapId + (this.collapsed ? "c" : "");
@@ -117,6 +118,7 @@ export class Predictor {
     const me = s.players.find((p) => p.id === myId);
     if (!me) return;
     this.carry = me.carry;
+    this.bombBoost = me.bombT !== undefined;
     this.stamSnap = me.stam; this.grabbingNow = !!me.grabbing;
     this.scale = me.scale;
     this.collapsed = s.collapsed;
@@ -155,7 +157,9 @@ export class Predictor {
     this.lastError = err;
     if (err > 2.8) return this.snapTo(me, s.ackSeq);
     this.hs = this.hs.slice(idx);
-    if (err < 0.12) return; // vùng chết 12cm tránh giật vi mô do lượng tử hóa snapshot & sai số va chạm Rapier
+    // Trong 2s đầu mới vào trận (RTT & ackSeq đang ổn định) tăng deadzone tránh giật spawn
+    const deadzone = s.time < 2.0 ? 0.45 : this.state.grounded ? 0.22 : 0.14;
+    if (err < deadzone) return; // vùng chết chống giật vi mô do lượng tử hóa snapshot & mép collider sàn
     // Rewind & replay: đặt trạng thái server tại ack rồi chạy lại các input chưa được xác nhận
     const before = { x: this.state.x, y: this.state.y, z: this.state.z };
     const v = me.v ?? [ref.vx, ref.vy, ref.vz];

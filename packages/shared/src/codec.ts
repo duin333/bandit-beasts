@@ -2,12 +2,12 @@
 // Phần hiếm (fx, hazards, zone…) để JSON ở đuôi gói. Danh tính người chơi gửi riêng qua message "roster".
 import type { AnimalId } from "./animals";
 import type { SkinId } from "./skins";
-import type { FrameId, FxId } from "./cosmetics";
-import { TREASURE_KINDS, WEAPON_KINDS, type EquippedLootVisual, type PlayerSnap, type Snapshot, type TreasureSnap, type TreasureState } from "./protocol";
+import type { FrameId, FxId, FxSlots } from "./cosmetics";
+import { TREASURE_KINDS, WEAPON_KINDS, type EquippedLootVisual, type MimicState, type PlayerSnap, type PowerWeaponSnap, type Snapshot, type TreasureSnap, type TreasureState } from "./protocol";
 
 const TSTATES: TreasureState[] = ["incoming", "ground", "carried", "selling", "thrown"];
 
-export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3 }
+export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3 }
 
 const POS_RANGE = 128; // ±128m → bước ~3.9mm
 const qp = (v: number) => Math.max(-32767, Math.min(32767, Math.round((v / POS_RANGE) * 32767)));
@@ -24,7 +24,18 @@ export const SNAP_TAG = 0x53; // 'S'
 export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   const idx = new Map(roster.map((r, i) => [r.id, i]));
   const sold = s.vaults.some(v => v.sold !== undefined && v.sold !== v.bank) ? s.vaults.map(v => v.sold ?? v.bank) : undefined;
-  const tail = new TextEncoder().encode(JSON.stringify({ sold, fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed }));
+  const power: [number, PowerWeaponSnap | undefined, number | undefined][] = [];
+  for (let i = 0; i < s.players.length; i++) {
+    const p = s.players[i];
+    if (p.pw || p.bombT !== undefined) power.push([i, p.pw, p.bombT]);
+  }
+  const mimics: [number, MimicState, number][] = [];
+  for (const t of s.treasures) if (t.isMimic) mimics.push([t.id, t.mimicState ?? "idle", t.mimicYaw ?? 0]);
+  const tail = new TextEncoder().encode(JSON.stringify({
+    sold, fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed,
+    powerPads: s.powerPads, projectiles: s.projectiles,
+    power: power.length ? power : undefined, mimics: mimics.length ? mimics : undefined,
+  }));
   const size = 1 + 4 + 4 + 1 + s.players.length * 29 + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length;
   const buf = new ArrayBuffer(size);
   const v = new DataView(buf);
@@ -152,7 +163,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     const stam = v.getUint8(o); o += 1;
     if (!r) continue;
     players.push({
-      id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, avatar: r.avatar, equippedItem: r.equippedItem, ...(r.vipRank !== undefined ? { vipRank: r.vipRank } : {}), p, q, v: vel, carry,
+      id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, fxSlots: r.fxSlots, avatar: r.avatar, equippedItem: r.equippedItem, ...(r.vipRank !== undefined ? { vipRank: r.vipRank } : {}), p, q, v: vel, carry,
       dazed: !!(f & F.dazed), dead: !!(f & F.dead), punching: !!(f & F.punching), marked: !!(f & F.marked),
       invis: !!(f & F.invis), weapon: !!(f & F.weapon), bot: !!(f & F.bot), treasure: !!(f & F.treasure),
       grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), diving: !!(f2 & 16), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish",
@@ -185,5 +196,18 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
   const len = v.getUint32(o, true); o += 4;
   const tail = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o, len)));
   if (Array.isArray(tail.sold)) for (const v of vaults) v.sold = tail.sold[v.team];
-  return { t: "snap", time, players, coins, vaults, treasures, ackSeq, fx: tail.fx, hazards: tail.hazards, zone: tail.zone, collapsed: tail.collapsed };
+  for (const [index, pw, bombT] of tail.power ?? []) {
+    if (!players[index]) continue;
+    if (pw) players[index].pw = pw;
+    if (typeof bombT === "number") players[index].bombT = bombT;
+  }
+  for (const [id, mimicState, mimicYaw] of tail.mimics ?? []) {
+    const t = treasures.find(t => t.id === id);
+    if (t) { t.isMimic = true; t.mimicState = mimicState; t.mimicYaw = mimicYaw; }
+  }
+  return {
+    t: "snap", time, players, coins, vaults, treasures, ackSeq, fx: tail.fx, hazards: tail.hazards, zone: tail.zone, collapsed: tail.collapsed,
+    ...(tail.powerPads ? { powerPads: tail.powerPads } : {}),
+    ...(tail.projectiles ? { projectiles: tail.projectiles } : {}),
+  };
 }

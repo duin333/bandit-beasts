@@ -21,6 +21,7 @@ export const jumpVelocity = (animal: AnimalId, jumpMul: number, burden: Burden =
 
 /** Hệ số bám đổi hướng mỗi tick 60Hz (giữ lại cho tương thích ngược) */
 export const steerK = (grounded: boolean, slippery: boolean) => (grounded ? (slippery ? 0.05 : 0.22) : 0.1);
+export const AIR_CONTROL = 0.45;
 
 /**
  * Chuỗi vật lý di chuyển ngang (Semi-Implicit Euler: Bounded Acceleration / Counter-Steer Turn / Friction Deceleration)
@@ -48,9 +49,8 @@ export function stepHorizontalVel(
     maxDelta = decel * dt;
   } else {
     const turning = vx * tvx + vz * tvz < -0.1;
-    const accel = grounded
-      ? (slippery ? (turning ? 26 : 19) : (turning ? 135 : 85))
-      : (turning ? 48 : 38);
+    const grip = turning ? 135 : 85;
+    const accel = grounded ? (slippery ? (turning ? 26 : 19) : grip) : grip * AIR_CONTROL;
     maxDelta = accel * dt;
   }
 

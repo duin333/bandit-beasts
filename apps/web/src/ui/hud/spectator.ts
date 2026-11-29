@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
 import { CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, RARITY_META, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent } from "@bb/shared";
@@ -77,38 +78,38 @@ export class Spectator {
     this.root.id = "specHud"; this.root.className = "hidden";
     this.root.innerHTML = `
       <div class="sp-top">
-        <div class="sp-fan" title="Điểm Fan dùng để Phá Sân miễn phí hoặc đặt Dự đoán (+12/phút xem · +3 mỗi lần Cổ vũ)">${icon("star", 15)}<span>Điểm Fan</span> <b data-fan>0</b></div>
-        <div class="sp-hype" data-hypewrap title="Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh"><span>Hype</span><i><u data-hype></u></i><b data-hpct>0%</b><small class="sp-hype-hint">100% → Sự kiện</small></div>
+        <div class="sp-fan" title="${tr("Điểm Fan dùng để Phá Sân miễn phí hoặc đặt Dự đoán (+12/phút xem · +3 mỗi lần Cổ vũ)")}">${icon("star", 15)}<span>${tr("Điểm Fan")}</span> <b data-fan>0</b></div>
+        <div class="sp-hype" data-hypewrap title="${tr("Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh")}"><span>${tr("Hype")}</span><i><u data-hype></u></i><b data-hpct>0%</b><small class="sp-hype-hint">${tr("100% → Sự kiện")}</small></div>
         <div class="sp-info" data-info></div>
       </div>
       <div class="sp-side">
-        <div class="sp-side-head"><h4>${icon("star", 15)}Dự đoán</h4><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div></div>
+        <div class="sp-side-head"><h4>${icon("star", 15)}${tr("Dự đoán")}</h4><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div></div>
         <div class="sp-qlist" data-qs></div>
       </div>
       <div class="sp-bottom">
-        <div class="sp-cam-hint hidden" data-freehint>Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột</div>
+        <div class="sp-cam-hint hidden" data-freehint>${tr("Bấm vào sân để ẩn chuột & xoay camera · WASD / Q / E · ESC hiện chuột")}</div>
         <div class="sp-drop hidden" data-drop></div>
         <div class="sp-don hidden" data-chaos></div>
         <div class="sp-don hidden" data-don></div>
         <div class="sp-dock">
           <div class="sp-cam">
-            <button data-cam="follow" class="on" title="Bám theo từng người chơi (dùng ◀ ▶ hoặc Tab để đổi)">Theo dõi</button>
-            <button data-cam="free" title="Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn">Tự do</button>
-            <button data-cam="director" title="Camera tự động quay theo pha gay cấn nhất (ôm rương, cướp két, giao tranh)">Đạo diễn</button>
+            <button data-cam="follow" class="on" title="${tr("Bám theo từng người chơi (dùng phím mũi tên hoặc Tab để đổi)")}">${tr("Theo dõi")}</button>
+            <button data-cam="free" title="${tr("Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn")}">${tr("Tự do")}</button>
+            <button data-cam="director" title="${tr("Camera tự động quay theo pha gay cấn nhất (ôm rương, cướp két, giao tranh)")}">${tr("Đạo diễn")}</button>
           </div>
           <div class="sp-follow" data-follow>
-            <button type="button" data-fprev title="Người chơi trước (←)">◀</button>
+            <button type="button" data-fprev title="${tr("Người chơi trước")}">${icon("back", 16)}</button>
             <span class="sp-fname" data-fname>—</span>
-            <button type="button" data-fnext title="Người chơi kế tiếp (→ / Tab)">▶</button>
+            <button type="button" data-fnext title="${tr("Người chơi kế tiếp")}">${icon("next", 16)}</button>
           </div>
-          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="Cổ vũ đội ${n} (+2 Hype, +3 Điểm Fan)">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
-          <button data-chaostoggle class="chaos" title="Tác động vui nhộn miễn phí / bằng Điểm Fan">${icon("bolt", 15)}<span>Phá Sân</span></button>
-          <button data-dontoggle class="don" title="Gửi Donate ủng hộ chủ phòng">${icon("coin", 15)}<span>Donate</span></button>
+          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="${esc(tr(`Cổ vũ đội ${n} (+2 Hype, +3 Điểm Fan)`))}">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
+          <button data-chaostoggle class="chaos" title="${tr("Tác động vui nhộn miễn phí / bằng Điểm Fan")}">${icon("bolt", 15)}<span>${tr("Phá Sân")}</span></button>
+          <button data-dontoggle class="don" title="${tr("Gửi Donate ủng hộ chủ phòng")}">${icon("coin", 15)}<span>${tr("Donate")}</span></button>
         </div>
       </div>`;
     document.body.appendChild(this.root);
     this.chip = document.createElement("div"); this.chip.id = "crowdChip"; this.chip.className = "hidden";
-    this.chip.innerHTML = `${icon("eye", 16)}<span>Khán giả</span> <b data-n>0</b>`;
+    this.chip.innerHTML = `${icon("eye", 16)}<span>${tr("Khán giả")}</span> <b data-n>0</b>`;
     document.body.appendChild(this.chip);
     const q = <T extends Element>(s: string) => this.root.querySelector<T>(s)!;
     this.root.querySelectorAll<HTMLButtonElement>("[data-cheer]").forEach((b) => (b.onclick = () => this.cheer(Number(b.dataset.cheer), b)));
@@ -364,8 +365,8 @@ export class Spectator {
     box.classList.remove("hidden");
     box.innerHTML = `
       <div class="sp-drop-info">
-        <div class="sp-drop-title">${icon("chest", 15)} <b style="color:${rm.color}">Stream Drop: ${esc(crate?.name ?? ev.crateId)}</b></div>
-        <div class="sp-drop-meta">Bởi <b>${esc(ev.triggeredBy)}</b> · @${esc(ev.streamerTag)} · Còn ${ev.claimedCount}/${ev.totalSlots} đã nhận</div>
+        <div class="sp-drop-title">${icon("chest", 15)} <b style="color:${rm.color}">${tr("Stream Drop")}: ${esc(crate?.name ?? ev.crateId)}</b></div>
+        <div class="sp-drop-meta">${tr("Bởi")} <b>${esc(ev.triggeredBy)}</b> · @${esc(ev.streamerTag)} · ${ev.claimedCount}/${ev.totalSlots} ${tr("đã nhận")}</div>
       </div>
       <div class="sp-drop-act">
         <span class="sp-drop-cd">${leftSec}s</span>
@@ -379,12 +380,12 @@ export class Spectator {
     if (!box || box.classList.contains("hidden")) return;
     box.innerHTML = `
       <div class="sp-packs">
-        <button type="button" data-fchaos="hype" title="Miễn phí! Bơm +${FREE_CHAOS.hypeBoost} Hype (đầy 100% tự nổ sự kiện)"><b>${icon("star", 14)}Bơm Hype</b><i class="p">Miễn phí</i></button>
-        <button type="button" data-fchaos="crate" ${this.fan < FREE_CHAOS.crateFan ? "disabled" : ""} title="Thả ngay 1 thùng vũ khí xuống giữa sân"><b>${icon("chest", 14)}Thả Vũ Khí</b><i class="p">${FREE_CHAOS.crateFan} Fan</i></button>
-        <button type="button" data-fchaos="event" ${this.fan < FREE_CHAOS.eventFan ? "disabled" : ""} title="Kích hoạt ngay sự kiện bạn chọn bên dưới"><b>${icon("bolt", 14)}Gọi Sự Kiện</b><i class="p">${FREE_CHAOS.eventFan} Fan</i></button>
-        <button type="button" data-fchaos="roulette" ${this.fan < FREE_CHAOS.rouletteFan ? "disabled" : ""} title="Quay ngẫu nhiên 2 sự kiện chồng nhau cùng lúc!"><b>${icon("trophy", 14)}Combo x2</b><i class="p">${FREE_CHAOS.rouletteFan} Fan</i></button>
+        <button type="button" data-fchaos="hype" title="${tr(`Miễn phí! Bơm +${FREE_CHAOS.hypeBoost} Hype (đầy 100% tự nổ sự kiện)`)}"><b>${icon("star", 14)}${tr("Bơm Hype")}</b><i class="p">${tr("Miễn phí")}</i></button>
+        <button type="button" data-fchaos="crate" ${this.fan < FREE_CHAOS.crateFan ? "disabled" : ""} title="${tr("Thả ngay 1 thùng vũ khí xuống giữa sân")}"><b>${icon("chest", 14)}${tr("Thả Vũ Khí")}</b><i class="p">${FREE_CHAOS.crateFan} <span>${tr("Fan")}</span></i></button>
+        <button type="button" data-fchaos="event" ${this.fan < FREE_CHAOS.eventFan ? "disabled" : ""} title="${tr("Kích hoạt ngay sự kiện bạn chọn bên dưới")}"><b>${icon("bolt", 14)}${tr("Gọi Sự Kiện")}</b><i class="p">${FREE_CHAOS.eventFan} <span>${tr("Fan")}</span></i></button>
+        <button type="button" data-fchaos="roulette" ${this.fan < FREE_CHAOS.rouletteFan ? "disabled" : ""} title="${tr("Quay ngẫu nhiên 2 sự kiện chồng nhau cùng lúc!")}"><b>${icon("trophy", 14)}${tr("Combo x2")}</b><i class="p">${FREE_CHAOS.rouletteFan} <span>${tr("Fan")}</span></i></button>
       </div>
-      <div class="m">Điểm Fan: <b>${this.fan}</b> · Chọn sự kiện rồi bấm <b>Gọi Sự Kiện</b> hoặc thử vận may <b>Combo x2</b>!</div>
+      <div class="m">${tr("Điểm Fan:")} <b>${this.fan}</b> ${tr("· Chọn sự kiện rồi bấm")} <b>${tr("Gọi Sự Kiện")}</b> ${tr("hoặc thử vận may")} <b>${tr("Combo x2")}</b>!</div>
       <div class="sp-evs">${DONATE_EVENTS.map((e) => `<button type="button" data-fev="${e}" class="${e === this.freeEv ? "on" : ""}" title="${EVENTS[e].desc}">${EVENTS[e].name}</button>`).join("")}</div>`;
     box.querySelectorAll<HTMLButtonElement>("[data-fev]").forEach((b) => (b.onclick = () => {
       this.freeEv = b.dataset.fev as EventId;
@@ -412,8 +413,8 @@ export class Spectator {
     const packDesc = DONATE.packs[this.dpack].desc;
     const btnLbl = !this.walletOk() ? "Kết nối ví" : this.dBusy ? "Đang gửi…" : needCd ? `Hồi ${c.cdLeft}s` : "Gửi";
     box.innerHTML = `<div class="sp-packs">${(Object.keys(DONATE.packs) as DonatePack[]).map((k) => `<button data-dpack="${k}" class="${k === this.dpack ? "on" : ""}" title="${DONATE.packs[k].desc}"><b>${icon(PACK_ICON[k], 14)}${DONATE.packs[k].name}</b><i class="p">${DONATE.packs[k].lamports / 1e9} SOL</i></button>`).join("")}</div>`
-      + `<div class="m"><b>${packDesc}</b> · ${split}${this.dpack === "now" || this.dpack === "call" ? ` · Hồi <b>${c.cdLeft}</b>s` : ""}</div>`
-      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="Tin nhắn nổi bật trên stream (tuỳ chọn)" /><button data-dsend class="primary" data-x ${this.dBusy || (this.walletOk() && needCd) ? "disabled" : ""}>${btnLbl}</button></div>`;
+      + `<div class="m"><b>${packDesc}</b> · ${split}${this.dpack === "now" || this.dpack === "call" ? ` · ${tr("Hồi")} <b>${c.cdLeft}</b>s` : ""}</div>`
+      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="${tr("Tin nhắn nổi bật trên stream (tuỳ chọn)")}" /><button data-dsend class="primary" data-x ${this.dBusy || (this.walletOk() && needCd) ? "disabled" : ""}>${btnLbl}</button></div>`;
     box.querySelectorAll<HTMLButtonElement>("[data-dev-btn]").forEach((b) => b.onclick = () => {
       this.dev = b.dataset.devBtn as EventId;
       box.querySelectorAll("[data-dev-btn]").forEach((x) => x.classList.toggle("on", x === b));
@@ -429,7 +430,7 @@ export class Spectator {
       const total = q.pool.reduce((a, b) => a + b, 0) || 1;
       const bet = this.bets.get(q.id), res = this.results.get(q.id);
       el.innerHTML = `<div class="t">${q.title}</div>` + q.options.map((o, i) => `<button data-q="${q.id}" data-opt="${i}" ${q.state !== "open" ? "disabled" : ""} class="${bet?.option === i ? "mine" : ""} ${q.state === "resolved" && q.result === i ? "win" : ""}"><span>${o}</span><i style="width:${Math.round((q.pool[i] / total) * 100)}%"></i><b>${q.pool[i]}</b></button>`).join("")
-        + `<div class="m">${q.state === "open" ? `<span>Khoá sau</span> <b>${Math.ceil(q.lockIn)}</b>s` : q.state === "locked" ? "Đã khoá" : q.state === "void" ? "Hoàn điểm" : ""}${bet ? ` · <span>Đã đặt</span> <b>${bet.stake}</b>` : ""}${res ? ` · ${res.payout > 0 ? "<span>Bạn đúng!</span> +" + res.payout : "<span>Chưa đúng</span>"}` : ""}</div>`;
+        + `<div class="m">${q.state === "open" ? `<span>${tr("Khoá sau")}</span> <b>${Math.ceil(q.lockIn)}</b>s` : q.state === "locked" ? "Đã khoá" : q.state === "void" ? "Hoàn điểm" : ""}${bet ? ` · <span>${tr("Đã đặt")}</span> <b>${bet.stake}</b>` : ""}${res ? ` · ${res.payout > 0 ? `<span>${tr("Bạn đúng!")}</span> +` + res.payout : `<span>${tr("Chưa đúng")}</span>`}` : ""}</div>`;
       box.appendChild(el);
     }
   }
@@ -455,7 +456,7 @@ export class Spectator {
     const carriers = s.players.filter((p) => p.treasure).map((p) => `<span style="color:${TEAM_COLORS[p.team]}">${p.name}</span>`).join(", ");
     const sell = s.treasures.find((t) => t.state === "selling");
     this.root.querySelector<HTMLElement>("[data-info]")!.innerHTML =
-      `<span>Đang ôm rương</span>: ${carriers || "—"}${sell ? ` · <span>Đang bán</span> ${Math.round(sell.sellProgress * 100)}%` : ""}`;
+      `<span>${tr("Đang ôm rương")}</span>: ${carriers || "—"}${sell ? ` · <span>${tr("Đang bán")}</span> ${Math.round(sell.sellProgress * 100)}%` : ""}`;
   }
 }
 void EVENTS;

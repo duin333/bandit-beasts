@@ -13,32 +13,31 @@ export class CreatorPanel {
   private policy: StreamerPolicy = { ...DEFAULT_STREAMER_POLICY, disabledEvents: [] };
   constructor(private send: (message: C2S) => void, onOpenChange: (open: boolean) => void, connectWallet: () => void) {
     this.trigger.id = "creator-open"; this.trigger.className = "cp-open"; this.trigger.type = "button"; this.trigger.hidden = true;
-    this.trigger.innerHTML = `${icon("gear", 16)}<span>Studio streamer</span>`;
-    this.dialog.id = "creator-panel"; this.dialog.className = "creator-panel"; this.dialog.setAttribute("aria-labelledby", "creator-panel-title");
+    this.trigger.innerHTML = `${icon("gear", 16)}<span>${tr("Studio streamer")}</span>`;
+    this.dialog.id = "creator-panel"; this.dialog.className = "creator-panel k-panel"; this.dialog.setAttribute("aria-labelledby", "creator-panel-title");
     this.dialog.innerHTML = `
-      <header class="cp-header"><h2 id="creator-panel-title">${icon("gear")} Studio streamer</h2><button type="button" data-creator-close>Đóng</button></header>
-      <p class="cp-note">Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu.</p>
+      <header class="cp-header"><h2 id="creator-panel-title">${icon("gear")} ${tr("Studio streamer")} <span class="bb-tip" tabindex="0" data-tip="${tr("Kết nối livestream hoặc thử tương tác trước khi lên sóng.")}">${icon("info", 14)}</span></h2><button type="button" data-creator-close>${tr("Đóng")}</button></header>
       <div class="cp-providers">${(["tiktok", "twitch"] as const).map(platform => `
         <fieldset><legend>${platform === "tiktok" ? "TikTok Live" : "Twitch"}</legend>
-          <label for="cp-${platform}">Tên kênh</label>
+          <label for="cp-${platform}">${tr("Tên kênh")}</label>
           <input class="cp-input" id="cp-${platform}" data-stream-handle="${platform}" maxlength="32" autocomplete="off" placeholder="${platform === "tiktok" ? "@username" : "channel"}" />
-          <div class="cp-actions"><button type="button" class="primary" data-stream-connect="${platform}">Kết nối</button><button type="button" data-stream-disconnect="${platform}">Ngắt</button></div>
-          <p class="cp-state" data-stream-state="${platform}" role="status">Chưa kết nối</p>
+          <div class="cp-actions"><button type="button" class="primary" data-stream-connect="${platform}">${tr("Kết nối")}</button><button type="button" data-stream-disconnect="${platform}">${tr("Ngắt")}</button></div>
+          <p class="cp-state" data-stream-state="${platform}" role="status">${tr("Chưa kết nối")}</p>
         </fieldset>`).join("")}</div>
-      <div class="cp-actions cp-tests"><button type="button" data-stream-test="gift">${icon("star", 16)} Test Gift</button><button type="button" data-stream-test="bits">${icon("coin", 16)} Test Bits</button><button type="button" data-stream-test="drop">${icon("chest", 16)} Test Drop</button></div>
+      <div class="cp-actions cp-tests"><button type="button" data-stream-test="gift">${icon("star", 16)} ${tr("Thử Quà")}</button><button type="button" data-stream-test="bits">${icon("coin", 16)} ${tr("Thử Bits")}</button><button type="button" data-stream-test="drop">${icon("chest", 16)} ${tr("Thử Rương")}</button></div>
       <p data-stream-queue role="status"></p>
-      <section class="cp-creator"><h3>Creator &amp; doanh thu</h3>
-        <button type="button" data-creator-auth>Kết nối ví để đăng ký Creator</button>
-        <form data-creator-register hidden><label for="cp-creator-code">Mã Creator · 3–16 ký tự A–Z, 0–9, _</label><div class="cp-actions"><input class="cp-input" id="cp-creator-code" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required autocomplete="off"/><button type="submit">Đăng ký mã</button></div></form>
-        <div data-creator-dashboard hidden><p data-creator-revenue role="status"></p><div class="cp-actions"><button type="button" data-creator-refresh>Làm mới doanh thu</button><button type="button" class="ok" data-creator-withdraw disabled>${icon("wallet", 14)} Rút SOL</button></div><p data-creator-withdraw-res role="status"></p>
-          <label for="cp-share-url">Link giới thiệu</label><div class="cp-actions"><input class="cp-input" id="cp-share-url" readonly/><button type="button" data-copy="cp-share-url">Chép link</button></div>
-          <label for="cp-overlay-url">Link OBS riêng tư · giữ kín khóa</label><div class="cp-actions"><input class="cp-input" id="cp-overlay-url" readonly/><button type="button" data-copy="cp-overlay-url">Chép link OBS</button></div>
-          <fieldset class="cp-policy"><legend>Điều phối stream</legend><div class="cp-actions">
-            <button type="button" data-policy-toggle="paused" aria-pressed="false">Giữ hàng đợi</button>
-            <button type="button" data-policy-toggle="safeLast30s" aria-pressed="true">Safe Mode 30 giây cuối</button>
-            <button type="button" data-policy-toggle="ttsEnabled" aria-pressed="true">Giọng đọc OBS</button>
-          </div><p>Sự kiện được phép chạy</p><div class="cp-actions">${DONATE_EVENTS.map(id => `<button type="button" data-policy-event="${id}" aria-pressed="true">${EVENTS[id].name}</button>`).join("")}</div>
-          <form data-policy-numbers><div class="cp-providers"><label for="cp-min-alert">Alert tối thiểu (USD)<input class="cp-input" type="number" id="cp-min-alert" min="0" max="10000" step="0.1" value="0.5"/></label><label for="cp-drop-hype">Hype để thả rương<input class="cp-input" type="number" id="cp-drop-hype" min="10" max="100" step="1" value="100"/></label></div><button type="submit">Lưu ngưỡng</button></form></fieldset>
+      <section class="cp-creator"><h3>${tr("Doanh thu")}</h3>
+        <button type="button" data-creator-auth>${tr("Kết nối ví")}</button>
+        <form data-creator-register hidden><label for="cp-creator-code">${tr("Mã Creator")} <span class="bb-tip" tabindex="0" data-tip="${tr("3–16 ký tự A–Z, 0–9 hoặc _")}">${icon("info", 14)}</span></label><div class="cp-actions"><input class="cp-input" id="cp-creator-code" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required autocomplete="off"/><button type="submit">${tr("Đăng ký")}</button></div></form>
+        <div data-creator-dashboard hidden><p data-creator-revenue role="status"></p><div class="cp-actions"><button type="button" data-creator-refresh>${tr("Làm mới")}</button><button type="button" class="ok" data-creator-withdraw disabled>${icon("wallet", 14)} ${tr("Rút SOL")}</button></div><p data-creator-withdraw-res role="status"></p>
+          <label for="cp-share-url">${tr("Link giới thiệu")}</label><div class="cp-actions"><input class="cp-input" id="cp-share-url" readonly/><button type="button" data-copy="cp-share-url">${tr("Chép")}</button></div>
+          <label for="cp-overlay-url">${tr("Link OBS")} <span class="bb-tip" tabindex="0" data-tip="${tr("Link riêng tư — giữ kín khóa này")}">${icon("info", 14)}</span></label><div class="cp-actions"><input class="cp-input" id="cp-overlay-url" readonly/><button type="button" data-copy="cp-overlay-url">${tr("Chép")}</button></div>
+          <fieldset class="cp-policy"><legend>${tr("Điều phối")}</legend><div class="cp-actions">
+            <button type="button" data-policy-toggle="paused" aria-pressed="false">${tr("Tạm dừng")}</button>
+            <button type="button" data-policy-toggle="safeLast30s" aria-pressed="true">${tr("Safe Mode")}</button>
+            <button type="button" data-policy-toggle="ttsEnabled" aria-pressed="true">${tr("Giọng đọc")}</button>
+          </div><p>${tr("Sự kiện")}</p><div class="cp-actions">${DONATE_EVENTS.map(id => `<button type="button" data-policy-event="${id}" aria-pressed="true">${tr(EVENTS[id].name)}</button>`).join("")}</div>
+          <form data-policy-numbers><div class="cp-providers"><label for="cp-min-alert">${tr("Ngưỡng Alert")} <span class="bb-tip" tabindex="0" data-tip="${tr("Mức USD tối thiểu để hiện Alert")}">${icon("info", 13)}</span><input class="cp-input" type="number" id="cp-min-alert" min="0" max="10000" step="0.1" value="0.5"/></label><label for="cp-drop-hype">${tr("Ngưỡng Hype")} <span class="bb-tip" tabindex="0" data-tip="${tr("Điểm Hype cần đạt để thả rương")}">${icon("info", 13)}</span><input class="cp-input" type="number" id="cp-drop-hype" min="10" max="100" step="1" value="100"/></label></div><button type="submit">${tr("Lưu")}</button></form></fieldset>
         </div></section><p data-stream-error role="alert"></p>`;
     document.body.append(this.trigger, this.dialog);
     this.trigger.onclick = () => { if (!this.dialog.open) { this.dialog.showModal(); onOpenChange(true); this.send({ t: "streamGetStatus" }); if (this.authenticated) this.send({ t: "creatorGetDashboard" }); } };
@@ -67,7 +66,7 @@ export class CreatorPanel {
       const btn = this.dialog.querySelector<HTMLButtonElement>("[data-creator-withdraw]")!;
       btn.disabled = true;
       this.dialog.querySelector("[data-stream-error]")!.textContent = "";
-      this.dialog.querySelector("[data-creator-withdraw-res]")!.textContent = "Đang gửi giao dịch rút SOL lên Solana…";
+      this.dialog.querySelector("[data-creator-withdraw-res]")!.textContent = tr("Đang gửi giao dịch rút SOL lên Solana…");
       this.send({ t: "creatorWithdraw", amountLamports: this.balanceLamports });
     };
     this.dialog.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach(button => button.onclick = () => {
@@ -91,7 +90,7 @@ export class CreatorPanel {
   get isOpen() { return this.dialog.open; }
   setHost(host: boolean) {
     this.trigger.hidden = !host;
-    if (!host) { this.connectedPlatforms.clear(); this.trigger.querySelector("span")!.textContent = "Studio streamer"; if (this.dialog.open) this.dialog.close(); }
+    if (!host) { this.connectedPlatforms.clear(); this.trigger.querySelector("span")!.textContent = tr("Studio streamer"); if (this.dialog.open) this.dialog.close(); }
   }
   onMsg(message: S2C) {
     if (message.t === "welcome" || (message.t === "error" && ["SIWS_EXPIRED", "NEED_WALLET"].includes(message.code))) {
@@ -109,7 +108,7 @@ export class CreatorPanel {
       this.dialog.querySelector<HTMLElement>("[data-creator-register]")!.hidden = true;
       this.dialog.querySelector<HTMLElement>("[data-creator-dashboard]")!.hidden = false;
       this.dialog.querySelector<HTMLElement>("[data-stream-error]")!.textContent = "";
-      this.dialog.querySelector<HTMLElement>("[data-creator-revenue]")!.textContent = `${message.code} · Có thể rút: ${(message.balanceLamports / 1e9).toFixed(6)} SOL · Donate: ${(message.totalDonateLamports / 1e9).toFixed(6)} SOL · Hoa hồng: ${(message.totalAffiliateLamports / 1e9).toFixed(6)} SOL · ${message.activeReferrals} lượt giới thiệu`;
+      this.dialog.querySelector<HTMLElement>("[data-creator-revenue]")!.textContent = tr(`${message.code} · Có thể rút: ${(message.balanceLamports / 1e9).toFixed(6)} SOL · Donate: ${(message.totalDonateLamports / 1e9).toFixed(6)} SOL · Hoa hồng: ${(message.totalAffiliateLamports / 1e9).toFixed(6)} SOL · ${message.activeReferrals} lượt giới thiệu`);
       const wdBtn = this.dialog.querySelector<HTMLButtonElement>("[data-creator-withdraw]");
       if (wdBtn) wdBtn.disabled = message.balanceLamports < 10_000_000;
       this.dialog.querySelector<HTMLInputElement>("#cp-share-url")!.value = message.shareUrl;
@@ -125,22 +124,23 @@ export class CreatorPanel {
       const resEl = this.dialog.querySelector<HTMLElement>("[data-creator-withdraw-res]");
       if (resEl) {
         resEl.textContent = "";
-        const txt = document.createTextNode(`Đã rút ${(message.amountLamports / 1e9).toFixed(4)} SOL · `);
+        const txt = document.createTextNode(tr(`Đã rút ${(message.amountLamports / 1e9).toFixed(4)} SOL · `));
         const a = document.createElement("a");
         a.href = message.explorerUrl;
         a.target = "_blank";
         a.rel = "noopener";
-        a.textContent = "Xem trên Solana Explorer ↗";
+        a.innerHTML = icon("link", 16);
+        a.append(" ", tr("Xem trên Solana Explorer"));
         resEl.append(txt, a);
       }
     } else if (message.t === "streamStatus") {
       if (message.state === "connected") this.connectedPlatforms.add(message.platform); else this.connectedPlatforms.delete(message.platform);
-      this.trigger.querySelector("span")!.textContent = this.connectedPlatforms.size ? "LIVE · Studio streamer" : "Studio streamer";
+      this.trigger.querySelector("span")!.textContent = this.connectedPlatforms.size ? tr("LIVE · Studio streamer") : tr("Studio streamer");
       const target = this.dialog.querySelector(`[data-stream-state="${message.platform}"]`);
       const labels = { connecting: "Đang kết nối…", connected: "Đã kết nối", disconnected: "Chưa kết nối", error: "Không kết nối được" };
       if (target) target.textContent = tr(message.message ?? labels[message.state]);
     } else if (message.t === "chaosQueue") {
-      this.dialog.querySelector("[data-stream-queue]")!.textContent = `${tr("Hàng đợi")}: ${message.items.length} · ${tr("Chờ")}: ${message.cooldownLeftSec}s`;
+      this.dialog.querySelector("[data-stream-queue]")!.textContent = tr(`Hàng đợi: ${message.items.length} · Chờ: ${message.cooldownLeftSec}s`);
     } else if (message.t === "error" && (message.code.startsWith("STREAM_") || message.code.startsWith("CREATOR_"))) {
       this.dialog.querySelector("[data-stream-error]")!.textContent = tr(message.msg);
     }
