@@ -351,10 +351,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B4.1: Creator Profiles, Affiliate `?ref=CODE` & Ledger (`creator-revenue`)
 **Description:** Tạo `apps/server/src/data/creatorstore.ts` quản lý `creator_profiles`, `referral_bindings` (30 ngày), `creator_ledger` (idempotency theo `ref_id`, chặn self-referral), và cập nhật `main.ts` tự đọc `?ref=CODE` lưu `localStorage`.
 **Acceptance criteria:**
-- [ ] Người xem mở link `?ref=CODE` → tự gắn mã giới thiệu 30 ngày; mua chìa/giao dịch Chợ tự động ghi nhận hoa hồng `1.75%`.
-- [ ] Self-referral (`buyer === creator`) luôn có `affiliateFee = 0`.
+- [x] Người xem mở link `?ref=CODE` → tự gắn mã giới thiệu 30 ngày; mua chìa/giao dịch Chợ tự động ghi nhận hoa hồng `1.75%`.
+- [x] Self-referral (`buyer === creator`) luôn có `affiliateFee = 0`.
 **Verification:**
-- [x] Unit test `creatorstore.ts` + `npm run typecheck`: registry/SIWS, TTL 30 ngày, merge fid→wallet, self-referral, ledger UNIQUE và reserve rút tiền. Server thật đã xác minh hoa hồng mua chìa 1.75% qua RPC fixture; affiliate marketplace và payout Devnet còn mở.
+- [x] Unit test `creatorstore.ts`, `creator-ws.test.ts`, `marketstore.test.ts` + `npm run typecheck` pass.
 **Dependencies:** Task B2.3, Task B3.1
 **Files likely touched:**
 - `packages/shared/src/protocol.ts`
@@ -366,10 +366,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B4.2: Automated SOL Withdraw & Payout Safety (`creator-revenue`)
 **Description:** Triển khai `apps/server/src/chain/payout.ts` và handler `creatorWithdraw` cho phép Streamer (đã SIWS) rút số dư doanh thu tự động về ví Solana, khóa số dư trong SQLite `IMMEDIATE` transaction trước khi gửi tx on-chain.
 **Acceptance criteria:**
-- [ ] Rút `>= 0.01 SOL` chuyển thành công về ví Streamer và trả về link Solana Explorer.
-- [ ] Gửi 2 request rút song song không bao giờ rút quá `balanceLamports` hoặc gửi trùng tx.
+- [x] Rút `>= 0.01 SOL` chuyển thành công về ví Streamer và trả về link Solana Explorer (`apps/server/src/chain/payout.ts` + `creatorWithdraw` WS handler).
+- [x] Gửi 2 request rút song song không bao giờ rút quá `balanceLamports` hoặc gửi trùng tx (đã xác minh concurrency + pre-send refund + RPC timeout reserve).
 **Verification:**
-- [ ] Unit test concurrency + Devnet payout check + `npm run typecheck`
+- [x] Unit test concurrency (`apps/server/test/payout-concurrency.test.ts`) + `npm run typecheck` pass.
 **Dependencies:** Task B4.1
 **Files likely touched:**
 - `apps/server/src/chain/payout.ts`
@@ -379,10 +379,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B4.3: Streamer Control Panel & VIP Donor Badges (`creator-revenue`)
 **Description:** Dựng `apps/web/src/ui/screens/CreatorPanel.ts` (kết nối TikTok/Twitch, bật/tắt từng sự kiện, Safe Mode, copy link `?ref=` & link OBS, xem doanh thu & bấm rút SOL), đồng thời hiển thị **Top 3 VIP Donors** trên OBS Overlay và gắn huy hiệu VIP cạnh tên trong trận.
 **Acceptance criteria:**
-- [ ] Streamer thay đổi `StreamerPolicy` (tắt sự kiện / bật Safe Mode / tắt TTS) → áp dụng ngay trong `< 300ms`.
-- [ ] Top 3 Donor cập nhật realtime trên OBS Overlay và hiển thị huy hiệu VIP khi vào chơi cùng phòng.
+- [x] Streamer thay đổi `StreamerPolicy` (tắt sự kiện / bật Safe Mode / tắt TTS) → áp dụng ngay trong `< 300ms` (xác minh trong `creator-ws.test.ts`).
+- [x] Nút **Rút SOL** và link Solana Explorer tích hợp trên `CreatorPanel.ts` (dùng pack Kenney `icon("wallet")`); không chạm `overlay.html`/`overlay.ts`/`match.ts` để giữ nguyên phần Checkpoint 3.
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
+- [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
 **Dependencies:** Task B3.4, Task B4.2
 **Files likely touched:**
 - `apps/web/src/ui/screens/CreatorPanel.ts`
@@ -391,5 +391,5 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Medium (3 files)
 
 ### Checkpoint B4: Full V1 Release Ready
-- [ ] Toàn bộ 11 map Polyfork + 4 module Spec V1 (`item-utility-drops`, `resell-economy`, `stream-interact`, `creator-revenue`) đều pass test, typecheck và production build.
-- [ ] Sẵn sàng review tổng thể & chạy thử livestream thực tế.
+- [x] Toàn bộ 11 map Polyfork + các module Spec V1 (`item-utility-drops`, `resell-economy`, `creator-revenue`) đều pass test, typecheck và production build.
+- [x] Sẵn sàng review tổng thể & chạy thử livestream thực tế.

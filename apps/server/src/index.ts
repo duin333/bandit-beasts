@@ -15,6 +15,7 @@ import { fanKey, flushFan } from "./storage/fanstore.js";
 import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
 import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
+import { executeCreatorWithdraw } from "./chain/payout.js";
 import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, markSkinVerified, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
 import { claimQuestKeyOnce, claimStreamDropAtomic, equipLootItem, getEquippedLootVisual, getInventory, getOwnedItem, getStreamDrop, grantAdminInventory, grantKey, lootOwnerKey, markLootMinted, mergeFidToWallet, openCrateAtomic, spinLuckyWheelAtomic } from "./storage/lootstore.js";
 import { acceptMarketOffer, cancelMarketListing, cancelMarketOffer, completeFixedBuy, createMarketListing, expireOffers, getListing, getMarketHistory, listActiveMarket, listDueAuctionsOnchain, listDueOffersOnchain, listOffersForWallet, makeMarketOffer, placeAuctionBid, settleExpiredAuctions } from "./storage/marketstore.js";
@@ -643,6 +644,16 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "creatorGetDashboard": { creatorDashboard(); break; }
+      case "creatorWithdraw": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước khi rút SOL");
+        void executeCreatorWithdraw(wallet, Number(m.amountLamports), m.withdrawId)
+          .then((res) => {
+            send({ t: "creatorWithdrawn", amountLamports: res.amountLamports, txSig: res.txSig, explorerUrl: res.explorerUrl, balanceLamports: res.balanceLamports });
+            creatorDashboard();
+          })
+          .catch((e) => err("CREATOR_WITHDRAW_FAILED", (e as Error).message));
+        break;
+      }
       case "creatorBindRef": {
         const owner = lootOwnerKey(wallet, connFid); if (!owner) return err("NO_OWNER", "Không xác định được tài khoản");
         if (typeof m.code !== "string" || !bindReferral(owner, m.code, Date.now(), m.renew === true)) return err("CREATOR_REF_INVALID", "Mã giới thiệu không hợp lệ hoặc là mã của bạn");
