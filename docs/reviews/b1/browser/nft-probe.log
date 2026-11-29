@@ -1,0 +1,5 @@
+(node:16360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS thumbnails: {"total":150,"glb":130,"nft":20,"catalog":150}; five equipment UI categories
+{"nftProbe":[{"geometry":"BoxGeometry","z":0,"rotationY":0,"hasMap":false,"colors":null,"error":null,"gpuUploaded":false},{"geometry":"PlaneGeometry","z":0.025,"rotationY":0,"hasMap":true,"width":256,"height":256,"colors":306,"error":null,"textureVersion":1,"gpuUploaded":true},{"geometry":"PlaneGeometry","z":-0.025,"rotationY":3.141592653589793,"hasMap":true,"width":256,"height":256,"colors":306,"error":null,"textureVersion":1,"gpuUploaded":true}]}
+{"scope":"real isolated server and Chrome hardware renderer; inventory and legacy listing UI only, no blockchain sale","serial":"Serial #001/50 · S1","checks":["actual cryptographic SIWS","150 fixture items from explicitly enabled admin test mode","capped serial and season in Inventory","same immutable serial in Market listing","existing GUI pack frames in both screens"]}

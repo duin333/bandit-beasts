@@ -1,0 +1,35 @@
+[
+  {
+    "geometry": "BoxGeometry",
+    "z": 0,
+    "rotationY": 0,
+    "hasMap": false,
+    "colors": null,
+    "error": null,
+    "gpuUploaded": false
+  },
+  {
+    "geometry": "PlaneGeometry",
+    "z": 0.025,
+    "rotationY": 0,
+    "hasMap": true,
+    "width": 256,
+    "height": 256,
+    "colors": 306,
+    "error": null,
+    "textureVersion": 1,
+    "gpuUploaded": true
+  },
+  {
+    "geometry": "PlaneGeometry",
+    "z": -0.025,
+    "rotationY": 3.141592653589793,
+    "hasMap": true,
+    "width": 256,
+    "height": 256,
+    "colors": 306,
+    "error": null,
+    "textureVersion": 1,
+    "gpuUploaded": true
+  }
+]

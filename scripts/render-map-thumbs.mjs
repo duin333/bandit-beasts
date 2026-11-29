@@ -116,7 +116,7 @@ function startStaticServer(distDir) {
   });
 }
 
-function launchChrome(chromePath, userDataDir) {
+function launchChrome(chromePath, userDataDir, { hardware = false } = {}) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless=new",
@@ -127,8 +127,9 @@ function launchChrome(chromePath, userDataDir) {
       "--disable-gpu-sandbox",
       "--enable-webgl",
       "--use-gl=angle",
-      "--use-angle=swiftshader",
-      "--enable-unsafe-swiftshader",
+      ...(hardware
+        ? ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--disable-software-rasterizer"]
+        : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
       `--window-size=${WIDTH},${HEIGHT}`,
       "--mute-audio",
       "about:blank",
@@ -353,7 +354,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+export { startStaticServer, findChrome, launchChrome, connectCdp, removeDirRobust };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((err) => {
   console.error(err instanceof Error ? err.stack || err.message : String(err));
   process.exit(1);
 });

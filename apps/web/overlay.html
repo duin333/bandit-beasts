@@ -18,6 +18,14 @@
   #feed { display: flex; flex-direction: column; align-items: center; gap: 8px; } .don { color: #1b1d33; text-shadow: none; padding: 4px 14px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; animation: in .4s; max-width: 90%; } .don small { display: block; font-weight: 600; font-size: 14px; }
   @keyframes in { from { transform: translateY(-16px) scale(.9); opacity: 0; } }
   #fans div { display: flex; justify-content: space-between; font-size: 15px; margin: 2px 0; } #msg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; opacity: .8; }
+  #stream-drop { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100% - 32px)); padding: 12px 16px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; color: #1b1d33; text-shadow: none; }
+  #stream-drop[hidden], #drop-link[hidden] { display: none; }
+  #drop-title { margin: 0; font-size: 22px; }
+  #drop-source { margin: 6px 0 12px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .drop-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 17px; }
+  #drop-time { font-variant-numeric: tabular-nums; }
+  #drop-link { margin-left: auto; color: #1b1d33; padding: 4px 10px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; text-shadow: none; text-decoration: none; }
+  #drop-link:focus-visible { outline: 3px solid #1b1d33; outline-offset: 4px; }
 </style>
 </head>
 <body>
@@ -26,6 +34,11 @@
   <div id="feed"></div>
   <div class="card"><h3>Top Fan</h3><div id="fans"></div></div>
 </div>
+<section id="stream-drop" hidden aria-labelledby="drop-title">
+  <h2 id="drop-title" role="status"></h2>
+  <p id="drop-source"></p>
+  <div class="drop-footer"><span id="drop-slots"></span><span id="drop-time" role="timer"></span><a id="drop-link" target="_blank" rel="noopener noreferrer">Vào xem & nhận</a></div>
+</section>
 <div id="msg">Đang kết nối…</div>
 <script type="module" src="/src/editors/overlay.ts"></script>
 </body>

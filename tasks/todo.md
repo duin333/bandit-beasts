@@ -177,7 +177,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Acceptance criteria:**
 - [x] Mở rương / quay thưởng tự động cấp `serial_no` tuần tự atomic (không trùng khi gọi đồng thời).
 - [x] Đồ `epic`/`legendary`/`nft` tôn trọng `max_supply`; đồ `common`/`uncommon`/`rare` không giới hạn nhưng vẫn có `serial_no`.
-- [ ] UI Kho đồ & Chợ hiển thị rõ `Serial #007/100 · S1`.
+- [x] UI Kho đồ & Chợ hiển thị serial/max/season; Chrome thật + server cô lập + SIWS thật đã xác minh `Serial #001/50 · S1` của NFT Huyền thoại (trần NFT 50 ưu tiên trần rarity 100), cùng serial khi niêm yết. Dùng frame GUI pack có sẵn. [Ảnh & báo cáo](../docs/reviews/b1/browser/serial-report.json). Chỉ xác minh UI niêm yết, chưa chứng minh thanh toán marketplace on-chain.
 **Verification:**
 - [x] Unit test atomic serial allocation + `npm run typecheck`
 **Dependencies:** None (có thể chạy song song hoặc sau Track A)
@@ -190,12 +190,12 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B1.2: 3D Equipped Loot Sockets on In-Match Animals (`item-utility-drops`)
 **Description:** Thêm `equippedItem` vào `RosterEntry` & `PlayerSnap` (xác minh quyền sở hữu từ `lootstore.ts` phía server), dựng socket 3D (`head`, `back`, `orbit`, `hand`) trên `AnimalView` để mọi người chơi trong trận và Cửa hàng đều thấy món đồ đang trang bị.
 **Acceptance criteria:**
-- [ ] Trang bị bất kỳ món 3D nào trong Kho đồ → hiển thị đúng vị trí trên nhân vật trong Cửa hàng và trong trận đấu.
+- [x] 150 món × cat/rabbit/bear/elephant × Cửa hàng/trận thật = 1.200 tổ hợp pass, đúng socket/model thật; đã sửa head clipping và NFT texture blank. [Bằng chứng](../docs/reviews/b1/browser/socket-report.json).
 - [x] Mọi người chơi & khán giả trong phòng đều thấy vật phẩm của nhau (đồng bộ qua `roster`).
 - [x] Không cộng chỉ số gameplay (thuần cosmetic).
 **Verification:**
 - [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
-- [ ] Manual check: Trang bị 4 nhóm `accessory`, `armor`, `relic`, `weapon_skin` và vào trận kiểm tra.
+- [x] Duyệt 40 ảnh cho bốn nhóm socket và NFT, bốn loài, Cửa hàng/trận thật; 130 GLB + 20 NFT thumbnail hoàn tất, 160 NFT GPU readback có ảnh nhiều màu. [Gallery](../docs/reviews/b1/browser/index.html).
 **Dependencies:** Task B1.1
 **Files likely touched:**
 - `packages/shared/src/protocol.ts`
@@ -208,10 +208,11 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B1.3: Stream Drop Crate (Hype 100% / Big Donate Atomic Claim) (`item-utility-drops`)
 **Description:** Thêm bảng `stream_drops` & `stream_drop_claims`, tự động phát `StreamDropEvent` (giới hạn `totalSlots`, hết hạn sau 30s) khi Hype đạt 100% hoặc có donate lớn, cho phép khán giả bấm nhận ngay (lưu theo `fid` và tự gộp vào ví Solana khi kết nối).
 **Acceptance criteria:**
-- [ ] Đạt Hype 100% → toàn bộ khán giả & OBS Overlay nhận thông báo Stream Drop trong `< 500ms`.
+- [x] Đạt Hype 100% → toàn bộ khán giả & OBS Overlay nhận thông báo Stream Drop trong `< 500ms`. Kiểm tra lại server cục bộ thật ngày 29/11/2026: 5/5 khán giả 22ms, banner OBS 64ms; [báo cáo](../docs/reviews/b1/drop-e2e-report.json).
 - [x] Người chơi claim nhận đúng rương có gắn `origin: "stream_drop"` và `streamer_tag`; vượt slot trả `DROP_EXHAUSTED`, claim lại trả `ALREADY_CLAIMED`.
 **Verification:**
 - [x] Unit test slot limit & idempotency + `npm run typecheck`
+- [x] Browser OBS: số suất, đếm ngược, hết giờ/hết suất, text an toàn; link claim thật cấp rương vào kho, `ALREADY_CLAIMED` và `DROP_EXHAUSTED` qua WS. `node scripts/verify-overlay-drop.mjs`; `node --import tsx scripts/verify-b1-drop.mts`.
 **Dependencies:** Task B1.1
 **Files likely touched:**
 - `packages/shared/src/protocol.ts`
@@ -221,7 +222,8 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Medium (4 files)
 
 ### Checkpoint B1: `item-utility-drops` Complete
-- [ ] Vật phẩm 3D hiển thị trong trận, có Serial Mùa 1 và Stream Drop hoạt động end-to-end.
+- [x] Vật phẩm 3D, Serial Mùa 1 và Stream Drop end-to-end đã kiểm tra hoàn tất: unit B1, typecheck/build và browser audit đều pass. [Báo cáo Checkpoint B1](../docs/reviews/b1/README.md).
+- Dừng tại Checkpoint B1 và báo cáo theo yêu cầu mới nhất; không tiếp tục checkpoint khác hoặc shutdown trong bước này.
 
 ---
 

@@ -743,6 +743,15 @@ function makeWeaponModels(): { group: THREE.Group; map: Record<string, THREE.Obj
     handSock.rotation.set(1.1, 0, 0);
     armR.add(handSock);
   }
+  // Pack heads are baked around the neck pivot, not around their visual center.
+  // Measure the visible head/model before attaching loot instead of assuming a fixed 0.42m offset.
+  const headBounds = new THREE.Box3().setFromObject(model?.root ?? head);
+  if (!headBounds.isEmpty() && headSock.parent) {
+    const top = headSock.parent.getWorldPosition(new THREE.Vector3());
+    // Leave room for the idle/running head pose, whose skinned bounds move above the rest pose.
+    top.y = headBounds.max.y + 0.12;
+    headSock.position.copy(headSock.parent.worldToLocal(top));
+  }
   const sockets: Record<LootSocket, THREE.Group> = {
     head: headSock,
     back: backSock,
@@ -801,6 +810,16 @@ function makeLootAura(rarity: LootRarity): THREE.Object3D {
   return g;
 }
 
+function cloneLootForSocket(template: THREE.Group, socket: LootSocket) {
+  const clone = template.clone(true);
+  clone.scale.setScalar(LOOT_SOCKET_SCALE[socket]);
+  if (socket === "head") {
+    const bounds = new THREE.Box3().setFromObject(clone);
+    if (!bounds.isEmpty()) clone.position.y -= bounds.min.y;
+  }
+  return clone;
+}
+
 export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | undefined) {
   const nextKey = eq ? `${eq.itemId}:${eq.rarity}:${eq.socket}` : "";
   if (v.equippedKey === nextKey) return;
@@ -849,8 +868,7 @@ export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | 
 
   const cached = lootModels.get(eq.itemId);
   if (cached) {
-    const clone = cached.clone(true);
-    clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
+    const clone = cloneLootForSocket(cached, eq.socket);
     sock.add(clone);
     v.equippedNode = clone;
     return;
@@ -867,8 +885,7 @@ export function syncEquippedLoot(v: AnimalView, eq: EquippedLootVisual | null | 
         v.equippedNode.parent?.remove(v.equippedNode);
         disposeTree(v.equippedNode);
       }
-      const clone = tpl.clone(true);
-      clone.scale.setScalar(LOOT_SOCKET_SCALE[eq.socket]);
+      const clone = cloneLootForSocket(tpl, eq.socket);
       sock.add(clone);
       v.equippedNode = clone;
     });

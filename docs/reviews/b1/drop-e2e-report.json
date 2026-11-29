@@ -1,0 +1,23 @@
+{
+  "scope": "isolated real server + actual OBS browser + claim URL",
+  "spectators": 5,
+  "spectatorLatenciesMs": [
+    22,
+    22,
+    22,
+    22,
+    22
+  ],
+  "bannerLatencyMs": 64,
+  "totalSlots": 10,
+  "checks": [
+    "Hype trigger",
+    "all connected spectators",
+    "OBS visible under 500ms",
+    "30s window",
+    "browser claim link",
+    "crate inventory",
+    "ALREADY_CLAIMED",
+    "DROP_EXHAUSTED"
+  ]
+}

@@ -1,0 +1,5 @@
+(node:17884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ B1.1: atomic serials, concurrency, caps, exhaustion fallback & schema migration verified.
+✅ B1.2: sockets, ownership check, 29-byte codec & live Match roster sync verified.
+✅ B1.3: atomic 30s stream drops, concurrency, provenance, fid merge & Match triggers verified.

@@ -354,11 +354,19 @@ export function loadNftTexture(itemId: string): Promise<THREE.Texture | null> {
     nftTextures.set(itemId, null);
     return Promise.resolve(null);
   }
-  const p = new THREE.TextureLoader().loadAsync(def.img).then((t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.userData.shared = true;
-    nftTextures.set(itemId, t);
-    return t;
+  const p = new THREE.TextureLoader().loadAsync(def.img).then((loaded) => {
+    // Rasterize the existing SVG before GPU upload: direct SVG textures can upload blank pixels.
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { loaded.dispose(); throw new Error("NFT canvas context unavailable"); }
+    ctx.drawImage(loaded.image, 0, 0, canvas.width, canvas.height);
+    loaded.dispose();
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.userData.shared = true;
+    nftTextures.set(itemId, texture);
+    return texture;
   }).catch(() => {
     nftTextures.set(itemId, null);
     return null;

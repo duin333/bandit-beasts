@@ -66,10 +66,11 @@ Kế hoạch chia thành **2 Trục (Tracks)** theo đúng đồ thị phụ thu
 - **Checkpoint A4:** 11/11 map Polyfork hoàn chỉnh, 0 missing asset, 0 tường vô hình, FPS ổn định.
 
 ### Phase B1: `item-utility-drops` (V1 Foundation)
-- [ ] Task B1.1: Schema & logic cấp `serial_no` / `max_supply` (Epic/Legendary/NFT) + nguồn gốc `origin`/`streamer_tag` trong `lootstore.ts`
-- [ ] Task B1.2: Đồng bộ `equippedItem` qua `RosterEntry` & gắn socket 3D (`head`/`back`/`orbit`/`hand`) lên `AnimalView` trong trận & Cửa hàng
-- [ ] Task B1.3: Cơ chế **Stream Drop Crate** (kích hoạt khi Hype 100% / Donate lớn, claim atomic 30s, hỗ trợ `fid` tự gộp vào ví)
-- **Checkpoint B1:** Đeo item 3D thấy rõ trong trận, serial & Stream Drop hoạt động end-to-end.
+- [x] Task B1.1: Schema & logic cấp `serial_no` / `max_supply` (Epic/Legendary/NFT) + nguồn gốc `origin`/`streamer_tag` trong `lootstore.ts`; UI Kho đồ/Chợ đã xác minh bằng Chrome thật. [Báo cáo](../docs/reviews/b1/browser/serial-report.json).
+- [x] Task B1.2: Đồng bộ `equippedItem` và socket 3D; 1.200 tổ hợp (150 món × 4 thú × Cửa hàng/trận thật), 160 NFT GPU readback, duyệt 40 ảnh. Đã sửa phụ kiện chìm vào đầu và NFT texture trống. [Báo cáo](../docs/reviews/b1/README.md).
+- [x] Task B1.3: **Stream Drop Crate** atomic 30s, merge fid→wallet; kiểm tra lại server thật: 5/5 khán giả 22ms, OBS 64ms; claim link/slot/idempotency pass. [Báo cáo](../docs/reviews/b1/drop-e2e-report.json).
+- **Điểm dừng mới nhất 29/11/2026:** Hoàn tất Checkpoint B1 rồi dừng báo cáo theo yêu cầu người dùng. Giữ nguyên Byte/bot và `match.ts`, dùng GUI/HUD/Icons hiện có; không tiếp tục B2/B3/B4 hoặc shutdown trong bước chốt B1.
+- **Checkpoint B1 — đã kiểm tra hoàn tất:** Serial, vật phẩm 3D và Stream Drop end-to-end đều pass. [Báo cáo và bằng chứng](../docs/reviews/b1/README.md).
 
 ### Phase B2: `resell-economy` (Anchor Smart Contract 3.5% & Market v2)
 - [ ] Task B2.1: Khởi tạo Anchor Program `programs/bb-market/` (`list_item`, `buy_now` chia phí 3.5%, `cancel_listing`) + unit test Anchor

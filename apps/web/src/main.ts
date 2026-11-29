@@ -2,7 +2,6 @@ import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
 import { MAPS as MAPS_DBG_X } from "@bb/shared";
 import "./styles/index.css";
-import { CreatorPanel } from "./ui/screens/CreatorPanel";
 
 // Tách chế độ giao diện Desktop (body.ui-desktop) và Mobile (body.ui-mobile) hoàn toàn độc lập
 function syncDeviceUi() {
@@ -72,11 +71,10 @@ const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s
 const gs = new GameScene($("game") as HTMLCanvasElement);
 void gs.loadMenu();
 (window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X; (window as any).__getMissingMapModels = getMissingMapModels;
-addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator && !creatorPanel.isOpen; });
+addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator; });
 const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
 $("skillBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); input.triggerSkill(); });
 const net = new Net();
-const creatorPanel = new CreatorPanel(m => net.send(m), open => { input.enabled = playing && !spectator && !open; }, () => { if (wallet) net.send({ t: "siwsNonce" }); else void walletAction(); });
 const pred = new Predictor();
 document.addEventListener("visibilitychange", () => { // tab ẩn: dừng âm thanh; quay lại: bỏ bộ đệm cũ để không giật
   setAudioPaused(document.hidden);
@@ -127,17 +125,6 @@ async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg
 setInterval(() => spec.tickSecond(), 1000);
 const fid = (() => { try { let f = localStorage.getItem("bb_fid"); if (!f) { f = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bb_fid", f); } return f; } catch { return ""; } })();
 spec.getFid = () => fid;
-const explicitRef = (new URLSearchParams(location.search).get("ref") ?? "").trim().toUpperCase();
-try {
-  if (/^[A-Z0-9_]{3,16}$/.test(explicitRef)) { localStorage.setItem("bb.ref", explicitRef); localStorage.setItem("bb.refAt", String(Date.now())); }
-} catch { /* storage can be disabled */ }
-function bindSavedReferral() {
-  try {
-    const code = localStorage.getItem("bb.ref"), at = Number(localStorage.getItem("bb.refAt"));
-    if (code && /^[A-Z0-9_]{3,16}$/.test(code) && at > 0 && Date.now() - at < 30 * 86_400_000) net.send({ t: "creatorBindRef", code, fid, renew: explicitRef === code });
-    else { localStorage.removeItem("bb.ref"); localStorage.removeItem("bb.refAt"); }
-  } catch { /* optional referral */ }
-}
 let pendingDropId: string | null = new URLSearchParams(location.search).get("drop")?.trim() || null;
 function syncRoomEquipped(items: { itemId: string; rarity: LootRarity; equipped: boolean; serialNo?: number | null; maxSupply?: number | null; streamerTag?: string | null }[]) {
   const eq = items.find((x) => x.equipped);
@@ -653,12 +640,10 @@ function getPayNonce(): Promise<string> {
   return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error("Server không cấp được nonce thanh toán")), 8000); nonceWaiters.push((n) => { clearTimeout(t); res(n); }); net.send({ t: "payNonce" }); });
 }
 net.on(async (m: S2C) => {
-  creatorPanel.onMsg(m);
   switch (m.t) {
     case "resumeToken": saveResume({ code: m.code, token: m.token }); break;
     case "resumed": myId = m.id; gs.myId = m.id; toast("Đã vào lại trận", "good"); break;
     case "welcome": {
-      bindSavedReferral();
       const isReconnecting = !!myId && myId !== m.id;
       myId = m.id;
       gs.myId = m.id;
@@ -696,7 +681,6 @@ net.on(async (m: S2C) => {
       if (m.room.customMap) { registerCustomMap(m.room.customMap); cmap.show(m.room.customMap); }
       gs.setNight(!!m.room.night);
       lobbyIsHost = m.host === myId;
-      creatorPanel.setHost(lobbyIsHost);
       spectator = !m.players.some((p) => p.id === myId); // người bị loại ở Đại tiệc (hoặc khán giả) không nằm trong danh sách người chơi
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
@@ -798,7 +782,7 @@ net.on(async (m: S2C) => {
       playing = true;
       spec.setActive(spectator);
       if (tut.armed && !spectator) tut.start(); else tut.stop();
-      input.enabled = !spectator && !creatorPanel.isOpen;
+      input.enabled = !spectator;
       target = m.target;
       duration = m.durationSec;
       seedCommit = m.seedCommit;
@@ -844,7 +828,7 @@ net.on(async (m: S2C) => {
       aug = null;
       show("vote", false);
       if (!spectator && playing) {
-        input.enabled = !creatorPanel.isOpen;
+        input.enabled = true;
         if (!input.isTouch && document.pointerLockElement !== $("game")) {
           try {
             const cv = $("game") as HTMLCanvasElement;
@@ -947,7 +931,6 @@ net.on(async (m: S2C) => {
       break;
     }
     case "siwsOk":
-      bindSavedReferral();
       wallet = m.pubkey;
       $("walletInfo").textContent = `${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`;
       $("btnWallet").textContent = "Nhận SOL devnet";
@@ -1020,7 +1003,6 @@ net.on(async (m: S2C) => {
       setMarketListings(m.listings);
       break;
     case "error":
-      if (m.code === "CREATOR_NOT_REGISTERED" && creatorPanel.isOpen) break;
       spec.onDropError(m.code);
       if (m.code === "SPIN_FAILED") cancelWheelSpin();
       if (m.code === "RESUME_FAILED") { saveResume(null); resetToTitle(); }
@@ -1346,7 +1328,6 @@ function sendTelemetry() {
 function resetToTitle() {
   tut.stop();
   playing = false;
-  creatorPanel.setHost(false);
   clearEventFx();
   spec.setActive(false); gs.setCrowd(0, [0, 0, 0, 0]);
   spectator = false;
