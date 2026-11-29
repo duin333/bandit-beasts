@@ -1,7 +1,0 @@
-Created using the official Solana Mobile CLI on 2026-11-29:
-pnpm dlx solana-mobile@latest create mobile-native --template kotlin-compose-minimal --skip-install --skip-git --skip-init --pm pnpm
-
-Template: https://github.com/solana-mobile/templates/tree/main/mobile/kotlin-compose-minimal
-Original template uses native Android Kotlin, Jetpack Compose, and Seeker Connect.
-Bandit Beasts adds a native tactical game client, live arena rendering, server-verified wallet sign-in, and phone haptics/tilt rally.
-This module contains no WebView, Capacitor, remote HTML renderer, or browser-based game screen.

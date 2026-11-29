@@ -21,7 +21,6 @@ import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
 import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
 import { handleByteHttp } from "./byte/router.js";
-import { handleMobileAuth } from "./chain/mobile-auth.js";
 import type { Player } from "./game/match.js";
 
 const PORT = Number(process.env.PORT ?? 2567);
@@ -76,9 +75,6 @@ const http = createServer(async (req, res) => {
     res.writeHead(code, { "content-type": "application/json", "access-control-allow-origin": "*" });
     res.end(JSON.stringify(body));
   };
-  if (url.pathname.startsWith("/api/mobile/")) {
-    return await handleMobileAuth(req, res, url.pathname, profile.wallet.siws, clientIp(req));
-  }
   if (url.pathname.startsWith("/api/byte/")) {
     return await handleByteHttp(req, res, url, matches, newCode, MAX_ROOMS);
   }
