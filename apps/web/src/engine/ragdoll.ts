@@ -3,6 +3,7 @@
 // sàn là một tấm kinematic riêng dưới chân mỗi ragdoll nên không phụ thuộc va chạm map (cầu, sàn di động, bục đều đúng).
 import * as THREE from "three";
 import type RAPIER from "@dimforge/rapier3d-compat";
+import { isMobilePlatform } from "../state/settings";
 /** R7: Rapier WASM (~2MB) chỉ tải khi cần (lười), không chặn lúc vào game */
 let R!: typeof RAPIER;
 
@@ -28,7 +29,7 @@ let slot = 0; // bitmask các nhóm đang dùng
 let acc = 0;
 
 export async function initRagdoll() {
-  if (ready) return;
+  if (ready || isMobilePlatform) return;
   R = (await import("@dimforge/rapier3d-compat")).default;
   await R.init();
   world = new R.World({ x: 0, y: GRAVITY, z: 0 });

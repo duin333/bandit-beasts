@@ -44,7 +44,10 @@ export interface Settings {
 }
 
 const KEY = "bb.settings";
-const isTouch = typeof matchMedia !== "undefined" && matchMedia("(pointer:coarse)").matches;
+export const isMobilePlatform =
+  (typeof matchMedia !== "undefined" && matchMedia("(pointer:coarse)").matches) ||
+  (typeof window !== "undefined" && Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()));
+const isTouch = isMobilePlatform;
 type Gfx = Pick<Settings, "renderScale" | "shadowQ" | "water" | "bloom" | "grading" | "rim" | "outline" | "particles" | "ambient" | "viewDist">;
 export const PRESETS: Record<Exclude<Quality, "custom">, Gfx> = {
   low:    { renderScale: 0.85, shadowQ: "off",    water: "simple",   bloom: false, grading: false, rim: false, outline: true,  particles: 0.5,  ambient: false, viewDist: 1.2 },
@@ -140,6 +143,8 @@ export function saveGfx(patch: Partial<Gfx>) {
   const match = (Object.keys(PRESETS) as Exclude<Quality, "custom">[]).find((k) => (Object.keys(PRESETS[k]) as (keyof Gfx)[]).every((f) => PRESETS[k][f] === next[f]));
   saveSettings({ ...patch, quality: match ?? "custom" });
 }
-export const SHADOW_SIZE: Record<ShadowQ, number> = { off: 0, low: 1024, medium: 2048, high: 4096 };
+export const SHADOW_SIZE: Record<ShadowQ, number> = isMobilePlatform
+  ? { off: 0, low: 512, medium: 1024, high: 2048 }
+  : { off: 0, low: 1024, medium: 2048, high: 4096 };
 
 if (typeof document !== "undefined") applyA11y();

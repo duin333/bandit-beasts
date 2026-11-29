@@ -9,7 +9,8 @@ import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
 import { animalParts, heads, props, loadSky, mapModels, loadMapModels } from "./assets";
-import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
+import { isMobilePlatform, onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
+import { haptic } from "../services/mobile";
 import { tr } from "../i18n/i18n";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
 import { hasModel, instantiate, playAnim, playClip, type ModelInstance } from "./models";
@@ -117,9 +118,9 @@ export class GameScene {
   latest: Snapshot | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2 });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 1.5, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.25 : 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, isMobilePlatform ? 1.25 : 2));
     this.renderer.info.autoReset = false;
     // Mất ngữ cảnh WebGL (đổi app trên điện thoại, GPU reset): dừng vẽ rồi tự hồi phục khi trình duyệt trả lại
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.ctxLost = true; document.dispatchEvent(new CustomEvent("bb:ctx", { detail: "lost" })); });
@@ -131,7 +132,7 @@ export class GameScene {
     });
     this.timer = this.renderer.getContext().getExtension("EXT_disjoint_timer_query_webgl2") as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = settings.shadowQ === "low" || matchMedia("(pointer:coarse)").matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // R6: mobile/low dùng PCF thường (rẻ hơn)
+    this.renderer.shadowMap.type = settings.shadowQ === "low" || isMobilePlatform ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // R6: mobile/low dùng PCF thường (rẻ hơn)
     this.scene.background = new THREE.Color("#f6a46b");
     this.scene.fog = new THREE.FogExp2("#f6a46b", this.fogTarget);
 
@@ -140,8 +141,8 @@ export class GameScene {
     const sun = new THREE.DirectionalLight("#fff2de", 2.3);
     sun.position.set(30, 50, 20);
     sun.castShadow = true;
-    const coarse = matchMedia("(pointer:coarse)").matches;
-    const shadowRes = coarse ? 1024 : 2048;
+    const coarse = isMobilePlatform;
+    const shadowRes = coarse ? 512 : 2048;
     sun.shadow.mapSize.set(shadowRes, shadowRes);
     sun.shadow.bias = 0;
     sun.shadow.normalBias = Math.min(0.08, (56 / shadowRes) * 2);
@@ -1321,6 +1322,7 @@ export class GameScene {
           if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.55);
           if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 70 : 50);
           sfx.hit(vol);
+      if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
           sfx.pop(vol * 0.65);
         } else if (wk === "shovel") {
           this.spawnSkillWave([f.p[0], f.p[1] - 0.4, f.p[2]], "#f59e0b", 0.3, 2.4, 0.38, { vy: 3.8, tube: 0.11 });
@@ -1345,6 +1347,7 @@ export class GameScene {
           if (!settings.reduceMotion && (mine || this.near(f.p, 8))) this.hitStopUntil = performance.now() + (mine ? 75 : 50);
           sfx.pop(vol * 1.1);
           sfx.hit(vol);
+      if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
         } else {
           // Đánh tay thường: tia sáng nhỏ gọn, khác biệt rõ so với vũ khí cận chiến
           v.burst(f.p, "#ffffff", 9, 4.5, { up: 2, life: 0.3 });
@@ -1352,6 +1355,7 @@ export class GameScene {
           if (mine && !settings.reduceMotion) this.vfx.shake = Math.max(this.vfx.shake, 0.3);
           if (!settings.reduceMotion && (mine || this.near(f.p, 7))) this.hitStopUntil = performance.now() + (mine ? 50 : 38);
           sfx.hit(vol);
+      if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
         }
         break;
       }
@@ -1520,6 +1524,7 @@ export class GameScene {
       this.vfx.burst([at[0], at[1] - 0.5, at[2]], "#ffffff", 16, 5, { up: 4, life: 0.45, size: 1.0 });
       if (!settings.reduceMotion && (mine || d < 12)) this.vfx.shake = Math.max(this.vfx.shake, mine ? 0.65 : 0.35);
       sfx.hit(vol);
+      if (vol > 0.45) haptic(vol > 0.8 ? "medium" : "light");
     } else if (sk.kind === "roar") {
       const rad = sk.radius ?? 4.8;
       this.spawnSkillWave([at[0], at[1] + 0.15, at[2]], col, 0.4, rad, 0.5, { tube: 0.1 });
@@ -1864,8 +1869,9 @@ export class GameScene {
 
   /** Áp preset đồ hoạ + bóng + độ phân giải động từ Cài đặt */
   applyQuality() {
-    const coarse = matchMedia("(pointer:coarse)").matches;
-    this.basePR = Math.max(0.5, Math.min(devicePixelRatio, coarse ? 1.25 : 2) * settings.renderScale);
+    const coarse = isMobilePlatform;
+    const maxPR = coarse ? 1.5 : 2;
+    this.basePR = Math.max(0.5, Math.min(maxPR, Math.min(devicePixelRatio, coarse ? 1.25 : 2) * settings.renderScale));
     this.curPR = Math.min(this.curPR || this.basePR, this.basePR);
     if (!settings.dynamicRes) this.curPR = this.basePR;
     this.renderer.setPixelRatio(this.curPR);

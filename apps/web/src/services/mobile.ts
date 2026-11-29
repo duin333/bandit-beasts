@@ -1,8 +1,20 @@
-// Hỗ trợ PWA (iOS Safari Standalone + Android Chrome Install) và runtime native Android (Capacitor).
+// Hỗ trợ PWA (iOS Safari Standalone + Android Chrome Install) và runtime native Android/iOS (Capacitor).
+import { App } from "@capacitor/app";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
+import { Network } from "@capacitor/network";
+import { ScreenOrientation } from "@capacitor/screen-orientation";
+import { SplashScreen } from "@capacitor/splash-screen";
+import { StatusBar, Style } from "@capacitor/status-bar";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+export interface MobileLifecycleHooks {
+  onPause?: () => void;
+  onResume?: () => void;
+  onReconnect?: () => void;
 }
 
 const DISMISS_KEY = "bb.pwa.dismissed";
@@ -34,6 +46,38 @@ export function isNativeApp(): boolean {
   return !!cap?.isNativePlatform?.();
 }
 
+export function getNativePlatform(): "android" | "ios" | "web" {
+  const cap = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor;
+  const p = cap?.getPlatform?.();
+  if (p === "android" || p === "ios") return p;
+  return "web";
+}
+
+/** Rung phản hồi Haptics trên Android/iOS native (bỏ qua an toàn trên Web desktop) */
+export function haptic(kind: "light" | "medium" | "heavy" | "success" = "light") {
+  if (!isNativeApp()) return;
+  if (kind === "success") {
+    void Haptics.notification({ type: NotificationType.Success }).catch(() => {});
+    return;
+  }
+  const style = kind === "heavy" ? ImpactStyle.Heavy : kind === "medium" ? ImpactStyle.Medium : ImpactStyle.Light;
+  void Haptics.impact({ style }).catch(() => {});
+}
+
+/** Ẩn SplashScreen native sau khi WebGL sẵn sàng */
+export function hideSplash() {
+  if (!isNativeApp()) return;
+  void SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {});
+}
+
+/** Đăng ký lắng nghe Deep Link / Universal Link (banditbeasts://...) trên Android & iOS */
+export function onNativeAppUrl(cb: (url: string) => void) {
+  if (!isNativeApp()) return;
+  void App.addListener("appUrlOpen", (ev) => {
+    if (ev?.url) cb(ev.url);
+  });
+}
+
 export function isStandalonePwa(): boolean {
   return (
     isNativeApp() ||
@@ -43,23 +87,39 @@ export function isStandalonePwa(): boolean {
   );
 }
 
-/** Khởi tạo trải nghiệm Mobile: banner cài PWA (iOS/Android), khóa hướng ngang & nút Back trên Android APK */
-export function initMobileRuntime(onBack: () => void) {
-  // 1. Native Android (Capacitor): ẩn StatusBar, khóa ngang, xử lý nút Back vật lý
+/** Khởi tạo trải nghiệm Mobile: banner cài PWA (iOS/Android), khóa hướng ngang, Lifecycle & nút Back trên Android/iOS native */
+export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycleHooks) {
+  // Chặn cử chỉ vuốt cạnh trái/phải gây swipe-back vô tình trên iOS WKWebView khi kéo joystick
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      if ((t.clientX < 24 || t.clientX > window.innerWidth - 24) && !(e.target as HTMLElement)?.closest("input, textarea")) {
+        e.preventDefault();
+      }
+    },
+    { passive: false },
+  );
+
+  // 1. Native Android/iOS (Capacitor): ẩn StatusBar, khóa ngang, Lifecycle pause/resume & reconnect
   if (isNativeApp()) {
-    const plugins = (window as unknown as {
-      Capacitor?: {
-        Plugins?: {
-          StatusBar?: { hide?: () => Promise<void>; setOverlaysWebView?: (o: { overlay: boolean }) => Promise<void> };
-          ScreenOrientation?: { lock?: (o: { orientation: string }) => Promise<void> };
-          App?: { addListener?: (ev: string, cb: () => void) => void };
-        };
-      };
-    }).Capacitor?.Plugins;
-    void plugins?.StatusBar?.setOverlaysWebView?.({ overlay: true }).catch(() => {});
-    void plugins?.StatusBar?.hide?.().catch(() => {});
-    void plugins?.ScreenOrientation?.lock?.({ orientation: "landscape" }).catch(() => {});
-    plugins?.App?.addListener?.("backButton", onBack);
+    void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+    void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    void StatusBar.hide().catch(() => {});
+    void ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {});
+    void App.addListener("backButton", onBack);
+    void App.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) {
+        lifecycle?.onResume?.();
+        lifecycle?.onReconnect?.();
+      } else {
+        lifecycle?.onPause?.();
+      }
+    });
+    void Network.addListener("networkStatusChange", ({ connected }) => {
+      if (connected) lifecycle?.onReconnect?.();
+    });
     return;
   }
 

@@ -30,8 +30,21 @@
 body.ui-mobile {
   font-size: 13px;
   overscroll-behavior: none;
+  touch-action: manipulation;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+body.ui-mobile #c,
+body.ui-mobile #touch {
+  touch-action: none;
+}
+body.ui-mobile #hud {
+  padding-top: max(6px, env(safe-area-inset-top));
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
 
 body.ui-mobile button {

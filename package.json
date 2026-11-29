@@ -13,7 +13,10 @@
     "typecheck": "npm run typecheck -w @bb/server && npm run typecheck -w @bb/web",
     "test": "npm test -w @bb/server",
     "test:chain": "bash scripts/test-localnet.sh",
-    "mobile:sync": "npm run build && npx --workspace=@bb/web cap sync android",
-    "android:apk": "npm run mobile:sync && cd apps/web/android && ./gradlew assembleDebug"
+    "mobile:sync": "npm run build && cd apps/web && npx cap sync",
+    "mobile:android": "npm run build && cd apps/web && npx cap sync android",
+    "mobile:ios": "npm run build && cd apps/web && npx cap sync ios",
+    "mobile:assets": "node scripts/compress-mobile-assets.mjs",
+    "android:apk": "npm run mobile:android && cd apps/web/android && ./gradlew assembleDebug"
   }
 }

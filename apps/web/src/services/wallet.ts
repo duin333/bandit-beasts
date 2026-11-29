@@ -2,6 +2,7 @@
 // Chỉ được gọi khi profile cho phép (server vẫn kiểm tra lại).
 import bs58 from "bs58";
 import { quadraticCost } from "@bb/shared";
+import { getNativePlatform, onNativeAppUrl } from "./mobile";
 
 interface Provider {
   isPhantom?: boolean;
@@ -36,8 +37,167 @@ export interface WalletOption {
 const WALLET_KEY = "bb.walletId";
 const WALLET_NAME_KEY = "bb.walletName";
 const WALLET_ADDR_KEY = "bb.wallet";
+const MWA_AUTH_KEY = "bb.mwaAuth";
+const APP_IDENTITY = {
+  name: "Bandit Beasts",
+  uri: "https://bandit-beasts.vercel.app",
+  icon: "favicon.ico",
+};
 let activeProvider: Provider | null = null;
 let activeWalletName: string | null = (() => { try { return localStorage.getItem(WALLET_NAME_KEY); } catch { return null; } })();
+
+function b64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Provider Android native (Solana Mobile Seeker / Phantom / Solflare / Seed Vault) qua Mobile Wallet Adapter */
+function createMwaProvider(): Provider {
+  let pubkeyBytes: Uint8Array | null = null;
+  let addrB64: string | null = null;
+  let authToken: string | null = (() => { try { return localStorage.getItem(MWA_AUTH_KEY); } catch { return null; } })();
+
+  const makePk = (bytes: Uint8Array) => ({
+    toBytes: () => bytes,
+    toString: () => bs58.encode(bytes),
+  });
+
+  const provider: Provider = {
+    get publicKey() {
+      return pubkeyBytes ? makePk(pubkeyBytes) : undefined;
+    },
+    async connect() {
+      const { transact } = await import("@solana-mobile/mobile-wallet-adapter-protocol-web3js");
+      const res = await transact(async (wallet) => {
+        const auth = authToken
+          ? await wallet.reauthorize({ auth_token: authToken, identity: APP_IDENTITY }).catch(() =>
+              wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY }),
+            )
+          : await wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY });
+        return auth;
+      });
+      authToken = res.auth_token;
+      addrB64 = res.accounts[0]?.address ?? null;
+      if (!addrB64) throw new Error("Không nhận được địa chỉ từ Solana Mobile Wallet");
+      pubkeyBytes = b64ToBytes(addrB64);
+      if (authToken) try { localStorage.setItem(MWA_AUTH_KEY, authToken); } catch { /* bỏ qua */ }
+      return { publicKey: makePk(pubkeyBytes) };
+    },
+    async disconnect() {
+      pubkeyBytes = null;
+      addrB64 = null;
+      authToken = null;
+      try { localStorage.removeItem(MWA_AUTH_KEY); } catch { /* bỏ qua */ }
+    },
+    async signMessage(msg: Uint8Array) {
+      const { transact } = await import("@solana-mobile/mobile-wallet-adapter-protocol-web3js");
+      const sigs = await transact(async (wallet) => {
+        const auth = authToken
+          ? await wallet.reauthorize({ auth_token: authToken, identity: APP_IDENTITY }).catch(() =>
+              wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY }),
+            )
+          : await wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY });
+        authToken = auth.auth_token;
+        addrB64 = auth.accounts[0]?.address ?? addrB64;
+        if (!addrB64) throw new Error("Chưa ủy quyền địa chỉ ví MWA");
+        return wallet.signMessages({ addresses: [addrB64], payloads: [msg] });
+      });
+      return sigs[0];
+    },
+    async signAndSendTransaction(tx: unknown) {
+      const { transact } = await import("@solana-mobile/mobile-wallet-adapter-protocol-web3js");
+      const sigs = await transact(async (wallet) => {
+        const auth = authToken
+          ? await wallet.reauthorize({ auth_token: authToken, identity: APP_IDENTITY }).catch(() =>
+              wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY }),
+            )
+          : await wallet.authorize({ cluster: "devnet", identity: APP_IDENTITY });
+        authToken = auth.auth_token;
+        return wallet.signAndSendTransactions({ transactions: [tx as never] });
+      });
+      return { signature: sigs[0] };
+    },
+  };
+  return provider;
+}
+
+// Cầu nối Deep Link / Universal Link cho ví Solana trên iOS native (Phantom / Solflare)
+let pendingIosCallback: ((url: URL) => void) | null = null;
+let iosListenerAttached = false;
+
+function ensureIosDeepLinkListener() {
+  if (iosListenerAttached) return;
+  iosListenerAttached = true;
+  onNativeAppUrl((rawUrl) => {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === "banditbeasts:" && pendingIosCallback) {
+        const cb = pendingIosCallback;
+        pendingIosCallback = null;
+        cb(parsed);
+      }
+    } catch { /* bỏ qua URL không hợp lệ */ }
+  });
+}
+
+function createIosDeepLinkProvider(kind: "phantom" | "solflare"): Provider {
+  const base = kind === "phantom" ? "https://phantom.app/ul/v1" : "https://solflare.com/ul/v1";
+  const redirect = encodeURIComponent("banditbeasts://wallet-callback");
+  const appUrl = encodeURIComponent(APP_IDENTITY.uri);
+  let pubkeyStr: string | null = null;
+
+  const waitForCallback = (url: string, timeoutMs = 90_000): Promise<URL> => {
+    ensureIosDeepLinkListener();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (pendingIosCallback) pendingIosCallback = null;
+        reject(new Error(`Hết thời gian chờ phản hồi từ ${kind === "phantom" ? "Phantom" : "Solflare"}`));
+      }, timeoutMs);
+      pendingIosCallback = (parsed) => {
+        clearTimeout(timer);
+        if (parsed.searchParams.get("errorCode")) {
+          reject(new Error(parsed.searchParams.get("errorMessage") ?? "Người dùng đã hủy ký ví"));
+        } else {
+          resolve(parsed);
+        }
+      };
+      window.location.href = url;
+    });
+  };
+
+  return {
+    get publicKey() {
+      return pubkeyStr ? { toString: () => pubkeyStr!, toBytes: () => bs58.decode(pubkeyStr!) } : undefined;
+    },
+    async connect() {
+      const cb = await waitForCallback(`${base}/connect?app_url=${appUrl}&cluster=devnet&redirect_link=${redirect}`);
+      const pk = cb.searchParams.get("public_key") ?? cb.searchParams.get("phantom_encryption_public_key");
+      if (!pk) throw new Error(`Không nhận được public_key từ ${kind}`);
+      pubkeyStr = pk;
+      return { publicKey: { toString: () => pk } };
+    },
+    async disconnect() {
+      pubkeyStr = null;
+    },
+    async signMessage(msg: Uint8Array) {
+      const payload = encodeURIComponent(bs58.encode(msg));
+      const cb = await waitForCallback(`${base}/signMessage?app_url=${appUrl}&message=${payload}&redirect_link=${redirect}`);
+      const sig = cb.searchParams.get("signature");
+      if (!sig) throw new Error("Không nhận được chữ ký SIWS từ ví iOS");
+      return { signature: bs58.decode(sig) };
+    },
+    async signAndSendTransaction(tx: unknown) {
+      const serialized = (tx as { serialize?: (o?: unknown) => Uint8Array }).serialize?.({ requireAllSignatures: false });
+      const payload = encodeURIComponent(bs58.encode(serialized ?? new Uint8Array()));
+      const cb = await waitForCallback(`${base}/signAndSendTransaction?app_url=${appUrl}&transaction=${payload}&redirect_link=${redirect}`);
+      const sig = cb.searchParams.get("signature");
+      if (!sig) throw new Error("Không nhận được mã giao dịch từ ví iOS");
+      return { signature: sig };
+    },
+  };
+}
 
 export function getSavedWallet(): { address: string; token: string; walletId: string | null; name: string | null } | null {
   try {
@@ -74,6 +234,23 @@ export function listWallets(): WalletOption[] {
     { id: "okx", name: "OKX Wallet", installed: !!okx, url: "https://www.okx.com/web3", color: "#222222", provider: okx },
     { id: "coinbase", name: "Coinbase Wallet", installed: !!coinbase, url: "https://www.coinbase.com/wallet", color: "#0052ff", provider: coinbase },
   ];
+  // Native Android (Solana Mobile Seeker / MWA)
+  const nativePlatform = getNativePlatform();
+  if (nativePlatform === "android") {
+    opts.unshift({
+      id: "mwa",
+      name: "Solana Mobile Wallet (Seeker)",
+      installed: true,
+      url: "https://solanamobile.com/",
+      color: "#14f195",
+      provider: createMwaProvider(),
+    });
+  } else if (nativePlatform === "ios") {
+    opts.unshift(
+      { id: "ios-phantom", name: "Phantom (iOS)", installed: true, url: "https://phantom.app/", color: "#ab9ff2", provider: createIosDeepLinkProvider("phantom") },
+      { id: "ios-solflare", name: "Solflare (iOS)", installed: true, url: "https://solflare.com/", color: "#fc7227", provider: createIosDeepLinkProvider("solflare") },
+    );
+  }
   // Nếu có ví chuẩn window.solana khác chưa nằm trong danh sách trên
   if (w.solana && !opts.some((o) => o.provider === w.solana)) {
     opts.push({ id: "solana", name: "Ví Solana khác", installed: true, url: "https://solana.com/ecosystem/explore?categories=wallet", color: "#14f195", provider: w.solana });
@@ -210,6 +387,23 @@ export async function payWithMemo(treasury: string, lamports: number, memo: stri
 
 export const explorerUrl = (kind: "address" | "tx", id: string, cluster: string) =>
   cluster.startsWith("http") ? `https://explorer.solana.com/${kind}/${id}?cluster=custom&customUrl=${encodeURIComponent(cluster)}` : `https://explorer.solana.com/${kind}/${id}?cluster=${cluster}`;
+
+/** Self-hosted Actions client; signing is always delegated to the user's wallet. */
+export async function runSolanaAction(endpoint: string): Promise<string> {
+  const url = new URL(endpoint);
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) throw new Error("Thanh toán cần đường dẫn HTTPS");
+  if (url.username || url.password) throw new Error("Đường dẫn thanh toán không hợp lệ");
+  const provider = await ensureConnectedProvider();
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", redirect: "error", signal: AbortSignal.timeout(10000), body: JSON.stringify({ account: provider.publicKey!.toString() }) });
+  const body = await res.json() as { transaction?: string; message?: string };
+  if (!res.ok) throw new Error(body.message ?? "Không tạo được giao dịch");
+  if (typeof body.transaction !== "string" || body.transaction.length > 8192) throw new Error("Giao dịch không hợp lệ");
+  const { Transaction, PublicKey } = await web3();
+  const tx = Transaction.from(Uint8Array.from(atob(body.transaction), c => c.charCodeAt(0)));
+  if (!tx.feePayer?.equals(new PublicKey(provider.publicKey!.toString()))) throw new Error("Ví ký giao dịch không khớp");
+  const result = await provider.signAndSendTransaction(tx);
+  return result.signature;
+}
 
 /** Nút "Nhận SOL devnet" cho giám khảo */
 export async function airdropDevnet(pubkey: string) {
