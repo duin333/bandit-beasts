@@ -305,6 +305,7 @@ CREATE TABLE IF NOT EXISTS player_nft_items (
 );
 
 CREATE INDEX IF NOT EXISTS idx_nft_items_owner ON player_nft_items(player_id, acquired_at DESC);
+CREATE INDEX IF NOT EXISTS idx_nft_items_mint ON player_nft_items(mint_address) WHERE mint_address IS NOT NULL;
 
 -- 22. Bộ đếm serial tuần tự theo (item_id, season_id)
 CREATE TABLE IF NOT EXISTS item_serial_counters (
@@ -371,12 +372,17 @@ CREATE TABLE IF NOT EXISTS market_listings (
   bid_count             INTEGER NOT NULL DEFAULT 0,
   status                TEXT NOT NULL DEFAULT 'active',        -- active | sold | cancelled | expired
   ends_at               INTEGER,                               -- Unix ms (chỉ dùng cho auction)
+  original_ends_at      INTEGER,                               -- Unix ms gốc khi mở đấu giá (trần Anti-Snipe +600s)
+  tx_sig                TEXT,                                  -- Chữ ký giao dịch Solana on-chain
+  settled_tx_sig        TEXT,                                  -- Chữ ký giao dịch đóng/chốt listing
+  listing_pda           TEXT,                                  -- PDA Listing trên program bb_market
   created_at            INTEGER NOT NULL,
   settled_at            INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_market_active ON market_listings(status, rarity, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_market_active_instance ON market_listings(instance_id) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS idx_market_listings_mint ON market_listings(mint_address) WHERE mint_address IS NOT NULL;
 
 -- 21. Lịch sử đặt giá đấu giá P2P
 CREATE TABLE IF NOT EXISTS market_bids (
@@ -391,4 +397,118 @@ CREATE TABLE IF NOT EXISTS market_bids (
 );
 
 CREATE INDEX IF NOT EXISTS idx_market_bids_listing ON market_bids(listing_id, bid_lamports DESC);
+CREATE INDEX IF NOT EXISTS idx_market_bids_tx ON market_bids(tx_sig) WHERE tx_sig IS NOT NULL;
+
+-- 26. Lịch sử giao dịch Chợ Solana đã chốt (Mua ngay / Đấu giá / Offer)
+CREATE TABLE IF NOT EXISTS market_trades (
+  trade_id         TEXT PRIMARY KEY,
+  item_id          TEXT NOT NULL,
+  instance_id      TEXT NOT NULL,
+  serial_no        INTEGER,
+  seller_wallet    TEXT NOT NULL,
+  buyer_wallet     TEXT NOT NULL,
+  price_lamports   INTEGER NOT NULL,
+  seller_net       INTEGER NOT NULL DEFAULT 0,
+  platform_fee     INTEGER NOT NULL,
+  affiliate_fee    INTEGER NOT NULL DEFAULT 0,
+  affiliate_wallet TEXT,
+  kind             TEXT NOT NULL DEFAULT 'fixed' CHECK(kind IN ('fixed','auction','offer')),
+  tx_sig           TEXT,
+  settled_at       INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_market_trades_item ON market_trades(item_id, settled_at DESC);
+CREATE INDEX IF NOT EXISTS idx_market_trades_settled ON market_trades(settled_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_market_trades_tx ON market_trades(tx_sig) WHERE tx_sig IS NOT NULL;
+
+-- 27. Offer trực tiếp cho vật phẩm (đang rao hoặc chưa rao)
+CREATE TABLE IF NOT EXISTS market_offers (
+  offer_id         TEXT PRIMARY KEY,
+  instance_id      TEXT NOT NULL,
+  item_id          TEXT NOT NULL,
+  mint_address     TEXT,
+  buyer_id         TEXT NOT NULL,
+  buyer_wallet     TEXT NOT NULL,
+  buyer_name       TEXT NOT NULL DEFAULT 'Player',
+  seller_wallet    TEXT,
+  price_lamports   INTEGER NOT NULL,
+  affiliate_wallet TEXT,
+  status           TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','accepted','cancelled','expired')),
+  tx_sig           TEXT,
+  settled_tx_sig   TEXT,
+  offer_pda        TEXT,
+  expires_at       INTEGER NOT NULL,
+  created_at       INTEGER NOT NULL,
+  settled_at       INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_market_offers_instance ON market_offers(instance_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_market_offers_buyer ON market_offers(buyer_wallet, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_market_offers_expires ON market_offers(status, expires_at);
+
+-- 28. Con trỏ & trạng thái phục hồi Indexer sự kiện bb-market
+CREATE TABLE IF NOT EXISTS market_indexer_state (
+  program_id     TEXT PRIMARY KEY,
+  last_signature TEXT,
+  last_slot      INTEGER NOT NULL DEFAULT 0,
+  updated_at     INTEGER NOT NULL
+);
+
+-- 30. Lịch sử chữ ký giao dịch bb-market đã index (chống phát lại txSig qua các vòng đời PDA)
+CREATE TABLE IF NOT EXISTS market_indexed_txs (
+  tx_sig     TEXT PRIMARY KEY,
+  indexed_at INTEGER NOT NULL
+);
+
+-- 29. Lưu bền Top VIP Donors theo Creator qua các phòng chơi
+CREATE TABLE IF NOT EXISTS session_donors (
+  creator_wallet TEXT NOT NULL,
+  donor_key      TEXT NOT NULL,
+  donor_name     TEXT NOT NULL,
+  platform       TEXT NOT NULL CHECK(platform IN ('tiktok','twitch','solana')),
+  donor_wallet   TEXT,
+  total_usd      REAL NOT NULL DEFAULT 0,
+  updated_at     INTEGER NOT NULL,
+  PRIMARY KEY (creator_wallet, donor_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_session_donors_top ON session_donors(creator_wallet, total_usd DESC, updated_at DESC);
+
+-- Creator revenue. A direct on-chain payment is revenue, but never a second withdrawable credit.
+CREATE TABLE IF NOT EXISTS creator_profiles (
+  wallet TEXT PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  policy_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS referral_bindings (
+  user_key TEXT PRIMARY KEY,
+  creator_code TEXT NOT NULL REFERENCES creator_profiles(code),
+  bound_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_referral_creator ON referral_bindings(creator_code, expires_at);
+CREATE TABLE IF NOT EXISTS creator_ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  creator_wallet TEXT NOT NULL REFERENCES creator_profiles(wallet),
+  source TEXT NOT NULL CHECK(source IN ('donate','market_affiliate','key_affiliate','withdraw','withdraw_refund')),
+  amount_lamports INTEGER NOT NULL,
+  ref_id TEXT UNIQUE NOT NULL,
+  settled_onchain INTEGER NOT NULL DEFAULT 0 CHECK(settled_onchain IN (0,1)),
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_creator_ledger_wallet ON creator_ledger(creator_wallet, created_at DESC);
+CREATE TABLE IF NOT EXISTS creator_withdrawals (
+  id TEXT PRIMARY KEY,
+  wallet TEXT NOT NULL REFERENCES creator_profiles(wallet),
+  amount_lamports INTEGER NOT NULL CHECK(amount_lamports >= 10000000),
+  status TEXT NOT NULL CHECK(status IN ('reserved','prepared','submitted','confirmed','failed')),
+  signature TEXT UNIQUE,
+  signed_tx TEXT,
+  last_valid_block_height INTEGER,
+  error TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_creator_withdrawal_pending ON creator_withdrawals(status, created_at);
 

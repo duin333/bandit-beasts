@@ -4,11 +4,12 @@ import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { generateSigner, keypairIdentity, publicKey, type Umi } from "@metaplex-foundation/umi";
 import { create, fetchAsset, mplCore } from "@metaplex-foundation/mpl-core";
 import bs58 from "bs58";
-import { ITEM_BY_ID, RARITY_META, SKINS, type SkinId } from "@bb/shared";
+import { ITEM_BY_ID, MARKET_FEES, RARITY_META, SEASON_ID, SKINS, itemMaxSupply, type SkinId } from "@bb/shared";
 import { chain } from "./chain.js";
+import { ensureAssetRegisteredOnchain, fetchMarketConfig, marketChainEnabled } from "./market.js";
 import { RPC_URL, rpc } from "./solana.js";
 
-const PUBLIC_URL = () => process.env.PUBLIC_URL ?? "http://localhost:2567";
+const PUBLIC_URL = () => (process.env.PUBLIC_URL ?? "http://localhost:2567").replace(/\/+$/, "");
 
 let umi: Umi | null = null;
 function getUmi(): Umi | null {
@@ -63,22 +64,42 @@ export async function mintSkin(owner: string, skin: SkinId): Promise<Minted | nu
   }
 }
 
-/** Vật phẩm độc quyền rớt từ rương: chuyển nhượng được, royalty 5% cho kho bạc */
-export async function mintLootItemNft(owner: string, itemId: string, instanceId: string): Promise<Minted | null> {
+/** Loot royalty metadata matches the market's total 3.5% fee; it is not an additional surcharge. */
+export async function mintLootItemNft(
+  owner: string,
+  itemId: string,
+  instanceId: string,
+  opts?: { serialNo?: number | null; maxSupply?: number | null; seasonId?: string },
+): Promise<Minted | null> {
   const def = ITEM_BY_ID[itemId];
   const u = getUmi();
   if (!u || !def) return null;
   try {
     const asset = generateSigner(u);
     const royaltyTo = process.env.TREASURY_PUBKEY ?? u.identity.publicKey.toString();
+    const cfg = marketChainEnabled() ? await fetchMarketConfig() : null;
+    const base = cfg?.metadataBase ? cfg.metadataBase.replace(/\/+$/, "") : PUBLIC_URL();
     const res = await create(u, {
       asset,
       owner: publicKey(owner),
       name: `Bandit Beasts – ${def.name}`,
-      uri: `${PUBLIC_URL()}/meta/loot/${itemId}.json?inst=${encodeURIComponent(instanceId)}`,
-      plugins: [{ type: "Royalties", basisPoints: 500, creators: [{ address: publicKey(royaltyTo), percentage: 100 }], ruleSet: { type: "None" } }],
+      uri: `${base}/meta/loot/${itemId}.json?inst=${encodeURIComponent(instanceId)}`,
+      plugins: [{ type: "Royalties", basisPoints: MARKET_FEES.totalFeeBps, creators: [{ address: publicKey(royaltyTo), percentage: 100 }], ruleSet: { type: "None" } }],
     }).sendAndConfirm(u);
-    return { asset: asset.publicKey.toString(), signature: bs58.encode(res.signature) };
+    const assetAddr = asset.publicKey.toString();
+    if (marketChainEnabled()) {
+      const regSig = await ensureAssetRegisteredOnchain({
+        asset: assetAddr,
+        itemId,
+        instanceId,
+        rarity: def.rarity,
+        serialNo: opts?.serialNo ?? 1,
+        maxSupply: opts?.maxSupply ?? itemMaxSupply(def) ?? 0,
+        seasonId: opts?.seasonId ?? SEASON_ID,
+      });
+      if (!regSig) console.warn(`[nft] register_asset cảnh báo cho ${instanceId} (${assetAddr})`);
+    }
+    return { asset: assetAddr, signature: bs58.encode(res.signature) };
   } catch (e) {
     console.warn("[nft] mint loot lỗi:", (e as Error).message);
     return null;

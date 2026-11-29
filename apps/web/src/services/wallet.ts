@@ -450,3 +450,116 @@ export async function donateOnchain(o: { program: string; treasury: string; host
   await conn.confirmTransaction(signature, "confirmed");
   return signature;
 }
+
+/** Giao dịch Chợ on-chain (`bb-market` Anchor): mua ngay, đặt giá đấu giá, hủy niêm yết, gửi/chấp nhận/hủy Offer */
+async function sendMarketTx(
+  build: (ctx: {
+    signer: import("@solana/web3.js").PublicKey;
+    programId: import("@solana/web3.js").PublicKey;
+    config: import("@solana/web3.js").PublicKey;
+    coreProgram: import("@solana/web3.js").PublicKey;
+    systemProgram: import("@solana/web3.js").PublicKey;
+    PublicKey: typeof import("@solana/web3.js").PublicKey;
+    marketPda: typeof import("@bb/shared/src/bbmarket.ts").marketPda;
+    marketInstruction: typeof import("@bb/shared/src/bbmarket.ts").marketInstruction;
+  }) => import("@solana/web3.js").TransactionInstruction,
+): Promise<string> {
+  const { Connection, PublicKey, SystemProgram, Transaction } = await web3();
+  const { BB_MARKET_PROGRAM_ID, CORE_PROGRAM_ID, marketInstruction, marketPda } = await import("@bb/shared/src/bbmarket.ts");
+  const p = await ensureConnectedProvider();
+  const signer = new PublicKey(p.publicKey!.toString());
+  const conn = new Connection(rpcUrl(), "confirmed");
+  const programId = BB_MARKET_PROGRAM_ID;
+  const config = marketPda(programId, "config");
+  const ix = build({ signer, programId, config, coreProgram: CORE_PROGRAM_ID, systemProgram: SystemProgram.programId, PublicKey, marketPda, marketInstruction });
+  const tx = new Transaction().add(ix);
+  tx.feePayer = signer;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  const { signature } = await p.signAndSendTransaction(tx);
+  await conn.confirmTransaction(signature, "confirmed");
+  return signature;
+}
+
+export async function buyMarketOnchain(opts: { mintAddress: string; sellerWallet: string; treasury: string; affiliateWallet?: string | null }) {
+  return sendMarketTx(({ signer, programId, config, coreProgram, systemProgram, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    const seller = new PublicKey(opts.sellerWallet);
+    const treasury = new PublicKey(opts.treasury);
+    const affiliate = opts.affiliateWallet ? new PublicKey(opts.affiliateWallet) : treasury;
+    return marketInstruction(programId, { kind: "buy_now" }, {
+      config, buyer: signer, seller, asset,
+      assetState: marketPda(programId, "asset", asset),
+      listing: marketPda(programId, "listing", asset),
+      treasury, affiliate,
+      referral: marketPda(programId, "referral", signer),
+      coreProgram, systemProgram,
+    });
+  });
+}
+
+export async function bidMarketOnchain(opts: { mintAddress: string; amountLamports: number; previousBidderWallet?: string | null; affiliateWallet?: string | null }) {
+  return sendMarketTx(({ signer, programId, config, systemProgram, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    const previousBidder = opts.previousBidderWallet ? new PublicKey(opts.previousBidderWallet) : signer;
+    const affiliate = opts.affiliateWallet ? new PublicKey(opts.affiliateWallet) : signer;
+    return marketInstruction(programId, { kind: "place_bid", amount: BigInt(Math.round(opts.amountLamports)) }, {
+      config, bidder: signer, asset,
+      listing: marketPda(programId, "listing", asset),
+      previousBidder, affiliate,
+      referral: marketPda(programId, "referral", signer),
+      systemProgram,
+    });
+  });
+}
+
+export async function cancelListingOnchain(opts: { mintAddress: string }) {
+  return sendMarketTx(({ signer, programId, config, coreProgram, systemProgram, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    return marketInstruction(programId, { kind: "cancel_listing" }, {
+      config, seller: signer, asset,
+      assetState: marketPda(programId, "asset", asset),
+      listing: marketPda(programId, "listing", asset),
+      coreProgram, systemProgram,
+    });
+  });
+}
+
+export async function makeOfferOnchain(opts: { mintAddress: string; priceLamports: number; expiresAtSec: number; affiliateWallet?: string | null }) {
+  return sendMarketTx(({ signer, programId, config, systemProgram, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    const affiliate = opts.affiliateWallet ? new PublicKey(opts.affiliateWallet) : signer;
+    return marketInstruction(programId, { kind: "make_offer", price: BigInt(Math.round(opts.priceLamports)), expiresAt: opts.expiresAtSec }, {
+      config, buyer: signer, asset,
+      assetState: marketPda(programId, "asset", asset),
+      offer: marketPda(programId, "offer", asset, signer),
+      affiliate,
+      referral: marketPda(programId, "referral", signer),
+      systemProgram,
+    });
+  });
+}
+
+export async function acceptOfferOnchain(opts: { mintAddress: string; buyerWallet: string; treasury: string; affiliateWallet?: string | null }) {
+  return sendMarketTx(({ signer, programId, config, coreProgram, systemProgram, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    const buyer = new PublicKey(opts.buyerWallet);
+    const treasury = new PublicKey(opts.treasury);
+    const affiliate = opts.affiliateWallet ? new PublicKey(opts.affiliateWallet) : treasury;
+    return marketInstruction(programId, { kind: "accept_offer" }, {
+      config, seller: signer, buyer, asset,
+      assetState: marketPda(programId, "asset", asset),
+      offer: marketPda(programId, "offer", asset, buyer),
+      treasury, affiliate, coreProgram, systemProgram,
+    });
+  });
+}
+
+export async function cancelOfferOnchain(opts: { mintAddress: string }) {
+  return sendMarketTx(({ signer, programId, PublicKey, marketPda, marketInstruction }) => {
+    const asset = new PublicKey(opts.mintAddress);
+    return marketInstruction(programId, { kind: "cancel_offer" }, {
+      buyer: signer,
+      offer: marketPda(programId, "offer", asset, signer),
+    });
+  });
+}

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { STARTER_ANIMALS } from "@bb/shared";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 5;
 
 const SCHEMA_PATH = resolve(import.meta.dirname, "./schema.sql");
 export const SCHEMA_SQL = readFileSync(SCHEMA_PATH, "utf8");
@@ -27,6 +27,36 @@ export function applySchema(db: DatabaseSync) {
   for (const [col, sql] of migrations) {
     if (!cols.has(col)) db.exec(sql);
   }
+
+  const mktCols = new Set(
+    (db.prepare("PRAGMA table_info(market_listings)").all() as { name: string }[]).map((c) => c.name),
+  );
+  const mktMigrations: [string, string][] = [
+    ["original_ends_at", "ALTER TABLE market_listings ADD COLUMN original_ends_at INTEGER"],
+    ["tx_sig", "ALTER TABLE market_listings ADD COLUMN tx_sig TEXT"],
+    ["settled_tx_sig", "ALTER TABLE market_listings ADD COLUMN settled_tx_sig TEXT"],
+    ["listing_pda", "ALTER TABLE market_listings ADD COLUMN listing_pda TEXT"],
+  ];
+  for (const [col, sql] of mktMigrations) {
+    if (!mktCols.has(col)) db.exec(sql);
+  }
+  db.exec(
+    "UPDATE market_listings SET original_ends_at = ends_at WHERE original_ends_at IS NULL AND ends_at IS NOT NULL;",
+  );
+
+  const offerCols = new Set(
+    (db.prepare("PRAGMA table_info(market_offers)").all() as { name: string }[]).map((c) => c.name),
+  );
+  if (!offerCols.has("settled_tx_sig")) {
+    db.exec("ALTER TABLE market_offers ADD COLUMN settled_tx_sig TEXT");
+  }
+
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_market_listings_settled_tx ON market_listings(settled_tx_sig) WHERE settled_tx_sig IS NOT NULL;",
+  );
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_market_offers_settled_tx ON market_offers(settled_tx_sig) WHERE settled_tx_sig IS NOT NULL;",
+  );
 
   db.exec(
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_nft_items_serial ON player_nft_items(item_id, season_id, serial_no) WHERE serial_no IS NOT NULL;",
@@ -173,7 +203,7 @@ export function saveMatchRecord(db: DatabaseSync, m: SaveMatchInput) {
   }
 }
 
-/** Danh sách 25 bảng quan hệ chuẩn của dự án */
+/** Danh sách các bảng quan hệ chuẩn của dự án */
 export const RELATIONAL_TABLES = [
   "players",
   "player_stats",
@@ -196,6 +226,15 @@ export const RELATIONAL_TABLES = [
   "player_nft_items",
   "market_listings",
   "market_bids",
+  "market_trades",
+  "market_offers",
+  "market_indexer_state",
+  "market_indexed_txs",
+  "session_donors",
+  "creator_profiles",
+  "referral_bindings",
+  "creator_ledger",
+  "creator_withdrawals",
   "item_serial_counters",
   "player_crate_provenance",
   "stream_drops",

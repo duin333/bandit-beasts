@@ -8,7 +8,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "n
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { DONATE, ELO, ITEM_BY_ID, SOLANA_KEYS, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
+import { DONATE, ELO, ITEM_BY_ID, SEASON_ID, SOLANA_KEYS, itemMaxSupply, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, isFx, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./game/match.js";
 import { training, trainBots, stopTraining } from "./game/bot-training.js";
 import { fanKey, flushFan } from "./storage/fanstore.js";
@@ -16,15 +16,29 @@ import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
 import { replayPath, replayPending, sweepReplays } from "./game/replay.js";
 import { makeNonce, signToken, siwsMessage, verifySiws, verifyToken } from "./chain/siws.js";
 import { badgeMetadata, badgeSvg, listOwnedSkins, lootMetadata, markSkinVerified, mintLootItemNft, mintSkin, nftEnabled, skinMetadata, skinSvg, verifySkinOwnership } from "./chain/nft.js";
-import { cancelMarketListing, claimQuestKeyOnce, claimStreamDropAtomic, completeFixedBuy, createMarketListing, equipLootItem, getEquippedLootVisual, getInventory, getListing, getOwnedItem, getStreamDrop, grantAdminInventory, grantKey, listActiveMarket, lootOwnerKey, markLootMinted, mergeFidToWallet, openCrateAtomic, placeAuctionBid, spinLuckyWheelAtomic } from "./storage/lootstore.js";
+import { claimQuestKeyOnce, claimStreamDropAtomic, equipLootItem, getEquippedLootVisual, getInventory, getOwnedItem, getStreamDrop, grantAdminInventory, grantKey, lootOwnerKey, markLootMinted, mergeFidToWallet, openCrateAtomic, spinLuckyWheelAtomic } from "./storage/lootstore.js";
+import { acceptMarketOffer, cancelMarketListing, cancelMarketOffer, completeFixedBuy, createMarketListing, expireOffers, getListing, getMarketHistory, listActiveMarket, listDueAuctionsOnchain, listDueOffersOnchain, listOffersForWallet, makeMarketOffer, placeAuctionBid, settleExpiredAuctions } from "./storage/marketstore.js";
+import { bindReferralOnchain, expireOfferOnchain, marketChainEnabled, registerCreatorOnchain, settleAuctionOnchain, syncMarketCursor, verifyAndIndexMarketTx } from "./chain/market.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
 import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
 import { handleByteHttp } from "./byte/router.js";
 import type { Player } from "./game/match.js";
+import { EVENTS } from "@bb/shared";
+import { roomStreams, sweepRoomStreams, closeRoomStreams, handoffRoomStreams } from "./stream/rooms.js";
+import { bindReferral, creditRevenue, getAffiliate, getCreator, getCreatorData, mergeReferral, registerCreator, updateCreatorPolicy } from "./storage/creatorstore.js";
+import { DEFAULT_STREAMER_POLICY } from "@bb/shared";
 
 const PORT = Number(process.env.PORT ?? 2567);
 const matches = new Map<string, Match>();
+const policyHosts = new WeakMap<Match, string>();
+function syncCreatorPolicy(match: Match) {
+  const hostWallet = match.hostWallet(), owner = `${match.hostId}:${hostWallet ?? ""}`;
+  if (policyHosts.get(match) === owner) return;
+  policyHosts.set(match, owner);
+  match.crowd.director.setPolicy((hostWallet && getCreator(hostWallet)?.policy) || DEFAULT_STREAMER_POLICY);
+  match.broadcast({ t: "streamPolicy", policy: match.crowd.director.policy });
+}
 
 /** Chọn profile (mục 18A.3): ENV ép cứng > Geo-IP VN > mặc định hackathon_full */
 export function pickProfile(req: IncomingMessage): FeatureProfile {
@@ -113,6 +127,7 @@ const http = createServer(async (req, res) => {
   if (url.pathname === "/api/actions/donate") {
     const act = (code: number, body: unknown) => { res.writeHead(code, { "content-type": "application/json", ...actionsCors }); res.end(JSON.stringify(body)); };
     if (req.method === "OPTIONS") { res.writeHead(204, actionsCors); return res.end(); }
+    if (!profile.solana.enabled || !profile.shop.paid) return act(403, { code: "FEATURE_RESTRICTED_REGION", message: "Donate không khả dụng ở chế độ này" });
     const find = (c: string) => matches.get(c);
     const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
     const origin = `${req.headers["x-forwarded-proto"] ?? "http"}://${host}`;
@@ -258,6 +273,33 @@ const jsonOnce = (m: S2C): string => { let s = jsonCache.get(m); if (s === undef
 
 const ipConns = new Map<string, number>();
 const MAX_CONN_PER_IP = Number(process.env.MAX_CONN_PER_IP) || 24;
+const walletSends = new Map<string, Set<(m: S2C) => void>>();
+const marketWatchers = new Set<(m: S2C) => void>();
+function addWalletSend(w: string, fn: (m: S2C) => void) {
+  let set = walletSends.get(w);
+  if (!set) { set = new Set(); walletSends.set(w, set); }
+  set.add(fn);
+}
+function removeWalletSend(w: string | null, fn: (m: S2C) => void) {
+  if (!w) return;
+  const set = walletSends.get(w);
+  if (!set) return;
+  set.delete(fn);
+  if (set.size === 0) walletSends.delete(w);
+}
+function pushWalletInv(w: string | null | undefined) {
+  if (!w) return;
+  const set = walletSends.get(w);
+  if (!set || set.size === 0) return;
+  const invMsg: S2C = { t: "invState", ...getInventory(`w:${w}`) };
+  const offersMsg: S2C = { t: "marketOffers", offers: listOffersForWallet(w) };
+  for (const fn of set) { fn(invMsg); fn(offersMsg); }
+}
+function broadcastMarketState() {
+  if (marketWatchers.size === 0) return;
+  const msg: S2C = { t: "marketState", listings: listActiveMarket() };
+  for (const fn of marketWatchers) fn(msg);
+}
 wss.on("connection", (ws: WebSocket, req) => {
   let id = randomUUID().slice(0, 8);
   const ip = clientIp(req);
@@ -267,6 +309,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   const profile = pickProfile(req);
   let roomCode: string | null = null;
   let spectating = false;
+  let jsonOnly = false;
   let connFid: string | undefined; // mã ẩn danh của trình duyệt (Điểm Fan, Elo ẩn)
   let overlayOf: Match | null = null; // kết nối này là trang overlay OBS của phòng nào
   /** Phòng hiện tại của kết nối này (luôn tra lại theo mã để theo kịp trận kế tiếp trong phòng) */
@@ -304,6 +347,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   };
   /** Gắn ví + skin cho người chơi; skin chỉ nhận khi đọc chain thấy ví thật sự sở hữu asset */
   const attach = (p: Player, mm: Match, skin?: EquipSkin, cos?: { frame?: unknown; fx?: unknown; avatar?: unknown }) => {
+    jsonOnly = false;
     p.sendBin = sendBin;
     { const rk = eloKey(wallet ?? undefined, connFid); if (rk) mm.ratingKeys.set(p.id, rk); }
     p.resumeToken = randomBytes(12).toString("hex");
@@ -314,6 +358,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       p.avatar = typeof cos.avatar === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]{16,24000}$/.test(cos.avatar) ? cos.avatar : undefined;
     }
     if (wallet) p.wallet = wallet;
+    if (!mm.byteMode) syncCreatorPolicy(mm);
     {
       const owner = lootOwnerKey(wallet, connFid);
       p.equippedItem = owner ? getEquippedLootVisual(owner) : undefined;
@@ -334,8 +379,23 @@ wss.on("connection", (ws: WebSocket, req) => {
   const half = Number(process.env.NET_LAG_MS ?? 0) / 2;
   const later = (fn: () => void) => (half > 0 ? setTimeout(fn, half) : fn());
   const send = (m: S2C) => { const s = jsonOnce(m); later(() => ws.readyState === ws.OPEN && ws.send(s)); };
-  const sendBin = (b: Uint8Array) => later(() => ws.readyState === ws.OPEN && ws.send(b));
+  const sendBin = (b: Uint8Array) => { if (!jsonOnly) later(() => ws.readyState === ws.OPEN && ws.send(b)); };
   const err = (code: string, msg: string) => send({ t: "error", code, msg });
+  marketWatchers.add(send);
+  const creatorDashboard = () => {
+    if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+    const data = getCreatorData(wallet); if (!data) return err("CREATOR_NOT_REGISTERED", "Chưa đăng ký Creator");
+    let origin = "http://localhost:5173";
+    try { const url = new URL(process.env.PUBLIC_URL ?? String(req.headers.origin ?? `http://${req.headers.host}`)); if (["http:", "https:"].includes(url.protocol)) origin = url.origin; } catch { /* local fallback */ }
+    const shareUrl = new URL("/", origin); shareUrl.searchParams.set("ref", data.code);
+    const mm = cur(); let overlayUrl = "";
+    if (mm && mm.hostId === id && mm.hostWallet() === wallet && !spectating) {
+      const url = new URL("/overlay.html", origin); url.searchParams.set("code", mm.code); url.searchParams.set("key", mm.overlayKey); overlayUrl = url.href;
+    }
+    send({ t: "creatorDashboard", code: data.code, shareUrl: shareUrl.href, overlayUrl, balanceLamports: data.balanceLamports,
+      totalDonateLamports: data.totalDonateLamports, totalAffiliateLamports: data.totalAffiliateLamports,
+      activeReferrals: data.activeReferrals, topDonors: [], policy: data.policy });
+  };
   log(id, profile, "connect");
   send({ t: "welcome", id, profile, treasury: profile.solana.enabled ? process.env.TREASURY_PUBKEY ?? null : null, explorerCluster: process.env.SOLANA_CLUSTER ?? "devnet" });
 
@@ -456,6 +516,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
         if (mm.state === "ended") return err("MATCH_ENDED", "Trận đấu đã kết thúc");
         if (mm.visibility === "private" && !mm.byteMode && mm.ipKey !== ip) return err("PRIVATE", "Phòng private: chỉ xem được khi cùng mạng");
+        jsonOnly = m.remote === true;
         mm.spectators.set(id, send);
         mm.spectatorBin.set(id, sendBin);
         roomCode = mm.code;
@@ -551,6 +612,70 @@ wss.on("connection", (ws: WebSocket, req) => {
         })();
         break;
       }
+      case "streamConnect":
+      case "streamDisconnect": {
+        const mm = cur();
+        if (!mm || spectating || mm.hostId !== id || mm.byteMode || mm.state === "ended") return err("STREAM_DENIED", "Chỉ chủ phòng được thử tương tác stream");
+        if (m.platform !== "tiktok" && m.platform !== "twitch") return err("STREAM_INVALID", "Sự kiện không hợp lệ");
+        if (!mm.allow(id + ":stream-connect", 4, 10000)) return err("STREAM_RATE", "Hãy chờ trước khi thử tiếp");
+        const session = roomStreams(mm);
+        if (m.t === "streamDisconnect") void session.disconnect(m.platform);
+        else if (typeof m.handle !== "string" || m.handle.length > 32) return err("STREAM_INVALID", "Sự kiện không hợp lệ");
+        else void session.connect(m.platform, m.handle).catch(() => err("STREAM_INVALID", "Sự kiện không hợp lệ"));
+        break;
+      }
+      case "streamGetStatus": { const mm = cur(); if (mm) roomStreams(mm).replay(send); break; }
+      case "creatorRegisterCode": {
+        if (!wallet || !profile.wallet.siws) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        try {
+          const creator = registerCreator(wallet, String(m.code ?? ""));
+          if (marketChainEnabled() && profile.solana.enabled) void registerCreatorOnchain(wallet, creator.code);
+          const mm = cur();
+          if (mm && mm.hostId === id && !mm.byteMode) { mm.crowd.director.setPolicy(creator.policy); mm.broadcast({ t: "streamPolicy", policy: creator.policy }); }
+          creatorDashboard();
+        }
+        catch (e) {
+          const msg = (e as Error).message;
+          if (/3–16|3-16/.test(msg)) err("INVALID_CODE", "Mã Creator cần 3–16 ký tự A-Z, 0-9 hoặc _");
+          else if (/đã được dùng/i.test(msg)) err("CODE_TAKEN", "Mã Creator đã được dùng");
+          else err("CREATOR_INVALID", "Không thể đổi mã Creator đã đăng ký");
+        }
+        break;
+      }
+      case "creatorGetDashboard": { creatorDashboard(); break; }
+      case "creatorBindRef": {
+        const owner = lootOwnerKey(wallet, connFid); if (!owner) return err("NO_OWNER", "Không xác định được tài khoản");
+        if (typeof m.code !== "string" || !bindReferral(owner, m.code, Date.now(), m.renew === true)) return err("CREATOR_REF_INVALID", "Mã giới thiệu không hợp lệ hoặc là mã của bạn");
+        if (wallet && owner === `w:${wallet}` && marketChainEnabled() && profile.solana.enabled) {
+          const aff = getAffiliate(owner, wallet);
+          if (aff) void bindReferralOnchain(wallet, aff.wallet, aff.code);
+        }
+        send({ t: "creatorRefBound", code: m.code.trim().toUpperCase() }); break;
+      }
+      case "creatorUpdatePolicy": {
+        const mm = cur();
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
+        if (!mm || spectating || mm.hostId !== id || mm.hostWallet() !== wallet || mm.byteMode) return err("CREATOR_DENIED", "Chỉ chủ phòng được chỉnh chính sách stream");
+        if (!m.policy || typeof m.policy !== "object" || Array.isArray(m.policy)) return err("CREATOR_INVALID", "Chính sách không hợp lệ");
+        try {
+          const policy = updateCreatorPolicy(wallet, m.policy); mm.crowd.director.setPolicy(policy);
+          mm.broadcast({ t: "streamPolicy", policy }); creatorDashboard();
+        } catch (e) { err("CREATOR_INVALID", (e as Error).message); }
+        break;
+      }
+      case "streamTestTrigger": {
+        const mm = cur();
+        if (!mm || spectating || mm.hostId !== id || mm.byteMode || process.env.ENABLE_STREAM_SIMULATOR === "0") return err("STREAM_DENIED", "Chỉ chủ phòng được thử tương tác stream");
+        if (!mm.allow(id + ":stream-sim", 60, 5000)) return err("STREAM_RATE", "Hãy chờ trước khi thử tiếp");
+        if (m.preferredEvent && !Object.hasOwn(EVENTS, m.preferredEvent)) return err("STREAM_INVALID", "Sự kiện không hợp lệ");
+        const accepted = mm.crowd.director.enqueue({
+          eventId: `sim:${String(m.eventId ?? randomUUID()).slice(0, 100)}`, platform: m.platform,
+          action: m.action, preferredEvent: m.preferredEvent, senderName: m.senderName,
+          rawLabel: m.rawLabel, message: m.message, valueUsdEst: m.valueUsdEst, simulated: true,
+        });
+        if (!accepted) return err("STREAM_REJECTED", "Hàng đợi đầy, sự kiện trùng hoặc dữ liệu không hợp lệ");
+        break;
+      }
       case "hostCmd": {
         const mm = cur();
         if (!mm || spectating || mm.hostId !== id) return;
@@ -564,6 +689,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!mm || typeof m.key !== "string" || m.key !== mm.overlayKey) return err("OVERLAY_DENIED", "Sai mã phòng hoặc khoá overlay");
         if (overlayOf) overlayOf.overlays.delete(id);
         overlayOf = mm; mm.overlays.set(id, send); mm.crowd.joinOverlay(send);
+        roomStreams(mm).replay(send);
         break;
       }
       case "donateIntent": {
@@ -593,10 +719,17 @@ wss.on("connection", (ws: WebSocket, req) => {
         siws = null;
         if (!token) return err("SIWS_FAILED", "Chữ ký không hợp lệ");
         log(id, profile, `siws ok ${m.pubkey}`);
+        if (wallet && wallet !== m.pubkey) removeWalletSend(wallet, send);
         wallet = m.pubkey;
+        addWalletSend(wallet, send);
         const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
         if (fid) connFid = fid;
         const mergeRes = mergeFidToWallet(fid, wallet);
+        if (fid) mergeReferral(fid, wallet);
+        if (marketChainEnabled() && profile.solana.enabled) {
+          const aff = getAffiliate(`w:${wallet}`, wallet);
+          if (aff) void bindReferralOnchain(wallet, aff.wallet, aff.code);
+        }
         const wOwner = `w:${wallet}`;
         if (adminMode) grantAdminInventory(wOwner);
         const mmCur = cur();
@@ -607,12 +740,13 @@ wss.on("connection", (ws: WebSocket, req) => {
           if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin);
           mmCur?.broadcastLobby();
         }
-        send({ t: "siwsOk", pubkey: m.pubkey, token });
         if (profile.solana.enabled) void listOwnedSkins(m.pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); }); // X: đọc túi đồ on-chain (DAS)
         send({ t: "stats", stats: getStats(m.pubkey) });
         send({ t: "prog", ...getProgress(m.pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); } // đổi máy vẫn có đồ đã mua
         send({ t: "invState", ...getInventory(wOwner) });
+        send({ t: "marketOffers", offers: listOffersForWallet(wallet) });
+        send({ t: "siwsOk", pubkey: m.pubkey, token });
         if (mergeRes.merged) {
           send({ t: "toast", msg: "Đã gộp vật phẩm & rương từ phiên xem vào ví!", kind: "good" });
         }
@@ -623,10 +757,17 @@ wss.on("connection", (ws: WebSocket, req) => {
         const pubkey = verifyToken(String(m.token ?? ""));
         if (!pubkey) { err("SIWS_EXPIRED", "Phiên ví đã hết hạn, vui lòng kết nối lại ví"); break; }
         log(id, profile, `siws resume ${pubkey}`);
+        if (wallet && wallet !== pubkey) removeWalletSend(wallet, send);
         wallet = pubkey;
+        addWalletSend(wallet, send);
         const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
         if (fid) connFid = fid;
         const mergeRes = mergeFidToWallet(fid, wallet);
+        if (fid) mergeReferral(fid, wallet);
+        if (marketChainEnabled() && profile.solana.enabled) {
+          const aff = getAffiliate(`w:${wallet}`, wallet);
+          if (aff) void bindReferralOnchain(wallet, aff.wallet, aff.code);
+        }
         const wOwner = `w:${wallet}`;
         if (adminMode) grantAdminInventory(wOwner);
         const mmCur = cur();
@@ -637,12 +778,13 @@ wss.on("connection", (ws: WebSocket, req) => {
           if (pendingSkin && mmCur) applySkin(me, mmCur, pendingSkin);
           mmCur?.broadcastLobby();
         }
-        send({ t: "siwsOk", pubkey, token: signToken(pubkey) });
         if (profile.solana.enabled) void listOwnedSkins(pubkey).then((items) => { if (items.length) send({ t: "skinsOwned", items }); });
         send({ t: "stats", stats: getStats(pubkey) });
         send({ t: "prog", ...getProgress(pubkey) });
         for (const k of ownedBy(wallet)) { const [kind, cid] = k.split(":"); send({ t: "cosOwned", kind: kind as "frame" | "fx" | "emote", id: cid }); }
         send({ t: "invState", ...getInventory(wOwner) });
+        send({ t: "marketOffers", offers: listOffersForWallet(wallet) });
+        send({ t: "siwsOk", pubkey, token: signToken(pubkey) });
         if (mergeRes.merged) {
           send({ t: "toast", msg: "Đã gộp vật phẩm & rương từ phiên xem vào ví!", kind: "good" });
         }
@@ -701,12 +843,14 @@ wss.on("connection", (ws: WebSocket, req) => {
         const kdef = SOLANA_KEYS[m.rarity];
         if (!kdef) return err("INVALID_KEY", "Loại chìa khóa không hợp lệ");
         const sig = String(m.signature), nonce = String(m.nonce), buyer = wallet;
+        const affiliate = getAffiliate(`w:${buyer}`, buyer);
         if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký đã dùng — hãy thanh toán lại");
         void (async () => {
           const paid = await verifyPayment({ signature: sig, memo: keyBuyMemo(m.rarity, nonce), minLamports: kdef.lamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
           if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ"); }
           const owner = `w:${buyer}`;
           grantKey(owner, m.rarity, 1);
+          if (affiliate) creditRevenue({ creatorWallet: affiliate.wallet, source: "key_affiliate", amountLamports: Math.floor(kdef.lamports * 175 / 10000), refId: `key:${sig}`, settledOnchain: false });
           send({ t: "invState", ...getInventory(owner) });
           send({ t: "toast", msg: `Đã mua +1 ${kdef.name}!`, kind: "good" });
         })();
@@ -763,7 +907,13 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (item.mintAddress) return err("ALREADY_MINTED", "Vật phẩm này đã được Mint trên Solana rồi");
         const minter = wallet;
         void (async () => {
-          const r = await mintLootItemNft(minter, item.itemId, item.instanceId);
+          const def = ITEM_BY_ID[item.itemId];
+          const maxSupply = item.maxSupply ?? (def ? itemMaxSupply(def) : null) ?? 0;
+          const r = await mintLootItemNft(minter, item.itemId, item.instanceId, {
+            serialNo: item.serialNo,
+            maxSupply,
+            seasonId: item.seasonId ?? SEASON_ID,
+          });
           if (!r) return err("MINT_FAILED", "Mint NFT lên Solana Devnet thất bại (kiểm tra số dư SOL ví server)");
           markLootMinted(owner, item.instanceId, r.asset, r.signature);
           send({ t: "nftMinted", kind: "loot", instanceId: item.instanceId, ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
@@ -773,15 +923,55 @@ wss.on("connection", (ws: WebSocket, req) => {
       }
       case "getMarket": {
         send({ t: "marketState", listings: listActiveMarket() });
+        if (wallet) send({ t: "marketOffers", offers: listOffersForWallet(wallet) });
+        break;
+      }
+      case "marketCommitTx": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana trước");
+        const curWallet = wallet;
+        const txSig = String(m.txSig ?? "").trim();
+        void (async () => {
+          const r = await verifyAndIndexMarketTx(txSig);
+          if (!r.ok) return err("MARKET_TX_FAILED", r.error);
+          const mmCur = cur();
+          const me = mmCur?.players.get(id);
+          if (me) {
+            me.equippedItem = getEquippedLootVisual(`w:${curWallet}`);
+            mmCur?.broadcastLobby();
+          }
+          for (const w of new Set([curWallet, ...r.touchedWallets])) pushWalletInv(w);
+          broadcastMarketState();
+          send({ t: "toast", msg: "Đã đồng bộ giao dịch Chợ Solana!", kind: "good" });
+        })();
         break;
       }
       case "marketList": {
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để đăng bán / đấu giá");
-        const owner = `w:${wallet}`;
+        const curWallet = wallet;
+        const owner = `w:${curWallet}`;
+        const sellerName = String(m.sellerName || `${curWallet.slice(0, 4)}…${curWallet.slice(-4)}`);
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["ListingChanged"], { sellerNameHint: sellerName });
+            if (!r.ok) return err("LIST_FAILED", r.error);
+            const mmCur = cur();
+            const me = mmCur?.players.get(id);
+            if (me) {
+              me.equippedItem = getEquippedLootVisual(owner);
+              mmCur?.broadcastLobby();
+            }
+            pushWalletInv(curWallet);
+            broadcastMarketState();
+            send({ t: "toast", msg: m.kind === "auction" ? "Đã mở phiên đấu giá trên Chợ Solana!" : "Đã đăng bán vật phẩm lên Chợ Solana!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("LIST_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
         const res = createMarketListing({
           playerId: owner,
-          wallet,
-          sellerName: String(m.sellerName || `${wallet.slice(0, 4)}…${wallet.slice(-4)}`),
+          wallet: curWallet,
+          sellerName,
           instanceId: String(m.instanceId),
           kind: m.kind === "auction" ? "auction" : "fixed",
           priceLamports: Number(m.priceLamports) || 0,
@@ -796,51 +986,205 @@ wss.on("connection", (ws: WebSocket, req) => {
             mmCur?.broadcastLobby();
           }
         }
-        send({ t: "invState", ...getInventory(owner) });
-        send({ t: "marketState", listings: listActiveMarket() });
+        pushWalletInv(curWallet);
+        broadcastMarketState();
         send({ t: "toast", msg: m.kind === "auction" ? "Đã mở phiên đấu giá trên Chợ Solana!" : "Đã đăng bán vật phẩm lên Chợ Solana!", kind: "good" });
         break;
       }
       case "marketCancel": {
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana trước");
-        const owner = `w:${wallet}`;
+        const curWallet = wallet;
+        const owner = `w:${curWallet}`;
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["ListingChanged"]);
+            if (!r.ok) return err("CANCEL_FAILED", r.error);
+            pushWalletInv(curWallet);
+            broadcastMarketState();
+            send({ t: "toast", msg: "Đã hủy tin rao trên Chợ Solana!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("CANCEL_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
         const res = cancelMarketListing(owner, String(m.listingId));
         if (!res.ok) return err("CANCEL_FAILED", res.error ?? "Không thể hủy");
-        send({ t: "invState", ...getInventory(owner) });
-        send({ t: "marketState", listings: listActiveMarket() });
+        pushWalletInv(curWallet);
+        broadcastMarketState();
         break;
       }
       case "marketBuy": {
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để mua");
+        const buyer = wallet;
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["TradeSettled"]);
+            if (!r.ok) return err("BUY_FAILED", r.error);
+            for (const w of new Set([buyer, ...r.touchedWallets])) pushWalletInv(w);
+            broadcastMarketState();
+            send({ t: "toast", msg: "Đã đồng bộ giao dịch Chợ Solana!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("BUY_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
         const listing = getListing(String(m.listingId));
         if (!listing || listing.kind !== "fixed") return err("NOT_FOUND", "Món đồ không còn bán");
-        const sig = String(m.signature), nonce = String(m.nonce), buyer = wallet;
+        const sig = String(m.signature ?? ""), nonce = String(m.nonce ?? "");
         if (!consume(buyer, nonce, sig)) return err("PAYMENT_REPLAY", "Nonce/chữ ký đã dùng");
         void (async () => {
           const paid = await verifyPayment({ signature: sig, memo: marketBuyMemo(listing.listingId, nonce), minLamports: listing.priceLamports, from: buyer, maxAgeSec: MAX_TX_AGE_SEC });
           if (!paid) { release(nonce, sig, buyer); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch thanh toán hợp lệ trên Solana"); }
           const buyerOwner = `w:${buyer}`;
-          const done = completeFixedBuy(buyerOwner, listing.listingId);
-          if (!done.ok) return err("BUY_FAILED", done.error ?? "Mua thất bại");
-          send({ t: "invState", ...getInventory(buyerOwner) });
-          send({ t: "marketState", listings: listActiveMarket() });
+          const done = completeFixedBuy(buyerOwner, listing.listingId, { buyerWallet: buyer, txSig: sig });
+          if (!done.ok) {
+            if (done.code === "ALREADY_SOLD") return err("ALREADY_SOLD", "Món đồ đã được người khác mua");
+            return err("BUY_FAILED", done.error ?? "Mua thất bại");
+          }
+          pushWalletInv(buyer);
+          if (listing.sellerWallet && listing.sellerWallet !== buyer) pushWalletInv(listing.sellerWallet);
+          broadcastMarketState();
           send({ t: "toast", msg: `Đã mua thành công ${ITEM_BY_ID[listing.itemId]?.name ?? listing.itemId}!`, kind: "good" });
         })();
         break;
       }
       case "marketBid": {
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để đặt giá đấu giá");
-        const bidderOwner = `w:${wallet}`;
+        const curWallet = wallet;
+        const bidderOwner = `w:${curWallet}`;
+        const bidderName = String(m.bidderName || `${curWallet.slice(0, 4)}…${curWallet.slice(-4)}`);
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["BidPlaced"], { bidderNameHint: bidderName });
+            if (!r.ok) return err("BID_FAILED", r.error);
+            broadcastMarketState();
+            send({ t: "toast", msg: "Đã đặt giá đấu giá cao nhất!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("BID_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
         const res = placeAuctionBid({
           bidderId: bidderOwner,
-          bidderWallet: wallet,
-          bidderName: String(m.bidderName || `${wallet.slice(0, 4)}…${wallet.slice(-4)}`),
+          bidderWallet: curWallet,
+          bidderName,
           listingId: String(m.listingId),
           bidLamports: Number(m.bidLamports) || 0,
         });
         if (!res.ok) return err("BID_FAILED", res.error ?? "Đặt giá thất bại");
-        send({ t: "marketState", listings: listActiveMarket() });
+        broadcastMarketState();
         send({ t: "toast", msg: "Đã đặt giá đấu giá cao nhất!", kind: "good" });
+        break;
+      }
+      case "marketOffer": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để gửi hoặc quản lý Offer");
+        const curWallet = wallet;
+        const priceLamports = Math.floor(Number(m.priceLamports ?? m.amountLamports) || 0);
+        const expiresInSec = typeof m.expiresInSec === "number" && Number.isFinite(m.expiresInSec) ? Math.floor(m.expiresInSec) : 86400;
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["OfferChanged"], {
+              buyerNameHint: `${curWallet.slice(0, 4)}…${curWallet.slice(-4)}`,
+            });
+            if (!r.ok) return err("OFFER_FAILED", r.error);
+            const buyerOffers = listOffersForWallet(curWallet);
+            const created = buyerOffers[0];
+            if (created) send({ t: "marketOfferCreated", offer: created, offerId: created.offerId });
+            send({ t: "marketOffers", offers: buyerOffers });
+            for (const w of r.touchedWallets) {
+              if (w !== curWallet) pushWalletInv(w);
+            }
+            send({ t: "toast", msg: "Đã gửi Offer lên Chợ Solana!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("OFFER_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
+        const res = makeMarketOffer({
+          buyerId: `w:${curWallet}`,
+          buyerWallet: curWallet,
+          buyerName: `${curWallet.slice(0, 4)}…${curWallet.slice(-4)}`,
+          instanceId: m.instanceId,
+          itemId: m.itemId,
+          mintAddress: m.mintAddress,
+          priceLamports,
+          expiresInSec,
+        });
+        if (!res.ok) return err("OFFER_FAILED", res.error);
+        send({ t: "marketOfferCreated", offer: res.offer, offerId: res.offer.offerId });
+        send({ t: "marketOffers", offers: listOffersForWallet(curWallet) });
+        if (res.offer.sellerWallet) {
+          const sellerSockets = walletSends.get(res.offer.sellerWallet);
+          if (sellerSockets && sellerSockets.size > 0) {
+            const sellerOffersMsg: S2C = { t: "marketOffers", offers: listOffersForWallet(res.offer.sellerWallet) };
+            for (const fn of sellerSockets) fn(sellerOffersMsg);
+          }
+        }
+        send({ t: "toast", msg: "Đã gửi Offer lên Chợ Solana!", kind: "good" });
+        break;
+      }
+      case "marketAcceptOffer": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để gửi hoặc quản lý Offer");
+        const curWallet = wallet;
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["TradeSettled", "OfferChanged"]);
+            if (!r.ok) return err("OFFER_FAILED", r.error);
+            const mmCur = cur();
+            const me = mmCur?.players.get(id);
+            if (me) {
+              me.equippedItem = getEquippedLootVisual(`w:${curWallet}`);
+              mmCur?.broadcastLobby();
+            }
+            for (const w of new Set([curWallet, ...r.touchedWallets])) pushWalletInv(w);
+            broadcastMarketState();
+            send({ t: "toast", msg: "Đã chấp nhận Offer và chuyển giao vật phẩm!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("OFFER_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
+        const res = acceptMarketOffer(curWallet, String(m.offerId ?? ""));
+        if (!res.ok) return err("OFFER_FAILED", res.error);
+        {
+          const mmCur = cur();
+          const me = mmCur?.players.get(id);
+          if (me) {
+            me.equippedItem = getEquippedLootVisual(`w:${curWallet}`);
+            mmCur?.broadcastLobby();
+          }
+        }
+        pushWalletInv(curWallet);
+        if (res.buyerWallet && res.buyerWallet !== curWallet) pushWalletInv(res.buyerWallet);
+        broadcastMarketState();
+        send({ t: "toast", msg: "Đã chấp nhận Offer và chuyển giao vật phẩm!", kind: "good" });
+        break;
+      }
+      case "marketCancelOffer": {
+        if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví Solana để gửi hoặc quản lý Offer");
+        const curWallet = wallet;
+        const onchainReq = marketChainEnabled() && profile.solana.enabled;
+        if (m.txSig) {
+          void (async () => {
+            const r = await verifyAndIndexMarketTx(String(m.txSig), ["OfferChanged"]);
+            if (!r.ok) return err("OFFER_FAILED", r.error);
+            for (const w of new Set([curWallet, ...r.touchedWallets])) pushWalletInv(w);
+            send({ t: "toast", msg: "Đã hủy Offer và hoàn SOL ký quỹ!", kind: "good" });
+          })();
+          break;
+        }
+        if (onchainReq) return err("OFFER_FAILED", "Thiếu chữ ký giao dịch Solana (txSig)");
+        const res = cancelMarketOffer(curWallet, String(m.offerId ?? ""));
+        if (!res.ok) return err("OFFER_FAILED", res.error ?? "Hủy Offer thất bại");
+        pushWalletInv(curWallet);
+        if (res.offer?.sellerWallet && res.offer.sellerWallet !== curWallet) pushWalletInv(res.offer.sellerWallet);
+        send({ t: "toast", msg: "Đã hủy Offer và hoàn SOL ký quỹ!", kind: "good" });
+        break;
+      }
+      case "marketHistory": {
+        const itemId = String(m.itemId ?? "").trim();
+        const h = getMarketHistory(itemId);
+        send({ t: "marketHistory", itemId, floorPrice: h.floorPrice, lastSale: h.lastSale, history: h.history });
         break;
       }
       case "claimStreamDrop": {
@@ -866,6 +1210,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "adminGrant": {
+        if (process.env.ENABLE_ADMIN_GRANT !== "1") return err("ADMIN_DISABLED", "Chế độ thử Kho đồ chưa được bật trên server");
         adminMode = true;
         if (pendingSkin) {
           const mmCur = cur();
@@ -909,6 +1254,8 @@ wss.on("connection", (ws: WebSocket, req) => {
   ws.on("close", () => {
     clearInterval(rate);
     clearInterval(hb);
+    marketWatchers.delete(send);
+    removeWalletSend(wallet, send);
     overlayOf?.overlays.delete(id);
     leave(true);
   });
@@ -919,6 +1266,8 @@ function rematch(old: Match, map: MapId) {
   const code = old.code;
   const next = old.rematch(map, () => { if (matches.get(code) === next) matches.delete(code); });
   matches.set(code, next);
+  handoffRoomStreams(old, next);
+  policyHosts.set(next, `${next.hostId}:${next.hostWallet() ?? ""}`); // Same-host handoff already carries the authoritative policy.
   old.destroy(); // onEmpty của trận cũ không xoá trận mới (đã so sánh tham chiếu)
   next.broadcastLobby();
   if (next.ps) setTimeout(() => { if (matches.get(code) === next) void next.start(next.hostId); }, 3000); // Đại tiệc: tự vào hiệp kế tiếp
@@ -929,6 +1278,7 @@ let shuttingDown = false;
 async function shutdown(sig: string) {
   if (shuttingDown) return; shuttingDown = true; stopDonateWatch?.();
   console.log(`⏹  ${sig}: tắt server, đợi replay đang lưu…`);
+  clearInterval(streamLoop); clearInterval(marketKeeperLoop); await closeRoomStreams();
   for (const m of matches.values()) { try { m.toastAll("Máy chủ sắp khởi động lại, trận này sẽ dừng. Xin lỗi bạn!"); } catch { /* bỏ qua */ } }
   const force = setTimeout(() => process.exit(1), 8000); force.unref();
   try { await Promise.allSettled([...replayPending.values()]); } catch { /* bỏ qua */ }
@@ -954,5 +1304,40 @@ async function warmUp() {
 void warmUp();
 
 sweepReplays(); setInterval(sweepReplays, 3600_000).unref(); // dọn replay quá 48h
+// Stream scheduling is isolated from the 60Hz physics loop and the private Byte mode.
+const streamLoop = setInterval(() => {
+  for (const m of matches.values()) if (!m.byteMode) { syncCreatorPolicy(m); m.crowd.tickStream(); }
+  sweepRoomStreams(matches);
+}, 100).unref();
+let keeperInFlight = false;
+async function marketKeeperTick() {
+  if (shuttingDown || keeperInFlight) return;
+  keeperInFlight = true;
+  try {
+    if (marketChainEnabled()) {
+      const synced = await syncMarketCursor();
+      let settled = 0;
+      for (const a of listDueAuctionsOnchain()) {
+        if (await settleAuctionOnchain(a.mintAddress)) settled++;
+      }
+      for (const o of listDueOffersOnchain()) {
+        await expireOfferOnchain(o.mintAddress, o.buyerWallet);
+      }
+      const localSettled = settleExpiredAuctions();
+      expireOffers();
+      if (synced > 0 || settled > 0 || localSettled > 0) broadcastMarketState();
+    } else {
+      const settled = settleExpiredAuctions();
+      expireOffers();
+      if (settled > 0) broadcastMarketState();
+    }
+  } catch (e) {
+    console.warn("[market-keeper] lỗi:", (e as Error).message);
+  } finally {
+    keeperInFlight = false;
+  }
+}
+const marketKeeperLoop = setInterval(() => { void marketKeeperTick(); }, 5000);
+marketKeeperLoop.unref?.();
 const stopDonateWatch = startDonateWatch(findByIdBytes(matches));
 http.listen(PORT, () => console.log(`🐾 Bandit Beasts server: http://localhost:${PORT}  (ws: /ws, profile: ${process.env.PROFILE ?? "auto"})`));

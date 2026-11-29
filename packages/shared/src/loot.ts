@@ -340,7 +340,19 @@ export const LUCKY_WHEEL_SLOTS: readonly WheelSlot[] = [
   { id: "w_crate_l", label: "Rương Hư Không", rarity: "legendary", kind: "crate", refId: "void",          qty: 1,   weight:  1 },
 ] as const;
 
-export const MARKET_FEE_PCT = 5;
+export const MARKET_FEES = {
+  totalFeeBps: 350, affiliateShareBps: 175, antiSnipeSec: 60, antiSnipeMaxExtSec: 600,
+  minBidStepPct: 0.05, minBidStepLamports: 5_000_000, resellCooldownSec: 300,
+} as const;
+export const MARKET_FEE_PCT = MARKET_FEES.totalFeeBps / 100;
+export const BB_MARKET_PROGRAM_ID = "6bfuqxsYX7Vgg3TAc91PE5TDcAEvnes3kviQiGryqBB6";
+/** Integer lamports match the program's u128 multiplication, including odd fee remainders. */
+export function splitSaleProceeds(grossLamports: number, hasAffiliate: boolean) {
+  if (!Number.isSafeInteger(grossLamports) || grossLamports < 0) throw new Error("Invalid lamport amount");
+  const fee = BigInt(grossLamports) * BigInt(MARKET_FEES.totalFeeBps) / 10_000n;
+  const affiliate = hasAffiliate ? fee / 2n : 0n;
+  return { sellerNet: Number(BigInt(grossLamports) - fee), platformFee: Number(fee - affiliate), affiliateFee: Number(affiliate) };
+}
 export const AUCTION_DURATIONS_SEC = [300, 1800, 7200, 86400] as const;
 
 export const keyBuyMemo = (rarity: LootRarity, nonce: string) => `bb:key:${rarity}:${nonce}`;

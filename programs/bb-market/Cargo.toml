@@ -1,0 +1,31 @@
+[package]
+name = "bb-market"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+description = "Bandit Beasts Core NFT escrow marketplace, Devnet"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "bb_market"
+# Anchor 0.30's IDL parser treats a second (empty doctest) summary as a new IDL result.
+doctest = false
+
+[workspace]
+resolver = "2"
+
+[features]
+default = []
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "=0.30.1", features = ["init-if-needed"] }
+mpl-core = "=0.7.2"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

@@ -12,6 +12,7 @@ import type { RosterEntry } from "./codec";
 import type { SkinId } from "./skins";
 import type { FrameId, FxId, StatId } from "./cosmetics";
 import type { EmoteId } from "./emotes";
+import type { ChaosQueueView, StreamTriggerEvent, StreamStatusSnap, StreamerPolicy, CreatorDashboardSnap, StreamPlatform } from "./stream";
 
 export type Visibility = "public" | "private";
 export type MapMode = "random" | "pick";
@@ -83,7 +84,7 @@ export interface StreamDropEvent {
   claimUrl: string;
 }
 
-export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; ready: boolean }
+export interface LobbyPlayer { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3; ready: boolean }
 
 export type WeaponKind = "fish" | "bat" | "pan" | "balloon" | "shovel" | "hammer" | "lollipop" | "plunger";
 export const WEAPON_KINDS: WeaponKind[] = ["fish", "bat", "pan", "balloon", "shovel", "hammer", "lollipop", "plunger"];
@@ -153,12 +154,21 @@ export type C2S =
   | { t: "buySkin"; skin: SkinId; nonce: string; signature: string }
   | { t: "buyCos"; kind: "frame" | "fx" | "emote"; id: string; nonce: string; signature: string }
   | { t: "listLive" }
-  | { t: "spectate"; code: string; fid?: string } // fid: mã ẩn danh lưu cục bộ để giữ Điểm Fan khi không có ví
+  | { t: "spectate"; code: string; fid?: string; remote?: boolean } // remote: phone controls without 3D snapshot traffic
   | { t: "cheer"; team: number }
   | { t: "overlaySub"; code: string; key: string }
   | { t: "donateIntent"; pack: DonatePack; nonce: string; msg?: string; event?: EventId }
   | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId; onchain?: boolean }
   | { t: "hostCmd"; cmd: "pauseDonate" | "resumeDonate" | "cancelPredict" | "overlayLink" }
+  | ({ t: "streamTestTrigger" } & Omit<StreamTriggerEvent, "eventId" | "count" | "simulated"> & { eventId?: string })
+  | { t: "streamConnect"; platform: "tiktok" | "twitch"; handle: string }
+  | { t: "streamDisconnect"; platform: "tiktok" | "twitch" }
+  | { t: "streamGetStatus" }
+  | { t: "creatorRegisterCode"; code: string }
+  | { t: "creatorBindRef"; code: string; fid?: string; renew?: boolean }
+  | { t: "creatorGetDashboard" }
+  | { t: "creatorUpdatePolicy"; policy: Partial<StreamerPolicy> }
+  | { t: "creatorWithdraw"; amountLamports: number; withdrawId?: string }
   | { t: "predict"; qid: string; option: number; points: number }
   | { t: "specChaos"; kind: "hype" | "crate" | "event" | "roulette"; event?: EventId }
   | { t: "specAct" } // khán giả báo còn đang xem (chống treo máy lấy Điểm Fan)
@@ -183,10 +193,15 @@ export type C2S =
   | { t: "equipLoot"; instanceId: string | null; fid?: string }
   | { t: "mintLoot"; instanceId: string }
   | { t: "getMarket" }
-  | { t: "marketList"; instanceId: string; kind: "fixed" | "auction"; priceLamports: number; durationSec?: number; sellerName?: string }
-  | { t: "marketCancel"; listingId: string }
-  | { t: "marketBuy"; listingId: string; nonce: string; signature: string }
-  | { t: "marketBid"; listingId: string; bidLamports: number; bidderName?: string }
+  | { t: "marketList"; instanceId: string; kind: "fixed" | "auction"; priceLamports: number; durationSec?: number; sellerName?: string; txSig?: string }
+  | { t: "marketCancel"; listingId: string; txSig?: string }
+  | { t: "marketBuy"; listingId: string; nonce?: string; signature?: string; txSig?: string }
+  | { t: "marketBid"; listingId: string; bidLamports: number; bidderName?: string; txSig?: string }
+  | { t: "marketOffer"; itemId?: string; instanceId?: string; mintAddress?: string; priceLamports?: number; amountLamports?: number; expiresInSec?: number; txSig?: string }
+  | { t: "marketAcceptOffer"; offerId: string; txSig?: string }
+  | { t: "marketCancelOffer"; offerId: string; txSig?: string }
+  | { t: "marketHistory"; itemId: string }
+  | { t: "marketCommitTx"; txSig: string }
   | { t: "claimStreamDrop"; dropId: string; fid?: string }
   | { t: "adminGrant"; fid?: string };
 
@@ -201,6 +216,7 @@ export interface PlayerSnap {
   fx?: FxId;
   avatar?: string;
   equippedItem?: EquippedLootVisual | null;
+  vipRank?: 1 | 2 | 3;
   p: [number, number, number];
   q: [number, number, number, number];
   v?: [number, number, number]; // vận tốc (m/s): dự đoán phía client dùng để đồng bộ lại chính xác
@@ -314,6 +330,18 @@ export type S2C =
   | { t: "crateOpened"; crateId: string; instance: InvItemView; bonusSpins: number }
   | { t: "wheelResult"; slotIndex: number; slotId: string; rewardLabel: string; rarity: LootRarity; instance?: InvItemView; coins?: number }
   | { t: "marketState"; listings: MarketListingView[] }
+  | { t: "marketHistory"; itemId: string; floorPrice: number | null; lastSale: number | null; history: MarketTradeView[] }
+  | { t: "marketOffers"; offers: MarketOfferView[] }
+  | { t: "marketOfferCreated"; offer: MarketOfferView; offerId?: string }
+  | ({ t: "chaosQueue" } & ChaosQueueView)
+  | { t: "streamAlert"; event: StreamTriggerEvent }
+  | ({ t: "streamStatus" } & StreamStatusSnap)
+  | { t: "streamPolicy"; policy: StreamerPolicy }
+  | ({ t: "creatorDashboard" } & CreatorDashboardSnap)
+  | { t: "creatorRefBound"; code: string }
+  | { t: "creatorWithdrawn"; amountLamports: number; txSig: string; explorerUrl: string; balanceLamports: number }
+  | { t: "topDonors"; list: TopDonorEntry[] }
+  | { t: "vipDonors"; ranks: Record<string, 1 | 2 | 3> }
   | { t: "streamDrop"; drop: StreamDropEvent }
   | { t: "streamDropUpdate"; dropId: string; claimedCount: number; totalSlots: number }
   | { t: "streamDropClaimed"; dropId: string; crateId: string; rarity: LootRarity; claimedCount: number; totalSlots: number; streamerTag: string }
@@ -359,4 +387,48 @@ export interface MarketListingView {
   seasonId?: string;
   origin?: string;
   streamerTag?: string | null;
+  txSig?: string | null;
+  floorPrice?: number | null;
+  lastSale?: number | null;
+  originalEndsAt?: number | null;
+}
+
+export interface MarketTradeView {
+  tradeId: string;
+  itemId: string;
+  instanceId: string;
+  serialNo: number | null;
+  sellerWallet: string;
+  buyerWallet: string;
+  priceLamports: number;
+  sellerNet: number;
+  platformFee: number;
+  affiliateFee: number;
+  affiliateWallet?: string | null;
+  kind?: "fixed" | "auction" | "offer";
+  txSig: string | null;
+  settledAt: number;
+}
+
+export interface MarketOfferView {
+  offerId: string;
+  instanceId: string;
+  itemId: string;
+  mintAddress: string | null;
+  buyerWallet: string;
+  buyerName?: string;
+  sellerWallet?: string | null;
+  priceLamports: number;
+  amountLamports?: number;
+  expiresAt: number;
+  status: "active" | "accepted" | "cancelled" | "expired";
+  txSig?: string | null;
+  createdAt: number;
+}
+
+export interface TopDonorEntry {
+  name: string;
+  platform: StreamPlatform;
+  totalUsd: number;
+  wallet?: string;
 }

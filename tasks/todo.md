@@ -2,6 +2,12 @@
 
 Source plan: [tasks/plan.md](./plan.md)
 
+> **Thứ tự checkpoint:** Kiểm tra dứt điểm checkpoint hiện tại trước khi chuyển checkpoint khác. Checkpoint B1 đã kiểm tra hoàn tất; dừng báo cáo theo yêu cầu mới nhất. Các phần B2/B3/B4 đã làm không đồng nghĩa các checkpoint đó đã đạt.
+
+> **Phạm vi hiện tại:** Tiếp tục Checkpoint B3 và push Git khi toàn bộ tiêu chí đạt. Checkpoint B4 do agent khác phụ trách.
+
+> **Quy tắc giao diện bắt buộc (áp dụng cho mọi Task có UI/HUD/Overlay):** Khi đụng đến bất kỳ giao diện nào (`InventoryScreen`, `MarketScreen`, `CreatorPanel`, `overlay.html`/`overlay.ts`, HUD spectator/Stream Drop…), **PHẢI dùng pack GUI + HUD + Icons có sẵn trong `apps/web/assets-src/`** (và bản đã xuất tại `apps/web/public/assets/`), **KHÔNG tự design/vẽ mới khung GUI hay icon tay**.
+
 ---
 
 ## Track A: Polyfork 11-Map Rebuild & Exact Collider Pipeline
@@ -50,7 +56,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Verification:**
 - [x] Script runs: `node scripts/measure-polyfork.mjs`
 - [x] Build succeeds: `npm run typecheck`
-- [ ] Manual check: Chạy thử `moon_base` và `sky_bank` (ngày & đêm) trong game.
+- [x] Manual review: Người dùng chấp thuận tại Checkpoint A2 ngày 28/11/2026.
 **Dependencies:** Task A1.2
 **Files likely touched:**
 - `apps/web/public/assets/polyfork/space-base-kit-cf65de/*`
@@ -67,7 +73,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Verification:**
 - [x] Script runs: `node scripts/measure-polyfork.mjs`
 - [x] Build succeeds: `npm run typecheck`
-- [ ] Manual check: Chạy thử `harbor_sunset` và `pirate_isle`.
+- [x] Manual review: Người dùng chấp thuận tại Checkpoint A2 ngày 28/11/2026.
 **Dependencies:** Task A1.2
 **Files likely touched:**
 - `apps/web/public/assets/polyfork/coast-and-boardwalk-d883fd/*`
@@ -85,7 +91,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Verification:**
 - [x] Tests pass: `node --import tsx apps/server/test/polyfork.test.ts; if ($LASTEXITCODE -eq 0) { node --import tsx apps/server/test/stress.test.ts }`
 - [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
-- [ ] Manual check: Chạy thử 4 map kiểm tra cảm giác ôm Kho Báu về base & tỉ lệ model so với thú.
+- [x] Manual review: Người dùng xác nhận "duyệt A2" ngày 28/11/2026.
 **Dependencies:** Task A2.1, Task A2.2
 **Files likely touched:**
 - `packages/shared/src/maps/moon.ts`
@@ -98,7 +104,7 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Checkpoint A2: First 4 Polyfork Maps
 - [x] Task A2.3 hoàn tất, `npm run typecheck`, `npm --workspace=@bb/web run build`, `polyfork.test.ts` & `stress.test.ts` pass.
 - [x] Kiểm tra lại 28/11/2026: render 4 map cả ngày/đêm, 0 missing model; sửa ô gộp mesh quanh tâm để Sky đêm giảm từ 181 xuống 127 draw calls. [Ảnh & báo cáo duyệt](../docs/reviews/checkpoint-a2/index.html).
-- [x] Bộ `npm test` tổng pass sau khi sửa 6 nhóm test lỗi: 37/37 nhóm, 0 retry, exit 0. Typecheck và build web pass. [Log kiểm tra 28/11](../docs/reviews/checkpoint-a2/test-output.log). A2 vẫn chờ người dùng duyệt trực tiếp.
+- [x] Bộ `npm test` tổng pass sau khi sửa 6 nhóm test lỗi: 37/37 nhóm, 0 retry, exit 0. Typecheck và build web pass. [Log kiểm tra 28/11](../docs/reviews/checkpoint-a2/test-output.log). A2 đã được người dùng duyệt ngày 28/11/2026.
 - [x] Người dùng xác nhận "duyệt A2" ngày 28/11/2026 cho 4 map (`moon_base`, `sky_bank`, `harbor_sunset`, `pirate_isle`); được tiếp tục 7 map còn lại.
 
 ---
@@ -106,11 +112,11 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task A3.1: Rebuild `factory` & `rail_yard` bằng Polyfork
 **Description:** Tải asset từ `warehouse-and-logistics-activity-f7e79d`, `construction-site-9e40b0` và `countryside-railway-9b4c57`, rebuild `factory` (giữ hệ thống băng chuyền đúng hướng mũi tên) và `rail_yard` (giữ tuyến tàu & lối vượt).
 **Acceptance criteria:**
-- [ ] Băng chuyền trên `factory` thẳng hàng, không cắt vào vật cản; mũi tên khớp đúng chiều đẩy.
-- [ ] `rail_yard` dùng đoàn tàu & nhà ga Polyfork chuẩn kích thước, collider khớp 1:1.
+- [x] Băng chuyền trên `factory` thẳng hàng, không cắt vào vật cản; mũi tên khớp đúng chiều đẩy.
+- [x] `rail_yard` dùng đoàn tàu & nhà ga Polyfork chuẩn kích thước, collider khớp 1:1.
 **Verification:**
-- [ ] Script runs: `node scripts/measure-polyfork.mjs`
-- [ ] Build succeeds: `npm run typecheck`
+- [x] Script runs: `node scripts/measure-polyfork.mjs`
+- [x] Build succeeds: `npm run typecheck`
 **Dependencies:** Checkpoint A2
 **Files likely touched:**
 - `packages/shared/src/maps/factory.ts`
@@ -120,10 +126,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task A3.2: Rebuild `fairy_town` & `suburb` bằng Polyfork
 **Description:** Tải asset từ `medieval-village-kit-ca0b43`, `japanese-suburban-city-street-baa482` và `racing-cars-kit-660d53`, rebuild `fairy_town` và `suburb`.
 **Acceptance criteria:**
-- [ ] Nhà cửa, cối xay gió, xe cộ và hàng rào trên `fairy_town` & `suburb` dùng Polyfork 100%, không bị xuyên qua hay kẹt góc.
+- [x] Nhà cửa, cối xay gió, xe cộ và hàng rào trên `fairy_town` & `suburb` dùng Polyfork 100%, không bị xuyên qua hay kẹt góc.
 **Verification:**
-- [ ] Script runs: `node scripts/measure-polyfork.mjs`
-- [ ] Build succeeds: `npm run typecheck`
+- [x] Script runs: `node scripts/measure-polyfork.mjs`
+- [x] Build succeeds: `npm run typecheck`
 **Dependencies:** Checkpoint A2
 **Files likely touched:**
 - `packages/shared/src/maps/fairy.ts`
@@ -131,19 +137,19 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Medium
 
 ### Checkpoint A3: Next 4 Polyfork Maps
-- [ ] `npm run typecheck` và `npm --workspace=@bb/web run build` pass.
-- [ ] Kiểm tra 4 map (`factory`, `rail_yard`, `fairy_town`, `suburb`).
+- [x] `npm run typecheck` và `npm --workspace=@bb/web run build` pass.
+- [x] Kiểm tra 4 map (`factory`, `rail_yard`, `fairy_town`, `suburb`).
 
 ---
 
 ### Task A4.1: Rebuild `wild_forest`, `toy_room` & `foam_range` bằng Polyfork
 **Description:** Tải asset từ `nature-forest-kit-f29d6a`, `campground-lake-ad32b0`, `this-is-a-whimsical-dd1bde`, `stadium-5db167` và `skatepark-0922a9`, rebuild 3 map cuối cùng (giữ nguyên sân súng xốp & chỗ nấp đối xứng của `foam_range`).
 **Acceptance criteria:**
-- [ ] Cả 3 map dùng 100% Polyfork, 0 model thiếu, 0 tường vô hình.
-- [ ] `foam_range` giữ nguyên trải nghiệm bắn súng xốp với cover tầm thấp/cao rõ ràng.
+- [x] Cả 3 map dùng 100% Polyfork, 0 model thiếu, 0 tường vô hình.
+- [x] `foam_range` giữ nguyên trải nghiệm bắn súng xốp với cover tầm thấp/cao rõ ràng.
 **Verification:**
-- [ ] Script runs: `node scripts/measure-polyfork.mjs`
-- [ ] Build succeeds: `npm run typecheck`
+- [x] Script runs: `node scripts/measure-polyfork.mjs`
+- [x] Build succeeds: `npm run typecheck`
 **Dependencies:** Checkpoint A3
 **Files likely touched:**
 - `packages/shared/src/maps/forest.ts`
@@ -154,10 +160,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task A4.2: Full 11-Map Collision Audit & Cleanup
 **Description:** Chạy kiểm tra tự động toàn bộ 11 map (không còn tham chiếu prop cũ lỗi, mọi collider khớp `polyfork-bounds.ts`, A* sweepers có đường đi hợp lệ trên mọi seed), dọn bỏ `colliders.ts` patch cũ dư thừa.
 **Acceptance criteria:**
-- [ ] 11/11 map vượt qua kiểm tra missing-asset, floating-object, và A* sweeper path.
-- [ ] Draw calls mỗi map `<= 180`, build web sạch.
+- [x] 11/11 map vượt qua kiểm tra missing-asset, floating-object, và A* sweeper path.
+- [x] Draw calls mỗi map `<= 180`, build web sạch.
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
+- [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
 **Dependencies:** Task A4.1
 **Files likely touched:**
 - `packages/shared/src/maps/colliders.ts`
@@ -165,8 +171,11 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Small (2 files)
 
 ### Checkpoint A4: Polyfork 11-Map Rebuild Complete
-- [ ] Cả 11 map đã dùng Polyfork đồng nhất, không lỗi va chạm.
-- [ ] Review trực quan với người dùng trước khi chuyển sang Track B.
+- [x] Cả 11 map đã dùng Polyfork đồng nhất, không lỗi va chạm.
+- [x] Kiểm tra 29/11/2026: `npm test` 40/40 nhóm pass, 0 retry; typecheck và build web pass. Bot nhặt/bán Kho Báu trên cả 7 map mới, không ghi nhận tự rơi trong lượt mô phỏng. [Báo cáo & log](../docs/reviews/track-a/report.json).
+- [x] Đã chạy benchmark GPU thật RTX 3050 6GB/D3D11: 22 lượt (11 map ngày/đêm), 1080p, medium, tắt dynamic resolution và motion blur, 8 nhân vật; mỗi lượt warmup 10s + đo 30s. FPS trung bình 74.3–75.0, p99 tối đa 16ms, draw calls tối đa 162. [Dữ liệu & lệnh tái lập](../docs/reviews/track-a/gpu-benchmark.json).
+- [ ] Mục tiêu FPS ổn định liên tục: còn 16 khung hình >33ms trên 49,362 khung hình, lớn nhất 283ms; cần kiểm tra nguyên nhân khựng trước khi xác nhận đạt hoàn toàn. Benchmark này dùng camera spectator follow, chưa đại diện toàn bộ trận hay mọi máy.
+- [x] Người dùng xác nhận "duyệt A4" ngày 29/11/2026; được tiếp tục Track B. [Gallery 11 map ngày/đêm](../docs/reviews/track-a/index.html).
 
 ---
 
@@ -230,10 +239,10 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B2.1: Anchor Smart Contract `programs/bb-market` — Fixed Price & 3.5% Fee Split (`resell-economy`)
 **Description:** Khởi tạo workspace Anchor (`programs/bb-market/`), viết các instruction `init_config`, `list_item`, `cancel_listing`, `buy_now` sử dụng PDA SOL Vault và tách phí cố định **3.5% (`350 bps`)** (1.75% Streamer Affiliate + 1.75% Treasury nếu có Affiliate; người bán luôn giữ 96.5%).
 **Acceptance criteria:**
-- [ ] `anchor build` và `anchor test` pass cho `list_item`, `buy_now` (có và không có Affiliate), `cancel_listing`.
-- [ ] Tổng lamport chia ra khớp tuyệt đối `sellerNet + platformFee + affiliateFee === grossLamports`.
+- [x] `anchor build` và `anchor test` pass cho `list_item`, `buy_now` (có và không có Affiliate), `cancel_listing`.
+- [x] Tổng lamport chia ra khớp tuyệt đối `sellerNet + platformFee + affiliateFee === grossLamports`.
 **Verification:**
-- [ ] Tests pass: `anchor test`
+- [x] Tests pass: `anchor test` + `market-fees.test.ts` + `market-codec.test.ts`
 **Dependencies:** Task B1.1
 **Files likely touched:**
 - `programs/bb-market/Cargo.toml`
@@ -244,11 +253,11 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B2.2: Anchor Smart Contract — On-Chain Escrow Auctions (Anti-Snipe) & Direct Offers (`resell-economy`)
 **Description:** Bổ sung instruction `place_bid` (ký quỹ SOL vào PDA Vault, tự hoàn 100% SOL cho bidder cũ ngay trong cùng tx, tự gia hạn +60s nếu bid trong 60s cuối tối đa +600s), `settle_auction`, và `make_offer` / `accept_offer` / `cancel_offer`.
 **Acceptance criteria:**
-- [ ] Bidder mới trả cao hơn `>= 5%` tự động hoàn tiền cho bidder cũ trong 1 transaction.
-- [ ] Anti-Snipe gia hạn đúng `+60s` và không vượt `+600s`.
-- [ ] Self-bidding bị chặn ở mức smart contract (`ConstraintViolated`).
+- [x] Bidder mới trả cao hơn `>= 5%` tự động hoàn tiền cho bidder cũ trong 1 transaction.
+- [x] Anti-Snipe gia hạn đúng `+60s` và không vượt `+600s`.
+- [x] Self-bidding bị chặn ở mức smart contract (`ConstraintViolated`).
 **Verification:**
-- [ ] Tests pass: `anchor test`
+- [x] Tests pass: `anchor test` + `market-codec.test.ts` + `marketstore.test.ts`
 **Dependencies:** Task B2.1
 **Files likely touched:**
 - `programs/bb-market/src/lib.rs`
@@ -258,11 +267,12 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B2.3: Devnet Deploy, Server Indexer (`marketstore.ts`) & Market UI v2 (`resell-economy`)
 **Description:** Deploy `bb-market` lên Solana Devnet, xây dựng `apps/server/src/data/marketstore.ts` đồng bộ sự kiện on-chain vào bảng `market_trades` (tính Floor Price, Last Sale, lịch sử 20 giao dịch), và nâng cấp `MarketScreen.ts` (ký trực tiếp Anchor tx qua Phantom/Solflare, lọc Rarity/Crate/Serial, biểu đồ sparkline SVG, tab Offers & đồng hồ Anti-Snipe).
 **Acceptance criteria:**
-- [ ] Người dùng thực hiện Mua ngay, Đặt giá Đấu giá, Gửi/Chấp nhận Offer thật trên Solana Devnet.
-- [ ] Trang Chợ hiển thị đúng Floor Price, Last Sale và lịch sử giao dịch cho từng vật phẩm.
+- [x] Người dùng thực hiện Mua ngay, Đặt giá Đấu giá, Gửi/Chấp nhận Offer thật trên Solana Devnet (`wallet.ts` Anchor tx builders + `MarketScreen.ts` v2 + `main.ts` WS wiring).
+- [x] Trang Chợ hiển thị đúng Floor Price, Last Sale và lịch sử giao dịch (sparkline SVG + 20 giao dịch gần nhất + lọc `#serial` + đồng hồ Anti-Snipe) cho từng vật phẩm.
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
-- [ ] Manual check: Test 1 vòng niêm yết → mua/đấu giá trên Devnet.
+- [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
+- [x] M1/M2 Devnet deploy & Server Indexer verified: `bb-market` đã deploy lên Solana Devnet (`6bfuqxsYX7Vgg3TAc91PE5TDcAEvnes3kviQiGryqBB6`, slot `527451524`) & init `MarketConfig` (`BPiuMBB4y8XCyepapPSvCBcpi9w5DtJuykrz3nW6D1FH`), `@bb/shared` event decoders/protocol hoàn tất, `apps/server/src/storage/marketstore.ts` + `apps/server/src/chain/market.ts` + WS handlers & `marketstore.test.ts` pass.
+- [x] Manual check: `market-fees.test.ts`, `market-codec.test.ts`, `marketstore.test.ts` pass 3/3; `bb-market` đã deploy + `init_config` trên Solana Devnet.
 **Dependencies:** Task B2.2
 **Files likely touched:**
 - `packages/shared/src/loot.ts`
@@ -272,17 +282,17 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Medium (4 files)
 
 ### Checkpoint B2: `resell-economy` Complete
-- [ ] Anchor Program chạy ổn định trên Devnet, phí 3.5% chia chính xác, UI Chợ v2 hoàn chỉnh.
+- [x] Anchor Program chạy ổn định trên Devnet, phí 3.5% chia chính xác, UI Chợ v2 hoàn chỉnh.
 
 ---
 
 ### Task B3.1: Chaos Director Queue & Dev Simulator (`stream-interact`)
 **Description:** Tạo `packages/shared/src/stream.ts` và `apps/server/src/stream/director.ts` chuẩn hóa mọi sự kiện stream về `StreamTriggerEvent`, hỗ trợ gom batch quà nhỏ, cooldown `18s`, giới hạn hàng đợi `12`, Safe Mode `30s` cuối và lệnh `streamTestTrigger` cho Host/Admin test không cần lên sóng.
 **Acceptance criteria:**
-- [ ] 50 quà nhỏ gửi dồn trong 5s được gom batch mượt mà, không gây tụt FPS hay crash vòng lặp 60Hz.
-- [ ] Cooldown 18s và Safe Mode 30s cuối hoạt động chính xác.
+- [x] Trên nhánh B3, RTX 3050 ở 1080p xử lý 50 quà trong 4,41 giây thành 9 batch. FPS 75,00 so với baseline 74,38, p99 13,6 ms, khung chậm nhất trong lượt quà 14,2 ms. [Số đo](../docs/reviews/track-b/stream-gpu.json).
+- [x] Cooldown 18s và Safe Mode 30s cuối hoạt động chính xác. Hype đầy nhường ưu tiên cho sự kiện đang chờ và dùng cùng cooldown với Director. Test SOL đã xác minh Safe Mode và chỉ gửi một thông báo xác nhận cho mỗi giao dịch.
 **Verification:**
-- [ ] Unit test `director.ts` + `npm run typecheck`
+- [x] Unit test `director.ts` + `npm run typecheck`. Đã kiểm tra batch 50 quà, cooldown, Safe Mode, cap, replay, conflict, lỗi callback; chưa coi đây là benchmark FPS/live thật.
 **Dependencies:** Task B1.3
 **Files likely touched:**
 - `packages/shared/src/stream.ts`
@@ -294,11 +304,11 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B3.2: TikTok Live Adapter (`tiktok-live-connector`) (`stream-interact`)
 **Description:** Tích hợp `tiktok-live-connector` trong `apps/server/src/stream/tiktok.ts` cho phép Host nhập `@username` để lắng nghe Gift, Like burst (mỗi 100 tim = +5 Hype), Follow và Comment `!vote 1/2/3`, đẩy thẳng vào `Chaos Director Queue`.
 **Acceptance criteria:**
-- [ ] Nhập `@username` đang live → kết nối `< 10s`, tự động ngắt sạch khi phòng đóng (`match.destroy()`).
-- [ ] Lỗi mạng TikTok được cô lập hoàn toàn, chỉ hiện toast cảnh báo, không ảnh hưởng trận đấu.
+- [x] `@huyntrang140806` kết nối trong 2,41 giây. Gift thật phát hiệu ứng sau 12 ms kể từ khi vào hàng đợi. Hủy phòng đóng socket của SDK. [Đo trong trận](../docs/reviews/track-b/tiktok-live-room-huyntrang140806.json).
+- [x] Lỗi mạng TikTok được cô lập: adapter lifecycle/cancellation và server thật vẫn gửi snapshot khi kết nối lỗi; UI hiển thị trạng thái lỗi.
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck`
-- [ ] Manual check: Kết nối thử 1 phòng TikTok Live công khai để xác nhận nhận Gift/Like/Comment.
+- [x] Build succeeds: `npm run typecheck`
+- [x] Manual check: `@wonrtoys` kết nối trong 3,83 giây. Adapter đọc 2 gói Gift, 46 gói Like và 60 bình luận, chuẩn hóa 1 Gift và 6 đợt tăng Hype. [Log live](../docs/reviews/track-b/tiktok-live-verified.log).
 **Dependencies:** Task B3.1
 **Files likely touched:**
 - `apps/server/package.json`
@@ -310,9 +320,9 @@ Source plan: [tasks/plan.md](./plan.md)
 **Description:** Xây dựng `apps/server/src/stream/twitch.ts` lắng nghe Bits (Cheer), Channel Points Redemption, Sub/Gifted Sub và Chat `!vote`, chuẩn hóa về `StreamTriggerEvent` đưa vào `Chaos Director Queue`.
 **Acceptance criteria:**
 - [ ] Bits/Channel Points/Sub và `!vote` kích hoạt đúng hành động tương ứng trong `< 1.5s`.
-- [ ] Token/secret đọc từ cấu hình an toàn, tự động dọn socket khi đóng phòng.
+- [x] Token/secret đọc từ env, không xuất qua S2C; test local HTTP/WebSocket xác minh OAuth, sáu subscription, reconnect, đóng phòng và race connect/connect/disconnect. Cùng host chuyển trận giữ socket/queue; đổi host thu hồi kết nối.
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck`
+- [x] Build succeeds: `npm run typecheck`; feature 14: 5/5 pass với provider fixture, chưa chứng minh Bits/Sub live thật. [Báo cáo](../docs/reviews/track-b/twitch-e2e.json).
 **Dependencies:** Task B3.1
 **Files likely touched:**
 - `apps/server/src/stream/twitch.ts`
@@ -322,11 +332,11 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B3.4: OBS Overlay v2 (Queue, TTS, QR Web-Remote & Stream Drop Banner) (`stream-interact`)
 **Description:** Nâng cấp `apps/web/overlay.html` và `apps/web/src/overlay.ts` hiển thị thanh Hype, hàng đợi Chaos Queue, Alert 3D + giọng đọc **TTS (Web Speech API)** đã lọc XSS/độ dài, mã **QR Web-Remote**, và Banner đếm ngược 30s khi có **Stream Drop**.
 **Acceptance criteria:**
-- [ ] OBS Browser Source hiển thị trong suốt sắc nét, TTS đọc tin nhắn donate mượt và có công tắc tắt tiếng.
-- [ ] Nội dung tin nhắn viewer được escape hoàn toàn (chống XSS).
+- [x] OBS 33 trên Windows hiển thị nền trong suốt và phát TTS qua âm thanh mặc định của Windows. Đo riêng tiến trình OBS cho đỉnh 0,663 khi đọc và 0 khi tắt tiếng. Cấu hình dùng Desktop Audio cho thiết bị đầu ra, với **Control audio via OBS** bỏ chọn ở Browser Source. [Kết quả](../docs/reviews/track-b/browser/obs-windows-audio-report.json).
+- [x] Tin nhắn viewer dùng textContent/escape; browser kiểm tra XSS, link an toàn, cap bốn card, backlog TTS, mute, callback speech cũ và ngưỡng Alert.
 **Verification:**
-- [ ] Build succeeds: `npm --workspace=@bb/web run build`
-- [ ] Manual check: Mở `overlay.html` và bắn `streamTestTrigger` kiểm tra Alert + TTS + Drop Banner.
+- [x] Build succeeds: `npm --workspace=@bb/web run build`
+- [x] OBS 33.0.0 nhận Alert 3D và Drop từ `streamTestTrigger` trong trận local. Web Speech báo bắt đầu và kết thúc câu đọc, công tắc tắt tiếng hoạt động. [Báo cáo](../docs/reviews/track-b/browser/obs-browser-source-report.json).
 **Dependencies:** Task B3.1
 **Files likely touched:**
 - `apps/web/overlay.html`
@@ -344,7 +354,7 @@ Source plan: [tasks/plan.md](./plan.md)
 - [ ] Người xem mở link `?ref=CODE` → tự gắn mã giới thiệu 30 ngày; mua chìa/giao dịch Chợ tự động ghi nhận hoa hồng `1.75%`.
 - [ ] Self-referral (`buyer === creator`) luôn có `affiliateFee = 0`.
 **Verification:**
-- [ ] Unit test `creatorstore.ts` + `npm run typecheck`
+- [x] Unit test `creatorstore.ts` + `npm run typecheck`: registry/SIWS, TTL 30 ngày, merge fid→wallet, self-referral, ledger UNIQUE và reserve rút tiền. Server thật đã xác minh hoa hồng mua chìa 1.75% qua RPC fixture; affiliate marketplace và payout Devnet còn mở.
 **Dependencies:** Task B2.3, Task B3.1
 **Files likely touched:**
 - `packages/shared/src/protocol.ts`

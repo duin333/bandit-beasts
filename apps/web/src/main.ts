@@ -39,7 +39,7 @@ import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCus
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
 import { cancelWheelSpin, initInventory, playCsgoUnbox, playWheelSpin, renderInventory, setInvTab, setInventoryData } from "./ui/screens/InventoryScreen";
-import { initMarket, renderMarket, setMarketListings, setMarketTab } from "./ui/screens/MarketScreen";
+import { initMarket, renderMarket, setMarketHistory, setMarketListings, setMarketOffers, setMarketTab } from "./ui/screens/MarketScreen";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
   mapForMode, withMatchSweepers, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
@@ -577,16 +577,71 @@ initMarket({
     if (!treasury) { toast("Chưa cấu hình ví kho bạc (TREASURY_PUBKEY)", "warn"); return; }
     try {
       toast("Đang ký giao dịch mua trên Solana Devnet…");
-      const nonce = await getPayNonce();
-      const signature = await payWithMemo(treasury, listing.priceLamports, marketBuyMemo(listing.listingId, nonce));
-      net.send({ t: "marketBuy", listingId: listing.listingId, nonce, signature });
+      if (listing.mintAddress) {
+        const { buyMarketOnchain } = await import("./services/wallet");
+        const txSig = await buyMarketOnchain({ mintAddress: listing.mintAddress, sellerWallet: listing.sellerWallet, treasury });
+        net.send({ t: "marketBuy", listingId: listing.listingId, txSig });
+      } else {
+        const nonce = await getPayNonce();
+        const signature = await payWithMemo(treasury, listing.priceLamports, marketBuyMemo(listing.listingId, nonce));
+        net.send({ t: "marketBuy", listingId: listing.listingId, nonce, signature });
+      }
     } catch (e) { toast((e as Error).message, "warn"); }
   },
-  onPlaceBid: (listing, bidLamports) => {
+  onPlaceBid: async (listing, bidLamports) => {
     if (!wallet) { toast("Hãy kết nối ví Solana để đặt giá!", "warn"); return; }
-    net.send({ t: "marketBid", listingId: listing.listingId, bidLamports, bidderName: draft.name || undefined });
+    try {
+      let txSig: string | undefined;
+      if (listing.mintAddress) {
+        toast("Đang ký lệnh đấu giá trên Solana Devnet…");
+        const { bidMarketOnchain } = await import("./services/wallet");
+        txSig = await bidMarketOnchain({
+          mintAddress: listing.mintAddress,
+          amountLamports: bidLamports,
+          previousBidderWallet: listing.highestBidderWallet,
+        });
+      }
+      net.send({ t: "marketBid", listingId: listing.listingId, bidLamports, bidderName: draft.name || undefined, txSig });
+    } catch (e) { toast((e as Error).message, "warn"); }
   },
   onCancel: (listingId) => net.send({ t: "marketCancel", listingId }),
+  onMakeOffer: async (listing, priceLamports) => {
+    if (!wallet) { toast("Hãy kết nối ví Solana để gửi Offer!", "warn"); return; }
+    try {
+      let txSig: string | undefined;
+      const expiresAtSec = Math.floor(Date.now() / 1000) + 86400;
+      if (listing.mintAddress) {
+        toast("Đang ký Offer trên Solana Devnet…");
+        const { makeOfferOnchain } = await import("./services/wallet");
+        txSig = await makeOfferOnchain({ mintAddress: listing.mintAddress, priceLamports, expiresAtSec });
+      }
+      net.send({ t: "marketOffer", itemId: listing.itemId, instanceId: listing.instanceId, mintAddress: listing.mintAddress ?? undefined, priceLamports, expiresInSec: 86400, txSig });
+    } catch (e) { toast((e as Error).message, "warn"); }
+  },
+  onAcceptOffer: async (offer) => {
+    if (!wallet || !treasury) { toast("Cần kết nối ví Solana!", "warn"); return; }
+    try {
+      let txSig: string | undefined;
+      if (offer.mintAddress) {
+        toast("Đang chấp nhận Offer trên Solana Devnet…");
+        const { acceptOfferOnchain } = await import("./services/wallet");
+        txSig = await acceptOfferOnchain({ mintAddress: offer.mintAddress, buyerWallet: offer.buyerWallet, treasury });
+      }
+      net.send({ t: "marketAcceptOffer", offerId: offer.offerId, txSig });
+    } catch (e) { toast((e as Error).message, "warn"); }
+  },
+  onCancelOffer: async (offer) => {
+    if (!wallet) return;
+    try {
+      let txSig: string | undefined;
+      if (offer.mintAddress) {
+        const { cancelOfferOnchain } = await import("./services/wallet");
+        txSig = await cancelOfferOnchain({ mintAddress: offer.mintAddress });
+      }
+      net.send({ t: "marketCancelOffer", offerId: offer.offerId, txSig });
+    } catch (e) { toast((e as Error).message, "warn"); }
+  },
+  onRequestHistory: (itemId) => net.send({ t: "marketHistory", itemId }),
   onGoInv: () => { setInvTab("items"); ui.go("invScr"); },
 });
 
@@ -1001,6 +1056,12 @@ net.on(async (m: S2C) => {
       break;
     case "marketState":
       setMarketListings(m.listings);
+      break;
+    case "marketOffers":
+      setMarketOffers(m.offers);
+      break;
+    case "marketHistory":
+      setMarketHistory({ itemId: m.itemId, floorPrice: m.floorPrice, lastSale: m.lastSale, history: m.history });
       break;
     case "error":
       spec.onDropError(m.code);
