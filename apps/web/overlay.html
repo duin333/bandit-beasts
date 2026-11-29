@@ -17,7 +17,6 @@
   .opt.win u { background: #1bb976cc; }
   #feed { display: flex; flex-direction: column; align-items: center; gap: 8px; } .don { color: #1b1d33; text-shadow: none; padding: 4px 14px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; animation: in .4s; max-width: 90%; } .don small { display: block; font-weight: 600; font-size: 14px; }
   @keyframes in { from { transform: translateY(-16px) scale(.9); opacity: 0; } }
-  #fans div { display: flex; justify-content: space-between; font-size: 15px; margin: 2px 0; } #msg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; opacity: .8; }
   #stream-drop { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100% - 32px)); padding: 12px 16px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-grey.png) 20 20 28 fill / 8px 8px 12px stretch; color: #1b1d33; text-shadow: none; }
   #stream-drop[hidden], #drop-link[hidden] { display: none; }
   #drop-title { margin: 0; font-size: 22px; }
@@ -26,14 +25,28 @@
   #drop-time { font-variant-numeric: tabular-nums; }
   #drop-link { margin-left: auto; color: #1b1d33; padding: 4px 10px; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; text-shadow: none; text-decoration: none; }
   #drop-link:focus-visible { outline: 3px solid #1b1d33; outline-offset: 4px; }
+  #chaos-queue { margin-top: 14px; font-size: 14px; }
+  #chaos-queue p { margin: 5px 0; overflow-wrap: anywhere; }
+  #remote-card { position: fixed; bottom: 16px; left: 16px; width: 216px; box-sizing: border-box; text-align: center; }
+  #remote-qr { display: block; width: 144px; height: 144px; margin: 4px auto; }
+  #remote-link { color: #1b1d33; font-size: 13px; text-shadow: none; }
+  #tts-toggle { display: block; margin: 8px auto 0; padding: 2px 8px; color: #1b1d33; font: 700 13px system-ui; border-style: solid; border-width: 8px 8px 12px; border-image: url(/assets/ui/btn-yellow.png) 20 20 28 fill / 8px 8px 12px stretch; background: transparent; cursor: pointer; }
+  #tts-toggle:focus-visible { outline: 3px solid #1b1d33; outline-offset: 3px; }
+  #tts-toggle:disabled { opacity: .7; cursor: default; }
+  .don-preview { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
+  .don-preview canvas { display: block; width: 96px !important; height: 96px !important; }
+  @media (prefers-reduced-motion: reduce) { .don { animation: none; } }
+  @media (max-width: 800px) { #ov { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; } #feed { grid-column: 1 / -1; grid-row: 2; } #ov > .card:last-child { grid-column: 2; grid-row: 1; } #remote-card { transform: scale(.75); transform-origin: bottom left; } }
+  #fans div { display: flex; justify-content: space-between; font-size: 15px; margin: 2px 0; } #msg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; opacity: .8; }
 </style>
 </head>
 <body>
 <div id="ov">
-  <div class="card"><h3>Thanh Hype</h3><div class="bar"><i id="hype"></i></div><div id="crowd" style="margin-top:6px;font-size:14px"></div><div id="qs"></div></div>
+  <div class="card"><h3>Thanh Hype</h3><div class="bar"><i id="hype"></i></div><div id="crowd" style="margin-top:6px;font-size:14px"></div><div id="qs"></div><div id="chaos-queue"></div><div id="stream-vote" hidden></div></div>
   <div id="feed"></div>
   <div class="card"><h3>Top Fan</h3><div id="fans"></div></div>
 </div>
+<aside id="remote-card" class="card"><h3>Cùng chơi với streamer</h3><img id="remote-qr" alt="Mã QR mở trang cổ vũ trên điện thoại" /><a id="remote-link" target="_blank" rel="noopener noreferrer">Mở trang cổ vũ</a><button type="button" id="tts-toggle" aria-pressed="true">Tắt giọng đọc</button></aside>
 <section id="stream-drop" hidden aria-labelledby="drop-title">
   <h2 id="drop-title" role="status"></h2>
   <p id="drop-source"></p>

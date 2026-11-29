@@ -438,12 +438,15 @@ try {
 
   // Cooldown guard: immediate bounty donation should NOT spawn a second drop within 30s cooldown
   mDrop.crowd.applyDonation("s1", "DONOR1", "bounty", undefined, undefined, "sig_b1");
+  const donorTime = Date.now();
+  mDrop.crowd.director.tick({ now: donorTime + 18_000, playing: true, remainingSec: 300, activeEvents: [...mDrop.activeEvents.keys()] });
   assert.equal(specInbox.filter((x) => x.t === "streamDrop").length, 1, "Trong cooldown 30s không được phát thêm drop");
 
   // After cooldown & expiry, big donation ("now") spawns a new Stream Drop
   mDrop.time += STREAM_DROP_COOLDOWN_SEC + 2;
   (mDrop.crowd as unknown as { activeDrop: { expiresAt: number } | null }).activeDrop!.expiresAt = Date.now() - 1;
   mDrop.crowd.applyDonation("s1", "DONOR2", "now", "big!", undefined, "sig_n1");
+  mDrop.crowd.director.tick({ now: donorTime + 36_000, playing: true, remainingSec: 300, activeEvents: [...mDrop.activeEvents.keys()] });
   assert.equal(specInbox.filter((x) => x.t === "streamDrop").length, 2, "Sau cooldown, gói donate lớn phải phát Stream Drop mới");
   console.log("✅ B1.3: atomic 30s stream drops, concurrency, provenance, fid merge & Match triggers verified.");
 } finally {

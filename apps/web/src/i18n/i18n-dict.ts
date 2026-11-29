@@ -1,6 +1,25 @@
 // Từ điển giao diện: khoá = câu tiếng Việt gốc (đúng như trong code/HTML); cột: en | zh | ja | ko.
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
+Studio streamer | Streamer Studio | 主播工作室 | 配信スタジオ | 스트리머 스튜디오
+Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu. | Connect a livestream or test interactions before going live. Tests do not create earnings. | 连接直播或在开播前测试互动。测试不会产生收入。 | 配信に接続するか、配信前に連携をテストできます。テストでは収益は発生しません。 | 방송에 연결하거나 방송 전에 상호작용을 테스트하세요. 테스트는 수익을 만들지 않습니다.
+Tên kênh | Channel name | 频道名称 | チャンネル名 | 채널 이름
+Chưa kết nối | Not connected | 未连接 | 未接続 | 연결되지 않음
+Không kết nối được | Unable to connect | 无法连接 | 接続できません | 연결할 수 없음
+Ngắt | Disconnect | 断开 | 切断 | 연결 해제
+Hàng đợi | Queue | 队列 | キュー | 대기열
+Chờ | Wait | 等待 | 待機 | 대기
+Không xử lý được tương tác TikTok | Could not process the TikTok interaction | 无法处理 TikTok 互动 | TikTokの連携を処理できませんでした | TikTok 상호작용을 처리할 수 없습니다
+Tên TikTok không hợp lệ | Invalid TikTok username | TikTok 用户名无效 | TikTokのユーザー名が無効です | 잘못된 TikTok 사용자 이름입니다
+Không kết nối được TikTok; đang thử lại | TikTok connection failed; retrying | TikTok 连接失败，正在重试 | TikTokへの接続に失敗しました。再試行中です | TikTok 연결 실패, 재시도 중입니다
+Thiếu cấu hình OAuth Twitch hoặc tên kênh không hợp lệ | Twitch OAuth is not configured or the channel name is invalid | 未配置 Twitch OAuth 或频道名称无效 | TwitchのOAuth設定がないか、チャンネル名が無効です | Twitch OAuth 설정이 없거나 채널 이름이 잘못되었습니다
+Không kết nối được Twitch; kiểm tra OAuth và quyền truy cập | Twitch connection failed; check OAuth and permissions | Twitch 连接失败，请检查 OAuth 和权限 | Twitchへの接続に失敗しました。OAuthと権限を確認してください | Twitch 연결 실패, OAuth 및 권한을 확인하세요
+Chỉ chủ phòng được thử tương tác stream | Only the host can test stream interactions | 只有房主可以测试直播互动 | 配信連携のテストはホストのみ可能です | 방장만 방송 상호작용을 테스트할 수 있습니다
+Hãy chờ trước khi thử tiếp | Please wait before testing again | 请稍候再测试 | 次のテストまでお待ちください | 다시 테스트하기 전에 기다려 주세요
+Chưa thể mở vote chat | Chat voting is currently unavailable | 暂时无法开启聊天投票 | 現在チャット投票を開始できません | 지금은 채팅 투표를 시작할 수 없습니다
+Mở vote chat | Open chat vote | 开启聊天投票 | チャット投票を開始 | 채팅 투표 시작
+Sự kiện không hợp lệ | Invalid event | 无效事件 | 無効なイベントです | 잘못된 이벤트입니다
+Hàng đợi đầy, sự kiện trùng hoặc dữ liệu không hợp lệ | Queue full, duplicate event, or invalid data | 队列已满、事件重复或数据无效 | キュー満杯、重複イベント、または無効なデータです | 대기열이 가득 찼거나 중복 이벤트 또는 잘못된 데이터입니다
 Đã gộp vật phẩm & rương từ phiên xem vào ví! | Items and crates from your viewing session have been merged into your wallet! | 观看期间的物品和宝箱已合并到你的钱包！ | 視聴セッションのアイテムとクレートをウォレットに統合しました！ | 시청 세션의 아이템과 상자가 지갑에 통합되었습니다!
 Vào chơi | Play | 开始游戏 | プレイ | 플레이
 Hướng dẫn | Guide | 指南 | ガイド | 가이드
@@ -1416,4 +1435,5 @@ Thú đang chọn | Selected Beast | 当前动物 | 選択中の動物 | 선택�
 Bản đồ sẽ được chọn & bình chọn trong phòng chờ | Maps are picked & voted on inside the lobby | 地图将在大厅中选择与投票 | マップはロビーで選択・投票します | 맵은 로비에서 선택 및 투표합니다
 Bản đồ sẽ được bình chọn khi vào trận | Map will be voted on when match starts | 开局时将投票选择地图 | 試合開始時にマップ投票を行います | 경기 시작 시 맵 투표를 진행합니다
 Chọn sẵn bản đồ | Pre-select map | 预选地图 | マップを事前選択 | 맵 미리 선택
+Không xác định được tài khoản | Cannot identify account | 无法识别账户 | アカウントを確認できません | 계정을 확인할 수 없습니다
 `;

@@ -1,5 +1,6 @@
 ﻿// V4 §2: khán giả — độ trễ snapshot, cổ vũ, Thanh Hype → sự kiện khán giả, Điểm Fan, dự đoán pari-mutuel.
 import assert from "node:assert/strict";
+import { mock } from "node:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -70,11 +71,16 @@ async function setup() {
   assert.equal(m.crowd.hype, 0);
   m.crowd.hype = CROWD.hypeMax; tick(0.1);
   assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 1, "chưa đủ 90s thì chưa có lần hai");
-  tick(CROWD.crowdEventGapSec);
-  m.crowd.hype = CROWD.hypeMax; tick(0.1);
-  assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 2, "đủ 90s: lần hai");
-  tick(CROWD.crowdEventGapSec + 1); m.crowd.hype = CROWD.hypeMax; tick(0.1);
-  assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 3, "lần ba vẫn được (trần CROWD.maxCrowdEvents)");
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  try {
+    mock.timers.tick(CROWD.crowdEventGapSec * 1000);
+    tick(CROWD.crowdEventGapSec);
+    m.crowd.hype = CROWD.hypeMax; tick(0.1);
+    assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 2, "đủ 90s: lần hai");
+    mock.timers.tick((CROWD.crowdEventGapSec + 1) * 1000);
+    tick(CROWD.crowdEventGapSec + 1); m.crowd.hype = CROWD.hypeMax; tick(0.1);
+    assert.equal(logs.s1.filter((x) => x.t === "crowdEvent").length, 3, "lần ba vẫn được (trần CROWD.maxCrowdEvents)");
+  } finally { mock.timers.reset(); }
   console.log("✅ Thanh Hype → sự kiện khán giả (giới hạn 2 lần, cách 90s)");
 }
 

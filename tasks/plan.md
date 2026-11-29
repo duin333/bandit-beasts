@@ -79,11 +79,11 @@ Kế hoạch chia thành **2 Trục (Tracks)** theo đúng đồ thị phụ thu
 - **Checkpoint B2:** Mua ngay, Đấu giá Anti-Snipe, Offer và tách phí 3.5% chạy thật trên Solana Devnet.
 
 ### Phase B3: `stream-interact` (TikTok Live, Twitch & OBS Overlay v2)
-- [ ] Task B3.1: Xây dựng `Chaos Director Queue` (`director.ts`: chuẩn hóa `StreamTriggerEvent`, gộp combo quà nhỏ, cooldown 18s, Safe Mode 30s cuối) + nút giả lập test
-- [ ] Task B3.2: Tích hợp `tiktok-live-connector` (`tiktok.ts`: Gift, Like burst, Comment `!vote`)
-- [ ] Task B3.3: Tích hợp Twitch EventSub/IRC (`twitch.ts`: Bits, Channel Points, Sub, Chat `!vote`)
-- [ ] Task B3.4: Nâng cấp OBS Overlay v2 (`overlay.ts`: hàng đợi sự kiện, Alert 3D + TTS Web Speech API, QR Web-Remote & Banner Stream Drop)
-- **Checkpoint B3:** Test thực tế TikTok Live & Twitch kích hoạt hiệu ứng trong trận `< 1.5s`, không drop FPS.
+- [x] Task B3.1: Xây dựng `Chaos Director Queue` (`director.ts`: chuẩn hóa `StreamTriggerEvent`, gộp combo quà nhỏ, cooldown 18s, Safe Mode 30s cuối) + nút giả lập test. Đã đo trong trận tám nhân vật trên RTX 3050. [Số đo](../docs/reviews/track-b/stream-gpu.json).
+- [x] Task B3.2: Tích hợp `tiktok-live-connector` (`tiktok.ts`: Gift, Like burst, Comment `!vote`). Đã nhận Gift, Like và bình luận công khai, đo Gift trong trận và xác minh đóng socket. [Đo trong trận](../docs/reviews/track-b/tiktok-live-room-huyntrang140806.json).
+- [x] Task B3.3: Tích hợp Twitch EventSub (`twitch.ts`: Bits, Channel Points, Sub, Chat `!vote`). Đăng ký EventSub thật và kiểm tác động trong trận bằng fixture.
+- [x] Task B3.4: Nâng cấp OBS Overlay v2 (`overlay.ts`: hàng đợi sự kiện, Alert 3D + TTS Web Speech API, QR Web-Remote & Banner Stream Drop). Đã đo giọng đọc và nút tắt tiếng trên OBS 33 Windows. [Kết quả](../docs/reviews/track-b/browser/obs-windows-audio-report.json).
+- **Checkpoint B3:** Đo TikTok thật, OBS và FPS trong trận. Ngày 29/11/2026, người dùng duyệt bàn giao dựa trên test Twitch EventSub cục bộ và hoãn lượt Twitch live. [Báo cáo bàn giao](../docs/reviews/track-b/B3-verification.md).
 
 ### Phase B4: `creator-revenue` (Affiliate, VIP Donors & Auto SOL Withdraw)
 - [ ] Task B4.1: `creatorstore.ts` (`creator_profiles`, `referral_bindings` 30 ngày, `creator_ledger`, chặn self-referral) + gắn `?ref=CODE` trên client

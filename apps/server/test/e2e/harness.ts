@@ -197,6 +197,7 @@ export async function createIsolatedEnv(): Promise<IsolatedEnv> {
     REPLAY_OFF: "1",
     MAX_CONN_PER_IP: "200",
     AUTH_SECRET: `e2e-auth-${randomBytes(16).toString("hex")}`,
+    SERVER_KEYPAIR: "",
     PORT: String(port),
   };
   return {

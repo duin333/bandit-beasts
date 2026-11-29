@@ -1,0 +1,36 @@
+{
+  "scope": "OBS portable Browser Source and real local match; simulated gifts only; no stream or recording",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.252 OBS/33.0.0 Safari/537.36",
+    "background": "rgba(0, 0, 0, 0)",
+    "width": 1280,
+    "height": 720
+  },
+  "visual": "passed",
+  "speech": {
+    "available": true,
+    "voices": 4,
+    "events": [
+      "start",
+      "end"
+    ],
+    "button": "Tắt giọng đọc"
+  },
+  "audio": {
+    "output": "Windows audio sessions for the OBS portable executable and its helpers",
+    "speech": {
+      "samples": 87,
+      "peak": 0.662612
+    },
+    "control": {
+      "samples": 64,
+      "peak": 0.1
+    },
+    "threshold": 0.005,
+    "muted": {
+      "samples": 68,
+      "peak": 0
+    }
+  },
+  "status": "passed"
+}

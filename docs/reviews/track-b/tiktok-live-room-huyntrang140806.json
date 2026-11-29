@@ -1,0 +1,16 @@
+{
+  "handle": "@huyntrang140806",
+  "scope": "Public TikTok events through the live adapter, normal room session and local match. Only timings and counts retained.",
+  "connection": {
+    "state": "connected",
+    "connectedMs": 2406
+  },
+  "status": "passed",
+  "providerSocketClosed": true,
+  "latencyMs": {
+    "gift": [
+      12
+    ],
+    "likes": []
+  }
+}

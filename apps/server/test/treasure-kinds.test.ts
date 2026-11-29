@@ -53,7 +53,8 @@ const team = (m: Match, i: number) => m.players.get(`h${i}`)!.team;
   const tm = team(m, 0);
   const mate = [1, 2, 3, 4, 5, 6, 7].find((i) => team(m, i) === tm)!;
   const me = m.pos(P(0));
-  place(mate, 0, 0);
+  // A drop can itself be near (0,0); put the helper at the opposite arena corner.
+  place(mate, me.x > 0 ? -45 : 45, me.z > 0 ? -45 : 45);
   assert.equal(m.tr.burdenOf(P(0)), "heavy", "một mình → nặng");
   place(mate, me.x + 1.5, me.z);
   assert.equal(m.tr.burdenOf(P(0)), true, "có đồng đội cùng khiêng → như rương thường");

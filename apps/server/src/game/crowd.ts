@@ -4,13 +4,18 @@ import {
   CROWD, DONATE, DONATE_EVENTS, EVENTS, EVENT_VOTE_SEC, FREE_CHAOS,
   STREAM_DROP_COOLDOWN_SEC, STREAM_DROP_DEFAULT_SLOTS, STREAM_DROP_DURATION_MS, STREAM_DROP_MAX_PER_MATCH,
   TEAM_NAMES, rollWinCrate,
-  type DonatePack, type EventId, type PredictionQ, type S2C, type StreamDropEvent, type TreasureEvent,
+  sanitizeStreamText, type ChaosAction, type DonatePack, type EventId, type PredictionQ, type S2C, type StreamDropEvent, type TreasureEvent, type StreamTriggerEvent,
 } from "@bb/shared";
 import { addFan, getFan } from "../storage/fanstore.js";
 import { createStreamDrop, getStreamDrop } from "../storage/lootstore.js";
 import type { Match } from "./match.js";
+import { ChaosDirector } from "../stream/director.js";
+import { randomUUID } from "node:crypto";
 
 interface Bet { id: string; key: string; option: number; stake: number }
+const SOL_DONATE_ACTION: Record<DonatePack, ChaosAction> = {
+  fireworks: "cheer_burst", call: "trigger_event", bounty: "bounty_leader", now: "combo_roulette",
+};
 interface Q extends PredictionQ { lockAt: number; resolveAt?: number; bets: Bet[]; raided?: boolean; opened: number }
 interface Member { key: string; send: (m: S2C) => void; lastAct: number; watchedAt: number; cheers: number; cheerAt: number }
 
@@ -36,9 +41,72 @@ export class Crowd {
   private lastStreamDropAt = -1e9;
   private streamDropsCount = 0;
   private activeDrop: StreamDropEvent | null = null;
+  private customHypeDropQueued = false;
   /** Số giây trễ của snapshot gửi khán giả */
   delaySec = process.env.SPECTATOR_DELAY_SEC !== undefined ? Number(process.env.SPECTATOR_DELAY_SEC) : CROWD.delaySec;
   constructor(private m: Match) {}
+  readonly director = new ChaosDirector({
+    execute: e => this.applyStreamEvent(e),
+    onQueue: q => this.m.broadcast({ t: "chaosQueue", ...q }),
+    onError: e => console.warn("[stream] effect failed", e instanceof Error ? e.message : "unknown"),
+  });
+
+  tickStream() {
+    if (this.m.state === "ended") return; // Safe Mode gifts wait for the next match, or disposal if the room closes.
+    const threshold = this.director.policy.dropHypeThreshold;
+    if (this.hype < threshold) this.customHypeDropQueued = false;
+    else if (this.m.state === "playing" && threshold < CROWD.hypeMax && !this.customHypeDropQueued) {
+      this.customHypeDropQueued = this.director.enqueue({ platform: "solana", eventId: `hype:${randomUUID()}`,
+        senderName: `Hype ${threshold}%`, action: "stream_drop", valueUsdEst: 0, rawLabel: "Hype" });
+    }
+    this.director.tick(this.streamContext());
+  }
+
+  private streamContext() {
+    return { now: Date.now(), playing: this.m.state === "playing",
+      remainingSec: this.m.durationSec > 0 ? this.m.durationSec - this.m.time : Infinity,
+      activeEvents: [...this.m.activeEvents.keys()] };
+  }
+
+  private applyStreamEvent(e: StreamTriggerEvent) {
+    const policy = this.director.policy;
+    const pool = DONATE_EVENTS.filter(ev => !policy.disabledEvents.includes(ev) && !this.m.activeEvents.has(ev)
+      && !(ev === "wind" && this.m.activeEvents.has("quake")) && !(ev === "quake" && this.m.activeEvents.has("wind")));
+    const activate = (ev: EventId) => {
+      this.m.activateEvent(ev); this.m.broadcast({ t: "crowdEvent", option: ev, by: "hype" });
+    };
+    let pack: DonatePack = "fireworks";
+    if (e.action === "cheer_burst") {
+      if (!e.donatePack) this.addHype(e.hype ?? Math.min(10, e.count ?? 1));
+      if (this.m.state === "playing") for (const p of this.m.map.dropPoints.slice(0, 4)) this.m.emit("deposit", [p[0], p[1] + 2, p[2]]);
+    } else if (e.action === "spawn_crate") this.m.spawnBonusCrate();
+    else if (e.action === "trigger_event") {
+      pack = "call";
+      const pick = e.preferredEvent && pool.includes(e.preferredEvent) ? e.preferredEvent : pool[0];
+      if (pick) activate(pick);
+    } else if (e.action === "bounty_leader") {
+      pack = "bounty";
+      this.m.donateBounty(e.senderName);
+      if (e.donatePack) this.maybeSpawnStreamDrop(e.senderName);
+    }
+    else if (e.action === "combo_roulette") {
+      pack = "now";
+      // Choose compatible effects without replacing an existing one.
+      const picks: EventId[] = [];
+      while (pool.length && picks.length < 2) {
+        const ev = pool.splice(Math.floor(this.m.rand() * pool.length), 1)[0];
+        if ((ev === "wind" && picks.includes("quake")) || (ev === "quake" && picks.includes("wind"))) continue;
+        picks.push(ev);
+      }
+      for (const ev of picks) activate(ev);
+      this.maybeSpawnStreamDrop(e.senderName);
+    } else if (e.action === "stream_drop") { pack = "now"; this.maybeSpawnStreamDrop(e.senderName); }
+    if (!e.donatePack) {
+      this.m.broadcast({ t: "streamAlert", event: e });
+      this.m.broadcast({ t: "donated", who: `${e.simulated ? "[Thử] " : ""}${e.senderName}`, pack, msg: e.message || undefined, sig: e.eventId });
+    }
+    this.pushCrowd(true);
+  }
 
   get count() { return this.members.size; }
   private now() { return this.m.time; }
@@ -88,6 +156,8 @@ export class Crowd {
   }
   /** Overlay OBS: nhận trạng thái hiện tại rồi các thay đổi (qua Match.broadcast / pushQ) */
   joinOverlay(send: (m: S2C) => void) {
+    send({ t: "chaosQueue", ...this.director.snapshot() });
+    send({ t: "streamPolicy", policy: this.director.policy });
     send({ t: "hype", v: Math.round(this.hype), max: CROWD.hypeMax });
     send({ t: "crowd", n: this.members.size, cheers: this.cheers.slice(0, this.m.vaults.length) });
     send(this.donateCfg());
@@ -132,6 +202,7 @@ export class Crowd {
   donateCheck(pack: DonatePack, wallet: string): string | null {
     if (!this.donateOpen()) return "Phòng đang không nhận donate";
     if (this.isPlayerWallet(wallet)) return "Ví này đang chơi trong phòng nên không donate được";
+    if (this.director.isFull()) return "Hàng đợi hiệu ứng đang đầy";
     const t = this.now();
     if (pack === "call" || pack === "now") {
       const cdLeft = Math.ceil(this.donEventAt + DONATE.eventCdSec - t);
@@ -143,53 +214,27 @@ export class Crowd {
     return null;
   }
 
-  /** Áp dụng gói sau khi giao dịch đã được xác minh. Trả về sự kiện đầu tiên đã kích hoạt (nếu có) */
-  applyDonation(id: string, wallet: string, pack: DonatePack, rawMsg: string | undefined, event: EventId | undefined, sig: string): EventId | undefined {
+  /** A verified receipt is published immediately; the Director schedules the effect. */
+  applyDonation(id: string, wallet: string, pack: DonatePack, rawMsg: string | undefined, event: EventId | undefined, sig: string, nonce?: string) {
     const mb = this.members.get(id), def = DONATE.packs[pack], t = this.now();
     const who = this.m.donate.showName ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Ẩn danh";
-    const firedList: EventId[] = [];
     this.addHype(def.hype);
-
-    const pool = DONATE_EVENTS.filter((e) => !this.m.activeEvents.has(e));
-    const triggerEv = (evId: EventId) => {
-      firedList.push(evId);
-      this.m.activateEvent(evId);
-      this.m.broadcast({ t: "crowdEvent", option: evId, by: "hype" });
+    const text = this.m.donate.showMsg && rawMsg ? sanitizeStreamText(rawMsg, DONATE.msgMax) : "";
+    const usdPerSol = Number(process.env.STREAM_SOL_USD_ESTIMATE);
+    const valueUsdEst = Number.isFinite(usdPerSol) && usdPerSol > 0 ? Math.min(100_000, def.lamports / 1e9 * usdPerSol) : 0;
+    const alert: StreamTriggerEvent = {
+      platform: "solana", eventId: sig, senderName: who, action: SOL_DONATE_ACTION[pack],
+      valueUsdEst, rawLabel: `SOL · ${def.name}`, message: text || undefined, donatePack: pack,
     };
-
-    if (pack === "call") {
-      // Gọi Hỗn Loạn: kích hoạt NGAY sự kiện khán giả chọn (không cần đợi Hype hay vote!)
-      const pick = event && DONATE_EVENTS.includes(event) && !this.m.activeEvents.has(event)
-        ? event
-        : pool[Math.floor(this.m.rand() * pool.length)] ?? DONATE_EVENTS[0];
-      if (pick) {
-        this.donEvents++;
-        this.donEventAt = t;
-        triggerEv(pick);
-      }
-    } else if (pack === "now") {
-      // Vòng Quay Combo: quay ngẫu nhiên 2 sự kiện vui nhộn cùng lúc (không bắt buộc Hype đầy 100%)
-      const shuf = [...(pool.length >= 2 ? pool : DONATE_EVENTS)];
-      for (let i = shuf.length - 1; i > 0; i--) {
-        const j = Math.floor(this.m.rand() * (i + 1));
-        [shuf[i], shuf[j]] = [shuf[j], shuf[i]];
-      }
-      const picks = shuf.slice(0, 2);
-      if (picks.length) {
-        this.donEvents++;
-        this.donEventAt = t;
-        this.nowBy.set(wallet, (this.nowBy.get(wallet) ?? 0) + 1);
-        for (const pk of picks) triggerEv(pk);
-      }
-    }
-    if (pack === "bounty") this.m.donateBounty(who);
-    if (pack === "bounty" || pack === "now") this.maybeSpawnStreamDrop(who);
-
-    const text = this.m.donate.showMsg && rawMsg ? String(rawMsg).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, DONATE.msgMax) : "";
-    this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig, ev: firedList[0], evs: firedList.length ? firedList : undefined });
+    if (pack === "call" && event && DONATE_EVENTS.includes(event) && !this.director.policy.disabledEvents.includes(event)) alert.preferredEvent = event;
+    if (this.director.enqueue(alert, Date.now(), nonce)) {
+      if (pack === "call" || pack === "now") { this.donEvents++; this.donEventAt = t; }
+      if (pack === "now") this.nowBy.set(wallet, (this.nowBy.get(wallet) ?? 0) + 1);
+    } else if (pack !== "fireworks") console.warn(`[stream] verified SOL effect could not be queued: ${sig}`);
+    this.m.broadcast({ t: "streamAlert", event: alert });
+    this.m.broadcast({ t: "donated", who, pack, msg: text || undefined, sig });
     if (mb) mb.lastAct = t;
     this.pushCrowd(true); this.pushDonateCfg();
-    return firedList[0];
   }
 
   /** Tương tác Phá Sân MIỄN PHÍ / bằng Điểm Fan cho mọi khán giả xem stream (công bằng, đối xứng mọi đội) */
@@ -371,7 +416,10 @@ export class Crowd {
   // ---------- Tick ----------
   tick() {
     const t = this.now();
-    if (t - this.lastDecay >= CROWD.hypeDecayEverySec) { this.lastDecay = t; this.hype = Math.max(0, this.hype - 1); }
+    if (t - this.lastDecay >= CROWD.hypeDecayEverySec) {
+      this.lastDecay = t;
+      if (this.hype < CROWD.hypeMax) this.hype = Math.max(0, this.hype - 1);
+    }
     this.updateQuestions();
     // Điểm Fan theo phút xem (chỉ khi còn tương tác trong 5 phút gần nhất)
     for (const mb of this.members.values()) {
@@ -381,16 +429,18 @@ export class Crowd {
       }
     }
     // Thanh Hype đầy → Sự kiện Khán giả (đối xứng, tối đa 2 lần/trận, cách ≥ 90s, không trong 60s cuối)
-    if (this.hype >= CROWD.hypeMax && this.events < CROWD.maxCrowdEvents && t - this.lastEventAt >= CROWD.crowdEventGapSec && t < this.m.durationSec - CROWD.endGuardSec) {
-      const pool = this.m.map.allowedEvents.filter((e) => !this.m.activeEvents.has(e));
-      if (pool.length) {
+    const policy = this.director.policy;
+    if (!policy.paused && this.hype >= CROWD.hypeMax && this.events < CROWD.maxCrowdEvents && t - this.lastEventAt >= CROWD.crowdEventGapSec && (this.m.durationSec <= 0 || t < this.m.durationSec - CROWD.endGuardSec)) {
+      const pool = this.m.map.allowedEvents.filter((e) => !policy.disabledEvents.includes(e) && !this.m.activeEvents.has(e)
+        && !(e === "wind" && this.m.activeEvents.has("quake")) && !(e === "quake" && this.m.activeEvents.has("wind")));
+      if (pool.length) this.director.runFullHype(this.streamContext(), () => {
         const option = pool[Math.floor(this.m.rand() * pool.length)];
         this.events++; this.lastEventAt = t; this.hype = 0;
         this.m.activateEvent(option);
         this.m.broadcast({ t: "crowdEvent", option, by: "hype" });
         this.m.toastAll(`Khán giả gọi "${EVENTS[option].name}"!`, "warn");
         this.maybeSpawnStreamDrop("Hype 100%");
-      }
+      });
     }
     if (this.m.overlays.size && t - this.lastTop >= 10) { this.lastTop = t; const f = this.topFans(); for (const o of this.m.overlays.values()) o(f); }
     this.pushCrowd(false);

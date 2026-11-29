@@ -4,7 +4,7 @@ Source plan: [tasks/plan.md](./plan.md)
 
 > **Thứ tự checkpoint:** Kiểm tra dứt điểm checkpoint hiện tại trước khi chuyển checkpoint khác. Checkpoint B1 đã kiểm tra hoàn tất; dừng báo cáo theo yêu cầu mới nhất. Các phần B2/B3/B4 đã làm không đồng nghĩa các checkpoint đó đã đạt.
 
-> **Phạm vi hiện tại:** Tiếp tục Checkpoint B3 và push Git khi toàn bộ tiêu chí đạt. Checkpoint B4 do agent khác phụ trách.
+> **Phạm vi hiện tại:** Chốt Checkpoint B3 để chuẩn bị deploy. Người dùng đã duyệt bỏ lượt Twitch live khỏi điều kiện bàn giao ngày 29/11/2026. Checkpoint B4 do agent khác phụ trách.
 
 > **Quy tắc giao diện bắt buộc (áp dụng cho mọi Task có UI/HUD/Overlay):** Khi đụng đến bất kỳ giao diện nào (`InventoryScreen`, `MarketScreen`, `CreatorPanel`, `overlay.html`/`overlay.ts`, HUD spectator/Stream Drop…), **PHẢI dùng pack GUI + HUD + Icons có sẵn trong `apps/web/assets-src/`** (và bản đã xuất tại `apps/web/public/assets/`), **KHÔNG tự design/vẽ mới khung GUI hay icon tay**.
 
@@ -319,7 +319,7 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B3.3: Twitch EventSub / IRC Chat Adapter (`stream-interact`)
 **Description:** Xây dựng `apps/server/src/stream/twitch.ts` lắng nghe Bits (Cheer), Channel Points Redemption, Sub/Gifted Sub và Chat `!vote`, chuẩn hóa về `StreamTriggerEvent` đưa vào `Chaos Director Queue`.
 **Acceptance criteria:**
-- [ ] Bits/Channel Points/Sub và `!vote` kích hoạt đúng hành động tương ứng trong `< 1.5s`.
+- [x] EventSub fixture cục bộ đưa Bits, Channel Points, Sub, Gifted Sub và `!vote` vào trận trong `< 1.5s` khi hàng đợi sẵn sàng. Lượt đo Twitch live được hoãn theo quyết định bàn giao.
 - [x] Token/secret đọc từ env, không xuất qua S2C; test local HTTP/WebSocket xác minh OAuth, sáu subscription, reconnect, đóng phòng và race connect/connect/disconnect. Cùng host chuyển trận giữ socket/queue; đổi host thu hồi kết nối.
 **Verification:**
 - [x] Build succeeds: `npm run typecheck`; feature 14: 5/5 pass với provider fixture, chưa chứng minh Bits/Sub live thật. [Báo cáo](../docs/reviews/track-b/twitch-e2e.json).
@@ -344,7 +344,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Small (2 files)
 
 ### Checkpoint B3: `stream-interact` Complete
-- [ ] TikTok Live, Twitch và OBS Overlay v2 hoạt động trơn tru với Chaos Director.
+- [x] TikTok Live, OBS Overlay v2 và Chaos Director đã kiểm thực tế. Twitch EventSub đã kiểm kết nối thật và kiểm hiệu ứng bằng fixture. [Báo cáo bàn giao](../docs/reviews/track-b/B3-verification.md).
 
 ---
 

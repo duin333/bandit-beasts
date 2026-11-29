@@ -335,7 +335,7 @@ function main() {
   }
 
   const nextContent = renderBoundsTs(bounds);
-  const existingContent = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, "utf8") : "";
+  const existingContent = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, "utf8").replace(/\r\n/g, "\n") : "";
 
   if (check) {
     if (existingContent !== nextContent) {

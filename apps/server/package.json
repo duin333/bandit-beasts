@@ -20,9 +20,11 @@
     "@solana/web3.js": "^1.95.0",
     "bs58": "^6.0.0",
     "tweetnacl": "^1.0.3",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "tiktok-live-connector": "2.5.0"
   },
   "devDependencies": {
+    "@coral-xyz/anchor": "0.30.1",
     "@types/node": "^22.0.0",
     "@types/ws": "^8.5.12",
     "tsx": "^4.19.0",

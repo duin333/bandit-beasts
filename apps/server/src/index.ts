@@ -1,4 +1,4 @@
-import { consume, issueNonce, release, MAX_TX_AGE_SEC } from "./storage/paystore.js";
+import { consume, hasPaymentNonce, issueNonce, release, MAX_TX_AGE_SEC } from "./storage/paystore.js";
 import { grant, mayUse, ownedBy } from "./storage/cosstore.js";
 import { flushProgress, flushStats, getProgress, getStats } from "./storage/profstore.js";
 import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
@@ -22,7 +22,7 @@ import { acceptMarketOffer, cancelMarketListing, cancelMarketOffer, completeFixe
 import { bindReferralOnchain, expireOfferOnchain, marketChainEnabled, registerCreatorOnchain, settleAuctionOnchain, syncMarketCursor, verifyAndIndexMarketTx } from "./chain/market.js";
 import { eloKey, flushElo, getElo } from "./storage/elostore.js";
 import { verifyDonation, verifyPayment } from "./chain/solana.js";
-import { actionsCors, blinkGet, blinkPost, findByIdBytes, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
+import { actionsCors, blinkGet, blinkPost, donationIntent, findByIdBytes, forgetDonationIntent, quoteDonation, registerIntent, startDonateWatch, verifyOnchainDonationTx } from "./chain/donatechain.js";
 import { handleByteHttp } from "./byte/router.js";
 import type { Player } from "./game/match.js";
 import { EVENTS } from "@bb/shared";
@@ -592,11 +592,12 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (!profile.shop.paid || !profile.solana.enabled) { log(id, profile, "blocked donate"); return err("FEATURE_RESTRICTED_REGION", "Donate không khả dụng ở chế độ này"); }
         if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
         if (!isDonatePack(m.pack)) return err("BAD_PACK", "Gói không hợp lệ");
-        const deny = mm.crowd.donateCheck(m.pack, wallet);
+        const sig = String(m.signature), nonce = String(m.nonce), pack = m.pack, donor = wallet;
+        const intent = donationIntent(nonce, donor, mm, pack);
+        const deny = intent?.reserved ? null : mm.crowd.donateCheck(pack, donor);
         if (deny) return err("DONATE_DENIED", deny);
         if (!process.env.TREASURY_PUBKEY) return err("SHOP_OFF", "Server chưa cấu hình kho bạc (TREASURY_PUBKEY)");
         if (!mm.allow(id + "D", 3, 10000)) return;
-        const sig = String(m.signature), nonce = String(m.nonce), pack = m.pack, donor = wallet;
         if (m.onchain) {
           void verifyOnchainDonationTx(sig, findByIdBytes(matches)).then((why) => {
             if (why && !why.includes("đã dùng")) err("PAYMENT_NOT_FOUND", `Không xác minh được giao dịch: ${why}`);
@@ -609,7 +610,9 @@ wss.on("connection", (ws: WebSocket, req) => {
           const ok = await verifyDonation({ signature: sig, memo: donateMemo(mm.id, pack, nonce), from: donor, host: sp.host > 0 ? hw : null, hostLamports: sp.host, treasuryLamports: sp.treasury, maxAgeSec: MAX_TX_AGE_SEC });
           if (!ok) { release(nonce, sig, donor); return err("PAYMENT_NOT_FOUND", "Không thấy giao dịch donate hợp lệ"); }
           log(id, profile, `donate ${pack} ${total} → ${donor} room=${mm.code}`);
-          mm.crowd.applyDonation(id, donor, pack, typeof m.msg === "string" ? m.msg : undefined, m.event, sig);
+          forgetDonationIntent(nonce);
+          mm.crowd.applyDonation(id, donor, pack, intent?.reserved ? intent.msg : typeof m.msg === "string" ? m.msg : undefined,
+            intent?.reserved ? intent.event : m.event, sig, intent?.reserved ? nonce : undefined);
         })();
         break;
       }
@@ -626,6 +629,13 @@ wss.on("connection", (ws: WebSocket, req) => {
         break;
       }
       case "streamGetStatus": { const mm = cur(); if (mm) roomStreams(mm).replay(send); break; }
+      case "streamOpenVote": {
+        const mm = cur();
+        if (!mm || spectating || mm.hostId !== id || mm.byteMode) return err("STREAM_DENIED", "Chỉ chủ phòng được thử tương tác stream");
+        if (!mm.allow(id + ":stream-vote", 3, 10000)) return err("STREAM_RATE", "Hãy chờ trước khi thử tiếp");
+        if (!roomStreams(mm).openVote()) return err("STREAM_VOTE_UNAVAILABLE", "Chưa thể mở vote chat");
+        break;
+      }
       case "creatorRegisterCode": {
         if (!wallet || !profile.wallet.siws) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
         try {
@@ -706,9 +716,31 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "donateIntent": {
         const mm = cur();
         if (!mm || !spectating || !wallet || !isDonatePack(m.pack)) return;
+        if (typeof m.nonce !== "string" || !hasPaymentNonce(wallet, m.nonce)) return;
         const deny = mm.crowd.donateCheck(m.pack, wallet);
         if (deny) return err("DONATE_DENIED", deny);
-        registerIntent(String(m.nonce), { id, msg: typeof m.msg === "string" ? m.msg : undefined, event: m.event, wallet });
+        registerIntent(String(m.nonce), { id, msg: typeof m.msg === "string" ? m.msg.slice(0, DONATE.msgMax) : undefined, event: m.event, wallet, matchId: mm.id, pack: m.pack });
+        break;
+      }
+      case "donateQuote": {
+        if (typeof m.requestId !== "string" || m.requestId.length > 64) return;
+        const reply = (nonce: string | null, error?: string) => send({ t: "donateQuote", requestId: m.requestId, nonce, error });
+        const mm = cur();
+        if (!mm || !spectating || !wallet || !isDonatePack(m.pack)) return reply(null, "Chỉ khán giả đã kết nối ví mới có thể donate");
+        if (m.matchId !== mm.id) return reply(null, "Trận đã thay đổi");
+        if (!profile.shop.paid || !profile.solana.enabled || !process.env.TREASURY_PUBKEY) return reply(null, "Donate không khả dụng");
+        if (!mm.allow(id + ":donate-quote", 3, 10000)) return reply(null, "Hãy chờ trước khi thử lại");
+        const quote = quoteDonation(mm, m.pack, wallet, { id, msg: typeof m.msg === "string" ? m.msg.slice(0, DONATE.msgMax) : undefined, event: m.event });
+        reply(quote.nonce ?? null, quote.denied);
+        break;
+      }
+      case "donateQuoteCancel": {
+        const mm = cur();
+        if (!mm || !wallet || typeof m.nonce !== "string" || !isDonatePack(m.pack) || !hasPaymentNonce(wallet, m.nonce)) return;
+        if (donationIntent(m.nonce, wallet, mm, m.pack)?.reserved) {
+          mm.crowd.director.releaseDonation(m.nonce);
+          forgetDonationIntent(m.nonce);
+        }
         break;
       }
       case "specAct": { const mm = cur(); if (mm && spectating) mm.crowd.act(id); break; }

@@ -12,7 +12,7 @@ import type { RosterEntry } from "./codec";
 import type { SkinId } from "./skins";
 import type { FrameId, FxId, StatId } from "./cosmetics";
 import type { EmoteId } from "./emotes";
-import type { ChaosQueueView, StreamTriggerEvent, StreamStatusSnap, StreamerPolicy, CreatorDashboardSnap, StreamPlatform } from "./stream";
+import type { ChaosQueueView, StreamTriggerEvent, StreamStatusSnap, StreamerPolicy, CreatorDashboardSnap, StreamPlatform, StreamVoteView } from "./stream";
 
 export type Visibility = "public" | "private";
 export type MapMode = "random" | "pick";
@@ -158,12 +158,15 @@ export type C2S =
   | { t: "cheer"; team: number }
   | { t: "overlaySub"; code: string; key: string }
   | { t: "donateIntent"; pack: DonatePack; nonce: string; msg?: string; event?: EventId }
+  | { t: "donateQuote"; requestId: string; matchId: string; pack: DonatePack; msg?: string; event?: EventId }
+  | { t: "donateQuoteCancel"; nonce: string; pack: DonatePack }
   | { t: "donate"; pack: DonatePack; nonce: string; signature: string; msg?: string; event?: EventId; onchain?: boolean }
   | { t: "hostCmd"; cmd: "pauseDonate" | "resumeDonate" | "cancelPredict" | "overlayLink" }
   | ({ t: "streamTestTrigger" } & Omit<StreamTriggerEvent, "eventId" | "count" | "simulated"> & { eventId?: string })
   | { t: "streamConnect"; platform: "tiktok" | "twitch"; handle: string }
   | { t: "streamDisconnect"; platform: "tiktok" | "twitch" }
   | { t: "streamGetStatus" }
+  | { t: "streamOpenVote" }
   | { t: "creatorRegisterCode"; code: string }
   | { t: "creatorBindRef"; code: string; fid?: string; renew?: boolean }
   | { t: "creatorGetDashboard" }
@@ -318,6 +321,7 @@ export type S2C =
   | { t: "resumeToken"; code: string; token: string }
   | { t: "resumed"; id: string }
   | { t: "payNonce"; nonce: string }
+  | { t: "donateQuote"; requestId: string; nonce: string | null; error?: string }
   | { t: "stats"; stats: Record<StatId, number> }
   | { t: "mstats"; animal: AnimalId; s: Partial<ChCounters> } // số liệu của riêng bạn trong trận vừa xong (thử thách/album)
   | { t: "prog"; prog: PeriodProg; album: Album } // tiến trình thử thách + album lưu theo ví
@@ -336,6 +340,7 @@ export type S2C =
   | ({ t: "chaosQueue" } & ChaosQueueView)
   | { t: "streamAlert"; event: StreamTriggerEvent }
   | ({ t: "streamStatus" } & StreamStatusSnap)
+  | { t: "streamVote"; vote: StreamVoteView | null }
   | { t: "streamPolicy"; policy: StreamerPolicy }
   | ({ t: "creatorDashboard" } & CreatorDashboardSnap)
   | { t: "creatorRefBound"; code: string }

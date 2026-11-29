@@ -7,7 +7,7 @@ import { TREASURE_KINDS, WEAPON_KINDS, type EquippedLootVisual, type PlayerSnap,
 
 const TSTATES: TreasureState[] = ["incoming", "ground", "carried", "selling", "thrown"];
 
-export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null }
+export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3 }
 
 const POS_RANGE = 128; // ±128m → bước ~3.9mm
 const qp = (v: number) => Math.max(-32767, Math.min(32767, Math.round((v / POS_RANGE) * 32767)));
@@ -152,7 +152,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     const stam = v.getUint8(o); o += 1;
     if (!r) continue;
     players.push({
-      id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, avatar: r.avatar, equippedItem: r.equippedItem, p, q, v: vel, carry,
+      id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, avatar: r.avatar, equippedItem: r.equippedItem, ...(r.vipRank !== undefined ? { vipRank: r.vipRank } : {}), p, q, v: vel, carry,
       dazed: !!(f & F.dazed), dead: !!(f & F.dead), punching: !!(f & F.punching), marked: !!(f & F.marked),
       invis: !!(f & F.invis), weapon: !!(f & F.weapon), bot: !!(f & F.bot), treasure: !!(f & F.treasure),
       grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), diving: !!(f2 & 16), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish",

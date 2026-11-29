@@ -2,6 +2,7 @@ import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
 import { MAPS as MAPS_DBG_X } from "@bb/shared";
 import "./styles/index.css";
+import { StreamPanel } from "./ui/screens/StreamPanel";
 
 // Tách chế độ giao diện Desktop (body.ui-desktop) và Mobile (body.ui-mobile) hoàn toàn độc lập
 function syncDeviceUi() {
@@ -71,10 +72,11 @@ const only = (...ids: string[]) => screens.forEach((s) => show(s, ids.includes(s
 const gs = new GameScene($("game") as HTMLCanvasElement);
 void gs.loadMenu();
 (window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X; (window as any).__getMissingMapModels = getMissingMapModels;
-addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator; });
+addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator && !streamPanel.isOpen; });
 const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
 $("skillBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); input.triggerSkill(); });
 const net = new Net();
+const streamPanel = new StreamPanel(message => net.send(message), open => { input.enabled = playing && !spectator && !open; });
 const pred = new Predictor();
 document.addEventListener("visibilitychange", () => { // tab ẩn: dừng âm thanh; quay lại: bỏ bộ đệm cũ để không giật
   setAudioPaused(document.hidden);
@@ -105,12 +107,12 @@ async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg
   if (!profile?.shop.paid) return toast("Donate không khả dụng ở chế độ này", "warn");
   if ((d.pack === "call" || d.pack === "now") && (c.cdLeft ?? 0) > 0) return toast(`Sự kiện Donate đang hồi chiêu (${c.cdLeft}s nữa)`, "warn");
   spec.setDonateBusy(true);
+  let nonce: string | undefined;
   try {
     const total = DONATE.packs[d.pack].lamports, sp = donateSplit(total, c.hostPct, c.hasHost && c.host !== wallet);
+    nonce = await getDonateQuote(c.matchId, d);
     toast("Đang ký giao dịch…", "info");
-    const nonce = await getPayNonce();
     if (c.program) { // K9: chương trình chia tiền + phát sự kiện, đồng thời gửi chữ ký fallback phòng khi onLogs rớt
-      net.send({ t: "donateIntent", pack: d.pack, nonce, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
       const signature = await donateOnchain({ program: c.program, treasury: c.treasury, host: c.host, matchId: c.matchId, pack: d.pack, nonce, hostPct: c.hostPct });
       toast("Đã xác nhận trên chain, đang kích hoạt…", "info");
       net.send({ t: "donate", pack: d.pack, nonce, signature, msg: d.msg.slice(0, DONATE.msgMax), event: d.event, onchain: true });
@@ -119,7 +121,11 @@ async function doDonate(d: { pack: DonatePack; msg: string; event?: EventId; cfg
     const signature = await payDonation({ treasury: c.treasury, host: c.host, treasuryLamports: sp.treasury, hostLamports: sp.host, memo: donateMemo(c.matchId, d.pack, nonce) });
     toast("Đang xác minh…", "info");
     net.send({ t: "donate", pack: d.pack, nonce, signature, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
-  } catch (err) { toast((err as Error).message, "warn"); }
+  } catch (err) {
+    // Phantom's explicit user rejection occurs before transaction submission.
+    if (nonce && (err as { code?: number } | null)?.code === 4001) net.send({ t: "donateQuoteCancel", nonce, pack: d.pack });
+    toast((err as Error).message, "warn");
+  }
   finally { spec.setDonateBusy(false); }
 }
 setInterval(() => spec.tickSecond(), 1000);
@@ -694,7 +700,23 @@ let nonceWaiters: ((n: string) => void)[] = [];
 function getPayNonce(): Promise<string> {
   return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error("Server không cấp được nonce thanh toán")), 8000); nonceWaiters.push((n) => { clearTimeout(t); res(n); }); net.send({ t: "payNonce" }); });
 }
+const donateQuotes = new Map<string, (nonce: string | null, error?: string) => void>();
+let donateQuoteSequence = 0;
+function getDonateQuote(matchId: string, d: { pack: DonatePack; msg: string; event?: EventId }): Promise<string> {
+  const requestId = String(++donateQuoteSequence);
+  return new Promise((resolve, reject) => {
+    const settle = (nonce: string | null, error?: string) => {
+      clearTimeout(timer); donateQuotes.delete(requestId);
+      if (nonce) resolve(nonce);
+      else reject(new Error(error ?? "Server không cấp được báo giá donate"));
+    };
+    const timer = setTimeout(() => settle(null), 8000);
+    donateQuotes.set(requestId, settle);
+    net.send({ t: "donateQuote", requestId, matchId, pack: d.pack, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
+  });
+}
 net.on(async (m: S2C) => {
+  streamPanel.onMsg(m);
   switch (m.t) {
     case "resumeToken": saveResume({ code: m.code, token: m.token }); break;
     case "resumed": myId = m.id; gs.myId = m.id; toast("Đã vào lại trận", "good"); break;
@@ -736,6 +758,7 @@ net.on(async (m: S2C) => {
       if (m.room.customMap) { registerCustomMap(m.room.customMap); cmap.show(m.room.customMap); }
       gs.setNight(!!m.room.night);
       lobbyIsHost = m.host === myId;
+      streamPanel.setHost(lobbyIsHost);
       spectator = !m.players.some((p) => p.id === myId); // người bị loại ở Đại tiệc (hoặc khán giả) không nằm trong danh sách người chơi
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
@@ -837,7 +860,7 @@ net.on(async (m: S2C) => {
       playing = true;
       spec.setActive(spectator);
       if (tut.armed && !spectator) tut.start(); else tut.stop();
-      input.enabled = !spectator;
+      input.enabled = !spectator && !streamPanel.isOpen;
       target = m.target;
       duration = m.durationSec;
       seedCommit = m.seedCommit;
@@ -996,6 +1019,7 @@ net.on(async (m: S2C) => {
       ui.refreshHub();
       break;
     case "payNonce": { nonceWaiters.shift()?.(m.nonce); break; }
+    case "donateQuote": { donateQuotes.get(m.requestId)?.(m.nonce, m.error); break; }
     case "cosOwned": { grantOwned(m.kind, m.id); toast("Đã mở khóa vật phẩm!", "good"); if (!$("shopScr").classList.contains("hidden")) renderShop(); break; }
     case "stats": mergeServerStats(m.stats); break;
     case "mstats": {
@@ -1387,6 +1411,7 @@ function sendTelemetry() {
   try { void fetch("/api/telemetry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true }); } catch { /* bỏ qua */ }
 }
 function resetToTitle() {
+  streamPanel.setHost(false);
   tut.stop();
   playing = false;
   clearEventFx();

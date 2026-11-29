@@ -24,19 +24,26 @@ const sigSet = { has: (s: string) => !!db.prepare("SELECT 1 FROM pay_sig WHERE s
 const issued = new Map<string, { wallet: string; exp: number }>();
 
 /** Cấp nonce mới cho ví (một lần dùng) */
-export function issueNonce(wallet: string): string {
+export function issueNonce(wallet: string): string;
+export function issueNonce(wallet: string, admit: (nonce: string, expiresAt: number) => boolean): string | undefined;
+export function issueNonce(wallet: string, admit?: (nonce: string, expiresAt: number) => boolean): string | undefined {
   const now = Date.now();
+  const n = randomBytes(6).toString("hex"), exp = now + NONCE_TTL_MS;
+  if (admit && !admit(n, exp)) return undefined;
   for (const [k, v] of issued) if (v.exp < now) issued.delete(k);
   if (issued.size > 20000) issued.clear();
-  const n = randomBytes(6).toString("hex");
-  issued.set(n, { wallet, exp: now + NONCE_TTL_MS });
+  issued.set(n, { wallet, exp });
   return n;
+}
+
+export function hasPaymentNonce(wallet: string, nonce: string): boolean {
+  const n = issued.get(nonce);
+  return !!n && n.exp > Date.now() && n.wallet === wallet;
 }
 
 /** Tiêu thụ nonce + chữ ký nguyên tử: trả false nếu nonce lạ / hết hạn / sai ví / đã dùng, hoặc chữ ký đã dùng */
 export function consume(wallet: string, nonce: string, sig: string): boolean {
-  const n = issued.get(nonce);
-  if (!n || n.exp < Date.now() || n.wallet !== wallet) return false;
+  if (!hasPaymentNonce(wallet, nonce)) return false;
   try {
     tx(db, () => { db.prepare("INSERT INTO pay_nonce(nonce,t) VALUES (?,?)").run(nonce, Date.now()); db.prepare("INSERT INTO pay_sig(sig,t) VALUES (?,?)").run(sig, Date.now()); });
   } catch { return false; } // nonce hoặc chữ ký đã dùng (vi phạm khoá duy nhất) → từ chối, không ghi gì

@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 const SLOW = process.argv.includes("--slow");
 const LIMITS = { "drops": 900, "stress": 300, "bot-edge": 240 }; // giây; còn lại mặc định 120
 const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "polyfork", "polyfork-a3", "polyfork-a4", "foam", "stress", "db-schema", "draw-and-crates", "b1-loot-drops"];
+FAST.push("director", "stream", "stream-adapters", "stream-room", "stream-remote", "stream-handoff", "stream-policy");
 const list = SLOW ? ["drops"] : FAST;
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {

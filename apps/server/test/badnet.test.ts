@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import WebSocket, { WebSocketServer } from "ws";
-import { decodeSnapshot } from "@bb/shared";
+import { decodeSnapshot, SNAP_TAG } from "@bb/shared";
 
 const PORT = 29000 + Math.floor(Math.random() * 500), PROXY = PORT + 600;
 const dir = mkdtempSync(join(tmpdir(), "bbn-"));
@@ -30,10 +30,25 @@ try {
   });
   await new Promise<void>((r) => http.listen(PROXY, r));
   const ws = new WebSocket(`ws://127.0.0.1:${PROXY}/ws`);
-  const msgs: any[] = []; let snaps = 0; let firstT = 0, lastT = 0, moved = 0; let p0: number[] | null = null; let myId = "";
+  const msgs: any[] = []; let snaps = 0; let firstT = 0, lastT = 0, moved = 0, keyframes = 0, maxAck = 0; let p0: number[] | null = null; let myId = "";
   ws.on("message", (d, bin) => {
     if (!bin) { const m = JSON.parse(d.toString()); msgs.push(m); if (m.t === "welcome") myId = m.id; return; }
-    snaps++; try { const roster = [...msgs].reverse().find((m) => m.t === "roster")?.entries; if (!roster) throw 0; const b = d as Buffer; const s = decodeSnapshot(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, roster) as any; const me = s.players?.find((p: any) => p.id === myId) ?? s.players?.[0]; if (me) { if (!p0) p0 = me.p; else moved = Math.max(moved, Math.hypot(me.p[0] - p0[0], me.p[2] - p0[2])); } if (!firstT) firstT = Date.now(); lastT = Date.now(); } catch { /* bỏ qua */ }
+    snaps++;
+    // Packet loss breaks delta chains. Measure positions only from independent keyframes,
+    // while counting every packet for the snapshot-rate assertion below.
+    const b = d as Buffer;
+    if (b[0] !== SNAP_TAG) return;
+    try {
+      const roster = [...msgs].reverse().find((m) => m.t === "roster")?.entries;
+      if (!roster) return;
+      const s = decodeSnapshot(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, roster);
+      const me = s.players.find(p => p.id === myId);
+      if (!me) return;
+      keyframes++; maxAck = Math.max(maxAck, s.ackSeq);
+      if (!p0) p0 = me.p;
+      else moved = Math.max(moved, Math.hypot(me.p[0] - p0[0], me.p[2] - p0[2]));
+      if (!firstT) firstT = Date.now(); lastT = Date.now();
+    } catch { /* roster/keyframe may arrive out of order through the proxy */ }
   });
   await new Promise((r) => ws.on("open", r));
   const send = (o: unknown) => ws.send(JSON.stringify(o));
@@ -42,12 +57,18 @@ try {
   const t0 = Date.now();
   while (!msgs.some((m) => m.t === "start") && Date.now() - t0 < 12000) await new Promise((r) => setTimeout(r, 100));
   assert.ok(msgs.some((m) => m.t === "start"), "vẫn vào được trận qua mạng xấu");
-  let seq = 0; const iv = setInterval(() => send({ t: "inputs", l: [{ seq: ++seq, mx: 0, mz: 1, yaw: 0, by: 0, jump: false, run: true, punch: false, grab: false, dive: false, interact: false, jp: false, pp: false, gp: false, dp: false }] }), 50);
+  let seq = 0; const driveAt = Date.now();
+  const iv = setInterval(() => {
+    // Turn periodically so this network test does not depend on one obstacle-free spawn ray.
+    const [mx, mz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][Math.floor((Date.now() - driveAt) / 2000) % 4];
+    send({ t: "inputs", l: [{ seq: ++seq, mx, mz, yaw: Math.atan2(mx, mz), by: 0, jump: false, run: true, punch: false, grab: false, dive: false, interact: false, jp: false, pp: false, gp: false, dp: false }] });
+  }, 50);
   const w0 = Date.now(), s0 = snaps; await new Promise((r) => setTimeout(r, 8000)); clearInterval(iv);
   const rate = (snaps - s0) / ((Date.now() - w0) / 1000);
   assert.ok(ws.readyState === 1, "kết nối còn sống");
   assert.ok(rate > 17 * 0.85 && rate <= 21, `tỉ lệ snapshot ${rate.toFixed(1)}/s (20/s trừ 5% mất)`);
   assert.ok(dropped > 0, "proxy có làm mất gói");
+  assert.ok(keyframes >= 2 && maxAck > 0, "nhận keyframe hợp lệ và server đã xử lý đầu vào");
   assert.ok(moved > 3, `người chơi di chuyển được dù trễ + mất gói (đi ${moved.toFixed(1)} m)`);
   console.log(`badnet OK: ${rate.toFixed(1)} snapshot/s (mất ${dropped}/${dropped + passed}), đi ${moved.toFixed(1)} m, trễ 150±30 ms`);
   done(); process.exit(0);

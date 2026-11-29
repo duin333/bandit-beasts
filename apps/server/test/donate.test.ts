@@ -60,18 +60,27 @@ async function setup() {
   assert.equal(m.crowd.hype, h0 + DONATE.packs.fireworks.hype);
   const d = log.filter((x) => x.t === "donated").at(-1) as Extract<S2C, { t: "donated" }>;
   assert.ok(d && d.msg && d.msg.length <= DONATE.msgMax && !/[<>]/.test(d.msg), "tin nhắn ≤40 ký tự, bỏ thẻ");
+  const alert = log.find(x => x.t === "streamAlert" && x.event.eventId === "sig1");
+  assert.ok(alert?.t === "streamAlert" && alert.event.platform === "solana" && alert.event.message === d.msg, "SOL receipt feeds the sanitized OBS alert pipeline");
   // Tắt hiển thị tên/tin: ẩn danh, không tin nhắn
   m.donate.showName = false; m.donate.showMsg = false;
   m.crowd.applyDonation("s1", "DONORWALLET", "fireworks", "bí mật", undefined, "sig2");
   const d2 = log.filter((x) => x.t === "donated").at(-1) as Extract<S2C, { t: "donated" }>;
   assert.equal(d2.who, "Ẩn danh"); assert.equal(d2.msg, undefined);
+  const anonymousAlert = log.find(x => x.t === "streamAlert" && x.event.eventId === "sig2");
+  assert.ok(anonymousAlert?.t === "streamAlert" && anonymousAlert.event.senderName === "Ẩn danh" && anonymousAlert.event.message === undefined);
   m.donate.showName = true; m.donate.showMsg = true;
-  // Gọi Hỗn Loạn (call): kích hoạt NGAY sự kiện donor chọn không cần chờ Hype đầy
+  // The verified receipt arrives immediately and the Director schedules the selected effect.
   m.crowd.hype = 0;
   const pick = "ice_floor" as const;
   assert.equal(m.crowd.donateCheck("call", "DONORWALLET"), null, "sẵn sàng gọi sự kiện");
   m.crowd.applyDonation("s1", "DONORWALLET", "call", undefined, pick, "sig3");
-  assert.ok(m.activeEvents.has(pick), "call: kích hoạt ngay sự kiện donor chọn");
+  assert.ok(!m.activeEvents.has(pick));
+  const directorNow = Date.now();
+  m.crowd.director.tick({ now: directorNow, playing: true, remainingSec: 25, activeEvents: [] });
+  assert.ok(!m.activeEvents.has(pick), "Verified SOL follows the same Safe Mode as other providers");
+  m.crowd.director.tick({ now: directorNow, playing: true, remainingSec: 300, activeEvents: [] });
+  assert.ok(m.activeEvents.has(pick), "call: Director activates the donor-selected effect");
   // Trong thời gian hồi chiêu: donateCheck từ chối trước khi người dùng ký giao dịch
   assert.ok(m.crowd.donateCheck("now", "DONORWALLET"), "đang hồi chiêu: chặn trước khi ký");
   // Hết hồi chiêu → Vòng Quay Combo (now): kích hoạt ngay 2 sự kiện cùng lúc
@@ -79,18 +88,21 @@ async function setup() {
   assert.equal(m.crowd.donateCheck("now", "DONORWALLET"), null, "hết hồi chiêu: sẵn sàng quay combo");
   const evBefore = m.activeEvents.size;
   m.crowd.applyDonation("s1", "DONORWALLET", "now", "combo!", undefined, "sig4");
-  const dCombo = log.filter((x) => x.t === "donated").at(-1) as Extract<S2C, { t: "donated" }>;
-  assert.equal(dCombo.evs?.length, 2, "now: quay combo 2 sự kiện cùng lúc");
+  m.crowd.director.tick({ now: directorNow + 17_999, playing: true, remainingSec: 300, activeEvents: [...m.activeEvents.keys()] });
+  assert.equal(m.activeEvents.size, evBefore, "SOL combo observes the shared cooldown");
+  m.crowd.director.tick({ now: directorNow + 18_000, playing: true, remainingSec: 300, activeEvents: [...m.activeEvents.keys()] });
+  assert.equal(log.filter(x => x.t === "donated" && x.sig === "sig4").length, 1, "Executing the queued effect must not resend the payment receipt");
   assert.ok(m.activeEvents.size >= evBefore + 2, "2 sự kiện mới đã được kích hoạt");
   // pause của host: donateOpen=false
   m.donate.paused = true; assert.ok(!m.crowd.donateOpen());
-  console.log("✅ donate: hiệu ứng gói, ẩn danh, gọi ngay, vòng quay combo 2 sự kiện, hồi chiêu, tạm dừng");
+  console.log("✅ donate: xác nhận ngay, ẩn danh, hiệu ứng qua Director, Safe Mode, combo, hồi chiêu, tạm dừng");
 }
 // 4) Treo thưởng: đánh dấu đội dẫn, hạ gục nhận vương miện (chỉ thông báo, không xu)
 {
   const { m, log, tick } = await setup(); tick(1);
   m.vaults[1].bank = 5;
   m.crowd.applyDonation("s1", "DONORWALLET", "bounty", undefined, undefined, "sig6");
+  m.crowd.tickStream();
   const target = m.decorBounty?.pid;
   assert.ok(target && m.players.get(target)!.team === 1, "nhắm người của đội dẫn");
   const coins0 = m.vaults.map((v) => v.bank).join();
@@ -103,10 +115,10 @@ async function setup() {
 }
 // 5) K9: sự kiện Donated on-chain → giải mã, kiểm, áp hiệu ứng; replay bị chặn; Blinks mô tả hành động
 {
-  const { Keypair, PublicKey } = await import("@solana/web3.js");
-  const { DISC, DONATE_PACK_ORDER, decodeDonated, donateIx, nonceToBytes } = await import("@bb/shared/src/bbvote.ts");
+  const { Keypair, PublicKey, Transaction } = await import("@solana/web3.js");
+  const { DISC, DONATE_PACK_ORDER, bytesToNonce, decodeDonated, donateIx, nonceToBytes } = await import("@bb/shared/src/bbvote.ts");
   const { matchIdBytes } = await import("@bb/shared/src/bbvote.ts");
-  const { processDonation, blinkGet, findByIdBytes } = await import("../src/chain/donatechain.ts");
+  const { processDonation, blinkGet, blinkPost, findByIdBytes, decodeDonationLogs } = await import("../src/chain/donatechain.ts");
   const { issueNonce } = await import("../src/storage/paystore.ts");
   const { createHash } = await import("node:crypto");
   assert.deepEqual([...DISC.donate], [...createHash("sha256").update("global:donate").digest().subarray(0, 8)], "discriminator lệnh donate");
@@ -136,6 +148,13 @@ async function setup() {
   bad({ pack: 0, nonce: n2, host: hostKp, hostAmt: sp.host, trAmt: sp.treasury, tr: Keypair.generate().publicKey }, "sai kho bạc");
   console.log("✅ donate on-chain: giải mã, kiểm tra, chống phát lại");
   process.env.BB_VOTE_PROGRAM_ID = "HEGTerpvuc4cmGgatfbHTjYFnrCPm9BQFGMEpCaxYLL1";
+  const program = process.env.BB_VOTE_PROGRAM_ID, otherProgram = Keypair.generate().publicKey.toBase58();
+  const dataLog = `Program data: ${encode({ pack: 0, nonce: n2, host: hostKp, hostAmt: sp.host, trAmt: sp.treasury }).toString("base64")}`;
+  assert.equal(decodeDonationLogs([dataLog], program).length, 0, "A matching event discriminator alone is not proof of payment");
+  assert.equal(decodeDonationLogs([`Program ${otherProgram} invoke [1]`, dataLog, `Program ${otherProgram} success`], program).length, 0, "Another program cannot forge a bb_vote receipt");
+  assert.equal(decodeDonationLogs([`Program ${otherProgram} invoke [1]`, `Program ${program} invoke [2]`, dataLog, `Program ${program} success`, `Program ${otherProgram} success`], program).length, 1);
+  assert.equal(decodeDonationLogs([`Program ${otherProgram} invoke [1]`, `Program ${program} invoke [2]`, dataLog, `Program ${program} failed: custom error`, `Program ${otherProgram} success`], program).length, 0, "A caught failed CPI must not be credited");
+  assert.equal(decodeDonationLogs([`Program ${program} invoke [1]`, `Program ${otherProgram} invoke [2]`, dataLog, `Program ${otherProgram} success`, `Program ${program} success`], program).length, 0, "Nested untrusted CPI logs are not bb_vote events");
   const r = blinkGet("http://x", m.code, (c) => matches.get(c));
   assert.equal(r.code, 200);
   const acts = (r.body as { links: { actions: { href: string }[] } }).links.actions;
@@ -143,5 +162,42 @@ async function setup() {
   assert.equal(blinkGet("http://x", "ZZZZZZ", (c) => matches.get(c)).code, 404);
   void DONATE_PACK_ORDER; void donateIx;
   console.log("✅ Blinks: mô tả hành động");
+  m.crowd.applyDonation("s9", donor.toBase58(), "call", undefined, "ice_floor", "preflight-call");
+  const originalFetch = globalThis.fetch;
+  let rpcCalls = 0;
+  globalThis.fetch = async () => { rpcCalls++; throw new Error("Preflight denial must occur before RPC or wallet transaction creation"); };
+  try {
+    const denied = await blinkPost(m.code, "now", null, null, donor.toBase58(), c => matches.get(c));
+    assert.equal(denied.code, 400); assert.match(JSON.stringify(denied.body), /hồi chiêu/);
+    m.time += DONATE.eventCdSec + 1; m.durationSec = m.time + 5;
+    const ending = await blinkPost(m.code, "call", null, null, donor.toBase58(), c => matches.get(c));
+    assert.equal(ending.code, 400); assert.match(JSON.stringify(ending.body), /sắp kết thúc/);
+    assert.equal(rpcCalls, 0);
+  } finally { globalThis.fetch = originalFetch; }
+
+  const quoted = (await setup()).m;
+  quoted.players.get("h0")!.wallet = "";
+  const quotedMatches = new Map([[quoted.code, quoted]]);
+  const findQuoted = (code: string) => quotedMatches.get(code);
+  const queuedGift = (i: number) => ({ platform: "twitch", eventId: `burst-${i}`, senderName: "Fan", action: "bounty_leader", rawLabel: "Bits", valueUsdEst: 1 } as const);
+  for (let i = 0; i < 10; i++) assert.ok(quoted.crowd.director.enqueue(queuedGift(i)));
+  globalThis.fetch = async () => Response.json({ result: { value: { blockhash: PublicKey.default.toBase58() } } });
+  try {
+    const reply = await blinkPost(quoted.code, "call", "ice_floor", "paid", donor.toBase58(), findQuoted);
+    assert.equal(reply.code, 200);
+    const payment = Transaction.from(Buffer.from((reply.body as { transaction: string }).transaction, "base64"));
+    const nonce = bytesToNonce(payment.instructions[0].data.subarray(25, 33));
+    assert.ok(quoted.crowd.director.enqueue(queuedGift(10)), "Unreserved capacity remains available");
+    assert.equal(quoted.crowd.director.enqueue(queuedGift(11)), false);
+    quoted.donate.paused = true;
+    const matched = findByIdBytes(quotedMatches);
+    assert.equal(processDonation({ donor, nonce, pack: "call", matchId: matchIdBytes(quoted.id), host: PublicKey.default,
+      treasury, hostAmt: 0, treasuryAmt: DONATE.packs.call.lamports }, "quoted-receipt", matched), null);
+    const queue = quoted.crowd.director.snapshot().items;
+    assert.equal(queue.length, 12);
+    assert.equal(queue.at(-1)?.eventId, "quoted-receipt");
+    assert.equal(queue.at(-1)?.message, "paid");
+  } finally { globalThis.fetch = originalFetch; }
+  console.log("✅ Blinks: verified receipt keeps its slot when streaming gifts fill the remaining queue");
 }
 process.exit(0);
