@@ -1,6 +1,6 @@
-# Checklist Big Update V1 — Hai phần A và B
+# Checklist Big Update V1 — A, B, C và D
 
-Plan và catalog nguồn: [plan-bigupdate.md](plan-bigupdate.md). Ngày: 30/11/2026. **Tất cả task dưới đây chưa triển khai.** Không suy ra trạng thái của task mới từ dấu tick trong kế hoạch cũ.
+Plan và catalog nguồn: [plan-bigupdate.md](plan-bigupdate.md). Ngày: 30/11/2026. Các mục đã đánh dấu phản ánh triển khai và kiểm thử cho Big Update.
 
 Mỗi task là một phiên tập trung; nếu vượt khoảng 5 file source/test hoặc hơn một phiên thì tách tiếp trước khi làm. Các đường dẫn NEW là đề xuất tạo khi triển khai, chưa tồn tại. GLB/PNG theo manifest là sản phẩm dữ liệu, vẫn phải thống kê số file/kích thước khi bàn giao. Nguồn `Rxx` nằm trong plan; quy tắc sản phẩm/số liệu lấy từ sáu spec.
 
@@ -10,179 +10,195 @@ Mỗi task là một phiên tập trung; nếu vượt khoảng 5 file source/te
 
 ### A0 — Baseline, quyết định và contract
 
-- [ ] **A0.1 — Ghi baseline và quyền sở hữu.** Ghi working-tree manifest, version, lệnh chạy và lỗi có sẵn, phân vùng file A/B cùng người đang làm hệ cũ.
+- [x] **A0.1 — Ghi baseline và quyền sở hữu.** Ghi working-tree manifest, version, lệnh chạy và lỗi có sẵn, phân vùng file A/B cùng người đang làm hệ cũ.
   - **Đạt:** không mất thay đổi cũ; baseline test/typecheck/build có log exit code và phân loại fail; thống nhất snapshot kế thừa trước khi tạo hai checkout.
   - **Phụ thuộc:** không. **File:** `docs/reviews/bigupdate/baseline.md` NEW, `tasks/todo-bigupdate.md`. **Cỡ:** S.
   - **Kiểm tra:** đối chiếu `git status --short`; TC + BUILD + SUITE một lần cho baseline (ghi thời gian/giới hạn runner); kiểm kê UI/animal asset bị thiếu, không tự phục hồi file đã xóa. **Nguồn:** hiện trạng repo, quy tắc không ghi đè trong plan.
 
-- [ ] **A0.2 — Khóa các quyết định gameplay còn thiếu.** Ghi lựa chọn đã thống nhất về draw/timeout, Chaos ranking, respawn, nhận điểm goal và TS objectives của Bến Thành/Landmark.
+- [x] **A0.2 — Khóa các quyết định gameplay còn thiếu.** Ghi lựa chọn đã thống nhất về draw/timeout, Chaos ranking, respawn, nhận điểm goal và TS objectives của Bến Thành/Landmark.
   - **Đạt:** có quyết định hoặc mục còn chờ cụ thể; ưu tiên warning ≥2s; không tự đổi reward, số người hay đưa rapid-loot chưa định nghĩa vào engine.
   - **Phụ thuộc:** A0.1. **File:** `docs/reviews/bigupdate/contracts.md` NEW. **Cỡ:** S.
   - **Kiểm tra:** so chéo core/arena/map specs và mục A0 trong plan; chỉ task phụ thuộc quyết định chưa chốt bị chặn. **Nguồn:** R09–R10 + spec.
 
-- [ ] **A0.3 — Shared types, fixture và H0.** Tạo contract mode, mechanic, objective event, map fields; fixture đủ bốn mode/bảy primitive, round epoch/timer/alive/ready; thống nhất preview manifest với B.
+- [x] **A0.3 — Shared types, fixture và H0.** Tạo contract mode, mechanic, objective event, map fields; fixture đủ bốn mode/bảy primitive, round epoch/timer/alive/ready; thống nhất preview manifest với B.
   - **Đạt:** snapshot có đủ dữ liệu HUD/prediction; phân biệt official/custom IDs; validate discriminated union và fixture compile độc lập, không chứa DOM/server runtime.
   - **Phụ thuộc:** A0.2; phần chưa chốt đánh dấu rõ, không cast `any` để bỏ qua. **File:** `packages/shared/src/modes.ts` NEW, `mechanics.ts` NEW cùng thư mục, `mapkit.ts`, `index.ts`, `apps/server/test/fixtures/vietnam-contracts.ts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC, kiểm tra fixture phủ FFA8 + 4→3→2 + reconnect hazard; gửi contract revision H0 cho B. **Nguồn:** R01–R04, R09–R10.
 
 ### A1 — Giao thức và bốn mode
 
-- [ ] **A1.1 — Gói room/snapshot và codec.** Thêm modeState/mechanics, config room và lineup fields; version binary/replay khi cần.
+- [x] **A1.1 — Gói room/snapshot và codec.** Thêm modeState/mechanics, config room và lineup fields; version binary/replay khi cần.
   - **Đạt:** JSON/binary giữ đúng ID/phase/score/bitmask trong precision đã định; client thiếu gameMode mặc định heist; byte index map cũ không biến thành map mới.
   - **Phụ thuộc:** H0. **File:** `packages/shared/src/protocol.ts`, `codec.ts`, `apps/server/test/modes-codec.test.ts` NEW, `apps/server/test/run-all.mjs`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes-codec), TC; fixture malformed/version cũ/FFA/multi-mechanic đều có kết quả rõ. **Nguồn:** R02, contract H0.
 
-- [ ] **A1.2 — ModeEngine lifecycle adapter.** Tách scoring/respawn/win khỏi luồng CTF cũ qua interface nhỏ.
+- [x] **A1.2 — ModeEngine lifecycle adapter.** Tách scoring/respawn/win khỏi luồng CTF cũ qua interface nhỏ.
   - **Đạt:** Match gọi engine tại tick/reset/end đúng một lần; cleanup hủy timer/body/loot của round trước; event có round/source ID không cộng lặp.
   - **Phụ thuộc:** A1.1. **File:** `apps/server/src/game/modes/mode-engine.ts` NEW, `match.ts`, `match-types.ts`, `apps/server/test/modes.test.ts` NEW. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes), TC; test round-end lặp và event cũ đến sau reset. **Nguồn:** R09–R10.
 
-- [ ] **A1.3 — Last Stand chơi được qua engine.** Duo/FFA, KO, sao, fog và spectate tới round sau.
+- [x] **A1.3 — Last Stand chơi được qua engine.** Duo/FFA, KO, sao, fog và spectate tới round sau.
   - **Đạt:** fog từ 50s, giới hạn round 90s, người bị loại không respawn; đội/người cuối +1 sao và 3 sao kết thúc, timeout/double-KO theo A0.2.
   - **Phụ thuộc:** A1.2. **File:** `apps/server/src/game/modes/last-stand.ts` NEW, `mode-engine.ts`, `apps/server/test/modes.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes), TC; fake-clock test 49.99/50/90s, FFA8 và duo nhiều người sống cùng đội. **Nguồn:** core spec, R09.
 
-- [ ] **A1.4 — Team Score chơi được qua objective event.** Map target, timeout và overtime.
+- [x] **A1.4 — Team Score chơi được qua objective event.** Map target, timeout và overtime.
   - **Đạt:** 4v4, 180s, target mặc định 100/override 5; hòa → golden-score 30s; goal nhận điểm đúng team và không kết thúc/thưởng hai lần.
   - **Phụ thuộc:** A1.2 + quyết định draw A0.2. **File:** `apps/server/src/game/modes/team-score.ts` NEW, `mode-engine.ts`, `apps/server/test/modes.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes), TC; score đúng tick timeout, score đầu overtime và hết overtime không goal. **Nguồn:** core spec, R09–R10.
 
-- [ ] **A1.5 — Chaos Lab ranking và mutator lifecycle.** Ba round, loại đội, modifiers được gỡ sạch.
+- [x] **A1.5 — Chaos Lab ranking và mutator lifecycle.** Ba round, loại đội, modifiers được gỡ sạch.
   - **Đạt:** duo 4→3→2→champion; 1–2 mutator hợp lệ mỗi round; không còn gravity/speed/friction/knockback/weapon-rain của round trước.
   - **Phụ thuộc:** A1.2 + Chaos scoring/tie A0.2. **File:** `apps/server/src/game/modes/chaos-lab.ts` NEW, `mutators.ts` NEW cùng thư mục, `mode-engine.ts`, `apps/server/test/modes.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes), TC; seeded ranking, mọi cặp mutator hợp lệ và reset; không để `big_head` đổi hitbox trái contract đã chốt. **Nguồn:** core spec, R09.
 
-- [ ] **A1.6 — Heist Rush có scoring/extraction contract.** Loot chỉ thành điểm sau extraction hợp lệ.
+- [x] **A1.6 — Heist Rush có scoring/extraction contract.** Loot chỉ thành điểm sau extraction hợp lệ.
   - **Đạt:** squad/duo, 3×90s; nhỏ +5..15 và heavy +40; carry chưa extract không tính, điểm tích lũy và tie theo A0.2.
   - **Phụ thuộc:** A1.2. **File:** `apps/server/src/game/modes/heist-rush.ts` NEW, `mode-engine.ts`, `apps/server/src/game/treasure.ts`, `apps/server/test/modes.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(modes), TC; emit extract lặp, timeout khi đang cầm, reset loot và disconnect carrier. **Nguồn:** core spec, R25/R10.
 
-- [ ] **A1.7 — Room validation, matchmaking và lobby lineage.** Đi dây gameMode/format/mapPool/ready từ create tới rematch.
+- [x] **A1.7 — Room validation, matchmaking và lobby lineage.** Đi dây gameMode/format/mapPool/ready từ create tới rematch.
   - **Đạt:** pool loại trùng và đúng mode, pool rỗng bị chặn; server chặn format trái luật và host-switch có chính sách reset pool/ready; quick/find lobby xét mode+format+pool.
   - **Phụ thuộc:** A1.3–A1.6. **File:** `apps/server/src/index.ts`, `apps/server/src/game/match.ts`, `packages/shared/src/protocol.ts`, `apps/server/test/rooms.test.ts`, `apps/server/test/matchmaking.test.ts`. **Cỡ:** M, tách tiếp nếu entrypoint thực tế quá lớn.
   - **Kiểm tra:** FOCUS(rooms), FOCUS(matchmaking), TC; payload cũ, practice/join/vote/rematch, host disconnect và reconnect countdown. **Nguồn:** contract H0, R09–R10.
 
 **Checkpoint H1 (A chủ trì):**
 
-- [ ] Bốn engine, room contract và codec có test chạy; bảng quyết định A0 được cập nhật.
-- [ ] TC + BUILD + SUITE, B nhận snapshot thật/fixture cùng revision; regression stream/skin/reward vẫn có đường chạy.
+- [x] Bốn bộ luật, room contract và codec có test chạy. Quyết định và fixture cho B nằm trong [hợp đồng H0](../docs/reviews/bigupdate/contracts.md).
+- [x] TC, BUILD và SUITE qua ở lượt hồi quy A2. Snapshot và fixture cùng revision có trong repo.
+
+A1 bàn giao goal/extract dưới dạng sự kiện server. Trận dùng bóng và cổng thật thuộc A2. Xem [baseline và kết quả kiểm tra](../docs/reviews/bigupdate/baseline.md).
 
 ### A2 — Mechanics và bot dùng state thật
 
-- [ ] **A2.1 — MechanicsEngine tick/reset và snapshot budget.** Dispatcher theo `kind`, không rẽ nhánh MapId.
+- [x] **A2.1 — MechanicsEngine tick/reset và snapshot budget.** Dispatcher theo `kind`, không rẽ nhánh MapId.
   - **Đạt:** thứ tự step/query/reset rõ; epoch/tick/ID ổn định; layout codec worst-case đã tính cả cấu hình nhiều primitive của ga/xưởng/Landmark.
   - **Phụ thuộc:** H1. **File:** `apps/server/src/game/mechanics-engine.ts` NEW, `match.ts`, `packages/shared/src/mechanics.ts`, `apps/server/test/arena-mechanics.test.ts` NEW. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), FOCUS(modes-codec), TC; đo bytes phần mechanics với max balls/movers/panels, không hứa <200 từ mẫu rỗng. **Nguồn:** R01–R04/R10.
 
-- [ ] **A2.2 — Tide + wind hazards.** Hai force field có phase, warning và cover query.
+- [x] **A2.2 — Tide + wind hazards.** Hai force field có phase, warning và cover query.
   - **Đạt:** safe deck không dính tide, lực không phụ thuộc FPS client; wind shadow theo hướng/cover bounds; cả hai báo trước ≥2s và reset.
   - **Phụ thuộc:** A2.1. **File:** `apps/server/src/game/mechanics/hazards.ts` NEW, `mechanics-engine.ts`, `packages/shared/src/mechanics.ts`, `apps/server/test/arena-mechanics.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), TC; rìa cover, peak/safeY và transition dt. **Nguồn:** R01/R03/R04 + arena spec.
 
-- [ ] **A2.3 — Break floor + ice support state.** Trạng thái mặt sàn dùng được cho physics, prediction và bot.
+- [x] **A2.3 — Break floor + ice support state.** Trạng thái mặt sàn dùng được cho physics, prediction và bot.
   - **Đạt:** weight/timer warning ≥2s rồi disable đúng panel; ice traction thống nhất công thức sim; round reset khôi phục collider/friction và support graph.
   - **Phụ thuộc:** A2.1. **File:** `apps/server/src/game/mechanics/floors.ts` NEW, `mechanics-engine.ts`, `packages/shared/src/sim.ts`, `packages/shared/src/mechanics.ts`, `apps/server/test/arena-mechanics.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), TC; đứng nhiều người/cầm rương, vừa bước khỏi panel, reset trước lúc vỡ; bàn giao support API cho B1.1. **Nguồn:** R01/R03/R04.
 
-- [ ] **A2.4 — Boats và nền di chuyển.** Tái sử dụng movers với lịch bob/drift theo server.
+- [x] **A2.4 — Boats và nền di chuyển.** Tái sử dụng movers với lịch bob/drift theo server.
   - **Đạt:** collider và mesh có cùng transform/epoch; người và rương được chở trên platform, không tụt/jitter; không teleport xuyên người bằng cập nhật vị trí tùy tiện.
   - **Phụ thuộc:** A2.1. **File:** `apps/server/src/game/mechanics/platforms.ts` NEW, `mechanics-engine.ts`, `packages/shared/src/sim.ts`, `packages/shared/src/mechanics.ts`, `apps/server/test/arena-mechanics.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), TC; lên/xuống/thuyền đổi hướng/drift, reconnect giữa phase; fixture cho B. **Nguồn:** R03–R04/R02.
 
-- [ ] **A2.5 — Ball/cargo grab, throw, punch và goal.** Một primitive đủ ball/candy/coal/fireball.
+- [x] **A2.5 — Ball/cargo grab, throw, punch và goal.** Một primitive đủ ball/candy/coal/fireball.
   - **Đạt:** ownership duy nhất và aim/range/speed server validate; CCD/sweep bảo vệ vật nhanh; goal event đúng đội một lần rồi respawn có delay.
   - **Phụ thuộc:** A2.1 + A1.4. **File:** `apps/server/src/game/mechanics/score-ball.ts` NEW, `mechanics-engine.ts`, `match.ts`, `packages/shared/src/mechanics.ts`, `apps/server/test/arena-mechanics.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), TC; hai người grab cùng tick, disconnect/death carrier, ném nhanh qua goal mỏng, sensor overlap nhiều tick. **Nguồn:** R03–R04/R10, arena spec.
 
-- [ ] **A2.6 — Escape gates và loot consume.** Kết nối gate lịch mở với Heist thật.
+- [x] **A2.6 — Escape gates và loot consume.** Kết nối gate lịch mở với Heist thật.
   - **Đạt:** chỉ active gate cộng điểm; extract event và consume cùng tick, cùng loot không cộng hai lần; luân phiên/reset/timer sync chính xác.
   - **Phụ thuộc:** A2.1 + A1.6. **File:** `apps/server/src/game/mechanics/escape-gate.ts` NEW, `mechanics-engine.ts`, `treasure.ts`, `apps/server/test/arena-mechanics.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(arena-mechanics), FOCUS(modes), TC; close boundary, hai người trùng vùng, reconnect và hết round. **Nguồn:** R10/R25 + arena spec.
 
-- [ ] **A2.7 — Mode-aware bots + existing systems.** Chọn mục tiêu và đường đi theo mode/mechanic hiện tại.
+- [x] **A2.7 — Mode-aware bots + existing systems.** Chọn mục tiêu và đường đi theo mode/mechanic hiện tại.
   - **Đạt:** survive/center/cover ở LS; ball/deposit ở TS; loot→gate ở HR; tránh hazard và team đã loại ở CL; tận dụng zones/levers/sweeper có sẵn.
   - **Phụ thuộc:** A2.2–A2.6. **File:** `apps/server/src/game/bots.ts`, `mechanics-engine.ts`, `apps/server/test/mode-bots.test.ts` NEW, `apps/server/test/run-all.mjs`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(mode-bots), TC; path trên floor đã vỡ/mover/conveyor, eight-bot multi-round soak; không chỉ check bot còn sống. **Nguồn:** R09/R04 + core/map spec.
+  - **Kiểm tra:** FOCUS(arena-mechanics) gồm các ca bot, TC; path trên floor đã vỡ/mover/conveyor, eight-bot multi-round soak; không chỉ check bot còn sống. **Nguồn:** R09/R04 + core/map spec.
 
 **Checkpoint H2 (A + B):**
 
-- [ ] Bảy primitive unit/integration pass; TC + BUILD + SUITE sau đăng ký mode/mechanic tests.
-- [ ] B đã nhận scene fixture, transform/support API và worst-case payload report; chưa cần 12 map hoàn thiện.
+- [x] Bảy primitive qua test tích hợp Rapier. TC, BUILD, 24 test tập trung và SUITE đều qua.
+- [x] Scene fixture, API transform/support và số đo payload đã lưu trong [báo cáo A2](../docs/reviews/bigupdate/arena-mechanics.md) để phần B sử dụng.
 
 ### A3 — Wave 1: sáu map sinh tồn
 
 **Quy trình chung cho mỗi task map:** tra kit/asset qua Polyfork MCP → manifest/bounds → greybox/spawn/lane/hazard → visual placement có chủ đích. Ghi structural geometry nếu asset đặc thù thiếu. Mỗi task chạm tối đa một map source, bounds registry, manifest và validator test; asset binaries liệt kê riêng. Đăng ký development catalog một lần ở A3.1, chưa cutover official registry. Nguồn phong cách chung R11, giới hạn hình học từ spec.
 
-- [ ] **A3.1 — Cam Ranh Sub.** Tàu/sàn/tháp và tide/wave chơi được.
+- [x] **A3.1 — Cam Ranh Sub.** Tàu/sàn/tháp và tide/wave chơi được.
   - **Đạt:** landmark tàu rõ, đường leo safe deck có thể tới trước warning kết thúc; collider chia vùng, spawn/drop không vào nước/tường.
   - **Phụ thuộc:** H2. **File:** `packages/shared/src/maps/cam_ranh_sub.ts` NEW, `maps/vietnam-development.ts` NEW, `polyfork-bounds.ts`, asset manifest NEW, `apps/server/test/vietnam-maps.test.ts` NEW. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; LS/CL, screenshot collider + tide dry/wet giao B. **Nguồn:** R22/R11.
 
-- [ ] **A3.2 — Ha Long Bay.** Đảo đá và cầu timer-break.
+- [x] **A3.2 — Ha Long Bay.** Đảo đá và cầu timer-break.
   - **Đạt:** karst là perimeter, lane không clutter; cầu warning/vỡ/reset đúng panel, player/bot có đường thoát trước khi collider mất.
   - **Phụ thuộc:** A3.1 development harness + A2.3. **File:** `packages/shared/src/maps/ha_long_bay.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; LS/CL từ start tới endgame + reset bridge. **Nguồn:** R13/R11.
 
-- [ ] **A3.3 — Golden Bridge.** Cầu cong, cover và gust.
+- [x] **A3.3 — Golden Bridge.** Cầu cong, cover và gust.
   - **Đạt:** hướng gió/cover đọc rõ, collider nhiều đoạn không lấp khoảng trống; silhouette theo nghiên cứu, không giả định Polyfork có sẵn tay đá.
   - **Phụ thuộc:** A3.1 + A2.2. **File:** `packages/shared/src/maps/golden_bridge.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; open vs sheltered gust, đi dọc cầu ở mọi đoạn nối. **Nguồn:** R14/R03/R11.
 
-- [ ] **A3.4 — Fansipan Peak.** Ga kính ba mặt, vực, ice và cabin.
+- [x] **A3.4 — Fansipan Peak.** Ga kính ba mặt, vực, ice và cabin.
   - **Đạt:** mái/trần thật 14–18m, đường cabin rõ; ice/sweeper không tạo spawn kill trước warning và stairs ≤0.40m.
   - **Phụ thuộc:** A3.1 + A2.3/A2.4. **File:** `packages/shared/src/maps/fansipan_peak.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; cabin collision/ice reset, handoff camera indoor cho B1.3. **Nguồn:** R18/R03, stylization từ spec.
 
-- [ ] **A3.5 — Cai Rang Market.** Cụm ghe có bob và drift.
+- [x] **A3.5 — Cai Rang Market.** Cụm ghe có bob và drift.
   - **Đạt:** tải hàng và nhân vật cùng platform; khoảng cách nhảy/di chuyển còn hợp lý ở phase đầu/cuối; đồ trang trí không chặn lối.
   - **Phụ thuộc:** A3.1 + A2.4. **File:** `packages/shared/src/maps/cai_rang_market.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; tám bot qua thuyền với rương, no-desync khi rejoin. **Nguồn:** R17/R03.
 
-- [ ] **A3.6 — Hoi An Lanterns.** Mái ngói/gỗ/bến, tide + boat gate.
+- [x] **A3.6 — Hoi An Lanterns.** Mái ngói/gỗ/bến, tide + boat gate.
   - **Đạt:** ba tag LS/HR/CL đúng; đường loot→gate và đường tránh lũ không mâu thuẫn; hai mechanic có timer/reset độc lập.
   - **Phụ thuộc:** A3.1 + A2.2/A2.6. **File:** `packages/shared/src/maps/hoi_an_lantern.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; ba mode, nhất là tide peak cùng gate close. **Nguồn:** R15/R25.
 
 **Checkpoint H3:**
 
-- [ ] Sáu map wave 1 đạt hình học/spawn/hazard/bot; TC + BUILD + SUITE; cảnh start/warn/active/reset đã giao B.
-- [ ] B có thumbnail wave 1 và ít nhất một trận thật LS/CL/HR tại Hội An; không phát hành catalog thiếu TS/HR pool.
+- [x] Sáu map wave 1 đạt hình học/spawn/hazard/bot; TC + BUILD + SUITE; cảnh start/warn/active/reset đã giao B.
+- [x] B có thumbnail wave 1 và ít nhất một trận thật LS/CL/HR tại Hội An; không phát hành catalog thiếu TS/HR pool.
+
+Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wave1.md). Playtest thủ công của B còn mở.
+
+### A3 — Bổ sung sau H3
+
+- [ ] **A3.7 — Baseline kích thước và tuyến.** A đo diện tích walkable nối liền, số tuyến, thời gian đến giao tranh/mục tiêu và đường thoát trước hoặc sau hazard. Đánh dấu lý do nới của từng map. Thử +15–30% diện tích ở map thiếu chỗ né theo ngưỡng trong plan. Đầu ra là bảng baseline/dự kiến cho sáu map và clip đường chạy nhanh/chậm. Phụ thuộc H3. Kiểm tra FOCUS(vietnam-maps) và trận tám slot.
+- [ ] **A3.8 — Prototype terrain từ Blender.** A xuất GLB render + collision/marker từ Hạ Long và Hội An, thử heightfield và mesh tĩnh đơn giản ở ca phù hợp. B đọc chung surface ở prediction/camera. Chốt origin, mét, trục, checksum và quy tắc chọn collider. Kiểm tra capsule, bot, projectile, rương, mối ghép, sàn nghiêng và lối thoát. A3.7, R26–R28. Chia work giữa export/physics và client khi sửa qua hai workspace.
+- [ ] **A3.9 — Bỏ hoặc thay két theo mode.** A kiểm kê consumer của vault và tách spawn/objective của LS/CL/TS/HR khỏi marker bán rương. B nối scene/HUD/preview với mode. Kiểm tra Hội An ở ba mode, legacy/custom vẫn có marker bán nếu dùng luật bán rương, replay/rematch/rejoin không hiển thị nhầm. Phụ thuộc H1 và A3.7. Chia thành hai slice server và client.
+- [ ] **A3.10 — Cam Ranh và Cầu Vàng.** Làm từng map một. Cam Ranh có vịnh núi, thân/tầng tháp dễ nhận ra và hai dốc chạy được trước nước dâng. Cầu Vàng có hai tay đá đọc được từ camera gameplay, mặt đường vòng cung có đường né gió. Phụ thuộc A3.8. FOCUS(vietnam-maps), chạy đường thoát và ảnh trước/sau warning. R14/R22.
+- [ ] **A3.11 — Hạ Long và Fansipan.** Làm từng map một. Hạ Long có lớp karst, sàn nhiều cao độ và lối vòng khi cầu gãy. Fansipan nhận ra sống núi/ga/cabin với bot đi được dưới mái. Phụ thuộc A3.8. FOCUS(vietnam-maps), thử cabin/ice, collider seam và đường bot sau break. R13/R18.
+- [ ] **A3.12 — Cái Răng và Hội An.** Làm từng map một. Cái Răng hiện mũi ghe, luồng sông và cụm sào hàng với đường đi được khi drift. Hội An hiện dãy phố–ngõ–bến và hai bến thoát hợp lệ khi lũ. Phụ thuộc A3.8/A3.9. FOCUS(vietnam-maps), rejoin giữa boat phase và đủ ba mode Hội An. R15/R17.
+- [ ] **H3 bổ sung.** A và B đã review sáu map theo ngưỡng diện tích, nhận diện, marker và thời gian thoát. Có ảnh gameplay/overview, Playtest tám slot, TC/BUILD/SUITE và screenshot hazard ở Low/High. Lưu kết quả cạnh hồ sơ H3 hiện tại.
 
 ### A4 — Wave 2: sáu map scoring/heist
 
+- [ ] **A4.0 — Khóa layout trước art.** Áp contract terrain từ A3.8, objective từ A3.9 và ma trận từ plan. Với từng map, chụp greybox cùng camera, đo đường đến goal/gate/tuyến né, rồi duyệt footprint và cao độ. Bổ sung ảnh chính diện/góc chéo cho Bến Thành, Ga Hà Nội và Mỹ Đình từ nguồn có thể ghi công. H3 bổ sung là điều kiện khóa layout sản xuất. Xem lại Wave 2 có chân trời/landmark thấy trong lúc chơi. Kiểm tra FOCUS(vietnam-maps) và clip vị trí goal/gate.
+
 - [ ] **A4.1 — My Dinh Arena.** Ball arena đầu tiên kiểm tra end-to-end scoring.
   - **Đạt:** target 5, hai goal/team attribution đối xứng, center ≥10×10m, trần 18m và đèn treo; decor ngoài lane ≥2.8m.
-  - **Phụ thuộc:** H3 + A2.5. **File:** `packages/shared/src/maps/my_dinh_arena.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.5. **File:** `packages/shared/src/maps/my_dinh_arena.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), FOCUS(modes), TC; 4v4 từ ready tới goal thứ 5/overtime. **Nguồn:** R11/R23; không tái hiện nhà thi đấu thực đo.
 
 - [ ] **A4.2 — Hanoi Station.** Coal + rail sweeper + extraction.
   - **Đạt:** ga 16m, hai ray không phá lane/spawn; coal lên goal toa đúng đội, train/gate sync và reset.
-  - **Phụ thuộc:** H3 + A2.5/A2.6. **File:** `packages/shared/src/maps/hanoi_station.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.5/A2.6. **File:** `packages/shared/src/maps/hanoi_station.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; TS và HR, cargo/trains nhanh không xuyên collider. **Nguồn:** R20/R03.
 
 - [ ] **A4.3 — Ben Thanh Hall.** Nhà lồng ba trục, bốn cổng và TS deposit đã chốt.
   - **Đạt:** trần 16m, cửa xoay hợp lệ cho HR; TS có objective/target cụ thể, không chỉ tag hỗ trợ mode.
-  - **Phụ thuộc:** H3 + A2.5/A2.6 + chấp thuận objective A0.2. **File:** `packages/shared/src/maps/ben_thanh_hall.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.5/A2.6 + chấp thuận objective A0.2. **File:** `packages/shared/src/maps/ben_thanh_hall.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; gate rotation đủ bốn hướng, TS chơi tới match end bằng mục tiêu thật. **Nguồn:** R16/R11.
 
 - [ ] **A4.4 — Hue Imperial Hall.** Fireball launcher/deposit và escape gate.
   - **Đạt:** kiến trúc mái/ngói/cổng đọc rõ, trần 16m; cannon/objective event đúng score contract, không thêm physics engine.
-  - **Phụ thuộc:** H3 + A2.5/A2.6. **File:** `packages/shared/src/maps/hue_citadel.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.5/A2.6. **File:** `packages/shared/src/maps/hue_citadel.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; TS fireball + HR extraction, collider/muzzle/gate clearance. **Nguồn:** R19/R03.
 
 - [ ] **A4.5 — Landmark 81 Skyhall.** Glass weight-break, elevators và TS objective đã chốt.
   - **Đạt:** sảnh 16m/view rõ, thang máy có support, sàn kính vỡ cảnh báo ≥2s; TS/HR đều có đường hoàn tất thật.
-  - **Phụ thuộc:** H3 + A2.3/A2.4/A2.5/A2.6 + objective A0.2. **File:** `packages/shared/src/maps/landmark_81.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.3/A2.4/A2.5/A2.6 + objective A0.2. **File:** `packages/shared/src/maps/landmark_81.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; nhiều người trên glass, elevator gate và camera ở max height, round reset. **Nguồn:** R24/R03.
 
 - [ ] **A4.6 — Ben Tre Factory.** Candy, conveyor hai tầng và đảo chiều bằng lever.
   - **Đạt:** trần 15m, center/lane sạch; candy đi đúng băng chuyền cả hai chiều, lever và gate dùng hệ đã có, không tạo primitive mới.
-  - **Phụ thuộc:** H3 + A2.5/A2.6/A2.7. **File:** `packages/shared/src/maps/ben_tre_factory.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
+  - **Phụ thuộc:** A4.0 + A2.5/A2.6/A2.7. **File:** `packages/shared/src/maps/ben_tre_factory.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; đảo chiều khi người/candy đang trên belt, TS ghi điểm/HR extract. **Nguồn:** R21/R03/R25.
 
 - [ ] **A4.7 — Validator đầy đủ và map-pool helper.** Test toàn bộ geometry, assets và tập hợp 6-map/mode.
-  - **Đạt:** exactly 12 official maps, 24 membership đúng matrix; ceiling/real roof/clear lanes/center/spawn/drop/goal/gate support và POLYFORK_BOUNDS/path đều hợp lệ.
-  - **Phụ thuộc:** A3.1–A4.6. **File:** `packages/shared/src/maps/vietnam-development.ts`, `apps/server/test/vietnam-maps.test.ts`, `apps/server/test/run-all.mjs`, `packages/shared/src/maps/index.ts` (helper chưa cutover). **Cỡ:** M.
+  - **Đạt:** exactly 12 official maps, 24 membership đúng matrix; ceiling, roof, lane, center và mọi marker có surface hợp lệ. Validator báo terrain checksum/mesh, kích thước theo phase, mục tiêu theo mode và asset path/bounds.
+  - **Phụ thuộc:** H3 bổ sung + A4.0–A4.6. **File:** `packages/shared/src/maps/vietnam-development.ts`, `apps/server/test/vietnam-maps.test.ts`, `apps/server/test/run-all.mjs`, `packages/shared/src/maps/index.ts` (helper chưa cutover). **Cỡ:** M.
   - **Kiểm tra:** FOCUS(vietnam-maps), TC; có negative fixtures cố tình sai clearance/missing bounds/pool/surface, tránh validator luôn trả true. **Nguồn:** map spec, R03/R06.
 
 ### A5 — Migration và tích hợp cuối
@@ -334,6 +350,23 @@ Mỗi task là một phiên tập trung; nếu vượt khoảng 5 file source/te
 - [ ] Test/typecheck/build/generation có log exit code, gallery/report/device/settings đầy đủ; lỗi có sẵn/giới hạn chưa xác minh ghi rõ.
 - [ ] Người dùng có bản tích hợp để review; không tự push/deploy/xóa assets cũ hoặc mở rộng V2.
 
+## Phần C — Animation vật lý và choáng
+
+- [ ] **C1 — Trace lỗi choáng.** A ghi hit/start/end/reason theo tick server. B ghi model path, snapshot, blend, fallback và frame client. Tái hiện với heal bật/tắt, hit liên tiếp, glTF/thú ghép khối và reconnect. Lưu video và trace có thể đối chiếu. Phụ thuộc H2. File chính `match.ts`, `scene.ts` và `ragdoll.ts`. Đọc R29–R32.
+- [ ] **C2 — Sửa vòng đời choáng có test.** Sau C1, A tái hiện lỗi bằng regression trước khi sửa, bảo toàn giải choáng chủ động, reset/ring-out và chống rút hạn ngoài luật. B xác nhận pose dự phòng còn hiển thị choáng khi server vẫn khóa input. FOCUS(chaos-gameplay) và test C mới, TC. Nếu cần đổi codec, thêm test JSON/binary và replay trước tích hợp.
+- [ ] **C3 — Hai rig gốc và locomotion.** B dùng hai loài có trọng tâm/tỷ lệ khác nhau, dựng idle/đi/chạy/đổi hướng/đáp, và ghi vệt trượt chân. So sánh blend clip + IK/quán tính và target pose theo tiếp xúc từ paper R31. Phụ thuộc C1, dùng Blender/GLB R26. Thử 30/60/120 FPS trên sàn phẳng, dốc và ghe.
+- [ ] **C4 — Prototype active ragdoll và phục hồi.** B thử khớp có giới hạn và PD/motor, chuyển drive khi hit rồi chọn get-up theo hướng nằm. Cùng fixture so sánh với clip + spring, có fallback Low và solver outlier. Phụ thuộc C2/C3. Kiểm tra head/limb không đứng im, hit theo hướng, đầu tiếp xúc sàn/tường và ít pop khi phục hồi. R31/R32.
+- [ ] **C5 — Tích hợp và nghiệm thu C.** Thử tám thú bị choáng đồng thời, cadence 20 Hz, jitter/reconnect/replay, mobile và reduce motion. Thu p95 frame time/CPU solver, lệch chân, số lần rớt fallback và clip hai rig. Chọn kiến trúc bằng số đo. TC, BUILD, SUITE và checkpoint C. Phụ thuộc C4.
+
+## Phần D — Shader, ánh sáng và thời tiết
+
+- [ ] **D1 — Baseline và nghiên cứu độ khả thi.** B đối chiếu Bliss/BSL, docs Iris và kiến trúc Three.js r170. Ghi ảnh cùng seed, chế độ và camera, thời gian từng pass, thiết bị tham chiếu và extension fallback. File chính `fx.ts`, `groundmat.ts`, `settings.ts`. Chốt budget cho Low/Medium/High/Ultra High. R33–R39.
+- [ ] **D2 — Bầu trời và dữ liệu môi trường.** Dùng baseline D1 thử sky gradient/cubemap và LUT scattering, chọn thông số ngày/đêm/sương cho arena. Giữ hướng sáng chung cho bóng, nước và mây. Kiểm tra đổi map/preset, replay và hội tụ chuyển cảnh. R36/R39.
+- [ ] **D3 — Nước và bờ.** Thử normal đơn giản, sóng ít octave, Fresnel, độ sâu/foam, rồi refraction và phản xạ theo cấp. Giữ waterY theo snapshot. Chụp Cam Ranh và Hội An trước/sau lũ, đo pass, test depth fallback. Phụ thuộc D2 và A3.8. R35/R39.
+- [ ] **D4 — Mây, sương và thời tiết.** Mây texture/2D cho Low/Medium, raymarch giảm độ phân giải cho High/Ultra High. Kiểm tra history reset khi resize/camera cut và fallback nếu frame time vượt ngưỡng. Dùng seed cho mưa, tuyết, sương và wetness. Test Fansipan, Hạ Long và marker hazard xuyên thời tiết. Phụ thuộc D2. R36/R37.
+- [ ] **D5 — Vật liệu, bóng và hậu kỳ.** Chuẩn hóa ánh sáng/vật liệu sàn, thú/fur, skin, VFX, outline và compositing. Gắn từng pass vào bốn preset và migrate custom settings. Chạy test resize, thermal mode, context recovery, reduce motion/flash và LUT fallback. Phụ thuộc D3/D4. R33/R34/R38/R39.
+- [ ] **D6 — Nghiệm thu D.** Chạy bốn preset cùng camera/seed với tám thú và VFX, trên cấu hình của D1. Đối chiếu p50/p95 CPU/GPU, VRAM ước tính, draw calls/hitch và ảnh. Kiểm tra nước/gió/băng/cổng đọc được và gameplay giữ cùng dữ liệu qua mọi preset. TC, BUILD, SUITE. Dùng H3 bổ sung và cảnh Wave 2 làm hồi quy. Phụ thuộc D5. C5 và D6 đo lại cùng nhau trước khi chốt chất lượng tích hợp.
+
 ## Nhịp bàn giao đề xuất cho hai người
 
 | Nhịp | A | B | Điều kiện mở nhịp sau |
@@ -341,8 +374,8 @@ Mỗi task là một phiên tập trung; nếu vượt khoảng 5 file source/te
 | 0 | A0 baseline/contract/decisions | Đối chiếu ownership và input preview/ready/HUD | H0 |
 | 1 | A1 modes/protocol/room | B0 spike + B4.1 và fixture wizard/profile | H1; shader spike có kết luận |
 | 2 | A2 mechanics/bots | B1 nối support + B2 fur; B4 fixture tiếp tục | H2 + B-Render |
-| 3 | A3 wave 1 | B3 previews/lineup, B4 menu/HUD từ snapshot | H3 + B-Presentation |
-| 4 | A4 wave 2 + A5.1 | B4 hoàn thiện screens/5 locale + preview wave 2 | H4 + B-UI |
-| 5 | A hỗ trợ test/payload rồi A5.2 cutover | B5 toàn bộ flow/gallery/GPU | H5 |
+| 3 | A3 wave 1 và A3.7–A3.12 | B3 previews/lineup, C1 và D1 trên fixture | H3 bổ sung + B-Presentation |
+| 4 | A4 wave 2, C2 và A5.1 | B4 và các slice tuần tự C3–C4, D2–D5 | H4 + B-UI |
+| 5 | A hỗ trợ test/payload rồi A5.2 cutover | B5, C5, D6 và đo GPU tích hợp theo lịch B | H5 và báo cáo C/D |
 
 Đây là thứ tự phụ thuộc, không phải ước lượng ngày cố định. Không chạy nhiều task cùng sửa `Match`, shared schema hoặc `scene.ts` trong một nhịp; người sở hữu làm tuần tự từng slice. Nếu một task bị chặn bởi quyết định sản phẩm, tiếp tục task độc lập còn lại thay vì tự đổi yêu cầu.
