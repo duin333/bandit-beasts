@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { Keypair } from '@solana/web3.js';
+const root = path.resolve(import.meta.dirname, '..');
+const keyPath = path.join(root, 'keys/bb-market-program.json');
+fs.mkdirSync(path.dirname(keyPath), { recursive: true });
+if (!fs.existsSync(keyPath)) fs.writeFileSync(keyPath, JSON.stringify([...Keypair.generate().secretKey]), { mode: 0o600 });
+const key = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(keyPath, 'utf8'))));
+const target = path.join(root, 'programs/bb-market/target/deploy');
+fs.mkdirSync(target, { recursive: true });
+fs.copyFileSync(keyPath, path.join(target, 'bb_market-keypair.json'));
+console.log(key.publicKey.toBase58());

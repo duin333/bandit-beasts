@@ -1,0 +1,332 @@
+[
+  {
+    "name": "copy-vi",
+    "width": 568,
+    "height": 320,
+    "mobile": true,
+    "lang": "vi",
+    "uiScale": 1.4,
+    "touchScale": 1.5,
+    "bundle": "main-CnBMpFM2.js",
+    "scenes": {
+      "homeInstall": {
+        "file": "copy-vi-home-install.jpg",
+        "bounds": {
+          "#pwaBanner": {
+            "x": 142,
+            "y": 230.5,
+            "width": 284,
+            "height": 77.5,
+            "hit": true,
+            "scrollHeight": 54,
+            "clientHeight": 54,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:63035/assets/ui/btn-grey.png\")"
+          },
+          "#titleMenu": {
+            "x": 251.84375,
+            "y": 227,
+            "width": 329.640625,
+            "height": 83,
+            "hit": false,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          ".hub-left-dock": {
+            "x": 12,
+            "y": 274,
+            "width": 231.84375,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 568,
+        "height": 320,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/wallet.png": true
+        }
+      }
+    }
+  },
+  {
+    "name": "copy-en",
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "lang": "en",
+    "uiScale": 1.4,
+    "touchScale": 1.5,
+    "bundle": "main-CnBMpFM2.js",
+    "scenes": {
+      "homeInstall": {
+        "file": "copy-en-home-install.jpg",
+        "bounds": {
+          "#pwaBanner": {
+            "x": 262.734375,
+            "y": 304,
+            "width": 318.53125,
+            "height": 74,
+            "hit": true,
+            "scrollHeight": 50,
+            "clientHeight": 50,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:63035/assets/ui/btn-grey.png\")"
+          },
+          "#titleMenu": {
+            "x": 549.421875,
+            "y": 297,
+            "width": 282.578125,
+            "height": 83,
+            "hit": true,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          ".hub-left-dock": {
+            "x": 12,
+            "y": 344,
+            "width": 251.953125,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 844,
+        "height": 390,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/wallet.png": true
+        }
+      }
+    }
+  },
+  {
+    "name": "copy-zh",
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "lang": "zh",
+    "uiScale": 1.4,
+    "touchScale": 1.5,
+    "bundle": "main-CnBMpFM2.js",
+    "scenes": {
+      "homeInstall": {
+        "file": "copy-zh-home-install.jpg",
+        "bounds": {
+          "#pwaBanner": {
+            "x": 276.4140625,
+            "y": 304,
+            "width": 291.171875,
+            "height": 74,
+            "hit": true,
+            "scrollHeight": 50,
+            "clientHeight": 50,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:63035/assets/ui/btn-grey.png\")"
+          },
+          "#titleMenu": {
+            "x": 606,
+            "y": 297,
+            "width": 226,
+            "height": 83,
+            "hit": true,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          ".hub-left-dock": {
+            "x": 12,
+            "y": 344,
+            "width": 235.71875,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 844,
+        "height": 390,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/wallet.png": true
+        }
+      }
+    }
+  },
+  {
+    "name": "copy-ja",
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "lang": "ja",
+    "uiScale": 1.4,
+    "touchScale": 1.5,
+    "bundle": "main-CnBMpFM2.js",
+    "scenes": {
+      "homeInstall": {
+        "file": "copy-ja-home-install.jpg",
+        "bounds": {
+          "#pwaBanner": {
+            "x": 234.28125,
+            "y": 304,
+            "width": 375.4375,
+            "height": 74,
+            "hit": true,
+            "scrollHeight": 50,
+            "clientHeight": 50,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:63035/assets/ui/btn-grey.png\")"
+          },
+          "#titleMenu": {
+            "x": 594.84375,
+            "y": 297,
+            "width": 237.15625,
+            "height": 83,
+            "hit": true,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          ".hub-left-dock": {
+            "x": 12,
+            "y": 344,
+            "width": 256.078125,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 844,
+        "height": 390,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/wallet.png": true
+        }
+      }
+    }
+  },
+  {
+    "name": "copy-ko",
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "lang": "ko",
+    "uiScale": 1.4,
+    "touchScale": 1.5,
+    "bundle": "main-CnBMpFM2.js",
+    "scenes": {
+      "homeInstall": {
+        "file": "copy-ko-home-install.jpg",
+        "bounds": {
+          "#pwaBanner": {
+            "x": 281.03125,
+            "y": 304,
+            "width": 281.9375,
+            "height": 74,
+            "hit": true,
+            "scrollHeight": 50,
+            "clientHeight": 50,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:63035/assets/ui/btn-grey.png\")"
+          },
+          "#titleMenu": {
+            "x": 617.5,
+            "y": 297,
+            "width": 214.5,
+            "height": 83,
+            "hit": true,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          ".hub-left-dock": {
+            "x": 12,
+            "y": 344,
+            "width": 212.71875,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 844,
+        "height": 390,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/wallet.png": true
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "scenario": "1080p medium, eight actors, actual local match, 50 simulated small gifts in five seconds",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 6GB Laptop GPU (0x000025EC) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "baseline": {
+    "fps": 74.2518562964074,
+    "p95Ms": 13.5,
+    "p99Ms": 13.69999999999709,
+    "maxMs": 79.90000000000146,
+    "over33Ms": 1
+  },
+  "burstMs": 4411.975200000001,
+  "burst": {
+    "fps": 74.87687192179806,
+    "p95Ms": 13.5,
+    "p99Ms": 13.600000000002183,
+    "maxMs": 26.600000000002183,
+    "over33Ms": 0
+  },
+  "batches": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    2
+  ],
+  "status": "passed"
+}

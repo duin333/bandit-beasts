@@ -1,0 +1,10 @@
+(node:17648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"id":"factory","seconds":128,"deposits":3,"drops":3,"selfFalls":0,"ringOuts":0,"solids":57}
+{"id":"rail_yard","seconds":178,"deposits":1,"drops":1,"selfFalls":0,"ringOuts":0,"solids":40}
+{"id":"fairy_town","seconds":140,"deposits":2,"drops":3,"selfFalls":0,"ringOuts":0,"solids":53}
+{"id":"suburb","seconds":120,"deposits":3,"drops":4,"selfFalls":0,"ringOuts":0,"solids":45}
+{"id":"wild_forest","seconds":140,"deposits":2,"drops":3,"selfFalls":0,"ringOuts":1,"solids":41}
+{"id":"toy_room","seconds":160,"deposits":1,"drops":2,"selfFalls":0,"ringOuts":0,"solids":29}
+{"id":"foam_range","seconds":121,"deposits":3,"drops":3,"selfFalls":0,"ringOuts":0,"solids":36}
+PASS: bots collected and sold treasure on all 7 rebuilt maps (180s simulation each).

@@ -47,13 +47,16 @@ for (const belt of belts) {
 }
 
 const fixed = MAPS.rail_yard.sweepers.filter(s => (s as { fixed?: boolean }).fixed);
-assert.equal(fixed.length, 4, "rail_yard: preserve four symmetric railway services");
+assert.equal(fixed.length, 2, "rail_yard: two trains on the oval");
+assert.deepEqual(fixed.map(s => s.phase), [0, 0.5], "trains are half a loop apart");
+assert.ok(fixed[0].path && fixed[0].path.length > 8);
+assert.deepEqual(fixed[0].path, fixed[1].path, "both trains share the same loop");
 for (let seed = 0; seed < 20; seed++) {
   const map = withMatchSweepers(MAPS.rail_yard, seed);
   assert.deepEqual(map.sweepers.filter(s => (s as { fixed?: boolean }).fixed), fixed, "seed must not replace rail routes");
-  assert.ok(map.sweepers.filter(s => s.path).length >= 3, "maintenance vehicles retain A* routes");
+  assert.ok(map.sweepers.some(s => !s.fixed && s.path), "maintenance vehicles retain A* routes");
   for (const train of fixed) {
-    assert.ok(train.from[0] === train.to[0] || train.from[1] === train.to[1], "train must stay on one rail axis");
+    assert.deepEqual(sweeperPos(train, train.period), sweeperPos(train, 0), "the loop closes every period");
     for (let i = 0; i < 64; i++) {
       const [x, z] = sweeperPos(train, i * train.period / 64);
       for (const b of map.boxes.filter(b => !b.ghost)) {

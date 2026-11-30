@@ -1,0 +1,190 @@
+[
+  {
+    "name": "compact-vi",
+    "width": 568,
+    "height": 320,
+    "mobile": true,
+    "lang": "vi",
+    "uiScale": 1,
+    "touchScale": 1,
+    "bundle": "main-BDKXq0GG.js",
+    "trace": {
+      "sockets": 2,
+      "trace": [
+        {
+          "type": "welcome",
+          "id": "000b259c"
+        },
+        {
+          "type": "resumeToken"
+        },
+        {
+          "type": "start"
+        },
+        {
+          "type": "close",
+          "code": 4000
+        },
+        {
+          "type": "welcome",
+          "id": "9e836531"
+        },
+        {
+          "type": "resume"
+        },
+        {
+          "type": "error",
+          "code": "RESUME_FAILED"
+        }
+      ],
+      "inputBatches": 6
+    },
+    "scenes": {
+      "lobby": {
+        "file": "compact-vi-lobby.jpg",
+        "bounds": {
+          "#btnLeave": {
+            "x": 34,
+            "y": 26,
+            "width": 114.640625,
+            "height": 34,
+            "hit": true,
+            "scrollHeight": 20,
+            "clientHeight": 20,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:56538/assets/ui/btn-grey.png\")"
+          },
+          "#lbStudio": {
+            "x": 317.28125,
+            "y": 593.875,
+            "width": 214.84375,
+            "height": 36,
+            "hit": false,
+            "scrollHeight": 22,
+            "clientHeight": 22,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:56538/assets/ui/btn-grey.png\")"
+          },
+          "#lobby .flow": {
+            "x": 10,
+            "y": 6,
+            "width": 548,
+            "height": 304,
+            "hit": true,
+            "scrollHeight": 274,
+            "clientHeight": 274,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:56538/assets/ui/btn-grey.png\")"
+          },
+          "#btnStart": {
+            "x": 394,
+            "y": 246,
+            "width": 140,
+            "height": 36,
+            "hit": true,
+            "scrollHeight": 22,
+            "clientHeight": 22,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "url(\"http://127.0.0.1:56538/assets/ui/btn-blue.png\")"
+          },
+          "#lobbyName": {
+            "x": 268.328125,
+            "y": 33.25,
+            "width": 139.828125,
+            "height": 19.5,
+            "hit": true,
+            "scrollHeight": 20,
+            "clientHeight": 20,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          "#lobbyCode": {
+            "x": 156.640625,
+            "y": 31.25,
+            "width": 104.1875,
+            "height": 23.5,
+            "hit": true,
+            "scrollHeight": 20,
+            "clientHeight": 20,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          "#lobby .flow-title": {
+            "x": 449.09375,
+            "y": 31.375,
+            "width": 84.90625,
+            "height": 23.25,
+            "hit": true,
+            "scrollHeight": 23,
+            "clientHeight": 23,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 568,
+        "height": 320,
+        "toasts": 0,
+        "assets": {
+          "/assets/ui/btn-grey.png": true,
+          "/assets/icons/back.png": true,
+          "/assets/icons/star.png": true,
+          "/assets/icons/flag.png": true,
+          "/assets/icons/bot.png": true,
+          "/assets/icons/users.png": true,
+          "/assets/icons/info.png": true,
+          "/assets/icons/globe.png": true,
+          "/assets/icons/map.png": true,
+          "/assets/icons/skin.png": true,
+          "/assets/icons/gear.png": true,
+          "/assets/icons/x.png": true,
+          "/assets/ui/btn-blue.png": true
+        }
+      },
+      "expired": {
+        "file": "compact-vi-resume-expired.jpg",
+        "bounds": {
+          "#titleMenu": {
+            "x": 234.40625,
+            "y": 227,
+            "width": 321.59375,
+            "height": 83,
+            "hit": true,
+            "scrollHeight": 83,
+            "clientHeight": 83,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          },
+          "#toasts": {
+            "x": 186.0625,
+            "y": 36,
+            "width": 195.875,
+            "height": 32.25,
+            "hit": false,
+            "scrollHeight": 32,
+            "clientHeight": 32,
+            "opacity": "1",
+            "visibility": "visible",
+            "frame": "none"
+          }
+        },
+        "width": 568,
+        "height": 320,
+        "toasts": 1,
+        "assets": {
+          "/assets/icons/users.png": true,
+          "/assets/icons/fist.png": true,
+          "/assets/icons/eye.png": true,
+          "/assets/icons/play.png": true
+        }
+      }
+    }
+  }
+]

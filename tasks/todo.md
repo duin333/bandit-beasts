@@ -4,7 +4,7 @@ Source plan: [tasks/plan.md](./plan.md)
 
 > **Thứ tự checkpoint:** Kiểm tra dứt điểm checkpoint hiện tại trước khi chuyển checkpoint khác. Checkpoint B1 đã kiểm tra hoàn tất; dừng báo cáo theo yêu cầu mới nhất. Các phần B2/B3/B4 đã làm không đồng nghĩa các checkpoint đó đã đạt.
 
-> **Phạm vi hiện tại:** Chốt Checkpoint B3 để chuẩn bị deploy. Người dùng đã duyệt bỏ lượt Twitch live khỏi điều kiện bàn giao ngày 29/11/2026. Checkpoint B4 do agent khác phụ trách.
+> **Phạm vi hiện tại:** Tiếp tục Checkpoint B3 và push Git khi toàn bộ tiêu chí đạt. Checkpoint B4 do agent khác phụ trách.
 
 > **Quy tắc giao diện bắt buộc (áp dụng cho mọi Task có UI/HUD/Overlay):** Khi đụng đến bất kỳ giao diện nào (`InventoryScreen`, `MarketScreen`, `CreatorPanel`, `overlay.html`/`overlay.ts`, HUD spectator/Stream Drop…), **PHẢI dùng pack GUI + HUD + Icons có sẵn trong `apps/web/assets-src/`** (và bản đã xuất tại `apps/web/public/assets/`), **KHÔNG tự design/vẽ mới khung GUI hay icon tay**.
 
@@ -103,8 +103,8 @@ Source plan: [tasks/plan.md](./plan.md)
 
 ### Checkpoint A2: First 4 Polyfork Maps
 - [x] Task A2.3 hoàn tất, `npm run typecheck`, `npm --workspace=@bb/web run build`, `polyfork.test.ts` & `stress.test.ts` pass.
-- [x] Kiểm tra lại 28/11/2026: render 4 map cả ngày/đêm, 0 missing model; sửa ô gộp mesh quanh tâm để Sky đêm giảm từ 181 xuống 127 draw calls. [Ảnh & báo cáo duyệt](../docs/reviews/checkpoint-a2/index.html).
-- [x] Bộ `npm test` tổng pass sau khi sửa 6 nhóm test lỗi: 37/37 nhóm, 0 retry, exit 0. Typecheck và build web pass. [Log kiểm tra 28/11](../docs/reviews/checkpoint-a2/test-output.log). A2 đã được người dùng duyệt ngày 28/11/2026.
+- [x] Kiểm tra lại 28/11/2026: render 4 map cả ngày/đêm, 0 missing model; sửa ô gộp mesh quanh tâm để Sky đêm giảm từ 181 xuống 127 draw calls.
+- [x] Bộ `npm test` tổng pass sau khi sửa 6 nhóm test lỗi: 37/37 nhóm, 0 retry, exit 0. Typecheck và build web pass. A2 đã được người dùng duyệt ngày 28/11/2026.
 - [x] Người dùng xác nhận "duyệt A2" ngày 28/11/2026 cho 4 map (`moon_base`, `sky_bank`, `harbor_sunset`, `pirate_isle`); được tiếp tục 7 map còn lại.
 
 ---
@@ -186,7 +186,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Acceptance criteria:**
 - [x] Mở rương / quay thưởng tự động cấp `serial_no` tuần tự atomic (không trùng khi gọi đồng thời).
 - [x] Đồ `epic`/`legendary`/`nft` tôn trọng `max_supply`; đồ `common`/`uncommon`/`rare` không giới hạn nhưng vẫn có `serial_no`.
-- [x] UI Kho đồ & Chợ hiển thị serial/max/season; Chrome thật + server cô lập + SIWS thật đã xác minh `Serial #001/50 · S1` của NFT Huyền thoại (trần NFT 50 ưu tiên trần rarity 100), cùng serial khi niêm yết. Dùng frame GUI pack có sẵn. [Ảnh & báo cáo](../docs/reviews/b1/browser/serial-report.json). Chỉ xác minh UI niêm yết, chưa chứng minh thanh toán marketplace on-chain.
+- [x] UI Kho đồ & Chợ hiển thị serial/max/season; Chrome thật + server cô lập + SIWS thật đã xác minh `Serial #001/50 · S1` của NFT Huyền thoại (trần NFT 50 ưu tiên trần rarity 100), cùng serial khi niêm yết. Dùng frame GUI pack có sẵn. Chỉ xác minh UI niêm yết, chưa chứng minh thanh toán marketplace on-chain.
 **Verification:**
 - [x] Unit test atomic serial allocation + `npm run typecheck`
 **Dependencies:** None (có thể chạy song song hoặc sau Track A)
@@ -199,12 +199,12 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B1.2: 3D Equipped Loot Sockets on In-Match Animals (`item-utility-drops`)
 **Description:** Thêm `equippedItem` vào `RosterEntry` & `PlayerSnap` (xác minh quyền sở hữu từ `lootstore.ts` phía server), dựng socket 3D (`head`, `back`, `orbit`, `hand`) trên `AnimalView` để mọi người chơi trong trận và Cửa hàng đều thấy món đồ đang trang bị.
 **Acceptance criteria:**
-- [x] 150 món × cat/rabbit/bear/elephant × Cửa hàng/trận thật = 1.200 tổ hợp pass, đúng socket/model thật; đã sửa head clipping và NFT texture blank. [Bằng chứng](../docs/reviews/b1/browser/socket-report.json).
+- [x] 150 món × cat/rabbit/bear/elephant × Cửa hàng/trận thật = 1.200 tổ hợp pass, đúng socket/model thật; đã sửa head clipping và NFT texture blank.
 - [x] Mọi người chơi & khán giả trong phòng đều thấy vật phẩm của nhau (đồng bộ qua `roster`).
 - [x] Không cộng chỉ số gameplay (thuần cosmetic).
 **Verification:**
 - [x] Build succeeds: `npm run typecheck; if ($LASTEXITCODE -eq 0) { npm --workspace=@bb/web run build }`
-- [x] Duyệt 40 ảnh cho bốn nhóm socket và NFT, bốn loài, Cửa hàng/trận thật; 130 GLB + 20 NFT thumbnail hoàn tất, 160 NFT GPU readback có ảnh nhiều màu. [Gallery](../docs/reviews/b1/browser/index.html).
+- [x] Duyệt 40 ảnh cho bốn nhóm socket và NFT, bốn loài, Cửa hàng/trận thật; 130 GLB + 20 NFT thumbnail hoàn tất, 160 NFT GPU readback có ảnh nhiều màu.
 **Dependencies:** Task B1.1
 **Files likely touched:**
 - `packages/shared/src/protocol.ts`
@@ -217,7 +217,7 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B1.3: Stream Drop Crate (Hype 100% / Big Donate Atomic Claim) (`item-utility-drops`)
 **Description:** Thêm bảng `stream_drops` & `stream_drop_claims`, tự động phát `StreamDropEvent` (giới hạn `totalSlots`, hết hạn sau 30s) khi Hype đạt 100% hoặc có donate lớn, cho phép khán giả bấm nhận ngay (lưu theo `fid` và tự gộp vào ví Solana khi kết nối).
 **Acceptance criteria:**
-- [x] Đạt Hype 100% → toàn bộ khán giả & OBS Overlay nhận thông báo Stream Drop trong `< 500ms`. Kiểm tra lại server cục bộ thật ngày 29/11/2026: 5/5 khán giả 22ms, banner OBS 64ms; [báo cáo](../docs/reviews/b1/drop-e2e-report.json).
+- [x] Đạt Hype 100% → toàn bộ khán giả & OBS Overlay nhận thông báo Stream Drop trong `< 500ms`. Kiểm tra lại server cục bộ thật ngày 29/11/2026: 5/5 khán giả 22ms, banner OBS 64ms.
 - [x] Người chơi claim nhận đúng rương có gắn `origin: "stream_drop"` và `streamer_tag`; vượt slot trả `DROP_EXHAUSTED`, claim lại trả `ALREADY_CLAIMED`.
 **Verification:**
 - [x] Unit test slot limit & idempotency + `npm run typecheck`
@@ -231,7 +231,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Medium (4 files)
 
 ### Checkpoint B1: `item-utility-drops` Complete
-- [x] Vật phẩm 3D, Serial Mùa 1 và Stream Drop end-to-end đã kiểm tra hoàn tất: unit B1, typecheck/build và browser audit đều pass. [Báo cáo Checkpoint B1](../docs/reviews/b1/README.md).
+- [x] Vật phẩm 3D, Serial Mùa 1 và Stream Drop end-to-end đã kiểm tra hoàn tất: unit B1, typecheck/build và browser audit đều pass.
 - Dừng tại Checkpoint B1 và báo cáo theo yêu cầu mới nhất; không tiếp tục checkpoint khác hoặc shutdown trong bước này.
 
 ---
@@ -319,7 +319,7 @@ Source plan: [tasks/plan.md](./plan.md)
 ### Task B3.3: Twitch EventSub / IRC Chat Adapter (`stream-interact`)
 **Description:** Xây dựng `apps/server/src/stream/twitch.ts` lắng nghe Bits (Cheer), Channel Points Redemption, Sub/Gifted Sub và Chat `!vote`, chuẩn hóa về `StreamTriggerEvent` đưa vào `Chaos Director Queue`.
 **Acceptance criteria:**
-- [x] EventSub fixture cục bộ đưa Bits, Channel Points, Sub, Gifted Sub và `!vote` vào trận trong `< 1.5s` khi hàng đợi sẵn sàng. Lượt đo Twitch live được hoãn theo quyết định bàn giao.
+- [ ] Bits/Channel Points/Sub và `!vote` kích hoạt đúng hành động tương ứng trong `< 1.5s`.
 - [x] Token/secret đọc từ env, không xuất qua S2C; test local HTTP/WebSocket xác minh OAuth, sáu subscription, reconnect, đóng phòng và race connect/connect/disconnect. Cùng host chuyển trận giữ socket/queue; đổi host thu hồi kết nối.
 **Verification:**
 - [x] Build succeeds: `npm run typecheck`; feature 14: 5/5 pass với provider fixture, chưa chứng minh Bits/Sub live thật. [Báo cáo](../docs/reviews/track-b/twitch-e2e.json).
@@ -344,7 +344,7 @@ Source plan: [tasks/plan.md](./plan.md)
 **Estimated scope:** Small (2 files)
 
 ### Checkpoint B3: `stream-interact` Complete
-- [x] TikTok Live, OBS Overlay v2 và Chaos Director đã kiểm thực tế. Twitch EventSub đã kiểm kết nối thật và kiểm hiệu ứng bằng fixture. [Báo cáo bàn giao](../docs/reviews/track-b/B3-verification.md).
+- [ ] TikTok Live, Twitch và OBS Overlay v2 hoạt động trơn tru với Chaos Director.
 
 ---
 

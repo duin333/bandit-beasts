@@ -1,0 +1,23 @@
+{
+  "handle": "@hmonggirls2",
+  "scope": "Public TikTok events through the live adapter, normal room session and local match. Only timings and counts retained.",
+  "connection": {
+    "state": "connected",
+    "connectedMs": 3218
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Expected a live gift and at least one 100-like burst to reach this match",
+  "status": "failed",
+  "providerSocketClosed": true,
+  "latencyMs": {
+    "gift": [],
+    "likes": [
+      605,
+      543,
+      535,
+      534,
+      511,
+      511,
+      606
+    ]
+  }
+}

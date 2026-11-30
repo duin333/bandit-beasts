@@ -1,0 +1,1088 @@
+{
+  "baseline": {
+    "fps": 75.01323763016181,
+    "p95": 13.800000000745058,
+    "peakDrawCalls": 111,
+    "peakSprites": 17,
+    "players": 8,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 6GB Laptop GPU (0x000025EC) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaderErrors": []
+  },
+  "gallery": {
+    "samples": [
+      {
+        "phase": "run",
+        "drawCalls": 54,
+        "statuses": [
+          {
+            "name": "bear",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "bull",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "bulldog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "cat",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "cow",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "deer",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "dog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "donkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "elephant",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "fox",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "hippo",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "horse",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "koala",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "lion",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "monkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "moose",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "panda",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "pig",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "rabbit",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "raccoon",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "rhino",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "sheep",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "squirrel",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "teddy",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "tiger",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "unicorn",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          },
+          {
+            "name": "zebra",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Jog_Fwd_Loop",
+            "strike": null,
+            "transitions": [
+              "Idle_Loop",
+              "Jump_Start",
+              "Jump_Loop",
+              "Jump_Land",
+              "Jog_Fwd_Loop"
+            ]
+          }
+        ],
+        "glErrors": []
+      },
+      {
+        "phase": "attack",
+        "drawCalls": 54,
+        "statuses": [
+          {
+            "name": "bear",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "bite_lunge:L"
+          },
+          {
+            "name": "bull",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "bulldog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "bite_lunge:L"
+          },
+          {
+            "name": "cat",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "cow",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "deer",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "dog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "donkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "wing_kick:L"
+          },
+          {
+            "name": "elephant",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "fox",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "hippo",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "bite_lunge:L"
+          },
+          {
+            "name": "horse",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "wing_kick:L"
+          },
+          {
+            "name": "koala",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "lion",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "bite_lunge:L"
+          },
+          {
+            "name": "monkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "moose",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "panda",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "pig",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "rabbit",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "raccoon",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "rhino",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "sheep",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "squirrel",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "teddy",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "paw_swipe:L"
+          },
+          {
+            "name": "tiger",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "bite_lunge:L"
+          },
+          {
+            "name": "unicorn",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "headbutt:L"
+          },
+          {
+            "name": "zebra",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": "wing_kick:L"
+          }
+        ],
+        "glErrors": []
+      },
+      {
+        "phase": "daze",
+        "drawCalls": 54,
+        "statuses": [
+          {
+            "name": "bear",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "bull",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "bulldog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "cat",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "cow",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "deer",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "dog",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "donkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "elephant",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "fox",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "hippo",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "horse",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "koala",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "lion",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "monkey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "moose",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "panda",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "pig",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "rabbit",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "raccoon",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "rhino",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "sheep",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "squirrel",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "teddy",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "tiger",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "unicorn",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          },
+          {
+            "name": "zebra",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Hit_Head",
+            "strike": null
+          }
+        ],
+        "glErrors": []
+      },
+      {
+        "phase": "skins",
+        "drawCalls": 48,
+        "statuses": [
+          {
+            "name": "sakura",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "neon",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "galaxy",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "ice",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "lava",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "jungle",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "sunset",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "ocean",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "candy",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "shadow",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "platinum",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "emerald",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "ruby",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "silver",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "bronze",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "ghost",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "honey",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "lavender",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "mint",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "coral",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "cyber",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "autumn",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "aurora",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          },
+          {
+            "name": "gold",
+            "sealed": 5,
+            "meshes": 1,
+            "addedVertices": 585,
+            "action": "Idle_Loop",
+            "strike": null
+          }
+        ],
+        "glErrors": []
+      }
+    ],
+    "shaderErrors": []
+  },
+  "mobile": {
+    "fps": 75.00330896952158,
+    "p95": 13.800000000745058,
+    "peakDrawCalls": 113,
+    "peakSprites": 24,
+    "players": 8,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 6GB Laptop GPU (0x000025EC) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "shaderErrors": [],
+    "effects": {
+      "bubble": 98,
+      "star": 109,
+      "flat:paw": 6,
+      "leaf": 6
+    }
+  }
+}

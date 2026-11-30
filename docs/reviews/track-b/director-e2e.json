@@ -1,0 +1,55 @@
+{
+  "suiteName": "tier1-b2-b4",
+  "results": [
+    {
+      "id": "T1-F12-1",
+      "tier": 1,
+      "featureIds": [
+        12
+      ],
+      "title": "streamTestTrigger Dev Simulator validates host, updates ChaosDirector queue, and broadcasts match/overlay events",
+      "status": "pass",
+      "durationMs": 4290
+    },
+    {
+      "id": "T1-F12-2",
+      "tier": 1,
+      "featureIds": [
+        12
+      ],
+      "title": "ChaosDirector batches 50 small cheer_burst gifts within 5s without overflowing queue cap 12",
+      "status": "pass",
+      "durationMs": 4224
+    },
+    {
+      "id": "T1-F12-3",
+      "tier": 1,
+      "featureIds": [
+        12
+      ],
+      "title": "ChaosDirector enforces 18s cooldown between major trigger_event activations",
+      "status": "pass",
+      "durationMs": 5059
+    },
+    {
+      "id": "T1-F12-4",
+      "tier": 1,
+      "featureIds": [
+        12
+      ],
+      "title": "ChaosDirector conflict guard prevents stacking conflicting physics events (wind vs quake)",
+      "status": "pass",
+      "durationMs": 5079
+    },
+    {
+      "id": "T1-F12-5",
+      "tier": 1,
+      "featureIds": [
+        12
+      ],
+      "title": "DIRECTOR_LIMITS and sanitizeStreamText preserve safe text and match spec constants",
+      "status": "pass",
+      "durationMs": 4
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile input and connection regressions</title>
+  <style>
+    body { margin: 0; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #touch { position: fixed; inset: 0; pointer-events: none; touch-action: none; }
+    #touch > * { position: absolute; pointer-events: auto; }
+    #stick { left: 20px; bottom: 20px; width: 100px; height: 100px; background: #aaa; }
+    .tb { width: 64px; height: 64px; right: 24px; bottom: 24px; }
+    .tb[data-k="grab"] { right: 100px; }
+  </style>
+  <body class="ui-mobile">
+    <canvas id="game"></canvas>
+    <section id="touch">
+      <div id="stick"><i></i></div>
+      <button class="tb" data-k="punch">Punch</button>
+      <button class="tb" data-k="grab">Grab</button>
+    </section>
+    <script type="module">
+      import { Input } from "/apps/web/src/state/input.ts";
+      import { Net } from "/apps/web/src/net/net.ts";
+      import { initMobileRuntime } from "/apps/web/src/services/mobile.ts";
+      import { settings } from "/apps/web/src/state/settings.ts";
+
+      class TestSocket extends EventTarget {
+        static CONNECTING = 0;
+        static OPEN = 1;
+        static CLOSING = 2;
+        static CLOSED = 3;
+        static instances = [];
+
+        readyState = TestSocket.CONNECTING;
+        sent = [];
+
+        constructor() {
+          super();
+          TestSocket.instances.push(this);
+        }
+
+        emit(event) {
+          this["on" + event.type]?.(event);
+          this.dispatchEvent(event);
+        }
+
+        finishOpen() {
+          this.readyState = TestSocket.OPEN;
+          this.emit(new Event("open"));
+        }
+
+        close(code = 1006) {
+          this.readyState = TestSocket.CLOSED;
+          this.emit(new CloseEvent("close", { code }));
+        }
+
+        message(data) {
+          this.emit(new MessageEvent("message", { data: JSON.stringify(data) }));
+        }
+
+        send(data) {
+          if (this.readyState !== TestSocket.OPEN) throw new Error("Cannot send on a closed test socket");
+          this.sent.push(JSON.parse(data));
+        }
+      }
+
+      window.WebSocket = TestSocket;
+      const scene = { camYaw: 0, camPitch: 0, camZoom: 1 };
+      const input = new Input(document.querySelector("#game"), scene, () => {});
+      input.enabled = true;
+      const net = new Net();
+      initMobileRuntime(() => {}, { onReconnect: () => void net.connect().catch(() => {}) });
+      const messages = [];
+      net.on(message => messages.push(message));
+      const activeTouches = new Map();
+      // CDP's touchEnd lifts all emulated fingers. Dispatch a DOM event to model a single finger lifting.
+      function changeTouch(type, id, x, y) {
+        const previous = activeTouches.get(id);
+        const target = previous?.target ?? document.elementFromPoint(x, y);
+        const changed = new Touch({ identifier: id, target, clientX: x ?? previous.clientX, clientY: y ?? previous.clientY });
+        if (type === "touchend" || type === "touchcancel") activeTouches.delete(id);
+        else activeTouches.set(id, changed);
+        const touches = [...activeTouches.values()];
+        target.dispatchEvent(new TouchEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          touches,
+          targetTouches: touches.filter(touch => touch.target === target),
+          changedTouches: [changed],
+        }));
+      }
+      window.mobileRegression = { input, scene, settings, net, sockets: TestSocket.instances, messages, changeTouch };
+    </script>
+  </body>
+</html>

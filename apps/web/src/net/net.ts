@@ -2,31 +2,53 @@ import { applyDelta, DELTA_TAG, decodeSnapshot, SNAP_TAG, type C2S, type RosterE
 import { getServerWsUrl } from "../services/mobile";
 
 export class Net {
-  private ws!: WebSocket;
+  private ws: WebSocket | null = null;
+  private opening: Promise<void> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private retryDelay = 2000;
   private lastBin: Uint8Array | null = null;
   private handlers: ((m: S2C) => void)[] = [];
-  open = false;
+  get open() { return this.ws?.readyState === WebSocket.OPEN; }
   private roster: RosterEntry[] = [];
   bytesIn = 0;
 
   connect() {
-    const url = getServerWsUrl();
-    return new Promise<void>((resolve, reject) => {
-      this.ws = new WebSocket(url);
-      this.lastBin = null;
-      this.ws.binaryType = "arraybuffer";
-      this.ws.onopen = () => { this.open = true; resolve(); };
-      this.ws.onerror = () => reject(new Error("Không kết nối được server"));
-      this.ws.onclose = () => {
-        this.open = false;
-        this.handlers.forEach((h) => h({ t: "error", code: "DISCONNECTED", msg: "Mất kết nối server" }));
-        setTimeout(() => {
-          if (!this.open) {
-            this.connect().catch(() => {});
-          }
-        }, 2000);
+    if (this.open) return Promise.resolve();
+    if (this.opening) return this.opening;
+    // A socket being closed still owns the connection until its close event.
+    if (this.ws || !navigator.onLine) return Promise.resolve();
+    clearTimeout(this.retryTimer);
+    this.retryTimer = undefined;
+    let socket: WebSocket;
+    try {
+      socket = new WebSocket(getServerWsUrl());
+    } catch (error) {
+      this.scheduleRetry();
+      return Promise.reject(error);
+    }
+    this.ws = socket;
+    this.lastBin = null;
+    this.roster = [];
+    socket.binaryType = "arraybuffer";
+    this.opening = new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => socket.close(), 8000);
+      socket.onopen = () => {
+        if (this.ws !== socket) return;
+        clearTimeout(timeout);
+        this.opening = null;
+        resolve();
       };
-      this.ws.onmessage = (e) => {
+      socket.onclose = () => {
+        if (this.ws !== socket) return;
+        clearTimeout(timeout);
+        this.ws = null;
+        this.opening = null;
+        reject(new Error("Không kết nối được server"));
+        this.scheduleRetry();
+        this.handlers.forEach((h) => h({ t: "error", code: "DISCONNECTED", msg: "Mất kết nối server" }));
+      };
+      socket.onmessage = (e) => {
+        if (this.ws !== socket) return;
         let m: S2C;
         if (e.data instanceof ArrayBuffer) {
           this.bytesIn += e.data.byteLength;
@@ -41,12 +63,26 @@ export class Net {
           this.bytesIn += e.data.length;
           m = JSON.parse(e.data) as S2C;
           if (m.t === "roster") { this.roster = m.entries; return; }
+          if (m.t === "welcome") this.retryDelay = 2000;
         }
         this.handlers.forEach((h) => h(m));
       };
     });
+    return this.opening;
+  }
+
+  private scheduleRetry() {
+    if (this.retryTimer !== undefined || !navigator.onLine) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = undefined;
+      void this.connect().catch(() => {});
+    }, this.retryDelay);
+    this.retryDelay = Math.min(8000, this.retryDelay * 2);
   }
 
   on(h: (m: S2C) => void) { this.handlers.push(h); }
-  send(m: C2S) { if (this.open) this.ws.send(JSON.stringify(m)); }
+  send(m: C2S) {
+    const socket = this.ws;
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(m));
+  }
 }

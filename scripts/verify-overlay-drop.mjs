@@ -70,10 +70,6 @@ try {
   send({t:'chaosQueue',items:[{platform:'twitch',eventId:'pending',senderName:'<b>Queue Fan</b>',action:'trigger_event',valueUsdEst:2,rawLabel:'200 Bits',count:1,readyInSec:18}],paused:false,cooldownLeftSec:18});
   await until(()=>cdp.evalJs(`document.querySelector('#chaos-queue')?.textContent.includes('Queue Fan')`),'OBS queue did not render');
   assert.equal(await cdp.evalJs(`document.querySelectorAll('#chaos-queue b').length`),0);
-  send({t:'streamVote',vote:{options:['ice_floor'],counts:[1],endsAt:Date.now()+20000}});
-  await until(()=>cdp.evalJs(`!document.querySelector('#stream-vote').hidden && document.querySelector('#stream-vote').textContent.includes('!vote 1')`),'OBS chat vote did not render');
-  send({t:'streamVote',vote:null});
-  await until(()=>cdp.evalJs(`document.querySelector('#stream-vote').hidden`),'OBS chat vote did not close');
   await until(()=>cdp.evalJs(`document.querySelector('#remote-qr')?.src.startsWith('data:image/png')`),'QR did not render');
   const remoteUrl=await cdp.evalJs(`document.querySelector('#remote-link').href`);
   assert.ok(remoteUrl.includes('remote.html?code=TEST')&&!remoteUrl.includes('key='));

@@ -28,6 +28,25 @@
 
 /* 2. Mobile ngang: chuẩn hóa hệ kích thước đồng bộ trên tất cả màn hình */
 body.ui-mobile {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-right: env(safe-area-inset-right, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-safe-left: env(safe-area-inset-left, 0px);
+  --mobile-top: calc(var(--mobile-safe-top) + 6px);
+  --mobile-right: calc(var(--mobile-safe-right) + 10px);
+  --mobile-bottom: calc(var(--mobile-safe-bottom) + 10px);
+  --mobile-left: calc(var(--mobile-safe-left) + 10px);
+  --mobile-hud-scale: clamp(0.85, var(--uiz), 1.4);
+  --mobile-touch-scale: clamp(0.8, var(--tz), 1.5);
+  --mobile-hud-side: calc(clamp(105px, 18vw, 148px) * var(--mobile-hud-scale));
+  --mobile-action: calc(clamp(42px, 12.5dvh, 52px) * var(--mobile-touch-scale));
+  --mobile-step: calc(var(--mobile-action) + 7px);
+  --mobile-punch: calc(var(--mobile-action) + 10px);
+  --mobile-joystick: calc(clamp(77px, 25dvh, 112px) * var(--mobile-touch-scale));
+  --mobile-map: calc(clamp(56px, 17dvh, 78px) * var(--mobile-hud-scale));
+  --mobile-social: 36px;
+  --mobile-panel-left: calc(var(--mobile-left) + var(--mobile-hud-side) + 8px);
+  --mobile-panel-right: calc(var(--mobile-right) + var(--mobile-punch) + 2 * var(--mobile-step) + 8px);
   font-size: 13px;
   overscroll-behavior: none;
   touch-action: manipulation;
@@ -36,15 +55,9 @@ body.ui-mobile {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-body.ui-mobile #c,
+body.ui-mobile #game,
 body.ui-mobile #touch {
   touch-action: none;
-}
-body.ui-mobile #hud {
-  padding-top: max(6px, env(safe-area-inset-top));
-  padding-left: max(8px, env(safe-area-inset-left));
-  padding-right: max(8px, env(safe-area-inset-right));
-  padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
 
 body.ui-mobile button {
@@ -171,6 +184,17 @@ body.ui-mobile .hub-play-btn {
   border-width: 6px 6px 9px;
   border-image-width: 6px 6px 9px;
 }
+@media (max-width: 740px) {
+  body.ui-mobile .hub-bottom { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  body.ui-mobile .hub-left-dock { min-width: 0; flex-wrap: wrap; }
+  body.ui-mobile #walletBox.hub-wallet { min-width: 0; flex-wrap: wrap; }
+  body.ui-mobile .hub-dock { width: 100%; min-width: 0; }
+  body.ui-mobile .hub-sub-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.ui-mobile .hub-sub-actions .hub-sbtn {
+    min-width: 0; height: auto; padding: 0 2px 2px; white-space: normal; line-height: 1.15; overflow-wrap: anywhere;
+  }
+  body.ui-mobile .hub-play-btn { min-width: 0; }
+}
 
 /* ---- Flow Panels & Modals (Mobile ngang) ---- */
 body.ui-mobile .flow,
@@ -186,6 +210,37 @@ body.ui-mobile .flow-title.center-title { font-size: 15.5px; }
 body.ui-mobile .tabs button { min-height: 32px; padding: 0 10px 2px; font-size: 11.5px; }
 body.ui-mobile .flow-foot { padding-top: 6px; margin-top: 6px; gap: 8px; }
 body.ui-mobile .flow-foot button { min-height: 36px; font-size: 12.5px; }
+body.ui-mobile :is(#lobby, #end) {
+  padding: var(--mobile-top) var(--mobile-right) var(--mobile-bottom) var(--mobile-left);
+}
+body.ui-mobile #lobby .flow {
+  width: min(100%, 1020px);
+  height: min(calc(100dvh - var(--mobile-top) - var(--mobile-bottom)), 660px);
+  zoom: 1;
+}
+body.ui-mobile #end .flow {
+  width: min(100%, 720px);
+  height: min(calc(100dvh - var(--mobile-top) - var(--mobile-bottom)), 620px);
+  zoom: 1;
+}
+body.ui-mobile #endBody { padding: 4px 8px 8px; touch-action: pan-y; }
+body.ui-mobile #endTitle { display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.15; }
+body.ui-mobile #endTitle .medal { height: 42px !important; width: auto !important; margin: 0; flex: none; }
+body.ui-mobile #endTitle span { min-width: 0; overflow-wrap: anywhere; }
+body.ui-mobile #end .flow-foot { justify-content: end; gap: 6px; }
+body.ui-mobile #btnAgain { min-height: 44px; }
+body.ui-mobile #endBanks { gap: 7px; margin: 4px 0; }
+body.ui-mobile #endBanks .team { min-width: 0; min-height: 0; padding: 5px 8px; line-height: 1.3; }
+body.ui-mobile #endBanks .team.win { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--c); }
+body.ui-mobile #endBanks .team div { font-size: 12px; }
+body.ui-mobile .end-reward { gap: 4px; }
+body.ui-mobile .end-reward .rw-pill { padding: 2px 7px; font-size: 11px; }
+body.ui-mobile #funAwards { margin-top: 7px; }
+body.ui-mobile #funAwards .fun-award { min-width: min(120px, 100%); padding: 2px 5px 4px; font-size: 11px; }
+body.ui-mobile #funAwards .fun-award b { line-height: 1.25; overflow-wrap: anywhere; }
+@media (min-width: 540px) {
+  body.ui-mobile #endBanks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 body.ui-mobile .head-spacer { display: none; }
 
 /* ---- Step-by-Step Play (#play) ---- */
@@ -224,7 +279,12 @@ body.ui-mobile .card3d.mv-card b { font-size: 11px; margin: 1px 0 0; line-height
 body.ui-mobile .card3d.mv-card small { font-size: 9.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- Lobby (Mobile ngang): 2 cột gọn, không bao giờ đè ---- */
-body.ui-mobile .lobby-grid { grid-template-columns: 1.12fr 0.88fr !important; gap: 8px; overflow: hidden; }
+body.ui-mobile .lobby-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr) !important; gap: 8px; overflow: hidden; }
+body.ui-mobile .lobby-head-mid { flex: 1; }
+body.ui-mobile :is(#lobbyCode, #lobbyLock, #lobby .flow-head .back) { flex: none; }
+body.ui-mobile #lobby .lobby-rname { min-width: 0; max-width: none; }
+body.ui-mobile #lobby .flow-title { flex: none; max-width: 25%; text-align: end; }
+body.ui-mobile:has(#lobby:not(.hidden), #end:not(.hidden)) #creator-open { display: none; }
 body.ui-mobile .lcol { gap: 6px; min-height: 0; overflow-y: auto; }
 body.ui-mobile .lcol > * { flex: none; }
 body.ui-mobile .chat { min-height: 82px; padding: 5px 6px; gap: 4px; }
@@ -277,179 +337,308 @@ body.ui-mobile .modal-box.wide-modal { width: 95vw; height: 92dvh; }
 body.ui-mobile .modal-box.wide-modal .beast-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 body.ui-mobile .map-pick-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
 
-/* ---- In-Match HUD + Pick Lõi (#vote 5 thẻ) + Spectator (Mobile ngang) ---- */
-body.ui-mobile #vote { padding: 8px !important; }
-body.ui-mobile #vote .vpanel { width: 98vw !important; gap: 6px !important; }
-body.ui-mobile #vote .vhead { padding: 4px 10px; font-size: 11px; gap: 6px; }
-body.ui-mobile #vote .vpick-st { font-size: 10px; }
+/* ---- In-Match HUD + Pick Lõi + Spectator (Mobile ngang) ---- */
+body.ui-mobile #vote { padding: var(--mobile-top) var(--mobile-right) var(--mobile-bottom) var(--mobile-left) !important; }
+body.ui-mobile #vote .vpanel { width: min(100%, 492px, 145dvh); max-height: 100%; min-height: 0; gap: 7px; overflow-y: auto; }
+body.ui-mobile:has(#vote:not(.hidden)) :is(#touch, #creator-open, #notices, #qcWheel) { visibility: hidden; }
+body.ui-mobile #vote .vhead { padding: 5px 8px; font-size: 12px; gap: 6px; flex: none; }
+body.ui-mobile #vote :is(.vtitle, .vhead-r) { gap: 5px; }
+body.ui-mobile #vote .vtitle { min-width: 0; flex-wrap: wrap; }
+body.ui-mobile #vote .vround { margin-inline-start: 3px; }
+body.ui-mobile #vote .vhead-r { flex: none; }
+body.ui-mobile #vote .vpick-st { font-size: 10px; white-space: nowrap; }
 body.ui-mobile #vote .cd { font-size: 13px; }
-body.ui-mobile #vote .vbar { height: 6px; }
-body.ui-mobile #vote .vcards { gap: 6px; }
+body.ui-mobile #vote .vbar { height: 6px; flex: none; }
+body.ui-mobile #vote .vcards { gap: 7px; padding-top: 5px; }
 body.ui-mobile #vote .vcard {
-  min-height: 178px !important;
-  padding: 16px 6px 6px !important;
-  gap: 3px !important;
+  min-width: 0;
+  min-height: clamp(194px, 62dvh, 248px);
+  padding: 13px 5px 6px;
+  gap: 6px;
   border-width: 7px 7px 10px !important;
   border-image-width: 7px 7px 10px !important;
 }
+body.ui-mobile #vote .vcard:is(.on, :hover) { transform: none; }
 body.ui-mobile #vote .vc-top-gem { top: -12px; width: 20px; height: 20px; }
 body.ui-mobile #vote .vc-top-gem img { width: 16px; height: 16px; }
 body.ui-mobile #vote .vc-crest { width: 42px; height: 42px; }
 body.ui-mobile #vote .vc-crest .ic { width: 24px !important; height: 24px !important; }
-body.ui-mobile #vote .vc-title { font-size: 11px; }
+body.ui-mobile #vote .vc-title { min-height: 2.5em; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
 body.ui-mobile #vote .vc-div { display: none; }
-body.ui-mobile #vote .vcard .desc { font-size: 9.5px; line-height: 1.25; }
-body.ui-mobile #vote .vcard .vk { display: none; }
-body.ui-mobile .vpicked-tag { font-size: 9px; padding: 1px 5px; }
+body.ui-mobile #vote .vcard .desc { display: block; padding: 0; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+body.ui-mobile #vote .vc-foot { justify-content: end; padding-top: 4px; }
+body.ui-mobile #vote :is(.vk-num, .vpicked-tag) { display: none; }
 
-body.ui-mobile #carry {
-  top: max(50px, calc(env(safe-area-inset-top) + 46px)) !important;
-  bottom: auto !important;
-  max-width: 54vw;
-  font-size: 11px;
-  padding: 4px 10px 5px;
+body.ui-mobile #hudLeft {
+  position: absolute;
+  top: var(--mobile-top);
+  left: var(--mobile-left);
+  bottom: calc(var(--mobile-bottom) + var(--mobile-joystick) + 7px);
+  width: var(--mobile-hud-side);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
-body.ui-mobile #scores {
-  top: max(8px, calc(env(safe-area-inset-top) + 4px));
-  left: max(10px, calc(env(safe-area-inset-left) + 6px));
-  width: 152px;
+body.ui-mobile #hudLeft > * {
+  position: static;
+  width: 100%;
+  max-width: none;
+  zoom: 1;
+}
+body.ui-mobile #scores { flex: 0 0 auto; gap: 4px; }
+body.ui-mobile .score {
+  padding: 2px 5px;
+  font-size: calc(11px * var(--mobile-hud-scale));
+  line-height: 1.15;
+}
+body.ui-mobile .score .n { font-size: inherit; line-height: inherit; white-space: nowrap; }
+body.ui-mobile .score .n .ic { width: 12px !important; height: 12px !important; }
+body.ui-mobile .score .bar { height: 3px; margin-top: 2px; }
+body.ui-mobile #effects { gap: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+body.ui-mobile #effects .fx-chip { flex: none; max-width: 100%; }
+body.ui-mobile #chat {
+  margin-top: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+body.ui-mobile #chat .log { min-height: 0; font-size: 11px; }
+body.ui-mobile #chat:not(.open) .ln:not(:last-child) { display: none; }
+body.ui-mobile #chat:not(.open) .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ui-mobile #chat.open .log { overflow-y: auto; display: block; }
+body.ui-mobile #chat.open input { touch-action: manipulation; }
+
+body.ui-mobile #hudCenter {
+  display: flex;
+  position: absolute;
+  top: var(--mobile-top);
+  left: calc(50% + (var(--mobile-left) - var(--mobile-right)) / 2);
+  transform: translateX(-50%);
+  width: min(320px, calc(100% - var(--mobile-left) - var(--mobile-right) - 2 * max(var(--mobile-hud-side), var(--mobile-map) + 100px) - 12px));
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
 }
-body.ui-mobile .score { padding: 4px 8px; font-size: 11px; }
-body.ui-mobile .score .n { font-size: 11px; }
-body.ui-mobile #effects {
-  top: max(186px, calc(env(safe-area-inset-top) + 182px));
-  left: max(10px, calc(env(safe-area-inset-left) + 6px));
-  max-width: 156px;
+body.ui-mobile #hudCenter > * {
+  position: relative;
+  inset: auto !important;
+  transform: none;
+  max-width: 100%;
+  zoom: 1;
 }
 body.ui-mobile #timer {
-  top: max(6px, calc(env(safe-area-inset-top) + 2px));
-  font-size: 18px;
-  padding: 2px 12px 5px;
+  font-size: calc(16px * var(--mobile-hud-scale));
+  padding: 0 7px 2px;
+  border-width: 4px 7px 7px;
+  border-image-width: 4px 7px 7px;
+  white-space: nowrap;
 }
+body.ui-mobile #timer.urgent { animation: none; }
+body.ui-mobile #carry {
+  font-size: calc(11px * var(--mobile-hud-scale));
+  padding: 3px 7px;
+}
+body.ui-mobile #carry .ic { flex-shrink: 0; }
+body.ui-mobile #sellbar { width: min(100%, 210px); min-width: 0; font-size: 11px; }
+body.ui-mobile #foamHud { font-size: 11px; padding: 0 5px; }
+body.ui-mobile #foamHud .foam-ammo { font-size: 12px; }
+body.ui-mobile #tutor { width: 100%; }
+body.ui-mobile #tutor .tut-now,
+body.ui-mobile #tutor .tut-done { padding: 4px 7px; gap: 4px; font-size: 11px; overflow-wrap: anywhere; }
+body.ui-mobile #tutor .tut-actions { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 3px; }
+body.ui-mobile #tutor .tut-actions small { min-width: 0; padding: 3px 5px; border-radius: 6px; background: #121428e8; line-height: 1.25; }
+body.ui-mobile #tutor .tut-skip { margin: 0; flex: none; }
+body.ui-mobile #tutor .tut-dots { margin-bottom: 3px; }
+body.ui-mobile #tutor .tut-dots i { width: 13px; height: 4px; }
+body.ui-mobile:has(#eventVote:not(.hidden), #qcWheel:not(.hidden)) :is(#tutor, #emoteBar) { visibility: hidden; }
 body.ui-mobile #hudSet {
-  top: max(8px, calc(env(safe-area-inset-top) + 4px));
-  right: max(10px, calc(env(safe-area-inset-right) + 6px));
-  width: 38px !important;
-  height: 38px !important;
+  top: var(--mobile-top);
+  right: var(--mobile-right);
+  width: 42px !important;
+  height: 42px !important;
 }
-/* Di dời Minimap lên góc trên phải — giải phóng hoàn toàn vùng ngón cái phải */
 body.ui-mobile #minimap {
-  top: max(8px, calc(env(safe-area-inset-top) + 4px)) !important;
-  right: max(54px, calc(env(safe-area-inset-right) + 50px)) !important;
+  top: var(--mobile-top) !important;
+  right: calc(var(--mobile-right) + 48px) !important;
   bottom: auto !important;
-  width: 92px !important;
-  height: 92px !important;
+  width: var(--mobile-map) !important;
+  height: var(--mobile-map) !important;
   border-width: 2px !important;
   border-radius: 10px;
+  zoom: 1;
 }
+body.ui-mobile:has(#hud:not(.hidden)) #creator-open {
+  top: var(--mobile-top);
+  right: calc(var(--mobile-right) + var(--mobile-map) + 54px);
+  width: 42px;
+  height: 42px;
+  padding: 0 0 2px;
+}
+body.ui-mobile:has(#hud:not(.hidden)) #creator-open-label { display: none; }
 
-/* ---- Cụm nút cảm ứng công thái học (Thumb-Arc Landscape + Safe Area) ---- */
+/* Gameplay and social buttons align to separate rows within the safe area. */
+body.ui-mobile #touch > *,
+body.ui-mobile #skillBtn { zoom: 1; }
 body.ui-mobile #stick {
-  left: max(22px, calc(env(safe-area-inset-left) + 14px));
-  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
-  width: 116px;
-  height: 116px;
-  background: rgba(20, 24, 48, 0.34);
-  border: 3px solid rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.32), 0 4px 14px rgba(0, 0, 0, 0.28);
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  left: var(--mobile-left);
+  bottom: var(--mobile-bottom);
+  width: var(--mobile-joystick);
+  height: var(--mobile-joystick);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 8px solid transparent;
+  border-image: url(/assets/ui/frame-grey.png) 24 24 fill / 8px stretch;
+  opacity: .82;
 }
-body.ui-mobile #stick.sprint {
-  border-color: #ffd23f;
-  box-shadow: inset 0 0 20px rgba(255, 210, 63, 0.32), 0 0 16px rgba(255, 210, 63, 0.55);
-}
+body.ui-mobile #stick.sprint { border-image-source: url(/assets/ui/frame-yellow.png); }
 body.ui-mobile #stick i {
-  left: 35px;
-  top: 35px;
-  width: 46px;
-  height: 46px;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #d7deee 75%);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  position: static;
+  width: 55%;
+  height: 55%;
+  background: transparent;
+  border: 7px solid transparent;
+  border-image: url(/assets/ui/btn-blue.png) 20 20 28 fill / 7px stretch;
+  pointer-events: none;
 }
-body.ui-mobile .tb {
-  width: 54px;
-  height: 54px;
-  border-radius: 50% !important;
-  opacity: 0.92;
-  transition: transform 0.08s ease, filter 0.1s ease;
+body.ui-mobile #touch .tb {
+  width: var(--mobile-action);
+  height: var(--mobile-action);
+  min-height: 0;
+  padding: 0 0 2px;
+  opacity: .92;
 }
-body.ui-mobile .tb .ic { width: 25px !important; height: 25px !important; }
-body.ui-mobile .tb.pressed { transform: scale(0.9); filter: brightness(1.22); }
-/* Nút Đấm (chính giữa tâm ngón cái phải, lớn nhất) */
-body.ui-mobile .tb[data-k=punch] {
-  width: 68px;
-  height: 68px;
-  right: max(22px, calc(env(safe-area-inset-right) + 14px));
-  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+body.ui-mobile #touch .tb .ic { width: 23px !important; height: 23px !important; }
+body.ui-mobile .tb.pressed { transform: scale(.92); filter: brightness(1.2); }
+body.ui-mobile #touch .tb[data-k=punch] {
+  width: var(--mobile-punch);
+  height: var(--mobile-punch);
+  right: var(--mobile-right);
+  bottom: var(--mobile-bottom);
   border-image-source: url(/assets/ui/btn-red.png);
 }
-body.ui-mobile .tb[data-k=punch] .ic { width: 32px !important; height: 32px !important; }
-/* Vòng cung quanh nút Đấm */
+body.ui-mobile #touch .tb[data-k=punch] .ic { width: 28px !important; height: 28px !important; }
 body.ui-mobile .tb[data-k=jump] {
-  right: max(18px, calc(env(safe-area-inset-right) + 10px));
-  bottom: max(100px, calc(env(safe-area-inset-bottom) + 92px));
+  right: var(--mobile-right);
+  bottom: calc(var(--mobile-bottom) + var(--mobile-step) + 10px);
   border-image-source: url(/assets/ui/btn-green.png);
 }
 body.ui-mobile .tb[data-k=grab] {
-  right: max(86px, calc(env(safe-area-inset-right) + 78px));
-  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+  right: calc(var(--mobile-right) + var(--mobile-step));
+  bottom: calc(var(--mobile-bottom) + var(--mobile-step) + 10px);
 }
 body.ui-mobile .tb[data-k=dive] {
-  right: max(102px, calc(env(safe-area-inset-right) + 94px));
-  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  right: calc(var(--mobile-right) + var(--mobile-punch) + 7px);
+  bottom: var(--mobile-bottom);
 }
 body.ui-mobile .tb[data-k=interact] {
-  width: 56px;
-  height: 56px;
-  right: max(168px, calc(env(safe-area-inset-right) + 160px));
-  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  right: calc(var(--mobile-right) + var(--mobile-punch) + var(--mobile-step) + 7px);
+  bottom: var(--mobile-bottom);
 }
-/* Nút Kỹ năng thú nằm gọn ở vòng ngoài góc 10h — không đè bất kỳ nút nào */
 body.ui-mobile #skillBtn {
-  width: 60px !important;
-  height: 60px !important;
-  right: max(156px, calc(env(safe-area-inset-right) + 148px)) !important;
-  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px)) !important;
+  width: var(--mobile-action) !important;
+  height: var(--mobile-action) !important;
+  right: calc(var(--mobile-right) + 2 * var(--mobile-step)) !important;
+  bottom: calc(var(--mobile-bottom) + var(--mobile-step) + 10px) !important;
   border-width: 3px !important;
 }
-body.ui-mobile #skillBtn .sk-ic { font-size: 24px; }
-body.ui-mobile #skillBtn .sk-cd { font-size: 18px; }
-body.ui-mobile #skillBtn .sk-key { display: none; }
-body.ui-mobile #skillBtn .sk-name { font-size: 9px; bottom: -17px; padding: 1px 5px; }
+body.ui-mobile #skillBtn .sk-ic { font-size: 22px; }
+body.ui-mobile #skillBtn .sk-cd { font-size: 16px; }
+body.ui-mobile #skillBtn :is(.sk-key, .sk-name) { display: none; }
+body.ui-mobile #touch .tb.sm {
+  width: var(--mobile-social);
+  height: var(--mobile-social);
+  top: calc(var(--mobile-top) + var(--mobile-map) + 5px);
+  bottom: auto;
+  right: calc(var(--mobile-right) + var(--mobile-social-index, 0) * (var(--mobile-social) + 4px));
+}
+body.ui-mobile #touch .tb.sm .ic { width: 17px !important; height: 17px !important; }
+body.ui-mobile #tbEmote { --mobile-social-index: 1; }
+body.ui-mobile #tbPing { --mobile-social-index: 2; }
+body.ui-mobile #tbQc { --mobile-social-index: 3; }
 
-/* Tách riêng 4 nút Social (Emote, Ping, Quick Chat, Chat) lên mép phải dưới nút Cài đặt */
-body.ui-mobile .tb.sm {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px !important;
-  opacity: 0.86;
-}
-body.ui-mobile .tb.sm .ic { width: 17px !important; height: 17px !important; }
-body.ui-mobile .tb[data-k=chat] {
-  top: max(54px, calc(env(safe-area-inset-top) + 50px));
-  right: max(10px, calc(env(safe-area-inset-right) + 6px));
+body.ui-mobile #eventVote {
+  left: var(--mobile-panel-left);
+  top: calc(var(--mobile-top) + max(84px, var(--mobile-map) + 25px));
+  right: var(--mobile-panel-right);
   bottom: auto;
+  width: auto;
+  max-width: 350px;
+  margin-inline: auto;
+  max-height: calc(100dvh - var(--mobile-top) - var(--mobile-bottom) - max(84px, var(--mobile-map) + 25px) - 48px);
+  transform: none;
+  zoom: 1;
+  overflow-y: auto;
+  padding: 3px 7px 4px;
+  border-width: 7px 7px 9px;
+  border-image-width: 7px 7px 9px;
+  touch-action: pan-y;
 }
-body.ui-mobile .tb[data-k=emote] {
-  top: max(98px, calc(env(safe-area-inset-top) + 94px));
-  right: max(10px, calc(env(safe-area-inset-right) + 6px));
+body.ui-mobile #eventVote .vhead { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; line-height: 1.2; }
+body.ui-mobile #eventVote .cd { min-width: 0; font-size: 13px; }
+body.ui-mobile #eventVote .vbar { height: 5px; }
+body.ui-mobile #eventVote .evcard { gap: 5px; padding: 2px 4px; margin: 2px 0; border-width: 1px; font-size: 12px; line-height: 1.2; }
+body.ui-mobile #eventVote .evcard .small { font-size: 10px; }
+body.ui-mobile #eventVote .vote-key,
+body.ui-mobile #eventVote .evcard kbd { display: none; }
+body.ui-mobile #emoteBar {
+  top: 50%;
   bottom: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 255px;
+  zoom: 1;
 }
-body.ui-mobile .tb[data-k=ping] {
-  top: max(106px, calc(env(safe-area-inset-top) + 102px));
-  right: max(54px, calc(env(safe-area-inset-right) + 50px));
-  bottom: auto;
+body.ui-mobile #qcWheel {
+  top: calc(var(--mobile-top) + 78px);
+  max-width: 320px;
+  max-height: calc(100dvh - var(--mobile-top) - var(--mobile-bottom) - 116px);
+  overflow: auto;
+  gap: 4px;
+  padding: 6px;
 }
-body.ui-mobile .tb[data-k=qc] {
-  top: max(106px, calc(env(safe-area-inset-top) + 102px));
-  right: max(98px, calc(env(safe-area-inset-right) + 94px));
-  bottom: auto;
+body.ui-mobile :is(#emoteBar, #qcWheel) {
+  left: var(--mobile-panel-left);
+  right: var(--mobile-panel-right);
+  width: auto;
+  margin-inline: auto;
+  transform: translateY(-50%);
 }
+body.ui-mobile #qcWheel { transform: none; }
+body.ui-mobile:has(#qcWheel:not(.hidden)) #eventVote { visibility: hidden; }
+body.ui-mobile #qcWheel button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 1px 4px;
+  border-width: 4px 4px 6px;
+  border-image-width: 4px 4px 6px;
+  font-size: 11px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  color: var(--paper-ink);
+}
+body.ui-mobile #qcWheel kbd { display: none; }
 
-body.ui-mobile #foamHud { top: max(84px, calc(env(safe-area-inset-top) + 80px)); bottom: auto; font-size: 12px; padding: 2px 10px 5px; }
-body.ui-mobile #sellbar { top: max(84px, calc(env(safe-area-inset-top) + 80px)); min-width: 210px; font-size: 12px; }
-body.ui-mobile #chat { left: max(12px, calc(env(safe-area-inset-left) + 8px)); bottom: max(144px, calc(env(safe-area-inset-bottom) + 138px)); width: 220px; }
+body.ui-mobile #notices { top: calc(var(--mobile-top) + 30px); }
+body.ui-mobile #notices .k-panel { border-width: 5px 6px 8px; border-image-width: 5px 6px 8px; }
+body.ui-mobile #notices .toast.warn { border-image-source: url(/assets/ui/btn-yellow.png); }
+body.ui-mobile:has(#title:not(.hidden)) #notices {
+  top: calc(var(--mobile-top) + 46px);
+  left: auto;
+  right: var(--mobile-right);
+  align-items: flex-end;
+  max-width: 30vw;
+  overflow-wrap: anywhere;
+}
+body.ui-mobile:has(#title:not(.hidden)) #notices > * { max-width: 100%; }
+body.ui-mobile:has(#hud:not(.hidden)) #notices {
+  top: auto;
+  left: calc(var(--mobile-left) + var(--mobile-joystick) + 6px);
+  right: calc(var(--mobile-right) + var(--mobile-punch) + 2 * var(--mobile-step) + 6px);
+  bottom: var(--mobile-bottom);
+}
+body.ui-mobile:has(#hud:not(.hidden)) #notices > * { max-width: 100%; }
+body.ui-mobile:has(#eventVote:not(.hidden), #vote:not(.hidden), #qcWheel:not(.hidden)) .evfx-banners { visibility: hidden; }
+
 
 /* ---- Kho đồ, Chợ Solana & Vòng Quay May Mắn (Mobile ngang) ---- */
 body.ui-mobile .inv-grid,
@@ -465,20 +654,21 @@ body.ui-mobile .csgo-slot { width: 118px; }
 
 /* ---- Nút & Banner Cài đặt PWA (iOS / Android) ---- */
 #pwaBanner {
-  position: fixed;
-  left: 50%;
-  bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
-  transform: translateX(-50%);
-  z-index: 85;
+  position: relative;
+  align-self: center;
+  flex: none;
+  margin-top: auto;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(520px, 92vw);
-  padding: 8px 12px;
+  max-width: min(430px, 100%);
+  padding: 2px 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
   font-size: 12.5px;
   font-weight: 600;
 }
+#pwaBanner > span { min-width: 0; overflow-wrap: anywhere; }
 #pwaBanner.hidden { display: none !important; }
 #pwaBanner .pwa-act { min-height: 32px; padding: 0 10px 2px; font-size: 12px; white-space: nowrap; }
 #pwaBanner .pwa-x { min-height: 28px; width: 28px; padding: 0; border-width: 4px; border-image-width: 4px; }

@@ -8,12 +8,15 @@ export class CreatorPanel {
   private trigger = document.createElement("button");
   private dialog = document.createElement("dialog");
   private connectedPlatforms = new Set<string>();
+  private playing = false;
+  private voteOpen = false;
   private authenticated = false;
   private balanceLamports = 0;
   private policy: StreamerPolicy = { ...DEFAULT_STREAMER_POLICY, disabledEvents: [] };
   constructor(private send: (message: C2S) => void, onOpenChange: (open: boolean) => void, connectWallet: () => void) {
     this.trigger.id = "creator-open"; this.trigger.className = "cp-open"; this.trigger.type = "button"; this.trigger.hidden = true;
-    this.trigger.innerHTML = `${icon("gear", 16)}<span>${tr("Studio streamer")}</span>`;
+    this.trigger.setAttribute("aria-labelledby", "creator-open-label");
+    this.trigger.innerHTML = `${icon("ed-film", 16)}<span id="creator-open-label">${tr("Studio streamer")}</span>`;
     this.dialog.id = "creator-panel"; this.dialog.className = "creator-panel k-panel"; this.dialog.setAttribute("aria-labelledby", "creator-panel-title");
     this.dialog.innerHTML = `
       <header class="cp-header"><h2 id="creator-panel-title">${icon("gear")} ${tr("Studio streamer")} <span class="bb-tip" tabindex="0" data-tip="${tr("Kết nối livestream hoặc thử tương tác trước khi lên sóng.")}">${icon("info", 14)}</span></h2><button type="button" data-creator-close>${tr("Đóng")}</button></header>
@@ -26,6 +29,8 @@ export class CreatorPanel {
         </fieldset>`).join("")}</div>
       <div class="cp-actions cp-tests"><button type="button" data-stream-test="gift">${icon("star", 16)} ${tr("Thử Quà")}</button><button type="button" data-stream-test="bits">${icon("coin", 16)} ${tr("Thử Bits")}</button><button type="button" data-stream-test="drop">${icon("chest", 16)} ${tr("Thử Rương")}</button></div>
       <p data-stream-queue role="status"></p>
+      <div class="cp-actions"><button type="button" data-stream-open-vote disabled>${tr("Mở vote chat")}</button></div>
+      <p data-stream-vote role="status" hidden></p>
       <section class="cp-creator"><h3>${tr("Doanh thu")}</h3>
         <button type="button" data-creator-auth>${tr("Kết nối ví")}</button>
         <form data-creator-register hidden><label for="cp-creator-code">${tr("Mã Creator")} <span class="bb-tip" tabindex="0" data-tip="${tr("3–16 ký tự A–Z, 0–9 hoặc _")}">${icon("info", 14)}</span></label><div class="cp-actions"><input class="cp-input" id="cp-creator-code" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required autocomplete="off"/><button type="submit">${tr("Đăng ký")}</button></div></form>
@@ -43,6 +48,10 @@ export class CreatorPanel {
     this.trigger.onclick = () => { if (!this.dialog.open) { this.dialog.showModal(); onOpenChange(true); this.send({ t: "streamGetStatus" }); if (this.authenticated) this.send({ t: "creatorGetDashboard" }); } };
     this.dialog.addEventListener("close", () => onOpenChange(false));
     this.dialog.querySelector<HTMLButtonElement>("[data-creator-close]")!.onclick = () => this.dialog.close();
+    this.dialog.querySelector<HTMLButtonElement>("[data-stream-open-vote]")!.onclick = () => {
+      this.dialog.querySelector("[data-stream-error]")!.textContent = "";
+      this.send({ t: "streamOpenVote" });
+    };
     this.dialog.querySelectorAll<HTMLButtonElement>("[data-stream-connect]").forEach(button => button.onclick = () => {
       const platform = button.dataset.streamConnect as "tiktok" | "twitch";
       const handle = this.dialog.querySelector<HTMLInputElement>(`[data-stream-handle="${platform}"]`)!.value.trim();
@@ -90,9 +99,20 @@ export class CreatorPanel {
   get isOpen() { return this.dialog.open; }
   setHost(host: boolean) {
     this.trigger.hidden = !host;
-    if (!host) { this.connectedPlatforms.clear(); this.trigger.querySelector("span")!.textContent = tr("Studio streamer"); if (this.dialog.open) this.dialog.close(); }
+    if (!host) {
+      this.connectedPlatforms.clear();
+      this.showVote(null);
+      this.trigger.querySelector("span")!.textContent = tr("Studio streamer");
+      if (this.dialog.open) this.dialog.close();
+    }
+    this.updateVoteButton();
   }
   onMsg(message: S2C) {
+    if (message.t === "start" || message.t === "end" || message.t === "left") {
+      this.playing = message.t === "start";
+      if (!this.playing) this.showVote(null);
+      this.updateVoteButton();
+    }
     if (message.t === "welcome" || (message.t === "error" && ["SIWS_EXPIRED", "NEED_WALLET"].includes(message.code))) {
       this.authenticated = false; this.dialog.querySelector<HTMLElement>("[data-creator-auth]")!.hidden = false;
       this.dialog.querySelector<HTMLElement>("[data-creator-register]")!.hidden = true;
@@ -139,10 +159,26 @@ export class CreatorPanel {
       const target = this.dialog.querySelector(`[data-stream-state="${message.platform}"]`);
       const labels = { connecting: "Đang kết nối…", connected: "Đã kết nối", disconnected: "Chưa kết nối", error: "Không kết nối được" };
       if (target) target.textContent = tr(message.message ?? labels[message.state]);
+      this.updateVoteButton();
+    } else if (message.t === "streamVote") {
+      this.showVote(message.vote);
+      this.updateVoteButton();
     } else if (message.t === "chaosQueue") {
       this.dialog.querySelector("[data-stream-queue]")!.textContent = tr(`Hàng đợi: ${message.items.length} · Chờ: ${message.cooldownLeftSec}s`);
     } else if (message.t === "error" && (message.code.startsWith("STREAM_") || message.code.startsWith("CREATOR_"))) {
       this.dialog.querySelector("[data-stream-error]")!.textContent = tr(message.msg);
     }
+  }
+
+  private showVote(vote: Extract<S2C, { t: "streamVote" }>["vote"]) {
+    const target = this.dialog.querySelector<HTMLElement>("[data-stream-vote]")!;
+    this.voteOpen = vote !== null;
+    target.hidden = !vote;
+    target.textContent = vote ? vote.options.map((id, i) => `!vote ${i + 1} · ${tr(EVENTS[id].name)} (${vote.counts[i]})`).join("  |  ") : "";
+  }
+
+  private updateVoteButton() {
+    this.dialog.querySelector<HTMLButtonElement>("[data-stream-open-vote]")!.disabled =
+      this.trigger.hidden || !this.playing || !this.connectedPlatforms.size || this.voteOpen;
   }
 }

@@ -1288,7 +1288,7 @@ wss.on("connection", (ws: WebSocket, req) => {
       mm.spectators.delete(id);
       mm.spectatorBin.delete(id);
       mm.crowd.leave(id);
-      if (mm.humans().length === 0 && mm.spectators.size === 0) mm.destroy();
+      mm.cleanupIfVacant();
     } else mm.removePlayer(id, resumable);
     roomCode = null;
     spectating = false;

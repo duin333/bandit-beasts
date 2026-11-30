@@ -1,0 +1,84 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { startStaticServer, findChrome, launchChrome, connectCdp, removeDirRobust } from './render-map-thumbs.mjs';
+import { spawnIsolatedServer, WsClient } from '../apps/server/test/e2e/harness.ts';
+
+const out = path.resolve('docs/reviews/track-a/gpu-benchmark.json');
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-gpu-'));
+const profiles = [profile];
+const report: any = { date: new Date().toISOString(), status: 'pending', viewport: [1920, 1080], deviceScaleFactor: 1,
+  quality: 'medium', dynamicResolution: false, motionBlur: false, sampleSeconds: 30, warmupSeconds: 10, results: [],
+  scope: 'Local Chrome headless D3D11, actual server matches, host + 7 bots, spectator follow camera; not a whole-match or all-device guarantee' };
+let proc: any, cdp: any, srv: any, staticServer: any;
+const clients: WsClient[] = [];
+if (process.argv.includes('--resume') && fs.existsSync(out)) report.results = JSON.parse(fs.readFileSync(out, 'utf8')).results ?? [];
+const save = () => { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n'); };
+try {
+  const chrome = await launchChrome(findChrome(), profile, { hardware: true }); proc = chrome.proc;
+  cdp = await connectCdp(chrome.debugPort);
+  report.renderer = await cdp.evalJs(`(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return {available:false};
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const result = {available:true, renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER), vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR)};
+    gl.getExtension('WEBGL_lose_context')?.loseContext(); return result;
+  })()`);
+  console.log(JSON.stringify({ renderer: report.renderer }));
+  if (!report.renderer.available || /swiftshader|software|llvmpipe|microsoft basic|warp/i.test(report.renderer.renderer)) {
+    report.status = 'blocked_no_hardware_webgl'; save();
+  } else if (process.argv.includes('--probe')) {
+    report.status = 'hardware_available_probe_only'; save();
+  } else {
+    srv = await spawnIsolatedServer({ NO_START_AUG: '1' });
+    const web = await startStaticServer(path.resolve('apps/web/dist')); staticServer = web.server;
+    async function configurePage() {
+      await cdp.send('Page.enable');
+      await cdp.send('Runtime.enable');
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+      await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__benchMessages=[];localStorage.setItem('bb.settings',JSON.stringify({quality:'medium',dynamicRes:false,fpsCap:0,motionBlur:false})); window.WebSocket=class extends WebSocket {constructor(){super(${JSON.stringify(srv.wsUrl)});this.addEventListener('message',e=>{if(typeof e.data==='string'){const m=JSON.parse(e.data);window.__benchMessages.push(m);if(window.__benchMessages.length>20)window.__benchMessages.shift();}});}};` });
+    }
+    const maps = ['moon_base','sky_bank','harbor_sunset','pirate_isle','factory','rail_yard','fairy_town','suburb','wild_forest','toy_room','foam_range'];
+    for (const map of maps) for (const night of [false, true]) {
+      if (report.results.some((r:any)=>r.map===map && r.night===night)) continue;
+      if (proc.killed) {
+        const nextProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-gpu-')); profiles.push(nextProfile);
+        const chrome = await launchChrome(findChrome(), nextProfile, { hardware: true }); proc = chrome.proc;
+        cdp = await connectCdp(chrome.debugPort);
+      }
+      await configurePage();
+      console.log(`Starting ${map} ${night ? 'night' : 'day'}`);
+      const host = await WsClient.connect(srv.wsUrl); clients.push(host); await host.waitForMsg('welcome');
+      host.sendRaw({ t:'create', name:'GPU bench', animal:'bear', mode:'duo', bots:true, map, room:{visibility:'public',night,durationSec:180} });
+      const lobby = await host.waitForMsg('lobby'); host.sendRaw({t:'start'}); await host.waitForMsg('start');
+      await cdp.send('Page.navigate', { url:`http://127.0.0.1:${web.port}/?watch=${lobby.code}` });
+      const ready = await cdp.evalJs(`new Promise(resolve=>{const t=Date.now();const tick=()=>{if(window.__gs?.latest?.players?.length>=8&&document.body.classList.contains('ready'))return resolve({ok:true});if(Date.now()-t>60000)return resolve({ok:false,ready:document.body.className,map:window.__gs?.mapDef?.id,players:window.__gs?.latest?.players?.length,messages:window.__benchMessages,text:document.body.innerText.slice(-1000)});setTimeout(tick,100)};tick()})`);
+      if (!ready.ok) {
+        report.diagnostic = {...ready,map,night,errors:cdp.events.filter((e:any)=>e.method==='Runtime.exceptionThrown').slice(-4),serverErrors:srv.stderr().slice(-3000)};
+        throw new Error(`Match not ready: ${JSON.stringify(report.diagnostic)}`);
+      }
+      await cdp.evalJs(`new Promise((resolve,reject)=>{const t=Date.now();const tick=()=>{const gs=window.__gs;if(gs.mapDef.id!==${JSON.stringify(map)})return reject(new Error('Wrong map'));if(gs.sweepViews.length>=gs.mapDef.sweepers.length&&window.__getMissingMapModels().length===0)return resolve(true);if(Date.now()-t>30000)return reject(new Error('Map assets not ready'));setTimeout(tick,100)};tick()})`);
+      await cdp.evalJs(`new Promise(r=>setTimeout(r,10000))`);
+      const result = await cdp.evalJs(`new Promise(resolve=>{
+        const gs=window.__gs, frames=[],calls=[],pr=[]; const original=gs.render; let last=performance.now(),start=last;
+        gs.render=function(dt){const now=performance.now();original.call(this,dt);frames.push(now-last);last=now;calls.push(this.renderer.info.render.calls);pr.push(this.renderer.getPixelRatio());if(now-start>=30000){gs.render=original;frames.shift();const sorted=[...frames].sort((a,b)=>a-b);const pct=q=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*q))];resolve({fps:1000/(frames.reduce((a,b)=>a+b,0)/frames.length),p95ms:pct(.95),p99ms:pct(.99),maxMs:Math.max(...frames),slowFramesOver33ms:frames.filter(x=>x>33.34).length,frames:frames.length,drawCallsMax:Math.max(...calls),pixelRatioMin:Math.min(...pr),players:gs.latest.players.length,stats:gs.stats(),renderer:this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)});}};
+      })`);
+      report.results.push({map,night,...result}); save(); console.log(JSON.stringify(report.results.at(-1)));
+      host.sendRaw({t:'leaveRoom'}); await host.close();
+      cdp.ws.close();
+      const exited = new Promise<void>(resolve => proc.once('exit', () => resolve())); proc.kill(); await exited;
+    }
+    report.averageTargetMet = report.results.every((r:any)=>r.fps>=60);
+    report.pacingWindowPassed = report.results.every((r:any)=>r.p95ms<=18.5 && r.p99ms<=33.34);
+    report.hasFrameSpikes = report.results.some((r:any)=>r.slowFramesOver33ms>0);
+    report.status = !report.averageTargetMet || !report.pacingWindowPassed ? 'target_not_met'
+      : report.hasFrameSpikes ? 'average_target_met_with_frame_spikes' : 'passed_sample_window';
+    report.evaluation = 'Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps.';
+    save();
+  }
+} catch(error) { report.status='failed';report.error=String(error);save();throw error; }
+finally {
+  cdp?.ws.close(); proc?.kill(); await Promise.all(clients.map(c=>c.close()));
+  await srv?.close(); if(staticServer) await new Promise<void>(r=>staticServer.close(()=>r()));
+  for (const dir of profiles) await removeDirRobust(dir);
+}

@@ -1,0 +1,46 @@
+{
+  "apkBundle": "main-suOMysNL.js",
+  "firstRun": {
+    "runtime": {
+      "platform": "android",
+      "native": true,
+      "width": 914,
+      "height": 411,
+      "density": 2.625,
+      "ua": "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP41.260828.004.A7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.57 Mobile Safari/537.36"
+    },
+    "liveMatch": true,
+    "foreground": {
+      "events": [
+        "welcome",
+        "start",
+        "hidden",
+        "visible"
+      ],
+      "socketOpen": true,
+      "sockets": 1
+    },
+    "picker": {
+      "viewport": 914,
+      "picker": 472.3199462890625
+    },
+    "resultExit": {
+      "x": 723.3333740234375,
+      "y": 327.5178527832031,
+      "hit": true
+    },
+    "returnedHome": true
+  },
+  "firstRunCleanupError": "Temporary runner used an incorrect CDP close function after all checks",
+  "repeat": {
+    "runtime": {
+      "platform": "android",
+      "native": true,
+      "width": 914,
+      "height": 411,
+      "density": 2.625,
+      "ua": "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP41.260828.004.A7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.57 Mobile Safari/537.36"
+    },
+    "error": "Timed out: window.qa?.events.includes(\"welcome\") && document.body.classList.contains(\"ready\")"
+  }
+}

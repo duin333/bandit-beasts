@@ -1,46 +1,26 @@
-# Capability Map: Bandit Beasts — Stream-to-Economy Ecosystem (V1)
+# Capability Map: Bandit Beasts — Đại Trùng Tu Chế Độ & Map Việt Nam (V1)
 
-> **Tầm nhìn:** Biến **Bandit Beasts** thành một tựa game party 3D "xem là muốn phá, phá là rớt đồ, rớt đồ là giao dịch kiếm lời" — kết nối trực tiếp khán giả **TikTok Live & Twitch** vào trận đấu theo thời gian thực và tạo vòng lặp kinh tế reselling vật phẩm có giá trị sưu tầm thật trên **Solana**.
+> Approved by user on 2026-11-30.
+> Core principles: Score-driven multi-mode gameplay (inspired by *Party Animals* & *Rubber Bandits*), 12 brand-new Vietnam Landmark & Enclosed Arena maps built with **Polyfork** (zero old maps reused; 6-map pool per mode via cross-mode tags), and 100% existing **Kenney GUI + HUD + Icons** across all 5 languages (`vi - en - zh - ja - ko`).
 
-## Vòng lặp cốt lõi (Core Flywheel)
+## Module Table
 
-```
-Streamer mở phòng (TikTok / Twitch + OBS Overlay)
-        │
-        ▼
-Viewer tương tác (Gift TikTok / Bits Twitch / Quét QR SOL)
-        │
-        ├──► Kích hoạt Chaos Director trong trận (hiệu ứng 3D + TTS + vật thể rơi)
-        │
-        ▼
-Hype đạt mốc / Donate lớn ──► Rớt Stream Drop Crate (vật phẩm có Serial #001/100)
-        │
-        ▼
-Viewer / Player đeo vật phẩm 3D flex trong trận & sảnh
-        │
-        ▼
-Đăng bán / Đấu giá Escrow trên Chợ P2P (Royalty 5% + Affiliate cho Streamer)
-        │
-        └──► Streamer có thêm doanh thu ──► Tiếp tục stream & kéo thêm Viewer
-```
-
-## Bảng phân rã Module
-
-| Module ID | Trách nhiệm chính | Phụ thuộc | Spec File |
+| Module ID | Responsibility | Depends On | Spec File |
 |---|---|---|---|
-| `item-utility-drops` | Đeo & hiển thị vật phẩm 3D từ rương lên nhân vật trong trận/sảnh, cấp số Serial khan hiếm (`#001/100`, mùa, nguồn gốc trận/streamer), và cơ chế **Stream Drop** rớt rương/vật phẩm giới hạn cho khán giả khi đạt mốc Hype hoặc Donate lớn. | — | [SPEC-item-utility-drops.md](./SPEC-item-utility-drops.md) |
-| `resell-economy` | Chợ Reselling & Đấu giá P2P có **Escrow/Settlement** tự động (chống bùng kèo, tự hoàn tiền khi bị vượt giá), **Anti-snipe** (+60s phút chót), phí sàn + **Royalty 5%**, biểu đồ lịch sử giá & Floor Price, và cơ chế **Offer/Bid** trực tiếp lên vật phẩm người khác đang giữ. | `item-utility-drops` | [SPEC-resell-economy.md](./SPEC-resell-economy.md) |
-| `stream-interact` | Cầu nối tương tác Livestream 2 chiều cho **TikTok Live** & **Twitch** (cộng thêm Web-remote/QR/Solana Blink độc lập nền tảng): đọc Gift/Bits/Chat/Donate, **Chaos Director Queue** chống spam phá game, 3D In-Arena Alert + TTS, và OBS Overlay v2 đồng bộ realtime. | `item-utility-drops` | [SPEC-stream-interact.md](./SPEC-stream-interact.md) |
-| `creator-revenue` | Hệ thống chia doanh thu & giữ chân Streamer: tự động chia Donate (`hostPct` 70/30), **Creator Affiliate Code** nhận % phí chợ khi viewer mở rương/resell, **VIP Donor Leaderboard & Danh hiệu** trong trận/overlay, và **Streamer Control Panel** kiểm soát gói tương tác, cooldown & báo cáo doanh thu. | `resell-economy`, `stream-interact` | [SPEC-creator-revenue.md](./SPEC-creator-revenue.md) |
+| `core-modes` | Score-driven 4-mode architecture (`last_stand`, `team_score`, `heist_rush`, `chaos_lab`), round/match lifecycle, generic `ModeEngine` & score contracts, protocol/codec extensions, mode-aware Bot AI | — | [SPEC-core-modes.md](SPEC-core-modes.md) |
+| `arena-mechanics` | Reusable interactive map mechanics (submerging vessel/waves, periodic wind gusts, conveyor belts + levers, cracking glass/collapsing bridges, scoring balls/goals, rotating escape gates, hazard gas ring) + upgraded `MapDef` schema for enclosed interiors & mode tags | `core-modes` | `SPEC-arena-mechanics.md` *(next after `core-modes`)* |
+| `vietnam-maps` | Complete replacement of all old maps with 12 brand-new Vietnam Landmark & Enclosed Arena maps built with **Polyfork** (bounds, colliders, indoor/outdoor lighting, thumbnails), mapped into 6-map pools per mode | `arena-mechanics` | `SPEC-vietnam-maps.md` |
+| `mode-map-ui` | Party Animals–inspired layout architecture (using 100% Kenney GUI/HUD/Icons): persistent bottom bar, Select Mode → Select Map Pool (`All / None / Create / Find Lobby`), 3-tab Profile/Achievements/Album, center-stage Locker with bottom circular carousel, Shop showcase, score-based HUD, 5-language i18n | `core-modes`, `vietnam-maps`, `fluffy-beasts` | [SPEC-mode-map-ui.md](SPEC-mode-map-ui.md) |
+| `fluffy-beasts` | Stylized 3D fur/plush shell shader on animals (with mobile fallback), automated offscreen 3D thumbnail renderer (mode cards, 12 Vietnam map thumbnails, circular beast avatars, shop/achievement renders), and 3D Pre-Match Locker-Room Lineup screen | `vietnam-maps` | [SPEC-fluffy-beasts.md](SPEC-fluffy-beasts.md) |
 
-## Thứ tự xây dựng (Build Order)
+## Build Order
 
 ```
-item-utility-drops ──┬──► resell-economy ──┐
-                     │                     ├──► creator-revenue
-                     └──► stream-interact ─┘
+core-modes ──→ arena-mechanics ──→ vietnam-maps ──→ fluffy-beasts ──→ mode-map-ui
 ```
 
-1. **Giai đoạn 1:** `item-utility-drops` (tạo giá trị sử dụng & độ khan hiếm thật cho vật phẩm).
-2. **Giai đoạn 2 (song song):** `resell-economy` và `stream-interact`.
-3. **Giai đoạn 3:** `creator-revenue` (kết nối doanh thu, affiliate và bảng điều khiển cho streamer).
+## Non-Negotiable Cross-Cutting Constraints
+1. **UI Assets:** 100% Kenney GUI + HUD + Icons from `apps/web/public/assets/ui/`; zero hand-drawn icons, zero dropdowns, zero cramped scrollbars.
+2. **3D Assets:** All 12 new maps built exclusively with **Polyfork** assets (plus clean structural geometry where needed), targeting 60 FPS on Web & Mobile.
+3. **Zero Legacy Map Carryover:** All 11 legacy maps are retired and replaced cleanly by the 12 new Vietnam arenas.
+4. **Preserve Live Systems:** Skins (`bb-skin-v3`), 3-slot Cosmetic VFX, Shop, Inventory, Solana Market (`bb-market`), Streamer Studio/OBS, and 5-language i18n remain intact.

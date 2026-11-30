@@ -696,6 +696,11 @@
   .wbadge.ok { @apply bg-brand-green text-ink; }
 
   /* End Match Screen */
+  #endTitle, #end .flow-foot { flex-shrink: 0; }
+  #endBody { overscroll-behavior: contain; }
+  #endSeed { overflow-wrap: anywhere; }
+  .end-verification { margin: 8px 0 0; font-size: 12px; }
+  .end-verification summary { cursor: pointer; }
   .end-title { @apply text-[32px] mb-3 font-extrabold text-center; }
   .mapvote { @apply mt-3.5; }
   .mapvote h3 b { @apply font-bold text-brand-blue; }
@@ -705,10 +710,6 @@
   .team div { @apply text-[14px] opacity-90; }
   .team.win { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c); }
   body.ui-mobile #endTitle { @apply mb-2 text-[25px]; }
-  body.ui-mobile #endTitle .medal { height: 54px; width: auto; }
-  @media (min-width: 700px) {
-    body.ui-mobile #endBanks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
 
   /* Custom Map Modal */
   .cmap-host { @apply col-span-full; }

@@ -3,12 +3,24 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { AUGMENTS, EVENTS, TEAM_NAMES } from "@bb/shared";
+import { MOBILE_EVENT_HINTS } from "../../web/src/i18n/mobile-copy.ts";
 
 const web = join(import.meta.dirname, "../../web/src");
 const dictSrc = readFileSync(join(web, "i18n/i18n-dict.ts"), "utf8");
 const i18nSrc = readFileSync(join(web, "i18n/i18n.ts"), "utf8");
 const keys = new Set<string>();
-for (const line of dictSrc.split("\n")) { const p = line.split(" | ").map((x) => x.trim()); if (p.length >= 5 && p[0]) keys.add(p[0]); }
+for (const line of dictSrc.split("\n")) { const p = line.split(" | ").map((x) => x.trim()); if (p.length === 5 && p.every(Boolean)) keys.add(p[0]); }
+const mobileCopy = [
+  "CHỌN LÕI", "Đã chọn", "Lõi Bản Đồ", "Lõi Bạc", "Lõi Vàng", "Lõi Kim Cương",
+  "Phòng chờ", "Rời phòng", "Bắt đầu", "Đội bạn thắng", "Hòa trận!", "Két", "Về trang chủ",
+  "Kiểm tra kết quả", "Mã xác minh khớp", "Mã xác minh không khớp", "lần thả rương", "lần cướp két",
+  "Cài Bandit Beasts", "Chia sẻ → Thêm vào màn hình chính", "Cài ứng dụng", "Đang kết nối lại…",
+  ...TEAM_NAMES,
+  ...Object.values(MOBILE_EVENT_HINTS),
+  ...[...AUGMENTS, ...Object.values(EVENTS)].flatMap(({ name, desc }) => [name, desc]),
+];
+for (const source of mobileCopy) assert.ok(keys.has(source), `Mobile copy is missing one or more translations: ${source}`);
 const patterns = [...i18nSrc.matchAll(/\[\/(\^.+?\$)\/,\s*\["/g)].map((m) => new RegExp(m[1]));
 const srv = join(import.meta.dirname, "../src");
 const missing: string[] = [];

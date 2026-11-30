@@ -67,6 +67,6 @@ export class Tutorial {
     const s = this.steps[this.i];
     el.innerHTML = `<div class="tut-dots">${this.steps.map((_, k) => `<i class="${k < this.i ? "done" : k === this.i ? "on" : ""}"></i>`).join("")}</div>
       <div class="tut-now"><span class="tut-k">${this.touch() ? icon("fist", 22) : s.keys}</span><b>${s.title}</b></div>
-      <small>${this.touch() ? s.touch : ""}</small><button data-tut-exit class="tut-skip">${tr("Bỏ qua")}</button>`;
+      <div class="tut-actions">${this.touch() ? `<small>${tr(s.touch)}</small>` : ""}<button data-tut-exit class="tut-skip">${tr("Bỏ qua")}</button></div>`;
   }
 }

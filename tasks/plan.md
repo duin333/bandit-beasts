@@ -3,7 +3,6 @@
 **Source Specs:**
 - [spec/SPEC-polyfork-maps.md](../spec/SPEC-polyfork-maps.md)
 - [spec/capability-map.md](../spec/capability-map.md)
-- [spec/SPEC-item-utility-drops.md](../spec/SPEC-item-utility-drops.md)
 - [spec/SPEC-resell-economy.md](../spec/SPEC-resell-economy.md)
 - [spec/SPEC-stream-interact.md](../spec/SPEC-stream-interact.md)
 - [spec/SPEC-creator-revenue.md](../spec/SPEC-creator-revenue.md)
@@ -16,6 +15,8 @@ Kế hoạch chia thành **2 Trục (Tracks)** theo đúng đồ thị phụ thu
 2. **Track B — Stream-to-Economy Ecosystem (Spec V1):** Triển khai lần lượt 4 module đã duyệt: `item-utility-drops` → song song `resell-economy` (Anchor Smart Contract 3.5% fee + On-chain Escrow/Auction) & `stream-interact` (`tiktok-live-connector` + Twitch + Chaos Director + OBS v2) → `creator-revenue` (Affiliate `?ref=CODE`, VIP Donors, Control Panel, Auto SOL Withdraw).
 
 ## Architecture Decisions
+- **Điểm dừng mới nhất (29/11/2026):** Người dùng yêu cầu hoàn tất Checkpoint B1 rồi dừng báo cáo. Kiểm tra dứt điểm toàn bộ B1.2/B1 trước; không tiếp tục B2/B3/B4 sau đó. Bài validator B2 đã khởi chạy chỉ thu kết quả/dọn tiến trình, không đồng nghĩa Checkpoint B2 đã đạt.
+- **Strict UI Asset Rule (GUI + HUD + Icons):** Mọi thay đổi hoặc màn hình giao diện mới (`InventoryScreen.ts`, `MarketScreen.ts` v2, `CreatorPanel.ts`, `overlay.ts` / OBS Overlay v2, HUD spectator/Stream Drop…) **BẮT BUỘC sử dụng pack GUI + HUD + Icons có sẵn trong `apps/web/assets-src/`** (và asset đã xuất sang `apps/web/public/assets/` / helper `icon()` sẵn có) — **KHÔNG tự thiết kế/vẽ mới icon SVG hay khung/nút GUI tay** để giữ đồng bộ thẩm mỹ toàn game.
 - **Polyfork Local-First + Exact AABB:** Tải file `.glb` Polyfork về `apps/web/public/assets/polyfork/` và đo sẵn kích thước thật vào `packages/shared/src/polyfork-bounds.ts`. Cả Server (Rapier), Client Prediction và A* Sweepers đều đọc cùng một nguồn → loại bỏ vĩnh viễn lỗi lệch collider / tường vô hình.
 - **No-ACES Polyfork Lighting:** Tuân thủ hướng dẫn Polyfork (không dùng ACES exposure 1 làm xỉn màu), giữ tông sáng tươi kiểu party game và bật vật liệu phát sáng `has_night` khi `night: true`.
 - **Serial Scarcity Tiering:** Chỉ áp dụng giới hạn cứng `max_supply` cho `epic` (250), `legendary` (100), `nft` (50); các bậc thấp hơn vẫn đánh số `serial_no` tăng dần để giữ thanh khoản.
@@ -57,20 +58,20 @@ Kế hoạch chia thành **2 Trục (Tracks)** theo đúng đồ thị phụ thu
 - [x] Task A2.1: Rebuild `moon_base` (`space-base-kit`) & `sky_bank` (`chrome-arcology-transit-kit`)
 - [x] Task A2.2: Rebuild `harbor_sunset` (`coast-and-boardwalk`) & `pirate_isle` (`pirate-cove`)
 - [x] Task A2.3: Nâng mật độ vật cản hành lang về base & chỉnh uniform scale các model nhỏ trên 4 map đầu (`moon_base`, `sky_bank`, `harbor_sunset`, `pirate_isle`) + render lại 4 thumbnail
-- **Checkpoint A2 (đã duyệt 28/11/2026):** Người dùng xác nhận "duyệt A2"; tiếp tục A3–A4. [Ảnh ngày/đêm & báo cáo kiểm tra](../docs/reviews/checkpoint-a2/index.html).
-- [ ] Task A3.1: Rebuild `factory` (`warehouse-and-logistics` + `construction-site`) & `rail_yard` (`countryside-railway`)
-- [ ] Task A3.2: Rebuild `fairy_town` (`medieval-village`) & `suburb` (`japanese-suburban-city-street`)
+- **Checkpoint A2 (đã duyệt 28/11/2026):** Người dùng xác nhận "duyệt A2"; tiếp tục A3–A4.
+- [x] Task A3.1: Rebuild `factory` (`warehouse-and-logistics` + `construction-site`) & `rail_yard` (`countryside-railway`)
+- [x] Task A3.2: Rebuild `fairy_town` (`medieval-village`) & `suburb` (`japanese-suburban-city-street`)
 - **Checkpoint A3:** Kiểm tra băng chuyền `factory`, tàu `rail_yard`, 4 map tiếp theo không lỗi collider.
-- [ ] Task A4.1: Rebuild `wild_forest` (`nature-forest` + `campground-lake`), `toy_room` (`this-is-a-whimsical`) & `foam_range` (`stadium` + `skatepark`)
-- [ ] Task A4.2: Chạy audit va chạm & cập nhật ảnh thumbnail cho toàn bộ 11 map + dọn bỏ asset cũ không còn dùng
-- **Checkpoint A4:** 11/11 map Polyfork hoàn chỉnh, 0 missing asset, 0 tường vô hình, FPS ổn định.
+- [x] Task A4.1: Rebuild `wild_forest` (`nature-forest` + `campground-lake`), `toy_room` (`this-is-a-whimsical`) & `foam_range` (`stadium` + `skatepark`)
+- [x] Task A4.2: Chạy audit va chạm & cập nhật ảnh thumbnail cho toàn bộ 11 map + dọn bỏ asset cũ không còn dùng
+- **Checkpoint A4 (đã duyệt trực quan 29/11/2026):** 11/11 map Polyfork đã audit collider/A* và ảnh ngày/đêm. Đã đo GPU RTX 3050 thật: 22 lượt trong trận, 1080p medium, dynamic resolution/motion blur off, 8 nhân vật, warmup 10s + đo 30s/lượt; trung bình 74.3–75.0 FPS, p99 tối đa 16ms, draw calls tối đa 162. Còn 16 khung hình >33ms (max 283ms), nên chưa xác nhận FPS ổn định liên tục. [Gallery & báo cáo](../docs/reviews/track-a/index.html), [benchmark](../docs/reviews/track-a/gpu-benchmark.json).
 
 ### Phase B1: `item-utility-drops` (V1 Foundation)
-- [x] Task B1.1: Schema & logic cấp `serial_no` / `max_supply` (Epic/Legendary/NFT) + nguồn gốc `origin`/`streamer_tag` trong `lootstore.ts`; UI Kho đồ/Chợ đã xác minh bằng Chrome thật. [Báo cáo](../docs/reviews/b1/browser/serial-report.json).
-- [x] Task B1.2: Đồng bộ `equippedItem` và socket 3D; 1.200 tổ hợp (150 món × 4 thú × Cửa hàng/trận thật), 160 NFT GPU readback, duyệt 40 ảnh. Đã sửa phụ kiện chìm vào đầu và NFT texture trống. [Báo cáo](../docs/reviews/b1/README.md).
-- [x] Task B1.3: **Stream Drop Crate** atomic 30s, merge fid→wallet; kiểm tra lại server thật: 5/5 khán giả 22ms, OBS 64ms; claim link/slot/idempotency pass. [Báo cáo](../docs/reviews/b1/drop-e2e-report.json).
+- [x] Task B1.1: Schema & logic cấp `serial_no` / `max_supply` (Epic/Legendary/NFT) + nguồn gốc `origin`/`streamer_tag` trong `lootstore.ts`; UI Kho đồ/Chợ đã xác minh bằng Chrome thật.
+- [x] Task B1.2: Đồng bộ `equippedItem` và socket 3D; 1.200 tổ hợp (150 món × 4 thú × Cửa hàng/trận thật), 160 NFT GPU readback, duyệt 40 ảnh. Đã sửa phụ kiện chìm vào đầu và NFT texture trống.
+- [x] Task B1.3: **Stream Drop Crate** atomic 30s, merge fid→wallet; kiểm tra lại server thật: 5/5 khán giả 22ms, OBS 64ms; claim link/slot/idempotency pass.
 - **Điểm dừng mới nhất 29/11/2026:** Hoàn tất Checkpoint B1 rồi dừng báo cáo theo yêu cầu người dùng. Giữ nguyên Byte/bot và `match.ts`, dùng GUI/HUD/Icons hiện có; không tiếp tục B2/B3/B4 hoặc shutdown trong bước chốt B1.
-- **Checkpoint B1 — đã kiểm tra hoàn tất:** Serial, vật phẩm 3D và Stream Drop end-to-end đều pass. [Báo cáo và bằng chứng](../docs/reviews/b1/README.md).
+- **Checkpoint B1 — đã kiểm tra hoàn tất:** Serial, vật phẩm 3D và Stream Drop end-to-end đều pass.
 
 ### Phase B2: `resell-economy` (Anchor Smart Contract 3.5% & Market v2)
 - [ ] Task B2.1: Khởi tạo Anchor Program `programs/bb-market/` (`list_item`, `buy_now` chia phí 3.5%, `cancel_listing`) + unit test Anchor
@@ -81,9 +82,9 @@ Kế hoạch chia thành **2 Trục (Tracks)** theo đúng đồ thị phụ thu
 ### Phase B3: `stream-interact` (TikTok Live, Twitch & OBS Overlay v2)
 - [x] Task B3.1: Xây dựng `Chaos Director Queue` (`director.ts`: chuẩn hóa `StreamTriggerEvent`, gộp combo quà nhỏ, cooldown 18s, Safe Mode 30s cuối) + nút giả lập test. Đã đo trong trận tám nhân vật trên RTX 3050. [Số đo](../docs/reviews/track-b/stream-gpu.json).
 - [x] Task B3.2: Tích hợp `tiktok-live-connector` (`tiktok.ts`: Gift, Like burst, Comment `!vote`). Đã nhận Gift, Like và bình luận công khai, đo Gift trong trận và xác minh đóng socket. [Đo trong trận](../docs/reviews/track-b/tiktok-live-room-huyntrang140806.json).
-- [x] Task B3.3: Tích hợp Twitch EventSub (`twitch.ts`: Bits, Channel Points, Sub, Chat `!vote`). Đăng ký EventSub thật và kiểm tác động trong trận bằng fixture.
+- [ ] Task B3.3: Tích hợp Twitch EventSub/IRC (`twitch.ts`: Bits, Channel Points, Sub, Chat `!vote`)
 - [x] Task B3.4: Nâng cấp OBS Overlay v2 (`overlay.ts`: hàng đợi sự kiện, Alert 3D + TTS Web Speech API, QR Web-Remote & Banner Stream Drop). Đã đo giọng đọc và nút tắt tiếng trên OBS 33 Windows. [Kết quả](../docs/reviews/track-b/browser/obs-windows-audio-report.json).
-- **Checkpoint B3:** Đo TikTok thật, OBS và FPS trong trận. Ngày 29/11/2026, người dùng duyệt bàn giao dựa trên test Twitch EventSub cục bộ và hoãn lượt Twitch live. [Báo cáo bàn giao](../docs/reviews/track-b/B3-verification.md).
+- **Checkpoint B3:** Test thực tế TikTok Live & Twitch kích hoạt hiệu ứng trong trận `< 1.5s`, không drop FPS.
 
 ### Phase B4: `creator-revenue` (Affiliate, VIP Donors & Auto SOL Withdraw)
 - [ ] Task B4.1: `creatorstore.ts` (`creator_profiles`, `referral_bindings` 30 ngày, `creator_ledger`, chặn self-referral) + gắn `?ref=CODE` trên client

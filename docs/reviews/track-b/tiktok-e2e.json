@@ -1,0 +1,55 @@
+{
+  "suiteName": "tier1-b2-b4",
+  "results": [
+    {
+      "id": "T1-F13-1",
+      "tier": 1,
+      "featureIds": [
+        13
+      ],
+      "title": "TikTok adapter handles WS streamConnect / streamDisconnect lifecycle and emits streamStatus",
+      "status": "pass",
+      "durationMs": 4531
+    },
+    {
+      "id": "T1-F13-2",
+      "tier": 1,
+      "featureIds": [
+        13
+      ],
+      "title": "TikTok adapter normalizes small gifts (Rose x10) and big gifts (Lion x1) into StreamTriggerEvent",
+      "status": "pass",
+      "durationMs": 3
+    },
+    {
+      "id": "T1-F13-3",
+      "tier": 1,
+      "featureIds": [
+        13
+      ],
+      "title": "TikTok adapter batches 100-like bursts into a single +5 Hype trigger with remainder carryover",
+      "status": "pass",
+      "durationMs": 1
+    },
+    {
+      "id": "T1-F13-4",
+      "tier": 1,
+      "featureIds": [
+        13
+      ],
+      "title": "TikTok adapter parses chat !vote 1/2/3 commands and follow events safely",
+      "status": "pass",
+      "durationMs": 0
+    },
+    {
+      "id": "T1-F13-5",
+      "tier": 1,
+      "featureIds": [
+        13
+      ],
+      "title": "TikTok adapter isolates network/connector errors from Match loop and cleans up on room close",
+      "status": "pass",
+      "durationMs": 3503
+    }
+  ]
+}

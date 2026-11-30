@@ -164,7 +164,7 @@ for (const style of styles) for (const left of [false, true]) {
   assert.ok(scale.values.slice(-3).every(value => value === 0));
 }
 assert.equal(new Set(Object.values(SKINS).map(s => s.shader)).size, 6);
-for (const slot of FX_SLOTS) assert.equal(Object.values(FX).filter(f => f.slot === slot).length, 6);
+for (const slot of FX_SLOTS) assert.equal(Object.values(FX).filter(f => f.slot === slot).length, 10);
 assert.deepEqual(resolveFxSlots(undefined, "stars"), { head: "stars" });
 assert.deepEqual(resolveFxSlots({}, "stars"), {});
 assert.deepEqual(resolveFxSlots({ head: "bubbles", body_hand: "flames", footprint: "leaves" }, "stars", id => id !== "flames"), { footprint: "leaves" });

@@ -77,6 +77,7 @@ Cùng chơi với streamer | Play along with the streamer | 与主播一起玩 |
 Đang chọn | Selected | 已选择 | 選択中 | 선택됨
 Đang gửi giao dịch rút SOL lên Solana… | Submitting the SOL withdrawal to Solana… | 正在提交 SOL 提现至 Solana… | SolanaへSOL出金を送信中… | Solana로 SOL 출금 전송 중…
 Đang kết nối… | Connecting… | 正在连接… | 接続中… | 연결 중…
+Đang kết nối lại… | Reconnecting… | 正在重新连接… | 再接続中… | 다시 연결 중…
 Đang ký lệnh đấu giá trên Solana Devnet… | Signing the auction on Solana Devnet… | 正在 Solana Devnet 签署出价… | Solana Devnetで入札に署名中… | Solana Devnet에서 경매 입찰 서명 중…
 Đăng ký mã | Register code | 注册代码 | コード登録 | 코드 등록
 Đang ký Offer trên Solana Devnet… | Signing the offer on Solana Devnet… | 正在 Solana Devnet 签署报价… | Solana Devnetでオファーに署名中… | Solana Devnet에서 제안 서명 중…
@@ -473,6 +474,23 @@ Vote Sự kiện Hỗn loạn! | Vote for a Chaos Event! | 为混乱事件投票
 Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn! | You're spectating. You can vote for a Chaos Event! | 你正在观战,可以为混乱事件投票! | 観戦中です。カオスイベントに投票できます! | 관전 중입니다. 혼돈 이벤트에 투표할 수 있어요!
 Trận kế tiếp | Next match | 下一场 | 次の試合 | 다음 경기
 Đội bạn thắng | Your team wins | 你的队伍获胜 | あなたのチームの勝ち | 우리 팀 승리
+Về trang chủ | Home | 返回首页 | ホームへ | 홈으로
+Kiểm tra kết quả | Verify result | 验证结果 | 結果を検証 | 결과 검증
+Mã xác minh khớp | Verification code matches | 验证码匹配 | 検証コード一致 | 검증 코드 일치
+Mã xác minh không khớp | Verification code mismatch | 验证码不匹配 | 検証コード不一致 | 검증 코드 불일치
+lần thả rương | chest drops | 次宝箱掉落 | 回の宝箱投下 | 회 상자 투하
+lần cướp két | vault raids | 次抢金库 | 回の金庫強奪 | 회 금고 약탈
+Đầu to ×1.8 | Head size ×1.8 | 头部放大 ×1.8 | 頭の大きさ×1.8 | 머리 크기 ×1.8
+Nhảy cao trong 30s | Higher jumps for 30s | 30 秒跳得更高 | 30秒間ジャンプ強化 | 30초간 높이 점프
+4 súng xốp | 4 foam guns | 4 把泡沫枪 | フォームガン4丁 | 폼건 4정
+Sàn trơn trong 25s | Slippery floor for 25s | 地面打滑 25 秒 | 25秒間床が滑る | 25초간 미끄러운 바닥
+Hất văng ×1.8 | Knockback ×1.8 | 击退 ×1.8 | 吹き飛ばし×1.8 | 넉백 ×1.8
+Chạy nhanh ×1.55 | Run speed ×1.55 | 移速 ×1.55 | 移動速度×1.55 | 이동 속도 ×1.55
+Rung đất, hất tung | Quakes launch players | 地震震飞玩家 | 地震で吹き飛ぶ | 지진으로 날아오름
+Gió đổi hướng | Shifting winds | 风向不断变化 | 風向きが変わる | 바뀌는 바람 방향
+Giảm tầm nhìn | Reduced visibility | 能见度降低 | 視界が狭くなる | 시야 감소
+Thả rương và mưa xu | Chest and coin rain | 空投宝箱和金币雨 | 宝箱投下とコインの雨 | 상자 투하와 코인 비
+Thả rương ngay | Instant chest drop | 立刻空投宝箱 | 宝箱を即座に投下 | 상자 즉시 투하
 Đang hồi sinh… | Respawning… | 复活中… | リスポーン中… | 부활 중…
 Đang đột nhập két… | Breaking into the vault… | 正在破解金库… | 金庫に侵入中… | 금고 침입 중…
 Đang tóm | Grabbing | 抓取中 | つかみ中 | 잡는 중
@@ -1643,6 +1661,8 @@ Thử thả rương | Test Drop | 测试空投 | ドロップテスト | 상자 
 Thử Rương | Test Drop | 测试空投 | ドロップテスト | 상자 테스트
 Cài Bandit Beasts làm ứng dụng toàn màn hình! | Install Bandit Beasts as a full-screen app! | 将 Bandit Beasts 安装为全屏应用！ | Bandit Beastsを全画面アプリとして追加！ | Bandit Beasts를 전체 화면 앱으로 설치하세요!
 Cài ứng dụng | Install app | 安装应用 | アプリをインストール | 앱 설치
+Cài Bandit Beasts | Install Bandit Beasts | 安装 Bandit Beasts | Bandit Beasts を追加 | Bandit Beasts 설치
+Chia sẻ → Thêm vào màn hình chính | Share → Add to Home Screen | 分享 → 添加到主屏幕 | 共有 → ホーム画面に追加 | 공유 → 홈 화면에 추가
 Để cài Bandit Beasts toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính. | To install Bandit Beasts as a full-screen app, choose Share, then Add to Home Screen. | 要全屏安装 Bandit Beasts，请点击分享并选择“添加到主屏幕”。 | 全画面で追加するには、共有から「ホーム画面に追加」を選択してください。 | 전체 화면으로 설치하려면 공유에서 홈 화면에 추가를 선택하세요.
 Khán giả mua thêm phiếu (devnet) | Viewers can buy extra votes (Devnet) | 观众可购买额外票数（Devnet） | 観客は追加票を購入可能（Devnet） | 관전자는 추가 표를 구매할 수 있습니다 (Devnet)
 Nhập giá đề nghị (SOL) | Enter offer amount (SOL) | 输入报价（SOL） | オファー額を入力（SOL） | 제안 금액 입력 (SOL)

@@ -1,0 +1,7 @@
+(node:23056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+copy-vi homeInstall, lobby, hud, quickChat, vote, coreVote, corePicked, disconnect, result, resultScrolled, resultVerification, resultReplayReturn, resultDraw sockets 2
+copy-en homeInstall, lobby, hud, quickChat, vote, coreVote, corePicked, disconnect, result, resultScrolled, resultVerification, resultReplayReturn, resultDraw sockets 2
+copy-zh homeInstall, lobby, hud, quickChat, vote, coreVote, corePicked, disconnect, result, resultScrolled, resultVerification, resultReplayReturn, resultDraw sockets 2
+copy-ja homeInstall, lobby, hud, quickChat, vote, coreVote, corePicked, disconnect, result, resultScrolled, resultVerification, resultReplayReturn, resultDraw sockets 2
+copy-ko homeInstall, lobby, hud, quickChat, vote, coreVote, corePicked, disconnect, result, resultScrolled, resultVerification, resultReplayReturn, resultDraw sockets 2

@@ -1,0 +1,215 @@
+{
+  "date": "2026-11-29",
+  "stage": "Track A",
+  "status": "approved_visual_gpu_measured_with_frame_spikes",
+  "approvalA2": {
+    "date": "2026-11-28",
+    "message": "duyệt A2"
+  },
+  "approvalA4": "User confirmed duyệt A4 on 2026-11-29; proceed to Track B.",
+  "localGlbCount": 142,
+  "maps": [
+    {
+      "id": "moon_base",
+      "name": "Trạm Mặt Trăng",
+      "dayDrawCalls": 75,
+      "nightDrawCalls": 72,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/moon_base.jpg",
+      "nightImage": "night/moon_base.jpg"
+    },
+    {
+      "id": "sky_bank",
+      "name": "Ngân Hàng Trên Mây",
+      "dayDrawCalls": 124,
+      "nightDrawCalls": 126,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/sky_bank.jpg",
+      "nightImage": "night/sky_bank.jpg"
+    },
+    {
+      "id": "harbor_sunset",
+      "name": "Cảng Cá Hoàng Hôn",
+      "dayDrawCalls": 86,
+      "nightDrawCalls": 85,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/harbor_sunset.jpg",
+      "nightImage": "night/harbor_sunset.jpg"
+    },
+    {
+      "id": "pirate_isle",
+      "name": "Đảo Hải Tặc",
+      "dayDrawCalls": 73,
+      "nightDrawCalls": 74,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/pirate_isle.jpg",
+      "nightImage": "night/pirate_isle.jpg"
+    },
+    {
+      "id": "factory",
+      "name": "Nhà Máy Băng Chuyền",
+      "dayDrawCalls": 78,
+      "nightDrawCalls": 78,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/factory.jpg",
+      "nightImage": "night/factory.jpg"
+    },
+    {
+      "id": "rail_yard",
+      "name": "Ga Tàu Hàng",
+      "dayDrawCalls": 102,
+      "nightDrawCalls": 99,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/rail_yard.jpg",
+      "nightImage": "night/rail_yard.jpg"
+    },
+    {
+      "id": "fairy_town",
+      "name": "Thị Trấn Cổ Tích",
+      "dayDrawCalls": 52,
+      "nightDrawCalls": 52,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/fairy_town.jpg",
+      "nightImage": "night/fairy_town.jpg"
+    },
+    {
+      "id": "suburb",
+      "name": "Khu Phố Ngoại Ô",
+      "dayDrawCalls": 69,
+      "nightDrawCalls": 69,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/suburb.jpg",
+      "nightImage": "night/suburb.jpg"
+    },
+    {
+      "id": "wild_forest",
+      "name": "Rừng Nguyên Sinh",
+      "dayDrawCalls": 65,
+      "nightDrawCalls": 65,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/wild_forest.jpg",
+      "nightImage": "night/wild_forest.jpg"
+    },
+    {
+      "id": "toy_room",
+      "name": "Phòng Đồ Chơi",
+      "dayDrawCalls": 55,
+      "nightDrawCalls": 55,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/toy_room.jpg",
+      "nightImage": "night/toy_room.jpg"
+    },
+    {
+      "id": "foam_range",
+      "name": "Đấu Trường Súng Xốp",
+      "dayDrawCalls": 73,
+      "nightDrawCalls": 73,
+      "missing": 0,
+      "dayImage": "../../../apps/web/public/assets/map-thumbs/foam_range.jpg",
+      "nightImage": "night/foam_range.jpg"
+    }
+  ],
+  "renderScope": {
+    "engine": "Chrome headless / SwiftShader",
+    "size": [
+      512,
+      384
+    ],
+    "actors": 0,
+    "notes": "Whole-frame overview draw calls, includes post-processing. Not a hardware FPS benchmark or an eight-player rendering benchmark."
+  },
+  "verification": {
+    "measurement": "pass, 142 GLBs; missing-reference validation enabled",
+    "typecheck": "pass after concurrent Byte task corrected its own files; Byte/match code untouched by this work",
+    "webBuild": "pass; all 11 static thumbnails present in dist",
+    "polyforkAudit": "pass for all 11 maps; independently measured GLBs, static AABB matching, local asset loading, skins forbidden, 20 seeds and 64 samples per sweeper route",
+    "solidSupport": "pass for all 11 maps; measured solid bottom within 0.15m of a supporting surface",
+    "railServices": "4 fixed rail routes preserved over 20 seeds; measured trains do not intersect trackside solids or bridge undersides",
+    "newMapBases": "A3 sell rings/spawns unobstructed; A4 spawns not inside restored platforms",
+    "foamGameplay": "pass on actual foam_range; pickup, headshot daze, ammunition consumption and exhaustion",
+    "botSimulation": "pass, seven rebuilt maps; 7 bots plus 1 idle human, up to 180s ticks per map; at least one sale each; 0 self-falls observed",
+    "fullSuite": "pass, npm test exit 0; 40 groups, 0 failures, 0 retries"
+  },
+  "botResults": [
+    {
+      "id": "factory",
+      "gameSeconds": 128,
+      "deposits": 3,
+      "selfFalls": 0
+    },
+    {
+      "id": "rail_yard",
+      "gameSeconds": 178,
+      "deposits": 1,
+      "selfFalls": 0
+    },
+    {
+      "id": "fairy_town",
+      "gameSeconds": 140,
+      "deposits": 2,
+      "selfFalls": 0
+    },
+    {
+      "id": "suburb",
+      "gameSeconds": 120,
+      "deposits": 3,
+      "selfFalls": 0
+    },
+    {
+      "id": "wild_forest",
+      "gameSeconds": 140,
+      "deposits": 2,
+      "selfFalls": 0
+    },
+    {
+      "id": "toy_room",
+      "gameSeconds": 160,
+      "deposits": 1,
+      "selfFalls": 0
+    },
+    {
+      "id": "foam_range",
+      "gameSeconds": 121,
+      "deposits": 3,
+      "selfFalls": 0
+    }
+  ],
+  "cleanup": {
+    "legacyColliderPatching": "Removed runtime patched() path; MAPS uses measured RAW_MAPS; colliders.ts remains a frozen empty compatibility export",
+    "newlyDownloadedUnusedAssetsRemoved": [
+      "signal-box-f57a2d",
+      "fallen-log-1685fb",
+      "skate-team-tour-van-fb3c89",
+      "wallride-wall-ae0128"
+    ],
+    "legacyProps": "Retained assets used by menus, weapons and other existing features"
+  },
+  "testRepairs": [
+    "Heavy-chest helper placed at the opposite corner because a drop may be near (0,0).",
+    "Badnet position measurement uses independent keyframes and positive input acknowledgements; drive direction changes to avoid relying on an obstacle-free spawn ray."
+  ],
+  "logs": {
+    "final": "test-output.log",
+    "initial": "test-output-initial.log",
+    "bots": "bot-playtest.log"
+  },
+  "remaining": [
+    "Investigate isolated frame spikes before certifying continuous stable 60fps. Samples cover 30 seconds per map/time of day from a spectator follow camera on one GPU."
+  ],
+  "gitActionsByThisTask": "No commit or push commands executed by this map task.",
+  "concurrentWorkspaceCommit": {
+    "hash": "4fbfd9f",
+    "note": "HEAD changed during parallel work and includes map changes. This task preserved the commit."
+  },
+  "hardwareFps": {
+    "report": "gpu-benchmark.json",
+    "minAverageFps": 74.33407667410192,
+    "maxAverageFps": 75.00200005333662,
+    "worstP99ms": 16,
+    "maxFrameMs": 283.1000000014901,
+    "frames": 49362,
+    "framesOver33ms": 16,
+    "maxDrawCalls": 162,
+    "status": "average_target_met_with_frame_spikes"
+  }
+}

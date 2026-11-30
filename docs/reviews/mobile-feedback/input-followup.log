@@ -1,0 +1,9 @@
+PASS joystick plus camera changes yaw without pinching
+PASS punch and joystick remain independent, including a quick tap
+PASS two camera touches still pinch and one can resume dragging
+PASS a second joystick finger cannot release the active one
+PASS movement, camera and attack work during the same input frame
+PASS blur clears held touch state and grab lock
+PASS release outside, grab toggle and leaving gameplay clear touch state
+PASS WebSocket connect coalesces startup, foreground and outstanding retry
+PASS offline close waits for the online event before opening another socket

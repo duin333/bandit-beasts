@@ -14,8 +14,18 @@ export class Input {
   private latch = { jump: false, punch: false, grab: false, dive: false, skill: false };
   triggerSkill() { this.latch.skill = true; }
   get isTouch() { return matchMedia("(pointer: coarse)").matches || document.body.classList.contains("ui-mobile"); }
-  enabled = false;
-  private lastTouchCam: { id: number; x: number; y: number } | null = null;
+  private active = false;
+  private resetTouchControls = () => {};
+  get enabled() { return this.active; }
+  set enabled(on: boolean) {
+    if (this.active && !on) this.clearTouch();
+    this.active = on;
+  }
+  clearTouch() {
+    this.resetTouchControls();
+    this.clearLocks();
+    this.latch.jump = this.latch.punch = this.latch.grab = this.latch.dive = this.latch.skill = false;
+  }
   /** Mốc thời điểm vừa khóa chuột — bỏ qua vài chục ms đầu để tránh nhảy góc camera */
   private lockAt = 0;
 
@@ -33,11 +43,11 @@ export class Input {
       if (["Space", "ControlLeft", "Tab", keybinds.jump, keybinds.dive].includes(e.code) && this.enabled) e.preventDefault();
     });
     addEventListener("keyup", (e) => this.keys.delete(e.code));
-    addEventListener("blur", () => { this.keys.clear(); this.mouseL = this.mouseR = false; });
+    addEventListener("blur", () => { this.keys.clear(); this.mouseL = this.mouseR = false; this.clearTouch(); });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     canvas.addEventListener("mousedown", (e) => {
-      if (capturingKey || !this.enabled) return;
-      if (document.pointerLockElement !== canvas && !this.isTouch) {
+      if (capturingKey || !this.enabled || this.isTouch) return;
+      if (document.pointerLockElement !== canvas) {
         try {
           const p = (canvas.requestPointerLock as unknown as (opts?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
           if (p && typeof (p as Promise<void>).catch === "function") (p as Promise<void>).catch(() => canvas.requestPointerLock?.());
@@ -96,63 +106,117 @@ export class Input {
       const travel = r.width * 0.34;
       knob.style.transform = `translate(${dx * travel}px, ${dy * travel}px)`;
     };
-    const move = (t: Touch) => movePt(t.clientX, t.clientY);
-    stick.addEventListener("touchstart", (e) => { sid = e.changedTouches[0].identifier; move(e.changedTouches[0]); e.preventDefault(); }, { passive: false });
-    stick.addEventListener("touchmove", (e) => { for (const t of e.changedTouches) if (t.identifier === sid) move(t); e.preventDefault(); }, { passive: false });
     const endStick = () => { sid = null; this.touch.mx = this.touch.mz = 0; this.touchSprint = false; stick.classList.remove("sprint"); knob.style.transform = ""; };
-    stick.addEventListener("touchend", endStick);
-    stick.addEventListener("touchcancel", endStick);
+    stick.addEventListener("touchstart", (e) => {
+      if (!this.enabled) return;
+      if (sid === null) {
+        const t = e.changedTouches[0];
+        sid = t.identifier;
+        movePt(t.clientX, t.clientY);
+      }
+      e.preventDefault();
+    }, { passive: false });
+    stick.addEventListener("touchmove", (e) => {
+      for (const t of e.changedTouches) if (t.identifier === sid) movePt(t.clientX, t.clientY);
+    });
+    const releaseStick = (e: TouchEvent) => {
+      if (Array.from(e.changedTouches).some(t => t.identifier === sid)) endStick();
+    };
+    stick.addEventListener("touchend", releaseStick);
+    stick.addEventListener("touchcancel", releaseStick);
     // Hỗ trợ kéo chuột lên joystick khi giả lập mobile trên Chrome DevTools
     let mouseStick = false;
-    stick.addEventListener("mousedown", (e) => { if (!this.isTouch) return; mouseStick = true; movePt(e.clientX, e.clientY); e.preventDefault(); });
+    stick.addEventListener("mousedown", (e) => { if (!this.enabled || !this.isTouch) return; mouseStick = true; movePt(e.clientX, e.clientY); e.preventDefault(); });
     addEventListener("mousemove", (e) => { if (mouseStick) movePt(e.clientX, e.clientY); });
     addEventListener("mouseup", () => { if (mouseStick) { mouseStick = false; endStick(); } });
 
-    document.querySelectorAll<HTMLButtonElement>(".tb").forEach((b) => {
+    const releaseButtons: (() => void)[] = [];
+    document.querySelectorAll<HTMLButtonElement>(".tb:not(.sm)").forEach((b) => {
       const k = b.dataset.k!;
-      const press = (e: Event) => {
+      let owner: number | null = null;
+      const press = () => {
         b.classList.add("pressed");
         try { navigator.vibrate?.(12); } catch { /* iOS không hỗ trợ vibrate */ }
-        if (k === "grab" && settings.grabToggle) { this.grabLock = !this.grabLock; b.classList.toggle("on", this.grabLock); if (this.grabLock) this.latch.grab = true; e.preventDefault(); return; }
+        if (k === "grab" && settings.grabToggle) { this.grabLock = !this.grabLock; b.classList.toggle("on", this.grabLock); if (this.grabLock) this.latch.grab = true; return; }
         this.touch.btn.add(k);
         if (k === "jump") this.latch.jump = true; else if (k === "punch") this.latch.punch = true; else if (k === "grab") this.latch.grab = true; else if (k === "dive") this.latch.dive = true;
-        e.preventDefault();
       };
-      const rel = (e: Event) => { b.classList.remove("pressed"); this.touch.btn.delete(k); e.preventDefault(); };
-      b.addEventListener("touchstart", press, { passive: false });
-      b.addEventListener("touchend", rel, { passive: false });
-      b.addEventListener("touchcancel", rel, { passive: false });
-      b.addEventListener("mousedown", (e) => { if (this.isTouch) press(e); });
-      b.addEventListener("mouseup", (e) => { if (this.isTouch) rel(e); });
-      b.addEventListener("mouseleave", (e) => { if (this.isTouch && b.classList.contains("pressed")) rel(e); });
+      const release = () => { owner = null; b.classList.remove("pressed"); this.touch.btn.delete(k); };
+      releaseButtons.push(release);
+      b.addEventListener("touchstart", (e) => {
+        if (!this.enabled) return;
+        if (owner === null) { owner = e.changedTouches[0].identifier; press(); }
+        e.preventDefault();
+      }, { passive: false });
+      const releaseTouch = (e: TouchEvent) => {
+        if (Array.from(e.changedTouches).some(t => t.identifier === owner)) release();
+      };
+      b.addEventListener("touchend", releaseTouch);
+      b.addEventListener("touchcancel", releaseTouch);
+      let mouseHeld = false;
+      b.addEventListener("mousedown", (e) => {
+        if (!this.enabled || !this.isTouch || owner !== null) return;
+        mouseHeld = true;
+        press();
+        e.preventDefault();
+      });
+      const releaseMouse = () => { if (mouseHeld) { mouseHeld = false; release(); } };
+      addEventListener("mouseup", releaseMouse);
+      b.addEventListener("mouseleave", releaseMouse);
+      releaseButtons.push(() => { mouseHeld = false; });
     });
-    // Vuốt nửa phải màn hình để xoay camera
+    // Only fingers that started on the camera surface participate in its gestures.
+    const camera = new Map<number, { x: number; y: number }>();
+    let pinchDistance = 0;
+    const distance = () => {
+      const [a, b] = camera.values();
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
     this.canvas.addEventListener("touchstart", (e) => {
-      const t = e.changedTouches[0];
-      if (t.clientX > innerWidth / 2) this.lastTouchCam = { id: t.identifier, x: t.clientX, y: t.clientY };
-    });
+      if (!this.enabled) return;
+      const rect = this.canvas.getBoundingClientRect();
+      for (const t of e.changedTouches) {
+        if (camera.size >= 2) break;
+        if (t.clientX > rect.left + rect.width / 2) camera.set(t.identifier, { x: t.clientX, y: t.clientY });
+      }
+      pinchDistance = distance();
+      e.preventDefault();
+    }, { passive: false });
     this.canvas.addEventListener("touchmove", (e) => {
-      if (e.touches.length >= 2) { // chụm 2 ngón để zoom camera
-        const a = e.touches[0], b = e.touches[1], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-        if (this.pinchD > 0) this.gs.camZoom = Math.max(0.45, Math.min(1.5, this.gs.camZoom * (this.pinchD / d)));
-        this.pinchD = d;
-        return;
+      for (const t of e.changedTouches) {
+        const point = camera.get(t.identifier);
+        if (!point) continue;
+        if (camera.size === 1) {
+          const dx = Math.max(-100, Math.min(100, t.clientX - point.x));
+          const dy = Math.max(-100, Math.min(100, t.clientY - point.y));
+          this.gs.camYaw -= dx * 0.0055 * settings.touchSensitivity;
+          this.gs.camPitch = Math.max(-0.2, Math.min(1.15, this.gs.camPitch + dy * 0.0045 * settings.touchSensitivity * (settings.invertY ? -1 : 1)));
+        }
+        point.x = t.clientX;
+        point.y = t.clientY;
       }
-      this.pinchD = 0;
-      for (const t of e.changedTouches) if (this.lastTouchCam && t.identifier === this.lastTouchCam.id) {
-        const dx = Math.max(-100, Math.min(100, t.clientX - this.lastTouchCam.x));
-        const dy = Math.max(-100, Math.min(100, t.clientY - this.lastTouchCam.y));
-        this.gs.camYaw -= dx * 0.0055 * settings.touchSensitivity;
-        this.gs.camPitch = Math.max(-0.2, Math.min(1.15, this.gs.camPitch + dy * 0.0045 * settings.touchSensitivity * (settings.invertY ? -1 : 1)));
-        this.lastTouchCam.x = t.clientX;
-        this.lastTouchCam.y = t.clientY;
+      const nextDistance = distance();
+      if (pinchDistance > 0 && nextDistance > 0) {
+        this.gs.camZoom = Math.max(0.45, Math.min(1.5, this.gs.camZoom * pinchDistance / nextDistance));
       }
+      pinchDistance = nextDistance;
     });
-    this.canvas.addEventListener("touchend", () => { this.lastTouchCam = null; this.pinchD = 0; });
+    const releaseCamera = (e: TouchEvent) => {
+      for (const t of e.changedTouches) camera.delete(t.identifier);
+      pinchDistance = distance();
+    };
+    this.canvas.addEventListener("touchend", releaseCamera);
+    this.canvas.addEventListener("touchcancel", releaseCamera);
+    this.resetTouchControls = () => {
+      mouseStick = false;
+      endStick();
+      releaseButtons.forEach(release => release());
+      camera.clear();
+      pinchDistance = 0;
+    };
   }
 
   /** input hiện tại mà không tăng seq (dùng cho dự đoán mỗi frame) */
-  private pinchD = 0;
   private bodyYaw = 0; private bodyInit = false;
   /** hướng thân thú hiện tại (cho hiển thị dự đoán) */
   bodyYawNow() { return this.bodyInit ? this.bodyYaw : this.gs.camYaw; }

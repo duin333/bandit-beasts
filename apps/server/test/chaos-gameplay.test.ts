@@ -80,7 +80,7 @@ for (const map of MAP_IDS) {
   assert.ok(defs.length >= 2 && defs.length <= 4, map);
   assert.equal(new Set(defs.map(p => p.weapon)).size, 3, map);
   for (const pad of defs) {
-    assert.equal(pad.respawnSec, 25);
+    assert.equal(pad.respawnSec, POWER_PAD_RESPAWN);
     assert.equal(chaosFloor(MAPS[map], pad.pos[0], pad.pos[2], POWER_PAD_RADIUS), pad.pos[1]);
   }
   const { m, grant, host, snapshot } = await match(map);
@@ -95,7 +95,7 @@ for (const map of MAP_IDS) {
   assert.equal(m.chaos.weapon(host)?.ammo, POWER_WEAPONS.rocket.ammo, map);
   m.world.free();
 }
-console.log("✅ power-pad placement and 25-second respawn on all 11 maps");
+console.log(`✅ power-pad placement and ${POWER_PAD_RESPAWN}-second respawn on all 11 maps`);
 
 {
   const { m, inside, host, ally, enemy, other, grant, step, snapshot } = await match();
@@ -117,7 +117,7 @@ console.log("✅ power-pad placement and 25-second respawn on all 11 maps");
   assert.ok(m.chaos.attack(host));
   close(m.chaos.projectileSnapshot()[0].v[2], 22);
   assert.equal(overWire(snapshot()).projectiles?.[0].kind, "rocket");
-  assert.equal(m.chaos.weapon(host)?.ammo, 1);
+  assert.equal(m.chaos.weapon(host), undefined, "the single rocket is consumed");
   step();
   assert.equal(m.chaos.projectileSnapshot().length, 0, "rocket stops on a thin wall within one tick");
   assert.ok(body(enemy).linvel().x > 10 && body(enemy).linvel().y > 7);
@@ -127,6 +127,7 @@ console.log("✅ power-pad placement and 25-second respawn on all 11 maps");
   assert.equal(m.isDazed(host), false, "self splash never stuns the shooter");
   assert.ok(overWire(snapshot()).fx.some(f => f.k === "explosion" && f.p[2] < 0.25 && f.slowmo));
   assert.deepEqual(m.chaos.awards(), [{ id: "friendlyHits", playerName: host.name, count: 1 }]);
+  grant("rocket");
   place(host, [10, 100, 0]);
   const floor = m.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 0.05, 3).setTranslation(10, 99.05, 0));
   inside.projectileBoxes.push({ collider: floor, half: { x: 3, y: 0.05, z: 3 } });
@@ -150,10 +151,10 @@ console.log("✅ rocket ammo, swept collision, knockback, chest drop and rocket 
   m.chaos.attack(host);
   close(Math.hypot(...m.chaos.projectileSnapshot()[0].v), 18);
   for (let i = 0; i < 23 && m.chaos.bombTime(enemy) === undefined; i++) step();
-  close(m.chaos.bombTime(enemy)!, 5);
-  close(overWire(snapshot()).players.find(p => p.id === enemy.id)!.bombT!, 5);
+  close(m.chaos.bombTime(enemy)!, POWER_WEAPONS.hot_potato.fuse);
+  close(overWire(snapshot()).players.find(p => p.id === enemy.id)!.bombT!, POWER_WEAPONS.hot_potato.fuse);
   assert.equal(m.chaos.passBomb(enemy, ally), false);
-  const fuseEnds = m.time + 5;
+  const fuseEnds = m.time + POWER_WEAPONS.hot_potato.fuse;
   m.setInput(enemy.id, { ...EMPTY_INPUT, seq: 15, mx: 1 });
   m.setInput(other.id, { ...EMPTY_INPUT, seq: 15, mx: 1 });
   for (let i = 0; i < 34; i++) inside.tick(dt);
@@ -248,8 +249,10 @@ for (const branch of ["arming", "fleeing"] as const) {
   assert.equal(m.chaos.mimicSnapshot().length, 0);
   step();
   const mimics = m.chaos.mimicSnapshot();
-  assert.ok(mimics.length >= 1 && mimics.length <= 2);
-  const original = mimics[0];
+  assert.equal(mimics.length, 1);
+  step(160);
+  const original = m.chaos.mimicSnapshot().find(t => t.id === mimics[0].id)!;
+  assert.ok(original.p[1] < mimics[0].p[1] - 9, "the parachute lands before the mimic can trigger");
   const [x, y, z] = original.p;
   place(host, [x, y + 0.55, z - 0.6]);
   place(enemy, [x + 2.7, y + 0.55, z]);
@@ -260,7 +263,7 @@ for (const branch of ["arming", "fleeing"] as const) {
   const snap = snapshot();
   const roundTrip = overWire(snap);
   assert.deepEqual(roundTrip.powerPads, snap.powerPads);
-  assert.equal(roundTrip.players.find(p => p.id === ally.id)?.pw?.ammo, 2);
+  assert.equal(roundTrip.players.find(p => p.id === ally.id)?.pw?.ammo, POWER_WEAPONS.rocket.ammo);
   assert.equal(roundTrip.treasures.find(t => t.id === original.id)?.mimicState, branch);
   if (branch === "fleeing") {
     step(30);

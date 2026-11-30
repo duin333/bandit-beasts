@@ -27,7 +27,7 @@ async function screenshot(name: string) {
   fs.writeFileSync(path.join(out, name), Buffer.from(shot.data, "base64"));
 }
 try {
-  srv = await spawnIsolatedServer({ NO_START_AUG: "1", SERVER_KEYPAIR: "", ENABLE_ADMIN_GRANT: "1" });
+  srv = await spawnIsolatedServer({ NO_START_AUG: "1" });
   const chrome = await launchChrome(findChrome(), profile, { hardware: true }); proc = chrome.proc;
   cdp = await connectCdp(chrome.debugPort); await cdp.send("Page.enable");
   await cdp.send("Network.enable"); await cdp.send("Runtime.enable");

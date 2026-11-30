@@ -116,7 +116,7 @@ function startStaticServer(distDir) {
   });
 }
 
-function launchChrome(chromePath, userDataDir, { hardware = false } = {}) {
+function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = false } = {}) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless=new",
@@ -124,6 +124,7 @@ function launchChrome(chromePath, userDataDir, { hardware = false } = {}) {
       `--user-data-dir=${userDataDir}`,
       "--no-first-run",
       "--no-default-browser-check",
+      ...(noSandbox ? ["--no-sandbox"] : []),
       "--disable-gpu-sandbox",
       "--enable-webgl",
       "--use-gl=angle",

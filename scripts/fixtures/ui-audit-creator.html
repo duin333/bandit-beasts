@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CreatorPanel audit fixture</title>
+<body class="ready">
+<script type="module">
+import "/src/styles/index.css";
+import { CreatorPanel } from "/src/ui/screens/CreatorPanel";
+import { initI18n } from "/src/i18n/i18n";
+import { DEFAULT_STREAMER_POLICY } from "@bb/shared";
+document.body.classList.add(innerHeight <= 540 ? "ui-mobile" : "ui-desktop");
+initI18n(false);
+const creator = new CreatorPanel(() => {}, () => {}, () => {});
+creator.setHost(true);
+document.getElementById("creator-open").click();
+creator.onMsg({ t: "siwsOk", pubkey: "audit-fixture" });
+creator.onMsg({
+  t: "creatorDashboard", code: "AUDIT", shareUrl: "https://example.test/?ref=AUDIT", overlayUrl: "https://example.test/overlay.html",
+  balanceLamports: 12000000, totalDonateLamports: 25000000, totalAffiliateLamports: 3000000, activeReferrals: 2,
+  topDonors: [], policy: DEFAULT_STREAMER_POLICY,
+});
+creator.onMsg({ t: "chaosQueue", items: [], paused: false, cooldownLeftSec: 0 });
+</script>
+</body>
+</html>

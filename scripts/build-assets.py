@@ -81,7 +81,6 @@ FONTS = {
     "BeVietnamPro-Regular": ("Be_Vietnam_Pro.zip", "BeVietnamPro-Regular.ttf"),
     "BeVietnamPro-SemiBold": ("Be_Vietnam_Pro.zip", "BeVietnamPro-SemiBold.ttf"),
     "BeVietnamPro-Bold": ("Be_Vietnam_Pro.zip", "BeVietnamPro-Bold.ttf"),
-    "Baloo2-ExtraBold": ("Baloo_2.zip", "static/Baloo2-ExtraBold.ttf"),
 }
 
 def build_fonts():
@@ -98,23 +97,13 @@ def build_fonts():
 UI_ZIP = "kenney_ui-pack.zip"
 UI_FILES = {  # tên ra -> đường dẫn trong zip (dùng bản Double cho nét)
     "btn-grey": "PNG/Grey/Double/button_rectangle_depth_flat.png",
-    "btn-grey-line": "PNG/Grey/Double/button_rectangle_depth_border.png",
     "btn-blue": "PNG/Blue/Double/button_rectangle_depth_flat.png",
     "btn-green": "PNG/Green/Double/button_rectangle_depth_flat.png",
     "btn-red": "PNG/Red/Double/button_rectangle_depth_flat.png",
     "btn-yellow": "PNG/Yellow/Double/button_rectangle_depth_flat.png",
-    "btn-yellow-gloss": "PNG/Yellow/Double/button_rectangle_depth_gloss.png",
     "btn-green-gloss": "PNG/Green/Double/button_rectangle_depth_gloss.png",
-    "btn-blue-gloss": "PNG/Blue/Double/button_rectangle_depth_gloss.png",
-    "btn-sq-grey": "PNG/Grey/Double/button_square_depth_flat.png",
-    "btn-sq-blue": "PNG/Blue/Double/button_square_depth_flat.png",
-    "btn-sq-yellow": "PNG/Yellow/Double/button_square_depth_flat.png",
-    "btn-sq-green": "PNG/Green/Double/button_square_depth_flat.png",
-    "btn-sq-red": "PNG/Red/Double/button_square_depth_flat.png",
     "arrow-left": "PNG/Blue/Double/arrow_basic_w.png",
     "arrow-right": "PNG/Blue/Double/arrow_basic_e.png",
-    "arrow-left-y": "PNG/Yellow/Double/arrow_decorative_w.png",
-    "arrow-right-y": "PNG/Yellow/Double/arrow_decorative_e.png",
     "tab-grey": "PNG/Grey/Double/button_rectangle_flat.png",
     "tab-blue": "PNG/Blue/Double/button_rectangle_flat.png",
     "frame-grey": "PNG/Grey/Double/button_rectangle_border.png",
@@ -129,7 +118,6 @@ UI_FILES = {  # tên ra -> đường dẫn trong zip (dùng bản Double cho né
     "slide-blue": "PNG/Blue/Double/slide_horizontal_color.png",
     "hangle": "PNG/Blue/Double/slide_hangle.png",
     "star": "PNG/Yellow/Double/star.png",
-    "star-off": "PNG/Grey/Double/star_outline_depth.png",
     "divider": "PNG/Extra/Double/divider.png",
 }
 ICONS = {  # tên ra -> (zip, tệp) — bản White 2x, tô màu bằng CSS mask

@@ -65,6 +65,7 @@
         <div class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
 
+      <div id="pwaBanner" class="k-panel hidden" role="status"></div>
       <footer class="hub-bottom">
         <div class="hub-left-dock">
           <button id="hubBeastBtn" type="button" class="hub-beast-chip" data-go="profileScr" data-ptab="beast">
@@ -280,7 +281,7 @@
           <button class="back" id="btnLeave" data-icon="back" data-icon-size="18">Rời phòng</button>
           <div class="lobby-head-mid">
             <span id="lobbyCode" class="code" title="Bấm để sao chép mã phòng"></span>
-            <span id="lobbyName" class="lobby-rname"></span>
+            <span id="lobbyName" class="lobby-rname" data-no-i18n></span>
             <span id="lobbyLock"></span>
           </div>
           <div class="flow-title">Phòng chờ</div>
@@ -305,17 +306,21 @@
     <!-- HUD -->
     <section id="hud" class="hidden">
       <div id="crosshair" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
-      <div id="scores"></div>
-      <div id="timer">0:00</div>
-      <div id="tutor" class="hidden"></div>
-      <div id="carry"></div>
+      <div id="hudLeft">
+        <div id="scores"></div>
+        <div id="effects"></div>
+        <div id="chat"></div>
+      </div>
+      <div id="hudCenter">
+        <div id="timer">0:00</div>
+        <div id="carry"></div>
+        <div id="sellbar" class="hidden"></div>
+        <div id="tutor" class="hidden"></div>
+      </div>
       <div id="steal" class="hidden"><div class="bar"><i></i></div><span>Đang đột nhập két…</span></div>
       <div id="vote" class="hidden"></div>
       <div id="eventVote" class="hidden"></div>
-      <div id="effects"></div>
-      <div id="chat"></div>
       <div id="emoteBar" class="hidden"></div>
-      <div id="sellbar" class="hidden"></div>
       <canvas id="minimap" width="160" height="160"></canvas>
       <button id="skillBtn" type="button" class="skill-btn hidden" aria-label="Kỹ năng đặc trưng">
         <span class="sk-ring" aria-hidden="true"></span>
@@ -356,8 +361,12 @@
       </div>
     </div>
 
-    <div id="toasts"></div>
-    <div id="pwaBanner" class="k-panel hidden" role="status"></div>
+    <div id="notices">
+      <div id="connectionStatus" class="k-panel hidden" role="status" data-icon="warn" data-icon-size="14">
+        <span id="connectionText"></span>
+      </div>
+      <div id="toasts" role="status"></div>
+    </div>
     <div id="netstats" class="hidden"></div>
     <div id="rotateHint" data-icon="return" data-icon-size="48">Xoay ngang điện thoại để chơi</div>
 
@@ -379,18 +388,23 @@
     <section id="end" class="screen scr-flow hidden">
       <div class="flow">
         <h2 id="endTitle" class="end-title"></h2>
-        <div id="endBanks" class="teams"></div>
-        <section id="funAwards" class="hidden" aria-labelledby="funAwardsTitle">
-          <h3 id="funAwardsTitle">Danh Hiệu Tấu Hài</h3>
-          <ul></ul>
-        </section>
-        <p class="sub" id="endParty"></p>
-        <p class="sub" id="endSeed"></p>
-        <div id="mapVote" class="mapvote hidden"></div>
+        <div id="endBody" class="flow-body">
+          <div id="endBanks" class="teams"></div>
+          <section id="funAwards" class="hidden" aria-labelledby="funAwardsTitle">
+            <h3 id="funAwardsTitle">Danh Hiệu Tấu Hài</h3>
+            <ul></ul>
+          </section>
+          <p class="sub" id="endParty"></p>
+          <details class="sub end-verification" id="endVerification">
+            <summary>Kiểm tra kết quả</summary>
+            <div id="endSeed"></div>
+          </details>
+          <div id="mapVote" class="mapvote hidden"></div>
+        </div>
         <footer class="flow-foot">
           <button id="btnLike" class="hidden" data-icon="star" data-icon-size="16">Bản đồ hay</button>
           <button id="btnReplay" class="hidden" data-icon="ed-film" data-icon-size="16">Xem lại trận</button>
-          <button id="btnAgain" class="primary" data-icon="home" data-icon-size="16">Về màn hình chính</button>
+          <button id="btnAgain" class="primary" data-icon="home" data-icon-size="16">Về trang chủ</button>
         </footer>
       </div>
     </section>

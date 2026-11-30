@@ -91,18 +91,7 @@ export function isStandalonePwa(): boolean {
 
 /** Khởi tạo trải nghiệm Mobile: banner cài PWA (iOS/Android), khóa hướng ngang, Lifecycle & nút Back trên Android/iOS native */
 export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycleHooks) {
-  // Chặn cử chỉ vuốt cạnh trái/phải gây swipe-back vô tình trên iOS WKWebView khi kéo joystick
-  document.addEventListener(
-    "touchstart",
-    (e) => {
-      const t = e.touches[0];
-      if (!t) return;
-      if ((t.clientX < 24 || t.clientX > window.innerWidth - 24) && !(e.target as HTMLElement)?.closest("input, textarea")) {
-        e.preventDefault();
-      }
-    },
-    { passive: false },
-  );
+  window.addEventListener("online", () => lifecycle?.onReconnect?.());
 
   // 1. Native Android/iOS (Capacitor): ẩn StatusBar, khóa ngang, Lifecycle pause/resume & reconnect
   if (isNativeApp()) {
@@ -125,19 +114,9 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
     return;
   }
 
-  // 2. Chống double-tap zoom & giữ màn hình không bị bật thanh địa chỉ trên iOS Safari
-  let lastTap = 0;
-  document.addEventListener(
-    "touchend",
-    (e) => {
-      const now = Date.now();
-      if (now - lastTap < 280 && !(e.target as HTMLElement)?.closest("input, textarea, button")) {
-        e.preventDefault();
-      }
-      lastTap = now;
-    },
-    { passive: false },
-  );
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) lifecycle?.onReconnect?.();
+  });
 
   // 3. Banner cài PWA cho iOS Safari & Android Chrome (chỉ hiện 1 lần nếu chưa cài)
   if (isStandalonePwa()) return;
@@ -156,7 +135,7 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
   const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
 
   if (isIos && isSafari) {
-    banner.innerHTML = `<span>${tr("Để cài Bandit Beasts toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính.")}</span><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
+    banner.innerHTML = `<span>${tr("Chia sẻ → Thêm vào màn hình chính")}</span><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
     banner.classList.remove("hidden");
     banner.querySelector(".pwa-x")?.addEventListener("click", dismiss);
     return;
@@ -166,7 +145,7 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as BeforeInstallPromptEvent;
-    banner.innerHTML = `<span>${tr("Cài Bandit Beasts làm ứng dụng toàn màn hình!")}</span><button type="button" class="ok pwa-act">${tr("Cài ứng dụng")}</button><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
+    banner.innerHTML = `<span>${tr("Cài Bandit Beasts")}</span><button type="button" class="ok pwa-act">${tr("Cài ứng dụng")}</button><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
     banner.classList.remove("hidden");
     banner.querySelector(".pwa-act")?.addEventListener("click", async () => {
       if (!deferred) return;

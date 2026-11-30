@@ -7,7 +7,7 @@ import { startStaticServer, findChrome, launchChrome, connectCdp, removeDirRobus
 
 const out = path.resolve('docs/reviews/b1');
 fs.mkdirSync(out, { recursive: true });
-const srv = await spawnIsolatedServer({ NO_START_AUG: "1", SERVER_KEYPAIR: "", ENABLE_ADMIN_GRANT: "1" });
+const srv = await spawnIsolatedServer({ NO_START_AUG: '1' });
 const { server, port } = await startStaticServer(path.resolve('apps/web/dist'));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-drop-e2e-'));
 const clients: WsClient[] = [];

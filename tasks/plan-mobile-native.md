@@ -1,7 +1,7 @@
 # Implementation Plan: Bandit Beasts — Native Mobile App (Android & iOS, 60 FPS)
 
-**Task List Target:** [tasks/todo-mobile-native.md](./todo-mobile-native.md)
-*(Giữ nguyên `tasks/plan.md`, `tasks/todo.md`, `tasks/plan-byte.md`, `tasks/todo-byte.md`.)*
+Checklist triển khai đã đóng với 30 mục được đánh dấu hoàn tất. Kế hoạch này còn mục M4.2 để đo FPS, RAM và kiểm tra chuyển mạng trên iPhone và Android thật.
+*(Giữ nguyên `tasks/plan.md`, `tasks/todo.md`.)*
 
 ## Overview
 Đóng gói và tối ưu **Bandit Beasts** thành ứng dụng native hoàn chỉnh cho **cả Android (Play Store + Solana Mobile Seeker dApp Store) và iOS (TestFlight / App Store)** trên nền **Capacitor 8** (đã có sẵn `@capacitor/android` trong `apps/web`), đạt hiệu năng ổn định **60 FPS**, tải nhanh, không nóng máy, không bị iOS WKWebView Jetsam kill RAM, và hỗ trợ kết nối ví Solana native (MWA / Deep Link) + rung phản hồi (Haptics).
@@ -35,7 +35,7 @@ Phase M1: Mobile Performance & Memory Optimization (WebGL2 + Lazy Assets + Compr
     └──► Phase M4: Android APK/AAB + iOS IPA Build, Profiling & Store Readiness
 ```
 
-## Task List Summary (Chi tiết trong `tasks/todo-mobile-native.md`)
+## Các mốc triển khai và kiểm thử
 
 ### Phase M1: Mobile 60 FPS & Memory Optimization
 - [ ] Task M1.1: Mobile Graphics Preset & GPU Pipeline (`basePR <= 1.5`, tắt post-processing bloom mặc định trên mobile, shadow `512`/blob shadow, `powerPreference: "high-performance"`)

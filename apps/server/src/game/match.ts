@@ -202,6 +202,7 @@ export class Match {
   /** index.ts gắn vào: tạo trận mới trong cùng phòng sau khi vote map */
   onRematch?: (map: MapId) => void;
   private voteTimer?: NodeJS.Timeout;
+  private vacantTimer?: NodeJS.Timeout;
 
   get locked() { return !!this.passHash; }
   setPassword(pw: string | null | undefined) {
@@ -442,7 +443,7 @@ export class Match {
         this.spectatorBin.delete(id);
         this.crowd.leave(id);
         this.psBench = this.psBench.filter((b) => b.id !== id);
-        if (this.humans().length === 0 && this.spectators.size === 0) this.destroy();
+        this.cleanupIfVacant();
       }
       return;
     }
@@ -458,8 +459,22 @@ export class Match {
       this.sweepHitAt.delete(id); this.foamHeld.delete(id); this.holders.delete(id); // S3: dọn trạng thái theo id
     }
     if (this.hostId === id) this.hostId = this.humans()[0]?.id ?? "";
-    if (this.humans().length === 0 && this.spectators.size === 0) return this.destroy();
-    this.broadcastLobby();
+    if (!this.cleanupIfVacant()) this.broadcastLobby();
+  }
+
+  cleanupIfVacant() {
+    if (this.humans().length || this.spectators.size) return false;
+    let keepUntil = 0;
+    if (this.state === "playing") {
+      for (const p of this.players.values()) {
+        if (p.bot && p.resumeToken) keepUntil = Math.max(keepUntil, p.resumeUntil ?? 0);
+      }
+    }
+    clearTimeout(this.vacantTimer);
+    const left = keepUntil - Date.now();
+    if (left > 0) this.vacantTimer = setTimeout(() => this.cleanupIfVacant(), left);
+    else this.destroy();
+    return true;
   }
 
   broadcastLobby() {
@@ -536,6 +551,9 @@ export class Match {
       p.name = p.name.replace(/ \(bot\)$/, "");
       p.send = send; p.sendBin = sendBin;
       p.resumeUntil = undefined;
+      clearTimeout(this.vacantTimer);
+      this.vacantTimer = undefined;
+      if (!this.hostId) this.hostId = p.id;
       p.input = { ...EMPTY_INPUT }; p.inQ = [];
       this.rosterSent.delete(p.id);
       return p;
@@ -666,6 +684,8 @@ export class Match {
   }
 
   destroy() {
+    clearTimeout(this.vacantTimer);
+    this.vacantTimer = undefined;
     if (this.loop) clearInterval(this.loop);
     this.loop = undefined;
     if (this.voteTimer) clearTimeout(this.voteTimer);
