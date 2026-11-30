@@ -10,6 +10,7 @@ varying vec3 vWP;
 const FRAG_FN = /* glsl */ `
 varying vec3 vWP;
 uniform float uTime;
+uniform float uWetness;
 float h21(vec2 p){ uvec2 q = uvec2(ivec2(floor(p))); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; n *= 3266489917u; n ^= n >> 16u; return float(n) / 4294967295.0; }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
 float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
@@ -80,17 +81,19 @@ vec3 groundTint(vec3 base, vec3 wp){
 }
 `;
 
-/** Đồng hồ dùng chung cho mọi mặt đất (scene cập nhật mỗi khung) */
+/** Đồng hồ & độ ẩm dùng chung cho mọi mặt đất (scene cập nhật mỗi khung) */
 export const groundTime = { value: 0 };
+export const groundWetness = { value: 0 };
 export function groundMaterial(color: string | number, style: GroundStyle, gradientMap: THREE.Texture) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap });
   m.customProgramCacheKey = () => `ground${IDS[style]}`; // cùng kiểu → dùng chung 1 shader program
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = groundTime;
+    sh.uniforms.uWetness = groundWetness;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}`).replace("#include <begin_vertex>", `#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>\n#define GSTYLE ${IDS[style]}\n${FRAG_FN}`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 nw = normalize(cross(dFdx(vWP), dFdy(vWP))); float top = step(0.85, abs(nw.y)); diffuseColor.rgb = mix(diffuseColor.rgb, groundTint(diffuseColor.rgb, vWP), top); }`);
+      .replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 nw = normalize(cross(dFdx(vWP), dFdy(vWP))); float top = step(0.85, abs(nw.y)); vec3 gt = groundTint(diffuseColor.rgb, vWP); if (uWetness > 0.01) { float puddle = smoothstep(0.42, 0.72, fbm(vWP.xz * 0.14)) * uWetness; gt *= mix(1.0, 0.68, puddle * 0.85); gt += vec3(0.05, 0.08, 0.11) * puddle * (0.6 + 0.4 * sin(uTime * 1.4 + vWP.x * 0.6)); } diffuseColor.rgb = mix(diffuseColor.rgb, gt, top); }`);
   };
   return m;
 }

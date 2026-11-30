@@ -129,12 +129,42 @@ export function makeWater(baseColor: string, q: WaterQuality): WaterHandle {
 
 // ---------------------------------------------------------------- hậu kỳ
 const GRADE = {
-  uniforms: { tDiffuse: { value: null as THREE.Texture | null }, uVig: { value: 0.32 }, uSat: { value: 1.1 }, uCon: { value: 1.05 }, uOn: { value: 1 } },
+  uniforms: {
+    tDiffuse: { value: null as THREE.Texture | null },
+    uVig: { value: 0.32 }, uSat: { value: 1.1 }, uCon: { value: 1.05 }, uOn: { value: 1 },
+    uSunScreen: { value: new THREE.Vector2(0.8, 0.85) },
+    uGodRay: { value: 0 },
+    uRayColor: { value: new THREE.Color("#fff0cf") },
+    uAtmosTint: { value: new THREE.Color("#d8e6f2") },
+    uAtmosAmt: { value: 0 },
+  },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; uniform float uCon; uniform float uOn; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; uniform float uCon; uniform float uOn;
+    uniform vec2 uSunScreen; uniform float uGodRay; uniform vec3 uRayColor; uniform vec3 uAtmosTint; uniform float uAtmosAmt;
+    varying vec2 vUv;
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
+      if (uGodRay > 0.005) {
+        // Screen-space crepuscular volumetric sun shafts toward projected sun
+        vec2 delta = (vUv - uSunScreen) * 0.068;
+        vec2 suv = vUv;
+        float decay = 1.0;
+        float rays = 0.0;
+        for (int i = 0; i < 10; i++) {
+          suv -= delta;
+          vec3 s = texture2D(tDiffuse, clamp(suv, 0.002, 0.998)).rgb;
+          float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
+          rays += smoothstep(0.62, 1.05, lum) * decay;
+          decay *= 0.88;
+        }
+        c.rgb += uRayColor * (rays * 0.095) * uGodRay;
+      }
+      if (uAtmosAmt > 0.005) {
+        // Soft atmospheric weather haze veil (stronger toward horizon/upper frame)
+        float hazeGrad = smoothstep(0.05, 0.85, vUv.y);
+        c.rgb = mix(c.rgb, uAtmosTint, uAtmosAmt * (0.45 + 0.55 * hazeGrad));
+      }
       if (uOn > 0.5) {
         float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
         c.rgb = mix(vec3(l), c.rgb, uSat);
@@ -192,10 +222,24 @@ export class PostFx {
     this.motion.enabled = this.motionOn;
   }
   setSize(w: number, h: number, pr: number) { this.composer.setPixelRatio(pr); this.composer.setSize(w, h); }
-  set(bloom: boolean, grade: boolean) {
+  set(bloom: boolean, grade: boolean, tier = 1) {
     this.bloomOn = bloom; this.gradeOn = grade;
     this.bloom.enabled = bloom; this.grade.enabled = grade;
-    (this.grade.uniforms as typeof GRADE.uniforms).uOn.value = grade ? 1 : 0;
+    this.bloom.strength = tier >= 3 ? 0.48 : tier >= 2 ? 0.38 : 0.28;
+    this.bloom.radius = tier >= 3 ? 0.62 : 0.5;
+    const gu = this.grade.uniforms as typeof GRADE.uniforms;
+    gu.uOn.value = grade ? 1 : 0;
+    gu.uSat.value = tier >= 3 ? 1.14 : tier >= 2 ? 1.1 : 1.05;
+    gu.uCon.value = tier >= 3 ? 1.07 : tier >= 2 ? 1.05 : 1.02;
+    gu.uVig.value = tier >= 3 ? 0.34 : 0.28;
+  }
+  setAtmos(sunScreenX: number, sunScreenY: number, godRay: number, rayColor: THREE.Color, atmosTint: THREE.Color, atmosAmt: number) {
+    const gu = this.grade.uniforms as typeof GRADE.uniforms;
+    gu.uSunScreen.value.set(sunScreenX, sunScreenY);
+    gu.uGodRay.value = godRay;
+    gu.uRayColor.value.copy(rayColor);
+    gu.uAtmosTint.value.copy(atmosTint);
+    gu.uAtmosAmt.value = atmosAmt;
   }
   render() { this.composer.render(); }
 }

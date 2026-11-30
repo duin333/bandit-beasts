@@ -148,6 +148,36 @@ export function finishRigPose(inst: ModelInstance, lean: number, headPitch: numb
   }
 }
 
+const dazeQuat = new THREE.Quaternion();
+const dazeEuler = new THREE.Euler(0, 0, 0, "YXZ");
+/** Apply procedural active-daze & directional get-up pose onto a glTF rig (C2/C4). */
+export function applyDazeRigPose(
+  inst: ModelInstance,
+  pose: { blend: number; spinePitch: number; spineRoll: number; headPitch: number; headRoll: number; armRPitch: number; armLPitch: number; armOut: number },
+) {
+  const rig = inst.rig;
+  if (!rig || pose.blend <= 0.001) return;
+  const w = clamp(pose.blend, 0, 1);
+  dazeEuler.set(clamp(pose.spinePitch, -1.35, 1.35), 0, clamp(pose.spineRoll, -0.85, 0.85), "YXZ");
+  dazeQuat.setFromEuler(dazeEuler);
+  rig.spine.quaternion.slerp(dazeQuat, w);
+
+  dazeEuler.set(clamp(pose.headPitch, -0.95, 0.95), 0, clamp(pose.headRoll, -0.75, 0.75), "YXZ");
+  dazeQuat.setFromEuler(dazeEuler);
+  rig.head.quaternion.slerp(dazeQuat, w);
+
+  if (rig.shoulders[0]) {
+    dazeEuler.set(clamp(pose.armRPitch, -2.2, 1.2), 0, clamp(-pose.armOut, -1.4, 1.4), "YXZ");
+    dazeQuat.setFromEuler(dazeEuler);
+    rig.shoulders[0].quaternion.slerp(dazeQuat, w);
+  }
+  if (rig.shoulders[1]) {
+    dazeEuler.set(clamp(pose.armLPitch, -2.2, 1.2), 0, clamp(pose.armOut, -1.4, 1.4), "YXZ");
+    dazeQuat.setFromEuler(dazeEuler);
+    rig.shoulders[1].quaternion.slerp(dazeQuat, w);
+  }
+}
+
 export function playAnim(inst: ModelInstance, key: "idle" | "run" | "daze") {
   if (inst.current === key) return;
   const next = inst.actions[key] ?? inst.actions.idle;

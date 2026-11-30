@@ -5,7 +5,7 @@ import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type Frame
 import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx } from "./audio";
-import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
+import { groundMaterial, groundTime, groundWetness, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
@@ -13,8 +13,11 @@ import { animalParts, heads, props, loadSky, mapModels, loadMapModels, loadChaos
 import { isMobilePlatform, onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { haptic } from "../services/mobile";
 import { tr } from "../i18n/i18n";
-import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
-import { finishRigPose, hasModel, instantiate, playAnim, playClip, playSpeciesAttack, type ModelInstance } from "./models";
+import { addRim, Ambient, PostFx, rimU } from "./fx";
+import { ArenaEnvironment, environmentTier, environmentWeather, usesAtmosphere } from "./environment";
+import { ArenaWater } from "./water";
+import { applyDazeRigPose, finishRigPose, hasModel, instantiate, playAnim, playClip, playSpeciesAttack, type ModelInstance } from "./models";
+import { createDazeAnimState, stepDazeAnim } from "./daze-anim";
 import { ANIMAL_ATTACK } from "@bb/shared";
 import { ARM, HEAD_Y } from "./rigconst";
 import { HIT_STOP_MS, SlowMotionClock, smoothDamp, type DampedValue } from "./game-feel";
@@ -48,29 +51,71 @@ export class GameScene {
   xray = false; // S07 Giác Quan Thú
   private snaps: { at: number; s: Snapshot }[] = [];
   private water: THREE.Mesh | null = null;
-  private waterH: WaterHandle | null = null;
+  private waterH: ArenaWater | null = null;
+  private readonly environment: ArenaEnvironment;
+  private environmentTime = 0;
+  reviewClock?: number;
   private waterColor = "#3a8fd0";
   /** Dựng/đổi mặt biển theo chất lượng nước trong Cài đặt */
+  private get mapNight() { return this.night || this.mapDef.sky === "night"; }
+  private get waterTier() {
+    return settings.thermal || settings.water === "simple" ? 0
+      : settings.water === "standard" ? 1 : Math.max(2, environmentTier(settings));
+  }
+
   private buildWater() {
+    this.waterH?.dispose();
     if (this.water) { this.mapGroup.remove(this.water); this.water.geometry.dispose(); (this.water.material as THREE.Material).dispose(); this.water = null; this.waterH = null; }
     if (this.mapDef.below !== "water" || !this.waterColor) return;
-    if (settings.water === "simple") {
-      this.water = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshToonMaterial({ color: this.waterColor, gradientMap: GRAD, transparent: true, opacity: 0.92 }));
-      this.water.rotation.x = -Math.PI / 2; this.water.position.y = -3;
-    } else { this.waterH = makeWater(this.waterColor, settings.water); this.water = this.waterH.mesh; }
+    this.waterH = new ArenaWater(this.waterColor, this.waterTier);
+    this.water = this.waterH.mesh;
+    this.water.position.y = this.arenaStates.find(s => s.kind === "tide_submerge")?.waterY ??
+      this.mapDef.mechanics?.find(s => s.kind === "tide_submerge")?.baseY ?? -3;
     this.mapGroup.add(this.water);
   }
   private post: PostFx | null = null;
   private ambient: Ambient | null = null;
-  private lastWaterQ = "";
-  private tickWater(time: number) {
-    if (this.waterH) this.waterH.update(time, (this.scene.fog as THREE.FogExp2).color, this.night, this.sun.position);
-  }
+  private lastWaterQ = -1;
   /** Render 1 khung: qua hậu kỳ (bloom/chỉnh màu) nếu bật, ngược lại vẽ thẳng. Cập nhật bụi/nước. */
   private renderFrame(time = performance.now() / 1000) {
     skinTimeU.value = time;
-    this.tickWater(time);
-    if (this.ambient) { this.ambient.visible = settings.ambient; if (settings.ambient) this.ambient.update(time, this.camera.position, this.night); }
+    const outdoor = this.mapGroup.visible;
+    const sky = outdoor && usesAtmosphere(this.mapDef);
+    const tier = environmentTier(settings);
+    const skyTier = settings.dynamicRes && this.curPR + 0.01 < this.basePR * 0.78 ? Math.min(tier, 1) : tier;
+    const tide = this.arenaStates.find(s => s.kind === "tide_submerge");
+    const weather = environmentWeather(this.mapDef, tide?.phase === "active", this.activeEvents.has("fog") || this.activeEvents.has("ice_floor"));
+    const clock = this.reviewClock ?? this.environmentTime;
+    groundWetness.value = outdoor && !weather.snow && tier > 0 ? weather.amount : 0;
+    if (sky) this.sun.position.copy(this.sun.target.position).addScaledVector(this.environment.direction, 64);
+    if (outdoor && this.scene.fog instanceof THREE.FogExp2) {
+      const baseFog = 0.008;
+      const weatherFog = weather.amount > 0 ? (weather.snow ? 0.009 : 0.0065) * weather.amount : 0;
+      this.scene.fog.density = (baseFog + weatherFog) * settings.viewDist;
+    }
+    this.environment.draw(this.renderer, this.camera, skyTier, clock, sky, weather, settings.reduceMotion);
+    if (this.post) {
+      if (sky && tier >= 2 && !settings.reduceMotion) {
+        _v1.copy(this.camera.position).addScaledVector(this.environment.direction, 120).project(this.camera);
+        const inFront = _v1.z < 1;
+        const sx = _v1.x * 0.5 + 0.5, sy = _v1.y * 0.5 + 0.5;
+        const sunFacing = inFront ? Math.max(0, 1 - Math.hypot(sx - 0.5, sy - 0.5) * 0.7) : 0;
+        const godRay = this.mapNight ? 0 : (tier === 3 ? 0.65 : 0.42) * sunFacing * (0.6 + weather.amount * 0.6);
+        const atmosAmt = weather.amount > 0 ? (weather.snow ? 0.18 : 0.14) * weather.amount : 0.03;
+        this.post.setAtmos(sx, sy, godRay, this.environment.light, this.environment.horizon, atmosAmt);
+      } else {
+        this.post.setAtmos(0.5, 0.85, 0, this.environment.light, this.environment.horizon, 0);
+      }
+    }
+    if (this.waterH && outdoor) {
+      this.waterH.update(clock, (this.scene.fog as THREE.FogExp2).color, this.sun.color, this.environment.direction, this.mapNight,
+        weather.snow ? 0 : weather.amount, !!this.mapDef.mechanics?.some(m => m.kind === "tide_submerge"));
+      this.waterH.capture(this.renderer, this.scene, this.camera);
+    }
+    if (this.ambient) {
+      this.ambient.visible = settings.ambient && !settings.reduceMotion && !(outdoor && weather.amount > 0);
+      if (this.ambient.visible) this.ambient.update(time, this.camera.position, this.mapNight);
+    }
     const gl = this.renderer.getContext() as WebGL2RenderingContext, tm = this.timer;
     // đo GPU bằng EXT_disjoint_timer_query khi trình duyệt cho phép; kết quả của khung trước đọc ở khung sau (không chặn)
     if (tm && this.gpuQ) { if (gl.getQueryParameter(this.gpuQ, gl.QUERY_RESULT_AVAILABLE) && !gl.getParameter(tm.GPU_DISJOINT_EXT)) { this.gpuMs += ((gl.getQueryParameter(this.gpuQ, gl.QUERY_RESULT) as number) / 1e6 - this.gpuMs) * 0.1; gl.deleteQuery(this.gpuQ); this.gpuQ = null; } }
@@ -134,7 +179,7 @@ export class GameScene {
     canvas.addEventListener("webglcontextrestored", () => {
       this.ctxLost = false;
       this.renderer.shadowMap.needsUpdate = true; this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
-      this.resize(); this.mbInit = false; this.camInit = false;
+      this.waterH?.invalidate(); this.resize(); this.mbInit = false; this.camInit = false;
       document.dispatchEvent(new CustomEvent("bb:ctx", { detail: "restored" }));
     });
     this.timer = this.renderer.getContext().getExtension("EXT_disjoint_timer_query_webgl2") as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
@@ -166,6 +211,7 @@ export class GameScene {
     this.basePR = Math.min(devicePixelRatio, coarse ? 1.25 : 2);
     this.curPR = this.basePR;
 
+    this.environment = new ArenaEnvironment(this.scene);
     this.post = new PostFx(this.renderer, this.scene, this.camera);
     this.ambient = new Ambient(this.scene);
     this.applyQuality();
@@ -312,6 +358,7 @@ export class GameScene {
     this.camBoxes = def.boxes.filter((b) => !b.ghost && b.size[1] > 0.6).map((b) => ({
       x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2, y0: b.pos[1] - b.size[1] / 2, y1: b.pos[1] + b.size[1] / 2, z0: b.pos[2] - b.size[2] / 2, z1: b.pos[2] + b.size[2] / 2,
     }));
+    this.waterH?.dispose();
     this.scene.remove(this.mapGroup);
     disposeTree(this.mapGroup);
     this.mapGroup = new THREE.Group();
@@ -328,10 +375,10 @@ export class GameScene {
     const g = this.mapGroup;
     this.scene.background = new THREE.Color(def.theme.sky);
     (this.scene.fog as THREE.FogExp2).color.set(def.theme.fog);
-    if (def.sky !== "none") void loadSky(this.night && def.sky !== "space" && def.sky !== "alien" ? "night" : def.sky).then((t) => { if (t && this.mapDef === def) this.scene.background = t; });
+    if (!usesAtmosphere(def) && def.sky !== "none") void loadSky(def.sky).then((t) => { if (t && this.mapDef === def && !this.night && this.mapGroup.visible) this.scene.background = t; });
     if (def.below === "water" && def.theme.water) {
-      this.waterColor = def.theme.water; this.lastWaterQ = settings.water; this.buildWater();
-    } else if (def.below === "clouds") {
+      this.waterColor = def.theme.water; this.lastWaterQ = this.waterTier; this.buildWater();
+    } else if (def.below === "clouds" && !usesAtmosphere(def)) {
       const cloudM = toon("#ffffff");
       const geos: THREE.BufferGeometry[] = [];
       for (let i = 0; i < 90; i++) {
@@ -344,7 +391,7 @@ export class GameScene {
       const merged = mergeGeometries(geos, false);
       geos.forEach((cg) => cg.dispose());
       if (merged) g.add(new THREE.Mesh(merged, cloudM));
-    } else {
+    } else if (def.below !== "clouds") {
       // "void" / "floor": mặt phẳng tối rất xa bên dưới để không thấy hố đen vô tận
       const f = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ color: def.theme.water ?? def.theme.fog }));
       f.rotation.x = -Math.PI / 2; f.position.y = def.below === "floor" ? -6.5 : -30;
@@ -597,7 +644,9 @@ export class GameScene {
   }
 
   private animateMap(time: number, matchT: number) {
+    this.environmentTime = matchT;
     for (const mv of this.moverViews) { const [x, y, z] = moverPos(mv.def, matchT); mv.obj.position.set(x, y, z); }
+    if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
     for (const sc of this.scrollers) {
       sc.tex.offset.y = -((time * (sc.dz || 0.9)) % 1);
       if (sc.dx) sc.tex.offset.x = (time * sc.dx) % 1;
@@ -915,7 +964,6 @@ export class GameScene {
 
   // ---- Cảnh menu riêng: đêm cảng, két vàng, tên trộm vác rương bị đuổi, kẻ choáng, kẻ đang cướp két ----
   private stage: { g: THREE.Group; thief: AnimalView; chaser: AnimalView; dazed: AnimalView; raider: AnimalView; coins: THREE.Mesh[]; held: Partial<Record<"thief" | "chaser" | "dazed" | "raider", THREE.Object3D>>; saved: { bg: THREE.Color | THREE.Texture | null; fogD: number; fogC: THREE.Color; hemi: number; sun: number } } | null = null;
-  private stageSea: WaterHandle | null = null;
   /** Dữ liệu nền menu (mặc định + bản chỉnh từ /assets/menu.json) */
   menu: MenuData = DEFAULT_MENU();
   stageEdit = false;
@@ -1717,9 +1765,16 @@ export class GameScene {
   }
 
   /** Biến thể đêm: ánh trăng, trời sao, đèn màu quanh két */
-  setNight(on: boolean) { this.night = on; this.applyNight(); if (this.mapDef.sky !== "none" && this.mapDef.sky !== "space" && this.mapDef.sky !== "alien") void loadSky(on ? "night" : this.mapDef.sky).then((t) => { if (t && this.night === on) this.scene.background = t; }); }
+  setNight(on: boolean) {
+    this.night = on;
+    this.applyNight();
+    const def = this.mapDef;
+    if (!on && !usesAtmosphere(def) && def.sky !== "none") void loadSky(def.sky).then(t => {
+      if (t && !this.night && this.mapDef === def && this.mapGroup.visible) this.scene.background = t;
+    });
+  }
   private applyNightEmissives() {
-    const on = this.night;
+    const on = this.mapNight;
     this.mapGroup.traverse((c) => {
       const m = c as THREE.Mesh;
       if (!m.isMesh || !m.material) return;
@@ -1731,15 +1786,17 @@ export class GameScene {
     });
   }
   private applyNight() {
-    const n = this.night, def = this.mapDef;
+    const n = this.mapNight, def = this.mapDef;
+    this.environment.configure(def, n);
     this.hemi.intensity = n ? 0.45 : 1.15;
     this.hemi.color.set(n ? "#8fa4ff" : "#fff4e6");
     this.hemi.groundColor.set(n ? "#1e2442" : "#a69e94");
     this.sun.intensity = n ? 0.8 : 2.3;
-    this.sun.color.set(n ? "#a9bcff" : "#fff2de");
+    this.sun.color.copy(this.environment.light);
     this.rim.intensity = n ? 0.3 : 0.7;
     this.rim.color.set(n ? "#6880cc" : "#dbe8ff");
     (this.scene.fog as THREE.FogExp2).color.set(n ? "#0a0f2a" : def.theme.fog);
+    if (usesAtmosphere(def)) this.scene.background = this.environment.horizon.clone();
     if (def.sky === "none" || (n && (def.sky === "space" || def.sky === "alien"))) {
       this.scene.background = new THREE.Color(n ? "#0a0f2a" : def.theme.sky);
     }
@@ -1765,7 +1822,7 @@ export class GameScene {
     if (this.activeEvents.has("ice_floor")) fog.color.set("#bae6fd");
     else if (this.activeEvents.has("low_grav")) fog.color.set("#3b2a66");
     else if (this.activeEvents.has("mega_knockback")) fog.color.set("#7c2d12");
-    else fog.color.set(this.night ? "#0a0f2a" : this.mapDef.theme.fog);
+    else fog.color.set(this.mapNight ? "#15213a" : this.mapDef.theme.fog);
   }
 
   /** Nội suy giữa 2 snapshot quanh thời điểm (now - 100ms) */
@@ -1811,7 +1868,7 @@ export class GameScene {
     const useSlowMotion = !settings.reduceMotion && !this.orbit;
     const visualNow = useSlowMotion ? this.slowMotion.at(now) : now;
     const visualDt = useSlowMotion ? (visualNow - this.slowMotion.at(now - dt * 1000)) / 1000 : dt;
-    const time = visualNow / 1000;
+    const time = this.reviewClock ?? visualNow / 1000;
     groundTime.value = time;
     skinTimeU.value = time;
     if (this.orbit && this.room && !this.viewerHook) {
@@ -2069,8 +2126,8 @@ export class GameScene {
     rimU.value = settings.rim ? 1 : 0;
     this.vfx?.setScale(settings.particles);
     this.camera.fov = settings.fov;
-    this.post?.set(settings.bloom, settings.grading);
-    if (this.mapDef && this.lastWaterQ !== settings.water) { this.lastWaterQ = settings.water; this.buildWater(); }
+    this.post?.set(settings.bloom && !settings.reduceMotion, settings.grading, environmentTier(settings));
+    if (this.mapDef && this.lastWaterQ !== this.waterTier) { this.lastWaterQ = this.waterTier; this.buildWater(); }
     this.resize();
   }
 
@@ -2209,11 +2266,16 @@ export class GameScene {
 
   /** Ragdoll Rapier: bật khi choáng (nếu còn chỗ), tắt dần khi hết choáng. Pose được ghi đè sau animateBody trong stepRag(). */
   private ragLife(v: AnimalView, b: PlayerSnap) {
-    if (!ragdollReady() || v.model || !this.ragOn) return;
-    if (b.dazed && !v.rag && ragdollSlotsFree() > 0 && v.root.visible) {
+    if (!ragdollReady() || v.model || !this.ragOn || settings.reduceMotion) return;
+    if (b.dazed && !v.rag && !v.dazeAnim?.outlierFallback && ragdollSlotsFree() > 0 && v.root.visible) {
       v.rag = new Ragdoll(v.root, { torso: v.torso, head: v.head, armR: v.armR, armL: v.armL, footR: v.feet[0], footL: v.feet[1] }, _v8.copy(v.vel).clampLength(0, 12));
       this.ragList.push(v.rag);
-    } else if (!b.dazed && v.rag && !v.rag.ending) v.rag.ending = true;
+    } else if (!b.dazed && v.rag && !v.rag.ending) {
+      v.rag.ending = true;
+    }
+    if (v.rag && v.dazeAnim) {
+      if (v.rag.outlierFallback) v.dazeAnim.outlierFallback = true;
+    }
   }
   private stepRag(dt: number) {
     if (!this.ragList.length) return;
@@ -2265,15 +2327,25 @@ export class GameScene {
     v.phase += dt * (4 + speed * 2.2) * (speed > 0.5 && grounded ? 1 : 0);
     const swing = Math.sin(v.phase) * Math.min(1, speed / 5);
     const dazed = b.dazed;
+    const dazeState = (v.dazeAnim ??= createDazeAnimState());
+    const localVelX = v.vel.dot(right);
+    const localVelZ = v.vel.dot(fwd);
+    const dazePose = stepDazeAnim(dazeState, dazed, dt, localVelX, localVelZ, {
+      reduceMotion: settings.reduceMotion,
+      ragdollOutlier: !!v.rag?.outlierFallback,
+      torsoFrontDotUp: v.rag && !v.rag.dead ? v.rag.torsoFrontDotUp() : undefined,
+    });
+    if (v.rag) v.rag.driveGain = dazePose.ragdollDrive;
+    const dazeVisual = dazePose.blend > 0.001;
     const [kk, cc] = dazed ? [18, 1.8] : [160, 14];
     const sp = v.sp;
     const wob = dazed ? Math.sin(time * 7) * 0.4 : 0;
-    stepSpring(sp.armR, b.hang ? -2.9 : b.grabbing ? -1.4 : b.punching ? -1.55 : swing * 0.9 - aF * 0.012 + wob, kk, cc, dt);
-    stepSpring(sp.armL, b.hang ? -2.9 : b.grabbing ? -1.4 : -swing * 0.9 - aF * 0.012 - wob, kk, cc, dt);
-    stepSpring(sp.armOut, dazed ? 1.2 : b.carry > 80 ? 0.3 : 0.05 + Math.abs(aR) * 0.005, kk, cc, dt);
-    stepSpring(sp.head, dazed ? 0.5 + wob * 0.5 : -aF * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
-    stepSpring(sp.headSide, dazed ? Math.sin(time * 3) * 0.5 : THREE.MathUtils.clamp(aR * 0.006, -0.15, 0.15), dazed ? 25 : 120, dazed ? 2 : 12, dt);
-    stepSpring(sp.lean, dazed ? 0 : THREE.MathUtils.clamp(speed * 0.03 + aF * 0.004, -0.25, 0.3), 90, 12, dt);
+    stepSpring(sp.armR, dazeVisual ? dazePose.armRPitch : b.hang ? -2.9 : b.grabbing ? -1.4 : b.punching ? -1.55 : swing * 0.9 - aF * 0.012 + wob, kk, cc, dt);
+    stepSpring(sp.armL, dazeVisual ? dazePose.armLPitch : b.hang ? -2.9 : b.grabbing ? -1.4 : -swing * 0.9 - aF * 0.012 - wob, kk, cc, dt);
+    stepSpring(sp.armOut, dazeVisual ? dazePose.armOut : b.carry > 80 ? 0.3 : 0.05 + Math.abs(aR) * 0.005, kk, cc, dt);
+    stepSpring(sp.head, dazeVisual ? dazePose.headPitch : -aF * 0.006, dazed ? 25 : 120, dazed ? 2 : 12, dt);
+    stepSpring(sp.headSide, dazeVisual ? dazePose.headRoll : THREE.MathUtils.clamp(aR * 0.006, -0.15, 0.15), dazed ? 25 : 120, dazed ? 2 : 12, dt);
+    stepSpring(sp.lean, dazeVisual ? dazePose.spinePitch : THREE.MathUtils.clamp(speed * 0.03 + aF * 0.004, -0.25, 0.3), dazed ? 45 : 90, dazed ? 6 : 12, dt);
 
     v.armR.rotation.x = sp.armR.x;
     v.armL.rotation.x = sp.armL.x;
@@ -2283,6 +2355,7 @@ export class GameScene {
     v.head.rotation.x = sp.head.x;
     v.head.rotation.z = sp.headSide.x;
     v.body.rotation.x = sp.lean.x;
+    v.body.rotation.z = dazeVisual ? dazePose.spineRoll * dazePose.blend : 0;
     if (v.tail) { // đuôi: vẫy theo nhịp chạy, bị quán tính kéo ngược gia tốc, rũ khi choáng
       v.tail.rotation.y = dazed ? Math.sin(time * 2) * 0.15 : Math.sin(v.phase * 0.5 + time * 2) * (0.12 + Math.min(0.35, speed * 0.05)) + aR * 0.004;
       v.tail.rotation.x = dazed ? 0.35 : THREE.MathUtils.clamp(aF * 0.004, -0.25, 0.25);
@@ -2292,13 +2365,24 @@ export class GameScene {
     v.feet[0].position.y = -0.9 + Math.max(0, Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
     v.feet[1].position.y = -0.9 + Math.max(0, -Math.sin(v.phase)) * 0.12 * Math.min(1, speed / 3);
     this.applyClip(v, b, speed, grounded, dazed, dt);
+    if (dazeVisual) {
+      // Procedural daze/get-up slump keeps blocky fallback visibly dazed even without Rapier ragdoll
+      v.torso.position.y += dazePose.rootDropY * dazePose.blend;
+      v.torso.rotation.x += dazePose.spinePitch * dazePose.blend * 0.55;
+      v.torso.rotation.z += dazePose.spineRoll * dazePose.blend * 0.55;
+    }
     if (v.model) {
       v.model.mixer?.update(dt);
       if (v.model.byClip && v.model.current) {
         const motion = settings.reduceMotion ? 0 : 1;
         finishRigPose(v.model, sp.lean.x * 0.3 * motion, sp.head.x * 0.22 * motion, sp.headSide.x * 0.28 * motion);
+        if (dazeVisual) applyDazeRigPose(v.model, dazePose);
       }
-      if (!v.model.byClip) { playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle"); v.model.root.rotation.x = sp.lean.x; }
+      if (!v.model.byClip) {
+        playAnim(v.model, dazed ? "daze" : speed > 1 ? "run" : "idle");
+        v.model.root.rotation.x = dazeVisual ? dazePose.spinePitch * dazePose.blend : sp.lean.x;
+        v.model.root.rotation.z = dazeVisual ? dazePose.spineRoll * dazePose.blend : 0;
+      }
     }
   }
 

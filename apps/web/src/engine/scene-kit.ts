@@ -9,6 +9,7 @@ import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
+import type { DazeAnimState } from "./daze-anim";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
 import { animalParts, heads, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture, chaosModels, loadChaosModel, type ChaosModel } from "./assets";
 import type { WeaponKind } from "@bb/shared";
@@ -242,6 +243,7 @@ export interface AnimalView {
   weapons: Record<string, THREE.Object3D>;
   torso: THREE.Group;
   rag?: Ragdoll;
+  dazeAnim?: DazeAnimState;
   clip: { force?: ClipName; name: ClipName; t: number; fromPose: ClipPose; fade: number; punchPrev: boolean; punchAlt: boolean; divePrev: boolean; airT: number; groundT: number };
   pose: ClipPose;
   tgt: ClipPose;

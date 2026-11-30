@@ -108,6 +108,36 @@ export class Match {
     this.fx.push({ k, p, id, v, by, ...(wk ? { wk } : {}), ...(yaw !== undefined ? { yaw: +yaw.toFixed(2) } : {}), ...(slowmo ? { slowmo: true } : {}) });
   }
   stats = { selfFalls: 0, steals: 0, dazes: 0, deposits: 0, ringOuts: 0, punches: 0, grabs: 0, throws: 0, headHits: 0, legHits: 0 }; // telemetry
+  dazeTrace: { tick: number; time: number; playerId: string; action: string; reason: string; dazedUntil: number; stunImmuneUntil: number; by?: string; duration?: number }[] = [];
+  private recordDazeTrace(p: Player, action: string, reason: string, by?: Player, duration?: number) {
+    if (this.dazeTrace.length >= 256) this.dazeTrace.shift();
+    this.dazeTrace.push({
+      tick: Math.round(this.time * TICK_HZ),
+      time: Math.round(this.time * 1000) / 1000,
+      playerId: p.id,
+      action,
+      reason,
+      dazedUntil: Math.round(p.dazedUntil * 1000) / 1000,
+      stunImmuneUntil: Math.round(p.stunImmuneUntil * 1000) / 1000,
+      by: by?.id,
+      duration: duration !== undefined ? Math.round(duration * 1000) / 1000 : undefined,
+    });
+  }
+  private clearDaze(p: Player, reason: "end_expired" | "end_heal" | "end_ring_out" | "end_respawn" | "end_round_reset", by?: Player, liftY = false) {
+    const wasDazed = p.dazedUntil > 0;
+    p.dazedUntil = 0;
+    p.dmgLog = [];
+    if (p.body && (wasDazed || liftY)) {
+      p.body.lockRotations(true, true);
+      p.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      if (liftY) {
+        const cur = p.body.translation();
+        p.body.setTranslation({ x: cur.x, y: cur.y + 0.4, z: cur.z }, true);
+      }
+    }
+    if (wasDazed) this.recordDazeTrace(p, "end", reason, by);
+  }
   private nextCoinWave = 0;
   private nextWind = 0;
   private windDir = { x: 0, z: 0 };
@@ -694,6 +724,7 @@ export class Match {
     this.onEmpty();
   }
 
+
   private spawn(p: Player) {
     const [sx, sy, sz] = this.map.spawns[p.team];
     const slot = [...this.players.values()].filter(other => other.team === p.team).indexOf(p);
@@ -712,7 +743,8 @@ export class Match {
       p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
     }
     p.stamina = this.staminaMax(p);
-    p.dazedUntil = 0;
+    if (p.dazedUntil > 0) this.clearDaze(p, "end_respawn");
+    else p.dazedUntil = 0;
     p.launchUntil = 0;
     p.shieldUsed = false;
     p.dmgLog = [];
@@ -1014,16 +1046,14 @@ export class Match {
       this.holders.delete(p.id); // rơi khỏi map → bỏ súng xốp để súng có thể hồi lại
       p.carry = 0;
       this.releaseGrab(p, false);
+      if (p.dazedUntil > 0) this.clearDaze(p, "end_ring_out");
       p.deadUntil = this.time + PHYS.ringOutRespawn * st.respawnMul * (passive(p.animal).respawnMul ?? 1);
       body.setEnabled(false);
       return;
     }
     // Hồi từ daze
     if (p.dazedUntil > 0 && this.time >= p.dazedUntil) {
-      p.dazedUntil = 0;
-      body.lockRotations(true, true);
-      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      body.setTranslation({ x: t.x, y: t.y + 0.4, z: t.z }, true);
+      this.clearDaze(p, "end_expired", undefined, true);
       if (st.dazeCounter) {
         p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + 2.5);
         p.skillBuffUntil = Math.max(p.skillBuffUntil, this.time + 2.5);
@@ -1239,7 +1269,7 @@ export class Match {
         if (ally.team !== p.team || !ally.body || this.isDead(ally)) continue;
         if (dist2(this.pos(ally), t) > r2) continue;
         ally.stamina = this.staminaMax(ally);
-        if (ally.dazedUntil > this.time) ally.dazedUntil = this.time;
+        if (ally.dazedUntil > this.time) this.clearDaze(ally, "end_heal", p, true);
         ally.stunImmuneUntil = Math.max(ally.stunImmuneUntil, this.time + 1.2);
       }
       this.emit("shield", t, p.id);
@@ -1351,32 +1381,44 @@ export class Match {
       this.decoys.push({ id: `decoy-${to.id}-${Math.floor(this.time)}`, src: to, x: tp.x + 0.8, y: tp.y, z: tp.z + 0.8, until: this.time + 6 });
     }
     to.lastHit = { id: from.id, t: this.time };
-    to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
-    to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
-    const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
-    if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+    if (!this.isDazed(to) && this.time >= to.stunImmuneUntil) {
+      to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
+      to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
+      const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
+      if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+    }
     return true;
   }
 
   daze(p: Player, by?: Player, duration?: number) {
-    if (this.isDazed(p) || this.time < p.stunImmuneUntil) return;
+    if (this.isDazed(p)) {
+      this.recordDazeTrace(p, "blocked", "already_dazed", by, duration);
+      return;
+    }
+    if (this.time < p.stunImmuneUntil) {
+      this.recordDazeTrace(p, "blocked", "stun_immune", by, duration);
+      return;
+    }
     const bountyHit = by && by.team !== p.team && this.bountyIds.has(p.id) && p.treasure != null && this.time >= (this.bountyCd.get(p.id) ?? 0);
     const st = this.teamStats[p.team];
     if (st.dazeShield && !p.shieldUsed) {
       p.shieldUsed = true;
       p.dmgLog = [];
+      this.recordDazeTrace(p, "blocked", "daze_shield", by, duration);
       this.emit("shield", p.body!.translation(), p.id);
       if (!p.bot) p.send({ t: "toast", msg: "🛡️ Khiên Bất Khuất đã chặn 1 lần choáng!", kind: "good" });
       return;
     }
     // Vịt: đồng đội trong 8m hồi choáng nhanh 30%
     const pandaNear = [...this.players.values()].some((d) => d !== p && d.animal === "panda" && d.team === p.team && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
-    p.dazedUntil = this.time + (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1);
+    const actualDur = Math.max(0.25, (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1));
+    p.dazedUntil = this.time + actualDur;
     this.chaos.disarm(p);
     this.stats.dazes++;
     if (by && by.team !== p.team) by.mst.dazes++;
     this.emit("daze", p.body!.translation(), p.id);
     p.stunImmuneUntil = p.dazedUntil + 1.5;
+    this.recordDazeTrace(p, "apply", by ? "hit" : "hazard", by, actualDur);
     p.dmgLog = [];
     p.stealProgress = 0;
     this.releaseGrab(p, false);

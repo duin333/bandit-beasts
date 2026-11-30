@@ -1,0 +1,121 @@
+{
+  "device": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpuTimers": true,
+    "halfFloatColor": true
+  },
+  "width": 768,
+  "height": 432,
+  "faults": [],
+  "rows": [
+    {
+      "id": "cam_ranh_sub",
+      "quality": "low",
+      "firstMs": 319.6,
+      "cpuP50": 0.8,
+      "cpuP95": 2,
+      "synchronizedP50": 0.9,
+      "synchronizedP95": 2.1,
+      "gpuP50": 190.14,
+      "gpuP95": 467.01,
+      "perPassCpuMs": {
+        "sky": 0,
+        "opaque": 0,
+        "main": 0.7583333334575098,
+        "bloom": 0,
+        "grade": 0,
+        "motion": 0,
+        "output": 0
+      },
+      "draws": 10,
+      "triangles": 12548,
+      "textureCount": 4,
+      "estimatedTargetMiB": 0,
+      "actors": 0,
+      "file": "cam_ranh_sub-low.png",
+      "sha256": "2d0c5301125378e1e876be9272cb8791cd90298eaf7cde93645ceb80e712f8ba"
+    },
+    {
+      "id": "cam_ranh_sub",
+      "quality": "medium",
+      "firstMs": 424.4,
+      "cpuP50": 1.7,
+      "cpuP95": 2.2,
+      "synchronizedP50": 1.7,
+      "synchronizedP95": 2.2,
+      "gpuP50": 461.33,
+      "gpuP95": 478.69,
+      "perPassCpuMs": {
+        "sky": 0,
+        "opaque": 0,
+        "main": 1.1750000001241763,
+        "bloom": 0,
+        "grade": 0.15000000006208816,
+        "motion": 0,
+        "output": 0.11666666685293119
+      },
+      "draws": 20,
+      "triangles": 25054,
+      "textureCount": 8,
+      "estimatedTargetMiB": 7.59,
+      "actors": 0,
+      "file": "cam_ranh_sub-medium.png",
+      "sha256": "d9586e3975005504b6e0de0d8cd1b32f8c53e0f42c8c1f966a244fa093984a41"
+    },
+    {
+      "id": "cam_ranh_sub",
+      "quality": "high",
+      "firstMs": 166.8,
+      "cpuP50": 1.9,
+      "cpuP95": 2.6,
+      "synchronizedP50": 1.9,
+      "synchronizedP95": 2.8,
+      "gpuP50": 897.67,
+      "gpuP95": 1053.75,
+      "perPassCpuMs": {
+        "sky": 0,
+        "opaque": 0,
+        "main": 0.7916666663562257,
+        "bloom": 0.741666666852931,
+        "grade": 0.05833333358168601,
+        "motion": 0,
+        "output": 0.04166666728754838
+      },
+      "draws": 33,
+      "triangles": 105059,
+      "textureCount": 19,
+      "estimatedTargetMiB": 7.59,
+      "actors": 0,
+      "file": "cam_ranh_sub-high.png",
+      "sha256": "bb513ebcc66430000c08deafbac919564ade301ae480a9e2276faa37ce76eba0"
+    },
+    {
+      "id": "cam_ranh_sub",
+      "quality": "ultra",
+      "firstMs": 4,
+      "cpuP50": 1.6,
+      "cpuP95": 2.5,
+      "synchronizedP50": 1.7,
+      "synchronizedP95": 2.5,
+      "gpuP50": 1352.76,
+      "gpuP95": 2020.24,
+      "perPassCpuMs": {
+        "sky": 0,
+        "opaque": 0,
+        "main": 0.8250000004967053,
+        "bloom": 0.6666666669771075,
+        "grade": 0.049999999813735485,
+        "motion": 0,
+        "output": 0.05833333327124516
+      },
+      "draws": 33,
+      "triangles": 105059,
+      "textureCount": 19,
+      "estimatedTargetMiB": 11.87,
+      "actors": 0,
+      "file": "cam_ranh_sub-ultra.png",
+      "sha256": "37784ce55688fbdd87ee0a5a3db5f13162131eea588f1927fa4f6b44dbf8d0f8"
+    }
+  ]
+}

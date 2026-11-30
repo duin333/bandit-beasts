@@ -4,7 +4,7 @@ const SLOW = process.argv.includes("--slow");
 const LIMITS = { "drops": 900, "stress": 300, "bot-edge": 240 }; // giây; còn lại mặc định 120
 const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "polyfork", "polyfork-a3", "polyfork-a4", "foam", "stress", "db-schema", "draw-and-crates", "b1-loot-drops"];
 FAST.push("director", "stream", "stream-adapters", "stream-room", "stream-remote", "stream-handoff", "stream-policy");
-const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay"];
+const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "daze-lifecycle", "ragdoll-locomotion"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {
   const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true, env: name === "smoke" ? process.env : { ...process.env, NO_START_AUG: "1" } });
