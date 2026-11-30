@@ -1,9 +1,0 @@
-{
-  "scope": "Official Twitch EventSub over WebSocket into a local match. Only timings and counts retained.",
-  "chatOnly": true,
-  "connectedMs": 2224,
-  "status": "failed",
-  "error": "No timely Twitch vote reached the local ballot",
-  "roomDisconnected": true,
-  "latencyMs": {}
-}

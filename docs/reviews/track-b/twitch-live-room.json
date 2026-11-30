@@ -1,8 +1,0 @@
-{
-  "scope": "Official Twitch EventSub over WebSocket into a local match. Only timings and counts retained.",
-  "connectedMs": 2178,
-  "status": "failed",
-  "error": "Timed out waiting for bits",
-  "roomDisconnected": true,
-  "latencyMs": {}
-}
