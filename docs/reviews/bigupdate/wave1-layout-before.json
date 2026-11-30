@@ -1,0 +1,29 @@
+{
+  "cam_ranh_sub": {
+    "connectedM2": 496,
+    "peakDryM2": 59,
+    "spawnToCenterM": 11.4
+  },
+  "ha_long_bay": {
+    "connectedM2": 834,
+    "afterBreakM2": 804,
+    "spawnToCenterM": 14.8
+  },
+  "golden_bridge": {
+    "connectedM2": 489,
+    "spawnToCenterM": 15.1
+  },
+  "fansipan_peak": {
+    "connectedM2": 1045,
+    "spawnToCenterM": 15
+  },
+  "cai_rang_market": {
+    "connectedM2": 531,
+    "spawnToCenterM": 12.4
+  },
+  "hoi_an_lantern": {
+    "connectedM2": 1194,
+    "peakDryM2": 1158,
+    "spawnToCenterM": 14.8
+  }
+}

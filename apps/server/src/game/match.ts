@@ -6,9 +6,9 @@ import { saveCommunityMap } from "../storage/custommaps.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import {
-  mapForMode, ANIMALS, AUGMENTS, AUGMENT_CARDS_PER_ROUND, AUGMENT_MAX_ROUNDS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES,
+  mapForMode, ANIMALS, AUGMENTS, AUGMENT_CARDS_PER_ROUND, AUGMENT_MAX_ROUNDS, CHAT_MAX, EMOTES, isExtraEmote, AUGMENT_VOTE_SEC, ECON, OBJECTIVE, EVENTS, EVENT_TIMES_SEC, EVENT_VOTE_SEC, MAP_IDS, MAPS, MODES, isWave1Map,
   PHASE_TIER_ODDS, PHASE_TIMES_SEC, PHYS, STAMINA, TEAM_NAMES, TICK_HZ, SNAPSHOT_HZ,
-  derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, withMatchSweepers, resolveStats, rng, stepHorizontalVel, withAck,
+  derive, DeltaSender, encodeSnapshot, COYOTE, JUMP_BUFFER, jumpVelocity, moveSpeed, zoneEffect, moverPos, groundY, onMechanicSurface, FOAM, LEVER_RANGE, sweeperPos, sweeperDir, withMatchSweepers, resolveStats, rng, stepHorizontalVel, withAck,
   type AnimalId, type AugmentTier, type EmoteId, type RoomSettings, type Visibility, type AugmentDef, type CardView, type EventId, type FeatureProfile, type InputState,
   type Fx, type Hazard, type MapDef, type MapId, type ModeId, type Modifier, type RosterEntry, type S2C, type Snapshot, type StatKey, type Tier,
   type BoxDef,
@@ -29,6 +29,7 @@ import { chain } from "../chain/chain.js";
 import { mintBadge, nftEnabled } from "../chain/nft.js";
 import { rayVsExpandedAABB } from "./swept-sphere.js";
 import { ChaosGameplay } from "./chaos-gameplay.js";
+import { MechanicsEngine } from "./mechanics-engine.js";
 
 import { v0y, EMPTY_INPUT, HH, R, dist2, RESUME_GRACE_MS, type Vec3, type Stats, type Player, type Decoy, type HazardState, type Coin } from "./match-types.js";
 export { EMPTY_INPUT, RESUME_GRACE_MS, type Player } from "./match-types.js";
@@ -40,7 +41,39 @@ const FOAM_SHAPE = new RAPIER.Ball(FOAM_RADIUS);
 const IDENTITY_ROTATION = { x: 0, y: 0, z: 0, w: 1 };
 const STATIC_VELOCITY = { x: 0, y: 0, z: 0 };
 
+import { ModeEngine } from "./modes/mode-engine.js";
+import { readRoomMode, type RoomMode } from "./modes/room-mode.js";
+import type { MutatorId, ObjectiveEvent } from "@bb/shared";
+
 export class Match {
+  roomMode?: RoomMode;
+  lineupEndsAt?: number;
+  private lineupTimer?: NodeJS.Timeout;
+  private modeEngine?: ModeEngine;
+  mechanics?: MechanicsEngine;
+  private modeSlots: { id: string; group: number }[] = [];
+  private modeSlotById = new Map<string, number>();
+  get gameMode() { return this.roomMode?.gameMode ?? "heist_rush"; }
+  get teamFormat() { return this.roomMode?.teamFormat ?? this.mode; }
+  get mapPool() { return this.roomMode ? [...this.roomMode.mapPool] : [this.map.id]; }
+  get roundNumber() { return this.modeEngine?.roundNumber; }
+  get arenaLeverMask() { return this.leverMask; }
+  get usesModeRules() { return this.modeEngine !== undefined; }
+  hasMutator(id: MutatorId) { return this.modeEngine?.mutators.includes(id) ?? false; }
+  allied(a: Player, b: Player) { return a === b || (this.teamFormat !== "ffa" && a.team === b.team); }
+
+  onObjectiveEvent(event: ObjectiveEvent) {
+    return this.state === "playing" && (this.modeEngine?.onObjectiveEvent(event) ?? false);
+  }
+
+  private modeState() {
+    const state = this.modeEngine?.snapshot();
+    return state && { ...state, slots: this.modeSlots, ...(this.gameMode === "heist_rush" && this.mechanics ? { extractOpen: this.mechanics.gateOpen } : {}) };
+  }
+
+  private get roundTarget() { return this.modeEngine?.targetScore ?? this.target; }
+  private get roundDuration() { return this.modeEngine?.roundSeconds ?? (Number.isFinite(this.durationSec) ? this.durationSec : 0); }
+
   readonly id = randomUUID();
   state: "lobby" | "playing" | "ended" = "lobby";
   players = new Map<string, Player>();
@@ -180,8 +213,10 @@ export class Match {
     public readonly profile: FeatureProfile,
     private onEmpty: () => void,
     mapId: MapId = "harbor_sunset",
+    roomMode?: RoomMode,
   ) {
-    this.map = mapForMode(Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS.harbor_sunset, mode);
+    this.roomMode = roomMode;
+    this.map = mapForMode(Object.hasOwn(MAPS, mapId) && (!isWave1Map(mapId) || roomMode?.mapPool.includes(mapId)) ? MAPS[mapId] : MAPS.harbor_sunset, mode);
     this.vaults.length = this.teamCount;
     this.durationSec = Number(process.env.MATCH_SECONDS) || MODES[mode].durationSec;
     this.target = OBJECTIVE.winCount;
@@ -216,7 +251,7 @@ export class Match {
     return timingSafeEqual(h, this.passHash);
   }
   settings(): RoomSettings {
-    return { name: this.roomName, visibility: this.visibility, mapMode: "pick", map: this.map.id, maps: [this.map.id], mode: this.mode, bots: this.fillBots, postMatchVote: false, night: this.night, party: this.party, customMap: this.customSpec ?? undefined, durationSec: this.matchSec, donate: this.donate.on, donatePct: this.donate.pct, donateName: this.donate.showName, donateMsg: this.donate.showMsg };
+    return { name: this.roomName, visibility: this.visibility, mapMode: "pick", map: this.map.id, maps: this.mapPool, gameMode: this.gameMode, teamFormat: this.teamFormat, mapPool: this.mapPool, lineupEndsAt: this.lineupEndsAt, mode: this.mode, bots: this.fillBots, postMatchVote: false, night: this.night, party: this.party, customMap: this.customSpec ?? undefined, durationSec: this.matchSec, donate: this.donate.on, donatePct: this.donate.pct, donateName: this.donate.showName, donateMsg: this.donate.showMsg };
   }
   hostName() { return this.players.get(this.hostId)?.name ?? "—"; }
   streamerTag(): string {
@@ -234,8 +269,15 @@ export class Match {
     if (pw != null && pw !== "" && (typeof pw !== "string" || pw.length < 4 || pw.length > 20)) return "Mật khẩu 4–20 ký tự";
     if (visibility === "private" && !(pw === undefined ? this.locked : pw)) return "Phòng private cần mật khẩu 4–20 ký tự";
     // Older clients send a list. Keep one arena and accept custom maps via their validated spec.
-    const selectable = (id: MapId) => MAP_IDS.includes(id) || id === this.map.id;
-    const selected = patch.map ?? (Array.isArray(patch.maps) ? patch.maps.find(selectable) : undefined);
+    if (this.lineupEndsAt) return "Không đổi luật trong lúc chuẩn bị";
+    const hasModePatch = patch.gameMode !== undefined || patch.teamFormat !== undefined || patch.mapPool !== undefined || this.roomMode !== undefined;
+    const nextGameMode = patch.gameMode ?? this.gameMode;
+    const changingGame = nextGameMode !== this.gameMode;
+    const selectedPool = patch.mapPool ?? patch.maps ?? (patch.map ? [patch.map] : changingGame ? undefined : this.roomMode?.mapPool);
+    const nextMode = hasModePatch ? readRoomMode(nextGameMode, patch.teamFormat ?? patch.mode ?? (changingGame ? undefined : this.teamFormat), selectedPool) : undefined;
+    if (nextMode === null || (nextMode && (patch.customMap || patch.party))) return "Chế độ, đội hoặc bản đồ không hợp lệ";
+    const selectable = (id: MapId) => nextMode ? nextMode.mapPool.includes(id) : MAP_IDS.includes(id) || id === this.map.id;
+    const selected = patch.map ?? (nextMode && !selectable(this.map.id) ? nextMode.mapPool[0] : Array.isArray(patch.maps) ? patch.maps.find(selectable) : undefined);
     if ((patch.map || patch.maps) && (!selected || !selectable(selected))) return "Chọn ít nhất 1 bản đồ";
     const custom = patch.customMap == null ? null : validateCustomSpec(patch.customMap);
     if (custom && !custom.ok) return "Bản đồ không hợp lệ: " + custom.errors.slice(0, 3).join("; ");
@@ -243,6 +285,21 @@ export class Match {
     if (patch.name !== undefined) this.roomName = String(patch.name).replace(/[<>]/g, "").trim().slice(0, 24) || this.roomName;
     if (visibility === "public" || visibility === "private") this.visibility = visibility;
     if (pw !== undefined || patch.visibility === "public") this.setPassword(pw);
+    if (nextMode) {
+      const previous = this.roomMode;
+      this.roomMode = nextMode; this.party = false;
+      if (!previous || previous.gameMode !== nextMode.gameMode || previous.teamFormat !== nextMode.teamFormat || previous.mapPool.join() !== nextMode.mapPool.join()) {
+        for (const player of this.humans()) player.ready = false;
+        if (this.preMapOpts.length) {
+          clearTimeout(this.voteTimer);
+          this.voteTimer = undefined;
+          this.preMapOpts = [];
+          this.preMapVotes.clear();
+          this.broadcast({ t: "mapVote", options: [], endsAt: 0, tally: {}, auto: false });
+        }
+      }
+      patch = { ...patch, mode: nextMode.teamFormat === "squad" ? "squad" : "duo" };
+    }
     if (selected && selected !== this.map.id) {
       this.map = MAPS[selected];
       this.customSpec = null;
@@ -320,11 +377,11 @@ export class Match {
 
   /** Mở vòng vote bản đồ 60s trước khi vào trận: vote đủ người thật thì vào ngay, hết 60s chọn map nhiều phiếu nhất */
   startMapVote(by: string): string | null {
-    if (this.state !== "lobby" || by !== this.hostId) return null;
+    if (this.state !== "lobby" || by !== this.hostId || this.lineupEndsAt) return null;
     if (this.unreadyHumans().length > 0) return "Chờ tất cả người chơi bấm Sẵn sàng trước khi bắt đầu!";
     if (this.practice || this.customSpec) { void this.start(by); return null; }
     if (this.voteTimer) clearTimeout(this.voteTimer);
-    this.preMapOpts = [...MAP_IDS];
+    this.preMapOpts = this.roomMode ? this.mapPool : [...MAP_IDS];
     this.preMapVotes.clear();
     const secs = 60;
     this.preMapEndAt = Date.now() + secs * 1000;
@@ -387,7 +444,7 @@ export class Match {
 
   /** Dựng trận mới trong cùng phòng, giữ người, giữ cài đặt, đội cũ */
   rematch(mapId: MapId, onEmpty: () => void): Match {
-    const n = new Match(this.code, this.mode, this.hostId, this.fillBots, this.profile, onEmpty, mapId);
+    const n = new Match(this.code, this.mode, this.hostId, this.fillBots, this.profile, onEmpty, mapId, this.roomMode);
     n.roomName = this.roomName; n.visibility = this.visibility; n.night = this.night; n.party = this.party; n.customSpec = this.customSpec; n.practice = this.practice; n.matchSec = this.matchSec; n.ipKey = this.ipKey;
     n.donate = { ...this.donate, paused: false }; n.overlayKey = this.overlayKey; n.region = this.region; n.ratingKeys = this.ratingKeys; n.overlays = this.overlays; for (const o of n.overlays.values()) n.crowd.joinOverlay(o); n.passSalt = this.passSalt; n.passHash = this.passHash; n.onRematch = this.onRematch;
     const bench = [...this.psBench];
@@ -564,7 +621,7 @@ export class Match {
   /** Gửi thông tin trận đang chơi cho một kết nối (khán giả vào giữa trận) */
   sendStartTo(send: (m: S2C) => void) {
     if (this.state !== "playing") return;
-    send({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
+    send({ t: "start", gameMode: this.gameMode, teamFormat: this.teamFormat, mode: this.mode, target: this.roundTarget, durationSec: this.roundDuration, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
     if (this.leverMask) send({ t: "levers", mask: this.leverMask });
     if (this.bountyIds.size) send({ t: "bounty", ids: [...this.bountyIds] });
     if (this.guns.length || this.holders.size) {
@@ -573,7 +630,7 @@ export class Match {
   }
   resync(p: Player) {
     this.broadcastLobby();
-    p.send({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
+    p.send({ t: "start", gameMode: this.gameMode, teamFormat: this.teamFormat, mode: this.mode, target: this.roundTarget, durationSec: this.roundDuration, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
   }
 
   broadcast(m: S2C) {
@@ -586,10 +643,35 @@ export class Match {
   }
 
   // ---------- Bắt đầu trận ----------
+  private canStartMode(by: string) {
+    if (!this.roomMode || this.fillBots) return true;
+    const groups = this.teamFormat === "ffa" ? this.players.size : new Set([...this.players.values()].map(player => player.team)).size;
+    if (groups >= (this.gameMode === "chaos_lab" ? 4 : 2)) return true;
+    this.players.get(by)?.send({ t: "toast", kind: "warn", msg: "Chưa đủ người hoặc đội để bắt đầu" });
+    return false;
+  }
+
   async start(by: string) {
+    if (this.state !== "lobby" || by !== this.hostId || this.lineupEndsAt) return;
+    if (this.roomMode) {
+      if (!this.canStartMode(by)) return;
+      this.lineupEndsAt = Date.now() + 10_000;
+      this.lineupTimer = setTimeout(() => {
+        this.lineupTimer = undefined;
+        if (this.state === "lobby" && this.humans().length) void this.startPlaying(this.hostId);
+      }, 10_000);
+      this.broadcastLobby();
+      return;
+    }
+    await this.startPlaying(by);
+  }
+
+  private async startPlaying(by: string) {
     if (this.state !== "lobby" || by !== this.hostId) return;
     await RAPIER.init();
-    if (this.state !== "lobby" || by !== this.hostId) return;
+    if (this.state !== "lobby") return;
+    this.lineupEndsAt = undefined;
+    if (by !== this.hostId || !this.canStartMode(by)) { this.broadcastLobby(); return; }
     if (this.fillBots) {
       const animals = Object.keys(ANIMALS) as AnimalId[];
       let n = 1;
@@ -612,11 +694,13 @@ export class Match {
     this.world.maxCcdSubsteps = 4;
     this.projectileBoxes.length = 0;
     this.iceFriction = !!this.mapStats.slippery;
-    for (const b of this.map.boxes) {
+    const arenaSurfaces: (RAPIER.Collider | undefined)[] = [];
+    for (const [index, b] of this.map.boxes.entries()) {
       if (b.ghost) continue;
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(...b.pos));
       const col = this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.size[0] / 2, b.size[1] / 2, b.size[2] / 2).setFriction(0.8), body);
       this.projectileBoxes.push({ collider: col, half: col.halfExtents()!, center: body.translation() });
+      arenaSurfaces[index] = col;
       if (b.kind === "platform" || b.kind === "bridge") this.collapsibles.push(col);
     }
     // sàn di động: thân kinematic, vị trí tính theo giờ trận (client dự đoán cùng công thức)
@@ -640,16 +724,24 @@ export class Match {
     });
     for (const p of this.players.values()) this.spawn(p);
     if (!process.env.MATCH_SECONDS) this.durationSec = this.ps ? PARTY.roundSec : this.matchSec > 0 ? this.matchSec : Infinity;
+    if (this.roomMode) {
+      this.modeSlots = [...this.players.values()].map((p, i) => ({ id: p.id, group: this.teamFormat === "ffa" ? i : p.team }));
+      this.modeSlotById = new Map(this.modeSlots.map((slot, i) => [slot.id, i]));
+      this.modeEngine = new ModeEngine(this.gameMode, this.teamFormat === "ffa" ? this.modeSlots.length : this.teamCount, this.seed, this.map.targetScore, this.modeSlots.map(slot => slot.group));
+      this.durationSec = Infinity;
+      this.applyRoundMutators();
+    }
+    if (this.roomMode && this.map.mechanics?.length) this.mechanics = new MechanicsEngine(this, arenaSurfaces);
     this.state = "playing";
     if (this.customSpec) saveCommunityMap(this.customSpec, this.players.get(this.hostId)?.name ?? "");
     this.map = withMatchSweepers(this.map, this.sweeperSeed);
     this.chaos.start();
     if (!process.env.REPLAY_OFF) this.rec = new ReplayRecorder({ id: this.id, mapId: this.map.id, night: this.night, mode: this.mode, seedCommit: this.seedCommit, startedAt: Date.now() });
-    this.broadcast({ t: "start", mode: this.mode, target: this.target, durationSec: Number.isFinite(this.durationSec) ? this.durationSec : 0, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
+    this.broadcast({ t: "start", gameMode: this.gameMode, teamFormat: this.teamFormat, mode: this.mode, target: this.roundTarget, durationSec: this.roundDuration, seedCommit: this.seedCommit, mapId: this.map.id, customMap: this.customSpec ?? undefined, night: this.night, sweeperSeed: this.sweeperSeed });
     this.broadcast({ t: "levers", mask: 0 });
-    if (ECON.ambientCoins) { this.spawnCoinWave(); this.nextCoinWave = ECON.coinWaveEverySec; }
+    if (!this.modeEngine && ECON.ambientCoins) { this.spawnCoinWave(); this.nextCoinWave = ECON.coinWaveEverySec; }
     // Đợt 1 (mới vào trận): luôn mở vote 5 Lõi Map và đóng băng trận 20s
-    if (!process.env.NO_START_AUG) this.openAugVote("map");
+    if (!this.modeEngine && !process.env.NO_START_AUG) this.openAugVote("map");
     // Test nhanh: DEBUG_AUGS=M04,M13,S10 → bật sẵn các lõi này cho mọi đội từ đầu trận
     const dbg = (process.env.DEBUG_AUGS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     for (const id of dbg) {
@@ -684,6 +776,7 @@ export class Match {
   }
 
   destroy() {
+    clearTimeout(this.lineupTimer);
     clearTimeout(this.vacantTimer);
     this.vacantTimer = undefined;
     if (this.loop) clearInterval(this.loop);
@@ -692,6 +785,70 @@ export class Match {
     this.voteTimer = undefined;
     this.state = "ended";
     this.onEmpty();
+  }
+
+  private applyRoundMutators() {
+    for (const p of this.players.values()) {
+      const scale = this.teamStats[p.team].scale * (this.hasMutator("big_head") ? 1.2 : 1);
+      if (p.colliderScale !== scale) this.rebuildCollider(p);
+    }
+  }
+
+  private applySurvivalFog() {
+    const state = this.modeEngine!.snapshot();
+    if (state.phase !== "play" || (state.fogLeft ?? 1) > 0) return;
+    this.zone = Math.max(3, this.map.half * Math.max(0, state.phaseLeft / 40));
+    for (const p of this.players.values()) {
+      if (this.isDead(p)) continue;
+      const pos = this.pos(p);
+      if (Math.max(Math.abs(pos.x), Math.abs(pos.z)) > this.zone) {
+        p.body!.setTranslation({ x: pos.x, y: PHYS.ringOutY - 1, z: pos.z }, true);
+      }
+    }
+  }
+
+  private resetModeRound() {
+    const state = this.modeEngine!.snapshot();
+    this.zone = null;
+    this.collapseUntil = 0;
+    this.collapseWarned = false;
+    for (const collider of this.collapsibles) collider.setEnabled(true);
+    this.tr.resetRound();
+    this.chaos.resetRound();
+    this.leverMask = 0;
+    for (const lever of this.leverCols) {
+      for (const collider of lever.shut) collider.setEnabled(true);
+      for (const collider of lever.open) collider.setEnabled(false);
+    }
+    this.broadcast({ t: "levers", mask: 0 });
+    this.holders.clear();
+    this.foamProj.length = 0;
+    this.hazards.length = 0;
+    this.decoys.length = 0;
+    this.coins.length = 0;
+    for (const p of this.players.values()) {
+      this.releaseGrab(p, false);
+      p.inQ.length = 0;
+      p.hist.length = 0;
+      p.hang = null;
+      p.lastHit = null;
+      p.weaponHits = 0;
+      p.panUntil = 0;
+      p.batAt = 0;
+      p.carry = 0;
+      p.deadUntil = state.eliminatedTeams.includes(p.team) ? Infinity : 0;
+      p.body!.setEnabled(!this.isDead(p));
+      if (!this.isDead(p)) this.spawn(p);
+    }
+    this.mechanics?.reset(this.modeEngine!.roundNumber);
+    this.map.movers.forEach((m, i) => {
+      const boat = this.mechanics?.boatPosition(i);
+      if (!boat) return;
+      const [x, y, z] = boat;
+      this.moverBodies[i].setTranslation({ x, y, z }, true);
+      this.moverBodies[i].setNextKinematicTranslation({ x, y, z });
+    });
+    this.applyRoundMutators();
   }
 
   private spawn(p: Player) {
@@ -722,7 +879,7 @@ export class Match {
 
   private rebuildCollider(p: Player) {
     const st = this.teamStats[p.team];
-    const s = st.scale;
+    const s = st.scale * (this.hasMutator("big_head") ? 1.2 : 1);
     if (p.collider) this.world.removeCollider(p.collider, true);
     p.massBurdened = p.treasure != null;
     const mass = derive(ANIMALS[p.animal]).massKg * st.massMul * (passive(p.animal).massMul ?? 1) * (p.massBurdened ? CARRIER_MASS : 1);
@@ -749,7 +906,8 @@ export class Match {
   /** Sàn di động đi tiếp 1 bước + cần gạt: nhấn E gần cần (hồi 1.5s) để đảo trạng thái */
   private updateMovers(dt: number) {
     // chở người đứng trên sàn (cùng công thức với client predictStep.ride)
-    for (const m of this.map.movers) {
+    for (const [i, m] of this.map.movers.entries()) {
+      if (this.mechanics?.isBoat(i)) continue;
       const p0 = moverPos(m, this.time), p1 = moverPos(m, this.time + dt);
       const top = p0[1] + m.size[1] / 2;
       for (const pl of this.players.values()) {
@@ -759,7 +917,18 @@ export class Match {
         pl.body.setTranslation({ x: t.x + p1[0] - p0[0], y: t.y + p1[1] - p0[1], z: t.z + p1[2] - p0[2] }, true);
       }
     }
-    this.map.movers.forEach((m, i) => { const [x, y, z] = moverPos(m, this.time + dt); this.moverBodies[i].setNextKinematicTranslation({ x, y, z }); });
+    this.map.movers.forEach((m, i) => {
+      const body = this.moverBodies[i], boat = this.mechanics?.boatPosition(i);
+      const [x, y, z] = boat ?? moverPos(m, this.time + dt);
+      if (boat) {
+        const old = body.translation();
+        for (const loot of this.tr.list) {
+          if (loot.state !== "ground" || loot.vel || !onMechanicSurface({ x: loot.p[0], y: loot.p[1] - 0.4, z: loot.p[2] }, { pos: [old.x, old.y, old.z], size: m.size })) continue;
+          loot.p = [loot.p[0] + x - old.x, loot.p[1] + y - old.y, loot.p[2] + z - old.z];
+        }
+      }
+      body.setNextKinematicTranslation({ x, y, z });
+    });
     if (!this.map.levers.length) return;
     if (this.time >= this.leverCd) {
       for (const p of this.players.values()) {
@@ -844,7 +1013,7 @@ export class Match {
       const by = this.players.get(b.owner);
       let target: Player | undefined;
       for (const p of live) {
-        if (p.id === b.owner || (by && by.team === p.team) || !p.collider?.isEnabled()) continue;
+        if (p.id === b.owner || (by && this.allied(by, p)) || !p.collider?.isEnabled()) continue;
         const hit = p.collider.castShape(STATIC_VELOCITY, FOAM_SHAPE, b, IDENTITY_ROTATION, delta, 0, Math.min(1, fraction), true);
         if (!hit || hit.time_of_impact >= fraction) continue;
         fraction = hit.time_of_impact;
@@ -913,8 +1082,18 @@ export class Match {
       return;
     }
     this.time += dt;
+    const engine = this.modeEngine;
+    if (engine?.currentPhase === "round_end") {
+      const oldRound = engine.roundNumber;
+      engine.step(dt);
+      if (engine.roundNumber !== oldRound) this.resetModeRound();
+      this.snapAcc += dt;
+      if (this.snapAcc >= 1 / SNAPSHOT_HZ) { this.snapAcc = 0; this.sendSnapshot(); }
+      return;
+    }
+    this.mechanics?.advance();
     const g = this.time < this.flipUntil ? 5 : PHYS.gravity * this.mapStats.gravityMul * (this.map.gravityMul ?? 1) * (this.activeEvents.has("low_grav") ? 0.45 : 1);
-    this.world.gravity = { x: 0, y: g, z: 0 };
+    this.world.gravity = { x: 0, y: g * (this.hasMutator("low_gravity") ? 0.55 : 1), z: 0 };
 
     for (const p of this.players.values()) {
       if (p.byteAgent) {
@@ -922,6 +1101,7 @@ export class Match {
         p.edge = { jump: p.input.jump && !p.prev.jump, punch: p.input.punch && !p.prev.punch, grab: p.input.grab && !p.prev.grab, dive: p.input.dive && !p.prev.dive, skill: !!p.input.skill && !p.prev.skill };
       } else if (!p.bot) this.nextInput(p);
       else if (p.bot) { p.input = botThink(this, p); p.edge = { jump: p.input.jump && !p.prev.jump, punch: p.input.punch && !p.prev.punch, grab: p.input.grab && !p.prev.grab, dive: p.input.dive && !p.prev.dive, skill: !!p.input.skill && !p.prev.skill }; }
+      if (!this.isDead(p)) this.mechanics?.interact(p);
       this.updatePlayer(p, dt);
       p.prev = { ...p.input };
       p.edge = { jump: false, punch: false, grab: false, dive: false, skill: false };
@@ -937,12 +1117,13 @@ export class Match {
     this.updateGrabs(dt);
     this.updateEvents(dt);
     this.updateAugmentMechanics(dt);
-    const icy = !!this.mapStats.slippery || this.activeEvents.has("ice_floor");
+    const icy = !!this.mapStats.slippery || this.activeEvents.has("ice_floor") || this.hasMutator("slippery_floor");
     for (const p of this.players.values()) {
       this.syncCarrierMass(p);
-      if (icy !== this.iceFriction) p.collider?.setFriction(icy ? ICE_FRICTION : PLAYER_FRICTION);
+      if (this.mechanics || icy !== this.iceFriction) p.collider?.setFriction((icy ? ICE_FRICTION : PLAYER_FRICTION) * (this.mechanics?.traction(p) ?? 1));
     }
     this.iceFriction = icy;
+    this.mechanics?.beforePhysics(dt);
     this.world.step();
     this.chaos.update(dt);
     for (const q of this.players.values()) { // lịch sử tư thế cho lag compensation
@@ -951,13 +1132,23 @@ export class Match {
       q.hist.push({ t: this.time, x: tr.x, y: tr.y, z: tr.z, s: q.colliderScale });
       while (q.hist.length > 2 && q.hist[0].t < this.time - POSE_HISTORY_SEC) q.hist.shift();
     }
-    this.updateEconomy(dt);
-    this.tr.update(dt);
+    if (!engine) this.updateEconomy(dt);
+    if (!engine || this.gameMode === "heist_rush") this.tr.update(dt);
+    this.mechanics?.afterPhysics();
     if (this.state !== "playing") return;
-    this.updateBounty();
-    this.updateVotes();
+    if (!engine) { this.updateBounty(); this.updateVotes(); }
+    if (engine) {
+      if (this.gameMode === "last_stand") this.applySurvivalFog();
+      engine.step(dt);
+      const state = engine.snapshot();
+      if (state.winner !== undefined) {
+        const winnerId = this.teamFormat === "ffa" ? this.modeSlots[state.winner]?.id : undefined;
+        this.end(winnerId ? this.players.get(winnerId)?.team ?? -1 : state.winner, winnerId);
+        return;
+      }
+    }
 
-    if (ECON.ambientCoins && this.time >= this.nextCoinWave) {
+    if (!engine && ECON.ambientCoins && this.time >= this.nextCoinWave) {
       this.spawnCoinWave();
       this.nextCoinWave += ECON.coinWaveEverySec;
     }
@@ -974,6 +1165,34 @@ export class Match {
   isDazed(p: Player) { return this.time < p.dazedUntil; }
   isDead(p: Player) { return this.time < p.deadUntil; }
   pos(p: Player) { return p.body!.translation(); }
+
+  treasureGround(x: number, z: number, maxTop = Infinity) {
+    if (!this.mechanics) return groundY(this.map, x, z);
+    const map = this.mechanics?.supportMap() ?? this.map;
+    let top = groundY(map, x, z, maxTop);
+    if (this.mechanics) for (const [i, mover] of map.movers.entries()) {
+      if (!this.mechanics.isBoat(i)) continue;
+      const at = this.moverBodies[i].translation();
+      const y = at.y + mover.size[1] / 2;
+      if (y <= maxTop && Math.abs(x - at.x) <= mover.size[0] / 2 && Math.abs(z - at.z) <= mover.size[2] / 2) top = Math.max(top ?? -Infinity, y);
+    }
+    return top;
+  }
+
+  private boatVelocity(p: Player, dt: number): [number, number] {
+    if (!this.mechanics || p.body!.linvel().y > 1) return [0, 0];
+    const at = this.pos(p);
+    const feet = { ...at, y: at.y - 0.95 * p.colliderScale };
+    for (const [i, mover] of this.map.movers.entries()) {
+      const next = this.mechanics.boatPosition(i);
+      if (!next) continue;
+      const old = this.moverBodies[i].translation();
+      if (onMechanicSurface(feet, { pos: [old.x, old.y, old.z], size: mover.size })) {
+        return [(next[0] - old.x) / dt, (next[2] - old.z) / dt];
+      }
+    }
+    return [0, 0];
+  }
 
   grounded(p: Player) {
     const t = p.body!.translation();
@@ -1001,6 +1220,8 @@ export class Match {
     }
     // Ring-out
     if (t.y < PHYS.ringOutY) {
+      const slot = this.modeSlotById.get(p.id);
+      if (slot !== undefined) this.onObjectiveEvent({ kind: "ring_out", id: p.id, round: this.modeEngine!.roundNumber, slot });
       this.stats.ringOuts++;
       this.chaos.count(p, "ringOuts");
       const killer = p.lastHit && this.time - p.lastHit.t <= 3 ? this.players.get(p.lastHit.id) : undefined;
@@ -1015,6 +1236,7 @@ export class Match {
       p.carry = 0;
       this.releaseGrab(p, false);
       p.deadUntil = this.time + PHYS.ringOutRespawn * st.respawnMul * (passive(p.animal).respawnMul ?? 1);
+      if (this.modeEngine?.survival) p.deadUntil = Infinity;
       body.setEnabled(false);
       return;
     }
@@ -1082,7 +1304,9 @@ export class Match {
       * (this.chaos.bombTime(p) !== undefined ? BOMB_SPEED_MUL : 1);
     const v = body.linvel();
     const ze = this.map.zones.length ? zoneEffect(this.map.zones, t.x, t.y - 0.95 * p.colliderScale, t.z) : null; // băng chuyền / sông / bệ nhảy / ống gió
-    let tvx = inp.mx * speed + (ze ? ze.px : 0), tvz = inp.mz * speed + (ze ? ze.pz : 0);
+    const turbo = this.hasMutator("turbo_speed") ? 1.3 : 1;
+    const [boatVx, boatVz] = this.mechanics && grounded ? this.boatVelocity(p, dt) : [0, 0];
+    let tvx = inp.mx * speed * turbo + (ze ? ze.px : 0) + boatVx, tvz = inp.mz * speed * turbo + (ze ? ze.pz : 0) + boatVz;
     const diving = this.time < p.diveUntil;
     if (diving) { tvx = v.x; tvz = v.z; }
     let vy = v.y;
@@ -1091,9 +1315,9 @@ export class Match {
       if (ze.lift !== null) vy += (ze.lift - vy) * Math.min(1, dt * 6);
     }
     const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
-    const slippery = !!this.mapStats.slippery || this.activeEvents.has("ice_floor");
+    const slippery = !!this.mapStats.slippery || this.activeEvents.has("ice_floor") || this.hasMutator("slippery_floor");
     const launched = (this.chaos.isCannonball(p) || this.time < (p.launchUntil ?? 0)) && (!grounded || v.y > 0.1);
-    const [nvx, nvz] = diving || launched ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, slippery, dt);
+    const [nvx, nvz] = diving || launched ? [v.x, v.z] : stepHorizontalVel(v.x, v.z, tvx, tvz, hasInput, grounded, slippery, dt, this.mechanics?.traction(p));
     body.setLinvel({ x: nvx, y: vy, z: nvz }, true);
     const by = inp.by ?? inp.yaw; // thân quay theo hướng chạy, còn đòn đánh dùng inp.yaw (hướng ngắm)
     body.setRotation({ x: 0, y: Math.sin(by / 2), z: 0, w: Math.cos(by / 2) }, true);
@@ -1182,7 +1406,7 @@ export class Match {
     }
     if (this.time < p.diveUntil) {
       for (const o of this.players.values()) {
-        if (o === p || o.team === p.team || p.diveHit.has(o.id) || !o.body?.isEnabled()) continue;
+        if (o === p || this.allied(o, p) || p.diveHit.has(o.id) || !o.body?.isEnabled()) continue;
         if (dist2(this.pos(o), t) < (1.3 * p.colliderScale) ** 2 && Math.abs(this.pos(o).y - t.y) < 1.5) {
           p.diveHit.add(o.id);
           if (!this.hit(p, o, fwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8)) continue;
@@ -1197,7 +1421,7 @@ export class Match {
     else if (p.edge.grab && !p.grabTarget) {
       const target = this.findInFront(p, fwd, PHYS.grabRange * p.colliderScale);
       if (target && !target.grabbedBy && !target.grabTarget) {
-        if (target.treasure != null && target.team !== p.team) this.tr.drop(target, t);
+        if (target.treasure != null && !this.allied(target, p)) this.tr.drop(target, t);
         p.grabTarget = target.id;
         p.grabStart = this.time;
         target.grabbedBy = p.id;
@@ -1236,7 +1460,7 @@ export class Match {
     } else if (sk.kind === "heal") {
       const r2 = (sk.radius ?? 8) ** 2;
       for (const ally of this.players.values()) {
-        if (ally.team !== p.team || !ally.body || this.isDead(ally)) continue;
+        if (!this.allied(ally, p) || !ally.body || this.isDead(ally)) continue;
         if (dist2(this.pos(ally), t) > r2) continue;
         ally.stamina = this.staminaMax(ally);
         if (ally.dazedUntil > this.time) ally.dazedUntil = this.time;
@@ -1267,7 +1491,7 @@ export class Match {
       const cx = forwardBias ? t.x + fwd.x * 1.5 : t.x;
       const cz = forwardBias ? t.z + fwd.z * 1.5 : t.z;
       for (const o of this.players.values()) {
-        if (o === p || o.team === p.team || !o.body || this.isDead(o)) continue;
+        if (o === p || this.allied(o, p) || !o.body || this.isDead(o)) continue;
         const ot = this.pos(o);
         const dx = ot.x - cx, dz = ot.z - cz;
         const dd = dx * dx + dz * dz;
@@ -1283,7 +1507,7 @@ export class Match {
 
   /** M5: có đồng đội còn sống trong bán kính² `r2` không (không cấp phát mảng tạm) */
   private teammateNear(p: Player, t: { x: number; y: number; z: number }, r2: number): boolean {
-    for (const o of this.players.values()) if (o !== p && o.team === p.team && o.body && !this.isDead(o) && dist2(this.pos(o), t) < r2) return true;
+    for (const o of this.players.values()) if (o !== p && this.allied(o, p) && o.body && !this.isDead(o) && dist2(this.pos(o), t) < r2) return true;
     return false;
   }
   private findInFront(p: Player, fwd: { x: number; z: number }, range: number, rewind = false): Player | null {
@@ -1307,7 +1531,7 @@ export class Match {
 
   /** Tìm mép hộp trong tầm với: mép trên ngang tầm tay, người ở ngoài hộp và quay mặt về phía hộp */
   findLedge(p: Player, t: { x: number; y: number; z: number }, fx: number, fz: number) {
-    return findLedgeShared(this.map.boxes, t.x, t.y, t.z, p.colliderScale, fx, fz);
+    return findLedgeShared((this.mechanics?.supportMap() ?? this.map).boxes, t.x, t.y, t.z, p.colliderScale, fx, fz);
   }
   /** Tìm mục tiêu trước mặt và tung đòn (dùng cho cú đấm thường và các vũ khí cận chiến) */
   private resolvePunch(p: Player, fwd: { x: number; z: number }, mul: number, grounded: boolean, upMul = 1, bonusDaze = 0, wk?: WeaponKind) {
@@ -1319,7 +1543,7 @@ export class Match {
     // Vùng trúng theo độ cao tương đối tại thời điểm đã tua (hitbox đầu/thân/chân)
     const tp = poseAt(target.hist, rewindTime(this.time, p.viewTime)) ?? this.pos(target);
     const zone = hitZone(this.pos(p).y, tp.y, target.colliderScale, !grounded && p.body!.linvel().y < 0);
-    if (target.team !== p.team) {
+    if (!this.allied(target, p)) {
       if (zone === "head") { this.daze(target, p, 0.6); this.stats.headHits++; }
       else if (zone === "legs") { this.daze(target, p, 0.3); this.stats.legHits++; }
     }
@@ -1327,7 +1551,7 @@ export class Match {
   private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number, bonusDaze = 0, wk?: WeaponKind) {
     if (this.isDead(to)) return false;
     // Chảo: đỡ 1 cú từ phía trước, phản choáng người đánh
-    if (this.time < to.panUntil && from.team !== to.team) {
+    if (this.time < to.panUntil && !this.allied(from, to)) {
       const by = to.input.by ?? to.input.yaw, fx = Math.sin(by), fz = Math.cos(by);
       if (dir.x * fx + dir.z * fz < -0.3) {
         to.panUntil = 0;
@@ -1339,12 +1563,12 @@ export class Match {
     }
     const b = to.body!;
     this.syncCarrierMass(to);
-    const impulse = force * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1) * this.teamStats[to.team].knockTakenMul;
+    const impulse = force * (this.hasMutator("double_knockback") ? 2 : 1) * (passive(from.animal).knockDealt ?? 1) * (passive(to.animal).knockTaken ?? 1) * this.teamStats[to.team].knockTakenMul;
     const v = b.linvel();
     b.applyImpulse({ x: dir.x * impulse, y: (Math.max(-v.y, 0) + 2.5 * up) * b.mass(), z: dir.z * impulse }, true);
     if (up > 0) to.launchUntil = this.time + 0.32;
     this.emit("hit", b.translation(), to.id, Math.round(force), from.id, wk, Math.atan2(dir.x, dir.z));
-    if (from.team === to.team) return true; // đồng đội: đẩy được nhưng không gây daze
+    if (this.allied(from, to)) return true; // đồng đội: đẩy được nhưng không gây daze
     if (this.teamStats[to.team].clone && to.treasure != null && this.time >= to.cloneCd) {
       to.cloneCd = this.time + 25;
       const tp = this.pos(to);
@@ -1370,7 +1594,7 @@ export class Match {
       return;
     }
     // Vịt: đồng đội trong 8m hồi choáng nhanh 30%
-    const pandaNear = [...this.players.values()].some((d) => d !== p && d.animal === "panda" && d.team === p.team && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
+    const pandaNear = [...this.players.values()].some((d) => d !== p && d.animal === "panda" && this.allied(d, p) && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
     p.dazedUntil = this.time + (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1);
     this.chaos.disarm(p);
     this.stats.dazes++;
@@ -1593,7 +1817,7 @@ export class Match {
     return true;
   }
 
-  private end(winner: number) {
+  private end(winner: number, winnerId?: string) {
     if (this.state !== "playing") return;
     this.state = "ended";
     this.sendSnapshot();
@@ -1603,7 +1827,7 @@ export class Match {
     const ps0 = this.ps;
     const partyMid = winner >= 0 ? this.endParty(winner) : false; // Đại tiệc: xếp hạng hiệp, loại đội thấp nhất; true = còn hiệp sau
     const replayFile = this.rec?.save(); // gzip vào data/replays, giữ 48h
-    this.broadcast({ t: "end", replayId: replayFile ? this.id : undefined, partyMid, winner, banks: this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}`, telemetry: { drops: this.tr.telemetry.drops, sold: this.tr.telemetry.sold, stolen: this.tr.telemetry.stolen }, awards: this.chaos.awards() });
+    this.broadcast({ t: "end", replayId: replayFile ? this.id : undefined, partyMid, winner, winnerId, banks: this.modeEngine?.snapshot().scores ?? this.vaults.map((v) => Math.floor(v.bank)), seedReveal: `${this.salt}:${this.seed}`, telemetry: { drops: this.tr.telemetry.drops, sold: this.tr.telemetry.sold, stolen: this.tr.telemetry.stolen }, awards: this.chaos.awards() });
     if (this.loop) clearInterval(this.loop);
     this.loop = undefined;
     if (this.byteMode) {
@@ -1625,7 +1849,7 @@ export class Match {
         const a = accs?.get(p.id);
         const inRound = this.players.has(p.id);
         const mst = a ? sumCh(a.mst, inRound ? p.mst : emptyCh()) : { ...p.mst };
-        mst.matches = 1; mst.wins = inRound && p.team === winner ? 1 : 0;
+        mst.matches = 1; mst.wins = inRound && (winnerId ? p.id === winnerId : p.team === winner) ? 1 : 0;
         if (p.wallet) {
           addStat(p.wallet, "matches"); if (mst.wins) addStat(p.wallet, "wins");
           addStat(p.wallet, "sold", (a?.sold ?? 0) + (inRound ? this.tr.telemetry.sold?.[p.team] ?? 0 : 0));
@@ -1634,10 +1858,16 @@ export class Match {
         if (p.wallet) { recordMatch(p.wallet, p.animal, mst); p.send({ t: "prog", ...getProgress(p.wallet) }); }
       }
     }
-    if (!partyMid) { // T6: cập nhật Elo ẩn (đội thắng nhất, còn lại theo số xu trong két)
-      const banks = this.vaults.map((v) => v.bank);
-      const order = [...Array(this.teamCount).keys()].sort((a, b) => Number(b === winner) - Number(a === winner) || banks[b] - banks[a]);
-      applyMatch([...this.players.values()].map((p) => ({ key: this.ratingKeys.get(p.id) ?? null, team: p.team, bot: p.bot })), order);
+    const result = this.modeState();
+    if (!partyMid && (!result || result.winner !== -1)) {
+      const scores = result?.scores ?? this.vaults.map(v => v.bank);
+      const winnerGroup = result?.winner ?? winner;
+      const order = scores.map((_, group) => group).sort((a, b) => Number(b === winnerGroup) - Number(a === winnerGroup) || scores[b] - scores[a]);
+      applyMatch([...this.players.values()].map(p => ({
+        key: this.ratingKeys.get(p.id) ?? null,
+        team: this.teamFormat === "ffa" ? this.modeSlotById.get(p.id) ?? p.team : p.team,
+        bot: p.bot,
+      })), order);
     }
     if (partyMid) { // không vote map: tự sang hiệp sau (đã chọn trước 3 map)
       const next = this.ps!.maps[this.ps!.round];
@@ -1646,7 +1876,7 @@ export class Match {
     // Rớt ngẫu nhiên 1 trong 10 loại Rương Solana vào Kho đồ cho mỗi người chơi thật thuộc đội thắng (CS:GO style)
     if (winner >= 0 && !partyMid) {
       for (const p of this.players.values()) {
-        if (p.bot || p.team !== winner) continue;
+        if (p.bot || (winnerId ? p.id !== winnerId : p.team !== winner)) continue;
         const rk = this.ratingKeys.get(p.id);
         const ownerKey = lootOwnerKey(p.wallet, rk?.startsWith("f:") ? rk.slice(2) : undefined);
         if (!ownerKey) continue;
@@ -1658,7 +1888,7 @@ export class Match {
     // Huy hiệu vô địch (cNFT/Core soulbound) cho người thắng đã liên kết ví — chỉ khi profile cho phép
     if (winner >= 0 && this.profile.solana.enabled && nftEnabled() && !partyMid) {
       for (const p of this.players.values()) {
-        if (p.bot || p.team !== winner || !p.wallet) continue;
+        if (p.bot || (winnerId ? p.id !== winnerId : p.team !== winner) || !p.wallet) continue;
         void mintBadge(p.wallet, { matchId: this.id, code: this.code, mode: this.mode, map: this.map.name, team: TEAM_NAMES[winner] }).then((r) => {
           if (r) p.send({ t: "nftMinted", kind: "badge", ...r, cluster: process.env.SOLANA_CLUSTER ?? "devnet" });
         });
@@ -2216,6 +2446,8 @@ export class Match {
       t: "snap", time: +this.time.toFixed(4), players, coins, vaults,
       treasures: [...this.tr.snapshot(), ...this.chaos.mimicSnapshot()],
       powerPads: this.chaos.padSnapshot(), projectiles: this.chaos.projectileSnapshot(),
+      modeState: this.modeState(),
+      mechanics: this.mechanics?.snapshot(),
       fx, hazards, zone: this.zone, collapsed: this.collapseUntil > 0, ackSeq: 0,
     };
     // Gói nhị phân (mặc định) — NET_JSON=1 để quay về JSON khi debug

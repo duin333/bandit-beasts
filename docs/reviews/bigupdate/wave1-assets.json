@@ -1,0 +1,422 @@
+[
+  {
+    "map": "cam_ranh_sub",
+    "id": "one-person-submarine-0b9d14",
+    "title": "One-Person Submarine",
+    "triangles": 2590,
+    "size_m": {
+      "x": 2.21,
+      "y": 1.93,
+      "z": 2.6
+    },
+    "thumbnail": "https://polyfork.dev/files/one-person-submarine-0b9d14/renders/hero.png",
+    "page": "https://polyfork.dev/asset/one-person-submarine-0b9d14",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/one-person-submarine-0b9d14-preview.glb",
+    "glb": "https://polyfork.dev/cdn/one-person-submarine-0b9d14.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/cam_ranh_sub/one-person-submarine-0b9d14.glb",
+    "sha256": "5980b8188b13348e7cfab02c94a77d10cabb9e358c9501c8803e91796b1d547d",
+    "bytes": 299340
+  },
+  {
+    "map": "cam_ranh_sub",
+    "id": "small-fishing-boat-4ac0e3",
+    "title": "Small Fishing Boat",
+    "triangles": 2999,
+    "size_m": {
+      "x": 2.36,
+      "y": 2.85,
+      "z": 6.84
+    },
+    "thumbnail": "https://polyfork.dev/files/small-fishing-boat-4ac0e3/renders/hero.png",
+    "page": "https://polyfork.dev/asset/small-fishing-boat-4ac0e3",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/small-fishing-boat-4ac0e3-preview.glb",
+    "glb": "https://polyfork.dev/cdn/small-fishing-boat-4ac0e3.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/cam_ranh_sub/small-fishing-boat-4ac0e3.glb",
+    "sha256": "145b6da37ae723198b17a584ac3c6bb509750790754d457d5160521e6f5ea18c",
+    "bytes": 350988
+  },
+  {
+    "map": "ha_long_bay",
+    "id": "sea-stack-369791",
+    "title": "Sea Stack",
+    "triangles": 571,
+    "size_m": {
+      "x": 1.8,
+      "y": 4.5,
+      "z": 1.78
+    },
+    "thumbnail": "https://polyfork.dev/files/sea-stack-369791/renders/hero.png",
+    "page": "https://polyfork.dev/asset/sea-stack-369791",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/sea-stack-369791-preview.glb",
+    "glb": "https://polyfork.dev/cdn/sea-stack-369791.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/ha_long_bay/sea-stack-369791.glb",
+    "sha256": "7b57def657eed57698aff8813de18d08787da60f25649248fcbc3fca4e886777",
+    "bytes": 66792
+  },
+  {
+    "map": "ha_long_bay",
+    "id": "covered-wooden-bridge-eaca64",
+    "title": "Covered Wooden Bridge",
+    "triangles": 1300,
+    "size_m": {
+      "x": 6.51,
+      "y": 8.11,
+      "z": 17.82
+    },
+    "thumbnail": "https://polyfork.dev/files/covered-wooden-bridge-eaca64/renders/hero.png",
+    "page": "https://polyfork.dev/asset/covered-wooden-bridge-eaca64",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/covered-wooden-bridge-eaca64-preview.glb",
+    "glb": "https://polyfork.dev/cdn/covered-wooden-bridge-eaca64.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/ha_long_bay/covered-wooden-bridge-eaca64.glb",
+    "sha256": "5890aeeffffbf4be290baad0e625801d8b469dcb3a23781cfd2d440a417aa099",
+    "bytes": 149544
+  },
+  {
+    "map": "ha_long_bay",
+    "id": "wooden-rowboat-916981",
+    "title": "Wooden Rowboat",
+    "triangles": 1262,
+    "size_m": {
+      "x": 1.2,
+      "y": 0.82,
+      "z": 3.4
+    },
+    "thumbnail": "https://polyfork.dev/files/wooden-rowboat-916981/renders/hero.png",
+    "page": "https://polyfork.dev/asset/wooden-rowboat-916981",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/wooden-rowboat-916981-preview.glb",
+    "glb": "https://polyfork.dev/cdn/wooden-rowboat-916981.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/ha_long_bay/wooden-rowboat-916981.glb",
+    "sha256": "a727d4a1428dd1a2c56ece9508c3d23b58be99fbfce186abefdbf589ce13eaf0",
+    "bytes": 147380
+  },
+  {
+    "map": "golden_bridge",
+    "id": "broken-stone-column-c91287",
+    "title": "Broken Stone Column",
+    "triangles": 700,
+    "size_m": {
+      "x": 2.17,
+      "y": 2.51,
+      "z": 1.65
+    },
+    "thumbnail": "https://polyfork.dev/files/broken-stone-column-c91287/renders/hero.png",
+    "page": "https://polyfork.dev/asset/broken-stone-column-c91287",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/broken-stone-column-c91287-preview.glb",
+    "glb": "https://polyfork.dev/cdn/broken-stone-column-c91287.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/golden_bridge/broken-stone-column-c91287.glb",
+    "sha256": "214ee8817a7769f3f59b96f0a3939787fa7e093b1f5009b798d8e001280bf1a1",
+    "bytes": 81508
+  },
+  {
+    "map": "golden_bridge",
+    "id": "base-hand-e3398a",
+    "title": "Base Hand",
+    "triangles": 3000,
+    "size_m": {
+      "x": 0.17,
+      "y": 0.05,
+      "z": 0.22
+    },
+    "thumbnail": "https://polyfork.dev/files/base-hand-e3398a/renders/hero.png",
+    "page": "https://polyfork.dev/asset/base-hand-e3398a",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/base-hand-e3398a-preview.glb",
+    "glb": "https://polyfork.dev/cdn/base-hand-e3398a.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/golden_bridge/base-hand-e3398a.glb",
+    "sha256": "61d5d39c4a9ec2352e715e345e350498a0fd5744d3b3c2dbd2dc89679e734bd0",
+    "bytes": 575648
+  },
+  {
+    "map": "golden_bridge",
+    "id": "sea-stack-369791",
+    "title": "Sea Stack",
+    "triangles": 571,
+    "size_m": {
+      "x": 1.8,
+      "y": 4.5,
+      "z": 1.78
+    },
+    "thumbnail": "https://polyfork.dev/files/sea-stack-369791/renders/hero.png",
+    "page": "https://polyfork.dev/asset/sea-stack-369791",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/sea-stack-369791-preview.glb",
+    "glb": "https://polyfork.dev/cdn/sea-stack-369791.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/golden_bridge/sea-stack-369791.glb",
+    "sha256": "7b57def657eed57698aff8813de18d08787da60f25649248fcbc3fca4e886777",
+    "bytes": 66792
+  },
+  {
+    "map": "fansipan_peak",
+    "id": "gondola-cabin-c05230",
+    "title": "Gondola Cabin",
+    "triangles": 2412,
+    "size_m": {
+      "x": 1.6,
+      "y": 4.55,
+      "z": 1.63
+    },
+    "thumbnail": "https://polyfork.dev/files/gondola-cabin-c05230/renders/hero.png",
+    "page": "https://polyfork.dev/asset/gondola-cabin-c05230",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/gondola-cabin-c05230-preview.glb",
+    "glb": "https://polyfork.dev/cdn/gondola-cabin-c05230.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/fansipan_peak/gondola-cabin-c05230.glb",
+    "sha256": "afd6f3f2438a27243a63dbc6c77adc81d599e227932f33dd7b6f512c4d23bd1d",
+    "bytes": 285156
+  },
+  {
+    "map": "fansipan_peak",
+    "id": "lift-top-station-46d313",
+    "title": "Lift Top Station",
+    "triangles": 1858,
+    "size_m": {
+      "x": 8,
+      "y": 11.06,
+      "z": 10
+    },
+    "thumbnail": "https://polyfork.dev/files/lift-top-station-46d313/renders/hero.png",
+    "page": "https://polyfork.dev/asset/lift-top-station-46d313",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/lift-top-station-46d313-preview.glb",
+    "glb": "https://polyfork.dev/cdn/lift-top-station-46d313.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/fansipan_peak/lift-top-station-46d313.glb",
+    "sha256": "02120d767a76bc05b4fc40d477b37c9301f326960ab1a08b1ed83df0275215af",
+    "bytes": 218520
+  },
+  {
+    "map": "fansipan_peak",
+    "id": "window-panel-37ba8e",
+    "title": "Window Panel",
+    "triangles": 500,
+    "size_m": {
+      "x": 0.78,
+      "y": 0.5,
+      "z": 0.01
+    },
+    "thumbnail": "https://polyfork.dev/files/window-panel-37ba8e/renders/hero.png",
+    "page": "https://polyfork.dev/asset/window-panel-37ba8e",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/window-panel-37ba8e-preview.glb",
+    "glb": "https://polyfork.dev/cdn/window-panel-37ba8e.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/fansipan_peak/window-panel-37ba8e.glb",
+    "sha256": "1ad997ec3df2dd8f022a03cf09775e0c036cf05425ae566fa76c01c64e719348",
+    "bytes": 59708
+  },
+  {
+    "map": "fansipan_peak",
+    "id": "rock-outcrop-158ac3",
+    "title": "Rock Outcrop",
+    "triangles": 756,
+    "size_m": {
+      "x": 2.5,
+      "y": 2.05,
+      "z": 2.5
+    },
+    "thumbnail": "https://polyfork.dev/files/rock-outcrop-158ac3/renders/hero.png",
+    "page": "https://polyfork.dev/asset/rock-outcrop-158ac3",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/rock-outcrop-158ac3-preview.glb",
+    "glb": "https://polyfork.dev/cdn/rock-outcrop-158ac3.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/fansipan_peak/rock-outcrop-158ac3.glb",
+    "sha256": "814a89ddabb8c8c7e7463a29e47fd7bb6dfb7af50a01f2a0d11cf1a23cf798eb",
+    "bytes": 119476
+  },
+  {
+    "map": "fansipan_peak",
+    "id": "wall-lantern-abf2b1",
+    "title": "Wall Lantern",
+    "triangles": 882,
+    "size_m": {
+      "x": 0.28,
+      "y": 0.7,
+      "z": 0.47
+    },
+    "thumbnail": "https://polyfork.dev/files/wall-lantern-abf2b1/renders/hero.png",
+    "page": "https://polyfork.dev/asset/wall-lantern-abf2b1",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/wall-lantern-abf2b1-preview.glb",
+    "glb": "https://polyfork.dev/cdn/wall-lantern-abf2b1.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/fansipan_peak/wall-lantern-abf2b1.glb",
+    "sha256": "6c008ef5e93ec622c85d8b62f8474fcf331eb58fa75b90778e415a9097645b40",
+    "bytes": 104312
+  },
+  {
+    "map": "cai_rang_market",
+    "id": "dock-cargo-barge-69dc4b",
+    "title": "Dock Cargo Barge",
+    "triangles": 4070,
+    "size_m": {
+      "x": 2.8,
+      "y": 1.53,
+      "z": 7.03
+    },
+    "thumbnail": "https://polyfork.dev/files/dock-cargo-barge-69dc4b/renders/hero.png",
+    "page": "https://polyfork.dev/asset/dock-cargo-barge-69dc4b",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/dock-cargo-barge-69dc4b-preview.glb",
+    "glb": "https://polyfork.dev/cdn/dock-cargo-barge-69dc4b.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/cai_rang_market/dock-cargo-barge-69dc4b.glb",
+    "sha256": "266b248f27e3298d86c65e60d5763dc0e6d458da5ad234e63c15d0a43c945a88",
+    "bytes": 466512
+  },
+  {
+    "map": "cai_rang_market",
+    "id": "basket-of-produce-7420cf",
+    "title": "Basket of Produce",
+    "triangles": 766,
+    "size_m": {
+      "x": 0.5,
+      "y": 0.53,
+      "z": 0.5
+    },
+    "thumbnail": "https://polyfork.dev/files/basket-of-produce-7420cf/renders/hero.png",
+    "page": "https://polyfork.dev/asset/basket-of-produce-7420cf",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/basket-of-produce-7420cf-preview.glb",
+    "glb": "https://polyfork.dev/cdn/basket-of-produce-7420cf.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/cai_rang_market/basket-of-produce-7420cf.glb",
+    "sha256": "75a66bc216623cf16cd686e62324551d3ef59284517bb01c344ee96ca20d1217",
+    "bytes": 106248
+  },
+  {
+    "map": "cai_rang_market",
+    "id": "flat-river-boat-6bac37",
+    "title": "Flat River Boat",
+    "triangles": 1454,
+    "size_m": {
+      "x": 1.5,
+      "y": 0.74,
+      "z": 6
+    },
+    "thumbnail": "https://polyfork.dev/files/flat-river-boat-6bac37/renders/hero.png",
+    "page": "https://polyfork.dev/asset/flat-river-boat-6bac37",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/flat-river-boat-6bac37-preview.glb",
+    "glb": "https://polyfork.dev/cdn/flat-river-boat-6bac37.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/cai_rang_market/flat-river-boat-6bac37.glb",
+    "sha256": "c958618ab7e9cf896e07455b4be40aabe9dfb3c11bebce89e4248fd3dd7e5c39",
+    "bytes": 167912
+  },
+  {
+    "map": "hoi_an_lantern",
+    "id": "paper-lantern-3387e9",
+    "title": "Paper Lantern",
+    "triangles": 608,
+    "size_m": {
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.35
+    },
+    "thumbnail": "https://polyfork.dev/files/paper-lantern-3387e9/renders/hero.png",
+    "page": "https://polyfork.dev/asset/paper-lantern-3387e9",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/paper-lantern-3387e9-preview.glb",
+    "glb": "https://polyfork.dev/cdn/paper-lantern-3387e9.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/hoi_an_lantern/paper-lantern-3387e9.glb",
+    "sha256": "767be0877142310f6f59334b4ce3bd763e84e2940645130941a2f371459658ad",
+    "bytes": 70992
+  },
+  {
+    "map": "hoi_an_lantern",
+    "id": "tiled-roof-section-6f1121",
+    "title": "Tiled Roof Section",
+    "triangles": 712,
+    "size_m": {
+      "x": 4,
+      "y": 2.04,
+      "z": 4
+    },
+    "thumbnail": "https://polyfork.dev/files/tiled-roof-section-6f1121/renders/hero.png",
+    "page": "https://polyfork.dev/asset/tiled-roof-section-6f1121",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/tiled-roof-section-6f1121-preview.glb",
+    "glb": "https://polyfork.dev/cdn/tiled-roof-section-6f1121.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/hoi_an_lantern/tiled-roof-section-6f1121.glb",
+    "sha256": "5ca712681ca31a5c61ed867b28d84d4e11ef1cb193594963f78d64624553eda2",
+    "bytes": 82784
+  },
+  {
+    "map": "hoi_an_lantern",
+    "id": "village-shopfront-d3088e",
+    "title": "Village Shopfront",
+    "triangles": 2208,
+    "size_m": {
+      "x": 4,
+      "y": 3,
+      "z": 4.39
+    },
+    "thumbnail": "https://polyfork.dev/files/village-shopfront-d3088e/renders/hero.png",
+    "page": "https://polyfork.dev/asset/village-shopfront-d3088e",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/village-shopfront-d3088e-preview.glb",
+    "glb": "https://polyfork.dev/cdn/village-shopfront-d3088e.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/hoi_an_lantern/village-shopfront-d3088e.glb",
+    "sha256": "f5f1772f121405bbc4e519754e52c75360ede483e651771a90378ee3e452727e",
+    "bytes": 254236
+  },
+  {
+    "map": "hoi_an_lantern",
+    "id": "flat-river-boat-6bac37",
+    "title": "Flat River Boat",
+    "triangles": 1454,
+    "size_m": {
+      "x": 1.5,
+      "y": 0.74,
+      "z": 6
+    },
+    "thumbnail": "https://polyfork.dev/files/flat-river-boat-6bac37/renders/hero.png",
+    "page": "https://polyfork.dev/asset/flat-river-boat-6bac37",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/flat-river-boat-6bac37-preview.glb",
+    "glb": "https://polyfork.dev/cdn/flat-river-boat-6bac37.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/hoi_an_lantern/flat-river-boat-6bac37.glb",
+    "sha256": "c958618ab7e9cf896e07455b4be40aabe9dfb3c11bebce89e4248fd3dd7e5c39",
+    "bytes": 167912
+  },
+  {
+    "map": "hoi_an_lantern",
+    "id": "covered-wooden-bridge-eaca64",
+    "title": "Covered Wooden Bridge",
+    "triangles": 1300,
+    "size_m": {
+      "x": 6.51,
+      "y": 8.11,
+      "z": 17.82
+    },
+    "thumbnail": "https://polyfork.dev/files/covered-wooden-bridge-eaca64/renders/hero.png",
+    "page": "https://polyfork.dev/asset/covered-wooden-bridge-eaca64",
+    "free": true,
+    "remixable": true,
+    "preview_glb": "https://polyfork.dev/cdn/covered-wooden-bridge-eaca64-preview.glb",
+    "glb": "https://polyfork.dev/cdn/covered-wooden-bridge-eaca64.glb",
+    "file": "apps/web/public/assets/polyfork/vietnam-maps/hoi_an_lantern/covered-wooden-bridge-eaca64.glb",
+    "sha256": "5890aeeffffbf4be290baad0e625801d8b469dcb3a23781cfd2d440a417aa099",
+    "bytes": 149544
+  }
+]

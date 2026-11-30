@@ -1,18 +1,18 @@
 # Plan Big Update V1 — 4 chế độ, 12 map Việt Nam, thú bông và Kenney UI
 
-Ngày lập: **30/11/2026 (Asia/Saigon)**. Trạng thái: **đề xuất để review, chưa triển khai game**.
+Cập nhật **30/11/2026 (Asia/Saigon)**. A0–A3 đã có triển khai và bằng chứng kỹ thuật. Bản sửa này mở thêm việc cho A3/A4 và bổ sung hai nhánh C/D.
 
 Nguồn yêu cầu: [capability-map](../spec/capability-map.md), [core-modes](../spec/SPEC-core-modes.md), [arena-mechanics](../spec/SPEC-arena-mechanics.md), [vietnam-maps](../spec/SPEC-vietnam-maps.md), [fluffy-beasts](../spec/SPEC-fluffy-beasts.md), [mode-map-ui](../spec/SPEC-mode-map-ui.md).
 
-Checklist thực thi: [todo-bigupdate.md](todo-bigupdate.md). Đây là kế hoạch mới được người dùng chọn lưu riêng; không thay thế kế hoạch đang chạy trong `plan.md` / `todo.md`. Chỉ có **hai phần công việc A và B**, mỗi phần giao cho một người/chat thực thi. Chưa có quyền triển khai từ yêu cầu lập plan này.
+Checklist thực thi: [todo-bigupdate.md](todo-bigupdate.md). Đây là kế hoạch mới được người dùng chọn lưu riêng; không thay thế kế hoạch đang chạy trong `plan.md` / `todo.md`. A và B tiếp tục là hai đầu mối hiện có. C và D là hai nhánh công việc mới có đầu ra và checkpoint riêng. C chia phần trạng thái server cho A, phần rig và animation cho B. B sở hữu D. Lượt này cập nhật kế hoạch.
 
 ## Kết quả cần đạt
 
-Giữ physics/combat đang có, chuyển luật thắng khỏi vòng lặp chở rương sang bốn mode, thay toàn bộ danh mục map chính thức bằng 12 map Việt Nam. Tất cả mode có đúng sáu map. Giao diện và thumbnail phải phản ánh dữ liệu thật; thú có lông theo mức chất lượng; giữ Shop, Inventory, Market, skin, ba slot VFX, Streamer Studio/OBS và năm ngôn ngữ.
+Dùng physics/combat hiện có làm baseline, cải tiến có đo lường qua C, chuyển luật thắng khỏi vòng lặp chở rương sang bốn mode, thay toàn bộ danh mục map chính thức bằng 12 map Việt Nam. Tất cả mode có đúng sáu map. Giao diện và thumbnail phải phản ánh dữ liệu thật; thú có lông theo mức chất lượng; giữ Shop, Inventory, Market, skin, ba slot VFX, Streamer Studio/OBS và năm ngôn ngữ.
 
 **Cách đọc bằng chứng:** số luật chơi, kích thước, thời lượng và shell count bắt buộc đến từ spec. Các mã `Rxx` là tài liệu đã truy xuất qua **MCP Firecrawl trước khi viết plan**. “Đề xuất” là lựa chọn áp dụng cho dự án sau khi tham khảo nguồn, không phải kết luận tác giả nguồn đã kiểm chứng cho Bandit Beasts. Không lấy lời quảng cáo game khác làm chứng cứ cho FPS, netcode hoặc shader của dự án này.
 
-## Cơ sở thực tế trong repository
+## Baseline lúc lập kế hoạch ban đầu
 
 - Node đang cài `24.13.0`, Three.js `0.170.0`, Rapier `0.21.0`. Không nâng dependency trong phạm vi này. Tài liệu Three.js mới được đối chiếu thêm source tag `r170` [R07–R08].
 - `Match` đã dùng Rapier, fixed tick 60 Hz, gửi snapshot 20 Hz; tái sử dụng. `mapkit.ts` / `maps/index.ts` hiện có 11 map cũ, chưa có bốn mode theo spec.
@@ -22,12 +22,14 @@ Giữ physics/combat đang có, chuyển luật thắng khỏi vòng lặp chở
 - Working tree có rất nhiều thay đổi chưa commit, gồm cả asset bị xóa. Trước build phải ghi baseline và phân biệt lỗi có sẵn; không reset, checkout, stash hàng loạt, dọn asset hay ghi đè phần việc khác.
 - Runner thực tế: `npm test` chạy `node test/run-all.mjs` từ workspace server, từng test qua `--import tsx`. Dùng runner này, không lấy cách chạy `.mjs` với `--test` trong một số spec làm chuẩn duy nhất. Chưa chạy test/build trong phiên lập kế hoạch.
 
-## Hai người làm song song như thế nào
+## Phân công A, B, C và D
 
 | Chủ sở hữu | Khu vực | Bàn giao |
 |---|---|---|
 | **A — gameplay, physics, dữ liệu map** | `packages/shared`, server modes/mechanics/rooms/bots, 12 định nghĩa map, Polyfork và bounds | Contract, fixture, mode engines, map definitions, asset manifest và snapshot thật |
 | **B — rendering, preview, menu/HUD** | web engine/UI/styles/i18n, fur, lineup, camera, thumbnail generator | Renderer theo snapshot, menu đầy đủ, PNG/manifest, gallery và đo GPU |
+| **C — animation vật lý và choáng** | A sở hữu trạng thái gameplay và giao thức. B sở hữu rig, clip, solver hiển thị và phục hồi pose | Trace tái hiện lỗi, rig gốc, prototype, test và clip đối chiếu |
+| **D — shader và chất lượng đồ họa** | B sở hữu shader, preset, weather presentation và hồ sơ GPU | Pipeline Three.js, bốn preset, screenshot/clip cùng camera và báo cáo frametime |
 
 **Quy tắc tránh đụng file:** A là người ghi duy nhất vào `protocol.ts`, `codec.ts`, `mapkit.ts`, `modes.ts`, `mechanics.ts`, `polyfork-bounds.ts`, map registry và server `match.ts`/`index.ts`. B gửi yêu cầu schema cho A, không tự vá các file đó. B là người ghi duy nhất vào `scene.ts`, `scene-kit.ts`, `assets.ts`, `thumbs.ts`, `main.ts`, `ui.ts`, `net.ts`, `predict.ts`, CSS/i18n và script preview. A mô tả thay đổi prediction cho B qua fixture. A sở hữu GLB/bounds; B sở hữu ảnh PNG sinh ra. Mọi thay đổi runner test do A tích hợp một lần. Chỉ chủ sở hữu sửa checklist của task mình, tránh hai phiên cùng ghi nguyên file.
 
@@ -39,7 +41,13 @@ flowchart LR
   A0 --> B0[B0: UI từ fixture + fur spike]
   A1 --> A2[A2: mechanics + bots]
   A2 --> A3[A3: 6 map wave 1]
-  A3 --> A4[A4: 6 map wave 2 + retire legacy]
+  A3 --> A3R[A3 bổ sung: địa hình và nhận diện]
+  A3R --> A4[A4: 6 map wave 2]
+  A2 --> C0[C: phân tích choáng và prototype ragdoll]
+  B0 --> D0[D: baseline và prototype shader]
+  A3R --> QA
+  C0 --> QA[Đo tích hợp tám thú và hiệu ứng]
+  D0 --> QA
   B0 --> B1[B1: render mechanics + camera]
   A2 --> B1
   B0 --> B2[B2: menu + fur + lineup]
@@ -139,7 +147,34 @@ LS=`last_stand`, TS=`team_score`, HR=`heist_rush`, CL=`chaos_lab`.
 - TS = `my_dinh_arena`, `hanoi_station`, `hue_citadel`, `ben_tre_factory`, `ben_thanh_hall`, `landmark_81`.
 - HR = `ben_thanh_hall`, `landmark_81`, `hanoi_station`, `ben_tre_factory`, `hue_citadel`, `hoi_an_lantern`.
 
-A lấy asset qua Polyfork MCP lúc triển khai, lập manifest kit/asset/variant/path/bounds trước khi dựng. Chưa tìm/download Polyfork trong phiên nghiên cứu này nên không cam kết có sẵn model đặc thù (tàu ngầm, tay Cầu Vàng, mái Huế). Nếu kit thiếu landmark, tổ hợp structural geometry sạch trong giới hạn spec và thử silhouette sớm; không lén thêm kho asset khác.
+Wave 1 đã có 21 GLB với [manifest Polyfork](../docs/reviews/bigupdate/wave1-assets.json). Giữ quy trình tra Polyfork MCP cho prop phù hợp và lập manifest kit/asset/variant/path/bounds. Dùng Blender để tự dựng landmark hoặc mặt sàn khi cần hình dáng riêng. Đối chiếu nhận diện từ góc chơi trước khi sản xuất art cuối.
+
+### A3/A4 — Bổ sung kích thước, địa hình và mục tiêu theo mode
+
+**Diện tích chơi.** Đo diện tích walkable nối liền trên mặt chiếu XZ theo pha của map, loại phần nước sâu, vực, roof trang trí và phần không thể tiếp cận. Với Wave 1 dùng H3 hiện tại làm baseline. Với Wave 2 đo greybox trước, rồi thử nới các đoạn chật. Mục tiêu thử ban đầu là thêm khoảng **15–30% diện tích chơi** ở các map thiếu chỗ né nhau. Cam Ranh thử sàn chính từ **36×12 m lên khoảng 39×13 m**. Hội An thử sân **37×24 m lên khoảng 40×26 m** và bổ sung lối ngang nối phố với bến. Đây là kích thước prototype. Chốt bằng thời gian đi từ spawn tới giao tranh hoặc mục tiêu và thời gian thoát hazard với tám người/bot, kể cả thú chậm và người đang ôm rương. Mỗi lối thoát phải tới nơi trước khi hết warning. Giữ ngưỡng lane, center và ceiling của spec.
+
+**Địa hình Blender.** Làm prototype một tuyến ngoài trời ở Hạ Long và một tuyến sát bến ở Hội An, sau đó khóa quy ước cho Wave 2. Giữ file Blender, mesh hiển thị GLB và mesh collision đơn giản cùng origin, mét, trục và version. Sườn liền mạch có thể dùng heightfield. Cầu có tầng chồng, hang và mái cần mesh tĩnh đơn giản hoặc compound primitives. Sàn di động dùng collider kinematic riêng. Export kèm marker spawn, goal, gate, bậc, cạnh vực, vùng vật liệu và cảnh warning. Một gói terrain dùng chung cho server support/raycast, client prediction, bot và camera. Lát sàn hơi nghiêng, dốc đá, bậc bờ sông và sàn gỗ cao thấp là lựa chọn thiết kế. Kiểm tra trượt, đặt chân, projectile, đồ rơi, rìa mesh và đường nối bằng Rapier thật. Chốt ngưỡng dốc và sai lệch cao độ từ prototype bằng loài nhanh/chậm và trạng thái mang rương. [R26–R28]
+
+| Map | Hình dáng cần đọc được từ camera gameplay | Thay đổi đường đi hoặc mặt sàn cần thử |
+|---|---|---|
+| Cam Ranh | Vịnh có sườn núi, thân tàu thuôn, tháp chỉ huy và bến neo cách điệu [R22] | Bo mũi và đuôi, thêm lối dọc hông, giữ hai dốc thoát nước dẫn lên tháp |
+| Hạ Long | Karst đá vôi mọc thẳng từ nước, các lớp đảo và eo nước [R13] | Bãi đá ba cao độ, lối cầu gãy và mép đá vòng sang đảo khác |
+| Cầu Vàng | Vòng cung vàng trên sườn núi, hai tay đá có ngón và lòng bàn tay đọc rõ [R14] | Mặt cầu cong liên tục, hai đầu mở vai né gió. Tự dựng tay trong Blender theo hình khối công trình |
+| Fansipan | Sống núi, nhà ga và đường cabin dễ thấy trong cùng khung [R18] | Sân ga, bậc đá thấp và đường hiên chắn gió; vùng băng và cabin tránh spawn |
+| Cái Răng | Ghe bán hàng thành cụm, mũi ghe, sào treo hàng và luồng sông [R17] | Lối bến qua hai cụm ghe, sàn ghe và bến lệch nhẹ độ cao. Test gap khi drift cực đại có thể gặp trong trận |
+| Hội An | Dãy nhà gỗ mái ngói mở ra phố hẹp, ngõ ngang nối bờ sông, đèn lồng [R15] | Tách phố chính và ngõ xuống bến, có cầu thang và đường khô dự phòng tới cả hai bến |
+| Bến Thành | Khối cổng tháp đồng hồ và nhịp mái/sạp của nhà lồng [R16] | Mở ba trục sạp, bậc ở ngoại vi, mục tiêu thấy từ hành lang trung tâm |
+| Ga Hà Nội | Biển tên ga, nhịp mái sân ga, đường ray và sân đón [R20] | Đường giữa sân ga và lối sang ray có bậc thoải, tầm nhìn tàu sớm |
+| Mỹ Đình | Nhịp khán đài và ngữ cảnh sân thể thao Mỹ Đình [R23] | Mặt sân bóng sạch, mở vành chạy ở ngoại vi, xuống cao độ sân bằng dốc |
+| Huế | Trục cổng–sân–điện, mái cung đình và bậc đá [R19] | Bậc rộng giữa sân, hai lối đi ngang đến mục tiêu và gate |
+| Bến Tre | Dừa và quy trình nấu, cắt, gói kẹo thể hiện qua bố cục xưởng [R21] | Ramp giữa hai cao độ và lối quanh băng chuyền, test đường mang candy cả hai chiều |
+| Landmark 81 | Khối giật cấp, sảnh kính và skyline Sài Gòn [R24] | Mở lối vòng cạnh kính vỡ, giữ đường tiếp cận elevator và gate sau khi mất panel |
+
+Mỗi map có bảng ảnh tham khảo đã đọc, tác giả/URL và dấu hiệu nhận diện dự định dùng. Bến Thành, Ga Hà Nội và Mỹ Đình cần thêm ảnh cận chính diện/góc chéo từ cơ quan quản lý hoặc tác giả công trình trước art cuối vì nguồn hiện có chủ yếu xác nhận bối cảnh. B nhận ảnh từ góc chơi cố định và overview của cả hai wave. Nghiệm thu theo vòng review chọn đúng địa danh trong 12 lựa chọn khi ẩn tên, thấy ít nhất hai dấu hiệu từ góc chơi và đọc được hazard ở Low lẫn High. Ngưỡng review đề xuất là ít nhất 2/3 người chọn đúng trên từng map.
+
+**Két và mục tiêu.** LS/CL bỏ hình két và vòng bán trong HUD/cảnh. Dùng marker spawn khi cần định hướng hoặc landmark nhỏ phù hợp bối cảnh, ví dụ phao Cam Ranh hay đèn bến Cái Răng. TS hiện goal/thùng nộp/cổng bóng theo objective từng map. HR hiện điểm lấy rương và dấu bến thoát đang mở. Hội An khi đổi giữa LS/CL/HR phải đổi đúng marker và chỉ dẫn dù cùng một map. A rà riêng các consumer của `vaults` trong spawn, bot, loot, room rematch và gameplay cũ. B chọn mesh, HUD, i18n và thumbnail theo mode. Legacy/custom còn luật bán rương tiếp tục sử dụng marker tương ứng với luật chơi của chúng. Kiểm tra spectator, replay và reconnect nhận đúng objective.
+
+**Bàn giao.** H3 đã đạt cho bản Wave 1 đầu tiên. Mở **H3 bổ sung** cho bản chỉnh địa hình, landmark, preset nhìn và marker. Khóa schema terrain và mục tiêu trước khi A4 dựng hàng loạt. H4 kiểm tra lại cả 12 map theo ma trận, cùng các bài test cũ của A. C/D có thể nghiên cứu song song trên fixture. B chỉ tích hợp từng thay đổi vào scene khi slice tương ứng đã qua review riêng.
 
 Wave 1 dùng registry phát triển; không phát hành một phần vì TS/HR chưa đủ sáu map. Chỉ chuyển registry chính thức sau khi 12/12 map + B preview/UI tương ứng đạt. Retire 11 legacy ID khỏi official registry/vote/menu, cập nhật default/test/replay adapter; giữ custom editor. Không xóa GLB cũ khi chưa kiểm tra tham chiếu bên ngoài và quyền xóa theo spec.
 
@@ -149,6 +184,7 @@ Wave 1 dùng registry phát triển; không phát hành một phần vì TS/HR c
 - **H1:** bốn engine + JSON/binary + room validation chạy được, test phase/tie/reset/reconnect đạt; TS objective giả lập qua event, không cần map hoàn thiện.
 - **H2:** bảy primitive + bot/prediction integration đạt; bàn giao fixture và map thử riêng, không thêm map thứ 13 vào official registry.
 - **H3:** sáu map wave 1 chơi được LS/CL và Hội An Heist; ảnh trước/sau warning, collider và đường bot được B kiểm tra.
+- **H3 bổ sung:** sáu map đã mở rộng tại các điểm nghẽn, có landmark đọc được, terrain/collider khớp và marker theo mode. B duyệt trận thử và ảnh mới.
 - **H4:** 12 map đủ, matrix đúng, legacy migration/custom map đạt, tất cả slice A xanh. Chờ H5 của B trước cutover chính thức.
 
 ## Phần B — Render, thú bông, preview và toàn bộ UI
@@ -227,6 +263,33 @@ npm --workspace=@bb/web run build
 
 Chạy test tập trung sau slice và typecheck theo spec; full suite/build tại checkpoint có tích hợp. Kết quả baseline fail phải có log riêng, không báo “tất cả pass” vì có retry xanh hoặc bỏ test.
 
+## Phần C — Di chuyển, animation vật lý và trạng thái choáng
+
+**Từ nghiên cứu đến prototype.** Nhà sáng lập Recreate Games Zixiong Luo mô tả cách tác giả dùng quan sát hành vi động vật để tạo biểu cảm và chuyển động riêng. Đây là bằng chứng về phương pháp thiết kế nhân vật. Tài liệu tìm được từ studio chưa công bố solver, cấu trúc rig, animation graph hay tham số choáng. Tomas Sakalauskas xác nhận animation thủ tục trong Human: Fall Flat qua buổi chơi và phỏng vấn. SIMBICON công bố cách điều khiển góc khớp theo pose mục tiêu bằng PD và chuyển trạng thái theo tiếp xúc. Ba nguồn đủ để thử một bộ chuyển động gốc cho Bandit Beasts với dáng đi lảo đảo, phản lực có hướng và đứng dậy theo tư thế ngã. Chúng không xác định được implementation nội bộ của hai game. [R29–R32]
+
+**C1 — Tái hiện và phân loại.** Ghi cùng tick server và frame client cho hit, knockback, vào choáng, lý do kết thúc, respawn/round reset, render blend và nguồn pose. Trong code hiện tại, `Match` hạ deadline ngay khi skill heal giải choáng, đặt lại state khi spawn/hết hạn và ghi deadline khi áp choáng. Hàm áp choáng hiện có guard cho người đang choáng hoặc đang miễn choáng. Vì vậy cần trace đường ghi trạng thái khác nếu ca lỗi liên quan nhiều hit. Phía client, `scene.ts` bỏ nhánh ragdoll khi `v.model` là model glTF. `ragdoll.ts` có thể đánh dấu ending vì vượt ngưỡng khoảng cách hoặc tốc độ, độc lập với thời hạn gameplay. Đây là điểm để đặt trace, chưa phải kết luận về ca lỗi người dùng. Phân biệt giải choáng có chủ đích, lỗi server bị rút deadline và lỗi hình ảnh khi server vẫn khóa điều khiển. Lặp trên model glTF và thú ghép khối, ở Low và High.
+
+**C2 — Vòng đời choáng.** Server giữ hạn và lý do kết thúc theo luật. Một đòn choáng ngắn xảy ra trong lúc đang choáng chỉ được rút hạn nếu luật mô tả rõ một hành vi giải choáng. Heal, immunity, ring-out, respawn, reset và hủy round có case riêng. Client dựng phase impact → stagger/fall → down → get-up. Trường hợp visual solver vượt ngưỡng phải chuyển sang pose dự phòng và tiếp tục thể hiện choáng. Dùng snapshot hiện có nếu tái hiện đủ. Chỉ bổ sung deadline theo tick hoặc ID sự kiện nếu test cho thấy cần, kiểm tra cả JSON/binary, reconnect, replay và input/prediction.
+
+**C3–C5 — Rig và lựa chọn thuật toán.** Dùng hai loài đại diện có tỷ lệ khác nhau. So sánh clip gốc + IK chân đơn giản + lực quán tính đầu/thân với active ragdoll thụ động dần khi trúng đòn. Giữ gameplay capsule authoritative trong prototype chính. Thử target khớp có giới hạn, damping và lực/torque có trần theo mass, giảm drive khi ngã, hòa pose theo tiếp xúc sàn và hướng mặt khi đứng dậy. Chọn hướng có phản lực đọc rõ, ít trượt chân và giữ ngân sách tám thú. Thử multibody điều khiển cả di chuyển ở sandbox offline nếu có lý do từ dữ liệu prototype, rồi quyết định riêng trước khi chạm netcode. Rig, model, clip và tham số là nội dung gốc. Test đi/chạy/đổi hướng, nhảy/đáp, grab/ném, hit trước/sau/bên, va tường, sàn nghiêng/bậc/ghe, knockback nối tiếp và đứng dậy ngửa/sấp. Thử 30/60/120 FPS, mạng bất lợi, spectate, replay, tám thú choáng đồng thời và fallback thiết bị thấp. [R27, R31–R32]
+
+**Checkpoint C.** Case người dùng có trace tái hiện hoặc hồ sơ thử với ca gần nhất. Bài server chứng minh thời hạn và lý do kết thúc đúng. Clip đồng góc cho thấy thân và chi phản ứng theo hướng lực, thay pose trong khi nằm và hồi phục liên tục trên hai rig. Test không báo chuyển đứng khi server còn khóa điều khiển. Báo p95 CPU/frame, lệch chân và số lần solver fallback khi có tám thú.
+
+## Phần D — Xây lại shader và thời tiết theo preset
+
+**Nguồn và giới hạn áp dụng.** Bliss của Xonk và BSL của CaptTatsu là tham chiếu về vẻ khác nhau giữa các cảnh, chất lượng ánh sáng, nước, mây và tùy chọn. Code công khai của Bliss dùng nhiều lớp mật độ mây theo mức mưa, lấy mẫu noise nhiều tần số cho mây và normal nước, và thay mật độ sương theo độ cao/thời tiết. Các quan sát này định hướng thử nghiệm độc lập theo từng pass. BSL công bố shadow thời gian thực, volumetric light, AO, bloom và tùy chỉnh mây/nước. Iris tách gbuffer/shadow khỏi composite và có các pass dành riêng cho Minecraft. Bandit Beasts dùng Three.js/WebGL hiện có. Thuật toán triển khai nghiên cứu từ GPU Gems của Mark Finch, mô hình khí quyển của Eric Bruneton và Nubis của Guerrilla. Tự viết GLSL và art direction, ghi nguồn và điều kiện sử dụng cho mọi LUT, noise texture hoặc asset nhập vào. [R33–R39]
+
+| Mức | Nước | Bầu trời, mây và thời tiết | Ánh sáng, vật liệu và hiệu ứng |
+|---|---|---|---|
+| Low | Một pass, normal nhẹ, phản xạ theo môi trường, màu nước theo map | Sky gradient/cubemap, mây texture, fog theo khoảng cách, mưa nhẹ theo cụm | Bóng đơn giản, vật liệu toon, cue trận đấu đủ tương phản |
+| Medium | Sóng sin hoặc Gerstner ít thành phần, Fresnel, foam mép bờ theo depth khi GPU hỗ trợ | Mây 2D nhiều lớp, sương theo độ cao, mưa/tuyết có ngân sách | PCF, wetness theo thời tiết, grading và bloom nhẹ |
+| High | Sóng hình học + normal chi tiết, độ sâu/đục, refraction có depth và phản xạ giới hạn có fallback | Sky theo LUT hoặc xấp xỉ Rayleigh/Mie, mây và tán xạ thể tích giảm độ phân giải, có thể bật theo cảnh | Shadow lọc tốt hơn, AO có giới hạn, bloom và tonemap HDR nếu thiết bị hỗ trợ |
+| Ultra High | Thử SSR giới hạn bước hoặc reflection pass chọn lọc cùng một phương án fallback môi trường | Raymarch mây có noise nhiều tần số, weather map, temporal reprojection với reset history khi đổi camera, resize hoặc context restore | Shadow mềm, AO, volumetric lighting và hậu kỳ tăng dần theo ngân sách |
+
+**D1–D6.** Chốt baseline WebGL2 theo phần cứng, pass hiện có và ảnh hash/seed cố định. Build lần lượt môi trường + bầu trời, nước, mây/thời tiết, rồi thay hậu kỳ và nâng preset. Dùng depth/color của opaque cho nước ở mức hỗ trợ. Lập thứ tự composite trong cảnh có vật thể trong suốt để tránh mây hoặc fog phủ sai độ sâu. Giữ tương thích hook skin/fur, highlight mechanic và accessibility. Thời tiết hình ảnh có thể phát lại theo seed/clock. Mực nước, ice, gió tác động gameplay, cầu gãy và gate dùng dữ liệu server. Không gắn displacement shader vào collider hay tự đổi gameplay khi đổi preset.
+
+**Tiêu chí nghiệm thu D.** Dựng cảnh Cam Ranh nước và lũ, Hạ Long hoặc Fansipan có mây, Hội An ban đêm và một cảnh mưa/tuyết. So sánh bốn preset với cùng camera, seed, pose và timeline. Chạy tám thú, fur, nước và VFX thật. Theo dõi draw calls, GPU/CPU frame time p50/p95, bộ nhớ render target, shader compile hitch và resize/context loss. Chốt thiết bị và ngân sách sau D1. Mốc thử là Low/Medium p95 ≤33,3 ms trên thiết bị phổ thông được chọn và High p95 ≤16,7 ms trên desktop tham chiếu. Ultra High chỉ chốt khi công bố cấu hình, độ phân giải và số đo. Khi thiếu tính năng GPU, hạ pass có fallback và giữ cue hazard. Test chuyển preset trong trận, reconnect, replay, thermal mode, tắt motion blur/flash và khả năng đọc UI. B chốt D sau khi có terrain mới và phép đo tích hợp C/D.
+
 ## Nguồn đã tham khảo qua MCP Firecrawl
 
 Truy xuất ngày 30/11/2026. “Đã đọc” nghĩa là đã scrape nội dung, không chỉ giữ search snippet. Nguồn bài viết không đồng nghĩa đã xem video đằng sau trang.
@@ -246,7 +309,7 @@ Truy xuất ngày 30/11/2026. “Đã đọc” nghĩa là đã scrape nội dun
 | R11 | [Recreate Games — Official media](https://partyanimals.com/media), ảnh [6](https://partyanimals.com/media/screenshots/thumbnails/media-image-small-6.jpg), [9](https://partyanimals.com/media/screenshots/thumbnails/media-image-small-9.jpg), [11](https://partyanimals.com/media/screenshots/thumbnails/media-image-small-11.jpg) | Đã scrape và xem trực tiếp ảnh; tham khảo plush/silhouette/objective, không phải bằng chứng mười màn menu của spec |
 | R12 | [Kenney — UI Pack](https://kenney.nl/assets/ui-pack) | Đã đọc; ngôn ngữ panel/button asset; dùng file sẵn trong repo, không tải thêm pack |
 | R13 | [Vietnam Tourism — Ha Long](https://vietnam.travel/place-to-go/red-river-delta/ha-long/) | Đã đọc và xem hero image; cơ sở karst/nước/khung cảnh |
-| R14 | [TA Landscape Architecture — The Golden Bridge](https://archello.com/project/the-golden-bridge) | Bài dự án do kiến trúc sư cung cấp đã đọc; ảnh trực tiếp 403, chưa xem ảnh |
+| R14 | [TA Landscape Architecture — The Golden Bridge](https://archello.com/project/the-golden-bridge) | Bài dự án do kiến trúc sư cung cấp đã đọc; Firecrawl lần cập nhật trả lại URL ảnh kiến trúc; dùng làm bảng tham chiếu khi dựng |
 | R15 | [UNESCO — Hoi An Ancient Town](https://whc.unesco.org/en/list/948/) | Đã đọc; gỗ, mái ngói, market/quay và cấu trúc phố; không khẳng định nội thất arena thật |
 | R16 | [Vietnam Tourism — Ho Chi Minh City](https://vietnam.travel/place-to-go/southeastern-vietnam/ho-chi-minh-city/) | Đã đọc; địa danh Bến Thành và ngữ cảnh đô thị; không có mặt cắt nhà lồng 16m |
 | R17 | [Vietnam Tourism — Can Tho: A glimpse of river and garden](https://vietnam.travel/things-to-do/can-tho-glimpse-river-and-garden/) | Đã đọc; chợ Cái Răng/ghe hàng; layout platform do game thiết kế |
@@ -258,6 +321,20 @@ Truy xuất ngày 30/11/2026. “Đã đọc” nghĩa là đã scrape nội dun
 | R23 | [VietNamNet — Vietnam returns to My Dinh](https://vietnamnet.vn/en/vietnam-returns-to-my-dinh-for-asean-cup-title-defense-2522853.html) | Đã truy xuất, chỉ xác nhận bối cảnh sân vận động; nhà thi đấu kín trong spec là stylized |
 | R24 | [Atkins — Landmark 81 case study (PDF)](https://www.atkinsrealis.com/~/media/Files/A/atkinsrealis/download-centre/en/case-study/landmark-case-study.pdf) | Đã đọc tài liệu từ nhóm thiết kế, có Ian Milne Senior Design Director; nguồn scheme design, không coi là as-built |
 | R25 | [Flashbulb Games — Rubber Bandits, official Steam listing](https://store.steampowered.com/app/1206610/Rubber_Bandits/) | Đã đọc phần publisher About This Game: heist, loot, physics combat; giữ công thức/số người của spec dự án |
+| R26 | [Blender 4.5 Manual — glTF 2.0](https://docs.blender.org/manual/en/4.5/addons/import_export/scene_gltf2.html) | Đã đọc phần mesh, GLB, material, trục export và animation |
+| R27 | [Rapier — JavaScript colliders](https://rapier.rs/docs/user_guides/javascript/colliders/) | Đã đọc phần shape, triangle mesh và heightfield |
+| R28 | [Rapier — Character controller](https://rapier.rs/docs/user_guides/javascript/character_controller/) | Đã đọc slope và contact. Áp dụng làm tiêu chí test cho capsule động hiện tại |
+| R29 | [GameRes — phỏng vấn Zixiong Luo của Recreate Games](https://www.gameres.com/879532.html) | Đã đọc phần lời nhà sáng lập về thiết kế và chuyển động nhân vật. Nguồn trực tiếp cho ý đồ, không xác định được thuật toán game |
+| R30 | [bit-tech — trao đổi trực tiếp với Tomas Sakalauskas](https://bit-tech.net/previews/gaming/human-fall-flat-preview/1/) | Đã đọc lời xác nhận procedural animation và đoạn demo grab/climb |
+| R31 | [Yin, Loken và van de Panne — SIMBICON, SIGGRAPH 2007](https://www.cs.ubc.ca/~van/papers/2007-siggraph-simbicon.pdf) | Đã đọc paper về state contact, PD và phản ứng với lực đẩy, dốc và bậc |
+| R32 | [Rapier — JavaScript joints](https://rapier.rs/docs/user_guides/javascript/joints/) | Đã đọc bậc tự do, spherical/revolute joint và mục motor |
+| R33 | [Xonk — Bliss Shader](https://github.com/X0nk/Bliss-Shader) | Đã đọc repo chính thức và đối chiếu [mây](https://github.com/X0nk/Bliss-Shader/blob/Stable/shaders/lib/volumetricClouds.glsl), [normal nước](https://github.com/X0nk/Bliss-Shader/blob/Stable/shaders/lib/waterBump.glsl), [sương](https://github.com/X0nk/Bliss-Shader/blob/Stable/shaders/lib/overworld_fog.glsl) và [license Stable](https://raw.githubusercontent.com/X0nk/Bliss-Shader/refs/heads/Stable/LICENSE.md). Dùng nguyên lý và hình ảnh để thiết kế shader riêng |
+| R34 | [CaptTatsu — BSL Shaders](https://www.curseforge.com/minecraft/shaders/bsl-shaders) | Đã đọc danh sách realtime shadow, volumetric light, AO, bloom, mây và nước |
+| R35 | [Mark Finch, Cyan Worlds — GPU Gems, water simulation](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) | Đã đọc cách tách sóng hình học và normal chuyển động |
+| R36 | [Eric Bruneton — Precomputed Atmospheric Scattering](https://ebruneton.github.io/precomputed_atmospheric_scattering/) | Đã đọc tài liệu tác giả về LUT và các bước scattering/kiểm chứng |
+| R37 | [Guerrilla — Nubis](https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine) | Đã đọc abstract của nhóm về Perlin–Worley, chuyển cảnh và tích hợp thời tiết. Chi phí GPU trong tài liệu thuộc engine của họ |
+| R38 | [Iris shader docs — Program overview](https://shaders.properties/current/reference/programs/overview/) | Đã đọc gbuffer, shadow và composite để xác định ranh giới kỹ thuật khi chuyển ý tưởng sang WebGL |
+| R39 | [Three.js — Post Processing](https://threejs.org/manual/en/post-processing.html) | Đã đọc kiến trúc render pass, buffer trung gian và hậu kỳ. Đối chiếu r170 qua R07–R08 khi triển khai |
 
 Đã khảo sát GDC Vault “Talking to the Player” nhưng chỉ nhận trang giới thiệu, chưa xem talk; **không dùng làm bằng chứng chuyên môn cho quyết định cụ thể**. Hai URL Hoi An cũ và một trang làng kẹo trên tourism trả 404 đã được thay bằng R15/R21. Search social/wiki/aggregator không dùng làm nguồn kỹ thuật. Những phần chưa có ảnh/bản vẽ chuyên biệt được ghi rõ, không bịa rằng đã nghiên cứu kiến trúc thật.
 

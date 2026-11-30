@@ -1,0 +1,384 @@
+{
+  "cam_ranh_sub": {
+    "warning": [
+      {
+        "id": "cam_tide",
+        "tick": 120,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "tide_submerge",
+        "waterY": -2.2
+      }
+    ],
+    "active": [
+      {
+        "id": "cam_tide",
+        "tick": 330,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 5.5,
+        "kind": "tide_submerge",
+        "waterY": 1.3200000000000003
+      }
+    ],
+    "start": [
+      {
+        "id": "cam_tide",
+        "tick": 0,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "tide_submerge",
+        "waterY": -2.2
+      }
+    ],
+    "reset": [
+      {
+        "id": "cam_tide",
+        "tick": 0,
+        "round": 2,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "tide_submerge",
+        "waterY": -2.2
+      }
+    ]
+  },
+  "ha_long_bay": {
+    "warning": [
+      {
+        "id": "bay_bridge",
+        "tick": 480,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "brokenMask": 0,
+        "warningMask": 1,
+        "kind": "break_floor"
+      }
+    ],
+    "active": [
+      {
+        "id": "bay_bridge",
+        "tick": 1920,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 0,
+        "brokenMask": 63,
+        "kind": "break_floor"
+      }
+    ],
+    "start": [
+      {
+        "id": "bay_bridge",
+        "tick": 0,
+        "round": 1,
+        "phase": "idle",
+        "phaseLeft": 0,
+        "brokenMask": 0,
+        "kind": "break_floor"
+      }
+    ],
+    "reset": [
+      {
+        "id": "bay_bridge",
+        "tick": 0,
+        "round": 2,
+        "phase": "idle",
+        "phaseLeft": 0,
+        "brokenMask": 0,
+        "kind": "break_floor"
+      }
+    ]
+  },
+  "golden_bridge": {
+    "warning": [
+      {
+        "id": "bridge_gust",
+        "tick": 120,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "wind_gust"
+      }
+    ],
+    "active": [
+      {
+        "id": "bridge_gust",
+        "tick": 192,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 3.8,
+        "kind": "wind_gust"
+      }
+    ],
+    "start": [
+      {
+        "id": "bridge_gust",
+        "tick": 0,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "wind_gust"
+      }
+    ],
+    "reset": [
+      {
+        "id": "bridge_gust",
+        "tick": 0,
+        "round": 2,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "wind_gust"
+      }
+    ]
+  },
+  "fansipan_peak": {
+    "active": [
+      {
+        "id": "peak_ice",
+        "tick": 120,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 6,
+        "kind": "ice_cycle"
+      }
+    ],
+    "warning": [
+      {
+        "id": "peak_ice",
+        "tick": 0,
+        "round": 2,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "ice_cycle"
+      }
+    ],
+    "start": [
+      {
+        "id": "peak_ice",
+        "tick": 0,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "ice_cycle"
+      }
+    ],
+    "reset": [
+      {
+        "id": "peak_ice",
+        "tick": 0,
+        "round": 2,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "ice_cycle"
+      }
+    ]
+  },
+  "cai_rang_market": {
+    "active": [
+      {
+        "id": "market_boats",
+        "tick": 5140,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 0,
+        "kind": "floating_boats",
+        "positions": [
+          [
+            -13.261393100728963,
+            -0.8358845726811985,
+            -9.074648232726025
+          ],
+          [
+            -12.468044446744619,
+            -0.8358845726811985,
+            8.548257255979816
+          ],
+          [
+            12.468044446744619,
+            -0.8358845726811985,
+            -8.548257255979816
+          ],
+          [
+            12.163457991806823,
+            -0.8358845726811985,
+            8.346264405741028
+          ]
+        ]
+      }
+    ],
+    "start": [
+      {
+        "id": "market_boats",
+        "tick": 0,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 0,
+        "kind": "floating_boats",
+        "positions": [
+          [
+            -10.2,
+            -0.68,
+            -7
+          ],
+          [
+            -10.799999999999999,
+            -0.68,
+            7.3999999999999995
+          ],
+          [
+            10.799999999999999,
+            -0.68,
+            -7.3999999999999995
+          ],
+          [
+            11.4,
+            -0.68,
+            7.8
+          ]
+        ]
+      }
+    ],
+    "reset": [
+      {
+        "id": "market_boats",
+        "tick": 0,
+        "round": 2,
+        "phase": "active",
+        "phaseLeft": 0,
+        "kind": "floating_boats",
+        "positions": [
+          [
+            -10.2,
+            -0.68,
+            -7
+          ],
+          [
+            -10.799999999999999,
+            -0.68,
+            7.3999999999999995
+          ],
+          [
+            10.799999999999999,
+            -0.68,
+            -7.3999999999999995
+          ],
+          [
+            11.4,
+            -0.68,
+            7.8
+          ]
+        ]
+      }
+    ]
+  },
+  "hoi_an_lantern": {
+    "warning": [
+      {
+        "id": "hoai_flood",
+        "tick": 120,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 1,
+        "kind": "tide_submerge",
+        "waterY": -1.2
+      },
+      {
+        "id": "boat_gate",
+        "tick": 120,
+        "round": 1,
+        "activeGateIdx": 0,
+        "open": true,
+        "phase": "active",
+        "phaseLeft": 6,
+        "kind": "escape_gate"
+      }
+    ],
+    "active": [
+      {
+        "id": "hoai_flood",
+        "tick": 480,
+        "round": 1,
+        "phase": "active",
+        "phaseLeft": 3,
+        "kind": "tide_submerge",
+        "waterY": 0.8
+      },
+      {
+        "id": "boat_gate",
+        "tick": 480,
+        "round": 1,
+        "activeGateIdx": 0,
+        "open": false,
+        "phase": "idle",
+        "phaseLeft": 4,
+        "kind": "escape_gate"
+      }
+    ],
+    "rotated": [
+      {
+        "id": "hoai_flood",
+        "tick": 720,
+        "round": 1,
+        "phase": "idle",
+        "phaseLeft": 7,
+        "kind": "tide_submerge",
+        "waterY": -1.2
+      },
+      {
+        "id": "boat_gate",
+        "tick": 720,
+        "round": 1,
+        "activeGateIdx": 1,
+        "open": true,
+        "phase": "active",
+        "phaseLeft": 8,
+        "kind": "escape_gate"
+      }
+    ],
+    "start": [
+      {
+        "id": "hoai_flood",
+        "tick": 0,
+        "round": 1,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "tide_submerge",
+        "waterY": -1.2
+      },
+      {
+        "id": "boat_gate",
+        "tick": 0,
+        "round": 1,
+        "activeGateIdx": 0,
+        "open": true,
+        "phase": "active",
+        "phaseLeft": 8,
+        "kind": "escape_gate"
+      }
+    ],
+    "reset": [
+      {
+        "id": "hoai_flood",
+        "tick": 0,
+        "round": 2,
+        "phase": "warning",
+        "phaseLeft": 3,
+        "kind": "tide_submerge",
+        "waterY": -1.2
+      },
+      {
+        "id": "boat_gate",
+        "tick": 0,
+        "round": 2,
+        "activeGateIdx": 0,
+        "open": true,
+        "phase": "active",
+        "phaseLeft": 8,
+        "kind": "escape_gate"
+      }
+    ]
+  }
+}

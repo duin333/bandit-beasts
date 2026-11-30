@@ -3476,6 +3476,363 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       }
     }
   },
+  "pf/vietnam-maps/cai_rang_market/basket-of-produce-7420cf": {
+    "size": [
+      0.5,
+      0.53,
+      0.5
+    ],
+    "min": [
+      -0.25,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.25,
+      0.53,
+      0.25
+    ]
+  },
+  "pf/vietnam-maps/cai_rang_market/dock-cargo-barge-69dc4b": {
+    "size": [
+      2.7998,
+      1.5265,
+      7.0318
+    ],
+    "min": [
+      -1.3999,
+      0,
+      -3.5159
+    ],
+    "max": [
+      1.3999,
+      1.5265,
+      3.5159
+    ]
+  },
+  "pf/vietnam-maps/cai_rang_market/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/one-person-submarine-0b9d14": {
+    "size": [
+      2.2088,
+      1.9345,
+      2.5952
+    ],
+    "min": [
+      -1.1044,
+      0,
+      -1.2976
+    ],
+    "max": [
+      1.1044,
+      1.9345,
+      1.2976
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/small-fishing-boat-4ac0e3": {
+    "size": [
+      2.3641,
+      2.8536,
+      6.8428
+    ],
+    "min": [
+      -1.1554,
+      0,
+      -3.4231
+    ],
+    "max": [
+      1.2088,
+      2.8536,
+      3.4198
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/gondola-cabin-c05230": {
+    "size": [
+      1.6,
+      4.55,
+      1.6254
+    ],
+    "min": [
+      -0.8,
+      3.6,
+      -0.8254
+    ],
+    "max": [
+      0.8,
+      8.15,
+      0.8
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/lift-top-station-46d313": {
+    "size": [
+      8,
+      11.0555,
+      10.0014
+    ],
+    "min": [
+      -4,
+      0,
+      -5
+    ],
+    "max": [
+      4,
+      11.0555,
+      5.0014
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/rock-outcrop-158ac3": {
+    "size": [
+      2.5,
+      2.0468,
+      2.5
+    ],
+    "min": [
+      -1.25,
+      0,
+      -1.25
+    ],
+    "max": [
+      1.25,
+      2.0468,
+      1.25
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/wall-lantern-abf2b1": {
+    "size": [
+      0.2801,
+      0.7004,
+      0.47
+    ],
+    "min": [
+      -0.1401,
+      1.8946,
+      0
+    ],
+    "max": [
+      0.1401,
+      2.5951,
+      0.47
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/window-panel-37ba8e": {
+    "size": [
+      0.78,
+      0.5,
+      0.0081
+    ],
+    "min": [
+      -0.39,
+      -0.25,
+      0
+    ],
+    "max": [
+      0.39,
+      0.25,
+      0.0081
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/base-hand-e3398a": {
+    "size": [
+      0.1712,
+      0.0477,
+      0.2157
+    ],
+    "min": [
+      -0.0895,
+      0.0028,
+      -0.021
+    ],
+    "max": [
+      0.0817,
+      0.0505,
+      0.1947
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/broken-stone-column-c91287": {
+    "size": [
+      2.1652,
+      2.5066,
+      1.6456
+    ],
+    "min": [
+      -1.0157,
+      -0.012,
+      -0.835
+    ],
+    "max": [
+      1.1495,
+      2.4946,
+      0.8106
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/sea-stack-369791": {
+    "size": [
+      1.8,
+      4.5,
+      1.7786
+    ],
+    "min": [
+      -0.9,
+      0,
+      -0.8893
+    ],
+    "max": [
+      0.9,
+      4.5,
+      0.8893
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/covered-wooden-bridge-eaca64": {
+    "size": [
+      6.5082,
+      8.1127,
+      17.82
+    ],
+    "min": [
+      -3.2541,
+      0,
+      -8.91
+    ],
+    "max": [
+      3.2541,
+      8.1127,
+      8.91
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/sea-stack-369791": {
+    "size": [
+      1.8,
+      4.5,
+      1.7786
+    ],
+    "min": [
+      -0.9,
+      0,
+      -0.8893
+    ],
+    "max": [
+      0.9,
+      4.5,
+      0.8893
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/wooden-rowboat-916981": {
+    "size": [
+      1.1975,
+      0.818,
+      3.4
+    ],
+    "min": [
+      -0.5988,
+      0,
+      -1.7
+    ],
+    "max": [
+      0.5988,
+      0.818,
+      1.7
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/covered-wooden-bridge-eaca64": {
+    "size": [
+      6.5082,
+      8.1127,
+      17.82
+    ],
+    "min": [
+      -3.2541,
+      0,
+      -8.91
+    ],
+    "max": [
+      3.2541,
+      8.1127,
+      8.91
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/paper-lantern-3387e9": {
+    "size": [
+      0.3471,
+      0.4996,
+      0.3526
+    ],
+    "min": [
+      -0.1736,
+      0,
+      -0.1736
+    ],
+    "max": [
+      0.1736,
+      0.4996,
+      0.179
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/tiled-roof-section-6f1121": {
+    "size": [
+      4,
+      2.0446,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      2.0446,
+      2
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/village-shopfront-d3088e": {
+    "size": [
+      4,
+      3,
+      4.39
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      3,
+      2.39
+    ]
+  },
   "pf/warehouse-and-logistics-activity-f7e79d/ibc-tote-88385a": {
     "size": [
       1.2,

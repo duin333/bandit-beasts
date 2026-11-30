@@ -43,8 +43,34 @@ export class ChaosGameplay {
   constructor(private match: Match) {}
 
   start() {
-    this.pads = buildPowerPads(this.match.map).map(pad => ({ ...pad, readyAt: 0 }));
+    this.buildRoundPads();
     this.stats.clear();
+  }
+
+  resetRound() {
+    this.held.clear();
+    this.bombs.clear();
+    this.flying.clear();
+    this.thrown.clear();
+    this.mimics.clear();
+    this.nextMimicsAt = this.match.time + MIMIC.interval;
+    this.buildRoundPads();
+  }
+
+  private buildRoundPads() {
+    const { map, time } = this.match;
+    this.pads = buildPowerPads(map).map(pad => ({ ...pad, readyAt: time }));
+    if (!this.match.hasMutator("weapon_rain")) return;
+    const kinds = ["rocket", "blower", "hot_potato"] as const;
+    let added = 0;
+    for (const [x, , z] of map.dropPoints) {
+      if (added === 4) break;
+      if (this.pads.some(pad => Math.hypot(pad.pos[0] - x, pad.pos[2] - z) < 4)) continue;
+      const y = chaosFloor(map, x, z, POWER_PAD_RADIUS);
+      if (y === null) continue;
+      this.pads.push({ id: this.pads.length + 1, pos: [x, y, z], weapon: kinds[added % kinds.length], respawnSec: 3, readyAt: time });
+      added++;
+    }
   }
 
   count(player: Player, stat: ChaosStat) {
@@ -133,7 +159,7 @@ export class ChaosGameplay {
         m.projectileWallTime(origin, delta, 0, false) > 1;
     };
     for (const p of this.match.players.values()) {
-      if (p.team !== owner.team && p.body && !m.isDead(p) && inCone(m.pos(p))) this.knock(p, forward, impulse, up, owner);
+      if (!m.allied(p, owner) && p.body && !m.isDead(p) && inCone(m.pos(p))) this.knock(p, forward, impulse, up, owner);
     }
     for (const chest of m.tr.list) {
       if (chest.state === "incoming") continue;
@@ -154,7 +180,7 @@ export class ChaosGameplay {
     const body = p.body, mass = body.mass(), v = body.linvel();
     body.applyImpulse({ x: dir.x * speed * mass, y: (up + Math.max(0, -v.y)) * mass, z: dir.z * speed * mass }, true);
     p.launchUntil = this.match.time + 0.36;
-    if (by && by.team !== p.team) p.lastHit = { id: by.id, t: this.match.time };
+    if (by && !this.match.allied(by, p)) p.lastHit = { id: by.id, t: this.match.time };
   }
 
   private explode(at: Vec3, kind: ProjectileSnap["kind"] | "mimic", ownerId?: string) {
@@ -251,7 +277,7 @@ export class ChaosGameplay {
       const heading = horizontal(Math.hypot(delta.x, delta.z) > 0.001 ? delta : player.body.linvel());
       const horizontalStep = delta.x ** 2 + delta.z ** 2;
       for (const other of live) {
-        if (other === player || other.team === from.team || shot.hit.has(other.id)) continue;
+        if (other === player || m.allied(other, from) || shot.hit.has(other.id)) continue;
         const at = m.pos(other);
         const offset = difference(at, shot.last);
         const t = horizontalStep > 0 ? Math.max(0, Math.min(1, (offset.x * delta.x + offset.z * delta.z) / horizontalStep)) : 1;

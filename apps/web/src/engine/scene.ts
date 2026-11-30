@@ -1,7 +1,7 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
+import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, isWave1Map, showsSellVaults, type GameModeId, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type MechanicSnapshot, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx } from "./audio";
@@ -196,7 +196,7 @@ export class GameScene {
   }
 
   /** Model kéo giãn khít hộp (xoay quanh Y theo b.ry); với Polyfork `pf/` luôn giữ tỉ lệ đều không méo */
-  private fitModel(key: string, size: [number, number, number], pos: [number, number, number], ry = 0): THREE.Object3D | null {
+  private fitModel(key: string, size: [number, number, number], pos: [number, number, number], ry = 0, stretch = false): THREE.Object3D | null {
     const src = mapModels.get(key);
     if (!src) return null;
     const o = src.clone(true);
@@ -204,7 +204,7 @@ export class GameScene {
     const odd = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
     const tw = odd ? size[2] : size[0], td = odd ? size[0] : size[2];
     const inner = new THREE.Group();
-    if (key.startsWith("pf/")) {
+    if (key.startsWith("pf/") && !stretch) {
       const k = Math.min(tw / (sz.x || 1), size[1] / (sz.y || 1), td / (sz.z || 1));
       o.scale.setScalar(k);
       o.position.set(-c.x * k, -bb.min.y * k - size[1] / 2, -c.z * k);
@@ -242,7 +242,10 @@ export class GameScene {
   private scrollers: { tex: THREE.Texture; dx: number; dz: number }[] = [];
   private pulsers: THREE.Mesh[] = [];
   private sweepViews: { def: SweeperDef; obj: THREE.Object3D }[] = [];
-  private moverViews: { def: MoverDef; obj: THREE.Mesh }[] = [];
+  private moverViews: { def: MoverDef; obj: THREE.Group }[] = [];
+  private arenaBoxes = new Map<number, THREE.Object3D>();
+  private arenaMarkers = new Map<string, THREE.Object3D[]>();
+  private arenaStates: readonly MechanicSnapshot[] = [];
   private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
   private leverMaskV = 0;
   private gunMeshes: THREE.Object3D[] = [];
@@ -306,10 +309,14 @@ export class GameScene {
   }
 
   /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
-  buildMap(def: MapDef) {
+  gameMode?: GameModeId;
+  get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
+
+  buildMap(def: MapDef, gameMode?: GameModeId) {
     this.mapDef = def;
+    this.gameMode = gameMode;
     // vật chắn tĩnh cho camera (bỏ ghost / hộp thấp dưới 0.6m không đáng kể)
-    this.camBoxes = def.boxes.filter((b) => !b.ghost && b.size[1] > 0.6).map((b) => ({
+    this.camBoxes = def.boxes.filter((b) => !b.ghost && (b.size[1] > 0.6 || b.terrain)).map((b) => ({
       x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2, y0: b.pos[1] - b.size[1] / 2, y1: b.pos[1] + b.size[1] / 2, z0: b.pos[2] - b.size[2] / 2, z1: b.pos[2] + b.size[2] / 2,
     }));
     this.scene.remove(this.mapGroup);
@@ -322,6 +329,9 @@ export class GameScene {
     this.pulsers = [];
     this.sweepViews = [];
     this.moverViews = [];
+    this.arenaStates = [];
+    this.arenaBoxes.clear();
+    this.arenaMarkers.clear();
     this.leverViews = [];
     this.leverMaskV = 0;
     this.water = null; this.waterH = null;
@@ -355,6 +365,9 @@ export class GameScene {
     const outlineGeos: THREE.BufferGeometry[] = [];
     const stairGroup = new THREE.Group();
     const groundMats = new Map<string, THREE.Material>();
+    const structureMaterials = new Map<string, THREE.Material>();
+    const wave1 = isWave1Map(def.id);
+    const breakIndices = new Set(def.mechanics?.flatMap(m => m.kind === "break_floor" ? m.boxIndices : []));
     def.boxes.forEach((b, i) => {
       if (b.hidden) return;
       if (b.kind === "crate" && crateGlb && !b.m) {
@@ -364,6 +377,13 @@ export class GameScene {
         c.position.set(b.pos[0], b.pos[1] - b.size[1] / 2 - (bb.min.y * b.size[1]) / sz.y, b.pos[2]);
         this.prep(c, true);
         g.add(c);
+        return;
+      }
+      if (b.glass) {
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(...b.size),
+          new THREE.MeshStandardMaterial({ color: "#8dd5ed", transparent: true, opacity: 0.22, depthWrite: false }));
+        glass.position.set(...b.pos);
+        g.add(glass);
         return;
       }
       const col = b.c ?? def.theme.colors[b.kind] ?? "#999999";
@@ -380,7 +400,8 @@ export class GameScene {
         }
         mat = cached;
       } else {
-        mat = toon(col);
+        mat = structureMaterials.get(col) ?? toon(col);
+        if (wave1 && !b.m && !breakIndices.has(i)) structureMaterials.set(col, mat);
       }
       mat.userData.shared = b.kind === "stair" || (!b.m && (b.kind === "dock" || b.kind === "floor" || b.kind === "island"));
       const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), mat);
@@ -392,18 +413,23 @@ export class GameScene {
         stairGroup.add(m);
         return;
       }
+      if (wave1 && !b.m && !breakIndices.has(i)) {
+        stairGroup.add(m);
+        return;
+      }
       if (b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island" && b.kind !== "stair") {
         // B2: khối tĩnh gộp chung 1 lưới viền (1 draw call thay cho hàng chục); khối sập/di chuyển giữ viền riêng
         if (b.kind === "platform" || b.kind === "bridge" || b.m) withOutline(m, 1.02);
         else outlineGeos.push(new THREE.BoxGeometry(b.size[0] * 1.02, b.size[1] * 1.02, b.size[2] * 1.02).translate(b.pos[0], b.pos[1], b.pos[2]));
       }
       if (b.kind === "platform" || b.kind === "bridge") this.collapsible.push(m);
+      if (breakIndices.has(i)) this.arenaBoxes.set(i, m);
       if (b.m) plain.push(m);
       g.add(m);
     });
     if (stairGroup.children.length) g.add(mergeStatic(stairGroup));
     if (outlineGeos.length) { const og = mergeGeometries(outlineGeos, false); outlineGeos.forEach((x) => x.dispose()); if (og) g.add(new THREE.Mesh(og, OUTLINE)); }
-    def.vaults.forEach(([x, y, z], team) => {
+    if (this.showSellVaults) def.vaults.forEach(([x, y, z], team) => {
       const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
       v.position.set(x, y + 1.2, z);
       v.castShadow = true;
@@ -490,12 +516,12 @@ export class GameScene {
     }
     if (padStatic.children.length) g.add(mergeStatic(padStatic));
     // model: nạp xong mới thay khối màu bằng model + dựng props & vật chạy
-    const keys = [...def.boxes.filter((b) => b.m).map((b) => b.m!), ...def.props.map((p) => p.a), ...def.sweepers.map((s) => s.a)];
+    const keys = [...def.boxes.filter((b) => b.m).map((b) => b.m!), ...def.props.map((p) => p.a), ...def.sweepers.map((s) => s.a), ...def.movers.flatMap((m) => m.m ? [m.m] : [])];
     void loadChaosModel("plane");
     void loadChaosModel("parachute");
     void loadChaosModel("chest");
     void loadChaosModel("mimic");
-    void loadMapModels([...keys, "vault", "blaster/blaster-a"]).then(() => {
+    void loadMapModels([...keys, ...(this.showSellVaults ? ["vault"] : []), "blaster/blaster-a"]).then(() => {
       if (this.mapDef !== def) return;
       // két Blender thay khối màu: vật liệu "team" nhuộm theo đội
       const vg = mapModels.get("vault");
@@ -512,13 +538,18 @@ export class GameScene {
       const statics = new THREE.Group(); // thùng tĩnh (không sập, không di chuyển) → gộp lưới (B5)
       for (const m of plain) {
         const b = def.boxes[m.userData.box as number];
-        const o = this.fitModel(b.m!, b.size, b.pos, b.ry ?? 0);
+        const o = this.fitModel(b.m!, b.size, b.pos, b.ry ?? 0, b.stretchModel);
         if (!o) continue;
         m.visible = false;
         const i = this.collapsible.indexOf(m);
         if (i >= 0) { g.add(o); this.collapsible[i] = o as unknown as THREE.Mesh; } else statics.add(o);
       }
       g.add(mergeStatic(statics));
+      for (const { def: mv, obj } of this.moverViews) {
+        const asset = mv.m && this.fitModel(mv.m, [mv.size[0] * 1.04, mv.size[1] * 1.6, mv.size[2]], [0, 0, 0], 0, true);
+        if (!asset) continue;
+        obj.add(asset);
+      }
       { // B5: gộp đạo cụ tĩnh cùng vật liệu thành ít lưới (giảm draw call)
         const pg = new THREE.Group();
         for (const pd of def.props) { const o = this.placeProp(pd); if (o) pg.add(o); }
@@ -535,8 +566,16 @@ export class GameScene {
       const o = new THREE.Mesh(new THREE.BoxGeometry(...mv.size), toon(mv.c ?? "#ffd23f"));
       o.castShadow = o.receiveShadow = true;
       withOutline(o, 1.02);
-      g.add(o); this.moverViews.push({ def: mv, obj: o });
+      const view = new THREE.Group();
+      view.add(o);
+      if (mv.m) {
+        o.scale.set(0.96, 0.12, 0.96);
+        o.position.y = mv.size[1] * 0.44;
+      }
+      g.add(view);
+      this.moverViews.push({ def: mv, obj: view });
     }
+    this.buildArenaMarkers(g, def);
     // cần gạt: đế (gộp tĩnh) + cần (xoay khi bật) + các khối chắn/cầu bật tắt
     const leverBases = new THREE.Group();
     const leverBaseMat = toon("#5b5f6b");
@@ -596,8 +635,105 @@ export class GameScene {
     });
   }
 
+  private buildArenaMarkers(group: THREE.Group, map: MapDef) {
+    for (const p of map.indoorLight?.warmPoints ?? []) {
+      const light = new THREE.PointLight(map.indoorLight!.key, 38, 15, 2);
+      light.position.set(...p);
+      group.add(light);
+    }
+    const marker = (geometry: THREE.BufferGeometry, color: string, opacity: number, x: number, y: number, z: number) => {
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(x, y, z);
+      mesh.visible = false;
+      group.add(mesh);
+      return mesh;
+    };
+    for (const def of map.mechanics ?? []) {
+      if (def.kind === "break_floor" || def.kind === "ice_cycle") {
+        const panels = def.boxIndices ?? [];
+        this.arenaMarkers.set(def.id, panels.map(i => {
+          const { pos, size } = map.boxes[i];
+          return marker(new THREE.PlaneGeometry(size[0], size[2]), def.kind === "ice_cycle" ? "#80dcff" : "#ff8722", 0.36, pos[0], pos[1] + size[1] / 2 + 0.02, pos[2]);
+        }));
+      } else if (def.kind === "tide_submerge") {
+        const deck = map.boxes.find(b => b.kind === "platform" && b.pos[1] + b.size[1] / 2 >= def.safeY);
+        if (deck) {
+          const [x, y, z] = deck.pos;
+          const [w, h, d] = deck.size;
+          this.arenaMarkers.set(def.id, [marker(new THREE.PlaneGeometry(w, d), "#f7ce4c", 0.35, x, y + h / 2 + 0.02, z)]);
+        }
+      } else if (def.kind === "score_ball" && this.gameMode === "team_score") {
+        for (const { pos, size, team } of def.goals) {
+          marker(new THREE.PlaneGeometry(size[0], size[2]), TEAM_COLORS[team], 0.65,
+            pos[0], pos[1] - size[1] / 2 + 0.03, pos[2]).visible = true;
+        }
+      } else if (def.kind === "escape_gate") {
+        this.arenaMarkers.set(def.id, def.gates.map(({ pos, radius }) =>
+          marker(new THREE.RingGeometry(radius - 0.24, radius, 40), "#62f7aa", 0.9, pos[0], pos[1] + 0.04, pos[2])));
+      } else if (def.kind === "wind_gust") {
+        const shape = new THREE.Shape().moveTo(-0.9, -0.12).lineTo(0.25, -0.12).lineTo(0.25, -0.42)
+          .lineTo(0.9, 0).lineTo(0.25, 0.42).lineTo(0.25, 0.12).lineTo(-0.9, 0.12).closePath();
+        this.arenaMarkers.set(def.id, [-12, -6, 0, 6, 12].map(x => {
+          const arrow = marker(new THREE.ShapeGeometry(shape), "#fff2a7", 0.86, x, 0.04, 2.5);
+          arrow.rotation.z = Math.atan2(-def.dir[1], def.dir[0]);
+          return arrow;
+        }));
+      }
+    }
+  }
+
+  showArenaColliders() {
+    const parts = this.mapDef.boxes.filter(b => !b.ghost).map(b => {
+      const cuboid = new THREE.BoxGeometry(...b.size);
+      const edges = new THREE.EdgesGeometry(cuboid).translate(...b.pos);
+      cuboid.dispose();
+      return edges;
+    });
+    const edges = mergeGeometries(parts, false);
+    parts.forEach(p => p.dispose());
+    if (edges) this.mapGroup.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: "#afeeff", depthTest: false, transparent: true, opacity: 0.72 })));
+  }
+
+  setArenaStates(states: readonly MechanicSnapshot[], collapsed = false) {
+    this.arenaStates = states;
+    for (const def of this.mapDef.mechanics ?? []) {
+      const state = states.find(s => s.id === def.id);
+      const markers = this.arenaMarkers.get(def.id) ?? [];
+      if (def.kind === "break_floor") {
+        const floor = state?.kind === "break_floor" ? state : undefined;
+        def.boxIndices.forEach((i, slot) => {
+          const mesh = this.arenaBoxes.get(i);
+          if (mesh && !collapsed) mesh.visible = !(((floor?.brokenMask ?? 0) >>> slot) & 1);
+          markers[slot].visible = !!(((floor?.warningMask ?? 0) >>> slot) & 1);
+        });
+      } else {
+        markers.forEach((m, i) => {
+          m.visible = state?.kind === "escape_gate" ? state.open && i === state.activeGateIdx :
+            def.kind === "tide_submerge" ? state?.phase === "warning" :
+            state?.phase === "warning" || state?.phase === "active";
+          if (def.kind === "ice_cycle" && m instanceof THREE.Mesh) {
+            (m.material as THREE.MeshBasicMaterial).opacity = state?.phase === "warning" ? 0.14 : 0.36;
+          }
+        });
+      }
+    }
+  }
+
   private animateMap(time: number, matchT: number) {
-    for (const mv of this.moverViews) { const [x, y, z] = moverPos(mv.def, matchT); mv.obj.position.set(x, y, z); }
+    const defs = this.mapDef.mechanics ?? [];
+    this.moverViews.forEach(({ def, obj }, i) => {
+      const boat = defs.find(mechanic => mechanic.kind === "floating_boats" && mechanic.moverIndices.includes(i));
+      const state = this.arenaStates.find(s => s.id === boat?.id);
+      const pos = boat?.kind === "floating_boats" && state?.kind === "floating_boats"
+        ? state.positions[boat.moverIndices.indexOf(i)] : undefined;
+      obj.position.set(...(pos ?? moverPos(def, matchT)));
+    });
+    if (this.water) {
+      const tide = this.arenaStates.find(s => s.kind === "tide_submerge");
+      const authored = defs.find(m => m.kind === "tide_submerge");
+      this.water.position.y = tide?.waterY ?? (authored ? authored.baseY : -3 + Math.sin(time * 0.8) * 0.15);
+    }
     for (const sc of this.scrollers) {
       sc.tex.offset.y = -((time * (sc.dz || 0.9)) % 1);
       if (sc.dx) sc.tex.offset.x = (time * sc.dx) % 1;
@@ -1747,7 +1883,7 @@ export class GameScene {
     for (const l of this.nightLights) { this.scene.remove(l); l.dispose?.(); }
     this.nightLights = [];
     if (!n) return;
-    def.vaults.forEach(([x, y, z], t) => {
+    if (this.showSellVaults) def.vaults.forEach(([x, y, z], t) => {
       const l = new THREE.PointLight(TEAM_COLORS[t], 90, 34, 1.6);
       l.position.set(x, y + 4, z);
       this.scene.add(l);
@@ -1845,7 +1981,6 @@ export class GameScene {
       this.vfx.update(dt);
     this.updateSkillWaves(dt);
       this.sun.target.position.set(0, 0, 0); this.sun.position.set(30, 50, 20);
-      if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
       this.animateMap(time, time);
       this.renderFrame(time);
       return;
@@ -1892,8 +2027,9 @@ export class GameScene {
       const z = smp.b.zone;
       this.zoneLine.visible = z != null;
       if (z != null) this.zoneLine.scale.set(z, 1, z);
-      this.animateMap(time, smp.b.time);
       for (const m of this.collapsible) m.visible = !smp.b.collapsed || Math.sin(time * 20) > 0.6;
+      this.setArenaStates(smp.b.mechanics ?? [], smp.b.collapsed);
+      this.animateMap(time, smp.b.time);
       smp.b.vaults.forEach((v, i) => {
         const m = this.vaults[i];
         m.scale.y = 0.9 + Math.min(0.6, v.bank * 0.12);
@@ -2019,7 +2155,6 @@ export class GameScene {
     this.updateSkillWaves(visualDt);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.density += (this.fogTarget * settings.viewDist - fog.density) * (1 - Math.exp(-dt * 2));
-    if (this.water) this.water.position.y = -3 + Math.sin(time * 0.8) * 0.15;
     // bóng đi theo nhân vật, snap theo texel để không nhấp nháy
     const stp = 56 / this.sun.shadow.mapSize.x;
     const sx = Math.round(target.x / stp) * stp, sz = Math.round(target.z / stp) * stp;
