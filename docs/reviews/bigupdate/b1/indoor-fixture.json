@@ -1,0 +1,17 @@
+{
+  "scope": "Synthetic fixture; not authored indoor map acceptance",
+  "result": {
+    "dynamicFloor": true,
+    "warning": true,
+    "broken": true,
+    "restored": true,
+    "iceHidden": true,
+    "gateVisibility": [
+      false,
+      true
+    ],
+    "ambient": "aabbcc",
+    "intensity": 1.7,
+    "fixtures": 2
+  }
+}

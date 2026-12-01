@@ -23,9 +23,13 @@ try {
   }
   const cases = [
     ...['cam_ranh_sub', 'ha_long_bay', 'golden_bridge', 'fansipan_peak', 'cai_rang_market', 'hoi_an_lantern'].map(map => ({ map })),
-    ...['tide_warn', 'wind_warn', 'ice_freeze', 'bridge_crack'].map(cue => ({ map: 'cam_ranh_sub', cue })),
+    ...['tide_warn', 'wind_warn', 'ice_freeze', 'bridge_crack','gate_open','ball_pickup','ball_release'].map(cue => ({ map: 'cam_ranh_sub', cue })),
     { map: 'cam_ranh_sub', muted: true }, { map: 'cam_ranh_sub', dispose: true },
     { map: 'cam_ranh_sub', musicOnly: true, mutedMusic: true },
+    ...['ice_freeze','gate_open','ball_pickup','ball_release'].flatMap(cue=>[
+      {map:'cam_ranh_sub',cue,isolatedCue:true,mutedMusic:true},
+      {map:'cam_ranh_sub',cue,isolatedCue:true,sfxMuted:true},
+    ]),
   ];
   for (const item of cases) {
     const result = await cdp.evalJs(`(async () => {
@@ -34,11 +38,15 @@ try {
       const ctx = new OfflineAudioContext(1, 72000, 24000);
       const ambience = ctx.createGain(), music = ctx.createGain(), master = ctx.createGain();
       master.gain.value = config.muted ? 0 : 1;
-      ambience.gain.value = config.musicOnly ? 0 : 0.9;
+      ambience.gain.value = config.musicOnly||config.sfxMuted ? 0 : 0.9;
       music.gain.value = config.mutedMusic ? 0 : 0.33;
       ambience.connect(master); music.connect(master); master.connect(ctx.destination);
       const synth = new ProceduralSoundscape(ctx, ambience, music);
       synth.update({mapId: config.map, hasWater: !['golden_bridge','fansipan_peak'].includes(config.map), night: config.map === 'hoi_an_lantern', rain: 0, snow: false, storm: 0, dawn: 0, windStrength: 0.2, boatDist: Infinity, boatSpeed: 0, inMatch: true});
+      if(config.isolatedCue){
+        // Suppress ambient/music beds so the assertion measures only the cue path.
+        for(const bus of [synth.ambBus,synth.musBus]){bus.gain.cancelScheduledValues(0);bus.gain.value=0;}
+      }
       if(config.cue) synth.triggerMechanicCue(config.cue);
       if(config.dispose) { synth.dispose(); synth.dispose(); synth.update({inMatch: true}); }
       const rendered = await ctx.startRendering(); const data = rendered.getChannelData(0);
@@ -49,15 +57,15 @@ try {
       for(let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
       return {rms: Math.sqrt(energy/data.length), peak, pcm: btoa(binary)};
     })()`);
-    if (item.muted || item.dispose || item.mutedMusic) assert.equal(result.rms, 0, 'Muted/disposed graph must be silent');
+    if (item.muted || item.dispose || item.sfxMuted || (item.mutedMusic&&!item.isolatedCue)) assert.equal(result.rms, 0, 'Muted/disposed graph must be silent');
     else { assert.ok(result.rms > 0.0001); assert.ok(result.peak < 1, 'Audio must not clip'); }
-    const name = item.cue ?? (item.muted ? 'muted' : item.dispose ? 'disposed' : item.mutedMusic ? 'both-buses-muted' : item.map);
+    const name = item.cue ? item.cue+(item.isolatedCue?(item.sfxMuted?'-sfx-muted':'-music-muted'):'') : (item.muted ? 'muted' : item.dispose ? 'disposed' : item.mutedMusic ? 'both-buses-muted' : item.map);
     const pcm = Buffer.from(result.pcm, 'base64'), header = Buffer.alloc(44);
     header.write('RIFF'); header.writeUInt32LE(36 + pcm.length, 4); header.write('WAVEfmt ', 8);
     header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
     header.writeUInt32LE(24000, 24); header.writeUInt32LE(48000, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
     header.write('data', 36); header.writeUInt32LE(pcm.length, 40);
-    if (!item.muted && !item.dispose && !item.mutedMusic) fs.writeFileSync(path.join(out, name + '.wav'), Buffer.concat([header, pcm]));
+    if (!item.muted && !item.dispose && !item.sfxMuted && (!item.mutedMusic||item.isolatedCue)) fs.writeFileSync(path.join(out, name + '.wav'), Buffer.concat([header, pcm]));
     results.push({ ...item, rms: result.rms, peak: result.peak }); console.log(`${name}: PASS`);
   }
   await cdp.evalJs(`(() => {

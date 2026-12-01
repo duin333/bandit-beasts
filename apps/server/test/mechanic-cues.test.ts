@@ -16,6 +16,19 @@ test('warning cue is emitted once per phase and stale packets cannot re-arm it',
   assert.deepEqual(tracker.update([warning]), ['wind_warn']);
 });
 
+test('gate and ball cues follow confirmed changes without inventing goals',()=>{
+  const tracker=new MechanicCueTracker();
+  const gate:MechanicSnapshot={id:'gate',kind:'escape_gate',round:1,tick:1,phase:'active',phaseLeft:5,open:true,activeGateIdx:0};
+  assert.deepEqual(tracker.update([gate]),['gate_open']);
+  assert.deepEqual(tracker.update([{...gate,tick:2}]),[]);
+  assert.deepEqual(tracker.update([{...gate,tick:3,activeGateIdx:1}]),['gate_open']);
+  const ball:MechanicSnapshot={id:'ball',kind:'score_ball',round:1,tick:1,phase:'active',phaseLeft:0,p:[0,1,0],v:[0,0,0],carrier:null};
+  assert.deepEqual(tracker.update([ball]),[]);
+  assert.deepEqual(tracker.update([{...ball,tick:2,carrier:'player'}]),['ball_pickup']);
+  assert.deepEqual(tracker.update([{...ball,tick:3}]),['ball_release']);
+  assert.deepEqual(tracker.update([ball]),[]);
+});
+
 test('ice sounds on activation, floor warning tracks newly threatened panels', () => {
   const tracker = new MechanicCueTracker();
   const ice: MechanicSnapshot = { id: 'ice', kind: 'ice_cycle', round: 1, tick: 1, phase: 'warning', phaseLeft: 3 };

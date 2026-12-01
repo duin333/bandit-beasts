@@ -1,6 +1,6 @@
 import type { MechanicSnapshot } from '@bb/shared';
 
-export type MechanicCue = 'tide_warn' | 'wind_warn' | 'ice_freeze' | 'bridge_crack';
+export type MechanicCue = 'tide_warn' | 'wind_warn' | 'ice_freeze' | 'bridge_crack' | 'gate_open' | 'ball_pickup' | 'ball_release';
 
 /** Snapshot-driven edges; render frames and retransmissions must not repeat sounds. */
 export class MechanicCueTracker {
@@ -17,6 +17,8 @@ export class MechanicCueTracker {
       if (previous && state.tick <= previous.tick) continue;
       this.states.set(state.id, state);
       const entered = previous?.phase !== state.phase;
+      if(state.kind==='escape_gate'&&state.open&&(previous?.kind!=='escape_gate'||!previous.open||previous.activeGateIdx!==state.activeGateIdx))cues.push('gate_open');
+      if(state.kind==='score_ball'&&previous?.kind==='score_ball'&&previous.carrier!==state.carrier)cues.push(state.carrier?'ball_pickup':'ball_release');
       if (state.kind === 'tide_submerge' && state.phase === 'warning' && entered) cues.push('tide_warn');
       if (state.kind === 'wind_gust' && state.phase === 'warning' && entered) cues.push('wind_warn');
       if (state.kind === 'ice_cycle' && state.phase === 'active' && entered) cues.push('ice_freeze');

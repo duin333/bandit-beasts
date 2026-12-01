@@ -6,7 +6,9 @@ import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
 import { MechanicCueTracker } from './mechanic-cues';
+import {BoatAudioTracker} from './boat-audio';
 import {constrainIndoorCamera,indoorRayLimit} from './indoor-camera';
+import {addIndoorFixtures} from './indoor-lighting';
 import {LineupStage} from './lineup-stage';
 import type {LobbyPlayer} from '@bb/shared';
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
@@ -257,6 +259,7 @@ export class GameScene {
   private arenaMarkers = new Map<string, THREE.Object3D[]>();
   private arenaStates: readonly MechanicSnapshot[] = [];
   private mechanicCues = new MechanicCueTracker();
+  private boatAudio=new BoatAudioTracker();
   private suppressNextCue = false;
   private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
   private leverMaskV = 0;
@@ -342,7 +345,7 @@ export class GameScene {
     this.pulsers = [];
     this.sweepViews = [];
     this.moverViews = [];
-    this.arenaStates = [];
+    this.arenaStates = [];this.boatAudio.reset();
     this.arenaBoxes.clear();
     this.arenaMarkers.clear();
     this.leverViews = [];
@@ -422,7 +425,7 @@ export class GameScene {
       m.castShadow = b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island";
       m.receiveShadow = true;
       m.userData.box = i;
-      if (!b.m && (b.kind === "stair" || b.kind === "dock" || b.kind === "floor" || b.kind === "island")) {
+      if (!b.m && !breakIndices.has(i) && (b.kind === "stair" || b.kind === "dock" || b.kind === "floor" || b.kind === "island")) {
         stairGroup.add(m);
         return;
       }
@@ -649,11 +652,7 @@ export class GameScene {
   }
 
   private buildArenaMarkers(group: THREE.Group, map: MapDef) {
-    for (const p of map.indoorLight?.warmPoints ?? []) {
-      const light = new THREE.PointLight(map.indoorLight!.key, 38, 15, 2);
-      light.position.set(...p);
-      group.add(light);
-    }
+    addIndoorFixtures(group,map);
     const marker = (geometry: THREE.BufferGeometry, color: string, opacity: number, x: number, y: number, z: number) => {
       const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       mesh.rotation.x = -Math.PI / 2;
@@ -709,6 +708,7 @@ export class GameScene {
   }
 
   setArenaStates(states: readonly MechanicSnapshot[], collapsed = false) {
+    this.boatAudio.update(states);
     const cues = this.mechanicCues.update(states);
     if (!this.suppressNextCue && !this.orbit && this.latest) cues.forEach(triggerMechanicAudio);
     this.suppressNextCue = false;
@@ -1475,6 +1475,7 @@ export class GameScene {
   private lastSnapTime = 0;
 
   reset() {
+    this.boatAudio.reset();
     this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.clockOff = null;
     this.slowMotion.reset();
@@ -1890,11 +1891,12 @@ export class GameScene {
   }
   private applyNight() {
     const n = this.night, def = this.mapDef;
-    this.hemi.intensity = n ? 0.45 : 1.15;
-    this.hemi.color.set(n ? "#8fa4ff" : "#fff4e6");
+    const indoor=def.indoorLight;
+    this.hemi.intensity = indoor?indoor.intensity:n ? 0.45 : 1.15;
+    this.hemi.color.set(indoor?.ambient??(n ? "#8fa4ff" : "#fff4e6"));
     this.hemi.groundColor.set(n ? "#1e2442" : "#a69e94");
-    this.sun.intensity = n ? 0.8 : 2.3;
-    this.sun.color.set(n ? "#a9bcff" : "#fff2de");
+    this.sun.intensity = indoor?indoor.intensity*.8:n ? 0.8 : 2.3;
+    this.sun.color.set(indoor?.key??(n ? "#a9bcff" : "#fff2de"));
     this.rim.intensity = n ? 0.3 : 0.7;
     this.rim.color.set(n ? "#6880cc" : "#dbe8ff");
     (this.scene.fog as THREE.FogExp2).color.set(n ? "#0a0f2a" : def.theme.fog);
@@ -1963,7 +1965,7 @@ export class GameScene {
       mapId: this.mapDef.id, hasWater: this.mapDef.below === 'water', night: this.night,
       inMatch: !this.orbit && this.latest !== null, rain: 0, snow: false, storm: 0, dawn: 0,
       windStrength: this.arenaStates.some(s => s.kind === 'wind_gust' && s.phase === 'active') ? 1 : 0.15,
-      boatDist: Infinity, boatSpeed: 0,
+      ...this.boatAudio.nearest(this.camFocus),
     });
     if (this.ctxLost) return;
     if(this.lobbyStage&&this.orbit){this.renderer.info.reset();skinTimeU.value=performance.now()/1000;this.lobbyStage.render(this.renderer,dt);return;}

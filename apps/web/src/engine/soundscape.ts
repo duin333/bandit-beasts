@@ -7,7 +7,8 @@
  */
 
 export type SoundscapeMode = "pentatonic" | "dorian" | "major";
-export type MechanicAudioCue = "tide_warn" | "wind_warn" | "ice_freeze" | "bridge_crack";
+export type {MechanicCue as MechanicAudioCue} from './mechanic-cues';
+import type {MechanicCue as MechanicAudioCue} from './mechanic-cues';
 
 export interface SoundscapeFrame {
   mapId: string;
@@ -294,7 +295,7 @@ export class ProceduralSoundscape {
     osc.stop(t + dur + 0.05);
   }
 
-  private playPluck(freq: number, t: number, amp: number) {
+  private playPluck(freq: number, t: number, amp: number, output=this.musBus) {
     const osc = this.track(this.ctx.createOscillator());
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, t);
@@ -306,7 +307,7 @@ export class ProceduralSoundscape {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(amp, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
-    osc.connect(flt).connect(g).connect(this.musBus);
+    osc.connect(flt).connect(g).connect(output);
     osc.start(t);
     osc.stop(t + 1.0);
   }
@@ -379,8 +380,12 @@ export class ProceduralSoundscape {
     } else if (cue === "ice_freeze") {
       // Crystalline high chime shimmer (Fansipan Peak)
       for (const [idx, midi] of [84, 91, 98].entries()) {
-        this.playPluck(mtof(midi), t + idx * 0.075, 0.085);
+        this.playPluck(mtof(midi), t + idx * 0.075, 0.085,this.sfxBus);
       }
+    } else if(cue==='gate_open'){
+      [72,79,84].forEach((midi,index)=>this.playPluck(mtof(midi),t+index*.10,.075,this.sfxBus));
+    } else if(cue==='ball_pickup'||cue==='ball_release'){
+      this.playPluck(mtof(cue==='ball_pickup'?76:64),t,.09,this.sfxBus);
     } else if (cue === "bridge_crack") {
       // Percussive wooden plank creak/crack (Ha Long Bay)
       const src = this.track(this.ctx.createBufferSource());
