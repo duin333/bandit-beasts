@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.env.CUSTOMMAP_FILE = join(mkdtempSync(join(tmpdir(), "cm-")), "c.json");
-import { MAPS, PROFILES, buildCustomMap, customMapId, customTemplate, groundY, registerCustomMap, validateCustomSpec, type S2C } from "@bb/shared";
+import { MAPS, PROFILES, VIETNAM_IDS, buildCustomMap, customMapId, customTemplate, groundY, migrateMapSetting, registerCustomMap, resolveReplayMap, validateCustomSpec, type S2C } from "@bb/shared";
 const { Match } = await import("../src/game/match.ts");
 const { likeCommunityMap, saveCommunityMap, topCommunityMaps } = await import("../src/storage/custommaps.ts");
 
@@ -60,5 +60,11 @@ assert.equal(topCommunityMaps().some((e) => e.id === id), true, "map đã dùng 
 assert.equal(likeCommunityMap(id, "A"), 1); assert.equal(likeCommunityMap(id, "A"), -1); assert.equal(likeCommunityMap(id, "B"), 2); assert.equal(likeCommunityMap("nope", "A"), -1);
 const other = { ...base, name: "Map khác" }; saveCommunityMap(validateCustomSpec(other).ok ? (validateCustomSpec(other) as any).spec : base, "x");
 assert.equal(topCommunityMaps()[0].id, id, "nhiều 👍 lên đầu");
-console.log("✅ bản đồ người chơi tạo: kiểm hợp lệ, đối xứng, chạy trong trận, thư viện");
+// 6) A5.1: custom_* vẫn giữ nguyên qua migration & giải mã replay độc lập với legacy catalog
+assert.equal(migrateMapSetting(id, VIETNAM_IDS, "last_stand"), id, "custom_* không bị ghi đè khi migrate");
+const rOk = resolveReplayMap(id, base);
+assert.ok(rOk.ok && rOk.source === "custom" && rOk.map.id === id, "replay custom_* dựng lại được từ spec");
+const rMiss = resolveReplayMap(id);
+assert.ok(!rMiss.ok && rMiss.reason === "missing_custom_spec", "replay custom_* thiếu spec báo lỗi rõ");
+console.log("✅ bản đồ người chơi tạo: kiểm hợp lệ, đối xứng, chạy trong trận, thư viện, A5.1 migration/replay");
 process.exit(0);

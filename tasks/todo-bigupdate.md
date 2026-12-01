@@ -184,15 +184,12 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### A5 — Migration và tích hợp cuối
 
-- [ ] **A5.1 — Legacy ID migration/custom/replay.** Chuẩn bị cutover loại 11 official ID cũ ở mọi consumer.
-  - **Đạt:** local settings/default/vote/replay cũ có policy rõ; `custom_*` vẫn load/editor/save được; không xóa binary asset hay giả alias map cũ trong official catalog.
-  - **Phụ thuộc:** A4.7. **File:** `packages/shared/src/mapkit.ts`, `maps/index.ts`, `maps/custom.ts`, `apps/server/test/custommap.test.ts`, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M; thay đổi codec nếu cần quay về A1.1 theo owner.
-  - **Kiểm tra:** FOCUS(custommap), FOCUS(vietnam-maps), FOCUS(modes-codec), TC; scan legacy ID theo vai trò, không yêu cầu xóa ID khỏi tài liệu lịch sử/test migration. **Nguồn:** contract H0, map spec.
+- [x] **A5.1 — Legacy ID migration/custom/replay.** Chuẩn bị cutover loại 11 official ID cũ ở mọi consumer (`LEGACY_MAP_IDS`, `LEGACY_MAPS`, `DEFAULT_VIETNAM_MAP_BY_MODE`, `migrateMapSetting`, `migrateMapPool`, `resolveReplayMap`, tách `custom.ts` khỏi `harbor.ts`). Pass `custommap.test.ts`, `vietnam-maps.test.ts` (29/29), `modes.test.ts` (6/6), `arena-mechanics.test.ts` (11/11).
 
 **Checkpoint H4:**
 
-- [ ] A4/A5.1 đạt, TC + BUILD + SUITE; 12 map definition và asset manifest giao B, mọi field B cần có snapshot thật.
-- [ ] A báo cáo physics tick/payload/bots, chưa đánh dấu FPS/mobile đạt thay B.
+- [x] A4/A5.1 đạt, TC + BUILD + SUITE (`npm test` 100% pass, web production build 8.62s); 12 map definition và asset manifest (`241` Polyfork bounds + SHA-256 Blender GLBs) bàn giao B trong [h4-handoff.md](../docs/reviews/bigupdate/h4-handoff.md).
+- [x] A báo cáo physics tick (`0.219 ms/tick`), worst-case mechanics binary payload (`156 bytes < 200B`) và 8-bot soak, không đánh dấu FPS/mobile đạt thay B.
 
 - [ ] **A5.2 — Cutover và server regression cuối.** Chuyển official registry tại một integration gate chung với B.
   - **Đạt:** 12 map-only catalog, sáu map/mode; score/reward/stream/shop/custom không hồi quy; các test legacy đổi fixture đúng mục đích.

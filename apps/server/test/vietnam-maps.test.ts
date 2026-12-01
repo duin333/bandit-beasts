@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto';
 import RAPIER from '@dimforge/rapier3d-compat';
 import test from 'node:test';
 import {
-  MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ, VIETNAM_IDS, VIETNAM_MAPS, VIETNAM_WAVE1, VIETNAM_WAVE2, WAVE1_IDS, WAVE2_IDS,
-  arenaSupport, activeEscapeGate, groundY, inWindShadow, showsSellVaults, sweeperPos, vietnamMapsForMode,
+  DEFAULT_VIETNAM_MAP_BY_MODE, LEGACY_MAP_IDS, LEGACY_MAPS, MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ,
+  VIETNAM_IDS, VIETNAM_MAPS, VIETNAM_WAVE1, VIETNAM_WAVE2, WAVE1_IDS, WAVE2_IDS,
+  arenaSupport, activeEscapeGate, customMapId, customTemplate, groundY, inWindShadow, isLegacyMapId,
+  migrateMapPool, migrateMapSetting, resolveReplayMap, showsSellVaults, sweeperPos, vietnamMapsForMode,
   type AnimalId, type BoxDef, type GameModeId, type MapDef, type MechanicSnapshot, type S2C, type V3, type VietnamMapId, type Wave1MapId,
 } from '@bb/shared';
 import { camRanhCoastChecksum, goldenHandChecksum, haLongSkirtChecksum, haLongTerrain, hoiAnTerrain } from '../../../packages/shared/src/maps/wave1-terrain-data.ts';
@@ -552,6 +554,53 @@ test('A4.6 — Ben Tre Factory: candy, 2-tier conveyors, levers, HR & TS', async
   await play('ben_tre_factory', 'heist_rush', (m) => {
     assert.equal(activeEscapeGate(m.map, m.mechanics!.snapshot())?.label, 'Bến Xuồng Đông');
   });
+});
+
+test('A5.1 — Legacy ID migration policy, custom_* preservation, and replay resolution without aliasing', () => {
+  // 1) Disjoint 11 legacy IDs vs 12 Vietnam IDs — zero legacy aliases in Vietnam catalog
+  assert.equal(LEGACY_MAP_IDS.length, 11);
+  assert.equal(VIETNAM_IDS.length, 12);
+  for (const legacyId of LEGACY_MAP_IDS) {
+    assert.equal(isLegacyMapId(legacyId), true);
+    assert.equal(Object.hasOwn(VIETNAM_MAPS, legacyId), false, `${legacyId} must not alias into VIETNAM_MAPS`);
+    assert.ok(Object.hasOwn(LEGACY_MAPS, legacyId), `${legacyId} remains archived in LEGACY_MAPS for replays`);
+  }
+  for (const vnId of VIETNAM_IDS) assert.equal(isLegacyMapId(vnId), false);
+
+  // 2) Settings & default migration: retired legacy IDs map deterministically to mode default in Vietnam catalog
+  for (const mode of ['last_stand', 'team_score', 'heist_rush', 'chaos_lab'] as const) {
+    assert.equal(migrateMapSetting('harbor_sunset', VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+    assert.equal(migrateMapSetting('foam_range', VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+    assert.equal(migrateMapSetting(null, VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+  }
+  // Valid Vietnam IDs and custom_* IDs are preserved untouched
+  assert.equal(migrateMapSetting('hanoi_station', VIETNAM_IDS, 'team_score'), 'hanoi_station');
+  const spec = customTemplate();
+  const cid = customMapId(spec);
+  assert.equal(migrateMapSetting(cid, VIETNAM_IDS, 'last_stand'), cid);
+
+  // 3) Vote / lobby map pool migration: strips retired legacy IDs & out-of-mode IDs, falls back to 6-map mode pool
+  const modesOf = (id: keyof typeof MAPS) => MAPS[id]?.modes;
+  assert.deepEqual(
+    migrateMapPool(['harbor_sunset', 'sky_bank'], VIETNAM_IDS, 'team_score', modesOf).sort(),
+    vietnamMapsForMode('team_score').sort(),
+  );
+  assert.deepEqual(
+    migrateMapPool(['harbor_sunset', 'my_dinh_arena', 'cam_ranh_sub', 'hanoi_station'], VIETNAM_IDS, 'team_score', modesOf),
+    ['my_dinh_arena', 'hanoi_station'],
+  );
+
+  // 4) Replay resolution: Vietnam, legacy archive, custom with spec, and clean failure modes
+  const vnReplay = resolveReplayMap('landmark_81');
+  assert.ok(vnReplay.ok && vnReplay.source === 'vietnam' && vnReplay.map.id === 'landmark_81');
+  const legacyReplay = resolveReplayMap('harbor_sunset');
+  assert.ok(legacyReplay.ok && legacyReplay.source === 'legacy_archive' && legacyReplay.map.id === 'harbor_sunset');
+  const customReplay = resolveReplayMap(cid, spec);
+  assert.ok(customReplay.ok && customReplay.source === 'custom' && customReplay.map.id === cid);
+  const missingSpec = resolveReplayMap(cid);
+  assert.ok(!missingSpec.ok && missingSpec.reason === 'missing_custom_spec');
+  const unknownReplay = resolveReplayMap('does_not_exist');
+  assert.ok(!unknownReplay.ok && unknownReplay.reason === 'unknown_map');
 });
 
 test.after(() => {

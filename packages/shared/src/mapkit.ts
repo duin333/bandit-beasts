@@ -94,13 +94,75 @@ export interface MapDef {
   theme: { sky: string; fog: string; water: string | null; colors: Partial<Record<BoxKind, string>> };
 }
 
-export type LegacyMapId =
-  | "harbor_sunset" | "sky_bank" | "pirate_isle" | "factory" | "fairy_town" | "suburb"
-  | "rail_yard" | "moon_base" | "wild_forest" | "toy_room" | "foam_range";
+export const LEGACY_MAP_IDS = [
+  "harbor_sunset", "sky_bank", "pirate_isle", "factory", "fairy_town", "suburb",
+  "rail_yard", "moon_base", "wild_forest", "toy_room", "foam_range",
+] as const;
+export type LegacyMapId = (typeof LEGACY_MAP_IDS)[number];
 export type Wave1MapId = "cam_ranh_sub" | "ha_long_bay" | "golden_bridge" | "fansipan_peak" | "cai_rang_market" | "hoi_an_lantern";
 export type Wave2MapId = "my_dinh_arena" | "hanoi_station" | "ben_thanh_hall" | "hue_citadel" | "landmark_81" | "ben_tre_factory";
 export type VietnamMapId = Wave1MapId | Wave2MapId;
 export type MapId = LegacyMapId | VietnamMapId;
+
+export const isLegacyMapId = (id: unknown): id is LegacyMapId =>
+  typeof id === "string" && (LEGACY_MAP_IDS as readonly string[]).includes(id);
+
+/** A5.1 — Deterministic default Vietnam map per mode when migrating retired legacy settings/defaults. */
+export const DEFAULT_VIETNAM_MAP_BY_MODE: Readonly<Record<GameModeId, VietnamMapId>> = Object.freeze({
+  last_stand: "cam_ranh_sub",
+  team_score: "my_dinh_arena",
+  heist_rush: "ben_thanh_hall",
+  chaos_lab: "ha_long_bay",
+});
+
+/**
+ * A5.1 — Normalize a saved local setting / default / vote map ID against an active official catalog.
+ * Preserves `custom_*` IDs; never aliases retired legacy IDs into the Vietnam catalog.
+ */
+export function migrateMapSetting(
+  rawId: unknown,
+  catalog: readonly MapId[],
+  mode?: GameModeId,
+): MapId {
+  if (typeof rawId === "string") {
+    if (rawId.startsWith("custom_")) return rawId as MapId;
+    if ((catalog as readonly string[]).includes(rawId)) return rawId as MapId;
+  }
+  if (mode) {
+    const preferred = DEFAULT_VIETNAM_MAP_BY_MODE[mode];
+    if ((catalog as readonly string[]).includes(preferred)) return preferred;
+  }
+  return catalog[0] ?? "cam_ranh_sub";
+}
+
+/**
+ * A5.1 — Normalize a saved lobby/vote map pool against an active catalog (and optional mode membership lookup).
+ * Strips retired legacy IDs & out-of-mode entries; falls back to the full eligible catalog pool if empty.
+ */
+export function migrateMapPool(
+  rawPool: unknown,
+  catalog: readonly MapId[],
+  mode?: GameModeId,
+  modesOf?: (id: MapId) => readonly GameModeId[] | undefined,
+): MapId[] {
+  const eligible = mode && modesOf
+    ? catalog.filter((id) => {
+        const m = modesOf(id);
+        return m === undefined || m.includes(mode);
+      })
+    : [...catalog];
+  if (!Array.isArray(rawPool)) return eligible;
+  const seen = new Set<MapId>();
+  const kept: MapId[] = [];
+  for (const item of rawPool) {
+    if (typeof item !== "string") continue;
+    const id = item as MapId;
+    if (seen.has(id) || !eligible.includes(id)) continue;
+    seen.add(id);
+    kept.push(id);
+  }
+  return kept.length ? kept : eligible;
+}
 
 /** Legacy heist arenas sell loot at their team vaults. Tagged arenas have mode objectives. */
 export const showsSellVaults = (map: MapDef, gameMode?: GameModeId) => map.modes === undefined && gameMode === undefined;
