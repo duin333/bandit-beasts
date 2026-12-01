@@ -1,6 +1,6 @@
 # Test local phần B
 
-Đã đóng 13/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
+Đã đóng 16/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
 
 ## Khởi động
 
@@ -60,7 +60,7 @@ node --import tsx scripts/benchmark-gpu.mts --vietnam --quality=medium
 
 Generator mở Vite tại 5191 và có writer lock; chạy tuần tự. Lượt hai phải cache hit khi source/asset không đổi. Có --kind=beast|map|mode|shop|achievement, --ids=frame-bronze,fx-bubbles, --skins=default và --quality=high|medium|low. Hiện 824 entry/807 PNG; không thiếu beast/skin/shop/achievement đã có.
 
-Benchmark cần production build, dùng GPU hardware/1080p/8 slot/tắt dynamic resolution, mỗi map 10s warmup + 30s sample. JSON ghi CPU/OS/renderer/quality/fps/median/p95/p99/spikes/draw calls. Không chạy test/browser khác đồng thời. Có --resume, --quality=low|high|ultra. Chưa thay điện thoại thật hoặc worst-case VFX.
+Benchmark cần production build, GPU hardware/1080p/8 slot/tắt dynamic resolution; mặc định Wave1 warmup10s + sample60s. Có --sample-seconds=30 cho baseline hiện tại, --maps=fansipan_peak lọc map và --quality=low|high|ultra. --resume yêu cầu cùng quality/duration. Runner polling tránh giữ Runtime.evaluate lâu hơn45s. Không chạy test/browser khác đồng thời. JSON ghi CPU/OS/renderer/fps/median/p95/p99/spikes/calls; chưa thay physical mobile/worst-case VFX.
 
 ## Checklist người chơi
 

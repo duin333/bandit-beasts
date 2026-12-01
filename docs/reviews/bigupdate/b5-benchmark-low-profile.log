@@ -1,0 +1,7 @@
+{"renderer":{"available":true,"renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","vendor":"Google Inc. (Intel)"}}
+Starting fansipan_peak day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"fansipan_peak","night":false,"sampleSeconds":10,"fps":30.00090002699187,"medianMs":33.29999999701977,"p95ms":34.79999999701977,"p99ms":36.20000000298023,"maxMs":50.5,"slowFramesOver33ms":142,"frames":300,"drawCallsMax":62,"pixelRatioMin":0.85,"players":8,"stats":"calls 61 · tri 112k · PR 0.85 · CPU 0.9ms (vẽ 2.5) · GPU 7.7ms · geo 76 tex 36","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}

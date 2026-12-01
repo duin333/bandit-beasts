@@ -246,12 +246,14 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** A1.1 + A2.3/A2.4 (fixture có thể bắt đầu từ H0). **File:** `apps/web/src/net/net.ts`, `predict.ts`, `apps/web/src/main.ts`, `apps/web/src/engine/mechanics-visuals.ts` NEW, browser verification script NEW. **Cỡ:** M.
   - **Kiểm tra:** TC; reconnect giữa hazard/reset và network delay profiles, đối chiếu server transform. **Nguồn:** R02–R04.
 
-- [ ] **B1.2 — Visual/audio telegraph bảy primitive.** Thêm nước, gió, nứt/frost, boats/balls/goals/gate từ snapshot.
+- [x] **B1.2 — Visual/audio telegraph bảy primitive.** Thêm nước, gió, nứt/frost, boats/balls/goals/gate từ snapshot.
+  - **Bằng chứng renderer:** combined fixture đủ bảy kind/bốn ball variants qua warn/active/resume/reset, ảnh `b1/fixture-*.png`; cue thực tế từ scene→Soundscape đúng phase, duplicate snapshot không phát lại, flush/resume không xả warning cũ. Audio30 ca + live20 vòng cleanup; floor động không merge cứng. Kiểm map cuối vẫn nằm B5/H4, không gọi fixture là playtest Wave2.
   - **Đạt:** warning đúng server ≥2s, audio/visual/text cùng phase; dynamic panel không bị merge cứng; fixture cho đủ kind và nhiều mechanic phối hợp.
   - **Phụ thuộc:** B1.1 + H2; HUD text hookups chốt tại B4.7. **File:** `apps/web/src/engine/mechanics-visuals.ts`, `audio.ts`, `scene.ts`, `scripts/verify-vietnam-mechanics.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + browser; chụp warn/active/reset, no double audio trên snapshot lặp, background tab/resume. **Nguồn:** R02/R06 + arena spec.
 
-- [ ] **B1.3 — Enclosed camera, indoor lighting và batching.** Dùng bounds/roof/occluder data của A.
+- [x] **B1.3 — Enclosed camera, indoor lighting và batching.** Dùng bounds/roof/occluder data của A.
+  - **Bằng chứng renderer:** authored fixture có roof/lamps, cầu thang từ shared stairs, mover thang nâng và GLB spectator. Sweep192 góc/quake/impact qua floor/cột/chân-đỉnh thang/elevator/corner; spectator theo đúng GLB và clearance trần≥1.2m; map-only13 calls, không runtime error. Final authored map Wave2 cần chạy lại tại B5/H4; chưa chứng nhận map chưa có.
   - **Bằng chứng fixture:** ray chuẩn hóa, camera kéo vào ngay khi gặp vật chắn và kiểm lại sau shake; 160 góc qua cột/trần/corner/nhiều cao độ đạt, map-only 10 calls. Ambient/key/warm fixtures và panel động/reset đã kiểm. Cần map indoor Wave 2 thật để nghiệm thu stairs/elevator/spectator/lighting/calls cuối; fixture không thay map cuối.
   - **Đạt:** camera không qua tường/trần/cột ở góc, stairs, elevator và spectator; trần/đèn treo thật, màu sáng đọc được; map-only ≤45 calls ở cảnh nghiệm thu.
   - **Phụ thuộc:** B1.1 + A3.4 (fixture indoor làm sớm). **File:** `apps/web/src/engine/scene.ts`, `scene-kit.ts`, `mechanics-visuals.ts`, `scripts/verify-vietnam-camera.mts` NEW. **Cỡ:** M.

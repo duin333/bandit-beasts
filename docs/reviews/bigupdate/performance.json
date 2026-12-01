@@ -1,5 +1,5 @@
 {
-  "status": "partial_measurement_target_not_met",
+  "status": "measured_wave1_target_not_met",
   "source": "b5-benchmark/medium.json",
   "device": {
     "available": true,
@@ -18,7 +18,7 @@
   "quality": "medium",
   "warmupSeconds": 10,
   "sampleSeconds": 30,
-  "completedMaps": 4,
+  "completedMaps": 6,
   "availableWave1Maps": 6,
   "requiredFinalMaps": 12,
   "results": [
@@ -85,13 +85,66 @@
       "players": 8,
       "stats": "calls 117 · tri 425k · PR 1.00 · CPU 1.1ms (vẽ 11.0) · GPU 41.0ms · geo 96 tex 41",
       "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "cai_rang_market",
+      "night": false,
+      "sampleSeconds": 30,
+      "fps": 20.50068335611187,
+      "medianMs": 48.69999998807907,
+      "p95ms": 52.20000000298023,
+      "p99ms": 54.30000001192093,
+      "maxMs": 172.20000000298023,
+      "slowFramesOver33ms": 612,
+      "frames": 615,
+      "drawCallsMax": 138,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 138 · tri 403k · PR 1.00 · CPU 0.9ms (vẽ 5.0) · GPU 41.6ms · geo 104 tex 34",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "hoi_an_lantern",
+      "night": false,
+      "sampleSeconds": 30,
+      "fps": 20.13487700723522,
+      "medianMs": 49.400000005960464,
+      "p95ms": 52.20000000298023,
+      "p99ms": 53.69999998807907,
+      "maxMs": 177.8999999910593,
+      "slowFramesOver33ms": 603,
+      "frames": 604,
+      "drawCallsMax": 146,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 145 · tri 439k · PR 1.00 · CPU 1.3ms (vẽ 8.4) · GPU 43.0ms · geo 114 tex 42",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "lowDiagnostic": [
+    {
+      "map": "fansipan_peak",
+      "night": false,
+      "sampleSeconds": 10,
+      "fps": 30.00090002699187,
+      "medianMs": 33.29999999701977,
+      "p95ms": 34.79999999701977,
+      "p99ms": 36.20000000298023,
+      "maxMs": 50.5,
+      "slowFramesOver33ms": 142,
+      "frames": 300,
+      "drawCallsMax": 62,
+      "pixelRatioMin": 0.85,
+      "players": 8,
+      "stats": "calls 61 · tri 112k · PR 0.85 · CPU 0.9ms (vẽ 2.5) · GPU 7.7ms · geo 76 tex 36",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
     }
   ],
   "limitations": [
-    "4/6 Wave 1 maps measured. Golden Bridge first attempt and Cai Rang sample hit CDP timeout; logs kept, no successful FPS invented.",
-    "Measured Intel UHD D3D11, not RTX 3050 or a physical phone.",
-    "Initial 30-second sample per map; final 60-second/worst-case VFX/network/tick acceptance remains open.",
-    "Measured averages are below 60 FPS. Map-only <=45 on synthetic indoor fixture is separate from full-scene calls here.",
-    "No JavaScript runtime exception was captured in the timed-out Cai Rang run; root cause of timeout not established."
+    "All6 Wave1 maps measured at Medium/1080p. Earlier CDP timeout logs retained; polling-based runner completed remaining2 maps.",
+    "Intel UHD D3D11; no physical phone or RTX3050 guarantee.",
+    "30-second initial samples and10-second Low diagnostic; final60s/worst-case VFX/network/tick acceptance remains open.",
+    "Measured averages below60fps. Low GPU time7.7ms with30fps may involve browser pacing; standalone clock probe is separate evidence.",
+    "Synthetic indoor map-only13 calls is separate from full-scene calls in these matches."
   ]
 }

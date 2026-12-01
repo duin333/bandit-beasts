@@ -1,6 +1,6 @@
 # Báo cáo B — 01/12/2026
 
-Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 13/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 16/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
 
 ## Đã hoàn thành
 
@@ -14,17 +14,17 @@ Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist
 - B4.7: HUD bốn mode đọc snapshot, overtime countdown/gate sắp đóng/mutator tooltips; 380 ca mọi phase/FFA/spectator × hai viewport × năm locale không overlap scores/OBS/minimap. Trận LS thật và reload resume đạt.
 - B1.1: shared prediction/support/epoch/reset/spectator có regression; Cái Răng RTT thêm150ms qua120 đối chiếu boat sai số0, Fansipan ice active và reload resume chạy độc lập đạt. Giữ lỗi timeout cũ để theo dõi, chưa kết luận nguyên nhân.
 - B4.6: Shop năm tab × hai viewport × năm locale qua guest/owned free equip/unowned/wallet gate, static/fallback và nhãn giá dài; board/info không đè bottom bar. Payment nonce/ownership cũ có regression, không gửi SOL thật trong UI smoke.
+- B4.2: Back giữ pool, Cancel về Home, Find Lobby tạo phòng đúng mode/format/pool từ server; hai viewport × năm locale không tràn. Content cuối tiếp tục theo dõi ở B5/H4, không làm giả pool Team Score.
+- B1.2: fixture đủ bảy mechanic/bốn ball variants có ảnh warn/active/resume/reset1280×720 và HUD thật; spy trên Soundscape instance của scene xác nhận cue đúng phase, duplicate không phát lại, resume không xả warning cũ. Audio30 ca/lifecycle20 đã có.
+- B1.3: camera fixture authored có shared stairs, mover elevator, roof/lamps và spectator GLB:192 góc/shake, theo đúng target, clearance trần≥1.2m, map-only13 calls. Đây là nghiệm thu renderer; map Wave2 vẫn kiểm riêng ở B5.
 
 ## Các task còn mở
 
 | Task | Đã có / còn thiếu |
 |---|---|
-| B1.2 | Visual đủ bảy primitive, bốn loại bóng/goals/gates; 30 ca audio + 20 vòng live cleanup. Còn playtest đủ primitive trên map cuối. |
-| B1.3 | Sửa ray và xuyên cột sau shake: fixture 160 góc, nhiều cao độ, map-only 10 calls đạt. Chưa có indoor Wave 2 để nghiệm thu camera/lighting/calls trên map thật. |
 | B4.1 | Bar/state/coins/XP/keys/SOL RPC/mute đã có. Mic/friends disabled vì chưa có voice transport/signaling hoặc friends presence API; ví thật chưa đo. |
-| B4.2 | Wizard hai viewport × năm locale không scroll/overflow, CTA trên bar. Chưa đủ sáu map/mode; Team Score giữ empty state. |
 | B5.1 | 6/12 map, 13/24 memberships. Người dùng xác nhận Nhật hiện mới bàn giao Wave 1. Còn Wave 2/H4, full result/vote/rematch và mọi mode–map. |
-| B5.2 | Medium/1080p trên Intel UHD: bốn map đo được 20.8–30.1 FPS, chưa đạt 60 FPS; Cái Răng timeout CDP, Hội An chưa đo. performance.json giữ raw số đo/giới hạn. Điện thoại thật, worst-case VFX/network/tick và final 60s sample chưa nghiệm thu. |
+| B5.2 | Đủ sáu map Wave1 Medium/1080p/Intel UHD:20.1–30.1 FPS, chưa đạt60. Runner polling đã hoàn thành hai map từng timeout; log cũ giữ lại. Low Fansipan10s:30fps/GPU7.7ms, cần tách giới hạn pacing. Chưa có physical mobile/worst-case VFX/network/tick/final60s hoặc Wave2. |
 
 ## Kiểm tra và bằng chứng
 
