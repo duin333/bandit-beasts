@@ -4,7 +4,8 @@ import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import { startStaticServer, findChrome, launchChrome, connectCdp, removeDirRobust } from './render-map-thumbs.mjs';
 import { spawnIsolatedServer, WsClient } from '../apps/server/test/e2e/harness.ts';
-import {WAVE1_IDS} from '../packages/shared/src/maps/vietnam-development.ts';
+import {VIETNAM_IDS,VIETNAM_MAPS} from '../packages/shared/src/maps/vietnam-development.ts';
+import {GAME_MODES,type VietnamMapId} from '@bb/shared';
 import {PRESETS,type Quality} from '../apps/web/src/state/settings.ts';
 
 const vietnam=process.argv.includes('--vietnam');
@@ -19,7 +20,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-gpu-'));
 const profiles = [profile];
 const report: any = { date: new Date().toISOString(), status: 'pending', viewport: [1920, 1080], deviceScaleFactor: 1,
   quality,graphicsPreset, os:{platform:os.platform(),release:os.release(),cpu:os.cpus()[0]?.model},dynamicResolution: false, motionBlur: false, sampleSeconds, warmupSeconds: 10, results: [],
-  scope: vietnam?'Wave 1 day/Last Stand only; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.':'Local Chrome headless D3D11, actual server matches, host + 7 bots, spectator follow camera; not a whole-match or all-device guarantee' };
+  scope: vietnam?'Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.':'Local Chrome headless D3D11, actual server matches, host + 7 bots, spectator follow camera; not a whole-match or all-device guarantee' };
 let proc: any, cdp: any, srv: any, staticServer: any;
 const clients: WsClient[] = [];
 if (process.argv.includes('--resume') && fs.existsSync(out)) {
@@ -53,7 +54,7 @@ try {
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
       await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__benchMessages=[];localStorage.setItem('bb.settings',${JSON.stringify(JSON.stringify({quality,...graphicsPreset,dynamicRes:false,fpsCap:0,motionBlur:false}))}); window.WebSocket=class extends WebSocket {constructor(){super(${JSON.stringify(srv.wsUrl)});this.addEventListener('message',e=>{if(typeof e.data==='string'){const m=JSON.parse(e.data);window.__benchMessages.push(m);if(window.__benchMessages.length>20)window.__benchMessages.shift();}});}};` });
     }
-    const catalog = vietnam?WAVE1_IDS:['moon_base','sky_bank','harbor_sunset','pirate_isle','factory','rail_yard','fairy_town','suburb','wild_forest','toy_room','foam_range'];
+    const catalog = vietnam?VIETNAM_IDS:['moon_base','sky_bank','harbor_sunset','pirate_isle','factory','rail_yard','fairy_town','suburb','wild_forest','toy_room','foam_range'];
     if(selectedMaps?.some(map=>!(catalog as string[]).includes(map)))throw new Error('Unknown benchmark map');
     const maps=selectedMaps??catalog;report.selectedMaps=maps;
     for (const map of maps) for (const night of vietnam?[false]:[false, true]) {
@@ -67,7 +68,8 @@ try {
       await configurePage();
       console.log(`Starting ${map} ${night ? 'night' : 'day'}`);
       const host = await WsClient.connect(srv.wsUrl); clients.push(host); await host.waitForMsg('welcome');
-      host.sendRaw({ t:'create', name:'GPU bench', animal:'bear', mode:'duo', bots:true, map,...(vietnam?{gameMode:'last_stand',teamFormat:'duo',mapPool:[map]}:{}), room:{visibility:'public',night,durationSec:180} });
+      const gameMode=vietnam?VIETNAM_MAPS[map as VietnamMapId].modes![0]:undefined;
+      host.sendRaw({ t:'create', name:'GPU bench', animal:'bear', mode:'duo', bots:true, map,...(gameMode?{gameMode,teamFormat:GAME_MODES[gameMode].defaultFormat,mapPool:[map]}:{}), room:{visibility:'public',night,durationSec:180} });
       const lobby = await host.waitForMsg('lobby'); host.sendRaw({t:'start'}); await host.waitForMsg('start',30000);
       await cdp.send('Page.navigate', { url:`http://127.0.0.1:${web.port}/?watch=${lobby.code}` });
       report.phase='waiting_match';console.log(report.phase);
@@ -79,6 +81,7 @@ try {
       report.phase='waiting_assets';console.log(report.phase);
       await cdp.evalJs(`new Promise((resolve,reject)=>{const t=Date.now();const tick=()=>{const gs=window.__gs;if(gs.mapDef.id!==${JSON.stringify(map)})return reject(new Error('Wrong map'));if(gs.sweepViews.length>=gs.mapDef.sweepers.length&&window.__getMissingMapModels().length===0)return resolve(true);if(Date.now()-t>30000)return reject(new Error('Map assets not ready'));setTimeout(tick,100)};tick()})`);
       report.phase='warmup';console.log(report.phase);
+      await cdp.evalJs(`(async()=>{await __gs.ambientAssetsReady;if(__gs.missingAmbientAssets.length)throw new Error('Ambient assets missing');})()`);
       await delay(10000);
       report.phase='sampling';console.log(report.phase);
       await cdp.evalJs(`(()=>{
@@ -89,7 +92,7 @@ try {
       let result:any;const deadline=Date.now()+(sampleSeconds+30)*1000;
       while(Date.now()<deadline){await delay(500);const sample=await cdp.evalJs('window.__bbBench');if(sample?.done){result=sample.result;break;}}
       if(!result)throw new Error('Render loop stalled during benchmark');
-      report.results.push({map,night,...result}); save(); console.log(JSON.stringify(report.results.at(-1)));
+      report.results.push({map,night,gameMode,...result}); save(); console.log(JSON.stringify(report.results.at(-1)));
       host.sendRaw({t:'leaveRoom'}); await host.close();
       cdp.ws.close();
       const exited = new Promise<void>(resolve => proc.once('exit', () => resolve())); proc.kill(); await exited;

@@ -214,7 +214,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B1 — Physics presentation và camera
 
-**Tiến độ B đang thực thi:** xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). B1.1 đã có regression reset/spectator/round và prediction ping 150 ms; B1.2 đã nối soundscape/cue với renderer và có Web Audio waveform + lifecycle 20 lần. Hai task vẫn mở vì chưa đủ browser nghiệm thu trận thật theo tiêu chí bên dưới. B2–B5 tiếp tục theo dependency, không mặc định đợi Nhật.
+**Tiến độ B đang thực thi:**17/19 task đóng; xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). A Wave2 `6d686ea` đã tích hợp, B4.1 mic/friends đã đạt,12map/24memberships có assets/network smoke. B5.1/B5.2 còn full browser result-vote-rematch/camera map thật và benchmark cuối; không còn chờ asset từ Nhật.
 
 - [x] **B1.1 — Client decode, prediction/support và state reset.** Nối codec của A với sim/predict và rendering tick.
   - **Bằng chứng:** codec/epoch/reset/spectator và prediction Rapier ping150ms có regression; shared support cho floor/ice/boat. Browser Cái Răng qua relay75ms mỗi chiều đối chiếu 120 transform thuyền sai số0, giữ loadout và reload resume; Fansipan ice active/reload resume chạy độc lập đạt. Lượt Fansipan trước timeout vẫn lưu `fansipan_peak-delay-75-previous.json`; chưa xác định nguyên nhân, không gọi là đã sửa lỗi sản phẩm. Diagnostic mới lưu UI/socket/runtime/server nếu tái phát. Không dự đoán score/gate.
@@ -339,7 +339,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** generator + BUILD; full flow create/find→lobby→lineup→match→result→vote/rematch; duo/FFA/squad hỗ trợ, reconnect giữa round, screenshot mỗi map warn/active/reset. **Nguồn:** toàn bộ spec, R11–R25 cho nhận diện.
 
 - [ ] **B5.2 — GPU/network/lifecycle benchmark trên thiết bị ghi rõ.** Đo cùng tám thú và worst-case mechanic/VFX.
-  - **Số đo ban đầu:** Intel UHD D3D11/i5-13420H, Medium/1080p/8 roster slots, warmup10s + sample30s: Cam Ranh 30.1, Hạ Long 24.6, Cầu Vàng 29.9, Fansipan 20.8 FPS. Chưa đạt 60 FPS. Cái Răng timeout CDP, Hội An chưa đo; không suy số liệu. `performance.json` ghi raw stats/p95/p99/giới hạn, log lỗi được giữ. Không gọi đây là benchmark cuối 12 map/device/worst-case.
+  - **Số đo baseline:**IntelUHD D3D11/i5-13420H,Medium/1080p/8roster slots,warmup10s+sample30s:CamRanh30.1,HạLong24.6,CầuVàng29.9,Fansipan20.8,CáiRăng20.5,HộiAn20.1FPS. Chưa đạt60FPS. `performance.json` córaw/p95/p99; không gọi baseline sáu map là benchmark cuối12map/device/worst-case.
   - **Đạt:** map-only calls ≤45, payload mechanics <200 bytes/snapshot do A chứng minh; 60 FPS chỉ xác nhận trên cấu hình đã đo, có median/p95/p99/long frame và tick time; mobile chưa đo phải ghi chưa xác minh.
   - **Phụ thuộc:** B5.1 + B2.2 + B1.3. **File:** `scripts/benchmark-gpu.mts` (tái dùng), verification scripts B1/B2, `docs/reviews/bigupdate/performance.json` NEW, `docs/reviews/bigupdate/client-report.md` NEW. **Cỡ:** M.
   - **Kiểm tra:** warmup 10s + 60s/map/quality/device đề xuất; network RTT/jitter, 20 menu open/close, high/medium/mobile 5/3/0 shell; TC + BUILD + SUITE cuối cùng cùng A. **Nguồn:** R01/R02/R05/R06/R08, ngưỡng theo spec.

@@ -17,6 +17,8 @@ node --import tsx scripts/report-bigupdate-coverage.mts
 
 Các script browser trên cần Vite tại5187. Membership script tự mở server riêng; kết quả24cặp chỉ chứng minh network/start/snapshot, chưa thay manual result/vote/rematch. Kiểm wizard mỗi mode có6map, preview đủ12map và4mode; map sai mode phải bị server từ chối.
 
+Runner GPU hỗ trợ12map và tự chọn mode/format hợp lệ, chờ ambient assets. Mẫu ngắn kiểm runner MỹĐình/TeamScore/High đã chạy5s (25.8fps trên IntelUHD); không thay nghiệm thu60s/device/worst-case. Không chạy browser/test khác đồng thời benchmark.
+
 ## Khởi động
 
 Từ root repo, cài dependency nếu cần: `npm ci --no-audit --no-fund`. Hai terminal riêng:

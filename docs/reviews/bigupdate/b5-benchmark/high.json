@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01T14:50:56.003Z",
+  "status": "target_not_met",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "high",
+  "graphicsPreset": {
+    "renderScale": 1,
+    "shadowQ": "medium",
+    "water": "high",
+    "bloom": true,
+    "grading": true,
+    "rim": true,
+    "outline": true,
+    "particles": 1.25,
+    "ambient": true,
+    "viewDist": 0.85
+  },
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 5,
+  "warmupSeconds": 10,
+  "results": [
+    {
+      "map": "my_dinh_arena",
+      "night": false,
+      "gameMode": "team_score",
+      "sampleSeconds": 5,
+      "fps": 25.772166060623803,
+      "medianMs": 39.099999994039536,
+      "p95ms": 46.5,
+      "p99ms": 50.5,
+      "maxMs": 50.6000000089407,
+      "slowFramesOver33ms": 112,
+      "frames": 129,
+      "drawCallsMax": 282,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 274 · tri 747k · PR 1.00 · CPU 0.8ms (vẽ 8.7) · GPU 29.7ms · geo 134 tex 79",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "scope": "Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "selectedMaps": [
+    "my_dinh_arena"
+  ],
+  "current": {
+    "map": "my_dinh_arena",
+    "night": false
+  },
+  "phase": "sampling",
+  "averageTargetMet": false,
+  "pacingWindowPassed": false,
+  "hasFrameSpikes": true,
+  "evaluation": "Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps."
+}

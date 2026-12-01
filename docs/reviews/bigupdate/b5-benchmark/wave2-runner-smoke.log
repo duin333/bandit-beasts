@@ -1,0 +1,7 @@
+{"renderer":{"available":true,"renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","vendor":"Google Inc. (Intel)"}}
+Starting my_dinh_arena day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"my_dinh_arena","night":false,"gameMode":"team_score","sampleSeconds":5,"fps":25.772166060623803,"medianMs":39.099999994039536,"p95ms":46.5,"p99ms":50.5,"maxMs":50.6000000089407,"slowFramesOver33ms":112,"frames":129,"drawCallsMax":282,"pixelRatioMin":1,"players":8,"stats":"calls 274 · tri 747k · PR 1.00 · CPU 0.8ms (vẽ 8.7) · GPU 29.7ms · geo 134 tex 79","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}

@@ -33,6 +33,7 @@ Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm 
 - Lượt generator lặp lại:0written/830cache hits. Browser MỹĐình/TeamScore thật đạt create/find→lobby→lineup→match→reload resume; host transfer, skin/3FX persist và guarded hotkeys đạt (`b5-flow/my_dinh_arena-team_score-delay-0.json`). Chưa gọi đây là24browser full flow hoặc result/vote/rematch.
 
 - Toàn bộ `npm test` trên A+B mới:exit0, không retry (`b5/full-suite.log`); typecheck/build exit0.
+- Runner GPU đã mở rộng12map, chọn mode/format hợp lệ và chờ ambient assets. Smoke MỹĐình/TeamScore/High1080p/8slots,IntelUHD,warmup10s+sample5s:25.8fps,p95=46.5ms,p99=50.5ms,calls max282. Đây là kiểm runner/mẫu ngắn, chưa phải benchmark60s hoặc map-only calls; target60fps chưa đạt. Raw:`b5-benchmark/high.json`.
 
 Các bullet lịch sử bên dưới ghi kết quả tại thời điểm chạy; trạng thái hiện tại theo bảng phía trên.
 
