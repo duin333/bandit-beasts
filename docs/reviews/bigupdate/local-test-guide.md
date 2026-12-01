@@ -1,6 +1,21 @@
 # Test local phần B
 
-Đã đóng 16/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
+Đã đóng17/19 task và tích hợp A Wave2 `6d686ea`; chưa hoàn tất B5. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
+
+## Micro và bạn bè
+
+Hai tab/trình duyệt vào cùng phòng, bật Micro từng bên và cấp quyền; kiểm tra nghe hai chiều, mute toàn cục, tắt mic và leave đều ngừng thu. Friends: hai ví SIWS khác nhau, gửi địa chỉ ví → nhận lời mời → chấp nhận → online/offline → xóa/từ chối/hủy. Chỉ nhận friends của ví đang đăng nhập. Internet NAT chặt cần operator cấu hình TURN; test tự động dùng micro giả lập trên LAN.
+
+```powershell
+node --import tsx scripts/verify-room-contacts.mts
+node scripts/verify-wave2-lifecycle.mjs
+node --import tsx scripts/verify-vietnam-memberships.mts
+node --import tsx scripts/verify-vietnam-flow.mts --map=my_dinh_arena --mode=team_score
+node scripts/gen-previews.mjs --kind=all --url=http://127.0.0.1:5187
+node --import tsx scripts/report-bigupdate-coverage.mts
+```
+
+Các script browser trên cần Vite tại5187. Membership script tự mở server riêng; kết quả24cặp chỉ chứng minh network/start/snapshot, chưa thay manual result/vote/rematch. Kiểm wizard mỗi mode có6map, preview đủ12map và4mode; map sai mode phải bị server từ chối.
 
 ## Khởi động
 
@@ -58,9 +73,9 @@ node --import tsx scripts/report-bigupdate-coverage.mts
 node --import tsx scripts/benchmark-gpu.mts --vietnam --quality=medium
 ```
 
-Generator mở Vite tại 5191 và có writer lock; chạy tuần tự. Lượt hai phải cache hit khi source/asset không đổi. Có --kind=beast|map|mode|shop|achievement, --ids=frame-bronze,fx-bubbles, --skins=default và --quality=high|medium|low. Hiện 824 entry/807 PNG; không thiếu beast/skin/shop/achievement đã có.
+Generator mở Vite tại 5191 và có writer lock; chạy tuần tự. Lượt hai phải cache hit khi source/asset không đổi. Có --kind=beast|map|mode|shop|achievement, --ids=frame-bronze,fx-bubbles, --skins=default và --quality=high|medium|low. Hiện830entry/813PNG; không thiếu beast/skin/shop/achievement đã có.
 
-Benchmark cần production build, GPU hardware/1080p/8 slot/tắt dynamic resolution; mặc định Wave1 warmup10s + sample60s. Có --sample-seconds=30 cho baseline hiện tại, --maps=fansipan_peak lọc map và --quality=low|high|ultra. --resume yêu cầu cùng quality/duration. Runner polling tránh giữ Runtime.evaluate lâu hơn45s. Không chạy test/browser khác đồng thời. JSON ghi CPU/OS/renderer/fps/median/p95/p99/spikes/calls; chưa thay physical mobile/worst-case VFX.
+Benchmark cần production build, GPU hardware/1080p/8 slot/tắt dynamic resolution; mặc định12map Vietnam warmup10s + sample60s. Có --sample-seconds=30 cho baseline hiện tại, --maps=fansipan_peak lọc map và --quality=low|high|ultra. --resume yêu cầu cùng quality/duration. Runner polling tránh giữ Runtime.evaluate lâu hơn45s. Không chạy test/browser khác đồng thời. JSON ghi CPU/OS/renderer/fps/median/p95/p99/spikes/calls; chưa thay physical mobile/worst-case VFX.
 
 ## Checklist người chơi
 
@@ -71,6 +86,6 @@ Benchmark cần production build, GPU hardware/1080p/8 slot/tắt dynamic resolu
 5. Trận: warning/active/reset khớp geometry/HUD, bóng/gate theo server; Master/Music/SFX riêng, không lặp cue hoặc xả cue cũ khi resume. Nghe WAV trong docs/reviews/bigupdate/b1/audio và ghi filename nếu cần chỉnh.
 6. vi/en/zh/ja/ko tại 1280×720 và 844×390; HUD/OBS/minimap không đè nhau. Báo lỗi kèm map/mode/quality/thiết bị và bước tái hiện.
 
-Chưa thể nghiệm thu 12 map/24 memberships hoặc Team Score thật trước Wave 2/H4. Mic/friends chưa có service, mobile FPS cần thiết bị thật; các mục đó vẫn mở trong todo.
+Wave2/H4 đã tích hợp, có đủ12map/24memberships và TeamScore. Mic/friends đã có service và browser test; full result/vote/rematch, camera map thật và performance cuối còn mở ởB5. Mobile FPS cần thiết bị thật.
 
-Lỗi còn theo dõi: `--map=fansipan_peak --delay-ms=75` đã thấy ice active nhưng timeout reload resume. Full suite camera fail vì bounds thiếu hai GLB lineup; bounds đã cập nhật và focused polyfork đạt, chưa chạy lại toàn suite. GPU bốn map Intel UHD Medium/1080p chưa đạt60 FPS; không suy số liệu cho hai map chưa hoàn tất đo.
+Lịch sử: Fansipan delay150ms từng timeout reload; lượt độc lập sau đã đạt. Bounds lineup đã sửa và full suite trước Wave2 đã đạt. Sáu map Wave1 IntelUHD Medium/1080p đo20.1–30.1fps, chưa60; xem performance.json. Chưa suy số liệu cho Wave2.

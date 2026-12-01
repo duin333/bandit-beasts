@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-01",
+  "repository": "https://github.com/duin333/bandit-beasts",
+  "branches": [
+    {
+      "name": "bb/bigupdate-a",
+      "sha": "6d686eae6c9a16310953a24282fd4e5aa2863cac"
+    },
+    {
+      "name": "bb/bigupdate-b",
+      "sha": "c3f8610f945fa6420a0edb38892bff5b6e234cb1"
+    },
+    {
+      "name": "bb/shader-ragdoll",
+      "sha": "f8a918e959736b55b0577dd1c6cf11a3fa741d6e"
+    },
+    {
+      "name": "bb/ver-2",
+      "sha": "cbbfc85cbb719e0828cc7585516ba6fe7db14a9d"
+    },
+    {
+      "name": "main",
+      "sha": "5730d6cd8ac822c2f16d249e8714bfb8078dde3c"
+    }
+  ],
+  "forkCount": 1,
+  "pullRequestCount": 1,
+  "publicSameNameRepositories": [
+    "duin333/bandit-beasts"
+  ],
+  "connectorRepositorySearch": "Only duin333/bandit-beasts accessible; four branches matched REST/git",
+  "wave2Found": true,
+  "previousGitPullResult": "Already up to date; FETCH_HEAD 6c79d802a24277da2262e8e83b652f4cbaedb5ad",
+  "currentResult": "Fetched origin/bb/bigupdate-a 6d686eae6c9a16310953a24282fd4e5aa2863cac and merged into B at febd84a; 12 maps / 24 memberships."
+}

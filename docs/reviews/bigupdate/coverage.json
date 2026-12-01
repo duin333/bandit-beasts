@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-01T12:06:06.974Z",
-  "pngEntries": 824,
-  "uniquePNGs": 807,
-  "pngBytes": 63017908,
+  "date": "2026-12-01T14:44:14.367Z",
+  "pngEntries": 830,
+  "uniquePNGs": 813,
+  "pngBytes": 63841835,
   "modes": [
     {
       "mode": "last_stand",
@@ -19,13 +19,25 @@
     {
       "mode": "team_score",
       "image": true,
-      "maps": []
+      "maps": [
+        "my_dinh_arena",
+        "hanoi_station",
+        "ben_thanh_hall",
+        "hue_citadel",
+        "landmark_81",
+        "ben_tre_factory"
+      ]
     },
     {
       "mode": "heist_rush",
       "image": true,
       "maps": [
-        "hoi_an_lantern"
+        "hoi_an_lantern",
+        "hanoi_station",
+        "ben_thanh_hall",
+        "hue_citadel",
+        "landmark_81",
+        "ben_tre_factory"
       ]
     },
     {
@@ -65,9 +77,33 @@
     {
       "id": "hoi_an_lantern",
       "image": true
+    },
+    {
+      "id": "my_dinh_arena",
+      "image": true
+    },
+    {
+      "id": "hanoi_station",
+      "image": true
+    },
+    {
+      "id": "ben_thanh_hall",
+      "image": true
+    },
+    {
+      "id": "hue_citadel",
+      "image": true
+    },
+    {
+      "id": "landmark_81",
+      "image": true
+    },
+    {
+      "id": "ben_tre_factory",
+      "image": true
     }
   ],
-  "memberships": 13,
+  "memberships": 24,
   "requiredMaps": 12,
   "requiredMemberships": 24,
   "missingBeasts": [],
@@ -77,7 +113,6 @@
   "missingAchievements": [],
   "scope": "Asset inventory only; does not prove gameplay or device performance",
   "open": [
-    "Wave 2/H4 map data",
     "full mode-map playtest",
     "physical-device benchmark"
   ]

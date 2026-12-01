@@ -90,12 +90,17 @@ try{
       const assetFiles=[...new Set(keys)].map(key=>path.join(root,'apps/web/public/assets',key.startsWith('pf/')?'polyfork/'+key.slice(3)+'.glb':'props/'+key+'.glb'));
       const sky=path.join(root,'apps/web/public/assets/sky',map.sky+'.jpg');if(fs.existsSync(sky))assetFiles.push(sky);
       const sources=fs.readdirSync(path.join(root,'packages/shared/src/maps')).filter(f=>f.endsWith('.ts')).map(f=>path.join(root,'packages/shared/src/maps',f));
-      const renderSources=['scene.ts','scene-kit.ts','assets.ts','fx.ts','groundmat.ts','indoor-lighting.ts','mechanics-visuals.ts'].map(file=>path.join(root,'apps/web/src/engine',file));
+      const renderSources=['scene.ts','scene-kit.ts','assets.ts','fx.ts','groundmat.ts','indoor-lighting.ts','mechanics-visuals.ts','ambient-life.ts'].map(file=>path.join(root,'apps/web/src/engine',file));
+      // Ambient routes can reference assets outside the static map definition.
+      const ambientAssets=fs.readFileSync(path.join(root,'apps/web/src/engine/ambient-life.ts'),'utf8').matchAll(/const [A-Z_]+ = "([^"]+)";/g);
+      for(const [,asset] of ambientAssets)assetFiles.push(path.join(root,'apps/web/public/assets/polyfork',asset+'.glb'));
       const key={kind:'map',id:map.id,skin:'default',quality,assetHash:digest([...sources,...assetFiles,...renderSources],{map,quality})};
       if(cached(key))continue;
       await cdp.evalJs(`(async()=>{
         const gs=__gs,def=__MAPS[${JSON.stringify(map.id)}];
         gs.buildMap(def);gs.orbit=true;window.__cam={p:[def.half*.35,def.half*.85,def.half*1.25],l:[0,0,0]};
+        await gs.ambientAssetsReady;
+        if(gs.missingAmbientAssets.length)throw new Error('Missing ambient assets: '+gs.missingAmbientAssets.join(','));
         let idle=0;for(let i=0;i<400&&idle<4;i++){await new Promise(r=>setTimeout(r,75));idle=window.__pendingPreviews===0?idle+1:0;}
         if(window.__pendingPreviews)throw new Error('Assets did not settle');
         if(__getMissingMapModels().length)throw new Error('Missing map model: '+__getMissingMapModels().join(','));

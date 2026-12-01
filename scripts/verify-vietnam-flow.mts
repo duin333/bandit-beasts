@@ -3,14 +3,18 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {spawnIsolatedServer,WsClient} from '../apps/server/test/e2e/harness';
 import {findChrome,launchChrome,connectCdp,removeDirRobust} from './render-map-thumbs.mjs';
 import WebSocket,{WebSocketServer} from 'ws';
-import {WAVE1_IDS} from '../packages/shared/src/maps/vietnam-development';
+import {VIETNAM_IDS,VIETNAM_MAPS} from '../packages/shared/src/maps/vietnam-development';
+import {GAME_MODES,type GameModeId,type VietnamMapId} from '@bb/shared';
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bb-vietnam-flow-'));let chrome:any,cdp:any,server:any,peer:WsClient|undefined;
 const map=process.argv.find(arg=>arg.startsWith('--map='))?.slice(6)??'cam_ranh_sub';
-if(!(WAVE1_IDS as string[]).includes(map))throw new Error('Unknown Wave 1 map');
+if(!(VIETNAM_IDS as string[]).includes(map))throw new Error('Unknown Vietnam map');
+const gameMode=(process.argv.find(arg=>arg.startsWith('--mode='))?.slice(7)??VIETNAM_MAPS[map as VietnamMapId].modes![0]) as GameModeId;
+if(!VIETNAM_MAPS[map as VietnamMapId].modes!.includes(gameMode))throw new Error('Unsupported mode/map pair');
+const format=gameMode==='last_stand'?'ffa':GAME_MODES[gameMode].defaultFormat;
 const latency=Number(process.argv.find(arg=>arg.startsWith('--delay-ms='))?.slice(11)??0);
 if(!Number.isFinite(latency)||latency<0||latency>500)throw new Error('Invalid delay');
 let relay:WebSocketServer|undefined;const relaySockets=new Set<WebSocket>(),relayTimers=new Set<ReturnType<typeof setTimeout>>();
-const results:Record<string,unknown>={map,oneWayDelayMs:latency};
+const results:Record<string,unknown>={map,gameMode,oneWayDelayMs:latency};
 const wait=async(expression:string,label:string,timeout=15000)=>{
   const until=Date.now()+timeout;while(Date.now()<until){if(await cdp.evalJs(expression).catch(()=>false))return;await delay(75);}throw new Error('Timed out: '+label);
 };
@@ -68,7 +72,7 @@ try{
   assert.deepEqual((results.locker as any).fxSlots,{body_hand:'bubbles',footprint:'leaves',head:'stars'});
   await cdp.evalJs("import('/src/ui/ui.ts').then(ui=>ui.go('title'))");
   results.wizardNavigation=await cdp.evalJs(`(()=>{
-    document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="last_stand"]').click();document.querySelector('[data-format="ffa"]').click();document.getElementById('stepNext').click();
+    document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="${gameMode}"]').click();document.querySelector('[data-format="${format}"]').click();document.getElementById('stepNext').click();
     document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.querySelector('#play [data-back]').click();document.getElementById('stepNext').click();
     const preserved=[...document.querySelectorAll('[data-map][aria-pressed="true"]')].map(button=>button.dataset.map);
     document.querySelector('[data-cancel]').click();return {preserved,cancelled:!document.getElementById('title').classList.contains('hidden')};
@@ -76,12 +80,12 @@ try{
   assert.deepEqual((results.wizardNavigation as any).preserved,[map]);assert.equal((results.wizardNavigation as any).cancelled,true);
   await cdp.evalJs("document.querySelector('[data-quick]').click();document.getElementById('stepNext').click();document.querySelector('[data-find]').click()");
   await wait('Boolean(window.__flowLobby)','Find Lobby → server room');
-  const found=await cdp.evalJs('__flowLobby');assert.equal(found.room.gameMode,'last_stand');assert.equal(found.room.teamFormat,'ffa');assert.deepEqual(found.room.mapPool,[map]);results.findLobby=true;
+  const found=await cdp.evalJs('__flowLobby');assert.equal(found.room.gameMode,gameMode);assert.equal(found.room.teamFormat,format);assert.deepEqual(found.room.mapPool,[map]);results.findLobby=true;
   await cdp.evalJs("document.getElementById('btnLeave').click();window.__flowLobby=null");
-  await cdp.evalJs(`(()=>{document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="last_stand"]').click();document.querySelector('[data-format="ffa"]').click();document.getElementById('stepNext').click();document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.getElementById('stepNext').click();})()`);
+  await cdp.evalJs(`(()=>{document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="${gameMode}"]').click();document.querySelector('[data-format="${format}"]').click();document.getElementById('stepNext').click();document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.getElementById('stepNext').click();})()`);
   await wait('Boolean(window.__flowLobby)','UI create → lobby');
   const lobby=await cdp.evalJs('window.__flowLobby');const browserId=await cdp.evalJs('__flowWelcome.id');
-  assert.equal(lobby.room.gameMode,'last_stand');assert.equal(lobby.room.teamFormat,'ffa');assert.deepEqual(lobby.room.mapPool,[map]);
+  assert.equal(lobby.room.gameMode,gameMode);assert.equal(lobby.room.teamFormat,format);assert.deepEqual(lobby.room.mapPool,[map]);
   const initialPlayer=lobby.players.find((player:any)=>player.id===browserId);
   assert.equal(initialPlayer.skin,(results.locker as any).skin);assert.deepEqual(initialPlayer.fxSlots,(results.locker as any).fxSlots);
   const hostControls=await cdp.evalJs("document.querySelectorAll('[data-lobby-mode]').length");assert.equal(hostControls,4);
@@ -89,7 +93,7 @@ try{
   peer.sendRaw({t:'join',code:lobby.code,name:'Flow peer',animal:'cat'});await peer.waitForMsg('lobby');
   await wait(`__flowLobby.players.some(player=>player.id===${JSON.stringify(welcome.id)})`,'second client joined');
   peer.sendRaw({t:'setRoom',patch:{gameMode:'chaos_lab',teamFormat:'duo',mapPool:['cam_ranh_sub']}});await delay(100);
-  assert.equal(await cdp.evalJs('__flowLobby.room.gameMode'),'last_stand');results.nonHostRuleChangeRejected=true;
+  assert.equal(await cdp.evalJs('__flowLobby.room.gameMode'),gameMode);results.nonHostRuleChangeRejected=true;
   await cdp.evalJs("document.getElementById('btnLeave').click()");
   await peer.waitForMsg(message=>message.t==='lobby'&&message.host===welcome.id);
   await cdp.evalJs(`(async()=>{document.getElementById('hubBeastBtn').click();document.querySelector('#profileBody [data-animal="tiger"]').click();const ui=await import('/src/ui/ui.ts');ui.prefillCode(${JSON.stringify(lobby.code)});document.getElementById('fJoin').click();})()`);
@@ -99,14 +103,14 @@ try{
   assert.equal(await cdp.evalJs("[...document.querySelectorAll('[data-lobby-mode],[data-lobby-format],[data-lobby-map]')].every(control=>control.disabled)"),true);
   await press('Space',' ');await wait(`__flowLobby.players.find(player=>player.id===${JSON.stringify(browserId)}).ready`,'ready before rule change');
   results.formats=[];
-  for(const [gameMode,teamFormat,mapPool,groups,slots] of [
-    ['chaos_lab','duo',[map],4,8],['heist_rush','squad',['hoi_an_lantern'],2,8],['last_stand','ffa',[map],8,8],
+  for(const [loopMode,teamFormat,mapPool,groups,slots] of [
+    ['chaos_lab','duo',['cam_ranh_sub'],4,8],['heist_rush','squad',['hoi_an_lantern'],2,8],[gameMode,format,[map],format==='ffa'?8:format==='squad'?2:4,8],
   ] as const){
-    peer.sendRaw({t:'setRoom',patch:{gameMode,teamFormat,mapPool:[...mapPool]}});
-    await wait(`__flowLobby.room.gameMode===${JSON.stringify(gameMode)}&&__flowLobby.room.teamFormat===${JSON.stringify(teamFormat)}`,'authoritative mode switch');
+    peer.sendRaw({t:'setRoom',patch:{gameMode:loopMode,teamFormat,mapPool:[...mapPool]}});
+    await wait(`__flowLobby.room.gameMode===${JSON.stringify(loopMode)}&&__flowLobby.room.teamFormat===${JSON.stringify(teamFormat)}`,'authoritative mode switch');
     assert.equal(await cdp.evalJs(`__flowLobby.players.find(player=>player.id===${JSON.stringify(browserId)}).ready`),false);
     const rendered=await cdp.evalJs("({groups:document.querySelectorAll('#teams4 .tc').length,slots:document.querySelectorAll('#teams4 .slot').length})");
-    assert.deepEqual(rendered,{groups,slots});(results.formats as unknown[]).push({gameMode,teamFormat,...rendered});
+    assert.deepEqual(rendered,{groups,slots});(results.formats as unknown[]).push({gameMode:loopMode,teamFormat,...rendered});
   }
   results.modeSwitchResetsReady=true;
   await cdp.evalJs(`(()=>{const input=document.querySelector('#lobbyChat input');input.focus();window.__guardBefore=__flowOutbound.filter(message=>['pickAnimal','pickSkin','ready'].includes(message.t)).length;})()`);
@@ -149,6 +153,6 @@ try{
   results.diagnostic=await cdp?.evalJs(`({ready:document.body.className,resumed:window.__flowResumed??null,map:window.__gs?.mapDef?.id,players:window.__gs?.latest?.players?.length,hudHidden:document.getElementById('hud')?.classList.contains('hidden'),socketState:window.__flowSocket?.readyState,body:document.body.innerText.slice(-1200),exceptions:[]})`).catch(()=>({unresponsive:true}));
   results.runtimeErrors=cdp?.events.filter((event:any)=>event.method==='Runtime.exceptionThrown').slice(-3);results.serverErrors=server?.stderr().slice(-1500);throw error;
 }finally{
-  fs.mkdirSync('docs/reviews/bigupdate/b5-flow',{recursive:true});fs.writeFileSync('docs/reviews/bigupdate/b5-flow/'+(latency||map!=='cam_ranh_sub'?map+'-delay-'+latency:'local-flow')+'.json',JSON.stringify(results,null,2)+'\n');
+  fs.mkdirSync('docs/reviews/bigupdate/b5-flow',{recursive:true});fs.writeFileSync('docs/reviews/bigupdate/b5-flow/'+(latency||map!=='cam_ranh_sub'?map+'-'+gameMode+'-delay-'+latency:'local-flow')+'.json',JSON.stringify(results,null,2)+'\n');
   cdp?.ws.close();chrome?.proc.kill();await peer?.close();for(const timer of relayTimers)clearTimeout(timer);for(const socket of relaySockets)socket.terminate();if(relay)await new Promise<void>(resolve=>relay!.close(()=>resolve()));await server?.close();await delay(500);await removeDirRobust(profile);
 }

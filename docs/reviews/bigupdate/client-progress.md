@@ -17,7 +17,7 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B4.5 | Đạt | Native drag/touch, Favorite/Pin persist và carousel đầu danh sách; skin/3 VFX vào snapshot trận thật. Hai viewport × năm locale đạt, có ảnh. |
 | B4.6 | Đạt | Guest/owned/unowned/wallet gate và giá dài × năm tab × hai viewport × năm locale; sửa board/info đè bar. Static/fallback/equip3VFX có bằng chứng riêng, nonce/ownership regression đạt, không gửi SOL thật. |
 | B4.7 | Đạt | 380 ca HUD mọi mode/phase/FFA/spectator, hai viewport × năm locale; không overlap scores/OBS/minimap. LS thật và reload resume đạt. |
-| B5.1–B5.2 | Đang làm | Đã có12map/24memberships từ A; cần preview và full result-vote-rematch/device/worst-case trên dữ liệu mới. Đã đo đủ6map Wave1 Medium/1080p IntelUHD20.1–30.1fps, chưa60. |
+| B5.1–B5.2 | Đang làm |12map/24memberships từ A,830entries/813PNG không thiếu ảnh. Network24cặp tới binary snapshot/leave đạt; actor lifecycle20đạt. Còn browser result-vote-rematch/camera map thật/device/worst-case. Sáu map Wave1 Medium/IntelUHD20.1–30.1fps, chưa60. |
 
 Đã đóng **17/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
 

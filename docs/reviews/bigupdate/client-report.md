@@ -24,10 +24,17 @@ Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm 
 
 | Task | Đã có / còn thiếu |
 |---|---|
-| B5.1 | Đã tích hợp 12 map/24 memberships từ A. Đang cập nhật preview, full result/vote/rematch và mọi mode–map; chưa đóng nghiệm thu cuối. |
+| B5.1 | Đủ12map/24memberships từ A;830entries/813PNG, không thiếu ảnh. Network24cặp create/join/ready/lineup/start/binary snapshot/leave đạt, sai mode bị chặn. Còn full browser result/vote/rematch và camera/telegraph map thật. |
 | B5.2 | Đủ sáu map Wave1 Medium/1080p/Intel UHD:20.1–30.1 FPS, chưa đạt60. Runner polling đã hoàn thành hai map từng timeout; log cũ giữ lại. Low Fansipan10s:30fps/GPU7.7ms, cần tách giới hạn pacing. Chưa có physical mobile/worst-case VFX/network/tick/final60s hoặc Wave2. |
 
 ## Kiểm tra và bằng chứng
+
+- B5 lượt mới: generator138 ảnh mới/692 cache hits, tổng830entries/813PNG;12map/24memberships, mỗi mode6map và không thiếu ảnh beast/skin/shop/achievement. Network24cặp đạt trong `b5/membership-network.json`; lifecycle20map switches giữ51cache resources,0dispose/0late actors. Typecheck/build đạt (`b5/`). Full result/vote/rematch và hiệu năng cuối vẫn mở.
+- Lượt generator lặp lại:0written/830cache hits. Browser MỹĐình/TeamScore thật đạt create/find→lobby→lineup→match→reload resume; host transfer, skin/3FX persist và guarded hotkeys đạt (`b5-flow/my_dinh_arena-team_score-delay-0.json`). Chưa gọi đây là24browser full flow hoặc result/vote/rematch.
+
+- Toàn bộ `npm test` trên A+B mới:exit0, không retry (`b5/full-suite.log`); typecheck/build exit0.
+
+Các bullet lịch sử bên dưới ghi kết quả tại thời điểm chạy; trạng thái hiện tại theo bảng phía trên.
 
 - B4.1 đạt: mic opt-in trong phòng, WebRTC audio hai chiều có RTP/energy thực tế, master mute và dừng track/peer khi leave/tắt; friends SIWS request/accept/remove/presence, lọc response theo owner wallet. Hai viewport × năm locale/focus đạt. `b4-contacts/verification.json` và `browser.log`; sáu test social/i18n đạt trong `focused.log`, typecheck đạt. Dùng micro giả lập trong test, không thu micro thật. NAT ngoài LAN/TURN triển khai chưa đo, cấu hình trong `contacts-contract.md`.
 
