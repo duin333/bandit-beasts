@@ -1,0 +1,6 @@
+{
+  "scope": "Synthetic authored indoor fixture; floor, column, stairs/elevator focus heights and corners with quake/impact shake. Not Wave 2 map acceptance.",
+  "cases": 160,
+  "failures": [],
+  "mapOnlyCalls": 10
+}

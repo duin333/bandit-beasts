@@ -2,6 +2,7 @@ import { consume, hasPaymentNonce, issueNonce, release, MAX_TX_AGE_SEC } from ".
 import { grant, mayUse, ownedBy } from "./storage/cosstore.js";
 import { flushProgress, flushStats, getProgress, getStats } from "./storage/profstore.js";
 import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
+import {requestLobbySkin} from './game/lobby-skin.js';
 // Entry: HTTP (profile, API bị chặn theo vùng, phục vụ bản build web) + WebSocket game.
 import { createServer, type IncomingMessage } from "node:http";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -326,8 +327,10 @@ wss.on("connection", (ws: WebSocket, req) => {
   let wallet: string | null = null; // pubkey đã xác thực bằng SIWS
   let adminMode = false; // chế độ ?admin test: bỏ qua kiểm tra sở hữu skin/frame/fx & cấp full kho đồ
   let pendingSkin: EquipSkin | undefined; // nhớ skin nếu client vào phòng trước khi SIWS/admin hoàn tất
+  let skinRevision=0;
   const applySkin = (p: Player, mm: Match, skin?: EquipSkin) => {
-    if (!skin || !(skin.id in SKINS)) return;
+    if (!skin || !Object.hasOwn(SKINS,skin.id)) return;
+    const revision=++skinRevision,owner=wallet;
     if (adminMode) {
       p.skin = skin.id;
       pendingSkin = undefined;
@@ -338,6 +341,7 @@ wss.on("connection", (ws: WebSocket, req) => {
     } else if (wallet && profile.solana.enabled) {
       pendingSkin = undefined;
       void verifySkinOwnership(wallet, skin.asset, skin.id).then((ok) => {
+        if(revision!==skinRevision||wallet!==owner||cur()!==mm||mm.players.get(id)!==p)return;
         if (ok) { p.skin = skin.id; mm.broadcastLobby(); }
         else {
           console.warn(`[skin] verify failed wallet=${wallet} skin=${skin.id} asset=${skin.asset}`);
@@ -567,6 +571,18 @@ wss.on("connection", (ws: WebSocket, req) => {
       case "setTeam": cur()?.setTeam(id, String(m.playerId), m.team | 0); break;
       case "ready": cur()?.setReady(id, !!m.on); break;
       case "pickAnimal": cur()?.pickAnimal(id, m.animal); break;
+      case 'pickSkin': {
+        const mm=cur(),player=mm?.players.get(id);
+        if(!mm||!player||spectating||mm.state!=='lobby'||!mm.allow(id+'skin',6,5000))break;
+        const revision=++skinRevision,owner=wallet;pendingSkin=undefined;
+        void requestLobbySkin(m.skin,{
+          admin:adminMode,
+          isCurrent:()=>skinRevision===revision&&wallet===owner&&cur()===mm&&mm.state==='lobby'&&mm.players.get(id)===player,
+          verify:skin=>owner&&profile.solana.enabled?verifySkinOwnership(owner,skin.asset,skin.id):Promise.resolve(false),
+          apply:skin=>{player.skin=skin;mm.broadcastLobby();},
+        }).then(status=>{if(status==='denied'||status==='invalid')send({t:'toast',msg:'Không xác minh được skin NFT trong ví',kind:'warn'});});
+        break;
+      }
 
       case "likeMap": { const mm = cur(); if (mm?.customSpec && m.id === customMapId(mm.customSpec) && mm.allow(id + "L", 3, 10000)) { const n = likeCommunityMap(m.id, wallet ?? ip); if (n >= 0) send({ t: "toast", msg: "👍 Đã bình chọn bản đồ!", kind: "good" }); } break; }
       case "leaveRoom": leave(); break;

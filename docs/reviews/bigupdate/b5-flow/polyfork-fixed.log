@@ -1,0 +1,8 @@
+✅ 1) Independent GLB Matrix4 AABB & night metadata verified (< 0.001m)
+✅ 2) pfSolid rotation/scale/asymmetric/origin_y & sym4Pf/splitPf verified
+✅ 3) pfDecor emits 0 hidden colliders via defineMap
+✅ 4) Rapier + predictStep 1:1 edge collision & pfDecor pass-through verified
+✅ 5) Real-GLB loadMapModels + applyPolyforkNightZones + mergeStatic + 100%-night edge case verified
+✅ 6) measure-polyfork.mjs --check & missing pf/ reference exit-1 verified
+✅ 7) SWEEPER_FALLBACK verified across all 11 MapIds
+✅ 8) All 11 Polyfork maps: local GLBs, measured colliders, 20-seed navigation and thumbnail audit verified

@@ -2,6 +2,7 @@
 import type { S2C } from "@bb/shared";
 import { menuMusic, setVolumes, sfx } from "../engine/audio";
 import { initPickFx } from "../engine/pickfx";
+import {initGlobalBottomBar,refreshGlobalBottomBar} from './components/GlobalBottomBar';
 import { capturingKey } from "../state/keybinds";
 import { settings } from "../state/settings";
 import { $, onDraftSaved, setUiHost, uiHost, type Host, type Lobby } from "./dom";
@@ -72,8 +73,10 @@ export function showMapVote(m: Extract<S2C, { t: "mapVote" }>) {
 
 export function initUI(h: Host) {
   setUiHost(h);
+  initGlobalBottomBar();
+  onDraftSaved(refreshGlobalBottomBar);
   onDraftSaved(refreshHub);
-  setOnHubRefresh(() => { if (current === "profileScr") renderProfile(); });
+  setOnHubRefresh(() => { refreshGlobalBottomBar(); if (current === "profileScr") renderProfile(); });
   setVolumes(settings.master, settings.sfx, settings.music);
   hydrateIcons();
   initPickFx();

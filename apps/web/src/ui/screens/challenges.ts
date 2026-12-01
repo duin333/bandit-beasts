@@ -1,6 +1,7 @@
 // Thử thách ngày/tuần + Album thú (có thưởng Xu & EXP + nút Nhận thưởng trực tiếp).
 import { ANIMALS, addMatchToProg, challengesFor, chDone, emptyAlbumEntry, emptyProg, rollProg, type Album, type AnimalId, type ChCounters, type PeriodProg } from "@bb/shared";
 import { animalThumb } from "../../engine/thumbs";
+import {staticPreview} from '../../engine/preview-manifest';
 import { addStat } from "../../state/loadout";
 import { grantReward } from "../../state/progression";
 import { uiHost } from "../dom";
@@ -67,9 +68,12 @@ function chBlock(title: string, scope: "day" | "week", key: string, cnt: ChCount
           : `<button type="button" class="primary ch-claim" data-claim="${ck}" data-coins="${rw.coins}" data-xp="${rw.xp}">${tr("Nhận thưởng")}</button>`)
       : `<span class="ch-prog">${v}/${c.n}</span>`;
     return `<div class="chrow ${done ? (got ? "claimed" : "done") : ""}">
-      <div class="ch-main">
+      <div class="ch-main bb-achievement-main">
+        <img class="bb-achievement-thumb" src="${staticPreview('achievement',c.id)??'/icon.svg'}" alt="" loading="lazy">
+        <div class="bb-achievement-copy">
         <div class="ch-top"><span class="chl" data-tr>${c.label.replace("{n}", String(c.n))}</span><span class="ch-pct">${pct}%</span></div>
         <span class="chbar"><i style="width:${pct}%"></i></span>
+        </div>
       </div>
       <div class="ch-rewards">
         <span class="ch-pill coin">${icon("coin", 13)} +${rw.coins}</span>
@@ -87,6 +91,7 @@ export function renderChallenges(el: HTMLElement) {
   el.innerHTML = chBlock("Thử thách ngày", "day", prog.dayKey, prog.d, resetIn(msToNextDay(now)))
     + chBlock("Thử thách tuần", "week", prog.weekKey, prog.w, resetIn(msToNextWeek(now)))
     + `<p class="small" data-tr>${tr("Hoàn thành thử thách để nhận Xu mua thú, EXP lên cấp và mở khóa khung tên \"Thử Thách\".")}</p>`;
+  el.querySelectorAll<HTMLImageElement>('.bb-achievement-thumb').forEach(image=>image.onerror=()=>{image.onerror=null;image.src='/icon.svg';});
   el.querySelectorAll<HTMLButtonElement>("[data-claim]").forEach((b) =>
     b.addEventListener("click", () => {
       const ck = b.dataset.claim!;
@@ -95,7 +100,7 @@ export function renderChallenges(el: HTMLElement) {
       const xp = Number(b.dataset.xp) || 0;
       markClaimed(ck);
       const res = grantReward(coins, xp);
-      const keyRarity = ck.startsWith("week:") ? "rare" : "common";
+      const keyRarity = ck.startsWith("ch:week:") ? "rare" : "common";
       document.dispatchEvent(new CustomEvent("bb:questKey", { detail: { rarity: keyRarity, questKey: ck } }));
       uiHost().toast(res.levelUps > 0 ? `Nhận +${coins} Xu, +${xp} EXP, +1 Chìa & Lên Cấp ${res.newLevel}!` : `Nhận +${coins} Xu, +${xp} EXP & +1 Chìa khóa!`, "good");
       refreshHub();

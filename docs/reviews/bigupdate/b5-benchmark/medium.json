@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-01T12:31:47.136Z",
+  "status": "failed",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "medium",
+  "graphicsPreset": {
+    "renderScale": 1,
+    "shadowQ": "low",
+    "water": "standard",
+    "bloom": false,
+    "grading": true,
+    "rim": true,
+    "outline": true,
+    "particles": 1,
+    "ambient": true,
+    "viewDist": 1
+  },
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 30,
+  "warmupSeconds": 10,
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "night": false,
+      "fps": 30.115866130978866,
+      "medianMs": 33.29999999701977,
+      "p95ms": 37.600000001490116,
+      "p99ms": 41.899999998509884,
+      "maxMs": 56.20000000298023,
+      "slowFramesOver33ms": 434,
+      "frames": 904,
+      "drawCallsMax": 128,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 128 · tri 393k · PR 1.00 · CPU 0.7ms (vẽ 4.3) · GPU 29.3ms · geo 91 tex 38",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "ha_long_bay",
+      "night": false,
+      "fps": 24.573465325410357,
+      "medianMs": 40.399999998509884,
+      "p95ms": 45.100000001490116,
+      "p99ms": 49.5,
+      "maxMs": 151.69999999552965,
+      "slowFramesOver33ms": 727,
+      "frames": 737,
+      "drawCallsMax": 106,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 105 · tri 243k · PR 1.00 · CPU 0.8ms (vẽ 5.1) · GPU 33.0ms · geo 106 tex 38",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "golden_bridge",
+      "night": false,
+      "fps": 29.889837455262246,
+      "medianMs": 33,
+      "p95ms": 39.70000000298023,
+      "p99ms": 41.900000005960464,
+      "maxMs": 44.5,
+      "slowFramesOver33ms": 371,
+      "frames": 897,
+      "drawCallsMax": 98,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 93 · tri 198k · PR 1.00 · CPU 0.7ms (vẽ 3.9) · GPU 27.3ms · geo 92 tex 38",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "fansipan_peak",
+      "night": false,
+      "fps": 20.810960439172902,
+      "medianMs": 47.70000000298023,
+      "p95ms": 52.6000000089407,
+      "p99ms": 55.3999999910593,
+      "maxMs": 171.70000000298023,
+      "slowFramesOver33ms": 617,
+      "frames": 624,
+      "drawCallsMax": 130,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "stats": "calls 117 · tri 425k · PR 1.00 · CPU 1.1ms (vẽ 11.0) · GPU 41.0ms · geo 96 tex 41",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "scope": "Local Chrome headless D3D11, actual server matches, host + 7 bots, spectator follow camera; not a whole-match or all-device guarantee",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "phase": "sampling",
+  "error": "Error: Chrome DevTools timed out at Runtime.evaluate",
+  "runtimeErrors": []
+}

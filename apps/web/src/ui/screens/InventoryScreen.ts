@@ -98,6 +98,7 @@ export function initInventory(a: InvActions) {
 
 export function setInventoryData(d: InvData) {
   invData = d;
+  document.dispatchEvent(new CustomEvent('bb:inventory'));
   // Không vẽ lại #invBody khi vòng quay đang chạy — tránh phá hủy CSS transition khiến vòng nhảy thẳng tới ô trúng
   if (wheelSpinning && invTab === "wheel") return;
   if (!$("invScr")?.classList.contains("hidden")) renderInventory();

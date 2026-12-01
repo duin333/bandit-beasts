@@ -1663,6 +1663,40 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       }
     }
   },
+  "pf/lineup/locker-bank": {
+    "size": [
+      1,
+      1.8,
+      0.5
+    ],
+    "min": [
+      -0.5,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.5,
+      1.8,
+      0.25
+    ]
+  },
+  "pf/lineup/stage-deck": {
+    "size": [
+      2,
+      0.6,
+      1
+    ],
+    "min": [
+      -1,
+      0,
+      -0.5
+    ],
+    "max": [
+      1,
+      0.6,
+      0.5
+    ]
+  },
   "pf/medieval-village-kit-ca0b43/barrel-aadc94": {
     "size": [
       0.8876,

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01T08:17:46.704Z",
+  "combinations": 0,
+  "results": [
+    {
+      "production": {
+        "cycles": [
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          },
+          {
+            "geometries": 2,
+            "textures": 1,
+            "programs": 0
+          }
+        ],
+        "sharedDisposed": 0,
+        "peerCalls": 6,
+        "eight": [
+          {
+            "quality": "high",
+            "calls": 68,
+            "triangles": 416472
+          },
+          {
+            "quality": "medium",
+            "calls": 52,
+            "triangles": 278824
+          },
+          {
+            "quality": "low",
+            "calls": 28,
+            "triangles": 72352
+          }
+        ],
+        "mobile": false
+      }
+    }
+  ]
+}

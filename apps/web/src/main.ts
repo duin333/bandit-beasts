@@ -1,4 +1,5 @@
 import { FX_SLOTS, type FxSlot } from "@bb/shared";
+import {staticPreview} from './engine/preview-manifest';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
 import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
@@ -50,6 +51,8 @@ import { mountGuide } from "./i18n/guide/guide";
 import { tr } from "./i18n/i18n";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
+import {modeScoreMarkup,renderModeStatus} from './ui/hud/mode-hud';
+import './styles/shop-showcase.css';
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
@@ -87,6 +90,8 @@ const only = (...ids: string[]) => {
   window.clearTimeout(endRevealTimer);
   if (ids.includes("hud") !== !$("hud").classList.contains("hidden")) $("toasts").replaceChildren();
   screens.forEach((s) => show(s, ids.includes(s)));
+  if(!ids.includes('lobby'))gs.setLobbyPlayers(null);
+  document.dispatchEvent(new CustomEvent('bb:screens',{detail:ids}));
 };
 
 const gs = new GameScene($("game") as HTMLCanvasElement);
@@ -417,8 +422,10 @@ function cosBtn(kind: CosKind, id: string, on: boolean, onLabel = "Đang dùng",
 }
 /** Hàng nút của thẻ: Xem thử + hành động chính */
 const cosRow = (kind: CosKind, id: string, on: boolean) => `<div class="brow"><button class="pv sq" data-pv="${kind}:${id}" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button>${cosBtn(kind, id, on)}</div>`;
-const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") =>
-  `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") => {
+  const image=staticPreview('shop',kind+'-'+id);
+  return `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${image?`<img class="bb-shop-thumb" src="${image}" alt="" loading="lazy">`:prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+};
 /** Nội dung các tab mỹ phẩm (khung tên / hiệu ứng / emote) */
 function cosHtml(): string {
   if (shopTab === "frame") return `<div class="skin ${!loadout.frame ? "on" : ""} ${cosSel === "" ? "prev" : ""}" data-frame=""><div class="sw cosprev"></div><b>${tr("Không khung")}</b><small>${tr("Mặc định")}</small><div class="brow"><button class="pv sq" data-pv="frame:" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button><button data-use="frame:" ${!loadout.frame ? "disabled" : ""}>${!loadout.frame ? "Đang dùng" : "Dùng"}</button></div></div>` + Object.values(FRAMES).map((f) => cosCard("frame", f.id, loadout.frame === f.id, `<span style="${frameCss(f.id)};color:#fff;font-weight:800">Bandit</span>`, f.name, f.rarity)).join("");
@@ -446,7 +453,8 @@ function cosHtml(): string {
   const sel = cosSel && all.includes(cosSel) ? cosSel : undefined;
   const emoteLabel = (id: string) =>
     id.startsWith("bunny") ? `Thỏ #${id.slice(5)}` : id.startsWith("fox") ? `Cáo #${id.slice(3)}` : id.startsWith("viral") ? `Viral #${id.slice(5)}` : ({ dots: "Suy nghĩ…", drop: "Mồ hôi", sleep: "Buồn ngủ" }[id] ?? id);
-  const info = sel ? `<div class="emsel"><b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
+  const preview=sel?staticPreview('shop','emote-'+sel):undefined;
+  const info = sel ? `<div class="emsel">${preview?`<img class="bb-shop-thumb" src="${preview}" alt="">`:''}<b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
   return `<div class="small" style="grid-column:1/-1">${tr("Thanh nhanh:")} ${loadout.emotes.length}/10</div><div class="emgrid">${tiles}</div>${info}`;
 }
 function previewCos(kind: CosKind, id: string) {
@@ -458,6 +466,7 @@ function previewCos(kind: CosKind, id: string) {
 }
 function bindCos() {
   const grid = $("skins");
+  grid.querySelectorAll<HTMLImageElement>('.bb-shop-thumb').forEach(image=>image.onerror=()=>{image.onerror=null;image.src='/icon.svg';});
   grid.querySelectorAll<HTMLButtonElement>("[data-fxslot]").forEach(b => b.onclick = () => { shopFxSlot = b.dataset.fxslot as FxSlot; cosSel = undefined; gs.roomFxSlots = loadout.fxSlots; renderShop(); });
   grid.querySelectorAll<HTMLElement>("[data-frame],[data-fx],[data-emote]").forEach((c) => c.onclick = () => { const k = c.hasAttribute("data-frame") ? "frame" : c.hasAttribute("data-fx") ? "fx" : "emote"; previewCos(k, c.getAttribute(`data-${k}`) ?? ""); });
   grid.querySelectorAll<HTMLButtonElement>("[data-pv]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const [k, id] = b.dataset.pv!.split(":") as [CosKind, string]; previewCos(k, id); });
@@ -521,6 +530,7 @@ function renderShopBeastInfo() {
     <div class="sbi-sec sbi-sk"><small>${tr("Kỹ năng đặc trưng")} · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${tr(sk.name)}:</b> ${tr(sk.desc)}</p></div>`;
 }
 function renderShop() {
+  document.getElementById('shopScr')?.classList.toggle('bb-shop-featured',shopTab==='beast');
   renderShopBeastInfo();
   const mine = owned();
   const canBuy = !!profile?.shop.paid;
@@ -529,7 +539,7 @@ function renderShop() {
   const bar = document.querySelector<HTMLElement>(".shop-animal-bar");
   if (bar) bar.style.display = shopTab === "skin" ? "" : "none";
   if (shopTab === "beast") {
-    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).map((id) => {
+    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).sort((a,b)=>Number(b===shopAnimal)-Number(a===shopAnimal)).map((id) => {
       const a = ANIMALS[id];
       const un = isAnimalUnlocked(id);
       const on = draft.animal === id;
@@ -747,12 +757,21 @@ document.addEventListener("bb:questKey", (e) => {
 
 document.addEventListener("bb:screen", (e) => {
   const id = (e as CustomEvent<string>).detail;
+  if(id!=='profileScr')gs.roomCentered=false;
   if (id === "chalScr") renderChal();
   if (id === "invScr") { renderInventory(); net.send({ t: "getInv", fid }); }
   if (id === "marketScr") { renderMarket(); net.send({ t: "getMarket" }); }
   if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); net.send({ t: "getInv", fid }); }
   else gs.setRoom(false);
 });
+document.addEventListener('bb:profile-tab',event=>{
+  if(ui.currentScreen()!=='profileScr')return;
+  const locker=(event as CustomEvent<string>).detail==='beast';
+  gs.roomCentered=locker;
+  gs.roomFxSlots=locker?loadout.fxSlots:undefined;
+  gs.setRoom(locker,draft.animal,equipped??undefined);
+});
+document.addEventListener('bb:open-emotes',()=>{ui.go('shopScr');document.querySelector<HTMLButtonElement>('#shopTabs [data-tab="emote"]')?.click();});
 
 const walletAction = async () => {
   try {
@@ -857,8 +876,11 @@ net.on(async (m: S2C) => {
       spectator = !m.players.some((p) => p.id === myId); // người bị loại ở Đại tiệc (hoặc khán giả) không nằm trong danh sách người chơi
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
+      const lobbyMe=m.players.find(player=>player.id===myId);
+      if(lobbyMe){equipped=lobbyMe.skin??null;localStorage.setItem('bb.equip',equipped??'');}
       gs.myTeam = myTeam;
       ui.showLobby(m);
+      gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId);
       history.replaceState(null, "", `?room=${m.code}${isAdminMode ? "&admin" : ""}`);
       break;
     }
@@ -1313,19 +1335,13 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
 function renderHud() {
   const s = gs.latest;
   if (!s) return;
+  renderModeStatus(s);
   const mode = s.modeState;
   const leftSec = mode?.phaseLeft ?? (duration > 0 ? Math.max(0, duration - s.time) : s.time);
   const timerEl = $("timer");
   timerEl.textContent = mode || duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
-  const scoresHtml = mode ? mode.scores.map((score, i) => {
-    const team = i % TEAM_COLORS.length;
-    const label = mode.slots && mode.scores.length > TEAM_COLORS.length
-      ? s.players.find(p => p.id === mode.slots?.[i]?.id)?.name ?? TEAM_NAMES[team]
-      : tr(TEAM_NAMES[team]);
-    return '<div class="score" style="--c:' + TEAM_COLORS[team] + '"><b>' + esc(label) + '</b><span class="n">' + score +
-      (mode.target ? ' / ' + mode.target : '') + '</span></div>';
-  }).join("") : s.vaults.map((v) =>
+  const scoresHtml = mode ? modeScoreMarkup(s) : s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
       <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
       <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
@@ -1610,7 +1626,9 @@ ui.initUI({
   setSpectator: (v) => { spectator = v; },
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },
+  connected:()=>net.open,
   walletState: () => ({ address: wallet, enabled: !!profile?.wallet.connect, cluster }),
+  lobbySkins:()=>{const items=(isAdminMode||wallet)?owned():[];return Array.isArray(items)?items.filter(skin=>skin&&typeof skin.asset==='string'&&Object.hasOwn(SKINS,skin.id)):[];},
   walletAction: () => { void walletAction(); },
   walletDisconnect: () => { void walletDisconnect(); },
 });

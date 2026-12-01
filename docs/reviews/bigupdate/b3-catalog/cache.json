@@ -1,0 +1,19 @@
+[
+  {
+    "case": "cache-hit",
+    "output": "previews: 0 written, 0 aliases updated, 1 cache hits, 824 entries"
+  },
+  {
+    "case": "changed-render-input",
+    "oldHash": "01ba30ea2c458ce670d3",
+    "newHash": "b7debfc7f9b755667282"
+  },
+  {
+    "case": "restored-input-hit",
+    "output": "previews: 0 written, 0 aliases updated, 1 cache hits, 824 entries"
+  },
+  {
+    "case": "concurrent-write-refused",
+    "manifestUnchanged": true
+  }
+]

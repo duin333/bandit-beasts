@@ -1,4 +1,5 @@
 import { applySkinShader } from "./skin-shader";
+import { attachFurShells, furShellCount, type FurHandle } from './fur-shell';
 import type { SkinDef, FxSlots } from "@bb/shared";
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
@@ -12,7 +13,7 @@ import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } fr
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
 import { animalParts, heads, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture, chaosModels, loadChaosModel, type ChaosModel } from "./assets";
 import type { WeaponKind } from "@bb/shared";
-import { onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
+import { isMobilePlatform, onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
 import { instantiate, playAnim, playClip, type ModelInstance } from "./models";
 import { ARM, HEAD_Y } from "./rigconst";
@@ -114,12 +115,29 @@ OUTLINE.userData.shared = true; COIN_MAT.userData.shared = true;
 export const BUB_W = 296, BUB_H = 128; // C6: canvas cố định cho bong bóng chat/emote
 export function disposeTree(o: THREE.Object3D) {
   o.traverse((c) => {
+    c.userData.disposeAnimalFur?.();
     if (c.userData.chaosVisual) c.userData.disposed = true;
     const m = c as THREE.Mesh;
-    if (m.geometry && m.geometry !== COIN_GEO && !m.geometry.userData?.shared) m.geometry.dispose();
+    if (m.geometry && !(c as THREE.Sprite).isSprite && m.geometry !== COIN_GEO && !m.geometry.userData?.shared) m.geometry.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
     for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) if (!x.userData?.shared) x.dispose();
   });
+}
+
+/** Release an instance without destroying geometry/textures owned by the GLB cache. */
+export function disposeAnimalView(view: AnimalView) {
+  if (view.root.userData.animalDisposed) return;
+  view.root.userData.animalDisposed = true;
+  view.equippedReq++;
+  view.root.userData.disposeAnimalFur?.();
+  view.model?.mixer?.stopAllAction();
+  if (view.model) view.model.mixer?.uncacheRoot(view.model.root);
+  const skeletons = new Set<THREE.Skeleton>();
+  view.model?.root.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((o as THREE.SkinnedMesh).skeleton); });
+  skeletons.forEach(skeleton => skeleton.dispose());
+  view.label.material.map?.dispose();
+  view.bub?.tex.dispose();
+  disposeTree(view.root);
 }
 
 export function withOutline(mesh: THREE.Mesh, k = 1.07) {
@@ -413,6 +431,27 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
 /** Thời gian chung cho hiệu ứng shader động trên toàn bộ skin (nhấp nháy sao, ánh kim quét, cực quang, nhịp dung nham) */
 export const skinTimeU = { value: 0 };
 
+/** Only the original beast meshes receive fur; later attached cosmetics stay outside this set. */
+function installAnimalFur(root: THREE.Object3D, model: THREE.Object3D) {
+  const bodyMeshes = new Set<THREE.Mesh>();
+  model.traverse(o => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh) { bodyMeshes.add(mesh); mesh.geometry.userData.shared = true; }
+  });
+  let handle: FurHandle | undefined, previous = -1;
+  root.userData.updateAnimalFur = () => {
+    const count = furShellCount(settings.quality, isMobilePlatform);
+    if (count === previous) return;
+    handle?.dispose();
+    handle = attachFurShells(model, count, mesh => bodyMeshes.has(mesh)); previous = count;
+  };
+  root.userData.disposeAnimalFur = () => {
+    handle?.dispose(); handle = undefined;
+    delete root.userData.updateAnimalFur; delete root.userData.disposeAnimalFur;
+  };
+  root.userData.updateAnimalFur();
+}
+
 /** Vật liệu cho bộ phận Blender: "main" theo màu thú/skin, "belly" theo skin.accent, còn lại màu cố định trong file */
 export function partMaterial(m: THREE.Material | THREE.Material[], def: { color: string }, accent?: string | null, glow?: string | null, skin?: SkinDef) {
   const one = (x: THREE.Material) => {
@@ -688,6 +727,7 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   if (model) {
     for (const o of [body, belly, head, armR, armL, ...feet]) o.visible = false;
     if (model.byClip || skin) model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = partMaterial(m.material, def, skin?.accent, skin?.glow, skin); }); // luôn áp toon + skin cho mọi model thú GLB
+    installAnimalFur(root, model.root);
     root.add(model.root);
 
     const headBone = model.root.getObjectByName("head");

@@ -36,6 +36,7 @@ export class Net {
         if (this.ws !== socket) return;
         clearTimeout(timeout);
         this.opening = null;
+        document.dispatchEvent(new Event('bb:connection'));
         resolve();
       };
       socket.onclose = () => {
@@ -43,6 +44,7 @@ export class Net {
         clearTimeout(timeout);
         this.ws = null;
         this.opening = null;
+        document.dispatchEvent(new Event('bb:connection'));
         reject(new Error("Không kết nối được server"));
         this.scheduleRetry();
         this.handlers.forEach((h) => h({ t: "error", code: "DISCONNECTED", msg: "Mất kết nối server" }));

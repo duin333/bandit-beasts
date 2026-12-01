@@ -3,6 +3,9 @@
 import * as THREE from "three";
 import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId, type SkinId } from "@bb/shared";
 import { makeAnimal } from "./scene";
+import { disposeAnimalView } from './scene-kit';
+import { staticPreview } from './preview-manifest';
+import {PreviewQueue} from './preview-queue';
 
 const SIZE = 256;
 let rr: THREE.WebGLRenderer | null = null;
@@ -53,18 +56,25 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
     r.render(scene, cam);
     frames.push(r.domElement.toDataURL("image/png"));
   }
-  scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); });
+  disposeAnimalView(a);
   animalCache.set(key, frames);
   return frames;
 }
-export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team, 1)[0];
+export const animalThumb = (id: AnimalId, team = 0) => staticPreview('beast', id) ?? animalFrames(id, team, 1)[0];
 
 const skinCache = new Map<string, string>();
-const skinQueue: Array<{ animal: AnimalId; skin: SkinId; img: HTMLImageElement }> = [];
+const skinQueue=new PreviewQueue<HTMLImageElement,{animal:AnimalId;skin:SkinId}>();
 let skinRaf = 0;
+export function cancelPreviewWork(){
+  if(skinRaf)cancelAnimationFrame(skinRaf);skinRaf=0;skinQueue.clear();
+  clearTimeout(idle);rr?.dispose();rr?.forceContextLoss();rr=null;
+}
+document.addEventListener('bb:screens',cancelPreviewWork);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPreviewWork();});
 
 /** Render ảnh preview 3D thật của thú đang mặc đúng skin (shader + họa tiết thật), cache theo animal:skin */
 export function skinThumb(animal: AnimalId, skin: SkinId): string {
+  const image = staticPreview('beast', animal, skin); if (image) return image;
   const key = `${animal}:${skin}`;
   const hit = skinCache.get(key);
   if (hit) return hit;
@@ -83,29 +93,30 @@ export function skinThumb(animal: AnimalId, skin: SkinId): string {
   r.render(scene, cam);
   const url = r.domElement.toDataURL("image/png");
   skinCache.set(key, url);
+  disposeAnimalView(a);
   return url;
 }
 
 export function getCachedSkinThumb(animal: AnimalId, skin: SkinId): string | undefined {
-  return skinCache.get(`${animal}:${skin}`);
+  return staticPreview('beast', animal, skin) ?? skinCache.get(`${animal}:${skin}`);
 }
 
 /** Nạp lười từng đợt 4 skin/frame để mở tab Skin mượt tức thì không khựng UI */
 export function queueSkinThumb(animal: AnimalId, skin: SkinId, img: HTMLImageElement) {
+  img.onerror = () => { img.onerror = null; img.src = '/icon.svg'; img.classList.add('ready'); };
+  const image = staticPreview('beast', animal, skin);
+  if (image) { img.src = image; img.classList.add('ready'); return; }
   const hit = skinCache.get(`${animal}:${skin}`);
   if (hit) { img.src = hit; img.classList.add("ready"); return; }
-  skinQueue.push({ animal, skin, img });
+  skinQueue.add(img,{animal,skin});
   if (!skinRaf) {
     const pump = () => {
       skinRaf = 0;
-      let budget = 4;
-      while (budget-- > 0 && skinQueue.length > 0) {
-        const job = skinQueue.shift()!;
-        if (!job.img.isConnected) continue;
-        job.img.src = skinThumb(job.animal, job.skin);
-        job.img.classList.add("ready");
-      }
-      if (skinQueue.length > 0) skinRaf = requestAnimationFrame(pump);
+      skinQueue.drain(img=>!document.hidden&&img.isConnected&&img.getClientRects().length>0,(img,job)=>{
+        try{img.src=skinThumb(job.animal,job.skin);}catch{img.src='/icon.svg';}
+        img.classList.add('ready');
+      });
+      if (skinQueue.size > 0) skinRaf = requestAnimationFrame(pump);
     };
     skinRaf = requestAnimationFrame(pump);
   }
@@ -128,6 +139,7 @@ const STATIC_MAP_THUMBS = new Set<string>([
 const mapCache = new Map<string, string>();
 /** Ảnh nhìn chéo từ trên xuống của map, ưu tiên ảnh tĩnh Polyfork nếu có, ngược lại vẽ từ MapDef */
 export function mapThumb(id: MapId, mode: ModeId = "duo"): string {
+  const image = staticPreview('map', id); if (image) return image;
   if (!String(id).startsWith("custom_") && STATIC_MAP_THUMBS.has(id)) {
     return `/assets/map-thumbs/${id}.jpg`;
   }

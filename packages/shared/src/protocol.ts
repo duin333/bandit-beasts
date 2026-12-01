@@ -159,6 +159,7 @@ export type C2S =
   | { t: "setTeam"; playerId: string; team: number }
   | { t: "ready"; on: boolean }
   | { t: "pickAnimal"; animal: AnimalId }
+  | { t: 'pickSkin'; skin: EquipSkin | null }
   | { t: "likeMap"; id: string }
   | { t: "startMapVote" }
   | { t: "voteMap"; map: MapId }

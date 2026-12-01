@@ -1,0 +1,40 @@
+# Báo cáo B — 01/12/2026
+
+Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 12/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+
+## Đã hoàn thành
+
+- B0.1/B0.2: reference, fixture H0 và fur spike.
+- B2.1/B2.2: 27 thú × 24 skin × 0/3/5 shell = 1.944 tổ hợp; quality/mobile emulation và 20 vòng resource/cache. Sửa leak room/floor/label khi đổi frame.
+- B3.1/B3.2: 824 entry/807 PNG thật: 675 beast/skin, 6 map, 4 mode, 122 shop; 17 achievement alias. Cache invalidation/restore, writer lock, static/fallback và bounded queue đạt.
+- B3.3: stage Polyfork có credits, 8 GLB một hàng; keyboard/chat guard, touch skin, deadline 10s, host disconnect/resume qua hai client thật. Locker kéo chuột/touch, skin/ba VFX từ shop vào lobby đạt.
+- B4.3: đúng 2×4, 4×2, 8FFA; host-only, đổi mode reset ready, room/matchmaking regression đạt.
+- B4.4: ba tab Profile/Achievements/Album, identity/status/emote, filter/sort, ba pin persist/cap. Reward ngày/tuần đọc invState server, nhận lặp +0; sửa prefix khóa thưởng tuần.
+- B4.5: locker centered/drag chuột và touch, Favorite/Pin persist, pin đưa thú lên đầu carousel; hai viewport × năm locale không overlap. Skin/ba VFX giữ vào snapshot trận thật và sau rejoin bằng UI.
+- B4.7: HUD bốn mode đọc snapshot, overtime countdown/gate sắp đóng/mutator tooltips; 380 ca mọi phase/FFA/spectator × hai viewport × năm locale không overlap scores/OBS/minimap. Trận LS thật và reload resume đạt.
+
+## Các task còn mở
+
+| Task | Đã có / còn thiếu |
+|---|---|
+| B1.1 | Epoch/reset/spectator/ping150ms, support/boat và Chaos prediction có regression. Cần mở rộng đối chiếu browser-server giữa hazard/ice/platform và delay/resume. |
+| B1.2 | Visual đủ bảy primitive, bốn loại bóng/goals/gates; 30 ca audio + 20 vòng live cleanup. Còn playtest đủ primitive trên map cuối. |
+| B1.3 | Sửa ray và xuyên cột sau shake: fixture 160 góc, nhiều cao độ, map-only 10 calls đạt. Chưa có indoor Wave 2 để nghiệm thu camera/lighting/calls trên map thật. |
+| B4.1 | Bar/state/coins/XP/keys/SOL RPC/mute đã có. Mic/friends disabled vì chưa có voice transport/signaling hoặc friends presence API; ví thật chưa đo. |
+| B4.2 | Wizard hai viewport × năm locale không scroll/overflow, CTA trên bar. Chưa đủ sáu map/mode; Team Score giữ empty state. |
+| B4.6 | Showcase năm tab, static/fallback và equip smoke đạt. Còn đầy đủ owned/unowned/giá dài, layout và mua hợp lệ; không dùng SOL thật để smoke. |
+| B5.1 | 6/12 map, 13/24 memberships. Người dùng xác nhận Nhật hiện mới bàn giao Wave 1. Còn Wave 2/H4, full result/vote/rematch và mọi mode–map. |
+| B5.2 | Medium/1080p trên Intel UHD: bốn map đo được 20.8–30.1 FPS, chưa đạt 60 FPS; Cái Răng timeout CDP, Hội An chưa đo. performance.json giữ raw số đo/giới hạn. Điện thoại thật, worst-case VFX/network/tick và final 60s sample chưa nghiệm thu. |
+
+## Kiểm tra và bằng chứng
+
+- Typecheck/build đạt ở slice `17e7175`; build sau camera/HUD/preview ở b-final-build.log.
+- menu-smoke/verification.json: hai viewport × năm locale; b4-profile/rewards.json: server rewards; b5-flow/local-flow.json: locker/hai client/lineup/resume.
+- b1/seven-mechanics.json, camera-sweep.json và audio/verification.json ghi rõ phạm vi fixture; b4-hud/verification.json có 380 ca.
+- b3-lineup/lifecycle.json và b2/room-lifecycle.json: 20 vòng resource. Coverage mới 824 entries/807 PNG, 63,017,908 byte; không thiếu beast/skin/shop/achievement hiện có.
+- Full suite trước exit 0 nhưng treasure-kinds fail lần đầu rồi qua retry, không phải lượt sạch. Room focus từ root lỗi cwd được giữ ở b5-flow/focused.log; chạy lại tại apps/server đạt trong focused-server-cwd.log.
+- Lượt full suite camera mới fail duy nhất polyfork do bounds chưa có hai GLB lineup. Đã sinh bổ sung đúng hai entries (không đổi bounds cũ); chạy lại polyfork đạt, log b5-flow/polyfork-fixed.log. Không gọi lượt full suite fail là pass hoặc khẳng định đã chạy lại toàn suite sau fix.
+- Browser qua proxy WS 75ms mỗi chiều: Cái Răng đạt 120 đối chiếu transform thuyền sai số 0, full flow/reload resume đạt. Fansipan thấy ice active đúng state nhưng timeout reload resume; B1.1 vẫn mở và lỗi được ghi riêng, không bỏ qua.
+- Không thêm nhạc tải ngoài; menu.ogg, UI click/hover và soundscape/cue procedural hiện có. WAV để nghe tại b1/audio; chưa cần người dùng tìm thêm âm chuột.
+
+Lệnh chạy và checklist local: [local-test-guide.md](local-test-guide.md). Lịch sử: [client-progress.md](client-progress.md). Không giao phần code B độc lập cho người dùng tự làm; nội dung/API/thiết bị còn thiếu được ghi riêng ở trên.

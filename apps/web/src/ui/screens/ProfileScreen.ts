@@ -10,8 +10,13 @@ import { icon, medal } from "../icons";
 import { animalCard, wireSpin } from "../components/BeastCard";
 import { modal } from "../components/Modal";
 import { refreshHub } from "./HomeHub";
+import {renderAlbum} from './challenges';
+import {renderProfileAchievements,stopProfileAchievements} from './ProfileAchievements';
+import {renderProfilePins} from '../components/ProfilePins';
+import {renderProfileIdentity} from '../components/ProfileIdentity';
+import '../../styles/profile-presentation.css';
 
-export type ProfileTab = "overview" | "beast" | "account";
+export type ProfileTab = "overview" | "beast" | "account" | 'achievements' | 'album';
 let profileTab: ProfileTab = "overview";
 
 export function setProfileTab(t: ProfileTab) { profileTab = t; }
@@ -72,8 +77,16 @@ export function openAuthModal(mode: "login" | "register") {
 }
 
 export function renderProfile() {
+  stopProfileAchievements();
+  document.getElementById('profileScr')?.classList.toggle('bb-locker-active',profileTab==='beast');
+  document.dispatchEvent(new CustomEvent('bb:profile-tab',{detail:profileTab}));
   $("profileTabs").querySelectorAll<HTMLElement>("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === profileTab));
   const body = $("profileBody");
+  if(profileTab==='achievements'){renderProfileAchievements(body);return;}
+  if(profileTab==='album'){
+    body.innerHTML=`<section><h3>${tr('Khoảnh khắc')}</h3><p>${tr('Chưa có ảnh trong album.')}</p></section><section data-beast-album></section>`;
+    renderAlbum(body.querySelector<HTMLElement>('[data-beast-album]')!);return;
+  }
   const acc = getAccount();
   const host = uiHost();
   const wState = host.walletState?.() ?? { address: null, enabled: false, cluster: "devnet" };
@@ -112,7 +125,7 @@ export function renderProfile() {
             ${wState.address ? `<span class="pill ok">${icon("wallet", 14)} ${wState.address.slice(0, 4)}…${wState.address.slice(-4)}</span>` : ""}
           </div>
           <div class="prof-lv-wrap">
-            <div class="prof-lv-head"><span><b>${tr(`Cấp ${lv.level}`)}</b> · ${lv.xpInLevel} / ${lv.xpNeed} EXP</span><small>${tr(`Lên cấp ${lv.level + 1}: thưởng +${nextLvCoin} Xu`)}</small></div>
+            <div class="prof-lv-head"><span><b>${tr(`Cấp ${lv.level}`)}</b> · ${lv.xpInLevel} / ${lv.xpNeed} EXP</span><small>${tr(`Lên cấp ${lv.level + 1}: thưởng +${nextLvCoin} Xu`)}</small><button type="button" data-ptab-go="achievements">${tr('Phần thưởng')}</button></div>
             <div class="prof-lv-bar"><i style="width:${Math.round(lv.progress * 100)}%"></i></div>
           </div>
           <div class="prof-quick-acts">
@@ -184,6 +197,9 @@ export function renderProfile() {
           : `<p class="small">${tr("Thắng một trận khi đã liên kết ví để nhận Huy hiệu Vô địch soulbound.")}</p>`}
       </div>`;
 
+    const identity=document.createElement('section');body.prepend(identity);renderProfileIdentity(identity);
+    const pins=document.createElement('section');pins.setAttribute('data-profile-pins','');
+    body.querySelector('.prof-hero')?.after(pins);renderProfilePins(pins);
     const inp = body.querySelector<HTMLInputElement>("#profNameInp")!;
     inp.addEventListener("input", () => { const c = cleanName(inp.value); if (c !== inp.value) inp.value = c; });
     inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") body.querySelector<HTMLButtonElement>("#profNameSave")?.click(); });
@@ -222,6 +238,11 @@ export function renderProfile() {
   }
 
   if (profileTab === "beast") {
+    let stored:unknown;try{stored=JSON.parse(localStorage.getItem('bb.favoriteAnimals')??'[]');}catch{stored=[];}
+    const favorites=new Set(Array.isArray(stored)?stored.filter((id):id is AnimalId=>typeof id==='string'&&Object.hasOwn(ANIMALS,id)):[]);
+    let pinned:AnimalId|undefined;
+    try{const value=localStorage.getItem('bb.pinnedAnimal');if(value&&Object.hasOwn(ANIMALS,value)&&isAnimalUnlocked(value as AnimalId))pinned=value as AnimalId;}catch{}
+    const animals=(Object.keys(ANIMALS) as AnimalId[]).sort((a,b)=>Number(b===pinned)-Number(a===pinned));
     const curFrame = loadout.frame ? FRAMES[loadout.frame]?.name : "Mặc định";
     const curFx = Object.values(loadout.fxSlots).map(id => tr(FX[id].name)).join(" · ") || tr("Không");
     body.innerHTML = `
@@ -229,8 +250,22 @@ export function renderProfile() {
         <span>${tr("Đang chọn:")} <b>${esc(ANIMALS[draft.animal].name)}</b> ${tr("· Đã mở:")} <b>${prog.unlockedAnimals.length}/${totalAnimals}</b> ${tr("· Ví:")} <b>${tr(`${prog.coins} Xu`)}</b> ${tr("· Khung:")} <b>${esc(curFrame)}</b> ${tr("· Hiệu ứng:")} <b>${esc(curFx)}</b></span>
         <button type="button" data-go="shopScr">${icon("shirt", 16)}${tr("Cửa hàng")}</button>
       </div>
-      <div class="beast-grid">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === draft.animal)).join("")}</div>`;
+      <div class="beast-grid">${animals.map((id) => animalCard(id, id === draft.animal)).join("")}</div>`;
     wireSpin(body);
+    const info=document.createElement('aside');info.className='bb-locker-details';
+    info.innerHTML=`<h2>${esc(ANIMALS[draft.animal].name)}</h2><b>${esc(ANIMALS[draft.animal].role)}</b><div class="bb-locker-passive bb-tip" tabindex="0" data-tip="${esc(tr(ANIMALS[draft.animal].passive))}"><p>${esc(tr(ANIMALS[draft.animal].passive))}</p></div><div class="bb-locker-actions"><button type="button" data-go="shopScr">${tr('Đổi skin')}</button><button type="button" data-favorite aria-pressed="${favorites.has(draft.animal)}">${favorites.has(draft.animal)?'★':'☆'} ${tr('Yêu thích')}</button><button type="button" data-pin-animal class="bb-tip" data-tip="${tr('Ghim')}" aria-label="${tr('Ghim')}" aria-pressed="${pinned===draft.animal}">📌</button></div>`;
+    body.prepend(info);
+    body.querySelectorAll<HTMLElement>('[data-animal]').forEach(card=>card.classList.toggle('bb-favorite',favorites.has(card.dataset.animal as AnimalId)));
+    body.querySelectorAll<HTMLElement>('[data-animal]').forEach(card=>card.classList.toggle('bb-pinned',card.dataset.animal===pinned));
+    info.querySelector<HTMLButtonElement>('[data-pin-animal]')!.onclick=()=>{
+      try{if(pinned===draft.animal)localStorage.removeItem('bb.pinnedAnimal');else localStorage.setItem('bb.pinnedAnimal',draft.animal);}catch{}
+      renderProfile();
+    };
+    info.querySelector<HTMLButtonElement>('[data-favorite]')!.onclick=()=>{
+      if(favorites.has(draft.animal))favorites.delete(draft.animal);else favorites.add(draft.animal);
+      try{localStorage.setItem('bb.favoriteAnimals',JSON.stringify([...favorites]));}catch{}
+      renderProfile();
+    };
     body.querySelectorAll<HTMLElement>("[data-animal]").forEach((el) =>
       el.addEventListener("click", () => {
         const id = el.dataset.animal as AnimalId;

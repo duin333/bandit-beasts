@@ -5,7 +5,15 @@ import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type Frame
 import { Vfx } from "./vfx";
 import { AmbientLifeSystem } from "./ambient-life";
 import { drawCosmeticFx } from "./cosmetic-vfx";
-import { sfx } from "./audio";
+import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
+import { MechanicCueTracker } from './mechanic-cues';
+import {BoatAudioTracker} from './boat-audio';
+import {MechanicsVisuals} from './mechanics-visuals';
+import {ObjectiveCueTracker} from './objective-cues';
+import {constrainIndoorCamera,indoorRayLimit} from './indoor-camera';
+import {addIndoorFixtures} from './indoor-lighting';
+import {LineupStage} from './lineup-stage';
+import type {LobbyPlayer} from '@bb/shared';
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
@@ -21,10 +29,16 @@ import { ARM, HEAD_Y } from "./rigconst";
 import { HIT_STOP_MS, SlowMotionClock, smoothDamp, type DampedValue } from "./game-feel";
 import { ChaosVisuals, chaosPlaceholder } from "./chaos-visuals";
 import { makeChaosVisual } from "./scene-kit";
+import { disposeAnimalView } from './scene-kit';
 
 import { AnimalView, BUB_W, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, showMatchWeapon, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
+  private lobbyStage:LineupStage|null=null;
+  setLobbyPlayers(players:readonly LobbyPlayer[]|null,myId=''){
+    if(!players){this.lobbyStage?.dispose();this.lobbyStage=null;return;}
+    this.lobbyStage??=new LineupStage();void this.lobbyStage.sync(players,myId);
+  }
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
@@ -249,6 +263,11 @@ export class GameScene {
   private arenaBoxes = new Map<number, THREE.Object3D>();
   private arenaMarkers = new Map<string, THREE.Object3D[]>();
   private arenaStates: readonly MechanicSnapshot[] = [];
+  private mechanicCues = new MechanicCueTracker();
+  private boatAudio=new BoatAudioTracker();
+  private mechanicsVisuals:MechanicsVisuals|undefined;
+  private objectiveCues=new ObjectiveCueTracker();
+  private suppressNextCue = false;
   private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
   private leverMaskV = 0;
   private gunMeshes: THREE.Object3D[] = [];
@@ -316,6 +335,8 @@ export class GameScene {
   get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
 
   buildMap(def: MapDef, gameMode?: GameModeId) {
+    this.objectiveCues.reset();
+    this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.mapDef = def;
     this.gameMode = gameMode;
     // vật chắn tĩnh cho camera (bỏ ghost / hộp thấp dưới 0.6m không đáng kể)
@@ -332,7 +353,7 @@ export class GameScene {
     this.pulsers = [];
     this.sweepViews = [];
     this.moverViews = [];
-    this.arenaStates = [];
+    this.arenaStates = [];this.boatAudio.reset();
     this.arenaBoxes.clear();
     this.arenaMarkers.clear();
     this.leverViews = [];
@@ -414,7 +435,7 @@ export class GameScene {
       m.castShadow = b.kind !== "dock" && b.kind !== "floor" && b.kind !== "island";
       m.receiveShadow = true;
       m.userData.box = i;
-      if (!b.m && (b.kind === "stair" || b.kind === "dock" || b.kind === "floor" || b.kind === "island")) {
+      if (!b.m && !breakIndices.has(i) && (b.kind === "stair" || b.kind === "dock" || b.kind === "floor" || b.kind === "island")) {
         stairGroup.add(m);
         return;
       }
@@ -581,6 +602,7 @@ export class GameScene {
       this.moverViews.push({ def: mv, obj: view });
     }
     this.buildArenaMarkers(g, def);
+    this.mechanicsVisuals=new MechanicsVisuals(g,def);
     // cần gạt: đế (gộp tĩnh) + cần (xoay khi bật) + các khối chắn/cầu bật tắt
     const leverBases = new THREE.Group();
     const leverBaseMat = toon("#5b5f6b");
@@ -641,11 +663,7 @@ export class GameScene {
   }
 
   private buildArenaMarkers(group: THREE.Group, map: MapDef) {
-    for (const p of map.indoorLight?.warmPoints ?? []) {
-      const light = new THREE.PointLight(map.indoorLight!.key, 38, 15, 2);
-      light.position.set(...p);
-      group.add(light);
-    }
+    addIndoorFixtures(group,map);
     const marker = (geometry: THREE.BufferGeometry, color: string, opacity: number, x: number, y: number, z: number) => {
       const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       mesh.rotation.x = -Math.PI / 2;
@@ -700,7 +718,12 @@ export class GameScene {
     if (edges) this.mapGroup.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: "#afeeff", depthTest: false, transparent: true, opacity: 0.72 })));
   }
 
-  setArenaStates(states: readonly MechanicSnapshot[], collapsed = false) {
+  setArenaStates(states: readonly MechanicSnapshot[], collapsed = false, previous:readonly MechanicSnapshot[]=states,alpha=1) {
+    this.mechanicsVisuals?.sync(previous,states,alpha);
+    this.boatAudio.update(states);
+    const cues = this.mechanicCues.update(states);
+    if (!this.suppressNextCue && !this.orbit && this.latest) cues.forEach(triggerMechanicAudio);
+    this.suppressNextCue = false;
     this.arenaStates = states;
     for (const def of this.mapDef.mechanics ?? []) {
       const state = states.find(s => s.id === def.id);
@@ -1007,7 +1030,7 @@ export class GameScene {
 
   setShowcase(on: boolean) {
     this.orbit = on;
-    if (!on) { this.setStage(false); this.setRoom(false); if (this.show) { this.scene.remove(this.show); disposeTree(this.show); this.show = null; this.showViews = []; } return; }
+    if (!on) { this.setStage(false); this.setRoom(false); if (this.show) { this.showViews.forEach(disposeAnimalView); this.scene.remove(this.show); disposeTree(this.show); this.show = null; this.showViews = []; } return; }
     if (!this.viewerHook && !location.search.includes("viewer=")) this.setStage(true);
     if (this.show) return;
     this.show = new THREE.Group();
@@ -1152,7 +1175,7 @@ export class GameScene {
     if (!on) {
       const st = this.stage; if (!st) return;
       this.scene.remove(st.g); disposeTree(st.g);
-      for (const v of [st.thief, st.chaser, st.dazed, st.raider]) this.scene.remove(v.root);
+      for (const v of [st.thief, st.chaser, st.dazed, st.raider]) { disposeAnimalView(v); this.scene.remove(v.root); }
       this.scene.background = st.saved.bg; const f = this.scene.fog as THREE.FogExp2; f.density = st.saved.fogD; f.color.copy(st.saved.fogC);
       this.hemi.intensity = st.saved.hemi; this.sun.intensity = st.saved.sun;
       this.mapGroup.visible = true; if (this.water) this.water.visible = true;
@@ -1216,6 +1239,7 @@ export class GameScene {
     const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d")!;
     for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? "#b98a58" : "#c79764"; c2.fillRect(0, i * 32, 256, 32); c2.fillStyle = "#8a6238"; c2.fillRect(0, i * 32, 256, 2); c2.fillRect((i * 83) % 256, i * 32, 2, 32); }
     const ft = new THREE.CanvasTexture(cv); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(3, 3); ft.colorSpace = THREE.SRGBColorSpace;
+    g.userData.floorTexture=ft;
     const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 12), new THREE.MeshToonMaterial({ map: ft, gradientMap: GRAD })); floor.position.set(0, -0.15, 0); floor.receiveShadow = true; g.add(floor);
     box(16, 6, 0.3, "#8fd0d6", 0, 3, -5.8);              // tường sau
     box(0.3, 6, 12, "#7fbfc6", -7.9, 3, 0);              // tường trái
@@ -1248,7 +1272,8 @@ export class GameScene {
     if (!on) {
       if (!this.room) return;
       this.room.cleanup?.();
-      if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) this.scene.remove(this.room.view.root);
+      this.room.g.userData.floorTexture?.dispose();disposeTree(this.room.g);
+      if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) { disposeAnimalView(this.room.view); this.scene.remove(this.room.view.root); }
       this.stageVisible(true);
       this.scene.background = this.room.bg as THREE.Color | THREE.Texture | null; (this.scene.fog as THREE.FogExp2).density = this.room.fogD;
       if (!this.stage) { this.mapGroup.visible = true; if (this.water) this.water.visible = true; if (this.show) this.show.visible = true; }
@@ -1285,7 +1310,7 @@ export class GameScene {
     }
     const r = this.room;
     if (!r.view || r.animal !== animal || r.skin !== skin || (!r.view.model && hasModel(animal))) {
-      if (r.view) this.scene.remove(r.view.root);
+      if (r.view) { disposeAnimalView(r.view); this.scene.remove(r.view.root); }
       r.animal = animal; r.skin = skin;
       r.view = makeAnimal(animal, 0, "", skin); r.view.label.visible = false;
       r.view.root.position.set(0, 0.95, 0.2);
@@ -1298,8 +1323,15 @@ export class GameScene {
   /** Vật phẩm 3D đang đeo xem thử trong phòng Cửa hàng */
   roomEquipped: EquippedLootVisual | null = null;
   /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
-  setRoomFrame(f?: FrameId) { const v = this.room?.view; if (!v) return; v.label.visible = !!f; if (f) { this.scene.remove(v.label); v.root.remove(v.label); const nl = makeLabel("Bandit", TEAM_COLORS[0], f); nl.position.y = 2.05; v.label = nl; v.root.add(nl); } }
+  setRoomFrame(f?: FrameId) {
+    const v=this.room?.view;if(!v)return;v.label.visible=!!f;
+    if(!f||v.label.userData.previewFrame===f)return;
+    v.label.removeFromParent();v.label.material.map?.dispose();v.label.material.dispose();
+    const label=makeLabel('Bandit',TEAM_COLORS[0],f);label.position.y=2.05;label.userData.previewFrame=f;
+    v.label=label;v.root.add(label);
+  }
   private roomOff = false;
+  roomCentered = false;
   private drawRoom(time: number, dt: number) {
     const r = this.room!; if (!r.view) return;
     if (!r.view.model && hasModel(r.animal)) {
@@ -1332,9 +1364,9 @@ export class GameScene {
     this.tickEmote(v);
     const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
     const widePreview = innerWidth > innerHeight && innerHeight <= 620 && (!!r.skin || !!this.roomFxSlots);
-    const focusX = portrait ? 1.0 : widePreview ? -1.75 : -0.9;
-    this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(focusX, 1.2, 0.8);
-    if (portrait) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
+    const focusX = this.roomCentered ? 0 : portrait ? 1.0 : widePreview ? -1.75 : -0.9;
+    this.camera.position.set(this.roomCentered ? 0 : portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(focusX, 1.2, 0.8);
+    if (portrait && !this.roomCentered) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
     else if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; }
   }
 
@@ -1419,7 +1451,7 @@ export class GameScene {
   }
 
   /** Bỏ bộ đệm nội suy (quay lại từ tab ẩn: tránh nội suy qua khoảng trống dài) */
-  flushSnapshots() { this.clockOff = null; this.snaps = []; this.slowMotion.reset(); this.photoFinishUntil = 0; }
+  flushSnapshots() { this.clockOff = null; this.snaps = []; this.slowMotion.reset(); this.photoFinishUntil = 0; this.suppressNextCue = true; }
 
   replayEnd() { this.flushSnapshots(); this.followOverride = null; this.freeCam = null; }
   /** Camera bám một người cụ thể (replay/killcam) */
@@ -1428,6 +1460,10 @@ export class GameScene {
   /** Camera tự do khi xem replay: điểm nhìn do người xem điều khiển (null = bám thú) */
   freeCam: THREE.Vector3 | null = null;
   pushSnapshot(s: Snapshot) {
+    // Live snapshots never rewind a mode round. replayPush explicitly clears the clock for seeking.
+    const previous = this.latest?.modeState, incoming = s.modeState;
+    if (this.clockOff !== null && previous && incoming &&
+      (incoming.round < previous.round || (incoming.round === previous.round && s.time < this.latest!.time))) return;
     this.latest = s;
     if (s.time < this.lastSnapTime) { this.slowMotion.reset(); this.photoFinishUntil = 0; }
     if (!settings.reduceMotion && !this.orbit && s.fx?.some(f => f.slowmo)) {
@@ -1461,13 +1497,16 @@ export class GameScene {
   private lastSnapTime = 0;
 
   reset() {
+    this.objectiveCues.reset();
+    this.boatAudio.reset();
+    this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.clockOff = null;
     this.slowMotion.reset();
     this.photoFinishUntil = 0;
     this.hitStopUntil = 0;
     this.impactTrauma = 0;
     this.camInit = false;
-    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.chaosVisuals.removeActor(a); this.scene.remove(a.root); }
+    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.chaosVisuals.removeActor(a); disposeAnimalView(a); this.scene.remove(a.root); }
     this.chaosVisuals.reset();
     this.stepRag(0);
     this.coinInst.body.count = this.coinInst.hull.count = 0;
@@ -1481,6 +1520,8 @@ export class GameScene {
     this.planes = [];
     this.snaps = [];
     this.latest = null;
+    this.collapsible.forEach(mesh=>{mesh.visible=true;});
+    this.setArenaStates([]);this.animateMap(performance.now()/1000,0);
     this.bigHead = false;
     this.activeEvents.clear();
     this.camFovAdd = 0;
@@ -1875,11 +1916,12 @@ export class GameScene {
   }
   private applyNight() {
     const n = this.night, def = this.mapDef;
-    this.hemi.intensity = n ? 0.45 : 1.15;
-    this.hemi.color.set(n ? "#8fa4ff" : "#fff4e6");
+    const indoor=def.indoorLight;
+    this.hemi.intensity = indoor?indoor.intensity:n ? 0.45 : 1.15;
+    this.hemi.color.set(indoor?.ambient??(n ? "#8fa4ff" : "#fff4e6"));
     this.hemi.groundColor.set(n ? "#1e2442" : "#a69e94");
-    this.sun.intensity = n ? 0.8 : 2.3;
-    this.sun.color.set(n ? "#a9bcff" : "#fff2de");
+    this.sun.intensity = indoor?indoor.intensity*.8:n ? 0.8 : 2.3;
+    this.sun.color.set(indoor?.key??(n ? "#a9bcff" : "#fff2de"));
     this.rim.intensity = n ? 0.3 : 0.7;
     this.rim.color.set(n ? "#6880cc" : "#dbe8ff");
     (this.scene.fog as THREE.FogExp2).color.set(n ? "#0a0f2a" : def.theme.fog);
@@ -1944,7 +1986,14 @@ export class GameScene {
   /** Điểm `p` cách thú của mình dưới `r` mét? (dùng cho hit-stop đòn gần) */
   near(p: [number, number, number], r: number): boolean { const me = this.animalPos(this.myId); return !!me && Math.hypot(me[0] - p[0], me[2] - p[2]) < r; }
   render(dt: number) {
+    updateSoundscape({
+      mapId: this.mapDef.id, hasWater: this.mapDef.below === 'water', night: this.night,
+      inMatch: !this.orbit && this.latest !== null, rain: 0, snow: false, storm: 0, dawn: 0,
+      windStrength: this.arenaStates.some(s => s.kind === 'wind_gust' && s.phase === 'active') ? 1 : 0.15,
+      ...this.boatAudio.nearest(this.camFocus),
+    });
     if (this.ctxLost) return;
+    if(this.lobbyStage&&this.orbit){this.renderer.info.reset();skinTimeU.value=performance.now()/1000;this.lobbyStage.render(this.renderer,dt);return;}
     if (matchMedia("(pointer:coarse)").matches) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0; } // B4: bóng đổ 30 lần/giây trên điện thoại
     const hitStopped = !settings.reduceMotion && performance.now() < this.hitStopUntil;
     const _rt0 = performance.now();
@@ -2003,7 +2052,7 @@ export class GameScene {
           seen.add(pb.id);
           this.drawPlayer(pa, pb, smp.k, time, visualDt, smp.b.time);
         }
-        for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.chaosVisuals.removeActor(v); this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
+        for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.chaosVisuals.removeActor(v); disposeAnimalView(v); this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
         this.stepRag(visualDt);
       }
       this.drawCoins(smp.b, time);
@@ -2035,10 +2084,13 @@ export class GameScene {
       this.zoneLine.visible = z != null;
       if (z != null) this.zoneLine.scale.set(z, 1, z);
       for (const m of this.collapsible) m.visible = !smp.b.collapsed || Math.sin(time * 20) > 0.6;
-      this.setArenaStates(smp.b.mechanics ?? [], smp.b.collapsed);
+      const scored=this.objectiveCues.update(smp.b.modeState,smp.b.time);
+      if(scored&&!this.suppressNextCue&&!this.orbit)triggerMechanicAudio('objective_score');
+      this.setArenaStates(smp.b.mechanics ?? [], smp.b.collapsed,smp.a.mechanics??[],smp.k);
       this.animateMap(time, smp.b.time);
-      smp.b.vaults.forEach((v, i) => {
+      if(this.showSellVaults)smp.b.vaults.forEach((v, i) => {
         const m = this.vaults[i];
+        if(!m)return;
         m.scale.y = 0.9 + Math.min(0.6, v.bank * 0.12);
         const flash = v.cracked && Math.sin(time * 10) > 0 ? "#ff0000" : "#000000";
         (m.material as THREE.MeshToonMaterial).emissive.set(flash);
@@ -2082,21 +2134,19 @@ export class GameScene {
       smoothDamp(focusZ, target.z, 0.12, dt);
       this.camFocus.set(focusX.x, focusY.x, focusZ.x);
     }
-    const dist = this.camLen;
     const off = _v2.set(
-      -Math.sin(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
-      Math.sin(this.camPitchCur) * dist + 1.5,
-      -Math.cos(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
+      -Math.sin(this.camYawCur) * Math.cos(this.camPitchCur),
+      Math.sin(this.camPitchCur),
+      -Math.cos(this.camYawCur) * Math.cos(this.camPitchCur),
     );
     const fx = this.camFocus;
     // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần mượt mà, nới ra từ từ
     const want = 7.5 * this.camZoomCur;
-    const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x / dist, (off.y - 0.2) / dist, off.z / dist, want + 0.4);
-    const goal = Math.max(1.4, Math.min(want, hitT - 0.35));
-    const kLen = 1 - Math.exp(-dt * (goal < this.camLen ? 22 : 5));
-    this.camLen += (goal - this.camLen) * kLen;
-    const k0 = this.camLen / dist;
-    this.camera.position.set(fx.x + off.x * k0, fx.y + off.y * k0, fx.z + off.z * k0);
+    const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x, off.y, off.z, want + 0.4);
+    const goal = Math.max(0.05, Math.min(want, hitT - 0.35));
+    // Pull in immediately: damping through an occluder exposes its far side for several frames.
+    this.camLen = goal < this.camLen ? goal : this.camLen + (goal - this.camLen) * (1 - Math.exp(-dt * 5));
+    this.camera.position.set(fx.x + off.x * this.camLen, fx.y + 1.4 + off.y * this.camLen, fx.z + off.z * this.camLen);
     this.camera.lookAt(fx.x, fx.y + 1.2, fx.z);
     this.updateMotionBlur(dt);
     if (this.vfx.shake > 0) {
@@ -2158,6 +2208,18 @@ export class GameScene {
         }
       }
     }
+    constrainIndoorCamera(this.camera.position,this.mapDef);
+    // Shake can move the final ray across a column even when its unshaken ray was clear.
+    const finalOffset=_v2.set(this.camera.position.x-fx.x,this.camera.position.y-fx.y-1.4,this.camera.position.z-fx.z);
+    const finalDistance=finalOffset.length();
+    if(finalDistance>0.001){
+      finalOffset.divideScalar(finalDistance);
+      const clear=this.camRayLimit(fx.x,fx.y+1.4,fx.z,finalOffset.x,finalOffset.y,finalOffset.z,finalDistance);
+      if(clear<finalDistance){
+        const safe=Math.max(0,clear-.35);
+        this.camera.position.set(fx.x+finalOffset.x*safe,fx.y+1.4+finalOffset.y*safe,fx.z+finalOffset.z*safe);
+      }
+    }
     this.vfx.update(visualDt);
     this.updateSkillWaves(visualDt);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -2174,7 +2236,7 @@ export class GameScene {
 
   /** Khoảng cách đến vật chắn tĩnh đầu tiên trên tia (o + t·d), t ∈ [0,max]; không có thì trả max */
   private camRayLimit(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number {
-    let best = max;
+    let best = indoorRayLimit({x:ox,y:oy,z:oz},{x:dx,y:dy,z:dz},max,this.mapDef);
     for (const b of this.camBoxes) {
       let t0 = 0, t1 = best;
       // slab theo 3 trục
@@ -2194,6 +2256,9 @@ export class GameScene {
 
   /** Áp preset đồ hoạ + bóng + độ phân giải động từ Cài đặt */
   applyQuality() {
+    const updates: Array<() => void> = [];
+    this.scene.traverse(o => { if (o.userData.updateAnimalFur) updates.push(o.userData.updateAnimalFur); });
+    updates.forEach(update => update());
     const coarse = isMobilePlatform;
     const maxPR = coarse ? 1.5 : 2;
     this.basePR = Math.max(0.5, Math.min(maxPR, Math.min(devicePixelRatio, coarse ? 1.25 : 2) * settings.renderScale));
@@ -2255,7 +2320,7 @@ export class GameScene {
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number, snapshotTime = 0) {
     let v = this.animals.get(b.id);
     if (!v || v.labelText !== b.name || v.animal !== b.animal || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar || (!v.model && hasModel(b.animal))) {
-      if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); this.scene.remove(v.root); }
+      if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); disposeAnimalView(v); this.scene.remove(v.root); }
       v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
       this.animals.set(b.id, v);
       this.scene.add(v.root);

@@ -1,0 +1,21 @@
+✔ B UI literal keys and canonical map names/tags have four nonempty translations (2.6624ms)
+✔ indoor camera stays inside walls/roof after camera shake (2.0934ms)
+✔ camera ray stops at interior bounds and roof before geometry raycast (0.3906ms)
+matchmaking OK: cùng vùng ưu tiên, khác vùng chỉ khi phòng đủ đông, bot ghi rõ
+✅ Elo + vùng: tính đúng
+✅ Elo cập nhật cuối trận
+✔ test\matchmaking.test.ts (6828.7304ms)
+✅ H3: WebSocket tạo phòng, vào trận và nhận snapshot Hội An ở cả ba mode
+✅ public/private, mật khẩu, LAN theo IP, khoá sau 5 lần sai
+✅ setRoom/ready/pickAnimal/setTeam/kick/chuyển host
+✅ tái đấu giữ map, người và chủ phòng
+✅ 4v4: đủ tám chỗ, đổi đội hình, hai két và điểm thả trên 11 map
+✔ test\rooms.test.ts (14138.1698ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14177.4588
