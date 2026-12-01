@@ -98,7 +98,9 @@ export type LegacyMapId =
   | "harbor_sunset" | "sky_bank" | "pirate_isle" | "factory" | "fairy_town" | "suburb"
   | "rail_yard" | "moon_base" | "wild_forest" | "toy_room" | "foam_range";
 export type Wave1MapId = "cam_ranh_sub" | "ha_long_bay" | "golden_bridge" | "fansipan_peak" | "cai_rang_market" | "hoi_an_lantern";
-export type MapId = LegacyMapId | Wave1MapId;
+export type Wave2MapId = "my_dinh_arena" | "hanoi_station" | "ben_thanh_hall" | "hue_citadel" | "landmark_81" | "ben_tre_factory";
+export type VietnamMapId = Wave1MapId | Wave2MapId;
+export type MapId = LegacyMapId | VietnamMapId;
 
 /** Legacy heist arenas sell loot at their team vaults. Tagged arenas have mode objectives. */
 export const showsSellVaults = (map: MapDef, gameMode?: GameModeId) => map.modes === undefined && gameMode === undefined;

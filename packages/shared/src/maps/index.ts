@@ -1,5 +1,5 @@
 import type { LegacyMapId, MapDef, MapId } from "../mapkit";
-import { VIETNAM_WAVE1, WAVE1_IDS } from "./vietnam-development";
+import { VIETNAM_IDS, VIETNAM_MAPS } from "./vietnam-development";
 import { HARBOR } from "./harbor";
 import { SKY } from "./sky";
 import { PIRATE } from "./pirate";
@@ -23,6 +23,6 @@ export const RAW_MAPS: Record<LegacyMapId, MapDef> = {
 };
 export const MAP_IDS = Object.keys(RAW_MAPS) as MapId[];
 export const MAPS = RAW_MAPS as Record<MapId, MapDef>;
-// Explicit match and preview lookup, with legacy catalog enumeration.
-for (const id of WAVE1_IDS) Object.defineProperty(MAPS, id, { value: VIETNAM_WAVE1[id] });
+// Explicit match and preview lookup, with legacy catalog enumeration until A5.2 cutover.
+for (const id of VIETNAM_IDS) Object.defineProperty(MAPS, id, { value: VIETNAM_MAPS[id] });
 export const HARBOR_MAP = MAPS.harbor_sunset, SKY_MAP = MAPS.sky_bank;

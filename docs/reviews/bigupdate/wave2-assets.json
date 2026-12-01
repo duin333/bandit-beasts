@@ -1,0 +1,28 @@
+{
+  "wave": 2,
+  "generatedAt": "2026-12-01",
+  "policy": "Polyfork-first; Blender bmesh only for uniquely Vietnamese architectural landmarks not in Polyfork",
+  "polyforkAssets": [
+    { "map": "my_dinh_arena", "key": "pf/vietnam-maps/my_dinh_arena/match-goal-a98b60", "kit": "stadium-5db167" },
+    { "map": "my_dinh_arena", "key": "pf/vietnam-maps/my_dinh_arena/bleacher-stand-run-1627c2", "kit": "university-959b66" },
+    { "map": "my_dinh_arena", "key": "pf/vietnam-maps/my_dinh_arena/stadium-clock-post-4d1ce8", "kit": "stadium-5db167" },
+    { "map": "ben_thanh_hall", "key": "pf/vietnam-maps/ben_thanh_hall/market-stall-9d0b29", "kit": "three-kingdoms-settlements-a-1e817b" },
+    { "map": "ben_thanh_hall", "key": "pf/vietnam-maps/ben_thanh_hall/clock-tower-752081", "kit": "university-959b66" },
+    { "map": "ben_thanh_hall", "key": "pf/vietnam-maps/ben_thanh_hall/fabric-awning-4d6acc", "kit": "japanese-suburban-city-street-baa482" },
+    { "map": "hue_citadel", "key": "pf/vietnam-maps/hue_citadel/city-gate-77d012", "kit": "three-kingdoms-settlements-a-1e817b" },
+    { "map": "hue_citadel", "key": "pf/vietnam-maps/hue_citadel/wall-corner-tower-524c61", "kit": "three-kingdoms-settlements-a-1e817b" },
+    { "map": "hue_citadel", "key": "pf/vietnam-maps/hue_citadel/crystal-chandelier-55d279", "kit": "casino-3dd029" },
+    { "map": "landmark_81", "key": "pf/vietnam-maps/landmark_81/monolith-office-tower-422420", "kit": "chrome-arcology-transit-kit-87a0e1" },
+    { "map": "landmark_81", "key": "pf/vietnam-maps/landmark_81/art-deco-setback-tower-b3a788", "kit": "nyc-city-kit-fbca88" },
+    { "map": "landmark_81", "key": "pf/vietnam-maps/landmark_81/capsule-residential-tower-80300b", "kit": "chrome-arcology-transit-kit-87a0e1" },
+    { "map": "ben_tre_factory", "key": "pf/vietnam-maps/ben_tre_factory/regolith-conveyor-b8a9fa", "kit": "space-base-kit-cf65de" },
+    { "map": "ben_tre_factory", "key": "pf/vietnam-maps/ben_tre_factory/bronze-tripod-cauldron-7ee4ba", "kit": "myths-of-olympus-d03622" },
+    { "map": "ben_tre_factory", "key": "pf/vietnam-maps/ben_tre_factory/pile-of-wrapped-candy-7fe300", "kit": "halloween-night-46ade4" }
+  ],
+  "blenderLandmarks": [
+    { "map": "ben_thanh_hall", "asset": "vietnam-terrain/ben-thanh-gate-facade", "minY": 0, "reason": "Distinctive 3-bay Vietnamese colonial Ben Thanh South Gate clock facade not in Polyfork" },
+    { "map": "hanoi_station", "asset": "vietnam-terrain/hanoi-station-facade", "minY": 0, "reason": "Distinctive Ga Ha Noi colonial pediment and crimson signboard facade not in Polyfork" },
+    { "map": "hue_citadel", "asset": "vietnam-terrain/hue-imperial-cannon", "minY": 0, "reason": "Cuu Vi Than Cong Hue imperial bronze cannon fireball launcher not in Polyfork" },
+    { "map": "landmark_81", "asset": "vietnam-terrain/landmark81-spire", "minY": 0, "reason": "Stepped 5x5 bundled-tube Landmark 81 tower skyline silhouette not in Polyfork" }
+  ]
+}

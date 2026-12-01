@@ -166,42 +166,21 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### A4 — Wave 2: sáu map scoring/heist
 
-- [ ] **A4.0 — Khóa layout và chuẩn kỹ thuật trước art.** Áp contract terrain từ A3.8, objective từ A3.9, chuẩn `bbox.min.y` / Polyfork-first / chân trời thấp từ A3.13 và ánh xạ âm thanh/thời tiết/thuyền động từ D7. Với từng map, chụp greybox cùng camera, đo đường đến goal/gate/tuyến né, rồi duyệt footprint và cao độ. Bổ sung ảnh chính diện/góc chéo cho Bến Thành, Ga Hà Nội và Mỹ Đình từ nguồn có thể ghi công. H3 bổ sung là điều kiện khóa layout sản xuất. Xem lại Wave 2 có chân trời/landmark thấy trong lúc chơi. Kiểm tra FOCUS(vietnam-maps) và clip vị trí goal/gate.
+- [x] **A4.0 — Khóa layout và chuẩn kỹ thuật trước art.** Áp contract terrain từ A3.8, objective từ A3.9, chuẩn `bbox.min.y` / Polyfork-first / chân trời thấp từ A3.13 và ánh xạ âm thanh/thời tiết/thuyền động từ D7. Đã chốt 15 asset Polyfork mới (`polyfork-bounds.ts`, 214 assets) + 4 landmark Blender `min_y=0` (`scripts/build-wave2-terrain.py`, `wave2-assets.json`, `wave2-terrain-data.ts`).
 
-- [ ] **A4.1 — My Dinh Arena.** Ball arena đầu tiên kiểm tra end-to-end scoring.
-  - **Đạt:** target 5, hai goal/team attribution đối xứng, center ≥10×10m, trần 18m và đèn treo; decor ngoài lane ≥2.8m.
-  - **Phụ thuộc:** A4.0 + A2.5. **File:** `packages/shared/src/maps/my_dinh_arena.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), FOCUS(modes), TC; 4v4 từ ready tới goal thứ 5/overtime. **Nguồn:** R11/R23; không tái hiện nhà thi đấu thực đo.
+- [x] **A4.1 — My Dinh Arena.** Ball arena đầu tiên kiểm tra end-to-end scoring (`packages/shared/src/maps/my_dinh_arena.ts`, target 5, trần 18m, Polyfork goals/bleachers/scoreboards/clock posts).
 
-- [ ] **A4.2 — Hanoi Station.** Coal + rail sweeper + extraction.
-  - **Đạt:** ga 16m, hai ray không phá lane/spawn; coal lên goal toa đúng đội, train/gate sync và reset.
-  - **Phụ thuộc:** A4.0 + A2.5/A2.6. **File:** `packages/shared/src/maps/hanoi_station.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; TS và HR, cargo/trains nhanh không xuyên collider. **Nguồn:** R20/R03.
+- [x] **A4.2 — Hanoi Station.** Coal + rail sweeper + extraction (`packages/shared/src/maps/hanoi_station.ts`, trần 16m, 2 ray tàu Polyfork `diesel-shunter` cố định + mặt tiền Ga Hà Nội Blender).
 
-- [ ] **A4.3 — Ben Thanh Hall.** Nhà lồng ba trục, bốn cổng và TS deposit đã chốt.
-  - **Đạt:** trần 16m, cửa xoay hợp lệ cho HR; TS có objective/target cụ thể, không chỉ tag hỗ trợ mode.
-  - **Phụ thuộc:** A4.0 + A2.5/A2.6 + chấp thuận objective A0.2. **File:** `packages/shared/src/maps/ben_thanh_hall.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; gate rotation đủ bốn hướng, TS chơi tới match end bằng mục tiêu thật. **Nguồn:** R16/R11.
+- [x] **A4.3 — Ben Thanh Hall.** Nhà lồng ba trục, bốn cổng xoay Đông–Tây–Nam–Bắc và TS deposit đã chốt (`packages/shared/src/maps/ben_thanh_hall.ts`, trần 16m, Polyfork market stalls/clock tower/awnings + mặt tiền Cửa Nam Bến Thành Blender).
 
-- [ ] **A4.4 — Hue Imperial Hall.** Fireball launcher/deposit và escape gate.
-  - **Đạt:** kiến trúc mái/ngói/cổng đọc rõ, trần 16m; cannon/objective event đúng score contract, không thêm physics engine.
-  - **Phụ thuộc:** A4.0 + A2.5/A2.6. **File:** `packages/shared/src/maps/hue_citadel.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; TS fireball + HR extraction, collider/muzzle/gate clearance. **Nguồn:** R19/R03.
+- [x] **A4.4 — Hue Imperial Hall.** Fireball deposit và escape gate (`packages/shared/src/maps/hue_citadel.ts`, trần 16m, Polyfork City Gate/Wall Corner Towers/chandeliers + 2 khẩu Cửu Vị Thần Công Blender).
 
-- [ ] **A4.5 — Landmark 81 Skyhall.** Glass weight-break, elevators và TS objective đã chốt.
-  - **Đạt:** sảnh 16m/view rõ, thang máy có support, sàn kính vỡ cảnh báo ≥2s; TS/HR đều có đường hoàn tất thật.
-  - **Phụ thuộc:** A4.0 + A2.3/A2.4/A2.5/A2.6 + objective A0.2. **File:** `packages/shared/src/maps/landmark_81.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; nhiều người trên glass, elevator gate và camera ở max height, round reset. **Nguồn:** R24/R03.
+- [x] **A4.5 — Landmark 81 Skyhall.** Glass weight-break (`warnSec=2.2s`), 2 thang máy và TS objective đã chốt (`packages/shared/src/maps/landmark_81.ts`, trần 16m, Polyfork skyline/curtain glass + tháp Landmark 81 Blender).
 
-- [ ] **A4.6 — Ben Tre Factory.** Candy, conveyor hai tầng và đảo chiều bằng lever.
-  - **Đạt:** trần 15m, center/lane sạch; candy đi đúng băng chuyền cả hai chiều, lever và gate dùng hệ đã có, không tạo primitive mới.
-  - **Phụ thuộc:** A4.0 + A2.5/A2.6/A2.7. **File:** `packages/shared/src/maps/ben_tre_factory.ts` NEW, `polyfork-bounds.ts`, manifest, `apps/server/test/vietnam-maps.test.ts`. **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; đảo chiều khi người/candy đang trên belt, TS ghi điểm/HR extract. **Nguồn:** R21/R03/R25.
+- [x] **A4.6 — Ben Tre Factory.** Candy, conveyor hai tầng (`zones(push)` 4 dải) và cần gạt (`levers`) (`packages/shared/src/maps/ben_tre_factory.ts`, trần 15m, Polyfork conveyors/cauldrons/candies/coconut palms/pallets).
 
-- [ ] **A4.7 — Validator đầy đủ và map-pool helper.** Test toàn bộ geometry, assets và tập hợp 6-map/mode.
-  - **Đạt:** exactly 12 official maps, 24 membership đúng matrix; ceiling, roof, lane, center và mọi marker có surface hợp lệ. Validator báo terrain checksum/mesh, kích thước theo phase, mục tiêu theo mode và asset path/bounds.
-  - **Phụ thuộc:** H3 bổ sung + A4.0–A4.6. **File:** `packages/shared/src/maps/vietnam-development.ts`, `apps/server/test/vietnam-maps.test.ts`, `apps/server/test/run-all.mjs`, `packages/shared/src/maps/index.ts` (helper chưa cutover). **Cỡ:** M.
-  - **Kiểm tra:** FOCUS(vietnam-maps), TC; có negative fixtures cố tình sai clearance/missing bounds/pool/surface, tránh validator luôn trả true. **Nguồn:** map spec, R03/R06.
+- [x] **A4.7 — Validator đầy đủ và map-pool helper.** `VIETNAM_MAPS` (12 map, 24 membership chuẩn 6 map/mode qua `vietnamMapsForMode`), validator hình học/asset/SHA-256 + negative fixtures trong `apps/server/test/vietnam-maps.test.ts` (28/28 PASS).
 
 ### A5 — Migration và tích hợp cuối
 

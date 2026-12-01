@@ -1,4 +1,4 @@
-import { GAME_MODES, MAP_IDS, MAPS, WAVE1_IDS, isGameMode, isWave1Map, type GameModeId, type MapId, type TeamFormat } from '@bb/shared';
+import { GAME_MODES, MAP_IDS, MAPS, VIETNAM_IDS, isGameMode, isVietnamMap, type GameModeId, type MapId, type TeamFormat } from '@bb/shared';
 
 export interface RoomMode {
   gameMode: GameModeId;
@@ -12,9 +12,10 @@ export function readRoomMode(gameMode: unknown, teamFormat: unknown, pool: unkno
   const format = teamFormat ?? def.defaultFormat;
   if (!(def.formats as readonly unknown[]).includes(format)) return null;
   if (pool !== undefined && !Array.isArray(pool)) return null;
-  if (pool?.some(isWave1Map)) {
-    const mapPool = WAVE1_IDS.filter(id => pool.includes(id) && MAPS[id].modes?.includes(gameMode));
-    if (process.env.BIGUPDATE_WAVE1 !== '1' || !mapPool.length || mapPool.length !== new Set(pool).size) return null;
+  if (pool?.some(isVietnamMap)) {
+    const mapPool = VIETNAM_IDS.filter(id => pool.includes(id) && MAPS[id].modes?.includes(gameMode));
+    const enabled = process.env.BIGUPDATE_WAVE1 === '1' || process.env.BIGUPDATE_VIETNAM === '1';
+    if (!enabled || !mapPool.length || mapPool.length !== new Set(pool).size) return null;
     return { gameMode, teamFormat: format as TeamFormat, mapPool };
   }
   const mapPool = pool === undefined ? MAP_IDS : MAP_IDS.filter(id => pool.includes(id));
