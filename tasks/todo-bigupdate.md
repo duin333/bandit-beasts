@@ -309,8 +309,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B0.1. **File:** `apps/web/src/ui/components/GlobalBottomBar.ts` NEW, `ui.ts`, `screens/HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→wizard→profile→locker→shop, balance/XP/audio cập nhật đúng. **Nguồn:** UI spec/R11/R12.
 
-- [ ] **B4.2 — Wizard bước mode và map pool.** Bốn mode card, sáu map trong grid 3×2.
-  - **Bằng chứng hiện tại:** Draft giữ gameMode/teamFormat/mapPool; bốn mode, format hợp lệ, pool canonical, All/None/Back/Cancel/Create/Find và empty disable. Browser hai viewport × năm locale xác nhận grid không scroll/overflow và CTA trên bottom bar. Chưa đủ 6 map/mode vì A4 chưa có; không tạo dữ liệu giả để tick content.
+- [x] **B4.2 — Wizard bước mode và map pool.** Bốn mode card, sáu map trong grid 3×2.
+  - **Bằng chứng UI:** bốn mode/format canonical, All/None/Back/Cancel/Create/Find và empty disable; grid sáu map có sẵn đạt ở hai viewport × năm locale, không scroll/overflow và CTA trên bar. Browser full flow xác nhận Back giữ đúng pool, Cancel về Home, Find Lobby tạo phòng thật đúng LS/FFA/pool rồi leave, Create vào trận/resume. Không giả nội dung Team Score: pool rỗng đúng state. Tiêu chí đủ sáu map cho mọi mode/12 map cuối tiếp tục mở tại B5.1/H4.
   - **Đạt:** Play mở trực tiếp mode; format hợp lệ, All/None/Back/Cancel, Find Lobby/Create; pool rỗng disable CTA và lý do, không dropdown/scrollbar/cramped text.
   - **Phụ thuộc:** A1.7 + B3.2 + B4.1 (fixture có thể làm từ H0). **File:** `apps/web/src/ui/screens/PlayWizard.ts`, `HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-wizard.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; bốn mode/mọi format, năm ngôn ngữ, pool choice survive Back, server từ chối forged pool. **Nguồn:** UI/core spec/R12.

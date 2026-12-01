@@ -67,6 +67,17 @@ try{
   assert.equal((results.locker as any).pinnedFirst,true);
   assert.deepEqual((results.locker as any).fxSlots,{body_hand:'bubbles',footprint:'leaves',head:'stars'});
   await cdp.evalJs("import('/src/ui/ui.ts').then(ui=>ui.go('title'))");
+  results.wizardNavigation=await cdp.evalJs(`(()=>{
+    document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="last_stand"]').click();document.querySelector('[data-format="ffa"]').click();document.getElementById('stepNext').click();
+    document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.querySelector('#play [data-back]').click();document.getElementById('stepNext').click();
+    const preserved=[...document.querySelectorAll('[data-map][aria-pressed="true"]')].map(button=>button.dataset.map);
+    document.querySelector('[data-cancel]').click();return {preserved,cancelled:!document.getElementById('title').classList.contains('hidden')};
+  })()`);
+  assert.deepEqual((results.wizardNavigation as any).preserved,[map]);assert.equal((results.wizardNavigation as any).cancelled,true);
+  await cdp.evalJs("document.querySelector('[data-quick]').click();document.getElementById('stepNext').click();document.querySelector('[data-find]').click()");
+  await wait('Boolean(window.__flowLobby)','Find Lobby → server room');
+  const found=await cdp.evalJs('__flowLobby');assert.equal(found.room.gameMode,'last_stand');assert.equal(found.room.teamFormat,'ffa');assert.deepEqual(found.room.mapPool,[map]);results.findLobby=true;
+  await cdp.evalJs("document.getElementById('btnLeave').click();window.__flowLobby=null");
   await cdp.evalJs(`(()=>{document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="last_stand"]').click();document.querySelector('[data-format="ffa"]').click();document.getElementById('stepNext').click();document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.getElementById('stepNext').click();})()`);
   await wait('Boolean(window.__flowLobby)','UI create → lobby');
   const lobby=await cdp.evalJs('window.__flowLobby');const browserId=await cdp.evalJs('__flowWelcome.id');
