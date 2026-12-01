@@ -32,14 +32,18 @@ export class Predictor {
   private arenaStates: readonly MechanicSnapshot[] = [];
   private arena: ReturnType<typeof arenaSupport> | undefined;
   private boatDrift = false;
+  private arenaRound: number | undefined;
   private t0 = 0;
   private t0wall = 0;
   matchTime() { return this.t0 + (performance.now() - this.t0wall) / 1000 + this.rtt / 2000; }
 
   /** Quay lại từ tab ẩn: bỏ trạng thái dự đoán cũ, snapshot kế tiếp sẽ đặt lại (giữ lõi/sự kiện đang có) */
-  resync() { this.active = false; this.state = null; this.hs = []; this.sentAt.clear(); this.offset = { x: 0, y: 0, z: 0 }; }
+  resync() { this.active = false; this.state = null; this.hs = []; this.sentAt.clear(); this.acc = 0; this.prevJump = false; this.offset = { x: 0, y: 0, z: 0 }; }
 
   reset() {
+    this.resync();
+    this.arenaRound = undefined;
+    this.sbCache = null;
     this.active = false;
     this.state = null;
     this.hs = [];
@@ -133,6 +137,12 @@ export class Predictor {
   }
 
   onSnapshot(s: Snapshot, myId: string) {
+    const round = s.modeState?.round ?? s.mechanics?.[0]?.round;
+    if (round !== undefined) {
+      if (this.arenaRound !== undefined && round < this.arenaRound) return;
+      if (round !== this.arenaRound) { this.resync(); this.sbCache = null; }
+      this.arenaRound = round;
+    }
     const me = s.players.find((p) => p.id === myId);
     if (!me) { this.resync(); return; }
     this.carry = me.carry;
