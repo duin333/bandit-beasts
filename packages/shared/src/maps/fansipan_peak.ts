@@ -3,31 +3,39 @@ import { ascent, points, survival, waveArena } from './wave1-kit';
 
 const id = 'fansipan_peak';
 const drops: V3[] = [[-7, 0.4, 0], [7, 0.4, 0], [0, 0.4, -7], [0, 0.4, 7]];
-const lamps: V3[] = [[-10, 7, -9], [10, 7, -9], [-10, 7, 5], [10, 7, 5]];
 export const FANSIPAN_PEAK = waveArena({
-  id, name: 'Đỉnh Fansipan', tag: 'Sàn băng · cabin băng qua', half: 29, modes: survival, sky: 'day', below: 'clouds',
-  enclosed: true, ceilingY: 16, indoorBounds: { min: [-20, 0, -16.5], max: [20, 16, 16] },
-  indoorLight: { ambient: '#d1eafa', key: '#ffce87', intensity: 1.25, warmPoints: lamps },
+  id, name: 'Đỉnh Fansipan', tag: 'Sàn băng · biển mây 3.143m', half: 29, modes: survival, sky: 'day', below: 'clouds',
   ...points(12, 9, 0, drops),
   boxes: [
+    // Open-air granite summit observation terrace (index 0 for ice_cycle!)
     slab('floor', 0, 0, 41, 32, 0, 2.4),
-    box('wall', 0, 16.32, -0.5, 41, 0.64, 33),
-    box('wall', -20.3, 8, -0.3, 0.5, 16, 32.4, { glass: true }),
-    box('wall', 20.3, 8, -0.3, 0.5, 16, 32.4, { glass: true }),
-    box('wall', 0, 8, -16.5, 40.9, 16, 0.5, { glass: true }),
-    ...[-15, -8, 0, 8, 15].map(x => box('wall', x, 8, -16.1, 0.45, 16, 0.45)),
-    ...[-13, -6, 2, 10].flatMap(z => [-19.9, 19.9].map(x => box('wall', x, 8, z, 0.45, 16, 0.45))),
+    // Low perimeter granite balustrades (open sky — matches real Fansipan rooftop deck!)
+    box('wall', 0, 0.52, -16.1, 41.2, 1.04, 0.45),
+    box('wall', -20.4, 0.52, -0.5, 0.45, 1.04, 31.6),
+    box('wall', 20.4, 0.52, -0.5, 0.45, 1.04, 31.6),
+    // Raised north summit viewing platform + twin stone staircases
     slab('platform', 0, -12.4, 10, 2.9, 1.05),
     ...ascent(-8, -12.4, 1, 10, 1.05, 2.9, 0.3), ...ascent(8, -12.4, -1, 10, 1.05, 2.9, 0.3),
-    box('wall', 0, 4.35, -5.2, 40.3, 0.24, 0.25, { ghost: true }),
+    // Sleek twin steel haul cables anchored directly into the sheave trains of both Polyfork lift pylons (y=5.20, z=-5.20 & -7.54)
+    box('wall', 0, 5.20, -5.20, 40.2, 0.08, 0.08, { ghost: true, c: '#2f373f' }),
+    box('wall', 0, 5.20, -7.54, 40.2, 0.08, 0.08, { ghost: true, c: '#2f373f' }),
   ],
   props: [
-    pfDecor('pf/vietnam-maps/fansipan_peak/lift-top-station-46d313', 0, -1, -21, { s: 0.9 }),
-    pfDecor('pf/vietnam-maps/fansipan_peak/window-panel-37ba8e', 0, 4.2, -16.84, { s: 12 }),
-    ...lamps.map(([x, y, z]) => pfDecor('pf/vietnam-maps/fansipan_peak/wall-lantern-abf2b1', x, y, z, { s: 1.5 })),
-    ...[-29, -24, -19, 19, 24, 29].map((x, i) => pfDecor('pf/vietnam-maps/fansipan_peak/rock-outcrop-158ac3', x, -8 - i % 2 * 2, 23, { s: 5.8 })),
+    // Rebuilt open-air Fansipan summit: emerald peak, lower glass station, cliffside temple, 3,143m pyramid & 5-point star Vietnam flag (bbox.min.y=-28)
+    { a: 'vietnam-terrain/fansipan-summit-landmark', p: [0, -28.0, 0] },
+    // Polyfork steel cable-car pylons anchoring both ends of the twin haul cables (s=0.65 -> sheave height exactly 8.0*0.65 = 5.20m!)
+    pfDecor('pf/vietnam-maps/fansipan_peak/lift-pylon-4e4385', -20.0, 0, -6.37, { s: 0.65, ry: Math.PI / 2 }),
+    pfDecor('pf/vietnam-maps/fansipan_peak/lift-pylon-4e4385', 20.0, 0, -6.37, { s: 0.65, ry: Math.PI / 2 }),
+    // Polyfork Buddhist Temple Hall (Bích Vân Thiền Tự) on the left cliff terrace & Bell Tower (Đại Hồng Chung) on rear deck
+    pfDecor('pf/vietnam-maps/shared/buddhist-temple-hall-f0aa09', -27.5, -3.4, 2.5, { s: 1.05, ry: Math.PI / 2 }),
+    pfDecor('pf/vietnam-maps/shared/temple-bell-tower-745387', -10.5, 1.45, -23.5, { s: 1.05 }),
+    pfDecor('pf/vietnam-maps/shared/stone-lantern-d56d0a', -18.2, 0, -14.2, { s: 1.3 }),
+    pfDecor('pf/vietnam-maps/shared/stone-lantern-d56d0a', 18.2, 0, -14.2, { s: 1.3 }),
+    // Smooth Hoang Lien Son emerald ridges + billowy Sea of White Clouds below (bbox.min.y=-33.783)
+    { a: 'vietnam-terrain/hoang-lien-peaks', p: [0, -33.783, 0], ry: 0, s: 1 },
   ],
-  sweepers: [{ a: 'pf/vietnam-maps/fansipan_peak/gondola-cabin-c05230', from: [-18.2, -5.2], to: [18.2, -5.2], size: [1.6, 3.4, 1.63], y: 0.6, period: 22, phase: 0, fixed: true }],
+  // Polyfork gondola cabin clamped flush onto the y=5.20m active haul cable (0.55 + 4.65 = 5.20m!)
+  sweepers: [{ a: 'pf/vietnam-maps/fansipan_peak/gondola-cabin-c05230', from: [-18.2, -5.2], to: [18.2, -5.2], size: [1.75, 4.65, 1.78], y: 0.55, period: 22, phase: 0, fixed: true }],
   mechanics: [{ id: 'peak_ice', kind: 'ice_cycle', periodSec: 16, activeSec: 7, frictionMul: 0.22, boxIndices: [0] }],
-  theme: { sky: '#b8d5ec', fog: '#b8d5ec', water: null, colors: { floor: '#dbe5ec', wall: '#485a69', platform: '#a0b4bf', stair: '#a0b4bf' } },
+  theme: { sky: '#5a9be0', fog: '#cfe2f3', water: null, colors: { floor: '#cfd6dc', wall: '#7c848b', platform: '#b4bec7', stair: '#b4bec7' } },
 });

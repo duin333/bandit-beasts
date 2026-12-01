@@ -18,10 +18,26 @@ export const HA_LONG_BAY = waveArena({
   props: [
     { a: haLongTerrain.asset, p: [0, 0.008, 0] },
     ...[-15, 0, 15].map((x): { a: string; p: V3 } => ({ a: 'vietnam-terrain/ha-long-limestone-shore', p: [x, -3.9, 0] })),
-    ...[[-20, -14, 3.9], [-15, -17, 2.6], [-9, -19, 3.1], [3, -17, 3.6], [18, -18, 4.2], [24, -12, 2.7], [24, 11, 3.6], [-24, 13, 3.1], [-21, -31, 4.6], [-6, -29, 4.1], [9, -32, 4.9], [29, -24, 3.7]].map(([x, z, s]) =>
-      pfDecor('pf/vietnam-maps/ha_long_bay/sea-stack-369791', x, -2, z, { s, ry: x / 10 })),
-    pfDecor('pf/vietnam-maps/ha_long_bay/covered-wooden-bridge-eaca64', 4, -1.8, -24, { s: 0.85, ry: Math.PI / 2 }),
-    pfDecor('pf/vietnam-maps/ha_long_bay/wooden-rowboat-916981', -13, -1.75, 14, { s: 1.4, ry: 0.5 }),
+    // Tropical palms framing the playable limestone islands
+    pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', -19.5, 0, -10.5, { s: 1.25, ry: 0.4 }),
+    pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', 19.5, 0, -10.5, { s: 1.3, ry: -0.6 }),
+    pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', -19.5, 0, 10.2, { s: 1.1, ry: 1.8 }),
+    // Iconic crimson-sailed Ha Long wooden junk boats + Polyfork coastal fishing boats in the bay
+    { a: 'vietnam-terrain/ha-long-junk', p: [-28, -2.4, -22], ry: 0.65, s: 1.45 },
+    { a: 'vietnam-terrain/ha-long-junk', p: [34, -2.4, -14], ry: -1.1, s: 1.35 },
+    pfDecor('pf/vietnam-maps/ha_long_bay/wooden-rowboat-916981', -13, -1.75, 16, { s: 1.4, ry: 0.5 }),
+    pfDecor('pf/vietnam-maps/shared/small-fishing-boat-4ac0e3', -31, -2.45, 14, { s: 1.35, ry: 0.7 }),
+    pfDecor('pf/vietnam-maps/shared/small-fishing-boat-4ac0e3', 32, -2.45, 17, { s: 1.35, ry: -0.9 }),
+    // Mid-ground sculpted limestone karst islets with emerald forest crowns (32-65m)
+    ...[
+      [-42, -32, 1.55, 0.3], [-16, -38, 1.4, 1.2], [14, -40, 1.65, -0.5], [44, -30, 1.5, 0.8],
+      [-48, 12, 1.35, 2.1], [48, 16, 1.45, -1.4],
+    ].map(([x, z, s, ry]) => ({ a: 'vietnam-terrain/ha-long-karst', p: [x, -2.6, z] as V3, s, ry })),
+    // Far-ground Ha Long Bay karst horizon panorama (78-145m)
+    ...[
+      [-92, -74, 2.5, 0.4], [-48, -88, 2.8, 1.6], [-4, -98, 3.1, -0.8], [46, -86, 2.7, 2.2], [94, -72, 2.6, -0.3],
+      [-115, -18, 2.3, 1.1], [116, -15, 2.4, -1.7], [-76, 56, 2.1, 0.9], [78, 54, 2.2, -0.6],
+    ].map(([x, z, s, ry]) => ({ a: 'vietnam-terrain/ha-long-karst', p: [x, -3.0, z] as V3, s, ry })),
   ],
   mechanics: [{ id: 'bay_bridge', kind: 'break_floor', boxIndices: bridges.map((_, i) => i + 3), trigger: 'timer', warnSec: 3 }],
   theme: { sky: '#b9dedc', fog: '#b3d2cb', water: '#287b72', colors: { island: '#bdc2a0', dock: '#aa7650', bridge: '#d6a56c' } },

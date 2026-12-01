@@ -3578,6 +3578,23 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       0.8
     ]
   },
+  "pf/vietnam-maps/fansipan_peak/lift-pylon-4e4385": {
+    "size": [
+      3.96,
+      9.6796,
+      2
+    ],
+    "min": [
+      -1.98,
+      0,
+      -1
+    ],
+    "max": [
+      1.98,
+      9.6796,
+      1
+    ]
+  },
   "pf/vietnam-maps/fansipan_peak/lift-top-station-46d313": {
     "size": [
       8,
@@ -3831,6 +3848,244 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       2,
       3,
       2.39
+    ]
+  },
+  "pf/vietnam-maps/shared/buddhist-temple-hall-f0aa09": {
+    "size": [
+      10,
+      8.34,
+      8
+    ],
+    "min": [
+      -5,
+      0,
+      -4
+    ],
+    "max": [
+      5,
+      8.34,
+      4
+    ]
+  },
+  "pf/vietnam-maps/shared/caique-fishing-boat-262c24": {
+    "size": [
+      2.6881,
+      4.91,
+      7.3195
+    ],
+    "min": [
+      -1.344,
+      -0.45,
+      -3.6597
+    ],
+    "max": [
+      1.344,
+      4.46,
+      3.6597
+    ]
+  },
+  "pf/vietnam-maps/shared/chinese-scholar-tree-059fce": {
+    "size": [
+      8.2718,
+      6.527,
+      8.1554
+    ],
+    "min": [
+      -3.9394,
+      0,
+      -4.0473
+    ],
+    "max": [
+      4.3324,
+      6.527,
+      4.1081
+    ]
+  },
+  "pf/vietnam-maps/shared/dock-cargo-crane-ccd97f": {
+    "size": [
+      3.8052,
+      6.6232,
+      4.2301
+    ],
+    "min": [
+      -2.3052,
+      0,
+      -1.5
+    ],
+    "max": [
+      1.5,
+      6.6232,
+      2.7301
+    ]
+  },
+  "pf/vietnam-maps/shared/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/shared/machiya-townhouse-8ef64e": {
+    "size": [
+      8,
+      7.66,
+      4
+    ],
+    "min": [
+      -4,
+      0,
+      -2
+    ],
+    "max": [
+      4,
+      7.66,
+      2
+    ]
+  },
+  "pf/vietnam-maps/shared/minka-farmhouse-680475": {
+    "size": [
+      8,
+      7.27,
+      6
+    ],
+    "min": [
+      -4,
+      0,
+      -3
+    ],
+    "max": [
+      4,
+      7.27,
+      3
+    ]
+  },
+  "pf/vietnam-maps/shared/old-lighthouse-48ca6c": {
+    "size": [
+      8.8544,
+      13.88,
+      10.6587
+    ],
+    "min": [
+      -4.4272,
+      0,
+      -5.3294
+    ],
+    "max": [
+      4.4272,
+      13.88,
+      5.3294
+    ]
+  },
+  "pf/vietnam-maps/shared/palm-tree-a307da": {
+    "size": [
+      4.2891,
+      5.9692,
+      4.0657
+    ],
+    "min": [
+      -2.1445,
+      0,
+      -2.0329
+    ],
+    "max": [
+      2.1445,
+      5.9692,
+      2.0329
+    ]
+  },
+  "pf/vietnam-maps/shared/small-fishing-boat-4ac0e3": {
+    "size": [
+      2.3641,
+      2.8536,
+      6.8428
+    ],
+    "min": [
+      -1.1554,
+      0,
+      -3.4231
+    ],
+    "max": [
+      1.2088,
+      2.8536,
+      3.4198
+    ]
+  },
+  "pf/vietnam-maps/shared/stone-lantern-d56d0a": {
+    "size": [
+      0.56,
+      1.4,
+      0.56
+    ],
+    "min": [
+      -0.28,
+      0,
+      -0.28
+    ],
+    "max": [
+      0.28,
+      1.4,
+      0.28
+    ]
+  },
+  "pf/vietnam-maps/shared/tall-pine-tree-ab4108": {
+    "size": [
+      3.6665,
+      9,
+      3.5635
+    ],
+    "min": [
+      -1.8333,
+      0,
+      -1.7985
+    ],
+    "max": [
+      1.8333,
+      9,
+      1.765
+    ]
+  },
+  "pf/vietnam-maps/shared/temple-bell-tower-745387": {
+    "size": [
+      4,
+      6.8,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      6.8,
+      2
+    ]
+  },
+  "pf/vietnam-maps/shared/twisted-pine-on-a-525dc7": {
+    "size": [
+      4.016,
+      5.0246,
+      2.7032
+    ],
+    "min": [
+      -2.008,
+      0,
+      -1.3516
+    ],
+    "max": [
+      2.008,
+      5.0246,
+      1.3516
     ]
   },
   "pf/warehouse-and-logistics-activity-f7e79d/ibc-tote-88385a": {

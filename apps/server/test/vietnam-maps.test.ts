@@ -130,9 +130,7 @@ test('authored spawns and drops have support and all placed Polyfork GLBs have m
   assert.equal(inWindShadow({ x: 2, y: 0.95, z: 1 }, [1, 0], gold.boxes), false);
   const peak = VIETNAM_WAVE1.fansipan_peak;
   assert.notDeepEqual(route(peak, { x: -12, z: -8 }, { x: 0, z: 0 }, true, true), { x: -12, z: -8 });
-  assert.equal(peak.ceilingY, 16);
-  assert.equal(peak.boxes.filter(b => b.glass).length, 3);
-  assert.ok(peak.boxes.some(b => Math.abs(b.pos[1] - b.size[1] / 2 - peak.ceilingY!) < 1e-8));
+  assert.ok(!peak.enclosed && peak.ceilingY === undefined, 'Fansipan summit is open-air');
   assert.ok(peak.boxes.filter(b => b.kind === 'stair').every(b => b.size[1] <= 1.05));
 });
 
