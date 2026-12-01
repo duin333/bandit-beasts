@@ -39,3 +39,11 @@ test('ice sounds on activation, floor warning tracks newly threatened panels', (
   assert.deepEqual(tracker.update([{ ...floor, tick: 2 }]), []);
   assert.deepEqual(tracker.update([{ ...floor, tick: 3, warningMask: 3 }]), ['bridge_crack']);
 });
+test('gate closing cue crosses the server two-second boundary once',()=>{
+  const tracker=new MechanicCueTracker();
+  const gate:MechanicSnapshot={id:'gate',kind:'escape_gate',round:1,tick:1,phase:'active',phaseLeft:3,open:true,activeGateIdx:0};
+  assert.deepEqual(tracker.update([gate]),['gate_open']);
+  assert.deepEqual(tracker.update([{...gate,tick:2,phaseLeft:2}]),['gate_closing']);
+  assert.deepEqual(tracker.update([{...gate,tick:3,phaseLeft:1}]),[]);
+  assert.deepEqual(tracker.update([gate]),[]);
+});

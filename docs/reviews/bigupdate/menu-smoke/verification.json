@@ -4,12 +4,14 @@
     {
       "width": 1280,
       "height": 720,
+      "locale": "vi",
       "identity": true,
       "status": "true",
       "emotes": 10,
       "wallet": "— SOL",
       "barVisible": true,
       "achievementsStatic": true,
+      "achievementToolsWork": true,
       "shopStatic": [
         true,
         true,
@@ -35,6 +37,180 @@
         }
       ],
       "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 590,
+      "barTop": 631
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "en",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 590,
+      "barTop": 631
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "zh",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 590,
+      "barTop": 631
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ja",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 590,
+      "barTop": 631
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ko",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
       "emptyDisabled": true,
       "selectedEnabled": true,
       "ctaBottom": 590,
@@ -43,12 +219,14 @@
     {
       "width": 844,
       "height": 390,
+      "locale": "vi",
       "identity": true,
       "status": "true",
       "emotes": 10,
       "wallet": "— SOL",
       "barVisible": true,
       "achievementsStatic": true,
+      "achievementToolsWork": true,
       "shopStatic": [
         true,
         true,
@@ -74,9 +252,183 @@
         }
       ],
       "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
       "emptyDisabled": true,
       "selectedEnabled": true,
-      "ctaBottom": 266,
+      "ctaBottom": 270,
+      "barTop": 302
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "en",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 270,
+      "barTop": 302
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "zh",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 270,
+      "barTop": 302
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ja",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 270,
+      "barTop": 302
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ko",
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "achievementsStatic": true,
+      "achievementToolsWork": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "modeFits": true,
+      "mapFits": true,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 270,
       "barTop": 302
     }
   ]

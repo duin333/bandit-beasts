@@ -1,5 +1,7 @@
 #modeStatus{position:fixed;top:64px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:54vw;pointer-events:none}
 #modeStatus[hidden]{display:none}#modeStatus>span{background:#f4f8ff;color:#1b3554;border:2px solid #9db4d6;border-radius:18px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 3px #1234}
 #modeStatus>.bb-mechanic-alert{background:#fff0b8;border-color:#d69b2a;color:#633a0c}
+#modeStatus>.bb-mutator{pointer-events:auto;cursor:help}
+#modeStatus.bb-overtime>span:first-child{background:#fff0b8;border-color:#b55b17;box-shadow:0 0 0 2px #ffd97a;font-size:14px}
 #scores .bb-eliminated{opacity:.45;text-decoration:line-through}
 @media(max-height:500px){#modeStatus{top:45px;max-width:54vw}#modeStatus>span{font-size:10px;padding:2px 6px}}

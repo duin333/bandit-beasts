@@ -1,0 +1,37 @@
+{
+  "beforeKeys": {
+    "common": 50,
+    "uncommon": 50,
+    "rare": 50,
+    "epic": 50,
+    "legendary": 50
+  },
+  "afterKeys": {
+    "common": 51,
+    "uncommon": 50,
+    "rare": 51,
+    "epic": 50,
+    "legendary": 50
+  },
+  "weeklyDelta": 250,
+  "duplicateDelta": 0,
+  "claims": [
+    {
+      "rarity": "rare",
+      "questKey": "ch:week:20261130:w_sold"
+    },
+    {
+      "rarity": "common",
+      "questKey": "ch:day:20261201:d_daze"
+    }
+  ],
+  "pins": [
+    "rookie",
+    "thief",
+    "hunter"
+  ],
+  "pinsCapped": true,
+  "pinsPersisted": true,
+  "emptyAlbum": true,
+  "emoteShortcut": true
+}

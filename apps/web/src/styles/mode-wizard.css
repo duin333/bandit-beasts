@@ -14,3 +14,30 @@
 .bb-mode-wizard button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-height:500px){.bb-mode-wizard .bb-mode-card{min-height:115px;gap:12px}.bb-mode-wizard .bb-mode-cards{gap:8px;padding:0}.bb-mode-wizard .bb-map-choice{padding:4px;gap:2px}.bb-mode-wizard .bb-map-choice img{max-height:66px}.bb-mode-wizard .bb-format-row,.bb-mode-wizard .bb-pool-head,.bb-mode-wizard .bb-pool-actions{margin:6px 0}.bb-mode-wizard .bb-map-pool{gap:6px}.bb-mode-wizard .bb-map-choice b{font-size:12px}.bb-mode-wizard .bb-map-choice small{font-size:10px}}
 @media(max-width:550px) and (orientation:portrait){.bb-mode-wizard .bb-mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-mode-wizard .bb-map-pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The picker gets the available panel height; footer actions never enter the grid. */
+#stepBody.bb-mode-wizard{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:4px 6px}
+.bb-mode-wizard .bb-mode-cards{flex:1;min-height:0;padding:0}
+.bb-mode-wizard .bb-mode-card{min-height:0;gap:8px;padding:12px}
+.bb-mode-wizard .bb-mode-card img{flex:1;min-height:0;height:0;max-height:none;object-fit:contain}
+.bb-mode-wizard .bb-format-row{flex:none;margin:2px 0}
+.bb-mode-wizard .bb-pool-head{flex:none;height:32px;margin:0;gap:8px}
+.bb-mode-wizard .bb-pool-head button{padding:4px 10px;min-height:30px}
+.bb-mode-wizard .bb-map-pool{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.bb-mode-wizard .bb-map-choice{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:3px}
+.bb-mode-wizard .bb-map-choice img{min-height:0;height:100%;max-height:none;object-fit:contain}
+.bb-mode-wizard .bb-map-choice b{line-height:1.2}
+.bb-mode-wizard .bb-map-choice small{justify-content:flex-start;line-height:1.2}
+.bb-mode-wizard .bb-mode-card:focus-visible .bb-tip::after,.bb-mode-wizard .bb-map-choice:focus-visible .bb-tip::after{opacity:1}
+.bb-wizard-actions{display:flex;gap:8px}.bb-wizard-actions[hidden]{display:none}
+#play .play-foot{flex-wrap:nowrap;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:6px;flex-shrink:0}
+#play #stepNext{min-width:110px}#play #stepHint{margin-right:auto}
+@media(max-height:500px){
+  #play .flow{padding:6px 10px}#play .flow-head{margin-bottom:4px;min-height:32px}
+  #play #stepTitle{font-size:16px}#stepBody.bb-mode-wizard{gap:6px;padding:2px 4px}
+  .bb-mode-wizard .bb-mode-card{gap:4px;padding:8px}.bb-mode-wizard .bb-mode-card b{font-size:16px}
+  .bb-mode-wizard .bb-mode-card .bb-tip{padding:3px 6px;font-size:11px}
+  .bb-mode-wizard .bb-map-choice{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;padding:4px;gap:3px 6px}
+  .bb-mode-wizard .bb-map-choice img{grid-row:1/span 2;max-height:100%;height:100%}
+  .bb-mode-wizard .bb-map-choice b{align-self:end;font-size:12px}.bb-mode-wizard .bb-map-choice small{align-self:start;font-size:11px}
+}

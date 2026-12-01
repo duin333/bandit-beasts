@@ -23,10 +23,10 @@ try {
   }
   const cases = [
     ...['cam_ranh_sub', 'ha_long_bay', 'golden_bridge', 'fansipan_peak', 'cai_rang_market', 'hoi_an_lantern'].map(map => ({ map })),
-    ...['tide_warn', 'wind_warn', 'ice_freeze', 'bridge_crack','gate_open','ball_pickup','ball_release'].map(cue => ({ map: 'cam_ranh_sub', cue })),
+    ...['tide_warn', 'wind_warn', 'ice_freeze', 'bridge_crack','gate_open','gate_closing','ball_pickup','ball_release','objective_score'].map(cue => ({ map: 'cam_ranh_sub', cue })),
     { map: 'cam_ranh_sub', muted: true }, { map: 'cam_ranh_sub', dispose: true },
     { map: 'cam_ranh_sub', musicOnly: true, mutedMusic: true },
-    ...['ice_freeze','gate_open','ball_pickup','ball_release'].flatMap(cue=>[
+    ...['ice_freeze','gate_open','gate_closing','ball_pickup','ball_release','objective_score'].flatMap(cue=>[
       {map:'cam_ranh_sub',cue,isolatedCue:true,mutedMusic:true},
       {map:'cam_ranh_sub',cue,isolatedCue:true,sfxMuted:true},
     ]),

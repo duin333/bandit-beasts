@@ -1,6 +1,6 @@
 import { tr } from "../../i18n/i18n";
 import { ANIMALS, GAME_MODES, frameCss, isCustomMapId, MAP_IDS, MAPS, MODES, TEAM_NAMES, type GameModeId, type C2S, type MapId, type ModeId, type S2C } from "@bb/shared";
-import { modeMaps, modeFormats } from '../mode-options';
+import { modeMaps, modeFormats,modeNames } from '../mode-options';
 import { menuMusic } from "../../engine/audio";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
@@ -24,7 +24,8 @@ function cycleLobbySkin(delta:number){
 document.addEventListener('bb:screens',event=>{if(!(event as CustomEvent<string[]>).detail.includes('lobby'))stopLineupTimer();});
 addEventListener('keydown',event=>{
   if(!lobby||document.getElementById('lobby')?.classList.contains('hidden')||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
-  if((event.target as HTMLElement)?.closest('input,textarea,select,[contenteditable="true"],dialog'))return;
+  const target=event.target as HTMLElement;
+  if(target?.isContentEditable||target?.closest('input,textarea,select,dialog,[role="dialog"]'))return;
   const me=lobby.players.find(player=>player.id===uiHost().myId());if(!me)return;
   if(event.code==='KeyA'||event.code==='KeyD'){
     const animals=(Object.keys(ANIMALS) as (keyof typeof ANIMALS)[]).filter(isAnimalUnlocked);
@@ -133,12 +134,12 @@ export function renderLobby() {
   if (m.room.gameMode) {
     const mode = m.room.gameMode, locked = !isHost || !!m.room.lineupEndsAt;
     const controls = document.createElement('div'); controls.className = 'lobby-panel bb-mode-wizard';
-    controls.innerHTML = `<label>${tr('Chọn chế độ')}<select data-lobby-mode ${locked?'disabled':''}>${(Object.keys(GAME_MODES) as GameModeId[]).map(id=>`<option value="${id}" ${id===mode?'selected':''} ${modeMaps(id).length?'':'disabled'}>${id.replaceAll('_',' ')}</option>`).join('')}</select></label><div class="bb-format-row">${modeFormats(mode).map(format=>`<button type="button" data-lobby-format="${format}" aria-pressed="${format===m.room.teamFormat}" ${locked?'disabled':''}>${format==='squad'?'4v4':format==='duo'?'4×2':'8 FFA'}</button>`).join('')}</div><b>${tr('Chọn bản đồ')} · ${m.room.mapPool?.length??0}</b>${modeMaps(mode).map(id=>`<label class="chk"><input type="checkbox" data-lobby-map="${id}" ${(m.room.mapPool??[]).includes(id)?'checked':''} ${locked?'disabled':''}>${esc(MAPS[id].name)}</label>`).join('')}`;
+    controls.innerHTML = `<b>${tr('Chọn chế độ')}</b><div class="bb-lobby-modes" role="group" aria-label="${tr('Chọn chế độ')}">${(Object.keys(GAME_MODES) as GameModeId[]).map(id=>`<button type="button" data-lobby-mode="${id}" aria-pressed="${id===mode}" ${locked||!modeMaps(id).length?'disabled':''}>${tr(modeNames[id])}</button>`).join('')}</div><div class="bb-format-row">${modeFormats(mode).map(format=>`<button type="button" data-lobby-format="${format}" aria-pressed="${format===m.room.teamFormat}" ${locked?'disabled':''}>${format==='squad'?'4v4':format==='duo'?'4×2':'8 FFA'}</button>`).join('')}</div><b>${tr('Chọn bản đồ')} · ${m.room.mapPool?.length??0}</b>${modeMaps(mode).map(id=>`<label class="chk"><input type="checkbox" data-lobby-map="${id}" ${(m.room.mapPool??[]).includes(id)?'checked':''} ${locked?'disabled':''}>${esc(tr(MAPS[id].name))}</label>`).join('')}`;
     side.prepend(controls);
-    controls.querySelector<HTMLSelectElement>('[data-lobby-mode]')!.onchange=e=>{
-      const gameMode=(e.target as HTMLSelectElement).value as GameModeId;
+    controls.querySelectorAll<HTMLButtonElement>('[data-lobby-mode]').forEach(button=>button.onclick=()=>{
+      const gameMode=button.dataset.lobbyMode as GameModeId;
       s({t:'setRoom',patch:{gameMode,teamFormat:GAME_MODES[gameMode].defaultFormat,mapPool:modeMaps(gameMode)}});
-    };
+    });
     controls.querySelectorAll<HTMLButtonElement>('[data-lobby-format]').forEach(button=>button.onclick=()=>{
       const format=modeFormats(mode).find(format=>format===button.dataset.lobbyFormat)!;
       s({t:'setRoom',patch:{teamFormat:format}});

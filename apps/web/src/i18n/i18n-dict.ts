@@ -1789,6 +1789,13 @@ Hiệp phụ | Overtime | 加时赛 | 延長戦 | 연장전
 Cổng thoát đang mở | Escape Gate Open | 出口已开启 | 脱出口開放中 | 탈출구 열림
 Cổng thoát đang đóng | Escape Gate Closed | 出口已关闭 | 脱出口閉鎖中 | 탈출구 닫힘
 Trọng lực thấp | Low Gravity | 低重力 | 低重力 | 저중력
+Trọng lực còn 55%, nhảy và rơi chậm hơn | Gravity is 55%; slower jumps and falls | 重力降至55%，跳跃和下落更慢 | 重力55％、ジャンプと落下がゆっくり | 중력 55%, 점프와 낙하가 느려집니다
+Kích thước nhân vật tăng 20% | Character size increases by 20% | 角色体型增大20% | キャラクターの大きさが20％増加 | 캐릭터 크기가 20% 증가합니다
+Vũ khí rơi thêm trong vòng này | Extra weapons fall during this round | 本回合额外掉落武器 | このラウンド中に武器が追加で降る | 이번 라운드에 무기가 추가로 떨어집니다
+Sàn giảm bám khi đổi hướng và dừng | Less floor grip when turning and stopping | 转向和停止时地面抓地力降低 | 方向転換と停止時に床が滑りやすい | 방향 전환과 정지 시 바닥 접지력이 줄어듭니다
+Tốc độ di chuyển tăng 30% | Movement speed increases by 30% | 移动速度提高30% | 移動速度が30％増加 | 이동 속도가 30% 증가합니다
+Lực đẩy lùi tăng gấp đôi | Knockback force is doubled | 击退力加倍 | ノックバックの力が2倍 | 밀쳐내는 힘이 두 배가 됩니다
+Cổng sắp đóng | Gate closing | 出口即将关闭 | ゲートが閉じる | 출구가 곧 닫힙니다
 Đầu lớn | Big Head | 大头 | ビッグヘッド | 큰 머리
 Mưa vũ khí | Weapon Rain | 武器雨 | 武器の雨 | 무기 비
 Sàn trơn | Slippery Floor | 湿滑地面 | 滑る床 | 미끄러운 바닥
@@ -1801,4 +1808,30 @@ Hồ sơ người chơi | Player Profile | 玩家资料 | プレイヤープロ�
 Emote nhanh | Quick Emotes | 快捷表情 | クイックエモート | 빠른 이모트
 Bỏ emote | Remove Emote | 移除表情 | エモートを外す | 이모트 제거
 Chọn emote | Choose Emotes | 选择表情 | エモートを選ぶ | 이모트 선택
+Ghe di động | Moving Boats | 移动船只 | 動く船 | 움직이는 배
+Phần thưởng | Rewards | 奖励 | 報酬 | 보상
+Menu | Menu | 菜单 | メニュー | 메뉴
+Last Stand | Last Stand | 最后生还 | ラストスタンド | 최후의 생존자
+Team Score | Team Score | 团队得分 | チームスコア | 팀 득점
+Heist Rush | Heist Rush | 劫掠突围 | ハイストラッシュ | 강탈 탈출
+Chaos Lab | Chaos Lab | 混沌实验室 | カオスラボ | 혼돈 실험실
+Mất kết nối | Disconnected | 连接已断开 | 接続が切れました | 연결 끊김
+Tàu Ngầm Cam Ranh | Cam Ranh Submarine | 金兰湾潜艇 | カムラン潜水艦 | 깜라인 잠수함
+Vịnh Hạ Long | Ha Long Bay | 下龙湾 | ハロン湾 | 하롱베이
+Cầu Vàng Đà Nẵng | Da Nang Golden Bridge | 岘港金桥 | ダナン・ゴールデンブリッジ | 다낭 골든 브리지
+Đỉnh Fansipan | Fansipan Peak | 番西邦峰 | ファンシーパン山頂 | 판시판 정상
+Chợ Nổi Cái Răng | Cai Rang Floating Market | 丐让水上市场 | カイラン水上マーケット | 까이랑 수상시장
+Phố Cổ Hội An | Hoi An Old Town | 会安古城 | ホイアン旧市街 | 호이안 구시가지
+Chợ Bến Thành | Ben Thanh Market | 滨城市场 | ベンタイン市場 | 벤탄 시장
+Ga Hà Nội | Hanoi Station | 河内车站 | ハノイ駅 | 하노이역
+Nhà Thi Đấu Mỹ Đình | My Dinh Arena | 美亭体育馆 | ミーディン・アリーナ | 미딘 경기장
+Cố Đô Huế | Hue Imperial Hall | 顺化皇城 | フエ王宮 | 후에 황궁
+Xưởng Kẹo Dừa Bến Tre | Ben Tre Coconut Candy Factory | 槟椥椰子糖工厂 | ベンチェ・ココナッツ工場 | 벤째 코코넛 사탕 공장
+Sảnh Kính Landmark 81 | Landmark 81 Skyhall | 地标81玻璃大厅 | ランドマーク81スカイホール | 랜드마크 81 스카이홀
+Nước dâng · lên tháp | Rising water · reach the tower | 涨水 · 登上高塔 | 水位上昇・塔へ登ろう | 수위 상승 · 탑으로 이동
+Cầu gỗ sập theo nhịp | Collapsing wooden bridges | 定时坍塌的木桥 | 周期的に崩れる木の橋 | 주기적으로 무너지는 나무다리
+Gió giật · núp sau trụ | Wind gusts · shelter behind pillars | 阵风 · 躲到柱后 | 突風・柱の陰へ | 돌풍 · 기둥 뒤로 대피
+Sàn băng · biển mây 3.143m | Icy floor · sea of clouds at 3,143 m | 冰面 · 海拔3143米的云海 | 凍結床・標高3,143mの雲海 | 얼음 바닥 · 해발 3,143m 구름바다
+Ghe nổi bob · dạt ra xa | Bobbing boats · outward drift | 浮船起伏 · 向外漂移 | 揺れる船・外側へ漂流 | 흔들리는 배 · 바깥쪽으로 표류
+Nước lũ · bến thoát luân phiên | Floodwater · rotating escape docks | 洪水 · 轮换逃生码头 | 洪水・交代する脱出桟橋 | 홍수 · 번갈아 열리는 탈출 부두
 `;

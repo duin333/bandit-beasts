@@ -20,6 +20,9 @@ export class Predictor {
   lowGrav = false;
   iceFloor = false;
   turboRush = false;
+  private modeGravity = 1;
+  private modeSpeed = 1;
+  private modeSlippery = false;
   mapId: MapId = "harbor_sunset";
   animal: AnimalId = "bear";
   carry = 0;
@@ -53,6 +56,9 @@ export class Predictor {
     this.lowGrav = false;
     this.iceFloor = false;
     this.turboRush = false;
+    this.modeGravity = 1;
+    this.modeSpeed = 1;
+    this.modeSlippery = false;
     this.arenaStates = [];
     this.arena = undefined;
     this.offset = { x: 0, y: 0, z: 0 };
@@ -89,12 +95,12 @@ export class Predictor {
     });
     const pressed = inp.jump || !!inp.jp; // jp = cú nhấn ngắn bị nhả trước lúc gửi
     if (!st.hang) st.stam = this.stamSnap; // thể lực: lấy từ snapshot, chỉ tự trừ khi đang treo
-    const speedMul = (this.turboRush ? 1.65 : 1) * (this.bombBoost ? BOMB_SPEED_MUL : 1);
+    const speedMul = this.modeSpeed * (this.turboRush ? 1.65 : 1) * (this.bombBoost ? BOMB_SPEED_MUL : 1);
     const effTeam = speedMul === 1 ? team : { ...team, speedMul: team.speedMul * speedMul };
     predictStep(st, 1 / 60, { mx: inp.mx, mz: inp.mz, run: inp.run, jump: pressed, grab: inp.grab, yaw: inp.yaw }, pj, {
-      animal: this.animal, stats: effTeam, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery || this.iceFloor, boxes: staticBoxes, extra, others: this.others,
+      animal: this.animal, stats: effTeam, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery || this.iceFloor || this.modeSlippery, boxes: staticBoxes, extra, others: this.others,
       traction: this.arena?.traction({ x: st.x, y: st.y - 0.95 * this.scale, z: st.z }),
-      gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.45 : 1), zones: md.zones, ride,
+      gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.45 : 1) * this.modeGravity, zones: md.zones, ride,
     });
     return pressed;
   }
@@ -149,6 +155,11 @@ export class Predictor {
     this.bombBoost = me.bombT !== undefined;
     this.stamSnap = me.stam; this.grabbingNow = !!me.grabbing;
     this.scale = me.scale;
+    // Match's mode multipliers are separate from legacy events and stack with them.
+    const mutators = s.modeState?.mutators ?? [];
+    this.modeGravity = mutators.includes('low_gravity') ? 0.55 : 1;
+    this.modeSpeed = mutators.includes('turbo_speed') ? 1.3 : 1;
+    this.modeSlippery = mutators.includes('slippery_floor');
     this.collapsed = s.collapsed;
     this.arenaStates = s.mechanics ?? [];
     this.arena = this.arenaStates.length ? arenaSupport(MAPS[this.mapId], this.arenaStates) : undefined;

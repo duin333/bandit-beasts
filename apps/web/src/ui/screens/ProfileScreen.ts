@@ -125,7 +125,7 @@ export function renderProfile() {
             ${wState.address ? `<span class="pill ok">${icon("wallet", 14)} ${wState.address.slice(0, 4)}…${wState.address.slice(-4)}</span>` : ""}
           </div>
           <div class="prof-lv-wrap">
-            <div class="prof-lv-head"><span><b>${tr(`Cấp ${lv.level}`)}</b> · ${lv.xpInLevel} / ${lv.xpNeed} EXP</span><small>${tr(`Lên cấp ${lv.level + 1}: thưởng +${nextLvCoin} Xu`)}</small></div>
+            <div class="prof-lv-head"><span><b>${tr(`Cấp ${lv.level}`)}</b> · ${lv.xpInLevel} / ${lv.xpNeed} EXP</span><small>${tr(`Lên cấp ${lv.level + 1}: thưởng +${nextLvCoin} Xu`)}</small><button type="button" data-ptab-go="achievements">${tr('Phần thưởng')}</button></div>
             <div class="prof-lv-bar"><i style="width:${Math.round(lv.progress * 100)}%"></i></div>
           </div>
           <div class="prof-quick-acts">

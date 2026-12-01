@@ -1,0 +1,43 @@
+{
+  "scope": "Seven-primitive combined render fixture, not Wave 2 playtest",
+  "result": {
+    "warning": {
+      "floor": true,
+      "ice": true,
+      "wind": true,
+      "tide": true
+    },
+    "boat": [
+      7,
+      1,
+      2
+    ],
+    "water": 0.25,
+    "ballCount": 4,
+    "ballPositions": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        4
+      ],
+      [
+        1,
+        1,
+        6
+      ]
+    ],
+    "noEpochLerp": 2,
+    "broken": true,
+    "cleared": true
+  }
+}

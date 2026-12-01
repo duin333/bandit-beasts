@@ -384,6 +384,10 @@ export class ProceduralSoundscape {
       }
     } else if(cue==='gate_open'){
       [72,79,84].forEach((midi,index)=>this.playPluck(mtof(midi),t+index*.10,.075,this.sfxBus));
+    } else if(cue==='gate_closing'){
+      [65,60].forEach((midi,index)=>this.playPluck(mtof(midi),t+index*.14,.10,this.sfxBus));
+    } else if(cue==='objective_score'){
+      [76,79,84].forEach((midi,index)=>this.playPluck(mtof(midi),t+index*.09,.09,this.sfxBus));
     } else if(cue==='ball_pickup'||cue==='ball_release'){
       this.playPluck(mtof(cue==='ball_pickup'?76:64),t,.09,this.sfxBus);
     } else if (cue === "bridge_crack") {

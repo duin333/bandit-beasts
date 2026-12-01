@@ -86,9 +86,12 @@ try{
     await cdp.evalJs(`window.__pendingPreviews=0;const originalFetch=fetch;window.fetch=(...args)=>{window.__pendingPreviews++;return originalFetch(...args).finally(()=>window.__pendingPreviews--);};`);
     const maps=await cdp.evalJs('Object.getOwnPropertyNames(__MAPS).map(id=>__MAPS[id]).filter(map=>map.modes?.length)');
     for(const map of maps){
-      const assetFiles=map.props?.filter(p=>p.k).map(p=>path.join(root,'apps/web/public/assets/props',p.k+'.glb'))??[];
+      const keys=[...map.boxes.flatMap(box=>box.m?[box.m]:[]),...map.props.map(prop=>prop.a),...map.movers.flatMap(mover=>mover.m?[mover.m]:[]),...map.sweepers.map(sweeper=>sweeper.a)];
+      const assetFiles=[...new Set(keys)].map(key=>path.join(root,'apps/web/public/assets',key.startsWith('pf/')?'polyfork/'+key.slice(3)+'.glb':'props/'+key+'.glb'));
+      const sky=path.join(root,'apps/web/public/assets/sky',map.sky+'.jpg');if(fs.existsSync(sky))assetFiles.push(sky);
       const sources=fs.readdirSync(path.join(root,'packages/shared/src/maps')).filter(f=>f.endsWith('.ts')).map(f=>path.join(root,'packages/shared/src/maps',f));
-      const key={kind:'map',id:map.id,skin:'default',quality,assetHash:digest([...sources,...assetFiles,path.join(root,'apps/web/src/engine/scene.ts')],{map,quality})};
+      const renderSources=['scene.ts','scene-kit.ts','assets.ts','fx.ts','groundmat.ts','indoor-lighting.ts','mechanics-visuals.ts'].map(file=>path.join(root,'apps/web/src/engine',file));
+      const key={kind:'map',id:map.id,skin:'default',quality,assetHash:digest([...sources,...assetFiles,...renderSources],{map,quality})};
       if(cached(key))continue;
       await cdp.evalJs(`(async()=>{
         const gs=__gs,def=__MAPS[${JSON.stringify(map.id)}];

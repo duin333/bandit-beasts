@@ -771,6 +771,7 @@ document.addEventListener('bb:profile-tab',event=>{
   gs.roomFxSlots=locker?loadout.fxSlots:undefined;
   gs.setRoom(locker,draft.animal,equipped??undefined);
 });
+document.addEventListener('bb:open-emotes',()=>{ui.go('shopScr');document.querySelector<HTMLButtonElement>('#shopTabs [data-tab="emote"]')?.click();});
 
 const walletAction = async () => {
   try {

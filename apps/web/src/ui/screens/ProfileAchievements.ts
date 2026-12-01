@@ -5,18 +5,23 @@ let observer:MutationObserver|undefined;
 export function stopProfileAchievements(){observer?.disconnect();observer=undefined;}
 export function renderProfileAchievements(body:HTMLElement){
   stopProfileAchievements();
-  body.innerHTML=`<div class="row"><label>${tr('Lọc')} <select data-ach-filter><option value="all">${tr('Tất cả')}</option><option value="done">${tr('Hoàn thành')}</option><option value="pending">${tr('Chưa hoàn thành')}</option></select></label><label>${tr('Sắp xếp')} <select data-ach-sort><option value="progress">${tr('Tiến độ')}</option><option value="name">${tr('Tên')}</option></select></label></div><div data-ach-list></div>`;
+  const filters={all:'Tất cả',done:'Hoàn thành',pending:'Chưa hoàn thành'},sorts={progress:'Tiến độ',name:'Tên'};
+  body.innerHTML=`<header class="bb-achievement-tools"><h3>${tr('Thành tựu')} <span data-ach-total></span></h3><div role="group" aria-label="${tr('Lọc')}">${Object.entries(filters).map(([value,label])=>`<button type="button" data-ach-filter="${value}" aria-pressed="${filter===value}">${tr(label)}</button>`).join('')}</div><div role="group" aria-label="${tr('Sắp xếp')}">${Object.entries(sorts).map(([value,label])=>`<button type="button" data-ach-sort="${value}" aria-pressed="${sort===value}">${tr(label)}</button>`).join('')}</div></header><div data-ach-list></div>`;
   const list=body.querySelector<HTMLElement>('[data-ach-list]')!;
-  const filterSelect=body.querySelector<HTMLSelectElement>('[data-ach-filter]')!,sortSelect=body.querySelector<HTMLSelectElement>('[data-ach-sort]')!;
-  filterSelect.value=filter;sortSelect.value=sort;renderChallenges(list);
+  renderChallenges(list);
   const update=()=>{
+    const allRows=Array.from(list.querySelectorAll<HTMLElement>('.chrow'));
+    body.querySelector('[data-ach-total]')!.textContent=`${allRows.filter(row=>row.classList.contains('done')||row.classList.contains('claimed')).length}/${allRows.length}`;
+    body.querySelectorAll<HTMLButtonElement>('[data-ach-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.achFilter===filter)));
+    body.querySelectorAll<HTMLButtonElement>('[data-ach-sort]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.achSort===sort)));
     for(const block of list.querySelectorAll<HTMLElement>('.chblk')){
       const rows=Array.from(block.querySelectorAll<HTMLElement>('.chrow'));
       for(const row of rows){const done=row.classList.contains('done')||row.classList.contains('claimed');row.hidden=filter==='done'?!done:filter==='pending'?done:false;}
-      rows.sort((a,b)=>sort==='name'?(a.querySelector('.chl')?.textContent??'').localeCompare(b.querySelector('.chl')?.textContent??''):parseInt(b.querySelector('.ch-pct')?.textContent??'0')-parseInt(a.querySelector('.ch-pct')?.textContent??'0'));
+      rows.sort((a,b)=>sort==='name'?(a.querySelector('.chl')?.textContent??'').localeCompare(b.querySelector('.chl')?.textContent??'',document.documentElement.lang||undefined):parseInt(b.querySelector('.ch-pct')?.textContent??'0')-parseInt(a.querySelector('.ch-pct')?.textContent??'0'));
       rows.forEach((row,index)=>{if(block.querySelectorAll('.chrow')[index]!==row)block.append(row);});
     }
   };
-  filterSelect.onchange=()=>{filter=filterSelect.value;update();};sortSelect.onchange=()=>{sort=sortSelect.value;update();};
+  body.querySelectorAll<HTMLButtonElement>('[data-ach-filter]').forEach(button=>button.onclick=()=>{filter=button.dataset.achFilter!;update();});
+  body.querySelectorAll<HTMLButtonElement>('[data-ach-sort]').forEach(button=>button.onclick=()=>{sort=button.dataset.achSort!;update();});
   update();observer=new MutationObserver(update);observer.observe(list,{childList:true,subtree:true});
 }

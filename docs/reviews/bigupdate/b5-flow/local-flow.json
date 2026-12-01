@@ -1,0 +1,39 @@
+{
+  "nonHostRuleChangeRejected": true,
+  "formats": [
+    {
+      "gameMode": "chaos_lab",
+      "teamFormat": "duo",
+      "groups": 4,
+      "slots": 8
+    },
+    {
+      "gameMode": "heist_rush",
+      "teamFormat": "squad",
+      "groups": 2,
+      "slots": 8
+    },
+    {
+      "gameMode": "last_stand",
+      "teamFormat": "ffa",
+      "groups": 8,
+      "slots": 8
+    }
+  ],
+  "modeSwitchResetsReady": true,
+  "lineup": {
+    "deadline": 1796125534684,
+    "countdown": 10,
+    "players": 2,
+    "skin": "sakura"
+  },
+  "touchSkin": true,
+  "hostTransferred": true,
+  "actualMatch": true,
+  "resumed": {
+    "id": "15f238e3",
+    "map": "cam_ranh_sub",
+    "round": 1,
+    "players": 8
+  }
+}

@@ -7,5 +7,8 @@
 #lineupAnimals[hidden]{display:none}#lineupAnimals button{padding:3px;border-radius:50%;border:3px solid #a6b8d1;min-width:52px}
 #lineupAnimals button[aria-pressed="true"]{border-color:#66b14c;background:#e9f8dd}#lineupAnimals img{width:44px;height:44px;object-fit:cover;border-radius:50%}
 #lineupAnimals button.bb-lineup-skin{min-width:86px;border-radius:20px;font-size:12px;white-space:normal;line-height:1.2}
+#lobby .bb-lobby-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+#lobby .bb-lobby-modes button{min-width:0;padding:6px;font-size:12px;white-space:normal}
+#lobby .bb-lobby-modes [aria-pressed=true]{background:#eefae8;border-image-source:url('/assets/ui/frame-green.png')}
 @media(max-height:500px){#lineupCountdown{top:60px;width:46px;height:46px;font-size:26px}}
 @media(max-height:500px){#lineupAnimals{bottom:116px;gap:4px}#lineupAnimals button{min-width:38px}#lineupAnimals img{width:30px;height:30px}}

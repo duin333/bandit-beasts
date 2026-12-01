@@ -289,7 +289,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** TC + browser cache/network/error-asset; vào trận sau menu không còn GPU việc nền. **Nguồn:** R06/R08.
 
 - [ ] **B3.3 — Locker/lineup stage lifecycle và server ready.** Thú giữa locker hoặc tám slot lineup, không dùng preview giả.
-  - **Đã triển khai phần chính:** stage 8-slot GLB thật dùng chung renderer, tên/Bạn/ready và deadline server; A/D + carousel gửi pickAnimal, W/S + nút touch gửi pickSkin có server ownership/revision guard, Space non-host gửi ready và chặn input/chat; dọn stage/timer khi rời lobby. 4 test skin gồm WebSocket đạt. Còn Polyfork stage manifest và nghiệm thu multi-client/touch/reconnect. Không đánh dấu hoàn tất.
+  - **Bằng chứng lineup:** locker/deck Polyfork thật có manifest/credits; 8 GLB một hàng, 20 vòng GPU lifecycle đạt. `verify-vietnam-flow.mts` qua hai client thật: 4v4/4×2/8FFA, đổi mode reset ready, keyboard có chat guard, touch skin được server xác nhận, deadline 10s, host disconnect, vào trận và reload resume. Locker drag/touch/loadout được theo dõi tiếp tại B4.5; chưa gộp bằng chứng lineup thành nghiệm thu locker.
   - **Đạt:** countdown 10s/server deadline, YOU/name/ready và switch beast/skin đồng bộ; drag 360° locker không idle bounce, A/D W/S Space/touch không kích hoạt khi gõ chat.
   - **Phụ thuộc:** A1.7 + B2.2; Polyfork stage manifest do A cung cấp theo contract. **File:** `apps/web/src/engine/lineup-stage.ts` NEW, `apps/web/src/main.ts`, `apps/web/src/ui/screens/LobbyScreen.ts`, `apps/web/src/state/input.ts`, `scripts/verify-vietnam-lineup.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC, hai client ready/change/rejoin/host disconnect, tối đa tám slot, đóng stage không còn RAF/listener. **Nguồn:** R11/R08, fluffy/UI specs.
@@ -320,8 +320,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B4.2 + B3.3. **File:** `apps/web/src/ui/screens/LobbyScreen.ts`, `RoomsHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; hai client host/non-host, old payload/default Heist và Find Lobby mismatch. **Nguồn:** contract H0/R09/R12.
 
-- [ ] **B4.4 — Profile/Achievements/Album ba tab.** Tái dùng profile/progress state thật.
-  - **Đã triển khai phần chính, chờ nghiệm thu:** ba tab, reward/progress hiện có, filter/sort, ba pin title unlock lưu local; banner, ID rút gọn, trạng thái WebSocket, thanh emote loadout thật, empty moments và album thú thật. Giữ tài khoản/tủ thú qua shortcut Profile. Còn review layout/full flow theo spec.
+- [x] **B4.4 — Profile/Achievements/Album ba tab.** Tái dùng profile/progress state thật.
+  - **Bằng chứng:** menu browser 2 viewport × 5 locale qua identity/status/emote/static portrait/filter buttons. `verify-profile-rewards.mts` xác nhận thưởng tuần +250 coins/rare key, thưởng ngày common key qua invState server, nhận lặp +0; ba pin duy nhất lưu lại, album trống trung thực và shortcut emote. Đã sửa prefix khóa thưởng tuần `ch:week:`. Xem `b4-profile/rewards.json` và `menu-smoke/verification.json`.
   - **Đạt:** banner/masked ID/status/Emotes/XP/Reward/3 pins; achievements rows với filter/sort/reward/progress; album và empty state trung thực, không giả dữ liệu.
   - **Phụ thuộc:** B4.1 + B3.2. **File:** `apps/web/src/ui/screens/ProfileScreen.ts`, `challenges.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M; tách tab nếu logic backend hiện có làm vượt 5 file.
   - **Kiểm tra:** B4 chung; reward qua luồng hiện có không claim lặp, progress/empty/long names. **Nguồn:** UI spec/R12/R08.

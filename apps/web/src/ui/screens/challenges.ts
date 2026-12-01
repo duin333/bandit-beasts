@@ -100,7 +100,7 @@ export function renderChallenges(el: HTMLElement) {
       const xp = Number(b.dataset.xp) || 0;
       markClaimed(ck);
       const res = grantReward(coins, xp);
-      const keyRarity = ck.startsWith("week:") ? "rare" : "common";
+      const keyRarity = ck.startsWith("ch:week:") ? "rare" : "common";
       document.dispatchEvent(new CustomEvent("bb:questKey", { detail: { rarity: keyRarity, questKey: ck } }));
       uiHost().toast(res.levelUps > 0 ? `Nhận +${coins} Xu, +${xp} EXP, +1 Chìa & Lên Cấp ${res.newLevel}!` : `Nhận +${coins} Xu, +${xp} EXP & +1 Chìa khóa!`, "good");
       refreshHub();

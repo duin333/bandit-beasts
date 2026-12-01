@@ -7,6 +7,8 @@ import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
 import { MechanicCueTracker } from './mechanic-cues';
 import {BoatAudioTracker} from './boat-audio';
+import {MechanicsVisuals} from './mechanics-visuals';
+import {ObjectiveCueTracker} from './objective-cues';
 import {constrainIndoorCamera,indoorRayLimit} from './indoor-camera';
 import {addIndoorFixtures} from './indoor-lighting';
 import {LineupStage} from './lineup-stage';
@@ -260,6 +262,8 @@ export class GameScene {
   private arenaStates: readonly MechanicSnapshot[] = [];
   private mechanicCues = new MechanicCueTracker();
   private boatAudio=new BoatAudioTracker();
+  private mechanicsVisuals:MechanicsVisuals|undefined;
+  private objectiveCues=new ObjectiveCueTracker();
   private suppressNextCue = false;
   private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
   private leverMaskV = 0;
@@ -328,6 +332,7 @@ export class GameScene {
   get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
 
   buildMap(def: MapDef, gameMode?: GameModeId) {
+    this.objectiveCues.reset();
     this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.mapDef = def;
     this.gameMode = gameMode;
@@ -592,6 +597,7 @@ export class GameScene {
       this.moverViews.push({ def: mv, obj: view });
     }
     this.buildArenaMarkers(g, def);
+    this.mechanicsVisuals=new MechanicsVisuals(g,def);
     // cần gạt: đế (gộp tĩnh) + cần (xoay khi bật) + các khối chắn/cầu bật tắt
     const leverBases = new THREE.Group();
     const leverBaseMat = toon("#5b5f6b");
@@ -707,7 +713,8 @@ export class GameScene {
     if (edges) this.mapGroup.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: "#afeeff", depthTest: false, transparent: true, opacity: 0.72 })));
   }
 
-  setArenaStates(states: readonly MechanicSnapshot[], collapsed = false) {
+  setArenaStates(states: readonly MechanicSnapshot[], collapsed = false, previous:readonly MechanicSnapshot[]=states,alpha=1) {
+    this.mechanicsVisuals?.sync(previous,states,alpha);
     this.boatAudio.update(states);
     const cues = this.mechanicCues.update(states);
     if (!this.suppressNextCue && !this.orbit && this.latest) cues.forEach(triggerMechanicAudio);
@@ -1483,6 +1490,7 @@ export class GameScene {
   private lastSnapTime = 0;
 
   reset() {
+    this.objectiveCues.reset();
     this.boatAudio.reset();
     this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.clockOff = null;
@@ -1505,6 +1513,8 @@ export class GameScene {
     this.planes = [];
     this.snaps = [];
     this.latest = null;
+    this.collapsible.forEach(mesh=>{mesh.visible=true;});
+    this.setArenaStates([]);this.animateMap(performance.now()/1000,0);
     this.bigHead = false;
     this.activeEvents.clear();
     this.camFovAdd = 0;
@@ -2067,10 +2077,13 @@ export class GameScene {
       this.zoneLine.visible = z != null;
       if (z != null) this.zoneLine.scale.set(z, 1, z);
       for (const m of this.collapsible) m.visible = !smp.b.collapsed || Math.sin(time * 20) > 0.6;
-      this.setArenaStates(smp.b.mechanics ?? [], smp.b.collapsed);
+      const scored=this.objectiveCues.update(smp.b.modeState,smp.b.time);
+      if(scored&&!this.suppressNextCue&&!this.orbit)triggerMechanicAudio('objective_score');
+      this.setArenaStates(smp.b.mechanics ?? [], smp.b.collapsed,smp.a.mechanics??[],smp.k);
       this.animateMap(time, smp.b.time);
-      smp.b.vaults.forEach((v, i) => {
+      if(this.showSellVaults)smp.b.vaults.forEach((v, i) => {
         const m = this.vaults[i];
+        if(!m)return;
         m.scale.y = 0.9 + Math.min(0.6, v.bank * 0.12);
         const flash = v.cracked && Math.sin(time * 10) > 0 ? "#ff0000" : "#000000";
         (m.material as THREE.MeshToonMaterial).emissive.set(flash);
