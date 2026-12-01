@@ -3,6 +3,7 @@ import { grant, mayUse, ownedBy } from "./storage/cosstore.js";
 import { flushProgress, flushStats, getProgress, getStats } from "./storage/profstore.js";
 import "./env.js"; // phải đứng đầu: nạp .env trước khi module khác đọc process.env
 import {requestLobbySkin} from './game/lobby-skin.js';
+import {ContactsHub,type ContactSession} from './social/contacts-hub.js';
 // Entry: HTTP (profile, API bị chặn theo vùng, phục vụ bản build web) + WebSocket game.
 import { createServer, type IncomingMessage } from "node:http";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -260,6 +261,8 @@ function appendTelemetry(rec: object) {
   try { mkdirSync(dirname(TELEMETRY_FILE), { recursive: true }); if (existsSync(TELEMETRY_FILE) && statSync(TELEMETRY_FILE).size > 5 * 1024 * 1024) return; appendFileSync(TELEMETRY_FILE, JSON.stringify(rec) + "\n"); } catch { /* bỏ qua */ }
 }
 const wss = new WebSocketServer({ server: http, path: "/ws", maxPayload: Number(process.env.WS_MAX_PAYLOAD) || 64 * 1024 }); // tin client chỉ là JSON nhỏ; vượt thì ngắt
+const contactsHub=new ContactsHub();
+const contactsSweep=setInterval(()=>contactsHub.reconcile(),1000);contactsSweep.unref();
 
 /** E3: trần số phòng — đo bằng test/load.ts: 40 phòng 8 thú ≈ 12.8 ms/16.7 ms mỗi tick trên 1 lõi → đặt 40 */
 const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 40;
@@ -389,6 +392,8 @@ wss.on("connection", (ws: WebSocket, req) => {
   const send = (m: S2C) => { const s = jsonOnce(m); later(() => ws.readyState === ws.OPEN && ws.send(s)); };
   const sendBin = (b: Uint8Array) => { if (!jsonOnly) later(() => ws.readyState === ws.OPEN && ws.send(b)); };
   const err = (code: string, msg: string) => send({ t: "error", code, msg });
+  const contactSession:ContactSession={id:()=>id,wallet:()=>wallet,room:()=>{const mm=cur(),player=mm?.players.get(id);return mm&&!spectating&&player&&!player.bot&&player.send===send?mm.code:null;},send};
+  contactsHub.register(contactSession);
   marketWatchers.add(send);
   const creatorDashboard = () => {
     if (!wallet) return err("NEED_WALLET", "Hãy kết nối ví (SIWS) trước");
@@ -414,6 +419,7 @@ wss.on("connection", (ws: WebSocket, req) => {
     let m: C2S;
     try { m = JSON.parse(String(raw)); } catch { return; }
     if (!m || typeof m !== "object") return;
+    if(contactsHub.handle(contactSession,m))return;
     { const f = (m as { fid?: unknown }).fid; if (typeof f === "string" && /^[\w-]{8,64}$/.test(f)) connFid = f; }
     let requested: RoomMode | undefined;
     if (m.t === "create" || m.t === "quick" || m.t === "practice" || m.t === "join") {
@@ -789,6 +795,11 @@ wss.on("connection", (ws: WebSocket, req) => {
         send({ t: "siwsNonce", nonce: siws.nonce, message: siwsMessage("{PUBKEY}", siws.nonce, siws.issuedAt) });
         break;
       }
+      case "siwsLogout": {
+        removeWalletSend(wallet,send);wallet=null;skinRevision++;pendingSkin=undefined;
+        const mm=cur(),me=mm?.players.get(id);if(me){me.wallet=undefined;mm?.broadcastLobby();}
+        contactsHub.identityChanged(contactSession);break;
+      }
       case "siwsVerify": {
         if (!profile.wallet.siws || !siws) return err("FEATURE_RESTRICTED_REGION", "Không khả dụng");
         const token = verifySiws({ ...m, ...siws });
@@ -797,6 +808,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         log(id, profile, `siws ok ${m.pubkey}`);
         if (wallet && wallet !== m.pubkey) removeWalletSend(wallet, send);
         wallet = m.pubkey;
+        contactsHub.identityChanged(contactSession);
         addWalletSend(wallet, send);
         const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
         if (fid) connFid = fid;
@@ -835,6 +847,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         log(id, profile, `siws resume ${pubkey}`);
         if (wallet && wallet !== pubkey) removeWalletSend(wallet, send);
         wallet = pubkey;
+        contactsHub.identityChanged(contactSession);
         addWalletSend(wallet, send);
         const fid = typeof m.fid === "string" && /^[\w-]{8,64}$/.test(m.fid) ? m.fid : connFid;
         if (fid) connFid = fid;
@@ -1312,6 +1325,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   };
 
   const leave = (resumable = false) => {
+    contactsHub.leaveVoice(contactSession);
     const mm = cur();
     if (!mm) return;
     // kết nối cũ đóng muộn sau khi người chơi đã vào lại bằng kết nối mới → không được gỡ nhân vật
@@ -1328,6 +1342,7 @@ wss.on("connection", (ws: WebSocket, req) => {
   };
 
   ws.on("close", () => {
+    contactsHub.unregister(contactSession);
     clearInterval(rate);
     clearInterval(hb);
     marketWatchers.delete(send);

@@ -1,0 +1,15 @@
+✔ B UI literal keys and canonical map names/tags have four nonempty translations (1.9023ms)
+✔ only SIWS wallets change friendships; voice relays only between consenting current room members (3.8208ms)
+Signed-wallet request/consent/presence/logout + room voice relay/leave: PASS
+✔ apps\server\test\contacts-ws.test.ts (6392.4549ms)
+✔ friendship requires recipient consent, is mutual and cannot be forged with invalid wallets (2.3395ms)
+✔ cancel while permission is pending stops a late microphone stream without joining voice (0.6784ms)
+✔ outside a room or denied permission never starts signaling (0.2084ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7270.0008

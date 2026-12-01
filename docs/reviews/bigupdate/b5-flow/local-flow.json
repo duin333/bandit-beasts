@@ -1,4 +1,6 @@
 {
+  "map": "cam_ranh_sub",
+  "oneWayDelayMs": 0,
   "locker": {
     "favorite": true,
     "pinned": "bear",
@@ -11,6 +13,13 @@
     },
     "centered": true
   },
+  "wizardNavigation": {
+    "preserved": [
+      "cam_ranh_sub"
+    ],
+    "cancelled": true
+  },
+  "findLobby": true,
   "nonHostRuleChangeRejected": true,
   "formats": [
     {
@@ -34,7 +43,7 @@
   ],
   "modeSwitchResetsReady": true,
   "lineup": {
-    "deadline": 1796129434135,
+    "deadline": 1796131545423,
     "countdown": 10,
     "players": 2,
     "skin": "neon"
@@ -51,10 +60,15 @@
     },
     "favorite": true
   },
+  "mechanicTransforms": {
+    "checked": 30,
+    "maxError": 0
+  },
   "resumed": {
-    "id": "706fdc5e",
+    "id": "b2368bf2",
     "map": "cam_ranh_sub",
     "round": 1,
     "players": 8
-  }
+  },
+  "status": "passed"
 }

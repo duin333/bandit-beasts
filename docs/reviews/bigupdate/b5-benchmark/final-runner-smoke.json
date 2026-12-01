@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-01T15:59:19.700Z",
+  "status": "target_not_met",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "medium",
+  "graphicsPreset": {
+    "renderScale": 1,
+    "shadowQ": "low",
+    "water": "standard",
+    "bloom": false,
+    "grading": true,
+    "rim": true,
+    "outline": true,
+    "particles": 1,
+    "ambient": true,
+    "viewDist": 1
+  },
+  "preferDiscrete": false,
+  "worstCase": true,
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 5,
+  "warmupSeconds": 10,
+  "results": [
+    {
+      "map": "my_dinh_arena",
+      "night": false,
+      "gameMode": "team_score",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "my_dinh_arena",
+        "host": "7792b691",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] SLXLL4 tick avg 0.98ms worst 9.98ms n=300",
+        "[perf] SLXLL4 tick avg 1.12ms worst 3.82ms n=301",
+        "[perf] SLXLL4 tick avg 1.31ms worst 4.58ms n=301",
+        "[perf] SLXLL4 tick avg 1.61ms worst 6.06ms n=300"
+      ],
+      "sampleSeconds": 5,
+      "fps": 43.216422240374065,
+      "medianMs": 23.099999994039536,
+      "p95ms": 25.5,
+      "p99ms": 26.5,
+      "maxMs": 27.200000002980232,
+      "slowFramesOver33ms": 0,
+      "frames": 216,
+      "drawCallsMax": 104,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 371,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 98 · tri 603k · PR 1.00 · CPU 0.6ms (vẽ 4.0) · GPU 18.4ms · geo 80 tex 42",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "scope": "Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee. Deliberate load fixture: all 8 server actors equip skins and the densest VFX per slot; target/round duration extended and eliminated actors respawned before snapshots to retain 8 visible beasts. Not competitive gameplay acceptance.",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "selectedMaps": [
+    "my_dinh_arena"
+  ],
+  "current": {
+    "map": "my_dinh_arena",
+    "night": false
+  },
+  "phase": "sampling",
+  "gameplayWindowComplete": true,
+  "loadFixtureObserved": true,
+  "averageTargetMet": false,
+  "pacingWindowPassed": false,
+  "hasFrameSpikes": false,
+  "evaluation": "Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps."
+}

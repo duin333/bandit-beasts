@@ -1,0 +1,1589 @@
+{
+  "date": "2026-12-01T16:01:00.173Z",
+  "status": "target_not_met",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "medium",
+  "graphicsPreset": {
+    "renderScale": 1,
+    "shadowQ": "low",
+    "water": "standard",
+    "bloom": false,
+    "grading": true,
+    "rim": true,
+    "outline": true,
+    "particles": 1,
+    "ambient": true,
+    "viewDist": 1
+  },
+  "preferDiscrete": false,
+  "worstCase": true,
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 60,
+  "warmupSeconds": 10,
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "cam_ranh_sub",
+        "host": "fa24b638",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] 6E6AFF tick avg 1.10ms worst 21.19ms n=300",
+        "[perf] 6E6AFF tick avg 1.09ms worst 4.27ms n=300",
+        "[perf] 6E6AFF tick avg 1.63ms worst 16.02ms n=301",
+        "[perf] 6E6AFF tick avg 1.35ms worst 5.09ms n=301",
+        "[perf] 6E6AFF tick avg 1.40ms worst 5.87ms n=300",
+        "[perf] 6E6AFF tick avg 1.49ms worst 3.86ms n=300",
+        "[perf] 6E6AFF tick avg 1.21ms worst 2.95ms n=300",
+        "[perf] 6E6AFF tick avg 1.39ms worst 3.38ms n=301",
+        "[perf] 6E6AFF tick avg 1.39ms worst 4.35ms n=301",
+        "[perf] 6E6AFF tick avg 1.34ms worst 3.14ms n=300",
+        "[perf] 6E6AFF tick avg 1.16ms worst 3.46ms n=301",
+        "[perf] 6E6AFF tick avg 1.37ms worst 3.42ms n=300",
+        "[perf] 6E6AFF tick avg 1.51ms worst 4.25ms n=301",
+        "[perf] 6E6AFF tick avg 1.66ms worst 3.60ms n=300",
+        "[perf] 6E6AFF tick avg 1.49ms worst 3.79ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 46.947887345067144,
+      "medianMs": 21.299999997019768,
+      "p95ms": 24.099999994039536,
+      "p99ms": 26.80000001192093,
+      "maxMs": 75.6000000089407,
+      "slowFramesOver33ms": 2,
+      "frames": 2817,
+      "drawCallsMax": 109,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 312,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 96 · tri 395k · PR 1.00 · CPU 0.6ms (vẽ 4.0) · GPU 15.9ms · geo 77 tex 38",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "ha_long_bay",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "ha_long_bay",
+        "host": "77c0e763",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] ZCSKTS tick avg 0.93ms worst 15.53ms n=300",
+        "[perf] ZCSKTS tick avg 0.95ms worst 12.97ms n=300",
+        "[perf] ZCSKTS tick avg 1.20ms worst 4.52ms n=301",
+        "[perf] ZCSKTS tick avg 1.54ms worst 5.89ms n=300",
+        "[perf] ZCSKTS tick avg 1.54ms worst 4.98ms n=301",
+        "[perf] ZCSKTS tick avg 1.47ms worst 4.46ms n=301",
+        "[perf] ZCSKTS tick avg 1.49ms worst 3.73ms n=300",
+        "[perf] ZCSKTS tick avg 1.54ms worst 3.67ms n=301",
+        "[perf] ZCSKTS tick avg 1.68ms worst 3.86ms n=301",
+        "[perf] ZCSKTS tick avg 1.08ms worst 3.92ms n=300",
+        "[perf] ZCSKTS tick avg 0.99ms worst 8.88ms n=301",
+        "[perf] ZCSKTS tick avg 1.02ms worst 3.29ms n=301",
+        "[perf] ZCSKTS tick avg 1.71ms worst 11.85ms n=301",
+        "[perf] ZCSKTS tick avg 1.37ms worst 3.64ms n=301",
+        "[perf] ZCSKTS tick avg 1.42ms worst 7.73ms n=300",
+        "[perf] ZCSKTS tick avg 1.36ms worst 3.58ms n=300"
+      ],
+      "sampleSeconds": 60,
+      "fps": 48.28285050482109,
+      "medianMs": 20.69999998807907,
+      "p95ms": 23.299999997019768,
+      "p99ms": 25.700000002980232,
+      "maxMs": 294.1000000089407,
+      "slowFramesOver33ms": 4,
+      "frames": 2897,
+      "drawCallsMax": 115,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 325,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 90 · tri 394k · PR 1.00 · CPU 0.9ms (vẽ 3.9) · GPU 15.2ms · geo 89 tex 41",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "golden_bridge",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "golden_bridge",
+        "host": "e4da21f3",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] 2KREUB tick avg 1.16ms worst 11.40ms n=300",
+        "[perf] 2KREUB tick avg 2.06ms worst 70.90ms n=300",
+        "[perf] 2KREUB tick avg 1.88ms worst 11.37ms n=300",
+        "[perf] 2KREUB tick avg 1.82ms worst 5.47ms n=301",
+        "[perf] 2KREUB tick avg 1.38ms worst 4.35ms n=300",
+        "[perf] 2KREUB tick avg 1.40ms worst 8.71ms n=301",
+        "[perf] 2KREUB tick avg 1.32ms worst 3.74ms n=301",
+        "[perf] 2KREUB tick avg 1.40ms worst 3.13ms n=300",
+        "[perf] 2KREUB tick avg 1.41ms worst 3.24ms n=301",
+        "[perf] 2KREUB tick avg 1.44ms worst 18.92ms n=300",
+        "[perf] 2KREUB tick avg 1.38ms worst 4.02ms n=301",
+        "[perf] 2KREUB tick avg 1.41ms worst 3.68ms n=301",
+        "[perf] 2KREUB tick avg 1.42ms worst 3.06ms n=300",
+        "[perf] 2KREUB tick avg 1.37ms worst 3.36ms n=300",
+        "[perf] 2KREUB tick avg 1.45ms worst 3.74ms n=301",
+        "[perf] 2KREUB tick avg 1.46ms worst 4.39ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 43.377549660045325,
+      "medianMs": 23.099999994039536,
+      "p95ms": 25.299999997019768,
+      "p99ms": 26.600000008940697,
+      "maxMs": 99,
+      "slowFramesOver33ms": 4,
+      "frames": 2603,
+      "drawCallsMax": 107,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 463,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 88 · tri 379k · PR 1.00 · CPU 0.8ms (vẽ 3.9) · GPU 17.9ms · geo 88 tex 38",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "fansipan_peak",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "fansipan_peak",
+        "host": "37d635f4",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] HNBUPF tick avg 0.86ms worst 7.00ms n=300",
+        "[perf] HNBUPF tick avg 0.89ms worst 2.84ms n=301",
+        "[perf] HNBUPF tick avg 1.02ms worst 4.28ms n=301",
+        "[perf] HNBUPF tick avg 1.39ms worst 3.89ms n=300",
+        "[perf] HNBUPF tick avg 1.36ms worst 3.73ms n=300",
+        "[perf] HNBUPF tick avg 1.29ms worst 3.14ms n=301",
+        "[perf] HNBUPF tick avg 1.24ms worst 3.92ms n=300",
+        "[perf] HNBUPF tick avg 1.26ms worst 3.57ms n=301",
+        "[perf] HNBUPF tick avg 1.17ms worst 2.80ms n=301",
+        "[perf] HNBUPF tick avg 1.25ms worst 3.25ms n=300",
+        "[perf] HNBUPF tick avg 0.99ms worst 2.70ms n=301",
+        "[perf] HNBUPF tick avg 1.07ms worst 2.80ms n=300",
+        "[perf] HNBUPF tick avg 1.17ms worst 2.86ms n=301",
+        "[perf] HNBUPF tick avg 1.14ms worst 3.36ms n=301",
+        "[perf] HNBUPF tick avg 1.24ms worst 3.17ms n=301",
+        "[perf] HNBUPF tick avg 1.37ms worst 16.24ms n=300"
+      ],
+      "sampleSeconds": 60,
+      "fps": 45.58675233975882,
+      "medianMs": 22,
+      "p95ms": 24.599999994039536,
+      "p99ms": 27.399999991059303,
+      "maxMs": 84.09999999403954,
+      "slowFramesOver33ms": 9,
+      "frames": 2735,
+      "drawCallsMax": 106,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 344,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 104 · tri 429k · PR 1.00 · CPU 0.8ms (vẽ 3.5) · GPU 16.4ms · geo 86 tex 40",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "cai_rang_market",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "cai_rang_market",
+        "host": "acc59274",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] 95G6CR tick avg 0.99ms worst 8.97ms n=300",
+        "[perf] 95G6CR tick avg 0.95ms worst 6.28ms n=300",
+        "[perf] 95G6CR tick avg 1.20ms worst 5.44ms n=300",
+        "[perf] 95G6CR tick avg 1.53ms worst 10.04ms n=301",
+        "[perf] 95G6CR tick avg 1.59ms worst 8.12ms n=301",
+        "[perf] 95G6CR tick avg 1.40ms worst 5.96ms n=300",
+        "[perf] 95G6CR tick avg 1.44ms worst 7.68ms n=302",
+        "[perf] 95G6CR tick avg 1.59ms worst 8.30ms n=300",
+        "[perf] 95G6CR tick avg 1.16ms worst 5.82ms n=300",
+        "[perf] 95G6CR tick avg 1.68ms worst 6.42ms n=301",
+        "[perf] 95G6CR tick avg 1.63ms worst 12.84ms n=300",
+        "[perf] 95G6CR tick avg 1.48ms worst 6.45ms n=301",
+        "[perf] 95G6CR tick avg 1.36ms worst 6.85ms n=301",
+        "[perf] 95G6CR tick avg 1.60ms worst 19.82ms n=300",
+        "[perf] 95G6CR tick avg 1.47ms worst 7.88ms n=301",
+        "[perf] 95G6CR tick avg 1.30ms worst 5.45ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 45.60106402483178,
+      "medianMs": 22,
+      "p95ms": 24.400000005960464,
+      "p99ms": 26.299999997019768,
+      "maxMs": 89,
+      "slowFramesOver33ms": 7,
+      "frames": 2736,
+      "drawCallsMax": 106,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 352,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 103 · tri 474k · PR 1.00 · CPU 0.5ms (vẽ 3.3) · GPU 16.7ms · geo 98 tex 42",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "hoi_an_lantern",
+      "night": false,
+      "gameMode": "last_stand",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "hoi_an_lantern",
+        "host": "a31ce914",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "tiger",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "raccoon",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "lion",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "moose",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "hippo",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "squirrel",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] NBWEZD tick avg 0.78ms worst 4.86ms n=300",
+        "[perf] NBWEZD tick avg 0.86ms worst 2.42ms n=301",
+        "[perf] NBWEZD tick avg 1.21ms worst 3.93ms n=301",
+        "[perf] NBWEZD tick avg 1.39ms worst 4.85ms n=300",
+        "[perf] NBWEZD tick avg 1.29ms worst 3.25ms n=300",
+        "[perf] NBWEZD tick avg 1.29ms worst 3.13ms n=302",
+        "[perf] NBWEZD tick avg 1.21ms worst 3.45ms n=300",
+        "[perf] NBWEZD tick avg 1.26ms worst 3.25ms n=301",
+        "[perf] NBWEZD tick avg 1.27ms worst 4.56ms n=300",
+        "[perf] NBWEZD tick avg 1.33ms worst 3.61ms n=301",
+        "[perf] NBWEZD tick avg 1.24ms worst 3.28ms n=301",
+        "[perf] NBWEZD tick avg 1.33ms worst 4.38ms n=300",
+        "[perf] NBWEZD tick avg 1.33ms worst 3.68ms n=301",
+        "[perf] NBWEZD tick avg 1.23ms worst 2.98ms n=301",
+        "[perf] NBWEZD tick avg 1.31ms worst 3.41ms n=300",
+        "[perf] NBWEZD tick avg 1.32ms worst 4.84ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 44.20125236881931,
+      "medianMs": 22.400000005960464,
+      "p95ms": 24.700000002980232,
+      "p99ms": 27,
+      "maxMs": 957.2000000029802,
+      "slowFramesOver33ms": 7,
+      "frames": 2652,
+      "drawCallsMax": 108,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 476,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 107 · tri 439k · PR 1.00 · CPU 0.7ms (vẽ 3.9) · GPU 17.0ms · geo 94 tex 40",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "my_dinh_arena",
+      "night": false,
+      "gameMode": "team_score",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "my_dinh_arena",
+        "host": "3ca78b15",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] 2FKJ8V tick avg 0.78ms worst 15.57ms n=300",
+        "[perf] 2FKJ8V tick avg 0.91ms worst 4.02ms n=300",
+        "[perf] 2FKJ8V tick avg 1.45ms worst 6.07ms n=301",
+        "[perf] 2FKJ8V tick avg 1.45ms worst 4.46ms n=300",
+        "[perf] 2FKJ8V tick avg 1.42ms worst 6.29ms n=300",
+        "[perf] 2FKJ8V tick avg 1.32ms worst 3.53ms n=301",
+        "[perf] 2FKJ8V tick avg 1.41ms worst 3.92ms n=300",
+        "[perf] 2FKJ8V tick avg 1.31ms worst 4.22ms n=301",
+        "[perf] 2FKJ8V tick avg 1.65ms worst 5.33ms n=301",
+        "[perf] 2FKJ8V tick avg 1.47ms worst 3.35ms n=300",
+        "[perf] 2FKJ8V tick avg 1.39ms worst 6.82ms n=301",
+        "[perf] 2FKJ8V tick avg 1.38ms worst 3.29ms n=300",
+        "[perf] 2FKJ8V tick avg 1.27ms worst 3.15ms n=301",
+        "[perf] 2FKJ8V tick avg 1.17ms worst 3.11ms n=300",
+        "[perf] 2FKJ8V tick avg 1.38ms worst 3.62ms n=301",
+        "[perf] 2FKJ8V tick avg 1.29ms worst 3.92ms n=300"
+      ],
+      "sampleSeconds": 60,
+      "fps": 40.70628656358487,
+      "medianMs": 24.600000008940697,
+      "p95ms": 26.900000005960464,
+      "p99ms": 28,
+      "maxMs": 66,
+      "slowFramesOver33ms": 3,
+      "frames": 2443,
+      "drawCallsMax": 125,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 380,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 101 · tri 619k · PR 1.00 · CPU 0.8ms (vẽ 4.6) · GPU 18.6ms · geo 96 tex 42",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "hanoi_station",
+      "night": false,
+      "gameMode": "team_score",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "hanoi_station",
+        "host": "d68a8bf7",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] EZ9MCH tick avg 0.89ms worst 6.03ms n=300",
+        "[perf] EZ9MCH tick avg 0.84ms worst 2.91ms n=300",
+        "[perf] EZ9MCH tick avg 1.11ms worst 4.26ms n=301",
+        "[perf] EZ9MCH tick avg 1.48ms worst 4.91ms n=300",
+        "[perf] EZ9MCH tick avg 0.79ms worst 2.90ms n=301",
+        "[perf] EZ9MCH tick avg 1.49ms worst 3.46ms n=301",
+        "[perf] EZ9MCH tick avg 1.55ms worst 3.64ms n=301",
+        "[perf] EZ9MCH tick avg 1.56ms worst 25.91ms n=301",
+        "[perf] EZ9MCH tick avg 1.55ms worst 4.35ms n=301",
+        "[perf] EZ9MCH tick avg 1.57ms worst 3.88ms n=300",
+        "[perf] EZ9MCH tick avg 1.20ms worst 7.97ms n=301",
+        "[perf] EZ9MCH tick avg 1.40ms worst 3.89ms n=300",
+        "[perf] EZ9MCH tick avg 1.42ms worst 4.15ms n=300",
+        "[perf] EZ9MCH tick avg 1.37ms worst 3.98ms n=301",
+        "[perf] EZ9MCH tick avg 1.50ms worst 4.07ms n=301",
+        "[perf] EZ9MCH tick avg 1.44ms worst 3.57ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 36.817832564692395,
+      "medianMs": 27.30000001192093,
+      "p95ms": 29.69999998807907,
+      "p99ms": 30.700000002980232,
+      "maxMs": 57,
+      "slowFramesOver33ms": 2,
+      "frames": 2209,
+      "drawCallsMax": 112,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 385,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 107 · tri 788k · PR 1.00 · CPU 0.5ms (vẽ 3.3) · GPU 21.5ms · geo 80 tex 40",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "ben_thanh_hall",
+      "night": false,
+      "gameMode": "heist_rush",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "ben_thanh_hall",
+        "host": "5e80ac4b",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] AMWS3J tick avg 0.75ms worst 3.75ms n=300",
+        "[perf] AMWS3J tick avg 0.75ms worst 8.39ms n=301",
+        "[perf] AMWS3J tick avg 1.03ms worst 26.51ms n=300",
+        "[perf] AMWS3J tick avg 1.28ms worst 3.55ms n=301",
+        "[perf] AMWS3J tick avg 1.37ms worst 7.25ms n=301",
+        "[perf] AMWS3J tick avg 1.40ms worst 3.57ms n=300",
+        "[perf] AMWS3J tick avg 1.27ms worst 3.09ms n=301",
+        "[perf] AMWS3J tick avg 1.30ms worst 4.47ms n=301",
+        "[perf] AMWS3J tick avg 1.31ms worst 4.05ms n=300",
+        "[perf] AMWS3J tick avg 1.42ms worst 3.51ms n=301",
+        "[perf] AMWS3J tick avg 0.87ms worst 2.95ms n=300",
+        "[perf] AMWS3J tick avg 1.21ms worst 3.14ms n=301",
+        "[perf] AMWS3J tick avg 1.13ms worst 5.02ms n=301",
+        "[perf] AMWS3J tick avg 1.23ms worst 3.25ms n=300",
+        "[perf] AMWS3J tick avg 1.26ms worst 3.05ms n=300",
+        "[perf] AMWS3J tick avg 1.06ms worst 2.96ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 41.39972400183588,
+      "medianMs": 24.200000002980232,
+      "p95ms": 26.700000002980232,
+      "p99ms": 28.30000001192093,
+      "maxMs": 46.1000000089407,
+      "slowFramesOver33ms": 4,
+      "frames": 2484,
+      "drawCallsMax": 109,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 396,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 100 · tri 714k · PR 1.00 · CPU 0.6ms (vẽ 3.5) · GPU 18.6ms · geo 94 tex 41",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "hue_citadel",
+      "night": false,
+      "gameMode": "team_score",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "hue_citadel",
+        "host": "ceb18925",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] VNS73U tick avg 0.64ms worst 2.06ms n=300",
+        "[perf] VNS73U tick avg 0.71ms worst 3.00ms n=301",
+        "[perf] VNS73U tick avg 1.04ms worst 6.20ms n=300",
+        "[perf] VNS73U tick avg 1.44ms worst 3.13ms n=300",
+        "[perf] VNS73U tick avg 1.39ms worst 3.75ms n=301",
+        "[perf] VNS73U tick avg 1.44ms worst 3.38ms n=301",
+        "[perf] VNS73U tick avg 1.40ms worst 3.51ms n=301",
+        "[perf] VNS73U tick avg 1.40ms worst 3.45ms n=301",
+        "[perf] VNS73U tick avg 1.51ms worst 5.98ms n=300",
+        "[perf] VNS73U tick avg 1.21ms worst 7.06ms n=300",
+        "[perf] VNS73U tick avg 1.30ms worst 3.59ms n=301",
+        "[perf] VNS73U tick avg 1.32ms worst 3.17ms n=301",
+        "[perf] VNS73U tick avg 1.38ms worst 3.24ms n=301",
+        "[perf] VNS73U tick avg 1.38ms worst 3.75ms n=301",
+        "[perf] VNS73U tick avg 1.39ms worst 3.32ms n=301",
+        "[perf] VNS73U tick avg 1.35ms worst 3.96ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 36.7314355424915,
+      "medianMs": 27.299999997019768,
+      "p95ms": 29.5,
+      "p99ms": 30.899999991059303,
+      "maxMs": 39.20000000298023,
+      "slowFramesOver33ms": 2,
+      "frames": 2204,
+      "drawCallsMax": 102,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 355,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 92 · tri 981k · PR 1.00 · CPU 0.7ms (vẽ 3.1) · GPU 21.6ms · geo 90 tex 42",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "landmark_81",
+      "night": false,
+      "gameMode": "heist_rush",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "landmark_81",
+        "host": "715bf090",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] 8BB9E5 tick avg 0.74ms worst 7.38ms n=300",
+        "[perf] 8BB9E5 tick avg 0.83ms worst 3.95ms n=300",
+        "[perf] 8BB9E5 tick avg 1.17ms worst 22.79ms n=302",
+        "[perf] 8BB9E5 tick avg 1.13ms worst 3.85ms n=300",
+        "[perf] 8BB9E5 tick avg 1.41ms worst 4.47ms n=301",
+        "[perf] 8BB9E5 tick avg 0.96ms worst 7.47ms n=300",
+        "[perf] 8BB9E5 tick avg 1.16ms worst 3.41ms n=301",
+        "[perf] 8BB9E5 tick avg 1.35ms worst 3.29ms n=300",
+        "[perf] 8BB9E5 tick avg 1.49ms worst 3.92ms n=301",
+        "[perf] 8BB9E5 tick avg 1.27ms worst 4.86ms n=300",
+        "[perf] 8BB9E5 tick avg 1.33ms worst 3.50ms n=301",
+        "[perf] 8BB9E5 tick avg 1.39ms worst 3.35ms n=300",
+        "[perf] 8BB9E5 tick avg 1.29ms worst 3.56ms n=301",
+        "[perf] 8BB9E5 tick avg 1.37ms worst 4.22ms n=301",
+        "[perf] 8BB9E5 tick avg 1.36ms worst 2.99ms n=300",
+        "[perf] 8BB9E5 tick avg 1.15ms worst 3.22ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 43.34335401904826,
+      "medianMs": 23,
+      "p95ms": 26.900000005960464,
+      "p99ms": 29.5,
+      "maxMs": 89.69999998807907,
+      "slowFramesOver33ms": 8,
+      "frames": 2601,
+      "drawCallsMax": 124,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 367,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 122 · tri 445k · PR 1.00 · CPU 0.8ms (vẽ 3.9) · GPU 16.8ms · geo 102 tex 43",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "map": "ben_tre_factory",
+      "night": false,
+      "gameMode": "team_score",
+      "fixture": {
+        "state": "playing",
+        "round": 1,
+        "map": "ben_tre_factory",
+        "host": "ada68368",
+        "loadout": [
+          {
+            "animal": "bear",
+            "skin": "sakura",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "pig",
+            "skin": "neon",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "panda",
+            "skin": "galaxy",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "sheep",
+            "skin": "ice",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "bulldog",
+            "skin": "lava",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "monkey",
+            "skin": "jungle",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "koala",
+            "skin": "sunset",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          },
+          {
+            "animal": "horse",
+            "skin": "ocean",
+            "fxSlots": {
+              "body_hand": "void_rift",
+              "footprint": "rainbow",
+              "head": "aura"
+            }
+          }
+        ]
+      },
+      "tickLogs": [
+        "[perf] GSTDEN tick avg 0.67ms worst 14.20ms n=300",
+        "[perf] GSTDEN tick avg 0.70ms worst 2.99ms n=300",
+        "[perf] GSTDEN tick avg 0.97ms worst 3.10ms n=301",
+        "[perf] GSTDEN tick avg 1.24ms worst 3.41ms n=300",
+        "[perf] GSTDEN tick avg 0.93ms worst 3.30ms n=301",
+        "[perf] GSTDEN tick avg 1.20ms worst 3.23ms n=301",
+        "[perf] GSTDEN tick avg 1.34ms worst 3.33ms n=300",
+        "[perf] GSTDEN tick avg 1.31ms worst 3.53ms n=301",
+        "[perf] GSTDEN tick avg 1.19ms worst 3.03ms n=300",
+        "[perf] GSTDEN tick avg 1.23ms worst 3.79ms n=301",
+        "[perf] GSTDEN tick avg 1.21ms worst 2.80ms n=300",
+        "[perf] GSTDEN tick avg 1.01ms worst 3.57ms n=301",
+        "[perf] GSTDEN tick avg 1.19ms worst 3.03ms n=301",
+        "[perf] GSTDEN tick avg 1.30ms worst 3.97ms n=300",
+        "[perf] GSTDEN tick avg 1.35ms worst 3.63ms n=301",
+        "[perf] GSTDEN tick avg 1.30ms worst 4.22ms n=301"
+      ],
+      "sampleSeconds": 60,
+      "fps": 39.6731505580195,
+      "medianMs": 25.299999997019768,
+      "p95ms": 27.900000005960464,
+      "p99ms": 29.099999994039536,
+      "maxMs": 78.70000000298023,
+      "slowFramesOver33ms": 5,
+      "frames": 2381,
+      "drawCallsMax": 120,
+      "pixelRatioMin": 1,
+      "players": 8,
+      "minVisiblePlayers": 8,
+      "maxVisiblePlayers": 8,
+      "maxParticles": 365,
+      "shellLayers": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "play"
+      ],
+      "stats": "calls 119 · tri 624k · PR 1.00 · CPU 0.7ms (vẽ 4.2) · GPU 19.3ms · geo 119 tex 50",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "scope": "Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee. Deliberate load fixture: all 8 server actors equip skins and the densest VFX per slot; target/round duration extended and eliminated actors respawned before snapshots to retain 8 visible beasts. Not competitive gameplay acceptance.",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "selectedMaps": [
+    "cam_ranh_sub",
+    "ha_long_bay",
+    "golden_bridge",
+    "fansipan_peak",
+    "cai_rang_market",
+    "hoi_an_lantern",
+    "my_dinh_arena",
+    "hanoi_station",
+    "ben_thanh_hall",
+    "hue_citadel",
+    "landmark_81",
+    "ben_tre_factory"
+  ],
+  "current": {
+    "map": "ben_tre_factory",
+    "night": false
+  },
+  "phase": "sampling",
+  "gameplayWindowComplete": true,
+  "loadFixtureObserved": true,
+  "averageTargetMet": false,
+  "pacingWindowPassed": false,
+  "hasFrameSpikes": true,
+  "evaluation": "Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps."
+}

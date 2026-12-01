@@ -20,7 +20,7 @@ dist/editor.html                                   15.91 kB │ gzip:     4.29 k
 dist/index.html                                    25.67 kB │ gzip:     5.94 kB
 dist/assets/kenney-surfaces-WoFVHo-k.css            1.31 kB │ gzip:     0.52 kB
 dist/assets/remote-B83e2QpT.css                     1.89 kB │ gzip:     0.87 kB
-dist/assets/main-BI_Vdzu-.css                       4.13 kB │ gzip:     1.47 kB
+dist/assets/main-C4H7l9qE.css                       4.58 kB │ gzip:     1.56 kB
 dist/assets/ProfileScreen-hNpoUwkl.css              5.06 kB │ gzip:     1.44 kB
 dist/assets/ui-f9UGqlaX.css                         8.00 kB │ gzip:     2.10 kB
 dist/assets/index-gPL0QBy0.css                    207.85 kB │ gzip:    33.44 kB
@@ -43,11 +43,6 @@ dist/assets/bbmarket-CU5aPiCH.js                    4.60 kB │ gzip:     1.77 k
 dist/assets/viewer-DOgS9G-x.js                      5.82 kB │ gzip:     2.91 kB
 dist/assets/remote-C3jds4l5.js                      7.70 kB │ gzip:     3.50 kB
 dist/assets/index-FptUkrED.js                       8.22 kB │ gzip:     3.37 kB
-
-(!) Some chunks are larger than 1500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 dist/assets/wallet-76J5MjEP.js                     16.10 kB │ gzip:     4.98 kB
 dist/assets/menueditor-BYx0lljK.js                 22.45 kB │ gzip:     8.10 kB
 dist/assets/editor-D2RSWIA1.js                     25.50 kB │ gzip:    10.12 kB
@@ -57,7 +52,12 @@ dist/assets/chaos-visuals-L3xdwPW9.js             104.76 kB │ gzip:    36.91 k
 dist/assets/ProfileScreen-B3Jw88rv.js             202.73 kB │ gzip:    40.97 kB
 dist/assets/solana-DVePcYq_.js                    336.03 kB │ gzip:    98.55 kB
 dist/assets/loot-CpfCT0ll.js                      388.80 kB │ gzip:   154.68 kB
-dist/assets/main-cQ_4blmr.js                      403.07 kB │ gzip:   147.77 kB
+dist/assets/main-CQvJ7Ws9.js                      403.11 kB │ gzip:   147.79 kB
 dist/assets/three-lMJZmxaH.js                     688.22 kB │ gzip:   175.66 kB
 dist/assets/rapier-Dr7-2af2.js                  4,336.69 kB │ gzip: 1,645.15 kB
-✓ built in 8.93s
+
+(!) Some chunks are larger than 1500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.72s

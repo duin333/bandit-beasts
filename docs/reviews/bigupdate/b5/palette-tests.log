@@ -1,0 +1,16 @@
+✔ FFA rewards only winnerId even when a loser shares its physical team (0.543ms)
+✔ result labels follow server mode slots, independently of snapshot player order (0.139ms)
+✔ one moving batch preserves each independently animated/skinned/rigid world vertex (13.2227ms)
+✔ break-panel roots keep authoritative visibility while their batch collapses hidden geometry (1.2045ms)
+✔ rigid nonuniform scales preserve inverse-transpose surface normals (4.8434ms)
+✔ palette batching preserves transformed colors and cache-owned sources (3.7571ms)
+✔ textured, transparent, emissive intensity and custom shaders remain distinct (0.667ms)
+✔ rigged palette merge preserves bone transforms and per-vertex skinning (3.7037ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.3673

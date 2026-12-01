@@ -1,0 +1,509 @@
+
+> test
+> npm test -w @bb/server
+
+
+> @bb/server@0.1.0 test
+> node test/run-all.mjs
+
+✅ unit tests OK (StatStack, quadratic, verify tx, SIWS)
+ticks=31573 (526s sim), avg tick 0.190 ms
+banks: [ 0, 2, 3, 2 ] winner: 2 telemetry: 7 [ 0, 2, 3, 2 ] 0
+augVotes: 7 augResults: [
+  [ ',,,', 'MP04' ],
+  [ 'DM10,DM04,DM10,DM10', null ],
+  [ 'GD08,GD06,GD08,GD06', null ],
+  [ 'DM08,DM05,DM08,DM08', null ],
+  [ 'DM07,DM01,DM07,DM09', null ],
+  [ 'GD04,GD01,GD01,GD04', null ],
+  [ 'GD15,GD13,GD15,GD05', null ]
+]
+events: [] snapshots: 10525
+stats: {
+  selfFalls: 0,
+  steals: 0,
+  dazes: 338,
+  deposits: 7,
+  ringOuts: 0,
+  punches: 1460,
+  grabs: 0,
+  throws: 0,
+  headHits: 22,
+  legHits: 69
+}
+steal toasts: 0 | sample: [
+  '⚖️ Hòa phiếu Lõi Bản Đồ → chọn "Đêm Săn Kho"',
+  '📦 Máy bay đang thả Kho Báu! Chạy tới điểm rơi!',
+  '🎁 Bot 2 (đội Xanh) đã ôm Kho Báu!',
+  '🎁 Bot 2 (đội Xanh) đã ôm Kho Báu!',
+  '🚨 Đội Xanh đang bán Kho Báu — 3s! Phá đi!',
+  '💰 Đội Xanh đã bán Kho Báu! (1/3)'
+]
+✅ smoke test OK
+codec: JSON 513.8 kbps → nhị phân 102.4 kbps (20%) cho trận Duo 8 người
+✅ codec OK
+50 lõi: {
+  hazards: [ 'crate' ],
+  zone: true,
+  collapsed: true,
+  decoy: true,
+  invis: true,
+  stats: {
+    selfFalls: 0,
+    steals: 1,
+    dazes: 63,
+    deposits: 4,
+    ringOuts: 0,
+    punches: 382,
+    grabs: 0,
+    throws: 0,
+    headHits: 15,
+    legHits: 24
+  }
+}
+✅ stress toàn bộ lõi hiện hành OK
+✅ hình học 11 map OK
+sky_bank 4 phút: {
+  selfFalls: 1,
+  steals: 0,
+  dazes: 77,
+  deposits: 6,
+  ringOuts: 7,
+  punches: 310,
+  grabs: 0,
+  throws: 0,
+  headHits: 5,
+  legHits: 26
+} banks: [ 1, 0, 2, 3 ]
+✅ map sky_bank OK
+✔ smoke (22.7s)
+ping 150ms — lệch so với server: KHÔNG dự đoán avg 1.48m p95 2.15m | CÓ dự đoán avg 0.13m p95 0.37m | rtt đo được 167ms
+✅ client prediction OK
+✔ predict (1.7s)
+✅ thả kho báu: thông báo → chạm đất
+✅ nhặt / không đấm / choáng làm rơi / thả lại
+✅ tự bán: địch đứng gần, đồng đội, nhả E, kho kế tiếp
+✅ cướp két 5s + miễn cướp 60s + trả về khi mất
+✅ chuyền kho báu cho đồng đội
+✅ thắng khi bán đủ 3 kho báu
+✅ rương đứng sai base không bán, đúng base tự bán
+✅ không bán khi đang rơi/lơ lửng
+✔ treasure (3.5s)
+✅ không rào, chạy ra mép rơi được harbor_sunset 4/4 hướng
+✅ không rào, chạy ra mép rơi được sky_bank 4/4 hướng
+✅ không rào, chạy ra mép rơi được pirate_isle 4/4 hướng
+✅ không rào, chạy ra mép rơi được factory 4/4 hướng
+✅ không rào, chạy ra mép rơi được fairy_town 4/4 hướng
+✅ không rào, chạy ra mép rơi được suburb 4/4 hướng
+✅ không rào, chạy ra mép rơi được rail_yard 4/4 hướng
+✅ không rào, chạy ra mép rơi được moon_base 4/4 hướng
+✅ không rào, chạy ra mép rơi được wild_forest 4/4 hướng
+✅ không rào, chạy ra mép rơi được toy_room 4/4 hướng
+✅ không rào, chạy ra mép rơi được foam_range 4/4 hướng
+✔ fence (3.7s)
+✅ H3: WebSocket tạo phòng, vào trận và nhận snapshot Hội An ở cả ba mode
+✅ public/private, mật khẩu, LAN theo IP, khoá sau 5 lần sai
+✅ setRoom/ready/pickAnimal/setTeam/kick/chuyển host
+✅ tái đấu giữ map, người và chủ phòng
+✅ 4v4: đủ tám chỗ, đổi đội hình, hai két và điểm thả trên 11 map
+✔ rooms (15.0s)
+✅ paystore: nonce server cấp, chống phát lại, release
+✔ paystore (0.5s)
+✅ input latch: nhảy/đấm ngắn không bị mất, giữ phím không lặp
+✔ input (2.1s)
+✅ resume: giữ chỗ, vào lại, hết hạn, rời chủ động
+✔ resume (1.3s)
+✅ lưới không gian khớp tuyến tính (16500 bước, mọi map) · lưới 23ms vs tuyến tính 96ms
+✔ grid (0.4s)
+✅ cosstore: quyền sở hữu theo ví
+✔ cosstore (0.5s)
+✅ profstore: tiến trình theo ví
+✔ profstore (0.4s)
+✅ i18n: 167 chuỗi server (24 có tham số) đều có bản dịch
+✔ i18n-coverage (0.3s)
+✅ social: ping + quick chat
+✔ social (1.4s)
+✅ rương nguyền: không điểm, nổ choáng quanh két
+✅ rương nặng: chậm / bán lâu / không chuyền, đồng đội cùng khiêng gỡ phạt
+✅ codec: kind rương
+✅ treo thưởng: đánh dấu, thưởng, hồi chiêu, tự gỡ
+✔ treasure-kinds (2.2s)
+✅ bám mép → leo lên
+✅ bám mép: hết giờ / điều kiện
+✅ bám mép: bị kéo rơi, codec
+✅ dự đoán client khớp server khi bám/leo mép
+✅ dự đoán treo: thể lực + tóm người
+✔ ledge (2.1s)
+✅ gậy bóng chày
+✅ chảo đỡ + phản choáng
+✅ bóng nước
+✔ weapons (2.3s)
+✅ thử thách ngày/tuần + album
+✔ challenges (0.4s)
+✅ hiệp 1: loại đội thấp nhất
+✅ hiệp 2: loại tiếp
+✅ hiệp cuối: vô địch + trả người bị loại
+✔ party (2.6s)
+✅ replay: 61 snapshot, 2 điểm nhấn, dọn 48h
+✔ replay (2.2s)
+✅ bản đồ người chơi tạo: kiểm hợp lệ, đối xứng, chạy trong trận, thư viện, A5.1 migration/replay
+✔ custommap (2.4s)
+✅ trình sửa map: bấm bản sao đối xứng về đúng hộp gốc
+✔ fold (0.3s)
+  harbor_sunset: tự rơi 0 / rơi 0 trong 45s
+  sky_bank: tự rơi 0 / rơi 0 trong 45s
+  pirate_isle: tự rơi 0 / rơi 0 trong 45s
+  factory: tự rơi 0 / rơi 0 trong 45s
+  fairy_town: tự rơi 0 / rơi 0 trong 45s
+  suburb: tự rơi 0 / rơi 0 trong 45s
+  rail_yard: tự rơi 0 / rơi 0 trong 45s
+  moon_base: tự rơi 0 / rơi 0 trong 45s
+  wild_forest: tự rơi 0 / rơi 0 trong 45s
+  toy_room: tự rơi 0 / rơi 0 trong 45s
+  foam_range: tự rơi 0 / rơi 0 trong 45s
+✅ bot không tự rơi nhiều: 0 lần tự rơi / 0 lần rơi, trên 11 map × 45s
+✔ bot-edge (5.9s)
+✅ khán giả: snapshot trễ 3s
+✅ cổ vũ: giới hạn tần suất và tối đa 20/trận
+✅ Thanh Hype → sự kiện khán giả (giới hạn 2 lần, cách 90s)
+✅ dự đoán: pari-mutuel, trần 500, một phía/câu, người chơi bị chặn
+✅ dự đoán: một phía → hoàn điểm
+✅ dự đoán: khoá theo giờ, câu 'bán kế tiếp'
+✅ Điểm Fan: +10/phút xem, ngừng khi treo máy
+✔ crowd (5.2s)
+✅ treo thưởng khi rơi map + thu vũ khí + killcam biết người đánh
+✅ Đại tiệc: một trận cho thống kê, trả chủ phòng
+✅ Đại tiệc: hết người thật thì kết thúc sớm
+✔ v4fixes (2.8s)
+server-proc OK (health, maxPayload 1009, shutdown êm)
+✔ server-proc (7.9s)
+quick OK: ghép phòng, bot lấp chỗ, vào trận 4873ms, luyện tập riêng
+✔ quick (6.7s)
+badnet OK: 18.8 snapshot/s (mất 10/163), đi 15.4 m, trễ 150±30 ms
+✔ badnet (11.0s)
+✅ donate: chia tiền + kiểm giao dịch
+✅ donate: xác nhận ngay, ẩn danh, hiệu ứng qua Director, Safe Mode, combo, hồi chiêu, tạm dừng
+✅ donate: treo thưởng chỉ trang trí
+✅ donate on-chain: giải mã, kiểm tra, chống phát lại
+✅ Blinks: mô tả hành động
+✅ Blinks: verified receipt keeps its slot when streaming gifts fill the remaining queue
+✔ donate (1.7s)
+✅ kvdb: nhập JSON cũ + sống sót sau SIGKILL
+✅ kvdb: chữ ký thanh toán là khoá duy nhất giữa các tiến trình
+✔ kvdb (1.7s)
+✅ delta: fuzz 3000 cặp khôi phục đúng
+✅ delta: keyframe đầu + định kỳ
+✅ delta trận thật: 500 gói (13 keyframe, 487 delta) 319863 → 146227 byte, tiết kiệm 54%
+✔ delta (2.2s)
+matchmaking OK: cùng vùng ưu tiên, khác vùng chỉ khi phòng đủ đông, bot ghi rõ
+✅ Elo + vùng: tính đúng
+✅ Elo cập nhật cuối trận
+✔ matchmaking (6.9s)
+✅ liveList: lọc, sắp xếp, private cùng mạng, donate tạm dừng
+✔ live (0.5s)
+✅ 1) Independent GLB Matrix4 AABB & night metadata verified (< 0.001m)
+✅ 2) pfSolid rotation/scale/asymmetric/origin_y & sym4Pf/splitPf verified
+✅ 3) pfDecor emits 0 hidden colliders via defineMap
+✅ 4) Rapier + predictStep 1:1 edge collision & pfDecor pass-through verified
+✅ 5) Real-GLB loadMapModels + applyPolyforkNightZones + mergeStatic + 100%-night edge case verified
+✅ 6) measure-polyfork.mjs --check & missing pf/ reference exit-1 verified
+✅ 7) SWEEPER_FALLBACK verified across all 11 MapIds
+✅ 8) All 11 Polyfork maps: local GLBs, measured colliders, 20-seed navigation and thumbnail audit verified
+✔ polyfork (6.1s)
+✅ A3 local assets, measured colliders, clear conveyors/bases and preserved rail services across 20 seeds
+✔ polyfork-a3 (0.7s)
+✅ A4 local measured assets, clear spawns and forest/toy/foam mechanics
+✔ polyfork-a4 (0.4s)
+trúng: true đạn còn: 5
+✅ súng xốp
+✔ foam (2.9s)
+harbor_sunset  topBox=6.2 maxY=5.4 maxSpeed=19.5 (bot-2@3.1,0.9,0.1 t=17s)
+sky_bank       topBox=8.2 maxY=4.8 maxSpeed=18.7 (bot-3@24.3,1.0,-27.9 t=2s)
+pirate_isle    topBox=11.5 maxY=4.6 maxSpeed=14.4 (bot-4@-13.3,1.1,17.3 t=29s)
+factory        topBox=5.0 maxY=7.7 maxSpeed=14.7 (bot-7@-17.0,1.1,6.4 t=6s)
+fairy_town     topBox=9.6 maxY=6.8 maxSpeed=16.8 (bot-4@30.0,1.2,13.9 t=43s)
+suburb         topBox=7.6 maxY=5.0 maxSpeed=20.8 (bot-4@8.0,1.0,-1.8 t=24s)
+rail_yard      topBox=11.0 maxY=5.6 maxSpeed=12.6 (bot-3@14.5,1.3,-25.6 t=8s)
+moon_base      topBox=14.2 maxY=12.1 maxSpeed=21.5 (bot-4@3.0,4.1,0.0 t=13s)
+wild_forest    topBox=8.6 maxY=5.2 maxSpeed=14.6 (bot-4@11.4,0.9,3.9 t=6s)
+toy_room       topBox=17.8 maxY=7.0 maxSpeed=17.7 (bot-1@-3.0,1.2,-9.4 t=10s)
+foam_range     topBox=3.6 maxY=5.3 maxSpeed=23.6 (bot-1@11.3,1.0,4.7 t=33s)
+✅ stress: không có thú bay lên bất thường
+✔ stress (14.1s)
+PASS: 34 relational tables + CRUD + FK verified.
+✔ db-schema (0.3s)
+PASS: 3-card augments, 10 crates, 5 keys, 15 items, CS:GO unbox, Lucky Wheel & P2P Market verified.
+✔ draw-and-crates (0.3s)
+✅ B1.1: atomic serials, concurrency, caps, exhaustion fallback & schema migration verified.
+✅ B1.2: sockets, ownership check, 29-byte codec & live Match roster sync verified.
+✅ B1.3: atomic 30s stream drops, concurrency, provenance, fid merge & Match triggers verified.
+✔ b1-loot-drops (4.0s)
+✅ Chaos Director: batching, dedupe, cooldown, cap, policy, safe mode, conflict guards, sanitization, isolation
+✔ director (0.4s)
+✅ Stream WS: host authorization, real match effect, overlay alert/queue, sanitization, simulator marker, malformed event rejection, stream drop
+✔ stream (6.9s)
+✅ Stream adapters: gift tiers/streaks, 100-like batches, votes/cooldowns, cancellation, errors, EventSub auth/subscriptions/events/cleanup
+✔ stream-adapters (1.7s)
+✅ Chat !vote counted in 96ms; the winning effect executed through the Director
+✅ channel.channel_points_custom_reward_redemption.add reached the match in 78ms
+✅ channel.subscribe reached the match in 19ms
+✅ channel.subscription.gift reached the match in 8ms
+✅ Stream room: host authorization, credential secrecy, provider -> actual match <1.5s, room destruction closes adapters
+✔ stream-room (28.5s)
+✅ Phone remote: lightweight transport, cheers, atomic drop claim, gameplay snapshots, authenticated SOL quote and cancellation
+✔ stream-remote (9.3s)
+✅ Stream handoff: end screen gifts held, same-host rematch retains queue/policy/socket, host replacement revokes adapters
+✔ stream-handoff (1.3s)
+✅ Stream policy: custom Hype drop threshold, pause/resume, one queued drop, Hype preserved, disabled automatic events
+✔ stream-policy (1.3s)
+✔ fur quality keeps mobile/low at zero and desktop medium/high at three/five (0.9453ms)
+✔ preview covers all supported formats/phases using isolated H0 snapshots (0.6535ms)
+✔ fur owns only cloned materials and follows the existing skeleton (5.0707ms)
+✔ fur retains patterned skin hook, clock, and separate layer uniforms (2.0594ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.929
+✔ preview-b0 (0.6s)
+✔ late previous-round snapshot cannot rewind local prediction (1.6287ms)
+✔ spectator snapshot clears an existing local prediction (0.1339ms)
+✔ reset drops fractional input time from the previous match (0.6051ms)
+✔ resync drops fractional input time while returning from a hidden tab (0.1176ms)
+✔ Chaos movement matches server multipliers, stacks legacy events and clears next round (47.2884ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.8318
+✔ predict-reset (0.4s)
+✔ warning cue is emitted once per phase and stale packets cannot re-arm it (1.0847ms)
+✔ gate and ball cues follow confirmed changes without inventing goals (0.1789ms)
+✔ ice sounds on activation, floor warning tracks newly threatened panels (0.1399ms)
+✔ gate closing cue crosses the server two-second boundary once (0.0858ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.3241
+✔ mechanic-cues (0.1s)
+✔ wizard reads non-enumerable development maps from the shared catalogue (1.6564ms)
+✔ wizard filters forged/unsupported IDs and duplicate pool entries (0.9769ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.0483
+✔ mode-options (0.4s)
+✔ indoor camera stays inside walls/roof after camera shake (1.3814ms)
+✔ camera ray stops at interior bounds and roof before geometry raycast (0.2069ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.7453
+✔ indoor-camera (0.1s)
+✔ lobby skin refuses forged IDs and unowned assets (0.661ms)
+✔ clearing a skin is allowed but stale verification cannot restore it (0.1796ms)
+✔ verified ownership and server admin mode may equip valid skins (0.127ms)
+✔ pickSkin WebSocket route rejects guests and broadcasts confirmed changes (1919.1746ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6490.2891
+✔ lobby-skin (6.9s)
+✔ preview queue replaces duplicate targets and bounds work per frame (2.3699ms)
+✔ closed views never render and clearing cancels every pending job (0.4273ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.1777
+✔ preview-queue (0.2s)
+✔ boat ambience uses server displacement and clears across round/map changes (1.6542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.0168
+✔ boat-audio (0.4s)
+✔ B UI literal keys and canonical map names/tags have four nonempty translations (4.1948ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.2976
+✔ b-ui-i18n (0.5s)
+✔ objective cue follows a confirmed score increase once, never input or first state (0.7141ms)
+✔ round changes/reconnect/reset establish a baseline without replaying old scores (0.164ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.1858
+✔ objective-cues (0.1s)
+✔ friendship requires recipient consent, is mutual and cannot be forged with invalid wallets (2.783ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25.2412
+✔ friends-store (0.5s)
+✔ only SIWS wallets change friendships; voice relays only between consenting current room members (7.9238ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.9273
+✔ contacts-hub (0.6s)
+Signed-wallet request/consent/presence/logout + room voice relay/leave: PASS
+✔ contacts-ws (6.7s)
+✔ cancel while permission is pending stops a late microphone stream without joining voice (0.7696ms)
+✔ outside a room or denied permission never starts signaling (0.5048ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29.7498
+✔ room-voice (0.4s)
+✅ C1 physics, CCD and frame-rate-independent spring
+✅ C4 slow motion, real-time duration and continuous recovery at 30/60/120 FPS
+✅ C5 27 species, four attack curves, six shader families and compatible effect slots
+✔ chaos-physics (2.0s)
+✅ power-pad placement and 42-second respawn on all 11 maps
+✅ rocket ammo, swept collision, knockback, chest drop and rocket jump
+✅ Hot Potato attaches, passes by contact and attack, keeps its fuse and explodes
+✅ blower cone, recoil, loose/carried chest and loss on daze
+✅ real grab/attack input, chest carrier throw, Bowling Strike and enemy eligibility
+✅ Mimic spawn, reveal, explosion/flee branches, despawn and binary snapshot
+✅ C4 Bowling cue, late/decisive photo finish and deterministic match awards
+✔ chaos-gameplay (9.8s)
+✔ last stand opens fog at 50 seconds and simultaneous knockouts award no star (3.2937ms)
+✔ team score overtime accepts the first scoring event and ignores stale events (0.2527ms)
+✔ heist accepts only extraction and deduplicates a loot id in each round (0.1208ms)
+✔ chaos eliminates one team per round and rotates mutators deterministically (0.3081ms)
+✔ untied team score ends at 180 seconds and scoreless overtime ends in a draw (0.1254ms)
+✔ heist scores persist across three rounds and stale loot cannot score (0.1371ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.5587
+✔ modes (0.4s)
+✔ binary and JSON preserve mode, schedule and all mechanic variants (2.5914ms)
+✔ room normalization rejects incompatible formats and empty pools (0.2615ms)
+✔ Match preserves mode options through rematch and locks settings during lineup (2.1088ms)
+✔ FFA ring-outs use player slots, reset the next round and finish with the solo winner (138.2329ms)
+✔ Chaos Lab removes the previous round collider and weapon modifiers (35.4948ms)
+✔ Heist consumes carried treasure only when extraction is open (20.7716ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.9377
+✔ modes-codec (1.7s)
+✔ lethal hazards give two seconds of warning and gates close on their deadline (0.7137ms)
+✔ wind cover only shelters downwind bodies (0.2214ms)
+✔ arena panel warning, ice traction, tide shelter and reset use authoritative state (61.317ms)
+✔ timer panels warn for the full minimum interval and reset clears pending breaks (12.4198ms)
+✔ only the live gate extracts and its state survives binary snapshots (14.1584ms)
+✔ score ball grabs once, relinquishes on disconnect, sweeps a thin goal and respawns (94.3483ms)
+✔ boats carry a player and ground loot and expose live support to bots (39.2766ms)
+Worst integration fixture mechanics bytes: 156
+✔ mechanics codec fits max-size panel mask, a ball, gates and eight moving boats (0.5936ms)
+✔ Heist bot with carried loot heads to the active gate (10.8985ms)
+✔ a bot opens a reachable lever when a barrier blocks its extraction route (17.7129ms)
+✔ eight Chaos bots run across round reset without reviving an eliminated team (30.4898ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.8298
+✔ arena-mechanics (1.7s)
+✔ Wave 1 is explicitly enabled and validates the whole requested development pool (2.4008ms)
+✔ only the legacy sell objective displays vaults and only an open gate supplies an extraction target (0.4169ms)
+✔ Blender terrain GLBs and shared proxies agree with Rapier prototype colliders (60.1047ms)
+✔ authored spawns and drops have support and all placed Polyfork GLBs have measured bounds (5.2906ms)
+✔ cam_ranh_sub / last_stand runs on Rapier with bots (173.679ms)
+✔ cam_ranh_sub / chaos_lab runs on Rapier with bots (64.2079ms)
+✔ ha_long_bay / last_stand runs on Rapier with bots (75.9129ms)
+✔ ha_long_bay / chaos_lab runs on Rapier with bots (58.98ms)
+✔ golden_bridge / last_stand runs on Rapier with bots (37.5209ms)
+✔ golden_bridge / chaos_lab runs on Rapier with bots (32.1591ms)
+✔ fansipan_peak / last_stand runs on Rapier with bots (38.9382ms)
+✔ fansipan_peak / chaos_lab runs on Rapier with bots (41.2126ms)
+✔ cai_rang_market / last_stand runs on Rapier with bots (62.2784ms)
+✔ cai_rang_market / chaos_lab runs on Rapier with bots (67.2868ms)
+✔ hoi_an_lantern / last_stand runs on Rapier with bots (61.8843ms)
+✔ hoi_an_lantern / chaos_lab runs on Rapier with bots (49.3496ms)
+✔ hoi_an_lantern / heist_rush runs on Rapier with bots (61.0284ms)
+✔ Cam Ranh: a player can reach the command deck before the first flood rises (76.7166ms)
+✔ Cam Ranh: cat can reach shelter from the spawn corner during warning (52.1421ms)
+✔ Cam Ranh: elephant can reach shelter from the spawn corner during warning (53.9527ms)
+✔ Hội An: Rapier player carrying heavy cargo can run up the Blender quay (59.929ms)
+✔ A4.7 — 12-map matrix, 24 mode memberships, Wave 2 enclosed geometry, Polyfork/Blender assets, and negative fixtures (71.4702ms)
+✔ A4.1 — My Dinh Arena: 4v4 Team Score target 5, ball scoring works end-to-end (61.713ms)
+✔ A4.2 — Hanoi Station: Team Score coal + fixed rail sweepers + Heist Rush escape gates (94.0545ms)
+✔ A4.3 — Ben Thanh Hall: 4-direction gate rotation (HR) and cargo deposit (TS) (62.8697ms)
+✔ A4.4 — Hue Imperial Hall: fireball deposit (TS) and imperial escape gates (HR) (60.5628ms)
+✔ A4.5 — Landmark 81 Skyhall: weight-break glass warning >= 2s, elevators, HR & TS (78.162ms)
+✔ A4.6 — Ben Tre Factory: candy, 2-tier conveyors, levers, HR & TS (80.1159ms)
+✔ A5.1 — Legacy ID migration policy, custom_* preservation, and replay resolution without aliasing (9.3978ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1678.565
+✔ vietnam-maps (2.8s)

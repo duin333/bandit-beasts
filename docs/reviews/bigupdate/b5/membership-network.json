@@ -1,0 +1,274 @@
+{
+  "scope": "Real WebSocket create/join/ready/lineup/start/binary snapshot/leave. Not browser result/vote/rematch acceptance.",
+  "expected": 24,
+  "completed": 24,
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "tide_submerge"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "tide_submerge"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "break_floor"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "wind_gust"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "break_floor"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "wind_gust"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "ice_cycle"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "ice_cycle"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "floating_boats"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "tide_submerge"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "floating_boats"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "teamFormat": "duo",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "tide_submerge"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "tide_submerge",
+        "escape_gate"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "escape_gate"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "escape_gate"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "escape_gate"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "break_floor",
+        "escape_gate"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "break_floor",
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "score_ball"
+      ],
+      "status": "passed"
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "teamFormat": "squad",
+      "players": 8,
+      "wrongModeRejected": true,
+      "mechanics": [
+        "escape_gate"
+      ],
+      "status": "passed"
+    }
+  ]
+}

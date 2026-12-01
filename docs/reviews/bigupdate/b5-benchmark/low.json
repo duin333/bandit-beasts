@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01T13:31:10.805Z",
+  "status": "target_not_met",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "low",
+  "graphicsPreset": {
+    "renderScale": 0.85,
+    "shadowQ": "off",
+    "water": "simple",
+    "bloom": false,
+    "grading": false,
+    "rim": false,
+    "outline": true,
+    "particles": 0.5,
+    "ambient": false,
+    "viewDist": 1.2
+  },
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 10,
+  "warmupSeconds": 10,
+  "results": [
+    {
+      "map": "fansipan_peak",
+      "night": false,
+      "sampleSeconds": 10,
+      "fps": 30.00090002699187,
+      "medianMs": 33.29999999701977,
+      "p95ms": 34.79999999701977,
+      "p99ms": 36.20000000298023,
+      "maxMs": 50.5,
+      "slowFramesOver33ms": 142,
+      "frames": 300,
+      "drawCallsMax": 62,
+      "pixelRatioMin": 0.85,
+      "players": 8,
+      "stats": "calls 61 · tri 112k · PR 0.85 · CPU 0.9ms (vẽ 2.5) · GPU 7.7ms · geo 76 tex 36",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "scope": "Wave 1 day/Last Stand only; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "selectedMaps": [
+    "fansipan_peak"
+  ],
+  "current": {
+    "map": "fansipan_peak",
+    "night": false
+  },
+  "phase": "sampling",
+  "averageTargetMet": false,
+  "pacingWindowPassed": false,
+  "hasFrameSpikes": true,
+  "evaluation": "Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps."
+}

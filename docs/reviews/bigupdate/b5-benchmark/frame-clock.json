@@ -1,0 +1,9 @@
+{
+  "scope": "Standalone headless Chrome requestAnimationFrame with a changing64×64 canvas; no game/server rendering",
+  "fps": 44.93372275893057,
+  "medianMs": 16.700000000000045,
+  "p95ms": 33.40000000000009,
+  "frames": 120,
+  "visibility": "visible",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

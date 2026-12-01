@@ -6,6 +6,9 @@ import { isAnimalUnlocked } from "../state/progression";
 export type Lobby = Extract<S2C, { t: "lobby" }>;
 
 export interface Host {
+  voiceAction?:()=>void;
+  friendsAction?:()=>void;
+  socialState?:()=>{voiceActive:boolean;voicePending:boolean;voicePeers:number;friendsOnline:number;friendRequests:number};
   connected?:()=>boolean;
   lobbySkins?:()=>readonly EquipSkin[];
   send(m: C2S): void;

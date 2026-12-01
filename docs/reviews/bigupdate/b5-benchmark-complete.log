@@ -1,0 +1,13 @@
+{"renderer":{"available":true,"renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","vendor":"Google Inc. (Intel)"}}
+Starting cai_rang_market day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"cai_rang_market","night":false,"sampleSeconds":30,"fps":20.50068335611187,"medianMs":48.69999998807907,"p95ms":52.20000000298023,"p99ms":54.30000001192093,"maxMs":172.20000000298023,"slowFramesOver33ms":612,"frames":615,"drawCallsMax":138,"pixelRatioMin":1,"players":8,"stats":"calls 138 · tri 403k · PR 1.00 · CPU 0.9ms (vẽ 5.0) · GPU 41.6ms · geo 104 tex 34","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}
+Starting hoi_an_lantern day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"hoi_an_lantern","night":false,"sampleSeconds":30,"fps":20.13487700723522,"medianMs":49.400000005960464,"p95ms":52.20000000298023,"p99ms":53.69999998807907,"maxMs":177.8999999910593,"slowFramesOver33ms":603,"frames":604,"drawCallsMax":146,"pixelRatioMin":1,"players":8,"stats":"calls 145 · tri 439k · PR 1.00 · CPU 1.3ms (vẽ 8.4) · GPU 43.0ms · geo 114 tex 42","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}

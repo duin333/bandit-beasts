@@ -1,5 +1,5 @@
 {
-  "scope": "Seven-primitive combined render fixture, not Wave 2 playtest",
+  "scope": "Seven-primitive combined render/audio fixture, not Wave 2 playtest",
   "result": {
     "warning": {
       "floor": true,
@@ -39,5 +39,61 @@
     "noEpochLerp": 2,
     "broken": true,
     "cleared": true
-  }
+  },
+  "phaseResults": [
+    {
+      "phase": "warning",
+      "cues": [
+        "tide_warn",
+        "wind_warn",
+        "bridge_crack"
+      ],
+      "states": 10
+    },
+    {
+      "phase": "active",
+      "cues": [
+        "tide_warn",
+        "wind_warn",
+        "bridge_crack",
+        "ice_freeze",
+        "gate_open",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup"
+      ],
+      "states": 10
+    },
+    {
+      "phase": "resume",
+      "cues": [
+        "tide_warn",
+        "wind_warn",
+        "bridge_crack",
+        "ice_freeze",
+        "gate_open",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup"
+      ],
+      "states": 10
+    },
+    {
+      "phase": "reset",
+      "cues": [
+        "tide_warn",
+        "wind_warn",
+        "bridge_crack",
+        "ice_freeze",
+        "gate_open",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup",
+        "ball_pickup"
+      ],
+      "states": 0
+    }
+  ]
 }

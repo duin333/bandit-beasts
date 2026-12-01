@@ -4,7 +4,7 @@ import { GameScene } from '../engine/scene';
 import { PRESETS, settings } from '../state/settings';
 
 const preset = new URLSearchParams(location.search).get('quality');
-if (preset === 'low' || preset === 'high') Object.assign(settings, PRESETS[preset], { dynamicRes: false });
+if (preset === 'low' || preset === 'medium' || preset === 'high' || preset === 'ultra') Object.assign(settings, PRESETS[preset], { dynamicRes: false });
 else Object.assign(settings, { bloom: false, grading: false, ambient: false });
 const canvas = document.querySelector('canvas')!;
 const scene = new GameScene(canvas);

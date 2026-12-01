@@ -1,6 +1,11 @@
 {
-  "scope": "Synthetic authored indoor fixture; floor, column, stairs/elevator focus heights and corners with quake/impact shake. Not Wave 2 map acceptance.",
-  "cases": 160,
+  "scope": "Authored indoor renderer fixture with real stairs/mover/roof/lamps and spectator GLB; not Wave 2 map acceptance.",
+  "cases": 192,
   "failures": [],
-  "mapOnlyCalls": 10
+  "mapOnlyCalls": 13,
+  "spectator": {
+    "model": true,
+    "followed": true,
+    "roofClearance": 1.8664536227731627
+  }
 }

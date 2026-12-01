@@ -1,0 +1,203 @@
+{
+  "scope": "High preset map-only rendered frame including shadow/post passes, no player roster",
+  "results": [
+    {
+      "id": "cam_ranh_sub",
+      "mapOnlyCalls": 74,
+      "triangles": 107345,
+      "meshes": 30,
+      "materialTypes": {
+        "ShaderMaterial": 1,
+        "MeshToonMaterial": 4,
+        "MeshBasicMaterial": 1,
+        "MeshStandardMaterial": 24
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "ha_long_bay",
+      "mapOnlyCalls": 76,
+      "triangles": 105517,
+      "meshes": 42,
+      "materialTypes": {
+        "ShaderMaterial": 1,
+        "MeshToonMaterial": 8,
+        "MeshBasicMaterial": 12,
+        "MeshStandardMaterial": 21
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "golden_bridge",
+      "mapOnlyCalls": 63,
+      "triangles": 49659,
+      "meshes": 26,
+      "materialTypes": {
+        "MeshToonMaterial": 4,
+        "MeshBasicMaterial": 5,
+        "MeshStandardMaterial": 17
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "fansipan_peak",
+      "mapOnlyCalls": 57,
+      "triangles": 58191,
+      "meshes": 23,
+      "materialTypes": {
+        "MeshToonMaterial": 5,
+        "MeshBasicMaterial": 1,
+        "MeshStandardMaterial": 17
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "cai_rang_market",
+      "mapOnlyCalls": 63,
+      "triangles": 185925,
+      "meshes": 27,
+      "materialTypes": {
+        "ShaderMaterial": 1,
+        "MeshToonMaterial": 7,
+        "MeshBasicMaterial": 4,
+        "MeshStandardMaterial": 15
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "hoi_an_lantern",
+      "mapOnlyCalls": 81,
+      "triangles": 153259,
+      "meshes": 38,
+      "materialTypes": {
+        "ShaderMaterial": 1,
+        "MeshToonMaterial": 5,
+        "MeshBasicMaterial": 2,
+        "MeshStandardMaterial": 30
+      },
+      "ambientActors": 0,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "my_dinh_arena",
+      "mapOnlyCalls": 190,
+      "triangles": 313261,
+      "meshes": 97,
+      "materialTypes": {
+        "MeshStandardMaterial": 81,
+        "MeshBasicMaterial": 6,
+        "MeshToonMaterial": 10
+      },
+      "ambientActors": 9,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "hanoi_station",
+      "mapOnlyCalls": 205,
+      "triangles": 437309,
+      "meshes": 111,
+      "materialTypes": {
+        "MeshStandardMaterial": 93,
+        "MeshBasicMaterial": 9,
+        "MeshToonMaterial": 9
+      },
+      "ambientActors": 9,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "ben_thanh_hall",
+      "mapOnlyCalls": 192,
+      "triangles": 363551,
+      "meshes": 105,
+      "materialTypes": {
+        "MeshStandardMaterial": 98,
+        "MeshBasicMaterial": 5,
+        "MeshToonMaterial": 1,
+        "MeshPhysicalMaterial": 1
+      },
+      "ambientActors": 10,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "hue_citadel",
+      "mapOnlyCalls": 112,
+      "triangles": 634065,
+      "meshes": 60,
+      "materialTypes": {
+        "MeshStandardMaterial": 51,
+        "MeshBasicMaterial": 6,
+        "MeshToonMaterial": 3
+      },
+      "ambientActors": 4,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "landmark_81",
+      "mapOnlyCalls": 97,
+      "triangles": 92913,
+      "meshes": 62,
+      "materialTypes": {
+        "MeshStandardMaterial": 44,
+        "MeshToonMaterial": 9,
+        "MeshBasicMaterial": 9
+      },
+      "ambientActors": 2,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    },
+    {
+      "id": "ben_tre_factory",
+      "mapOnlyCalls": 164,
+      "triangles": 273732,
+      "meshes": 93,
+      "materialTypes": {
+        "MeshStandardMaterial": 64,
+        "MeshBasicMaterial": 14,
+        "MeshToonMaterial": 15
+      },
+      "ambientActors": 8,
+      "missingAmbient": [],
+      "missingModels": [],
+      "indoorBounds": null,
+      "ceilingY": null
+    }
+  ],
+  "runtimeErrors": []
+}

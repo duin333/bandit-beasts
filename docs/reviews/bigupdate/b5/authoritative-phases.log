@@ -1,0 +1,24 @@
+PASS phases cam_ranh_sub last_stand warning/active/reset
+PASS phases cam_ranh_sub chaos_lab warning/active/reset
+PASS phases ha_long_bay last_stand warning/active/reset
+PASS phases ha_long_bay chaos_lab warning/active/reset
+PASS phases golden_bridge last_stand warning/active/reset
+PASS phases golden_bridge chaos_lab warning/active/reset
+PASS phases fansipan_peak last_stand warning/active/reset
+PASS phases fansipan_peak chaos_lab warning/active/reset
+PASS phases cai_rang_market last_stand no lethal warning: start/active/reset
+PASS phases cai_rang_market chaos_lab no lethal warning: start/active/reset
+PASS phases hoi_an_lantern last_stand warning/active/reset
+PASS phases hoi_an_lantern chaos_lab warning/active/reset
+PASS phases hoi_an_lantern heist_rush warning/active/reset
+PASS phases my_dinh_arena team_score no lethal warning: start/active/reset
+PASS phases hanoi_station team_score no lethal warning: start/active/reset
+PASS phases hanoi_station heist_rush no lethal warning: start/active/reset
+PASS phases ben_thanh_hall heist_rush no lethal warning: start/active/reset
+PASS phases ben_thanh_hall team_score no lethal warning: start/active/reset
+PASS phases hue_citadel team_score no lethal warning: start/active/reset
+PASS phases hue_citadel heist_rush no lethal warning: start/active/reset
+PASS phases landmark_81 heist_rush warning/active/reset
+PASS phases landmark_81 team_score warning/active/reset
+PASS phases ben_tre_factory team_score no lethal warning: start/active/reset
+PASS phases ben_tre_factory heist_rush no lethal warning: start/active/reset
