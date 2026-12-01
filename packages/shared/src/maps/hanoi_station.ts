@@ -107,9 +107,6 @@ export const HANOI_STATION = waveArena({
     pfDecor('pf/vietnam-maps/landmark_81/office-tower-1538cc', -48, -6, -68, { s: 1.0 }),
     pfDecor('pf/vietnam-maps/landmark_81/office-tower-1538cc', 48, -6, -68, { s: 1.0 }),
     pfDecor('pf/vietnam-maps/landmark_81/capsule-residential-tower-80300b', 0, -10, -72, { s: 0.95 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', -30, 0, -27, { ry: pi / 2, s: 1.15 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', 28, 0, -27, { ry: -pi / 2, s: 1.15 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', -10, 0, -28, { ry: pi / 2, s: 1.15 }),
   ],
   sweepers: [
     // BOTH full-size 9m Polyfork Steam Locomotives clearly visible on BOTH tracks, auto-facing forward!

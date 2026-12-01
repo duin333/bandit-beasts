@@ -124,10 +124,6 @@ export const BEN_TRE_FACTORY = waveArena({
     pfDecor('pf/medieval-village-kit-ca0b43/thatched-cottage-0e63f5', 46, 0, -8, { ry: -pi / 2, s: 1.4 }),
     pfDecor('pf/vietnam-maps/shared/minka-farmhouse-680475', -48, 0, 10, { ry: pi / 2, s: 1.25 }),
     pfDecor('pf/vietnam-maps/shared/minka-farmhouse-680475', 48, 0, 10, { ry: -pi / 2, s: 1.25 }),
-    pfDecor('pf/vietnam-maps/shared/flat-river-boat-6bac37', -29, -0.35, -4, { ry: pi / 2, s: 1.7 }),
-    pfDecor('pf/vietnam-maps/shared/flat-river-boat-6bac37', 29, -0.35, 4, { ry: -pi / 2, s: 1.7 }),
-    pfDecor('pf/vietnam-maps/shared/caique-fishing-boat-262c24', -29, -0.35, -18, { ry: 0.4, s: 1.3 }),
-    pfDecor('pf/vietnam-maps/shared/caique-fishing-boat-262c24', 29, -0.35, -18, { ry: -0.4, s: 1.3 }),
   ],
   mechanics: [
     {

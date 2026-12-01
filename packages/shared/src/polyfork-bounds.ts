@@ -4547,6 +4547,23 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       0.062
     ]
   },
+  "pf/vietnam-maps/shared/baggage-handler-0823f5": {
+    "size": [
+      1.6512,
+      1.7515,
+      0.3969
+    ],
+    "min": [
+      -0.8256,
+      0,
+      -0.193
+    ],
+    "max": [
+      0.8256,
+      1.7515,
+      0.2039
+    ]
+  },
   "pf/vietnam-maps/shared/buddhist-temple-hall-f0aa09": {
     "size": [
       10,
@@ -4598,6 +4615,23 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       4.1081
     ]
   },
+  "pf/vietnam-maps/shared/delivery-moped-1aa2ce": {
+    "size": [
+      0.664,
+      1.33,
+      1.795
+    ],
+    "min": [
+      -0.332,
+      0,
+      -0.908
+    ],
+    "max": [
+      0.332,
+      1.33,
+      0.887
+    ]
+  },
   "pf/vietnam-maps/shared/dock-cargo-crane-ccd97f": {
     "size": [
       3.8052,
@@ -4613,6 +4647,40 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       1.5,
       6.6232,
       2.7301
+    ]
+  },
+  "pf/vietnam-maps/shared/family-minivan-924de0": {
+    "size": [
+      2.4144,
+      1.84,
+      4.99
+    ],
+    "min": [
+      -1.2072,
+      0,
+      -2.49
+    ],
+    "max": [
+      1.2072,
+      1.84,
+      2.5
+    ]
+  },
+  "pf/vietnam-maps/shared/family-traveller-9af47e": {
+    "size": [
+      1.713,
+      1.7468,
+      0.5598
+    ],
+    "min": [
+      -0.896,
+      0,
+      -0.3559
+    ],
+    "max": [
+      0.8169,
+      1.7468,
+      0.2039
     ]
   },
   "pf/vietnam-maps/shared/flat-river-boat-6bac37": {
@@ -4700,6 +4768,40 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       2.0329
     ]
   },
+  "pf/vietnam-maps/shared/rental-scooter-031ee2": {
+    "size": [
+      0.6846,
+      1.4458,
+      1.8721
+    ],
+    "min": [
+      -0.3423,
+      0,
+      -0.898
+    ],
+    "max": [
+      0.3423,
+      1.4458,
+      0.9741
+    ]
+  },
+  "pf/vietnam-maps/shared/salaryman-commuter-4170c1": {
+    "size": [
+      1.6335,
+      1.714,
+      0.3457
+    ],
+    "min": [
+      -0.8168,
+      0,
+      -0.1418
+    ],
+    "max": [
+      0.8168,
+      1.714,
+      0.2039
+    ]
+  },
   "pf/vietnam-maps/shared/small-fishing-boat-4ac0e3": {
     "size": [
       2.3641,
@@ -4766,6 +4868,23 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       2,
       6.8,
       2
+    ]
+  },
+  "pf/vietnam-maps/shared/traveller-92f20c": {
+    "size": [
+      2.3342,
+      1.7468,
+      0.9217
+    ],
+    "min": [
+      -0.8369,
+      0,
+      -0.7177
+    ],
+    "max": [
+      1.4972,
+      1.7468,
+      0.2039
     ]
   },
   "pf/vietnam-maps/shared/twisted-pine-on-a-525dc7": {

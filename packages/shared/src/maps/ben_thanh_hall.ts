@@ -92,10 +92,6 @@ export const BEN_THANH_HALL = waveArena({
     pfDecor('pf/vietnam-maps/landmark_81/monolith-office-tower-422420', 58, -10, -14, { ry: -pi / 2, s: 0.9 }),
     ...[-28, 28].flatMap(x => [-18, -6, 6, 18].map(z => pfDecor('pf/vietnam-maps/shared/chinese-scholar-tree-059fce', x, 0, z, { s: 1.35 }))),
     ...[-42, -20, 20, 42].map(x => pfDecor('pf/vietnam-maps/shared/chinese-scholar-tree-059fce', x, 0, -34, { s: 1.4 })),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', -22, 0, -29, { ry: pi / 2, s: 1.15 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', 22, 0, -29, { ry: -pi / 2, s: 1.15 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', -31, 0, -4, { ry: 0, s: 1.15 }),
-    pfDecor('pf/japanese-suburban-city-street-baa482/kei-van-211ed5', 31, 0, 4, { ry: pi, s: 1.15 }),
   ],
   mechanics: [
     {

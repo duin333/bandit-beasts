@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, isWave1Map, showsSellVaults, type GameModeId, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type MechanicSnapshot, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx } from "./vfx";
+import { AmbientLifeSystem } from "./ambient-life";
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx } from "./audio";
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
@@ -62,6 +63,7 @@ export class GameScene {
   }
   private post: PostFx | null = null;
   private ambient: Ambient | null = null;
+  private ambientLife = new AmbientLifeSystem();
   private lastWaterQ = "";
   private tickWater(time: number) {
     if (this.waterH) this.waterH.update(time, (this.scene.fog as THREE.FogExp2).color, this.night, this.sun.position);
@@ -70,6 +72,7 @@ export class GameScene {
   private renderFrame(time = performance.now() / 1000) {
     skinTimeU.value = time;
     this.tickWater(time);
+    this.ambientLife.update(time);
     if (this.ambient) { this.ambient.visible = settings.ambient; if (settings.ambient) this.ambient.update(time, this.camera.position, this.night); }
     const gl = this.renderer.getContext() as WebGL2RenderingContext, tm = this.timer;
     // đo GPU bằng EXT_disjoint_timer_query khi trình duyệt cho phép; kết quả của khung trước đọc ở khung sau (không chặn)
@@ -336,6 +339,8 @@ export class GameScene {
     this.leverMaskV = 0;
     this.water = null; this.waterH = null;
     const g = this.mapGroup;
+    this.ambientLife.loadForMap(def.id);
+    g.add(this.ambientLife.group);
     this.scene.background = new THREE.Color(def.theme.sky);
     (this.scene.fog as THREE.FogExp2).color.set(def.theme.fog);
     if (def.sky !== "none") void loadSky(this.night && def.sky !== "space" && def.sky !== "alien" ? "night" : def.sky).then((t) => { if (t && this.mapDef === def) this.scene.background = t; });

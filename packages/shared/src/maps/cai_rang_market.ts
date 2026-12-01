@@ -23,13 +23,7 @@ export const CAI_RANG_MARKET = waveArena({
   movers,
   props: [
     ...[-18.1, 18.1].flatMap(z => [-5.25, 5.25].map(x => pfDecor('pf/vietnam-maps/cai_rang_market/basket-of-produce-7420cf', x, 0, z, { s: 2.1 }))),
-    // Authentic Mekong ghe bầu sampans with painted bow eyes, arched canopies & cây bẹo fruit poles
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [-18, -1.6, -19], ry: 0.45, s: 1.45 },
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [19, -1.6, -18], ry: -0.55, s: 1.45 },
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [-20, -1.6, 18], ry: 2.5, s: 1.4 },
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [20, -1.6, 19], ry: -2.4, s: 1.4 },
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [-32, -1.6, -4], ry: 0.2, s: 1.5 },
-    { a: 'vietnam-terrain/cai-rang-sampan', p: [33, -1.6, 5], ry: -2.9, s: 1.5 },
+    // Polyfork Mekong riverboats framing the floating market (static Blender sampans removed so water lanes stay open for moving boats)
     pfDecor('pf/vietnam-maps/shared/caique-fishing-boat-262c24', -34, -1.7, -28, { s: 1.4, ry: 0.6 }),
     pfDecor('pf/vietnam-maps/shared/caique-fishing-boat-262c24', 36, -1.7, -26, { s: 1.4, ry: -0.7 }),
     pfDecor('pf/vietnam-maps/shared/flat-river-boat-6bac37', -26, -1.45, 2, { s: 1.7, ry: 0.25 }),
