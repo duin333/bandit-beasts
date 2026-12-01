@@ -63,14 +63,8 @@ export class GameScene {
   private post: PostFx | null = null;
   private ambient: Ambient | null = null;
   private lastWaterQ = "";
-  private cloudSeaMat: THREE.ShaderMaterial | null = null;
   private tickWater(time: number) {
     if (this.waterH) this.waterH.update(time, (this.scene.fog as THREE.FogExp2).color, this.night, this.sun.position);
-    if (this.cloudSeaMat) {
-      this.cloudSeaMat.uniforms.uTime.value = time;
-      this.cloudSeaMat.uniforms.uFog.value.copy((this.scene.fog as THREE.FogExp2).color);
-      this.cloudSeaMat.uniforms.uNight.value = this.night || this.mapDef.sky === "night" ? 1.0 : 0.0;
-    }
   }
   /** Render 1 khung: qua hậu kỳ (bloom/chỉnh màu) nếu bật, ngược lại vẽ thẳng. Cập nhật bụi/nước. */
   private renderFrame(time = performance.now() / 1000) {
@@ -345,84 +339,21 @@ export class GameScene {
     this.scene.background = new THREE.Color(def.theme.sky);
     (this.scene.fog as THREE.FogExp2).color.set(def.theme.fog);
     if (def.sky !== "none") void loadSky(this.night && def.sky !== "space" && def.sky !== "alien" ? "night" : def.sky).then((t) => { if (t && this.mapDef === def) this.scene.background = t; });
-    this.cloudSeaMat = null;
     if (def.below === "water" && def.theme.water) {
       this.waterColor = def.theme.water; this.lastWaterQ = settings.water; this.buildWater();
     } else if (def.below === "clouds") {
-      // Procedural GLSL FBM Volumetric Cloud Sea shader (replaces 3D sphere cloud discs, 1 draw call!)
-      const isNightCloud = this.night || def.sky === "night";
-      const cloudMat = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: {
-          uTime: { value: 0 },
-          uFog: { value: new THREE.Color(def.theme.fog) },
-          uNight: { value: isNightCloud ? 1.0 : 0.0 },
-        },
-        vertexShader: `
-          varying vec3 vWorld;
-          void main() {
-            vec4 wp = modelMatrix * vec4(position, 1.0);
-            vWorld = wp.xyz;
-            gl_Position = projectionMatrix * viewMatrix * wp;
-          }
-        `,
-        fragmentShader: `
-          uniform float uTime;
-          uniform vec3 uFog;
-          uniform float uNight;
-          varying vec3 vWorld;
-          float hash21(vec2 p) {
-            p = fract(p * vec2(123.34, 456.21));
-            p += dot(p, p + 45.32);
-            return fract(p.x * p.y);
-          }
-          float vnoise(vec2 p) {
-            vec2 i = floor(p), f = fract(p);
-            f = f * f * (3.0 - 2.0 * f);
-            float a = hash21(i);
-            float b = hash21(i + vec2(1.0, 0.0));
-            float c = hash21(i + vec2(0.0, 1.0));
-            float d = hash21(i + vec2(1.0, 1.0));
-            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-          }
-          float fbm(vec2 p) {
-            float v = 0.0, a = 0.5;
-            mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
-            for (int i = 0; i < 5; i++) {
-              v += a * vnoise(p);
-              p = m * p * 2.03 + vec2(1.7, 9.2);
-              a *= 0.5;
-            }
-            return v;
-          }
-          void main() {
-            vec2 uv1 = vWorld.xz * 0.018 + vec2(uTime * 0.025, uTime * 0.012);
-            vec2 uv2 = vWorld.xz * 0.036 - vec2(uTime * 0.018, -uTime * 0.015);
-            float n1 = fbm(uv1);
-            float n2 = fbm(uv2 + n1 * 0.65);
-            float density = smoothstep(0.32, 0.80, n1 * 0.62 + n2 * 0.48);
-            vec3 dayTop = vec3(0.99, 0.98, 0.96);
-            vec3 dayBot = vec3(0.68, 0.77, 0.88);
-            vec3 nightTop = vec3(0.46, 0.58, 0.76);
-            vec3 nightBot = vec3(0.11, 0.18, 0.30);
-            vec3 topCol = mix(dayTop, nightTop, uNight);
-            vec3 botCol = mix(dayBot, nightBot, uNight);
-            // Subtle warm Saigon city glow peeking through night cloud gaps
-            float cityGlow = uNight * (1.0 - density) * smoothstep(140.0, 10.0, length(vWorld.xz)) * 0.45;
-            vec3 col = mix(botCol, topCol, smoothstep(0.25, 0.85, n2)) + vec3(0.95, 0.72, 0.36) * cityGlow;
-            float distFade = smoothstep(235.0, 75.0, length(vWorld.xz));
-            col = mix(uFog, col, distFade);
-            float alpha = mix(0.86, 0.98, density) * smoothstep(250.0, 180.0, length(vWorld.xz));
-            gl_FragColor = vec4(col, alpha);
-          }
-        `,
-      });
-      this.cloudSeaMat = cloudMat;
-      const cloudPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), cloudMat);
-      cloudPlane.rotation.x = -Math.PI / 2;
-      cloudPlane.position.y = -14;
-      g.add(cloudPlane);
+      const cloudM = toon("#ffffff");
+      const geos: THREE.BufferGeometry[] = [];
+      for (let i = 0; i < 90; i++) {
+        const cg = new THREE.SphereGeometry(3 + Math.random() * 5, 10, 8);
+        const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 110;
+        cg.scale(1, 0.5, 1);
+        cg.translate(Math.cos(a) * r, -14 - Math.random() * 6, Math.sin(a) * r);
+        geos.push(cg);
+      }
+      const merged = mergeGeometries(geos, false);
+      geos.forEach((cg) => cg.dispose());
+      if (merged) g.add(new THREE.Mesh(merged, cloudM));
     } else {
       // "void" / "floor": mặt phẳng tối rất xa bên dưới để không thấy hố đen vô tận
       const f = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ color: def.theme.water ?? def.theme.fog }));
