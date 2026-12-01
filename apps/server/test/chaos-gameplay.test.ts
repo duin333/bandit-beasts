@@ -291,6 +291,7 @@ for (const branch of ["arming", "fleeing"] as const) {
   m.rand = () => branch === "arming" ? 0.1 : 0.9;
   m.chaos.update(0);
   assert.equal(host.treasure, null);
+  assert.ok(m.isDazed(host), "Mimic bites and dazes the player who opens it");
   assert.equal(m.chaos.mimicSnapshot().find(t => t.id === original.id)?.mimicState, branch);
   const snap = snapshot();
   const roundTrip = overWire(snap);
@@ -301,6 +302,7 @@ for (const branch of ["arming", "fleeing"] as const) {
     step(30);
     const moved = m.chaos.mimicSnapshot().find(t => t.id === original.id)!;
     assert.ok(Math.hypot(moved.p[0] - x, moved.p[2] - z) > 0.7);
+    assert.ok(m.isDazed(enemy), "active Mimic chases and bites nearby players");
     m.time += MIMIC.flee;
     m.chaos.update(0);
     assert.ok(snapshot().fx.some(f => f.k === "mimic_pop" && f.v === 2));
@@ -308,6 +310,7 @@ for (const branch of ["arming", "fleeing"] as const) {
     m.time += MIMIC.fuse + dt;
     m.chaos.update(0);
     assert.ok(body(host).linvel().y > 0 && body(enemy).linvel().y > 0);
+    assert.ok(m.isDazed(enemy), "Mimic explosion dazes players inside its larger blast radius");
     assert.ok(snapshot().fx.some(f => f.k === "explosion" && f.v === MIMIC.radius && !f.slowmo));
   }
   assert.ok(m.chaos.awards().some(a => a.id === "mimicsOpened" && a.playerName === host.name && a.count === 1));

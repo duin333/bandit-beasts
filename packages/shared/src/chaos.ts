@@ -11,7 +11,17 @@ export const POWER_PAD_RADIUS = 1.3;
 export const POWER_PAD_RESPAWN = 42;
 export const BOMB_SPEED_MUL = 1.15;
 export const BOWLING = { speed: 15, up: 7.5, radius: 1.2, daze: 0.9 } as const;
-export const MIMIC = { interval: 75, fuse: 0.8, flee: 6, radius: 3.5 } as const;
+export const MIMIC = {
+  interval: 75,
+  fuse: 0.8,
+  flee: 6,
+  radius: 6.5,
+  daze: 3.5,
+  biteRadius: 1.45,
+  biteDaze: 2.5,
+  biteCd: 1.8,
+  chaseRange: 9,
+} as const;
 
 const WALKABLE_DROP_KINDS = new Set(["floor", "dock", "bridge"]);
 

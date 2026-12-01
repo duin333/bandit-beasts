@@ -103,7 +103,7 @@ export const OBJECTIVE = {
   cursedFromSec: 240, // rương nguyền chỉ thả từ phút 4
   cursedChance: 0.1,
   cursedStunSec: 3.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
-  cursedBlastRadius: 7,
+  cursedBlastRadius: 11,
   cursedHintRadius: 3, // client hiện ánh tím khi lại gần trong bán kính này
   heavySpeedMul: 0.8, // rương nặng: chậm thêm 20% nếu không có đồng đội cùng khiêng
   heavySellMul: 1.5, // bán lâu hơn 1.5 lần nếu không có người khiêng cùng

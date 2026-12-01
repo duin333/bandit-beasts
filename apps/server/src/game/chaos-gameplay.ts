@@ -11,7 +11,7 @@ type Pad = PowerPadDef & { readyAt: number };
 type Projectile = { id: number; kind: ProjectileSnap["kind"]; p: Vec3; v: Vec3; owner: string; until: number };
 type Bomb = { owner: string; until: number; nextPass: number; last: Vec3 };
 type Thrown = { owner: string; until: number; last: Vec3; hit: Set<string>; lastHitAt: number; highlighted: boolean };
-type Mimic = { id: number; p: V3; state: MimicState; until: number; yaw: number; floor: number };
+type Mimic = { id: number; p: V3; state: MimicState; until: number; yaw: number; floor: number; biteCd: Map<string, number> };
 type ChaosStat = FunAward["id"] | "rocketHits";
 
 const zero = { x: 0, y: 0, z: 0 };
@@ -159,7 +159,7 @@ export class ChaosGameplay {
 
   private explode(at: Vec3, kind: ProjectileSnap["kind"] | "mimic", ownerId?: string) {
     const m = this.match;
-    const config = kind === "mimic" ? { radius: MIMIC.radius, impulse: 14, up: 6.2, daze: 0 } : POWER_WEAPONS[kind];
+    const config = kind === "mimic" ? { radius: MIMIC.radius, impulse: 16, up: 7.5, daze: MIMIC.daze } : POWER_WEAPONS[kind];
     const owner = ownerId ? m.players.get(ownerId) : undefined;
     let victims = 0;
     for (const p of m.players.values()) {
@@ -333,9 +333,22 @@ export class ChaosGameplay {
       const floor = chaosFloor(m.map, x, z, 0.65);
       if (floor === null) continue;
       const id = this.mimicId++;
-      this.mimics.set(id, { id, p: [x, floor + 11, z], state: "idle", until: m.time + MIMIC.interval, yaw: 0, floor });
+      this.mimics.set(id, { id, p: [x, floor + 11, z], state: "idle", until: m.time + MIMIC.interval, yaw: 0, floor, biteCd: new Map() });
       return;
     }
+  }
+
+  private biteByMimic(chest: Mimic, victim: Player) {
+    const m = this.match;
+    if (!victim.body || m.isDead(victim) || m.time < (chest.biteCd.get(victim.id) ?? 0)) return false;
+    chest.biteCd.set(victim.id, m.time + MIMIC.biteCd);
+    const vPos = m.pos(victim);
+    const dir = horizontal(difference(vPos, vec(chest.p)));
+    this.knock(victim, dir, 9.5, 4.2);
+    if (victim.treasure != null) m.tr.drop(victim, vec(chest.p));
+    m.daze(victim, undefined, MIMIC.biteDaze);
+    m.emit("hit", vPos, victim.id, 650);
+    return true;
   }
 
   private updateMimics(dt: number, live: Player[]) {
@@ -363,19 +376,41 @@ export class ChaosGameplay {
         const pos = m.pos(trigger);
         chest.state = flee ? "fleeing" : "arming";
         chest.until = m.time + (flee ? MIMIC.flee : MIMIC.fuse);
-        chest.yaw = Math.atan2(chest.p[0] - pos.x, chest.p[2] - pos.z);
+        chest.yaw = Math.atan2(pos.x - chest.p[0], pos.z - chest.p[2]);
         this.count(trigger, "mimicsOpened");
         m.emit("mimic_pop", chest.p, trigger.id, flee ? 1 : 0);
+        // Cắn ngay người chơi vừa mở rương giả
+        this.biteByMimic(chest, trigger);
       }
       if (chest.state === "fleeing") {
+        // Đuổi theo người chơi gần nhất trong tầm để cắn; nếu không có mục tiêu thì chạy loanh quanh
+        let prey: Player | undefined;
+        let bestD: number = MIMIC.chaseRange;
+        for (const p of live) {
+          if (m.isDazed(p) || m.time < (chest.biteCd.get(p.id) ?? 0)) continue;
+          const at = m.pos(p);
+          if (Math.abs(at.y - chest.p[1]) > 2.2) continue;
+          const d = Math.hypot(at.x - chest.p[0], at.z - chest.p[2]);
+          if (d < bestD) { bestD = d; prey = p; }
+        }
+        if (prey) {
+          const at = m.pos(prey);
+          chest.yaw = Math.atan2(at.x - chest.p[0], at.z - chest.p[2]);
+        }
         for (const turn of [0, Math.PI / 3, -Math.PI / 3, Math.PI / 2, -Math.PI / 2, Math.PI]) {
           const yaw = chest.yaw + turn;
-          const x = chest.p[0] + Math.sin(yaw) * 5.2 * dt, z = chest.p[2] + Math.cos(yaw) * 5.2 * dt;
+          const x = chest.p[0] + Math.sin(yaw) * 5.8 * dt, z = chest.p[2] + Math.cos(yaw) * 5.8 * dt;
           const floor = chaosFloor(m.map, x, z, 0.48);
           if (floor === null || Math.abs(floor - chest.floor) > 0.55) continue;
           chest.floor = floor; chest.yaw = yaw;
           chest.p = [x, floor + 0.4 + Math.abs(Math.sin((MIMIC.flee - chest.until + m.time) * 8)) * 0.27, z];
           break;
+        }
+        for (const p of live) {
+          const at = m.pos(p);
+          if (Math.hypot(at.x - chest.p[0], at.z - chest.p[2]) < MIMIC.biteRadius && Math.abs(at.y - chest.p[1]) < 1.6) {
+            this.biteByMimic(chest, p);
+          }
         }
       }
     }
