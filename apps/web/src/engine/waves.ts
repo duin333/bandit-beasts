@@ -29,16 +29,16 @@ const makeWave = (l: number, amp: number, q: number, offsetRad: number, idx: num
   };
 };
 
-// 8-component Tidewright-scaled spectrum (long rolling swells -> lively mid chop -> crisp short chop)
+// 8-component Tidewright-scaled spectrum tuned to arena scale (dramatic rolling swells -> lively mid chop -> crisp short chop)
 export const GERSTNER_WAVES: readonly WaveComponent[] = [
-  makeWave(62.0, 0.34, 0.76,  0.00, 0),
-  makeWave(39.0, 0.24, 0.80,  0.36, 1),
-  makeWave(24.5, 0.16, 0.84, -0.44, 2),
-  makeWave(15.5, 0.10, 0.86,  0.78, 3),
-  makeWave( 9.8, 0.065, 0.84, -0.93, 4),
-  makeWave( 6.2, 0.042, 0.78,  0.22, 5),
-  makeWave( 3.9, 0.030, 0.72,  1.38, 6),
-  makeWave( 2.4, 0.023, 0.65, -1.27, 7),
+  makeWave(38.0, 0.32, 0.80,  0.00, 0),
+  makeWave(24.0, 0.23, 0.84,  0.38, 1),
+  makeWave(16.0, 0.16, 0.86, -0.46, 2),
+  makeWave(10.5, 0.11, 0.86,  0.76, 3),
+  makeWave( 6.8, 0.075, 0.82, -0.92, 4),
+  makeWave( 4.4, 0.048, 0.78,  0.24, 5),
+  makeWave( 2.8, 0.032, 0.72,  1.36, 6),
+  makeWave( 1.8, 0.025, 0.66, -1.25, 7),
 ];
 
 export interface WaveSample {

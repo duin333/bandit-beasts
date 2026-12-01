@@ -146,33 +146,59 @@ const GRADE = {
     uniform vec2 uSunScreen; uniform float uGodRay; uniform vec3 uRayColor; uniform vec3 uAtmosTint; uniform float uAtmosAmt;
     uniform float uPainterly; uniform vec2 uTexel;
     varying vec2 vUv;
-    vec3 kuwahara4(vec2 uv, vec2 texel) {
-      vec3 m[4]; vec3 s[4];
-      for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); s[k] = vec3(0.0); }
-      for (int j = -2; j <= 0; j++) for (int i = -2; i <= 0; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[0] += col; s[0] += col * col; }
-      for (int j = -2; j <= 0; j++) for (int i = 0; i <= 2; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[1] += col; s[1] += col * col; }
-      for (int j = 0; j <= 2; j++) for (int i = 0; i <= 2; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[2] += col; s[2] += col * col; }
-      for (int j = 0; j <= 2; j++) for (int i = -2; i <= 0; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[3] += col; s[3] += col * col; }
-      float minVar = 1e6; vec3 best = vec3(0.0);
-      for (int k = 0; k < 4; k++) {
-        m[k] /= 9.0;
-        vec3 v = abs(s[k] / 9.0 - m[k] * m[k]);
-        float sig = v.r + v.g + v.b;
-        if (sig < minVar) { minVar = sig; best = m[k]; }
+    // Tidewright 50-post.js 8-sector generalized Kuwahara filter (relative-variance weighted oil brushwork, no boxy quadrants)
+    vec3 kuwahara8(vec2 uv, vec2 texel) {
+      vec3 c0 = texture2D(tDiffuse, uv).rgb;
+      vec3 c0s = c0 * c0;
+      vec3 mk[8];
+      float vk[8];
+      float vmin = 1e9;
+      vec2 ax = vec2(1.0, 0.0), ay = vec2(0.0, 1.0);
+      for (int k = 0; k < 8; k++) {
+        vec3 m = c0 * 0.55;
+        vec3 s = c0s * 0.55;
+        float w = 0.55;
+        // 3 radial taps per 45-degree sector (same disc geometry as Tidewright 50-post.js level 0)
+        vec2 p0 = (ax * 0.42) * texel * 3.0;
+        vec2 p1 = (ax * 0.835 - ay * 0.204) * texel * 3.0;
+        vec2 p2 = (ax * 0.835 + ay * 0.204) * texel * 3.0;
+        vec3 s0 = texture2D(tDiffuse, uv + p0).rgb;
+        vec3 s1 = texture2D(tDiffuse, uv + p1).rgb;
+        vec3 s2 = texture2D(tDiffuse, uv + p2).rgb;
+        m += s0 * 0.795 + (s1 + s2) * 0.382;
+        s += s0 * s0 * 0.795 + (s1 * s1 + s2 * s2) * 0.382;
+        w += 0.795 + 0.764;
+        m /= w;
+        s = abs(s / w - m * m);
+        float v = s.r + s.g + s.b;
+        mk[k] = m;
+        vk[k] = v;
+        vmin = min(vmin, v);
+        ax = vec2(ax.x - ax.y, ax.x + ax.y) * 0.70710678;
+        ay = vec2(-ax.y, ax.x);
       }
-      return best;
+      vec3 acc = vec3(0.0);
+      float wsum = 0.0;
+      float vref = 1.0 / (vmin * 2.2 + 0.0025);
+      for (int k = 0; k < 8; k++) {
+        float x = vk[k] * vref;
+        float wk = 1.0 / (1.0 + x * x);
+        acc += mk[k] * wk;
+        wsum += wk;
+      }
+      return acc / max(wsum, 1e-4);
     }
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
       if (uPainterly > 0.01) {
-        // Tidewright-inspired oil-painting Kuwahara pass + subtle linen canvas weave (opt-in)
-        vec3 paint = kuwahara4(vUv, uTexel * 1.15);
+        // Tidewright-inspired 8-sector oil-painting Kuwahara pass + subtle linen canvas weave (opt-in)
+        vec3 paint = kuwahara8(vUv, uTexel * 1.15);
         float lum = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
         // Preserve bright emissive highlights (lanterns, lightning, sun) untouched
-        float keep = smoothstep(0.92, 1.35, lum);
-        c.rgb = mix(c.rgb, mix(paint, c.rgb, keep), uPainterly * 0.82);
+        float keep = smoothstep(0.88, 1.30, lum);
+        c.rgb = mix(c.rgb, mix(paint, c.rgb, keep), uPainterly * 0.85);
         vec2 px = vUv / max(uTexel, vec2(1e-5));
-        float weave = (sin(px.x * 1.55) * 0.5 + sin(px.y * 1.55) * 0.5) * 0.018;
+        float weave = (sin(px.x * 1.55) * 0.5 + sin(px.y * 1.55) * 0.5) * 0.016;
         c.rgb += weave * uPainterly;
       }
       if (uGodRay > 0.005) {

@@ -87,13 +87,35 @@ void main() {
   vec3 sky = mix(effZenith, midSky, smoothstep(0.0, 0.55, 1.0 - elevation));
   sky = mix(sky, effHorizon, horizonCurve);
 
-  // Warm atmospheric Mie scattering halo around sun + glowing sun disc
+  // Warm atmospheric Mie scattering + Tidewright 20-sky.js limb-darkened sun/moon discs with 3-stop exponential corona
   float mieWide = pow(alignment, 5.0) * (0.34 - uWeather * 0.16);
   float mieCore = pow(alignment, 42.0) * (0.55 - uWeather * 0.35);
-  float sunDisc = smoothstep(0.9982, 0.9994, alignment) * (1.0 - uWeather * 0.88);
   vec3 sunTint = mix(uLight, vec3(1.0, 0.96, 0.86), 0.4);
   sky += sunTint * (mieWide * (0.4 + 0.6 * horizonCurve) + mieCore) * (1.0 - uNight * 0.72);
-  sky += sunTint * sunDisc * (uNight > 0.5 ? 1.1 : 2.6);
+  float discAng = sqrt(max(2.0 * (1.0 - dot(dir, uSun)), 0.0));
+  if (uNight > 0.5) {
+    // Limb-darkened moon disc with subtle lunar maria + 3-stop silky corona (Tidewright 20-sky.js)
+    vec3 mU = normalize(cross(vec3(0.0, 1.0, 0.0), uSun + vec3(1e-4, 0.0, 0.0)));
+    vec3 mV = cross(uSun, mU);
+    vec2 mp = vec2(dot(dir, mU), dot(dir, mV)) / 0.036;
+    float mr = length(mp);
+    float mFront = step(0.0, dot(dir, uSun));
+    float mDisc = smoothstep(1.0, 0.92, mr) * mFront * (1.0 - uWeather * 0.75);
+    float limb = mix(0.72, 1.0, sqrt(max(1.0 - mr * mr, 0.0)));
+    float maria = 1.0 - 0.28 * smoothstep(0.36, 0.68, noise3(vec3(mp * 1.8 + 4.3, 1.2)) * 0.62 + noise3(vec3(mp * 3.9 + 9.1, 2.7)) * 0.38);
+    float mo = max(mr - 1.0, 0.0);
+    sky += vec3(0.92, 0.95, 1.0) * (1.55 * mDisc * limb * maria);
+    sky += vec3(0.68, 0.78, 0.96) * ((0.22 * exp(-mo * 3.2) + 0.12 * exp(-mo * 0.85) + 0.055 * exp(-mo * 0.26)) * (1.0 - mDisc) * mFront * (1.0 - uWeather * 0.55));
+  } else {
+    // Limb-darkened warm sun disc + 3-stop golden corona
+    float sr = discAng / 0.024;
+    float so = max(sr - 1.0, 0.0);
+    float sFront = step(0.0, dot(dir, uSun));
+    float sDisc = smoothstep(1.0, 0.88, sr) * sFront * (1.0 - uWeather * 0.88);
+    float sLimb = mix(1.4, 3.2, sqrt(max(1.0 - sr * sr, 0.0)));
+    sky += vec3(1.0, 0.92, 0.74) * sDisc * sLimb;
+    sky += sunTint * ((0.55 * exp(-so * 2.4) + 0.26 * exp(-so * 0.75) + 0.11 * exp(-so * 0.22)) * (1.0 - sDisc) * sFront * (1.0 - uWeather * 0.65));
+  }
 
   if (uNight > 0.5) {
     vec3 starGrid = dir * 360.0;
@@ -158,15 +180,45 @@ void main() {
         vec3 cloudFinal = sky * transmittance + gathered;
         sky = mix(sky, mix(effHorizon, cloudFinal, 0.35 + 0.65 * distFade), distFade);
       }
-      // Low fast-moving wind-driven scud layer (parallax depth during storms/wind, inspired by Tidewright 20-sky.js)
-      if (!below && uWeather > 0.12 && dir.y > 0.04) {
+      // Low fast-moving wind-driven scud layer with backlit torn rim (Tidewright 20-sky.js)
+      if (!below && uWeather > 0.12 && dir.y > 0.03) {
         vec2 scudUv = (uPosition.xz + dir.xz * (18.0 / max(dir.y, 0.06))) * 0.028 + uWind * uTime * 0.042;
-        float scud = smoothstep(0.56 - uWeather * 0.14, 0.84, noise3(vec3(scudUv, uTime * 0.03)));
-        vec3 scudCol = mix(shadowCloud * 0.78, vec3(0.66, 0.76, 0.96), uFlash * 0.55);
-        sky = mix(sky, scudCol, scud * uWeather * 0.42 * dirFade);
+        float s0 = noise3(vec3(scudUv, uTime * 0.03));
+        float s1 = noise3(vec3(scudUv * 2.8 + vec2(3.7, 1.4), uTime * 0.05));
+        float sn = s0 * 0.65 + s1 * 0.35;
+        float sthr = 0.62 - uWeather * 0.14;
+        float scud = smoothstep(sthr, sthr + 0.16, sn);
+        float scudRim = smoothstep(sthr - 0.07, sthr + 0.05, sn) * (1.0 - scud);
+        vec3 scudCol = mix(shadowCloud * 0.72, vec3(0.66, 0.76, 0.96), uFlash * 0.55);
+        vec3 rimGlow = mix(sunTint, vec3(0.75, 0.86, 1.0), uNight) * (0.10 + 0.65 * pow(alignment, 8.0));
+        sky = mix(sky, scudCol, scud * uWeather * 0.52 * dirFade);
+        sky += rimGlow * scudRim * uWeather * 0.48 * dirFade;
       }
     }
   }
+  // Dawn/morning low gold-edged horizontal cloud bars toward the sun (Tidewright 20-sky.js)
+  if ((uDawn > 0.05 || uNight < 0.5) && dir.y > 0.02 && dir.y < 0.36) {
+    vec2 az = dir.xz / max(length(dir.xz), 1e-3);
+    vec2 sh = normalize(uSun.xz + vec2(1e-4));
+    float saz = dot(az, sh);
+    float barNoise = noise3(vec3((az.x * sh.y - az.y * sh.x) * 1.4 + uTime * 0.012, dir.y * 14.0, 2.1));
+    float bars = smoothstep(0.48, 0.66, barNoise) * smoothstep(0.03, 0.09, dir.y) * smoothstep(0.36, 0.14, dir.y) * smoothstep(-0.1, 0.75, saz);
+    float barAmt = (uDawn * 0.65 + (1.0 - uNight) * 0.18) * (1.0 - uWeather * 0.65);
+    vec3 barShadow = mix(vec3(0.36, 0.44, 0.62), vec3(0.28, 0.18, 0.32), uDawn);
+    sky = mix(sky, barShadow, bars * barAmt * 0.55);
+    sky += sunTint * bars * (1.0 - bars) * 4.0 * barAmt * 0.32 * (0.35 + 0.65 * max(saz, 0.0));
+  }
+  // Distant slanted rain veils hanging from cloud base toward the horizon during rain/storms (Tidewright 20-sky.js)
+  if (uWeather > 0.18 && dir.y > 0.0 && dir.y < 0.32) {
+    vec2 az = dir.xz / max(length(dir.xz), 1e-3);
+    float veilN = noise3(vec3(az * 2.2 + vec2(0.5, 0.866) * (dir.y * mix(1.4, 2.8, uWeather)) + uWind * uTime * 0.06, 4.7));
+    float veil = smoothstep(0.44, 0.74, veilN) * smoothstep(0.30, 0.03, dir.y) * uWeather * (1.0 - uDawn * 0.65);
+    vec3 veilCol = sky * mix(0.60, 0.82, veilN) + effHorizon * 0.14;
+    sky = mix(sky, veilCol, veil * 0.56);
+  }
+  // Thin sea-level horizon mist band fusing distant ocean seamlessly into sky (Tidewright 20-sky.js)
+  float seaSprayHaze = exp(-abs(dir.y) * 28.0) * (0.42 + uWeather * 0.35);
+  sky = mix(sky, effHorizon, clamp(seaSprayHaze, 0.0, 0.82));
   // In-cloud sheet lightning glow during storms (synchronized with ocean flash & delayed thunder)
   if (uFlash > 0.005 && dir.y > -0.05) {
     float boltAlign = max(dot(dir, normalize(uFlashDir)), 0.0);

@@ -156,47 +156,70 @@ void main() {
   int oct = uTier >= 3 ? 4 : uTier >= 2 ? 3 : 2;
 
   // 4-scale scrolling chop ripples blended with analytical 8-wave Gerstner normal
-  float eps = mix(0.14, 0.45, smoothstep(10.0, 95.0, dist));
+  float eps = mix(0.12, 0.42, smoothstep(10.0, 95.0, dist));
   float h0 = waterHeight(p, uTime, oct);
   float hx = waterHeight(p + vec2(eps, 0.0), uTime, oct);
   float hz = waterHeight(p + vec2(0.0, eps), uTime, oct);
-  float rippleStrength = (uTier >= 2 ? 0.54 : 0.38) + uRain * 0.24;
+  float rippleStrength = (uTier >= 2 ? 1.05 : 0.72) + uRain * 0.45;
   vec2 slope = vec2(hx - h0, hz - h0) / eps * rippleStrength;
-  slope *= 1.0 - smoothstep(45.0, 195.0, dist);
+  slope *= 1.0 - smoothstep(55.0, 210.0, dist);
+  // Procedural concentric raindrop ripples on ocean surface during rain/storms (Tidewright 21-ocean.js OCEAN_RAIN)
+  float rainSplash = 0.0;
+  if (uRain > 0.05 && uTier >= 1 && dist < 85.0) {
+    vec2 rp = p * 0.75;
+    vec2 cell = floor(rp);
+    vec2 f = fract(rp) - 0.5;
+    float seed = hash(cell);
+    float age = fract(uTime * 1.55 + seed * 7.13);
+    float rDist = length(f - (vec2(hash(cell + 1.7), hash(cell + 3.1)) - 0.5) * 0.38);
+    float ring = sin((rDist - age * 0.45) * 42.0) * exp(-abs(rDist - age * 0.45) * 16.0) * (1.0 - age) * (1.0 - smoothstep(25.0, 85.0, dist));
+    slope += normalize(f + vec2(1e-4)) * ring * uRain * 0.78;
+    rainSplash = max(0.0, ring) * uRain * 0.35;
+  }
   vec3 fbmN = normalize(vec3(-slope.x, 1.0, -slope.y));
-  vec3 N = normalize(vec3(vWaveNormal.x * 1.15 + fbmN.x * 0.55, vWaveNormal.y, vWaveNormal.z * 1.15 + fbmN.z * 0.55));
+  vec3 N = normalize(vec3(vWaveNormal.x * 1.45 + fbmN.x * 0.85, vWaveNormal.y, vWaveNormal.z * 1.45 + fbmN.z * 0.85));
 
   vec3 V = normalize(cameraPosition - worldPosition);
   float NdotV = clamp(dot(N, V), 0.0, 1.0);
-  float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
+  float fresnel = 0.045 + 0.955 * pow(1.0 - NdotV, 5.0);
 
-  // Deep trough -> bright emerald crest body color + backlit wave-crest subsurface scattering (Tidewright style)
+  // Tidewright 21-ocean.js wave height occlusion + deep indigo troughs -> teal crests + Aivazovsky backlit jade translucency
   float normH = clamp(vWaveHeight / max(uAmplitude, 0.12), -1.0, 1.0);
-  vec3 deepCol = uBase * (uNight > 0.5 ? vec3(0.28, 0.38, 0.54) : vec3(0.32, 0.50, 0.64));
-  vec3 shallowCol = mix(uBase, vec3(0.24, 0.68, 0.72), 0.42);
-  vec3 water = mix(deepCol, shallowCol, clamp(0.24 + normH * 0.24 + h0 * 0.12, 0.0, 0.65));
-  float crest = smoothstep(0.08, 0.65, normH);
+  float heightOcc = mix(0.58, 1.04, smoothstep(-1.0, 0.75, normH));
+  vec3 deepCol = uBase * (uNight > 0.5 ? vec3(0.22, 0.34, 0.48) : vec3(0.28, 0.46, 0.62));
+  vec3 shallowCol = mix(uBase, vec3(0.22, 0.66, 0.70), 0.45);
+  vec3 water = mix(deepCol, shallowCol, clamp(0.22 + normH * 0.26 + h0 * 0.12, 0.0, 0.68)) * heightOcc;
+  float steep = smoothstep(0.03, 0.24, 1.0 - vWaveNormal.y);
+  float thin = smoothstep(0.18, 0.85, normH + (1.0 - vJacobian) * 0.8) * steep / (1.0 + dist * 0.005);
   float backlit = pow(max(dot(-V, uSunDir), 0.0), 3.0) * (0.35 + 0.65 * (1.0 - NdotV));
-  vec3 sss = vec3(0.08, 0.52, 0.45) * crest * (0.32 + backlit * 1.1) * (1.0 - uNight * 0.72);
+  vec3 jadeTint = mix(vec3(0.04, 0.32, 0.28), vec3(0.12, 0.62, 0.48), thin);
+  vec3 sss = jadeTint * thin * (0.45 + backlit * 1.35) * (1.0 - uNight * 0.62);
   water += sss;
 
-  // Silky reflected sky gradient + warm sun/moon glow + lightning flash reflection
+  // Silky reflected sky gradient + colder steely night tint + warm sun/moon glow + lightning flash reflection
   vec3 R = reflect(-V, N);
-  float reflElev = clamp(R.y, 0.0, 1.0);
-  vec3 skyZen = uNight > 0.5 ? vec3(0.06, 0.10, 0.22) : vec3(0.24, 0.48, 0.76);
-  vec3 reflected = mix(uSky, skyZen, pow(reflElev, 0.65));
+  float reflElev = clamp(abs(R.y) + 0.02, 0.0, 1.0);
+  vec3 skyZen = uNight > 0.5 ? vec3(0.05, 0.09, 0.20) : vec3(0.22, 0.46, 0.76);
+  vec3 reflected = mix(uSky, skyZen, pow(reflElev, 0.62));
+  reflected = mix(reflected, vec3(0.84, 0.92, 1.0) * dot(reflected, vec3(0.3, 0.5, 0.2)), 0.48 * uNight);
   float reflSun = max(dot(R, uSunDir), 0.0);
-  reflected += uSun * pow(reflSun, 8.0) * (uNight > 0.5 ? 0.14 : 0.32);
+  reflected += uSun * pow(reflSun, 8.0) * (uNight > 0.5 ? 0.12 : 0.30);
   reflected += vec3(0.62, 0.74, 1.0) * uFlash * (0.25 + 0.55 * fresnel);
 
   // Analytical Gerstner Jacobian whitecap foam (current + 1.3s lagged persistence cut into organic lace)
-  float foam = 0.0;
+  float foam = rainSplash;
+  float openFoam = 0.0;
   if (uTier >= 1 && uAmplitude > 0.08) {
-    float pinchNow = smoothstep(0.80, 0.32, vJacobian);
-    float pinchLag = smoothstep(0.76, 0.36, vJacobianLag) * 0.62;
-    float lace = smoothstep(0.34, 0.74, h0);
-    foam = max(foam, max(pinchNow, pinchLag) * lace * 0.72);
+    float stormBias = uRain * 0.14;
+    float pinchNow = smoothstep(0.86 + stormBias, 0.42, vJacobian);
+    float pinchLag = smoothstep(0.82 + stormBias, 0.46, vJacobianLag) * 0.68;
+    float crestBreak = smoothstep(0.32 - stormBias, 0.82, normH) * smoothstep(0.42, 0.78, h0) * (0.48 + uRain * 0.42);
+    float lace = smoothstep(0.30, 0.72, h0);
+    openFoam = max(max(pinchNow, pinchLag), crestBreak);
+    foam = max(foam, openFoam * lace * 0.88);
   }
+  // Aerated turquoise water halo directly underneath open-water breakers (Tidewright 21-ocean.js)
+  water += vec3(0.03, 0.16, 0.17) * clamp((openFoam - 0.22) * 1.4, 0.0, 1.0) * (1.0 - foam) * (1.0 - uNight * 0.65);
 
   // Real-time Kelvin V-shaped boat wake + stern wash + hull contact AO (0 extra draw calls!)
   float hullAO = 1.0;
@@ -244,31 +267,37 @@ void main() {
       if (depthAt(source) < atWater + 0.015) source = uv;
       vec3 transmit = exp(-thickness * vec3(0.58, 0.30, 0.22));
       water = mix(water, texture2D(uOpaque, source).rgb, transmit * 0.85);
-      float shore = 1.0 - smoothstep(0.04, 0.62, thickness);
-      foam = max(foam, shore * smoothstep(0.24, 0.70, h0) * 0.75);
+      float shore = 1.0 - smoothstep(0.04, 0.68, thickness);
+      float washBand = pow(0.5 + 0.5 * sin(thickness * 10.5 - uTime * 2.2 + h0 * 3.5), 6.0) * (1.0 - smoothstep(0.15, 1.85, thickness));
+      foam = max(foam, max(shore * 0.82, washBand * 0.48) * smoothstep(0.22, 0.70, h0));
     }
     if (uTier == 3) reflected = reflectionColor(mat3(viewMatrix) * R, reflected);
   }
 
-  // Crisp moon/sun glitter path + elongated broken reflection column (Tidewright style)
+  // Chop-broken moon/sun glitter path + elongated broken reflection column (Tidewright 21-ocean.js gmask)
   vec3 H = normalize(V + uSunDir);
   float NdotH = max(dot(N, H), 0.0);
-  float glitterTight = pow(NdotH, uTier >= 2 ? 320.0 : 120.0) * 1.45;
-  float glitterBroad = pow(NdotH, 32.0) * 0.20;
-  float colLobe = glitterColumn(R, uSunDir, uNight > 0.5 ? 55.0 : 42.0, 0.24) * (uNight > 0.5 ? 0.32 : 0.42);
-  vec3 sunSpec = uSun * (glitterTight + glitterBroad + colLobe) * (1.0 - uRain * 0.45) * (uNight > 0.5 ? 0.48 : 1.0);
-  sunSpec *= (1.0 - foam * 0.75);
+  float nearChop = smoothstep(0.36, 0.68, h0) * 1.35;
+  float farSwell = 0.24 + 0.95 * smoothstep(-0.30, 0.55, normH);
+  float gmask = mix(nearChop, farSwell, smoothstep(22.0, 120.0, dist));
+  float glitterTight = pow(NdotH, uTier >= 2 ? 320.0 : 120.0) * 1.55 * gmask;
+  float glitterBroad = pow(NdotH, 28.0) * 0.16;
+  float colLobe = glitterColumn(R, uSunDir, uNight > 0.5 ? 55.0 : 42.0, 0.24) * (uNight > 0.5 ? 0.34 : 0.44) * (0.18 + 0.82 * gmask);
+  vec3 sunSpec = uSun * (glitterTight + glitterBroad + colLobe) * (1.0 - uRain * 0.45) * (uNight > 0.5 ? 0.52 : 1.0);
+  sunSpec *= (1.0 - foam * 0.82);
 
   vec3 color = mix(water, reflected, clamp(fresnel * 0.88 + 0.08, 0.0, 0.94)) * hullAO + sunSpec;
   vec3 foamColor = mix(vec3(0.92, 0.96, 0.98), vec3(0.54, 0.62, 0.74), uNight) + vec3(0.35, 0.42, 0.55) * uFlash;
   color = mix(color, foamColor, clamp(foam, 0.0, 0.92));
 
-  // Seamless atmospheric horizon mist (dissolves distant ocean edge into sky)
-  float horizonMist = smoothstep(58.0, 230.0, dist);
-  vec3 mistCol = uSky + uSun * pow(max(dot(-V, uSunDir), 0.0), 6.0) * (uNight > 0.5 ? 0.06 : 0.24);
-  color = mix(color, mistCol, horizonMist * 0.92);
+  // Seamless circular horizon mist & edge feather (keeps waves vivid up close, dissolves ocean rim seamlessly into sky with no square corners!)
+  float radial = length(worldPosition.xz);
+  float horizonMist = smoothstep(95.0, 235.0, dist);
+  float edgeFeather = 1.0 - smoothstep(175.0, 246.0, radial);
+  vec3 mistCol = uSky + uSun * pow(max(dot(-V, uSunDir), 0.0), 6.0) * (uNight > 0.5 ? 0.06 : 0.22);
+  color = mix(color, mistCol, horizonMist * 0.78);
 
-  gl_FragColor = vec4(color, mix(0.96, 1.0, horizonMist));
+  gl_FragColor = vec4(color, mix(0.95, 1.0, horizonMist) * edgeFeather);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -354,11 +383,11 @@ export class ArenaWater {
     u.uNight.value = Number(night);
     u.uRain.value = rain;
     u.uFlash.value = lightningFlash;
-    // Lively rolling Tidewright swells on ALL tiers; gently capped on tidal-authoritative maps so tide height stays accurate.
+    // Lively rolling Tidewright swells on ALL tiers (gently capped on tidal-authoritative maps so tide height stays accurate).
     const baseAmp = authoritative
-      ? (this.tier >= 2 ? 0.20 : 0.14)
-      : (this.tier === 3 ? 0.95 : this.tier === 2 ? 0.80 : this.tier === 1 ? 0.58 : 0.42);
-    const stormBoost = 1 + rain * 0.28;
+      ? (this.tier >= 2 ? 0.24 : 0.16)
+      : (this.tier === 3 ? 1.55 : this.tier === 2 ? 1.35 : this.tier === 1 ? 1.05 : 0.75);
+    const stormBoost = 1 + rain * 0.55;
     u.uAmplitude.value = baseAmp * waveScale * stormBoost;
   }
 
