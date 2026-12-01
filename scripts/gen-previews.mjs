@@ -82,7 +82,7 @@ try{
   }
   if(kind==='all'||kind==='map'){
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:512,height:288,deviceScaleFactor:1,mobile:false});
-    await navigate('/map-review.html','Boolean(window.__gs && window.__MAPS)');
+    await navigate('/map-review.html?quality='+quality,'Boolean(window.__gs && window.__MAPS)');
     await cdp.evalJs(`window.__pendingPreviews=0;const originalFetch=fetch;window.fetch=(...args)=>{window.__pendingPreviews++;return originalFetch(...args).finally(()=>window.__pendingPreviews--);};`);
     const maps=await cdp.evalJs('Object.getOwnPropertyNames(__MAPS).map(id=>__MAPS[id]).filter(map=>map.modes?.length)');
     for(const map of maps){
@@ -90,7 +90,8 @@ try{
       const assetFiles=[...new Set(keys)].map(key=>path.join(root,'apps/web/public/assets',key.startsWith('pf/')?'polyfork/'+key.slice(3)+'.glb':'props/'+key+'.glb'));
       const sky=path.join(root,'apps/web/public/assets/sky',map.sky+'.jpg');if(fs.existsSync(sky))assetFiles.push(sky);
       const sources=fs.readdirSync(path.join(root,'packages/shared/src/maps')).filter(f=>f.endsWith('.ts')).map(f=>path.join(root,'packages/shared/src/maps',f));
-      const renderSources=['scene.ts','scene-kit.ts','assets.ts','fx.ts','groundmat.ts','indoor-lighting.ts','mechanics-visuals.ts','ambient-life.ts'].map(file=>path.join(root,'apps/web/src/engine',file));
+      const renderSources=['scene.ts','scene-kit.ts','assets.ts','fx.ts','groundmat.ts','indoor-lighting.ts','mechanics-visuals.ts','ambient-life.ts','palette-batch.ts','moving-batch.ts','shadow-batch.ts'].map(file=>path.join(root,'apps/web/src/engine',file));
+      renderSources.push(path.join(root,'apps/web/src/editors/map-review.ts'),path.join(root,'scripts/gen-previews.mjs'));
       // Ambient routes can reference assets outside the static map definition.
       const ambientAssets=fs.readFileSync(path.join(root,'apps/web/src/engine/ambient-life.ts'),'utf8').matchAll(/const [A-Z_]+ = "([^"]+)";/g);
       for(const [,asset] of ambientAssets)assetFiles.push(path.join(root,'apps/web/public/assets/polyfork',asset+'.glb'));
@@ -99,7 +100,7 @@ try{
       await cdp.evalJs(`(async()=>{
         const gs=__gs,def=__MAPS[${JSON.stringify(map.id)}];
         gs.buildMap(def);gs.orbit=true;window.__cam={p:[def.half*.35,def.half*.85,def.half*1.25],l:[0,0,0]};
-        await gs.ambientAssetsReady;
+        await gs.mapAssetsReady;
         if(gs.missingAmbientAssets.length)throw new Error('Missing ambient assets: '+gs.missingAmbientAssets.join(','));
         let idle=0;for(let i=0;i<400&&idle<4;i++){await new Promise(r=>setTimeout(r,75));idle=window.__pendingPreviews===0?idle+1:0;}
         if(window.__pendingPreviews)throw new Error('Assets did not settle');

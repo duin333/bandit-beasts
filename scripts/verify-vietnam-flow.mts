@@ -13,8 +13,11 @@ if(!VIETNAM_MAPS[map as VietnamMapId].modes!.includes(gameMode))throw new Error(
 const format=gameMode==='last_stand'?'ffa':GAME_MODES[gameMode].defaultFormat;
 const latency=Number(process.argv.find(arg=>arg.startsWith('--delay-ms='))?.slice(11)??0);
 if(!Number.isFinite(latency)||latency<0||latency>500)throw new Error('Invalid delay');
+const jitter=Number(process.argv.find(arg=>arg.startsWith('--jitter-ms='))?.slice(12)??0);
+if(!Number.isFinite(jitter)||jitter<0||jitter>latency)throw new Error('Jitter must be0..one-way delay');
+const deliveryTimes=new WeakMap<WebSocket,number>(),networkSamples:number[]=[];let messageSequence=0;
 let relay:WebSocketServer|undefined;const relaySockets=new Set<WebSocket>(),relayTimers=new Set<ReturnType<typeof setTimeout>>();
-const results:Record<string,unknown>={map,gameMode,oneWayDelayMs:latency};
+const results:Record<string,unknown>={map,gameMode,oneWayDelayMs:latency,jitterMs:jitter};
 const wait=async(expression:string,label:string,timeout=15000)=>{
   const until=Date.now()+timeout;while(Date.now()<until){if(await cdp.evalJs(expression).catch(()=>false))return;await delay(75);}throw new Error('Timed out: '+label);
 };
@@ -29,7 +32,12 @@ try{
     browserWsUrl='ws://127.0.0.1:'+(relay.address() as {port:number}).port;
     relay.on('connection',client=>{
       const upstream=new WebSocket(server.wsUrl);relaySockets.add(client);relaySockets.add(upstream);
-      const send=(target:WebSocket,data:WebSocket.RawData,binary:boolean)=>{const timer=setTimeout(()=>{relayTimers.delete(timer);if(target.readyState===WebSocket.OPEN)target.send(data,{binary});},latency);relayTimers.add(timer);};
+      const queues=new WeakMap<WebSocket,{items:{at:number;sent:number;data:WebSocket.RawData;binary:boolean}[];pending:boolean}>();
+      const send=(target:WebSocket,data:WebSocket.RawData,binary:boolean)=>{
+        const sent=Date.now(),at=Math.max(sent+latency+((messageSequence++%3)-1)*jitter,deliveryTimes.get(target)??0);deliveryTimes.set(target,at);
+        let queue=queues.get(target);if(!queue){queue={items:[],pending:false};queues.set(target,queue);}queue.items.push({at,sent,data,binary});
+        const drain=()=>{if(queue!.pending||!queue!.items.length)return;queue!.pending=true;const timer=setTimeout(()=>{relayTimers.delete(timer);queue!.pending=false;while(queue!.items.length&&queue!.items[0].at<=Date.now()){const next=queue!.items.shift()!;if(target.readyState===WebSocket.OPEN){if(networkSamples.length<10000)networkSamples.push(Date.now()-next.sent);target.send(next.data,{binary:next.binary});}}drain();},Math.max(0,queue!.items[0].at-Date.now()));relayTimers.add(timer);};drain();
+      };
       client.on('message',(data,binary)=>{if(upstream.readyState===WebSocket.OPEN)send(upstream,data,binary);else upstream.once('open',()=>send(upstream,data,binary));});
       upstream.on('message',(data,binary)=>send(client,data,binary));
       for(const socket of [client,upstream]){socket.on('error',()=>{});socket.on('close',()=>{relaySockets.delete(socket);const other=socket===client?upstream:client;if(other.readyState===WebSocket.OPEN)other.close();});}
@@ -42,7 +50,7 @@ try{
     window.__flowOutbound=[];
     window.WebSocket=class extends WebSocket{constructor(...args){super(...args);if(String(args[0])!==${JSON.stringify(browserWsUrl)})return;
       window.__flowSocket=this;const nativeSend=this.send.bind(this);this.send=value=>{if(typeof value==='string'){window.__flowOutbound.push(JSON.parse(value));if(window.__flowOutbound.length>300)window.__flowOutbound.shift();}nativeSend(value);};
-      this.addEventListener('message',event=>{if(typeof event.data!=='string')return;const message=JSON.parse(event.data);if(message.t==='welcome')window.__flowWelcome=message;if(message.t==='lobby')window.__flowLobby=message;if(message.t==='resumed')window.__flowResumed=message;});
+      this.addEventListener('message',event=>{if(typeof event.data!=='string')return;const message=JSON.parse(event.data);if(message.t==='welcome')window.__flowWelcome=message;if(message.t==='lobby')window.__flowLobby=message;if(message.t==='resumed')window.__flowResumed=message;if(message.t==='left')window.__flowLeft=true;});
     }};
   `});
   const url='http://127.0.0.1:5187/?admin=1&server='+encodeURIComponent(browserWsUrl);
@@ -81,10 +89,12 @@ try{
   await cdp.evalJs("document.querySelector('[data-quick]').click();document.getElementById('stepNext').click();document.querySelector('[data-find]').click()");
   await wait('Boolean(window.__flowLobby)','Find Lobby → server room');
   const found=await cdp.evalJs('__flowLobby');assert.equal(found.room.gameMode,gameMode);assert.equal(found.room.teamFormat,format);assert.deepEqual(found.room.mapPool,[map]);results.findLobby=true;
-  await cdp.evalJs("document.getElementById('btnLeave').click();window.__flowLobby=null");
+  await cdp.evalJs("window.__flowLeft=false;document.getElementById('btnLeave').click()");await wait('window.__flowLeft===true','leave acknowledged before creating another room');await cdp.evalJs('window.__flowLobby=null');
   await cdp.evalJs(`(()=>{document.querySelector('[data-quick]').click();document.querySelector('[data-game-mode="${gameMode}"]').click();document.querySelector('[data-format="${format}"]').click();document.getElementById('stepNext').click();document.querySelector('[data-none]').click();document.querySelector('[data-map="${map}"]').click();document.getElementById('stepNext').click();})()`);
   await wait('Boolean(window.__flowLobby)','UI create → lobby');
-  const lobby=await cdp.evalJs('window.__flowLobby');const browserId=await cdp.evalJs('__flowWelcome.id');
+  const browserId=await cdp.evalJs('__flowWelcome.id');
+  await wait(`__flowLobby.players.find(player=>player.id===${JSON.stringify(browserId)})?.skin===${JSON.stringify((results.locker as any).skin)}`,'server-confirmed initial skin after create');
+  const lobby=await cdp.evalJs('window.__flowLobby');
   assert.equal(lobby.room.gameMode,gameMode);assert.equal(lobby.room.teamFormat,format);assert.deepEqual(lobby.room.mapPool,[map]);
   const initialPlayer=lobby.players.find((player:any)=>player.id===browserId);
   assert.equal(initialPlayer.skin,(results.locker as any).skin);assert.deepEqual(initialPlayer.fxSlots,(results.locker as any).fxSlots);
@@ -147,12 +157,13 @@ try{
   results.resumed=await cdp.evalJs('({id:__flowResumed.id,map:__gs.mapDef.id,round:__gs.latest.modeState.round,players:__gs.latest.players.length})');
   assert.equal((results.resumed as any).id,browserId);assert.equal((results.resumed as any).map,map);
   assert.deepEqual(cdp.events.filter((event:any)=>event.method==='Runtime.exceptionThrown'),[]);
+  if(networkSamples.length){const sorted=[...networkSamples].sort((a,b)=>a-b);results.networkDelivery={messages:sorted.length,minMs:sorted[0],medianMs:sorted[Math.floor(sorted.length*.5)],p95ms:sorted[Math.floor(sorted.length*.95)],maxMs:sorted.at(-1),scope:'Per-direction relay delays measured at delivery, ordered like TCP; not an Internet route guarantee'};}
   results.status='passed';
   console.log('UI create / 2 clients / FFA rules / guarded hotkeys / lineup / host disconnect / match / reload resume: PASS');
 }catch(error){results.status='failed';results.error=String(error);
   results.diagnostic=await cdp?.evalJs(`({ready:document.body.className,resumed:window.__flowResumed??null,map:window.__gs?.mapDef?.id,players:window.__gs?.latest?.players?.length,hudHidden:document.getElementById('hud')?.classList.contains('hidden'),socketState:window.__flowSocket?.readyState,body:document.body.innerText.slice(-1200),exceptions:[]})`).catch(()=>({unresponsive:true}));
   results.runtimeErrors=cdp?.events.filter((event:any)=>event.method==='Runtime.exceptionThrown').slice(-3);results.serverErrors=server?.stderr().slice(-1500);throw error;
 }finally{
-  fs.mkdirSync('docs/reviews/bigupdate/b5-flow',{recursive:true});fs.writeFileSync('docs/reviews/bigupdate/b5-flow/'+(latency||map!=='cam_ranh_sub'?map+'-'+gameMode+'-delay-'+latency:'local-flow')+'.json',JSON.stringify(results,null,2)+'\n');
+  fs.mkdirSync('docs/reviews/bigupdate/b5-flow',{recursive:true});fs.writeFileSync('docs/reviews/bigupdate/b5-flow/'+(latency||map!=='cam_ranh_sub'?map+'-'+gameMode+'-delay-'+latency:'local-flow')+(jitter?'-jitter-'+jitter:'')+'.json',JSON.stringify(results,null,2)+'\n');
   cdp?.ws.close();chrome?.proc.kill();await peer?.close();for(const timer of relayTimers)clearTimeout(timer);for(const socket of relaySockets)socket.terminate();if(relay)await new Promise<void>(resolve=>relay!.close(()=>resolve()));await server?.close();await delay(500);await removeDirRobust(profile);
 }

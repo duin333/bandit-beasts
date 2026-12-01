@@ -9,6 +9,7 @@ FAST.push('friends-store');
 FAST.push('contacts-hub');
 FAST.push('contacts-ws');
 FAST.push('room-voice');
+FAST.push('palette-batch','moving-batch','end-result');
 const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "arena-mechanics", "vietnam-maps"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {

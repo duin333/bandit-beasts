@@ -15,11 +15,13 @@ const graphicsPreset=PRESETS[quality as Exclude<Quality,'custom'>];
 const sampleSeconds=Number(process.argv.find(arg=>arg.startsWith('--sample-seconds='))?.split('=')[1]??(vietnam?60:30));
 if(!Number.isFinite(sampleSeconds)||sampleSeconds<5||sampleSeconds>120)throw new Error('Sample seconds must be 5..120');
 const selectedMaps=process.argv.find(arg=>arg.startsWith('--maps='))?.slice(7).split(',');
-const out = path.resolve(vietnam?`docs/reviews/bigupdate/b5-benchmark/${quality}.json`:'docs/reviews/track-a/gpu-benchmark.json');
+const preferDiscrete=process.argv.includes('--prefer-discrete');
+const worstCase=process.argv.includes('--worst-case');
+const out = path.resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??(vietnam?`docs/reviews/bigupdate/b5-benchmark/${quality}.json`:'docs/reviews/track-a/gpu-benchmark.json'));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-gpu-'));
 const profiles = [profile];
 const report: any = { date: new Date().toISOString(), status: 'pending', viewport: [1920, 1080], deviceScaleFactor: 1,
-  quality,graphicsPreset, os:{platform:os.platform(),release:os.release(),cpu:os.cpus()[0]?.model},dynamicResolution: false, motionBlur: false, sampleSeconds, warmupSeconds: 10, results: [],
+  quality,graphicsPreset,preferDiscrete,worstCase, os:{platform:os.platform(),release:os.release(),cpu:os.cpus()[0]?.model},dynamicResolution: false, motionBlur: false, sampleSeconds, warmupSeconds: 10, results: [],
   scope: vietnam?'Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.':'Local Chrome headless D3D11, actual server matches, host + 7 bots, spectator follow camera; not a whole-match or all-device guarantee' };
 let proc: any, cdp: any, srv: any, staticServer: any;
 const clients: WsClient[] = [];
@@ -30,7 +32,7 @@ if (process.argv.includes('--resume') && fs.existsSync(out)) {
 }
 const save = () => { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n'); };
 try {
-  const chrome = await launchChrome(findChrome(), profile, { hardware: true }); proc = chrome.proc;
+  const chrome = await launchChrome(findChrome(), profile, { hardware: true,preferDiscrete }); proc = chrome.proc;
   cdp = await connectCdp(chrome.debugPort);
   report.renderer = await cdp.evalJs(`(() => {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -45,7 +47,8 @@ try {
   } else if (process.argv.includes('--probe')) {
     report.status = 'hardware_available_probe_only'; save();
   } else {
-    srv = await spawnIsolatedServer({ NO_START_AUG: '1',...(vietnam?{BIGUPDATE_WAVE1:'1'}:{}) });
+    srv = await spawnIsolatedServer({ NO_START_AUG: '1',PERF_LOG:'1',...(vietnam?{BIGUPDATE_WAVE1:'1'}:{}) },worstCase?new URL('../apps/server/test/e2e/b5-controlled-server.ts',import.meta.url):undefined);
+    if(worstCase)report.scope+=' Deliberate load fixture: all 8 server actors equip skins and the densest VFX per slot; target/round duration extended and eliminated actors respawned before snapshots to retain 8 visible beasts. Not competitive gameplay acceptance.';
     const web = await startStaticServer(path.resolve('apps/web/dist')); staticServer = web.server;
     async function configurePage() {
       await cdp.send('Page.enable');
@@ -62,7 +65,7 @@ try {
       report.current={map,night};
       if (proc.killed) {
         const nextProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-gpu-')); profiles.push(nextProfile);
-        const chrome = await launchChrome(findChrome(), nextProfile, { hardware: true }); proc = chrome.proc;
+        const chrome = await launchChrome(findChrome(), nextProfile, { hardware: true,preferDiscrete }); proc = chrome.proc;
         cdp = await connectCdp(chrome.debugPort);
       }
       await configurePage();
@@ -71,6 +74,7 @@ try {
       const gameMode=vietnam?VIETNAM_MAPS[map as VietnamMapId].modes![0]:undefined;
       host.sendRaw({ t:'create', name:'GPU bench', animal:'bear', mode:'duo', bots:true, map,...(gameMode?{gameMode,teamFormat:GAME_MODES[gameMode].defaultFormat,mapPool:[map]}:{}), room:{visibility:'public',night,durationSec:180} });
       const lobby = await host.waitForMsg('lobby'); host.sendRaw({t:'start'}); await host.waitForMsg('start',30000);
+      const fixture=worstCase?await srv.control({op:'load',code:lobby.code}):undefined;
       await cdp.send('Page.navigate', { url:`http://127.0.0.1:${web.port}/?watch=${lobby.code}` });
       report.phase='waiting_match';console.log(report.phase);
       const ready = await cdp.evalJs(`new Promise(resolve=>{const t=Date.now();const tick=()=>{if(window.__gs?.latest?.players?.length>=8&&document.body.classList.contains('ready'))return resolve({ok:true});if(Date.now()-t>35000)return resolve({ok:false,ready:document.body.className,map:window.__gs?.mapDef?.id,players:window.__gs?.latest?.players?.length,messages:window.__benchMessages,text:document.body.innerText.slice(-1000)});setTimeout(tick,100)};tick()})`);
@@ -86,21 +90,24 @@ try {
       report.phase='sampling';console.log(report.phase);
       await cdp.evalJs(`(()=>{
         window.__bbBench={done:false};
-        const gs=window.__gs, frames=[],calls=[],pr=[]; const original=gs.render; let last=performance.now(),start=last;
-        gs.render=function(dt){const now=performance.now();original.call(this,dt);frames.push(now-last);last=now;calls.push(this.renderer.info.render.calls);pr.push(this.renderer.getPixelRatio());if(now-start>=${sampleSeconds*1000}){gs.render=original;frames.shift();const sorted=[...frames].sort((a,b)=>a-b);const pct=q=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*q))];window.__bbBench={done:true,result:{sampleSeconds:${sampleSeconds},fps:1000/(frames.reduce((a,b)=>a+b,0)/frames.length),medianMs:pct(.5),p95ms:pct(.95),p99ms:pct(.99),maxMs:Math.max(...frames),slowFramesOver33ms:frames.filter(x=>x>33.34).length,frames:frames.length,drawCallsMax:Math.max(...calls),pixelRatioMin:Math.min(...pr),players:gs.latest.players.length,stats:gs.stats(),renderer:this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}};}};
+        const gs=window.__gs, frames=[],calls=[],pr=[],visible=[],particles=[],layers=new Set(),phases=new Set(); const original=gs.render; let last=performance.now(),start=last;
+        gs.render=function(dt){const now=performance.now();original.call(this,dt);frames.push(now-last);last=now;calls.push(this.renderer.info.render.calls);visible.push([...this.animals.values()].filter(view=>view.root.visible).length);particles.push(this.vfx.alive+this.vfx.sAlive);phases.add(this.latest?.modeState?.phase);if(frames.length===1)for(const view of this.animals.values())view.root.traverse(child=>{if(child.name.startsWith('fur-shell-'))layers.add(Number(child.name.slice(10)));});pr.push(this.renderer.getPixelRatio());if(now-start>=${sampleSeconds*1000}){gs.render=original;frames.shift();const sorted=[...frames].sort((a,b)=>a-b);const pct=q=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*q))];window.__bbBench={done:true,result:{sampleSeconds:${sampleSeconds},fps:1000/(frames.reduce((a,b)=>a+b,0)/frames.length),medianMs:pct(.5),p95ms:pct(.95),p99ms:pct(.99),maxMs:Math.max(...frames),slowFramesOver33ms:frames.filter(x=>x>33.34).length,frames:frames.length,drawCallsMax:Math.max(...calls),pixelRatioMin:Math.min(...pr),players:gs.latest.players.length,minVisiblePlayers:Math.min(...visible),maxVisiblePlayers:Math.max(...visible),maxParticles:Math.max(...particles),shellLayers:[...layers].sort(),phases:[...phases],stats:gs.stats(),renderer:this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}};}};
       })()`);
       let result:any;const deadline=Date.now()+(sampleSeconds+30)*1000;
       while(Date.now()<deadline){await delay(500);const sample=await cdp.evalJs('window.__bbBench');if(sample?.done){result=sample.result;break;}}
       if(!result)throw new Error('Render loop stalled during benchmark');
-      report.results.push({map,night,gameMode,...result}); save(); console.log(JSON.stringify(report.results.at(-1)));
+      const tickLogs=srv.stdout().split('\n').filter((line:string)=>line.includes('[perf] '+lobby.code+' '));
+      report.results.push({map,night,gameMode,fixture,tickLogs,...result}); save(); console.log(JSON.stringify(report.results.at(-1)));
       host.sendRaw({t:'leaveRoom'}); await host.close();
       cdp.ws.close();
       const exited = new Promise<void>(resolve => proc.once('exit', () => resolve())); proc.kill(); await exited;
     }
+    report.gameplayWindowComplete=report.results.every((r:any)=>!r.phases.includes('match_end'));
+    report.loadFixtureObserved=!worstCase||report.results.every((r:any)=>r.maxVisiblePlayers===8&&r.maxParticles>0&&r.shellLayers.length===(quality==='low'?0:quality==='medium'?3:5));
     report.averageTargetMet = report.results.every((r:any)=>r.fps>=60);
     report.pacingWindowPassed = report.results.every((r:any)=>r.p95ms<=18.5 && r.p99ms<=33.34);
     report.hasFrameSpikes = report.results.some((r:any)=>r.slowFramesOver33ms>0);
-    report.status = !report.averageTargetMet || !report.pacingWindowPassed ? 'target_not_met'
+    report.status = !report.gameplayWindowComplete||!report.loadFixtureObserved?'incomplete_load_window':!report.averageTargetMet || !report.pacingWindowPassed ? 'target_not_met'
       : report.hasFrameSpikes ? 'average_target_met_with_frame_spikes' : 'passed_sample_window';
     report.evaluation = 'Average target >=60fps; pacing window p95 <=18.5ms, p99 <=33.34ms. Isolated frames >33.34ms remain visible in the report and prevent certifying uninterrupted stable 60fps.';
     save();

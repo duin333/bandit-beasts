@@ -130,7 +130,7 @@ function startStaticServer(distDir) {
   });
 }
 
-function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = false, singleProcess = false, fakeMedia = false } = {}) {
+function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = false, singleProcess = false, fakeMedia = false, preferDiscrete = false } = {}) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless=new",
@@ -141,6 +141,7 @@ function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = f
       ...(noSandbox ? ["--no-sandbox"] : []),
       ...(singleProcess ? ["--single-process"] : []),
       ...(fakeMedia ? ['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'] : []),
+      ...(preferDiscrete ? ['--force-high-performance-gpu'] : []),
       "--disable-gpu-sandbox",
       "--enable-webgl",
       "--use-gl=angle",
