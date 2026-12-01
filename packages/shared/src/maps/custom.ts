@@ -1,9 +1,11 @@
 // Bản đồ do người chơi tạo (V4 §3.10). Người chơi KHÔNG gửi MapDef thô: chỉ gửi "spec" của 1/4 bản đồ, server/client cùng dựng lại
 // bằng sym4 (4 base đối xứng xoay 90° theo cấu trúc) và server kiểm hợp lệ trước khi dùng. Không có model ngoài: chỉ hộp màu.
 import { baseSets, defineMap, slab, stand, sym4, type BoxKind, type MapDef, type MapId, type V3 } from "../mapkit";
+import type { EventId } from "../events";
 import { MAPS, fenced } from "./index";
-import { HARBOR } from "./harbor";
 import { groundY } from "../drops";
+
+const CUSTOM_ALLOWED_EVENTS: EventId[] = ["foam_drop", "fog", "coin_rain", "wind", "quake", "big_head", "low_grav"];
 
 export const CUSTOM_LIMITS = { boxes: 48, half: [30, 80], dim: [0.5, 40], h: [0.2, 12], base: [-1, 12], v: [8, 70] } as const;
 export const CUSTOM_KINDS = ["platform", "wall", "block", "crate", "stair"] as const;
@@ -148,7 +150,7 @@ export function buildCustomMap(spec: CustomMapSpec): MapDef {
   const def = defineMap({
     id: customMapId(spec), name: spec.name, tag: "Bản đồ cộng đồng", half: spec.half,
     sky: spec.sky === "night" ? "night" : spec.sky === "day" ? "day" : "morning", below: spec.below,
-    boxes, ...baseSets(spec.basePts), allowedEvents: HARBOR.allowedEvents,
+    boxes, ...baseSets(spec.basePts), allowedEvents: CUSTOM_ALLOWED_EVENTS,
     theme: { sky: th.sky, fog: th.fog, water: spec.below === "water" ? "#2a7fbf" : null, colors: {} },
   });
   return fenced(def);

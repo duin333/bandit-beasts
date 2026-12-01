@@ -1,5 +1,6 @@
-import type { LegacyMapId, MapDef, MapId } from "../mapkit";
-import { VIETNAM_WAVE1, WAVE1_IDS } from "./vietnam-development";
+import { isLegacyMapId, type LegacyMapId, type MapDef, type MapId } from "../mapkit";
+import { isVietnamMap, VIETNAM_IDS, VIETNAM_MAPS } from "./vietnam-development";
+import { buildCustomMap, isCustomMapId, validateCustomSpec, type CustomMapSpec } from "./custom";
 import { HARBOR } from "./harbor";
 import { SKY } from "./sky";
 import { PIRATE } from "./pirate";
@@ -21,8 +22,30 @@ export const RAW_MAPS: Record<LegacyMapId, MapDef> = {
   harbor_sunset: fenced(HARBOR), sky_bank: fenced(SKY), pirate_isle: fenced(PIRATE), factory: fenced(FACTORY), fairy_town: fenced(FAIRY), suburb: fenced(SUBURB),
   rail_yard: fenced(RAIL), moon_base: fenced(MOON), wild_forest: fenced(FOREST), toy_room: fenced(TOY), foam_range: fenced(FOAM),
 };
+/** A5.1 — Explicit read-only legacy archive for old `.bbr.gz` replay playback (separate from official Vietnam catalog). */
+export const LEGACY_MAPS: Readonly<Record<LegacyMapId, MapDef>> = Object.freeze({ ...RAW_MAPS });
 export const MAP_IDS = Object.keys(RAW_MAPS) as MapId[];
 export const MAPS = RAW_MAPS as Record<MapId, MapDef>;
-// Explicit match and preview lookup, with legacy catalog enumeration.
-for (const id of WAVE1_IDS) Object.defineProperty(MAPS, id, { value: VIETNAM_WAVE1[id] });
+// Explicit match and preview lookup, with legacy catalog enumeration until A5.2 cutover.
+for (const id of VIETNAM_IDS) Object.defineProperty(MAPS, id, { value: VIETNAM_MAPS[id] });
 export const HARBOR_MAP = MAPS.harbor_sunset, SKY_MAP = MAPS.sky_bank;
+
+export type ReplayMapResolution =
+  | { ok: true; map: MapDef; source: "vietnam" | "custom" | "legacy_archive" }
+  | { ok: false; reason: "missing_custom_spec" | "invalid_custom_spec" | "unknown_map" };
+
+/**
+ * A5.1 — Resolve any replay header `mapId` (Vietnam, `custom_*` with spec, or retired legacy archive).
+ * Keeps legacy `.bbr.gz` replays playable without aliasing legacy IDs into the official 12-map catalog.
+ */
+export function resolveReplayMap(mapId: string, customSpec?: CustomMapSpec | unknown): ReplayMapResolution {
+  if (isCustomMapId(mapId)) {
+    if (customSpec === undefined || customSpec === null) return { ok: false, reason: "missing_custom_spec" };
+    const checked = validateCustomSpec(customSpec);
+    if (!checked.ok) return { ok: false, reason: "invalid_custom_spec" };
+    return { ok: true, map: buildCustomMap(checked.spec), source: "custom" };
+  }
+  if (isVietnamMap(mapId)) return { ok: true, map: VIETNAM_MAPS[mapId], source: "vietnam" };
+  if (isLegacyMapId(mapId)) return { ok: true, map: LEGACY_MAPS[mapId], source: "legacy_archive" };
+  return { ok: false, reason: "unknown_map" };
+}

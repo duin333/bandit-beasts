@@ -22,9 +22,7 @@ export const HA_LONG_BAY = waveArena({
     pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', -19.5, 0, -10.5, { s: 1.25, ry: 0.4 }),
     pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', 19.5, 0, -10.5, { s: 1.3, ry: -0.6 }),
     pfDecor('pf/vietnam-maps/shared/palm-tree-a307da', -19.5, 0, 10.2, { s: 1.1, ry: 1.8 }),
-    // Iconic crimson-sailed Ha Long wooden junk boats + Polyfork coastal fishing boats in the bay
-    { a: 'vietnam-terrain/ha-long-junk', p: [-28, -2.4, -22], ry: 0.65, s: 1.45 },
-    { a: 'vietnam-terrain/ha-long-junk', p: [34, -2.4, -14], ry: -1.1, s: 1.35 },
+    // Polyfork coastal fishing boats framing the bay (static Blender junk boats removed so water lanes stay open for moving boats)
     pfDecor('pf/vietnam-maps/ha_long_bay/wooden-rowboat-916981', -13, -1.75, 16, { s: 1.4, ry: 0.5 }),
     pfDecor('pf/vietnam-maps/shared/small-fishing-boat-4ac0e3', -31, -2.45, 14, { s: 1.35, ry: 0.7 }),
     pfDecor('pf/vietnam-maps/shared/small-fishing-boat-4ac0e3', 32, -2.45, 17, { s: 1.35, ry: -0.9 }),

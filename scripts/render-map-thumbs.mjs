@@ -338,7 +338,9 @@ async function main() {
 
         const half = def.half;
         window.__cam = ${wave1}
-          ? def.enclosed ? { p: [8, 11, 37], l: [0, 5.5, -4] } :
+          ? def.enclosed && def.indoorBounds
+            ? { p: [def.indoorBounds.max[0] * 0.45, Math.min(13.5, (def.ceilingY ?? 16) - 3.2), def.indoorBounds.max[2] - 2.2], l: [0, 2.0, -def.indoorBounds.max[2] * 0.25] }
+            : def.enclosed ? { p: [8, 11, 37], l: [0, 5.5, -4] } :
               def.id === "cam_ranh_sub" ? { p: [13, 14, 36], l: [0, 0, -3] } :
                 def.id === "golden_bridge" ? { p: [11, 10, -36], l: [0, -1, 0] } :
                 { p: [half * 0.35, half * 0.85, half * 1.25], l: [0, 0, 0] }

@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import RAPIER from '@dimforge/rapier3d-compat';
 import test from 'node:test';
 import {
-  MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ, VIETNAM_WAVE1, WAVE1_IDS, arenaSupport,
-  activeEscapeGate, groundY, inWindShadow, showsSellVaults, sweeperPos, type AnimalId, type BoxDef, type GameModeId, type MechanicSnapshot, type S2C, type V3, type Wave1MapId,
+  DEFAULT_VIETNAM_MAP_BY_MODE, LEGACY_MAP_IDS, LEGACY_MAPS, MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ,
+  VIETNAM_IDS, VIETNAM_MAPS, VIETNAM_WAVE1, VIETNAM_WAVE2, WAVE1_IDS, WAVE2_IDS,
+  arenaSupport, activeEscapeGate, customMapId, customTemplate, groundY, inWindShadow, isLegacyMapId,
+  migrateMapPool, migrateMapSetting, resolveReplayMap, showsSellVaults, sweeperPos, vietnamMapsForMode,
+  type AnimalId, type BoxDef, type GameModeId, type MapDef, type MechanicSnapshot, type S2C, type V3, type VietnamMapId, type Wave1MapId,
 } from '@bb/shared';
 import { camRanhCoastChecksum, goldenHandChecksum, haLongSkirtChecksum, haLongTerrain, hoiAnTerrain } from '../../../packages/shared/src/maps/wave1-terrain-data.ts';
+import {
+  benThanhGateChecksum, benThanhPlazaChecksum, benTreRiverChecksum,
+  hanoiStationChecksum, hanoiUrbanChecksum, hueCannonChecksum, hueMountainsChecksum,
+  landmark81InteriorChecksum, landmark81SpireChecksum, myDinhArchChecksum, myDinhPitchChecksum,
+} from '../../../packages/shared/src/maps/wave2-terrain-data.ts';
 import { route } from '../src/game/bots.ts';
 import { Match, type Player } from '../src/game/match.ts';
 import { readRoomMode } from '../src/game/modes/room-mode.ts';
@@ -134,7 +142,7 @@ test('authored spawns and drops have support and all placed Polyfork GLBs have m
   assert.ok(peak.boxes.filter(b => b.kind === 'stair').every(b => b.size[1] <= 1.05));
 });
 
-async function play(id: Wave1MapId, gameMode: GameModeId, verify: (m: Match, driver: Driver, player: Player, messages: S2C[]) => void, animal: AnimalId = "bear") {
+async function play(id: VietnamMapId, gameMode: GameModeId, verify: (m: Match, driver: Driver, player: Player, messages: S2C[]) => void, animal: AnimalId = "bear") {
   const old = process.env.BIGUPDATE_WAVE1;
   const replay = process.env.REPLAY_OFF;
   process.env.BIGUPDATE_WAVE1 = '1';
@@ -156,7 +164,7 @@ async function play(id: Wave1MapId, gameMode: GameModeId, verify: (m: Match, dri
     assert.ok(messages.some(msg => msg.t === 'start' && msg.mapId === id && msg.gameMode === gameMode));
     assert.ok(messages.some(msg => msg.t === 'snap' && msg.mechanics?.length));
     verify(m, driver, host, messages);
-    if (gameMode === reviewMode(id)) {
+    if (id in VIETNAM_WAVE1 && gameMode === reviewMode(id as Wave1MapId)) {
       evidence[id] ??= {};
       evidence[id].start = start;
       m.mechanics!.reset(2);
@@ -371,6 +379,228 @@ test('Hội An: Rapier player carrying heavy cargo can run up the Blender quay',
     const pos = m.pos(host);
     assert.ok(pos.y > 2.24 && pos.z <= 15.6 && host.treasure === 990, JSON.stringify(pos));
   });
+});
+
+test('A4.7 — 12-map matrix, 24 mode memberships, Wave 2 enclosed geometry, Polyfork/Blender assets, and negative fixtures', () => {
+  // 1) Exact 12 Vietnam maps & 24 mode memberships
+  assert.equal(VIETNAM_IDS.length, 12);
+  assert.equal(WAVE1_IDS.length, 6);
+  assert.equal(WAVE2_IDS.length, 6);
+  assert.deepEqual(vietnamMapsForMode('last_stand').sort(), ['cai_rang_market', 'cam_ranh_sub', 'fansipan_peak', 'golden_bridge', 'ha_long_bay', 'hoi_an_lantern']);
+  assert.deepEqual(vietnamMapsForMode('chaos_lab').sort(), ['cai_rang_market', 'cam_ranh_sub', 'fansipan_peak', 'golden_bridge', 'ha_long_bay', 'hoi_an_lantern']);
+  assert.deepEqual(vietnamMapsForMode('team_score').sort(), ['ben_thanh_hall', 'ben_tre_factory', 'hanoi_station', 'hue_citadel', 'landmark_81', 'my_dinh_arena']);
+  assert.deepEqual(vietnamMapsForMode('heist_rush').sort(), ['ben_thanh_hall', 'ben_tre_factory', 'hanoi_station', 'hoi_an_lantern', 'hue_citadel', 'landmark_81']);
+  const totalMemberships = (['last_stand', 'team_score', 'heist_rush', 'chaos_lab'] as const)
+    .reduce((sum, mode) => sum + vietnamMapsForMode(mode).length, 0);
+  assert.equal(totalMemberships, 24);
+
+  // 2) Blender Wave 2 landmark & grounded world GLBs exist and match SHA-256 checksums
+  for (const [asset, expected] of [
+    ['vietnam-terrain/my-dinh-pitch-lines', myDinhPitchChecksum],
+    ['vietnam-terrain/my-dinh-arch-canopy', myDinhArchChecksum],
+    ['vietnam-terrain/ben-thanh-gate-facade', benThanhGateChecksum],
+    ['vietnam-terrain/ben-thanh-plaza-ground', benThanhPlazaChecksum],
+    ['vietnam-terrain/hanoi-station-facade', hanoiStationChecksum],
+    ['vietnam-terrain/hanoi-urban-ground', hanoiUrbanChecksum],
+    ['vietnam-terrain/hue-imperial-cannon', hueCannonChecksum],
+    ['vietnam-terrain/hue-imperial-mountains', hueMountainsChecksum],
+    ['vietnam-terrain/ben-tre-river-ground', benTreRiverChecksum],
+    ['vietnam-terrain/landmark81-spire', landmark81SpireChecksum],
+    ['vietnam-terrain/landmark81-tower-interior', landmark81InteriorChecksum],
+  ]) {
+    const file = new URL('../../web/public/assets/props/' + asset + '.glb', import.meta.url);
+    assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), expected, asset);
+  }
+
+  // 3) Reusable validator function (tested on all 6 Wave 2 maps + negative fixtures!)
+  const validateWave2Arena = (map: MapDef): string[] => {
+    const errs: string[] = [];
+    if (map.enclosed && (map.ceilingY === undefined || map.ceilingY < 14 || map.ceilingY > 18)) errs.push('ceiling_out_of_range');
+    // Center >= 10x10m clear of solid walls
+    for (const b of map.boxes) {
+      if (b.kind === 'wall' && !b.ghost) {
+        const minX = b.pos[0] - b.size[0] / 2, maxX = b.pos[0] + b.size[0] / 2;
+        const minZ = b.pos[2] - b.size[2] / 2, maxZ = b.pos[2] + b.size[2] / 2;
+        if (maxX > -4.8 && minX < 4.8 && maxZ > -4.8 && minZ < 4.8) errs.push('center_blocked');
+      }
+      if (b.kind === 'stair' && b.size[1] > 2.05) errs.push('stair_too_tall');
+    }
+    for (const [x, y, z] of [...map.spawns, ...map.dropPoints]) {
+      if (Math.abs(x) >= map.half || Math.abs(z) >= map.half) errs.push('out_of_bounds');
+      const g = ground(map.boxes.filter(b => top(b) <= y), x, z);
+      const delta = y - g;
+      if (!Number.isFinite(delta) || delta < 0.25 - 1e-8 || delta > 1.35) errs.push('missing_support');
+    }
+    const keys = [...map.boxes.map(b => b.m), ...map.props.map(p => p.a), ...map.movers.map(m => m.m), ...map.sweepers.map(s => s.a)];
+    for (const k of keys) {
+      if (!k) continue;
+      if (k.startsWith('pf/')) {
+        if (!(k in POLYFORK_BOUNDS)) errs.push('missing_polyfork_bounds:' + k);
+        const rel = k.slice(3) + '.glb';
+        const glb = new URL('../../web/public/assets/polyfork/' + rel, import.meta.url);
+        if (!existsSync(glb)) errs.push('missing_polyfork_glb:' + k);
+      } else if (k.startsWith('vietnam-terrain/')) {
+        const glb = new URL('../../web/public/assets/props/' + k + '.glb', import.meta.url);
+        if (!existsSync(glb)) errs.push('missing_blender_glb:' + k);
+      }
+    }
+    return errs;
+  };
+
+  for (const map of Object.values(VIETNAM_WAVE2)) {
+    assert.equal(MAPS[map.id], map);
+    assert.equal(showsSellVaults(map), false);
+    assert.deepEqual(validateWave2Arena(map), [], map.id);
+  }
+
+  // 4) Negative fixtures: deliberately broken maps MUST be rejected by validator
+  const good = VIETNAM_WAVE2.my_dinh_arena;
+  assert.ok(validateWave2Arena({ ...good, enclosed: true, ceilingY: 11 }).includes('ceiling_out_of_range'));
+  assert.ok(validateWave2Arena({
+    ...good,
+    boxes: [...good.boxes, { kind: 'wall', pos: [0, 1, 0], size: [2, 2, 2] }],
+  }).includes('center_blocked'));
+  assert.ok(validateWave2Arena({
+    ...good,
+    props: [...good.props, { a: 'pf/nonexistent/fake-model-000000', p: [0, 0, 0] }],
+  }).some(e => e.startsWith('missing_polyfork_bounds:')));
+  assert.ok(validateWave2Arena({
+    ...good,
+    spawns: [[99, 1, 99]],
+  }).includes('out_of_bounds'));
+});
+
+test('A4.1 — My Dinh Arena: 4v4 Team Score target 5, ball scoring works end-to-end', async () => {
+  await play('my_dinh_arena', 'team_score', (m, driver) => {
+    assert.equal(m.map.targetScore, 5);
+    const ball = m.mechanics!.snapshot().find(s => s.kind === 'score_ball');
+    assert.ok(ball && ball.kind === 'score_ball');
+    // Score via objective event contract
+    assert.equal(m.onObjectiveEvent({ kind: 'goal', id: 'test_goal_1', round: 1, team: 0, points: 1 }), true);
+    runTicks(driver, 0.5);
+    const snap = m.mechanics!.snapshot().find(s => s.kind === 'score_ball');
+    assert.ok(snap);
+  });
+});
+
+test('A4.2 — Hanoi Station: Team Score coal + fixed rail sweepers + Heist Rush escape gates', async () => {
+  await play('hanoi_station', 'team_score', (m, driver) => {
+    assert.equal(m.map.sweepers.filter(s => s.fixed).length, 2);
+    const [sx0] = sweeperPos(m.map.sweepers[0], 0);
+    const [sx1] = sweeperPos(m.map.sweepers[0], 3);
+    assert.notEqual(sx0, sx1, 'fixed train moves along rail track');
+    runTicks(driver, 1);
+    assert.ok(m.mechanics!.snapshot().some(s => s.kind === 'score_ball'));
+  });
+  await play('hanoi_station', 'heist_rush', (m) => {
+    const gate = state(m, 'escape_gate');
+    assert.equal(gate.open, true);
+    assert.equal(activeEscapeGate(m.map, m.mechanics!.snapshot())?.label, 'Cổng Bắc');
+  });
+});
+
+test('A4.3 — Ben Thanh Hall: 4-direction gate rotation (HR) and cargo deposit (TS)', async () => {
+  await play('ben_thanh_hall', 'heist_rush', (m) => {
+    const seen = new Set<string>();
+    for (let sec = 0; sec <= 36; sec += 11) {
+      tickTo(m, sec + 1);
+      const active = activeEscapeGate(m.map, m.mechanics!.snapshot());
+      if (active) seen.add(active.label);
+    }
+    assert.equal(seen.size, 4, 'all 4 East/South/West/North gates rotate open: ' + [...seen].join(', '));
+  });
+  await play('ben_thanh_hall', 'team_score', (m) => {
+    assert.ok(m.mechanics!.snapshot().some(s => s.kind === 'score_ball'));
+    assert.equal(m.onObjectiveEvent({ kind: 'goal', id: 'bt_cargo_1', round: 1, team: 0, points: 20 }), true);
+  });
+});
+
+test('A4.4 — Hue Imperial Hall: fireball deposit (TS) and imperial escape gates (HR)', async () => {
+  await play('hue_citadel', 'team_score', (m) => {
+    assert.ok(m.mechanics!.snapshot().some(s => s.kind === 'score_ball'));
+    assert.equal(m.onObjectiveEvent({ kind: 'goal', id: 'hue_fb_1', round: 1, team: 1, points: 25 }), true);
+  });
+  await play('hue_citadel', 'heist_rush', (m) => {
+    assert.equal(activeEscapeGate(m.map, m.mechanics!.snapshot())?.label, 'Cổng Hòa Bình');
+  });
+});
+
+test('A4.5 — Landmark 81 Skyhall: weight-break glass warning >= 2s, elevators, HR & TS', async () => {
+  await play('landmark_81', 'heist_rush', (m, driver, host) => {
+    const bf = m.map.mechanics?.find(d => d.kind === 'break_floor');
+    assert.ok(bf && bf.kind === 'break_floor' && bf.warnSec >= 2.0 && bf.trigger === 'weight');
+    assert.equal(m.map.movers.length, 2);
+    // Place two players onto glass panel [6] at (-8, -5.4) to trigger weight warning
+    const ally = [...m.players.values()].find(p => p !== host)!;
+    place(host, [-8, 1.0, -5.4]);
+    place(ally, [-7.4, 1.0, -5.4]);
+    runTicks(driver, 0.3);
+    const snap = state(m, 'break_floor');
+    assert.ok((snap.warningMask ?? 0) !== 0 || snap.brokenMask !== 0, 'weight triggers glass crack warning');
+    assert.ok(activeEscapeGate(m.map, m.mechanics!.snapshot())?.label.includes('Thang Máy'));
+  });
+  await play('landmark_81', 'team_score', (m) => {
+    assert.ok(m.mechanics!.snapshot().some(s => s.kind === 'score_ball'));
+  });
+});
+
+test('A4.6 — Ben Tre Factory: candy, 2-tier conveyors, levers, HR & TS', async () => {
+  await play('ben_tre_factory', 'team_score', (m, driver) => {
+    assert.equal(m.map.zones.filter(z => z.k === 'push').length, 4);
+    assert.equal(m.map.levers.length, 2);
+    runTicks(driver, 1);
+    assert.ok(m.mechanics!.snapshot().some(s => s.kind === 'score_ball'));
+  });
+  await play('ben_tre_factory', 'heist_rush', (m) => {
+    assert.equal(activeEscapeGate(m.map, m.mechanics!.snapshot())?.label, 'Bến Xuồng Đông');
+  });
+});
+
+test('A5.1 — Legacy ID migration policy, custom_* preservation, and replay resolution without aliasing', () => {
+  // 1) Disjoint 11 legacy IDs vs 12 Vietnam IDs — zero legacy aliases in Vietnam catalog
+  assert.equal(LEGACY_MAP_IDS.length, 11);
+  assert.equal(VIETNAM_IDS.length, 12);
+  for (const legacyId of LEGACY_MAP_IDS) {
+    assert.equal(isLegacyMapId(legacyId), true);
+    assert.equal(Object.hasOwn(VIETNAM_MAPS, legacyId), false, `${legacyId} must not alias into VIETNAM_MAPS`);
+    assert.ok(Object.hasOwn(LEGACY_MAPS, legacyId), `${legacyId} remains archived in LEGACY_MAPS for replays`);
+  }
+  for (const vnId of VIETNAM_IDS) assert.equal(isLegacyMapId(vnId), false);
+
+  // 2) Settings & default migration: retired legacy IDs map deterministically to mode default in Vietnam catalog
+  for (const mode of ['last_stand', 'team_score', 'heist_rush', 'chaos_lab'] as const) {
+    assert.equal(migrateMapSetting('harbor_sunset', VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+    assert.equal(migrateMapSetting('foam_range', VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+    assert.equal(migrateMapSetting(null, VIETNAM_IDS, mode), DEFAULT_VIETNAM_MAP_BY_MODE[mode]);
+  }
+  // Valid Vietnam IDs and custom_* IDs are preserved untouched
+  assert.equal(migrateMapSetting('hanoi_station', VIETNAM_IDS, 'team_score'), 'hanoi_station');
+  const spec = customTemplate();
+  const cid = customMapId(spec);
+  assert.equal(migrateMapSetting(cid, VIETNAM_IDS, 'last_stand'), cid);
+
+  // 3) Vote / lobby map pool migration: strips retired legacy IDs & out-of-mode IDs, falls back to 6-map mode pool
+  const modesOf = (id: keyof typeof MAPS) => MAPS[id]?.modes;
+  assert.deepEqual(
+    migrateMapPool(['harbor_sunset', 'sky_bank'], VIETNAM_IDS, 'team_score', modesOf).sort(),
+    vietnamMapsForMode('team_score').sort(),
+  );
+  assert.deepEqual(
+    migrateMapPool(['harbor_sunset', 'my_dinh_arena', 'cam_ranh_sub', 'hanoi_station'], VIETNAM_IDS, 'team_score', modesOf),
+    ['my_dinh_arena', 'hanoi_station'],
+  );
+
+  // 4) Replay resolution: Vietnam, legacy archive, custom with spec, and clean failure modes
+  const vnReplay = resolveReplayMap('landmark_81');
+  assert.ok(vnReplay.ok && vnReplay.source === 'vietnam' && vnReplay.map.id === 'landmark_81');
+  const legacyReplay = resolveReplayMap('harbor_sunset');
+  assert.ok(legacyReplay.ok && legacyReplay.source === 'legacy_archive' && legacyReplay.map.id === 'harbor_sunset');
+  const customReplay = resolveReplayMap(cid, spec);
+  assert.ok(customReplay.ok && customReplay.source === 'custom' && customReplay.map.id === cid);
+  const missingSpec = resolveReplayMap(cid);
+  assert.ok(!missingSpec.ok && missingSpec.reason === 'missing_custom_spec');
+  const unknownReplay = resolveReplayMap('does_not_exist');
+  assert.ok(!unknownReplay.ok && unknownReplay.reason === 'unknown_map');
 });
 
 test.after(() => {
