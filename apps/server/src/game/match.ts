@@ -889,7 +889,10 @@ export class Match {
         if (b.y + delta.y * fraction > t.y + 0.3 * target.colliderScale) {
           if (by) this.daze(target, by, FOAM.headStun);
           this.emit("hit", t, target.id, 400, by?.id, undefined, Math.atan2(dir.x, dir.z));
-        } else if (by) this.hit(by, target, dir, FOAM.bodyImpulse * target.body!.mass(), 0.3);
+        } else if (by) {
+          this.hit(by, target, dir, FOAM.bodyImpulse * target.body!.mass(), 0.3);
+          this.daze(target, by, FOAM.bodyStun);
+        }
       }
       if (fraction <= 1) this.foamProj.splice(i, 1);
       else { b.x += delta.x; b.y += delta.y; b.z += delta.z; }
@@ -1350,8 +1353,8 @@ export class Match {
     const tp = poseAt(target.hist, rewindTime(this.time, p.viewTime)) ?? this.pos(target);
     const zone = hitZone(this.pos(p).y, tp.y, target.colliderScale, !grounded && p.body!.linvel().y < 0);
     if (target.team !== p.team) {
-      if (zone === "head") { this.daze(target, p, 0.6); this.stats.headHits++; }
-      else if (zone === "legs") { this.daze(target, p, 0.3); this.stats.legHits++; }
+      if (zone === "head") { this.daze(target, p, 1.6); this.stats.headHits++; }
+      else if (zone === "legs") { this.daze(target, p, 0.9); this.stats.legHits++; }
     }
   }
   private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number, bonusDaze = 0, wk?: WeaponKind) {
@@ -1385,7 +1388,7 @@ export class Match {
       to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
       to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
       const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
-      if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+      if (wk || sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
     }
     return true;
   }
