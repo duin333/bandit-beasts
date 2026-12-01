@@ -1,6 +1,6 @@
 # Tiến độ thực thi phần B
 
-Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12/2026; tiếp tục thực hiện B, không phải bàn giao dừng ở B0. Chỉ commit local, không push/deploy/merge vào nhánh của Nhật.
+Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12/2026; tiếp tục thực hiện B. Người dùng đã cho phép push nhánh B để Nhật làm song song; không deploy/merge vào main/A. Đã tích hợp A Wave2 `6d686ea` qua `febd84a`; 46 focused tests/typecheck/build đạt, đủ 12 map/24 memberships trong development catalog. B5 không còn chờ asset Wave2.
 
 | Task | Trạng thái hiện tại | Bằng chứng / phần còn thiếu |
 |---|---|---|
@@ -10,16 +10,16 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B1.3 | Đạt renderer | Authored stairs/elevator/roof/lamps/spectator GLB,192 góc/shake/clearance≥1.2m, map-only13calls. Final Wave2 map acceptance thuộc B5. |
 | B2.1–B2.2 | Đạt | 1.944 tổ hợp, quality 5/3/0, cache và 20 vòng dispose. Sửa room/floor/frame texture leak. |
 | B3.1–B3.3 | Đạt | 824 entries/807 PNG; cache/lock/static/fallback. Stage Polyfork có credits, 8 GLB, lifecycle20, hai client/keyboard/touch/deadline/host transfer/resume; locker drag và loadout tới lobby đạt. |
-| B4.1 | Có bar/state, thiếu service | Coins/XP/keys/SOL RPC/mute có; mic/friends thiếu transport/signaling/presence API, ví thật chưa đo. |
+| B4.1 | Đạt | Room voice opt-in qua WebRTC: hai browser audio RTP/energy thật, master mute/leave/track cleanup; friends SIWS consent/presence. Hai viewport × năm locale/focus đạt, sáu regression social/i18n đạt; `b4-contacts/`. Internet NAT/TURN chưa đo. |
 | B4.2 | Đạt UI | Hai viewport × năm locale không tràn; Back/Cancel và Find Lobby đúng state server; pool TS rỗng đúng dữ liệu.12 map/24 memberships tại B5. |
 | B4.3 | Đạt | Hai client: host-only, đổi mode reset ready, đúng 2×4/4×2/8FFA, disconnect/rejoin/resume. Rooms/matchmaking đạt. |
 | B4.4 | Đạt | Identity/status/emote/album thật, filter/sort, ba pin cap/persist; reward server và duplicate +0. |
 | B4.5 | Đạt | Native drag/touch, Favorite/Pin persist và carousel đầu danh sách; skin/3 VFX vào snapshot trận thật. Hai viewport × năm locale đạt, có ảnh. |
 | B4.6 | Đạt | Guest/owned/unowned/wallet gate và giá dài × năm tab × hai viewport × năm locale; sửa board/info đè bar. Static/fallback/equip3VFX có bằng chứng riêng, nonce/ownership regression đạt, không gửi SOL thật. |
 | B4.7 | Đạt | 380 ca HUD mọi mode/phase/FFA/spectator, hai viewport × năm locale; không overlap scores/OBS/minimap. LS thật và reload resume đạt. |
-| B5.1–B5.2 | Chưa đạt cuối |6/12 map,13/24 memberships; thiếu Wave2/H4/full result-vote-rematch/device/worst-case. Đã đo đủ6map Medium/1080p IntelUHD20.1–30.1fps, chưa60. Low Fansipan30fps/GPU7.7ms cần kiểm pacing. |
+| B5.1–B5.2 | Đang làm | Đã có12map/24memberships từ A; cần preview và full result-vote-rematch/device/worst-case trên dữ liệu mới. Đã đo đủ6map Wave1 Medium/1080p IntelUHD20.1–30.1fps, chưa60. |
 
-Đã đóng **16/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
+Đã đóng **17/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
 
 Lượt cuối: camera fixture 160 góc/10 map-only calls đạt; HUD 380 ca cả bảy warning đồng thời đạt; locker 10 locale/viewport có ảnh, full flow giữ ba VFX tới trận. Cái Răng thêm RTT150ms đạt 120 đối chiếu boat transform sai số0 và resume; Fansipan ice active đạt nhưng reload resume timeout, B1.1 vẫn mở. Full suite fail polyfork vì thiếu bounds cho hai GLB lineup mới; đã sinh đúng hai entries và chạy lại polyfork đạt. Typecheck/build chạy lại sau pin/bounds. GPU Intel UHD mới có bốn map 20.8–30.1 FPS, chưa đạt60; Cái Răng CDP timeout và Hội An chưa đo. Xem client-report/performance.json, không đánh dấu các giới hạn này là pass.
 

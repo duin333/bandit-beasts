@@ -14,6 +14,6 @@ export type ContactsC2S =
   | { t: 'voiceJoin'; on: boolean }
   | { t: 'voiceSignal'; to: string; signal: VoiceSignal };
 export type ContactsS2C =
-  | { t: 'friendsState'; state: FriendsSnapshot }
+  | { t: 'friendsState'; wallet: string | null; state: FriendsSnapshot }
   | { t: 'voicePeers'; self: string; room: string | null; peers: string[]; iceServers: VoiceIceServer[] }
   | { t: 'voiceSignal'; from: string; signal: VoiceSignal };

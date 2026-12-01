@@ -1,5 +1,8 @@
 import { FX_SLOTS, type FxSlot } from "@bb/shared";
 import {staticPreview} from './engine/preview-manifest';
+import {RoomVoice} from './services/room-voice';
+import {FriendsPanel} from './ui/components/FriendsPanel';
+import {getLobby} from './ui/screens/LobbyScreen';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
 import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
@@ -791,6 +794,7 @@ const walletAction = async () => {
 };
 const walletDisconnect = async () => {
   await disconnectWallet();
+  net.send({t:'siwsLogout'});friendsPanel.clear();
   wallet = null;
   localStorage.removeItem("bb.token");
   $("walletInfo").textContent = "";
@@ -823,7 +827,13 @@ function getDonateQuote(matchId: string, d: { pack: DonatePack; msg: string; eve
     net.send({ t: "donateQuote", requestId, matchId, pack: d.pack, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
   });
 }
+const socialChanged=()=>document.dispatchEvent(new Event('bb:social'));
+const roomVoice=new RoomVoice(message=>net.send(message),socialChanged,message=>toast(tr(message),'warn'),()=>net.open&&!spectator&&Boolean(getLobby()?.players.some(player=>player.id===myId)));
+const friendsPanel=new FriendsPanel(message=>net.send(message),()=>wallet,()=>{void walletAction();},socialChanged,message=>toast(message,'info'));
+document.addEventListener('bb:connection',()=>{if(!net.open){roomVoice.stop(false);friendsPanel.clear();}});
 net.on(async (m: S2C) => {
+  if(m.t==='left')roomVoice.stop(false);
+  if(roomVoice.receive(m)||friendsPanel.receive(m))return;
   creatorPanel.onMsg(m);
   switch (m.t) {
     case "resumeToken": saveResume({ code: m.code, token: m.token }); break;
@@ -1139,6 +1149,7 @@ net.on(async (m: S2C) => {
       break;
     }
     case "siwsOk":
+      net.send({t:'friendsGet'});
       bindSavedReferral();
       wallet = m.pubkey;
       $("walletInfo").textContent = `${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`;
@@ -1234,6 +1245,7 @@ net.on(async (m: S2C) => {
         resetToTitle();
       }
       if (m.code === "SIWS_EXPIRED" || (m.code === "NEED_WALLET" && wallet)) {
+        friendsPanel.clear();
         wallet = null;
         localStorage.removeItem("bb.token");
         localStorage.removeItem("bb.wallet");
@@ -1627,6 +1639,8 @@ ui.initUI({
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },
   connected:()=>net.open,
+  voiceAction:()=>{void roomVoice.start();},friendsAction:()=>{if(net.open)friendsPanel.open();else toast(tr('Mất kết nối'),'warn');},
+  socialState:()=>({voiceActive:roomVoice.active,voicePending:roomVoice.pending,voicePeers:roomVoice.connected,friendsOnline:friendsPanel.online,friendRequests:friendsPanel.requests}),
   walletState: () => ({ address: wallet, enabled: !!profile?.wallet.connect, cluster }),
   lobbySkins:()=>{const items=(isAdminMode||wallet)?owned():[];return Array.isArray(items)?items.filter(skin=>skin&&typeof skin.asset==='string'&&Object.hasOwn(SKINS,skin.id)):[];},
   walletAction: () => { void walletAction(); },

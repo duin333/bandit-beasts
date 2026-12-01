@@ -281,7 +281,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 **Quy tắc mọi B4 task:** dùng Kenney assets có trong repo/R12, title 2–4 từ + `.bb-tip`, giữ `background: var(--c)` cho màu đội. Thêm key đủ `vi/en/zh/ja/ko` ngay trong slice, không để tới cuối. Mỗi task TC + FOCUS(i18n-coverage), kiểm tra browser 1280×720 và 844×390; input keyboard/touch/focus có đường đi. B4 style phải scope để không phá Inventory/Market/OBS.
 
-- [ ] **B4.1 — Persistent bottom bar.** Một shell dùng chung qua các menu bắt buộc.
+- [x] **B4.1 — Persistent bottom bar.** Một shell dùng chung qua các menu bắt buộc.
+  - **Bằng chứng bổ sung:** mic room opt-in, audio WebRTC hai chiều có RTP/energy, master mute/leave/tắt dừng track; friends ví SIWS request/accept/remove/presence. Hai viewport × năm locale/focus, sáu test social/i18n đạt; `b4-contacts/verification.json`. Test micro giả lập, Internet NAT/TURN cần cấu hình triển khai theo `contacts-contract.md`.
   - **Đang triển khai:** shell chung + coins/XP/name/avatar/keys thật, SOL balance đọc RPC cùng cluster với ví, nút ví/mute, ẩn khi vào trận và listener singleton. Nút ví đã kết nối mở Account; không xin airdrop từ bar. ResizeObserver dự phòng đúng chiều cao bar; browser smoke xác nhận CTA wizard không bị bar che ở hai viewport. Mic/friend chưa có service, vẫn disabled. Chưa nghiệm thu toàn luồng.
   - **Đạt:** Shop/dot/Coins/SOL/Keys + avatar/name/level/XP/audio/mic/friends nối state thật; không che CTA, không nhân subscription khi đổi screen.
   - **Phụ thuộc:** B0.1. **File:** `apps/web/src/ui/components/GlobalBottomBar.ts` NEW, `ui.ts`, `screens/HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
@@ -331,6 +332,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 ### B5 — Final content, runtime và báo cáo chung
 
 - [ ] **B5.1 — Preview/galleries đủ scope và 24 cặp mode–map.** Chuyển fixture UI sang tất cả dữ liệu thật của H4.
+  - **Cập nhật tích hợp:** A Wave2 `6d686ea` đã merge vào B tại `febd84a`, đủ12map/24memberships trong development catalog; typecheck/46 focused tests/build đạt. Không còn chờ Nhật bàn giao Wave2; đang chuyển preview/flow sang dữ liệu thật, chưa đóng gate A5.2.
   - **Kiểm kê hiện tại:** `coverage.json`/`gallery.md`: 824 entries dùng 807 PNG, 6/12 map và 13/24 memberships; không thiếu beast/skin/122 shop/17 achievement hiện có. Bốn ảnh mode là minh họa GLB thật, không phải xác nhận Team Score đã có map. Flow hai client tới match/reload resume đạt; còn Wave 2 và result/vote/rematch/mọi cặp mode–map.
   - **Đạt:** 4 mode images + 12 map 16:9 + tất cả beast/shop/achievement images được dùng đều đúng manifest/nonblank; 24 mode-map memberships có test/playtest và sai mode bị chặn server.
   - **Phụ thuộc:** H4 + B3/B4 xong. **File:** `scripts/gen-previews.mjs`, `apps/web/src/engine/preview-manifest.ts`, `scripts/verify-vietnam-flow.mts` NEW, `docs/reviews/bigupdate/gallery.md` NEW, generated PNG manifest. **Cỡ:** M + assets.

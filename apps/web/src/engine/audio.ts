@@ -76,6 +76,7 @@ export function toggleMute() {
   muted = !muted;
   localStorage.setItem("bb.mute", muted ? "1" : "0");
   if (master) master.gain.value = muted ? 0 : volumes.master;
+  dispatchEvent(new Event('bb:mute'));
   return muted;
 }
 

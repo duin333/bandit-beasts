@@ -4,3 +4,10 @@
 @media(max-width:600px){.bb-global-bottom-bar{flex-wrap:wrap}.bb-bottom-left,.bb-bottom-right{flex:1;justify-content:space-between}.bb-has-bottom-bar .screen{padding-bottom:110px}}
 body.bb-has-bottom-bar :is(#title,#play,#profileScr,#invScr,#shopScr,#lobby).screen{bottom:var(--bb-bottom-height,82px);padding-bottom:0}
 body.bb-has-bottom-bar :is(#play,#profileScr,#invScr,#shopScr,#lobby) .flow{height:calc((100dvh - var(--bb-bottom-height,82px) - 16px)/var(--uiz,1));max-height:780px}
+.bb-friend-badge{padding:1px 5px;border-radius:12px;background:#c83035;color:white;font-size:11px}
+[data-friends-panel]{min-height:0;overflow-y:auto}
+[data-friend-wallet]{width:100%;min-width:0;font-size:12px}
+.bb-friend-row{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:12px}
+.bb-friend-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-friend-row button{min-width:0;min-height:32px;font-size:11px;padding:3px 6px}
+[data-friends-panel] h4{margin:14px 0 4px}

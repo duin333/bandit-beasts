@@ -1,6 +1,8 @@
 # Báo cáo B — 01/12/2026
 
-Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 16/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm song song. Không merge vào main/A hoặc deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 17/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+
+Đã tìm và tích hợp A `6d686eae6c9a16310953a24282fd4e5aa2863cac` bằng merge `febd84a`: đủ 12 map/24 memberships trong development catalog. Typecheck, 46 test map/mode/mechanic và production build đạt (`wave2-integration-*.log`). Wave 2 không còn là dependency bị thiếu; B5 đang kiểm nội dung thật. Official cutover A5.2 vẫn theo gate chung.
 
 ## Đã hoàn thành
 
@@ -22,11 +24,12 @@ Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist
 
 | Task | Đã có / còn thiếu |
 |---|---|
-| B4.1 | Bar/state/coins/XP/keys/SOL RPC/mute đã có. Mic/friends disabled vì chưa có voice transport/signaling hoặc friends presence API; ví thật chưa đo. |
-| B5.1 | 6/12 map, 13/24 memberships. Người dùng xác nhận Nhật hiện mới bàn giao Wave 1. Còn Wave 2/H4, full result/vote/rematch và mọi mode–map. |
+| B5.1 | Đã tích hợp 12 map/24 memberships từ A. Đang cập nhật preview, full result/vote/rematch và mọi mode–map; chưa đóng nghiệm thu cuối. |
 | B5.2 | Đủ sáu map Wave1 Medium/1080p/Intel UHD:20.1–30.1 FPS, chưa đạt60. Runner polling đã hoàn thành hai map từng timeout; log cũ giữ lại. Low Fansipan10s:30fps/GPU7.7ms, cần tách giới hạn pacing. Chưa có physical mobile/worst-case VFX/network/tick/final60s hoặc Wave2. |
 
 ## Kiểm tra và bằng chứng
+
+- B4.1 đạt: mic opt-in trong phòng, WebRTC audio hai chiều có RTP/energy thực tế, master mute và dừng track/peer khi leave/tắt; friends SIWS request/accept/remove/presence, lọc response theo owner wallet. Hai viewport × năm locale/focus đạt. `b4-contacts/verification.json` và `browser.log`; sáu test social/i18n đạt trong `focused.log`, typecheck đạt. Dùng micro giả lập trong test, không thu micro thật. NAT ngoài LAN/TURN triển khai chưa đo, cấu hình trong `contacts-contract.md`.
 
 - Typecheck/build đạt ở slice `17e7175`; build sau camera/HUD/preview ở b-final-build.log.
 - menu-smoke/verification.json: hai viewport × năm locale; b4-profile/rewards.json: server rewards; b5-flow/local-flow.json: locker/hai client/lineup/resume.

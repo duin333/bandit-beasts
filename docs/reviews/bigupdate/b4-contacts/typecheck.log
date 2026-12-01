@@ -1,0 +1,12 @@
+
+> typecheck
+> npm run typecheck -w @bb/server && npm run typecheck -w @bb/web
+
+
+> @bb/server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @bb/web@0.1.0 typecheck
+> tsc --noEmit
+

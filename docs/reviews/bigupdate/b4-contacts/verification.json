@@ -1,0 +1,104 @@
+{
+  "requestBadge": true,
+  "friendConsent": true,
+  "layouts": [
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "vi",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "en",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "zh",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ja",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ko",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "vi",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "en",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "zh",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ja",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ko",
+      "dialogFits": true,
+      "barFits": true,
+      "focused": true
+    }
+  ],
+  "audio": [
+    {
+      "incoming": 641,
+      "outgoing": 641,
+      "energy": 3.148062441751473e-8,
+      "tracks": 1
+    },
+    {
+      "incoming": 641,
+      "outgoing": 641,
+      "energy": 1.2592249767005891e-8,
+      "tracks": 1
+    }
+  ],
+  "masterMute": true,
+  "leaveStopsMicrophone": true,
+  "toggleStopsMicrophone": true,
+  "status": "passed"
+}

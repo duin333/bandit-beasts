@@ -41,12 +41,12 @@ export class ContactsHub{
   }
   private publishFriends(wallet:string){
     const related=new Set([wallet,...this.store.snapshot(wallet).friends]);
-    for(const client of this.sessions.keys())if(client.wallet()&&related.has(client.wallet()!))client.send({t:'friendsState',state:this.friends(client)});
+    for(const client of this.sessions.keys())if(client.wallet()&&related.has(client.wallet()!))client.send({t:'friendsState',wallet:client.wallet(),state:this.friends(client)});
   }
   identityChanged(session:ContactSession){
     const entry=this.sessions.get(session);if(!entry)return;const old=entry.identity;entry.identity=session.wallet();
     if(old&&old!==entry.identity)this.publishFriends(old);
-    if(entry.identity)this.publishFriends(entry.identity);else session.send({t:'friendsState',state:{friends:[],incoming:[],outgoing:[]}});
+    if(entry.identity)this.publishFriends(entry.identity);else session.send({t:'friendsState',wallet:null,state:{friends:[],incoming:[],outgoing:[]}});
   }
   private voiceState(session:ContactSession){
     const room=this.sessions.get(session)?.voiceRoom??null;
@@ -54,7 +54,7 @@ export class ContactsHub{
     session.send({t:'voicePeers',self:session.id(),room,peers,iceServers:room?this.ice:[]});
   }
   private publishVoice(room:string){for(const [client,entry] of this.sessions)if(entry.voiceRoom===room)this.voiceState(client);}
-  leaveVoice(session:ContactSession){const entry=this.sessions.get(session);if(!entry?.voiceRoom)return;const room=entry.voiceRoom;entry.voiceRoom=null;this.voiceState(session);this.publishVoice(room);}
+  leaveVoice(session:ContactSession,notify=true){const entry=this.sessions.get(session);if(!entry?.voiceRoom)return;const room=entry.voiceRoom;entry.voiceRoom=null;if(notify)this.voiceState(session);this.publishVoice(room);}
   reconcile(){for(const [client,entry] of this.sessions)if(entry.voiceRoom&&client.room()!==entry.voiceRoom)this.leaveVoice(client);}
   handle(session:ContactSession,raw:unknown):boolean{
     if(!raw||typeof raw!=='object')return false;const m=raw as Record<string,unknown>;
@@ -66,7 +66,7 @@ export class ContactsHub{
       if(now-entry.voiceAt>1000){entry.voiceAt=now;entry.voiceCount=0;}if(++entry.voiceCount>80)return true;
       if(m.t==='voiceJoin'){
         if(typeof m.on!=='boolean'){fail('VOICE_INVALID');return true;}
-        if(!m.on){this.leaveVoice(session);return true;}
+        if(!m.on){this.leaveVoice(session,false);return true;}
         const room=session.room();if(!room){fail('VOICE_ROOM_REQUIRED');return true;}
         if(entry.voiceRoom&&entry.voiceRoom!==room)this.leaveVoice(session);entry.voiceRoom=room;this.publishVoice(room);return true;
       }
@@ -76,7 +76,7 @@ export class ContactsHub{
       target.send({t:'voiceSignal',from:session.id(),signal});return true;
     }
     const owner=session.wallet();if(!owner){fail('FRIEND_AUTH_REQUIRED');return true;}
-    if(m.t==='friendsGet'){session.send({t:'friendsState',state:this.friends(session)});return true;}
+    if(m.t==='friendsGet'){session.send({t:'friendsState',wallet:owner,state:this.friends(session)});return true;}
     if(now-entry.friendAt>60000){entry.friendAt=now;entry.friendCount=0;}if(++entry.friendCount>12){fail('FRIEND_RATE_LIMITED');return true;}
     if(!validFriendWallet(m.wallet)){fail('FRIEND_INVALID');return true;}
     const ok=m.t==='friendRequest'?this.store.request(owner,m.wallet):m.t==='friendAccept'?this.store.accept(owner,m.wallet):this.store.remove(owner,m.wallet);

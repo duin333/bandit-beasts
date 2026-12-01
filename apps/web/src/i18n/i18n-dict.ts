@@ -1834,4 +1834,23 @@ Gió giật · núp sau trụ | Wind gusts · shelter behind pillars | 阵风 ·
 Sàn băng · biển mây 3.143m | Icy floor · sea of clouds at 3,143 m | 冰面 · 海拔3143米的云海 | 凍結床・標高3,143mの雲海 | 얼음 바닥 · 해발 3,143m 구름바다
 Ghe nổi bob · dạt ra xa | Bobbing boats · outward drift | 浮船起伏 · 向外漂移 | 揺れる船・外側へ漂流 | 흔들리는 배 · 바깥쪽으로 표류
 Nước lũ · bến thoát luân phiên | Floodwater · rotating escape docks | 洪水 · 轮换逃生码头 | 洪水・交代する脱出桟橋 | 홍수 · 번갈아 열리는 탈출 부두
+Bóng năng lượng · 5 bàn thắng | Energy ball · 5 goals | 能量球 · 5个进球 | エナジーボール・5ゴール | 에너지 공 · 5골
+Kiện than · 2 tàu hỏa · cửa ga | Coal crates · 2 trains · station exits | 煤箱 · 2列火车 · 车站出口 | 石炭の木箱・2本の列車・駅の出口 | 석탄 상자 · 열차 2대 · 역 출구
+4 cổng luân phiên · sạp chợ 3 trục | 4 rotating gates · market stalls on 3 axes | 4个轮换出口 · 三轴市场摊位 | 交代する4つの門・3軸の市場屋台 | 번갈아 열리는 문 4개 · 3축 시장 가판대
+Cầu lửa thần công · cổng Ngọ Môn | Cannon fireball · Meridian Gate | 火炮火球 · 午门 | 大砲の火球・午門 | 대포 화염구 · 응오몬
+Sàn kính vỡ · thang máy thoát hiểm | Breaking glass floors · escape elevators | 碎裂玻璃地板 · 逃生电梯 | 割れるガラス床・脱出エレベーター | 깨지는 유리 바닥 · 탈출 엘리베이터
+Kẹo dừa · băng chuyền 2 tầng · bến sông | Coconut candy · 2-level conveyors · river docks | 椰子糖 · 双层传送带 · 河岸码头 | ココナッツ飴・2階建てコンベヤー・川の桟橋 | 코코넛 사탕 · 2층 컨베이어 · 강 부두
+Vào phòng trước khi bật micro. | Join a room before enabling your microphone. | 请先加入房间再开启麦克风。 | マイクを有効にする前にルームに参加してください。 | 마이크를 켜기 전에 방에 입장하세요.
+Không mở được micro. Kiểm tra quyền trình duyệt. | Cannot open microphone. Check browser permissions. | 无法开启麦克风，请检查浏览器权限。 | マイクを開けません。ブラウザーの権限を確認してください。 | 마이크를 열 수 없습니다. 브라우저 권한을 확인하세요.
+Chạm màn hình để nghe voice. | Tap the screen to hear voice chat. | 点击屏幕收听语音。 | 画面をタップしてボイスチャットを再生してください。 | 화면을 눌러 음성 채팅을 들으세요.
+Không kết nối được voice. Thử tắt và bật lại micro. | Voice connection failed. Toggle the microphone to retry. | 语音连接失败，请关闭并重新开启麦克风。 | 音声接続に失敗しました。マイクをオフにして再度オンにしてください。 | 음성 연결에 실패했습니다. 마이크를 껐다 다시 켜세요.
+Kết nối và xác thực ví trước. | Connect and verify your wallet first. | 请先连接并验证钱包。 | 先にウォレットを接続して認証してください。 | 먼저 지갑을 연결하고 인증하세요.
+Yêu cầu bạn bè không hợp lệ. | Invalid friend request. | 好友请求无效。 | 無効なフレンド申請です。 | 잘못된 친구 요청입니다.
+Địa chỉ ví bạn bè | Friend wallet address | 好友钱包地址 | フレンドのウォレットアドレス | 친구 지갑 주소
+Gửi lời mời | Send request | 发送请求 | 申請を送る | 요청 보내기
+Chưa có bạn bè. | No friends yet. | 暂无好友。 | フレンドはまだいません。 | 아직 친구가 없습니다.
+Lời mời kết bạn | Friend requests | 好友请求 | フレンド申請 | 친구 요청
+Từ chối | Decline | 拒绝 | 拒否 | 거절
+Không hợp lệ | Invalid | 无效 | 無効 | 잘못된 요청
+Hãy kết nối ví (SIWS) trước | Connect your wallet (SIWS) first | 请先连接钱包（SIWS） | 先にウォレットを接続してください（SIWS） | 먼저 지갑을 연결하세요(SIWS)
 `;
