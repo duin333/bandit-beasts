@@ -1322,6 +1322,7 @@ export class Match {
     const by = inp.by ?? inp.yaw; // thân quay theo hướng chạy, còn đòn đánh dùng inp.yaw (hướng ngắm)
     body.setRotation({ x: 0, y: Math.sin(by / 2), z: 0, w: Math.cos(by / 2) }, true);
     const fwd = { x: Math.sin(inp.yaw), z: Math.cos(inp.yaw) };
+    const bodyFwd = { x: Math.sin(by), z: Math.cos(by) }; // hướng thú đang nhìn (dùng cho vồ/húc/lặn để quay camera sau không bị lao ngược)
 
     // ---- Nhảy (Thỏ nhảy đôi) ----
     if (p.edge.jump) p.jumpBufUntil = this.time + JUMP_BUFFER; // nhớ cú nhấn nhảy ngay trước khi chạm đất
@@ -1402,14 +1403,14 @@ export class Match {
       p.diveHit.clear();
       p.stamina -= 10;
       const sp = 10 * PHYS.diveImpulseMul * st.diveMul * (p.animal === "pig" ? 1.3 : 1);
-      body.setLinvel({ x: fwd.x * sp, y: 3, z: fwd.z * sp }, true);
+      body.setLinvel({ x: bodyFwd.x * sp, y: 3, z: bodyFwd.z * sp }, true);
     }
     if (this.time < p.diveUntil) {
       for (const o of this.players.values()) {
         if (o === p || this.allied(o, p) || p.diveHit.has(o.id) || !o.body?.isEnabled()) continue;
         if (dist2(this.pos(o), t) < (1.3 * p.colliderScale) ** 2 && Math.abs(this.pos(o).y - t.y) < 1.5) {
           p.diveHit.add(o.id);
-          if (!this.hit(p, o, fwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8)) continue;
+          if (!this.hit(p, o, bodyFwd, PHYS.punchImpulse * 0.9 * st.knockbackMul, 0.8)) continue;
           const dd = p.animal === "bull" ? 0.8 : passive(p.animal).diveDaze;
           if (dd) this.daze(o, p, dd);
         }
@@ -1431,9 +1432,9 @@ export class Match {
     }
     if (!inp.grab && p.prev.grab && p.grabTarget) this.releaseGrab(p, true);
 
-    // ---- Kỹ năng chủ động đặc trưng của thú (F) ----
+    // ---- Kỹ năng chủ động đặc trưng của thú (F) — luôn hướng theo thân thú đang nhìn (bodyFwd) ----
     if (p.edge.skill && this.time >= p.skillCdUntil) {
-      this.castAnimalSkill(p, t, fwd);
+      this.castAnimalSkill(p, t, bodyFwd);
     }
 
     // ---- Tương tác két ----

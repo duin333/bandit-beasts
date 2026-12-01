@@ -227,18 +227,33 @@ Manifest gồm 4 mode card, 12 map 16:9, tất cả beast portrait, shop hero v�
 
 Lineup và Locker dùng thú thật: tối đa tám slot side-by-side, nhãn tên/YOU/ready, chọn beast/skin đồng bộ server; countdown 10s theo deadline server. A/D, W/S, Space và thao tác touch tương đương; focus vào chat/input không kích hoạt hotkey. Locker thú dead-center, kéo xoay 360°, không idle bounce. Rời stage phải ngừng render/listener và giải phóng phần tài nguyên riêng.
 
-### B4 — Menu shell và UI đủ phạm vi spec
+### B4 — Menu shell, kiến trúc layout clean và luồng vào trận 5 bước
+
+**Nguyên tắc thiết kế UI (chỉ học kiến trúc layout gọn/trực quan, KHÔNG copy visual style vàng):**
+- Giữ nguyên bộ **GUI + HUD + Icons riêng của Bandit Beasts**; tuyệt đối không dồn nhiều thanh/nút trùng lặp như màn Home cũ.
+- Mỗi màn hình/modal chỉ **focus đúng 1 mục đích chính**, khoảng thở rộng, trực quan bằng thẻ hình ảnh.
+- **Dọn gọn Home & gom cụm điều hướng:**
+  - Xóa toàn bộ pill/nút bị lặp (không lặp avatar/xu ở góc trên trái khi đã có trên bottom bar; không để nút `Đổi thú`, `Nhận SOL devnet`, mã ví nổi lơ lửng ngay trên bottom bar; không dồn 7 nút dài ở góc trên phải).
+  - **Ngôn ngữ (`vi/en/zh/ja/ko`)** và **Hướng dẫn (`Guide`)** gộp hẳn vào trong **Cài đặt (`Settings`)**.
+  - **Gộp các hub liên quan:** **Cửa hàng + Chợ Solana** gom chung thành 1 hub (các tab con bên trong; riêng **tab Hiệu ứng & tab Khung** giữ cách hiển thị hiệu ứng/khung trực quan như bản cũ, không dùng ảnh chú gấu tĩnh giống nhau); **Hồ sơ (`Profile`) + Thử thách/Thành tựu (`Achievements/Challenges`) + Album** gom thành 1 modal 3 tab mở từ avatar trên bottom bar; **Kho đồ / Đổi thú (`Locker`)** là sân khấu 3D trung tâm riêng gọn gàng.
+- **Luồng vào trận 5 bước tuần tự (mỗi step chỉ làm đúng 1 việc):**
+  1. **Step 1 — Chọn chế độ (`Select Mode`):** Modal trung tâm gọn, chỉ hiện 4 card chế độ (`Last Stand`, `Team Score`, `Heist Rush`, `Chaos Lab`).
+  2. **Step 2 — Tạo phòng / Cài đặt phòng (`Room Setup & Lobby`):** Tập trung toàn bộ setting phòng tại đây (format đội, công khai/riêng tư, mật khẩu, mời/slot, cài đặt luật phòng).
+  3. **Step 3 — Chọn thú (`Beast Lineup` — đếm ngược 90s):** Toàn màn hình sân khấu 3D chọn thú & skin; hết **90s** hoặc khi tất cả người chơi chọn/Ready xong thì tự chuyển bước ngay.
+  4. **Step 4 — Vote bản đồ (`Map Vote` — đếm ngược 40s):** Màn hình riêng hiện grid thẻ ảnh các map hợp lệ của chế độ đã chọn để người chơi **vote bản đồ** trong **40s** (bản đồ là **vote**, không phải checkbox pick đơn thuần).
+  5. **Step 5 — Vào chơi (`In-Match`):** Vào thẳng trận với map thắng vote.
 
 | Slice | Hành vi nghiệm thu |
 |---|---|
-| Persistent bottom bar | Có trên Home, wizard, profile, locker, shop; Shop/dot/Coins/SOL/Keys bên trái, avatar/name/XP/audio/mic/friends bên phải; số dư thật, không nhân bản WebSocket/listener |
-| Play Wizard | Play mở thẳng bốn mode card → sáu map 3×2; format chỉ hiện lựa chọn hợp lệ; All/None, Cancel/Back, Find Lobby/Create; None vô hiệu hai CTA kèm lý do dịch đủ |
-| Lobby | Mode/format/pool rõ; host đổi mode thì server validate lại pool/readiness; client cũ/reconnect theo contract A |
-| Profile | Ba tab Profile/Achievements/Album; banner/masked ID/status, emote shortcut, XP/reward/pinned 3 achievements; filter/sort + progress; album/empty state thật |
-| Locker | Thú giữa sân khấu, info phải, Change Skin/Favorite/Pin, carousel avatar tròn; nối Inventory/loadout hiện có, giữ ba slot VFX |
-| Shop showcase | Năm tab Featured/Skins/Effects/Emotes/Frames, hero+grid bên trái, 3D preview bên phải; không đổi quy tắc mua/sở hữu/market |
+| Persistent bottom bar & Clean Home | Duy nhất 1 bottom bar trên Home/modal/locker/shop (`Cửa hàng`, `Xu`, `SOL`, `Chìa khóa` bên trái; `Avatar/Tên/XP`, âm thanh, mic, bạn bè bên phải); Home sạch, không lặp nút, Ngôn ngữ & Hướng dẫn nằm trong Cài đặt |
+| Step 1 → Step 2 (Mode & Room Setup) | Play mở modal chọn 4 mode card gọn → tạo/tìm phòng có toàn bộ setting phòng tập trung tại 1 chỗ; không nhồi checkbox pick map vào bước này |
+| Step 3 (Lineup 90s) | Sân khấu 3D chọn thú/skin cho tối đa 8 người, đếm ngược **90s** theo server, tất cả chọn xong tự chuyển sang Vote map |
+| Step 4 (Map Vote 40s) | Grid thẻ ảnh map trực quan thuộc chế độ đã chọn, mọi người chơi **vote bản đồ** trong **40s** (đủ lượt hoặc hết giờ → vào trận) |
+| Profile / Achievements / Album | Modal 3 tab gom Hồ sơ + Thử thách/Thành tựu + Album, mở trực tiếp từ avatar trên bottom bar |
+| Locker (Kho đồ & Đổi thú) | Thú đứng chính giữa sân khấu 3D, info & nút đổi skin/Favorite/Pin bên phải, carousel avatar tròn phía dưới, giữ đủ 3 slot VFX |
+| Shop + Market Hub | Gộp Cửa hàng & Chợ Solana vào 1 hub gọn (Featured / Skins / Effects / Emotes / Frames / Market), hero+grid bên trái, preview 3D bên phải; **tab Hiệu ứng & tab Khung hiển thị trực quan như bản cũ** |
 | HUD/telegraph | LS sao/alive/fog; TS score/target/overtime; HR R1/3 + loot/gate timer; CL standings/eliminated/mutators; chỉ đọc snapshot; OBS/Minimap không chồng nút |
-| Five-language + input | `vi/en/zh/ja/ko`; tooltip/focus/keyboard/touch, text dài không tràn ở 1280×720 và 844×390 landscape; không select/scrollbar trong picker |
+| Five-language + input | `vi/en/zh/ja/ko` chỉnh trong Cài đặt; tooltip/focus/keyboard/touch, text dài không tràn ở 1280×720 và 844×390 landscape |
 
 Mỗi slice nối fixture trước rồi snapshot/API thật sau. `MapDef`, i18n key và image manifest là nguồn ID dùng chung, không duy trì danh sách 12 map khác trong UI.
 
