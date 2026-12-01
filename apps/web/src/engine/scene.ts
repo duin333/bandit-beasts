@@ -1225,6 +1225,7 @@ export class GameScene {
     const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d")!;
     for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? "#b98a58" : "#c79764"; c2.fillRect(0, i * 32, 256, 32); c2.fillStyle = "#8a6238"; c2.fillRect(0, i * 32, 256, 2); c2.fillRect((i * 83) % 256, i * 32, 2, 32); }
     const ft = new THREE.CanvasTexture(cv); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(3, 3); ft.colorSpace = THREE.SRGBColorSpace;
+    g.userData.floorTexture=ft;
     const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 12), new THREE.MeshToonMaterial({ map: ft, gradientMap: GRAD })); floor.position.set(0, -0.15, 0); floor.receiveShadow = true; g.add(floor);
     box(16, 6, 0.3, "#8fd0d6", 0, 3, -5.8);              // tường sau
     box(0.3, 6, 12, "#7fbfc6", -7.9, 3, 0);              // tường trái
@@ -1257,6 +1258,7 @@ export class GameScene {
     if (!on) {
       if (!this.room) return;
       this.room.cleanup?.();
+      this.room.g.userData.floorTexture?.dispose();disposeTree(this.room.g);
       if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) { disposeAnimalView(this.room.view); this.scene.remove(this.room.view.root); }
       this.stageVisible(true);
       this.scene.background = this.room.bg as THREE.Color | THREE.Texture | null; (this.scene.fog as THREE.FogExp2).density = this.room.fogD;
@@ -1307,7 +1309,13 @@ export class GameScene {
   /** Vật phẩm 3D đang đeo xem thử trong phòng Cửa hàng */
   roomEquipped: EquippedLootVisual | null = null;
   /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
-  setRoomFrame(f?: FrameId) { const v = this.room?.view; if (!v) return; v.label.visible = !!f; if (f) { this.scene.remove(v.label); v.root.remove(v.label); const nl = makeLabel("Bandit", TEAM_COLORS[0], f); nl.position.y = 2.05; v.label = nl; v.root.add(nl); } }
+  setRoomFrame(f?: FrameId) {
+    const v=this.room?.view;if(!v)return;v.label.visible=!!f;
+    if(!f||v.label.userData.previewFrame===f)return;
+    v.label.removeFromParent();v.label.material.map?.dispose();v.label.material.dispose();
+    const label=makeLabel('Bandit',TEAM_COLORS[0],f);label.position.y=2.05;label.userData.previewFrame=f;
+    v.label=label;v.root.add(label);
+  }
   private roomOff = false;
   roomCentered = false;
   private drawRoom(time: number, dt: number) {
