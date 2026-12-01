@@ -1,6 +1,7 @@
 import { FX_SLOTS, type FxSlot } from "@bb/shared";
 import {staticPreview} from './engine/preview-manifest';
 import {RoomVoice} from './services/room-voice';
+import {resultWon,resultSlotName} from './ui/end-result';
 import {FriendsPanel} from './ui/components/FriendsPanel';
 import {getLobby} from './ui/screens/LobbyScreen';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
@@ -1098,7 +1099,8 @@ net.on(async (m: S2C) => {
       $("mapVote").classList.add("hidden");
       $("endBody").scrollTop = 0;
       const isDraw = m.winner < 0;
-      const win = !isDraw && m.winner === myTeam && !spectator;
+      const win = resultWon(m,myId,myTeam,spectator);
+      const isFfa=getLobby()?.room.teamFormat==='ffa'||Boolean(m.winnerId);
       let rewardHtml = "";
       if (!spectator && !m.partyMid) {
         addStat("matches");
@@ -1125,9 +1127,9 @@ net.on(async (m: S2C) => {
       (win ? sfx.win : sfx.lose)();
       $("btnLike").classList.toggle("hidden", !lastCustomId);
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
-      const title = isDraw ? "Hòa trận!" : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
+      const title = isDraw ? "Hòa trận!" : isFfa?tr('{name} thắng').replace('{name}',gs.latest?.players.find(player=>player.id===m.winnerId)?.name??m.winnerId??resultSlotName(gs.latest,m.winner)):win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
       $("endTitle").innerHTML = medal(isDraw ? 2 : win ? 1 : 3, 84) + `<span>${esc(tr(title))}</span>`;
-      $("endBanks").innerHTML = rewardHtml + (gs.gameMode ? m.banks.map((score, i) => '<div class="team"><b>' + esc(tr(TEAM_NAMES[i % TEAM_NAMES.length])) + '</b><div>' + score + '</div></div>').join("") : m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join(""));
+      $("endBanks").innerHTML = rewardHtml + (gs.gameMode ? m.banks.map((score, i) => '<div class="team"><b>' + esc(isFfa?resultSlotName(gs.latest,i):tr(TEAM_NAMES[i % TEAM_NAMES.length])) + '</b><div>' + score + '</div></div>').join("") : m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join(""));
       renderFunAwards(m.awards);
       ($("endVerification") as HTMLDetailsElement).open = false;
       $("endSeed").replaceChildren();

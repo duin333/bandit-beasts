@@ -1853,4 +1853,6 @@ Lời mời kết bạn | Friend requests | 好友请求 | フレンド申請 | 
 Từ chối | Decline | 拒绝 | 拒否 | 거절
 Không hợp lệ | Invalid | 无效 | 無効 | 잘못된 요청
 Hãy kết nối ví (SIWS) trước | Connect your wallet (SIWS) first | 请先连接钱包（SIWS） | 先にウォレットを接続してください（SIWS） | 먼저 지갑을 연결하세요(SIWS)
+{name} thắng | {name} wins | {name}获胜 | {name}の勝利 | {name} 승리
+Đã chọn {map} — đủ người vote sẽ vào trận ngay! | Selected {map} — the match starts when everyone votes! | 已选择{map}，所有人投票后立即开始！ | {map}を選択しました。全員の投票後に開始します！ | {map} 선택 — 모두 투표하면 경기가 시작됩니다!
 `;

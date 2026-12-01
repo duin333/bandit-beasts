@@ -197,8 +197,8 @@ export function renderMapVote(m: Extract<S2C, { t: "mapVote" }>, activeScreen: s
       const sel = myMapPick === id;
       return `<button type="button" class="card3d mv-card ${sel ? "sel" : ""}" data-mv="${id}">
         <div class="mv-thumb"><img src="${mapThumb(id, modeNow)}" alt="" draggable="false" />${cnt > 0 ? `<span class="mv-tally">${icon("check", 13)} ${tr(`${cnt} phiếu`)}</span>` : ""}</div>
-        <b>${esc(MAPS[id].name)}</b>
-        <small>${esc(MAPS[id].tag)}</small>
+        <b>${esc(tr(MAPS[id].name))}</b>
+        <small>${esc(tr(MAPS[id].tag))}</small>
       </button>`;
     }).join("");
     grid.querySelectorAll<HTMLElement>("[data-mv]").forEach((b) =>
@@ -206,7 +206,7 @@ export function renderMapVote(m: Extract<S2C, { t: "mapVote" }>, activeScreen: s
         const id = b.dataset.mv as MapId;
         myMapPick = id;
         host.send({ t: "voteMap", map: id });
-        $("mvStatus").textContent = `Đã chọn ${MAPS[id].name} — đủ người vote sẽ vào trận ngay!`;
+        $("mvStatus").textContent = tr('Đã chọn {map} — đủ người vote sẽ vào trận ngay!').replace('{map}',tr(MAPS[id].name));
         grid.querySelectorAll<HTMLElement>("[data-mv]").forEach((x) => x.classList.toggle("sel", x.dataset.mv === id));
       }),
     );

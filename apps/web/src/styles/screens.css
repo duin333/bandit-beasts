@@ -706,6 +706,7 @@
   .mapvote h3 b { @apply font-bold text-brand-blue; }
   .teams { @apply grid grid-cols-2 gap-2 my-2.5; }
   .team { @apply rounded-[10px] px-3 py-2.5 text-white min-h-[56px]; --c: #8c93a1; background: var(--c); }
+  #end .team b { overflow-wrap: anywhere; }
   #end .team { color: var(--paper-ink); background: color-mix(in srgb, var(--c) 35%, #fff); }
   .team div { @apply text-[14px] opacity-90; }
   .team.win { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c); }
