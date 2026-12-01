@@ -276,12 +276,14 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 **B2 nghiệm thu gallery/lifecycle 01/12/2026:** [client-progress.md](../docs/reviews/bigupdate/client-progress.md) ghi 1.944 tổ hợp GLB/skin/shell, tám thú production, quality 5/3/0, coarse-pointer 0 shell, 20 chu kỳ dispose/cache peer và kiểm tra phụ kiện không nhận shell. Build và full suite chạy lại đạt. Chưa khẳng định FPS mobile thật hay worst-case tám thú/VFX; các phép đo đó vẫn mở tại B5.
 
-- [ ] **B3.1 — Generator + manifest từ scene/asset thật.** Tái dùng renderer/góc chụp đã có, xuất ảnh có hash.
+- [x] **B3.1 — Generator + manifest từ scene/asset thật.** Tái dùng renderer/góc chụp đã có, xuất ảnh có hash.
+  - **Bằng chứng:** 122 shop capture frame/FX/emote từ room renderer thật; 17 achievement dùng portrait GLB; 4 mode art, backdrop lấy map hợp lệ khi có; 675 beast/skin + 6 map H3. PNG/nonblank/aspect, CLI lọc ID/quality, cache hit → đổi input render → hash mới → phục hồi/cache hit và khóa writer đạt. 12 map/24 memberships cuối vẫn thuộc B5/H4, Team Score chưa có backdrop map để giả.
   - **Đạt:** script CLI rõ, đợi asset/shader/texture, lỗi WebGL fail rõ; PNG hợp lệ và nonblank; map 16:9/circular portrait crop nhất quán, đủ shop/achievement consumers.
   - **Phụ thuộc:** B0.1 + B2.1; map output đầu tiên từ H3. **File:** `scripts/gen-previews.mjs` NEW, `apps/web/src/engine/preview-manifest.ts` NEW, preview harness, `apps/web/src/engine/thumbs.ts`. **Cỡ:** M.
   - **Kiểm tra:** `node scripts/gen-previews.mjs`, TC, mở ảnh thật; chạy lại cache hit, đổi asset hash sinh lại đúng ảnh. **Nguồn:** R07–R08, fluffy spec.
 
-- [ ] **B3.2 — Static-first image consumption và fallback.** Kết nối mode/map/beast/shop/achievement paths thống nhất.
+- [x] **B3.2 — Static-first image consumption và fallback.** Kết nối mode/map/beast/shop/achievement paths thống nhất.
+  - **Bằng chứng:** `verify-vietnam-previews.mjs`, `verify-bigupdate-menu.mts` và test preview-queue: static/no-hover-WebGL, fallback lỗi ảnh shop/beast, consumers achievement/frame/FX/emote ở hai viewport, queue 64 target/một job-frame và hủy khi đổi màn/ẩn tab. Chưa coi layout picker toàn bộ hoặc mobile FPS đã đạt; chúng có task riêng.
   - **Đạt:** ưu tiên PNG static, thiếu file dùng placeholder/runtime queue có giới hạn; không renderer mỗi card, không job ảnh cho view đã đóng; mobile không render hover 3D liên tục.
   - **Phụ thuộc:** B3.1. **File:** `apps/web/src/engine/thumbs.ts`, `preview-manifest.ts`, `apps/web/src/ui/components/BeastCard.ts`, `scripts/verify-vietnam-previews.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + browser cache/network/error-asset; vào trận sau menu không còn GPU việc nền. **Nguồn:** R06/R08.

@@ -1,4 +1,5 @@
 import { FX_SLOTS, type FxSlot } from "@bb/shared";
+import {staticPreview} from './engine/preview-manifest';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
 import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
@@ -421,8 +422,10 @@ function cosBtn(kind: CosKind, id: string, on: boolean, onLabel = "Đang dùng",
 }
 /** Hàng nút của thẻ: Xem thử + hành động chính */
 const cosRow = (kind: CosKind, id: string, on: boolean) => `<div class="brow"><button class="pv sq" data-pv="${kind}:${id}" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button>${cosBtn(kind, id, on)}</div>`;
-const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") =>
-  `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") => {
+  const image=staticPreview('shop',kind+'-'+id);
+  return `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${image?`<img class="bb-shop-thumb" src="${image}" alt="" loading="lazy">`:prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+};
 /** Nội dung các tab mỹ phẩm (khung tên / hiệu ứng / emote) */
 function cosHtml(): string {
   if (shopTab === "frame") return `<div class="skin ${!loadout.frame ? "on" : ""} ${cosSel === "" ? "prev" : ""}" data-frame=""><div class="sw cosprev"></div><b>${tr("Không khung")}</b><small>${tr("Mặc định")}</small><div class="brow"><button class="pv sq" data-pv="frame:" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button><button data-use="frame:" ${!loadout.frame ? "disabled" : ""}>${!loadout.frame ? "Đang dùng" : "Dùng"}</button></div></div>` + Object.values(FRAMES).map((f) => cosCard("frame", f.id, loadout.frame === f.id, `<span style="${frameCss(f.id)};color:#fff;font-weight:800">Bandit</span>`, f.name, f.rarity)).join("");
@@ -450,7 +453,8 @@ function cosHtml(): string {
   const sel = cosSel && all.includes(cosSel) ? cosSel : undefined;
   const emoteLabel = (id: string) =>
     id.startsWith("bunny") ? `Thỏ #${id.slice(5)}` : id.startsWith("fox") ? `Cáo #${id.slice(3)}` : id.startsWith("viral") ? `Viral #${id.slice(5)}` : ({ dots: "Suy nghĩ…", drop: "Mồ hôi", sleep: "Buồn ngủ" }[id] ?? id);
-  const info = sel ? `<div class="emsel"><b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
+  const preview=sel?staticPreview('shop','emote-'+sel):undefined;
+  const info = sel ? `<div class="emsel">${preview?`<img class="bb-shop-thumb" src="${preview}" alt="">`:''}<b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
   return `<div class="small" style="grid-column:1/-1">${tr("Thanh nhanh:")} ${loadout.emotes.length}/10</div><div class="emgrid">${tiles}</div>${info}`;
 }
 function previewCos(kind: CosKind, id: string) {
@@ -462,6 +466,7 @@ function previewCos(kind: CosKind, id: string) {
 }
 function bindCos() {
   const grid = $("skins");
+  grid.querySelectorAll<HTMLImageElement>('.bb-shop-thumb').forEach(image=>image.onerror=()=>{image.onerror=null;image.src='/icon.svg';});
   grid.querySelectorAll<HTMLButtonElement>("[data-fxslot]").forEach(b => b.onclick = () => { shopFxSlot = b.dataset.fxslot as FxSlot; cosSel = undefined; gs.roomFxSlots = loadout.fxSlots; renderShop(); });
   grid.querySelectorAll<HTMLElement>("[data-frame],[data-fx],[data-emote]").forEach((c) => c.onclick = () => { const k = c.hasAttribute("data-frame") ? "frame" : c.hasAttribute("data-fx") ? "fx" : "emote"; previewCos(k, c.getAttribute(`data-${k}`) ?? ""); });
   grid.querySelectorAll<HTMLButtonElement>("[data-pv]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const [k, id] = b.dataset.pv!.split(":") as [CosKind, string]; previewCos(k, id); });

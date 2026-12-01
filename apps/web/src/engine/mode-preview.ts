@@ -1,10 +1,15 @@
 // Imported by the offline generator through the review page; never imported by the game.
 import * as THREE from 'three';
-import {GAME_MODES,TEAM_COLORS,type GameModeId,type AnimalId} from '@bb/shared';
+import {GAME_MODES,MAPS,TEAM_COLORS,type GameModeId,type AnimalId,type MapId} from '@bb/shared';
+import {staticPreview} from './preview-manifest';
 import {makeAnimal,disposeAnimalView,type AnimalView} from './scene-kit';
 import {loadModel} from './models';
 import {settings} from '../state/settings';
 const animals:AnimalId[]=['bear','cat','dog','rabbit','panda','fox','tiger','pig'];
+export function modeBackdrop(mode:GameModeId){
+  const maps=Object.getOwnPropertyNames(MAPS).map(id=>MAPS[id as MapId]).filter(map=>map.modes?.includes(mode));
+  return maps[mode==='chaos_lab'?Math.min(2,maps.length-1):0]?.id;
+}
 
 /** Illustrative mode art composed from real animated GLBs, independent of map availability. */
 export async function captureModePreview(renderer:THREE.WebGLRenderer,mode:GameModeId,quality:'high'|'medium'|'low'){
@@ -13,6 +18,15 @@ export async function captureModePreview(renderer:THREE.WebGLRenderer,mode:GameM
   const scene=new THREE.Scene(),views:AnimalView[]=[],previousQuality=settings.quality;
   const colors={last_stand:0xe4edc7,team_score:0xc5e5f1,heist_rush:0xf6dfb1,chaos_lab:0xe4d2ef};
   scene.background=new THREE.Color(colors[mode]);
+  let backdrop:THREE.CanvasTexture|undefined;
+  const map=modeBackdrop(mode),imagePath=map?staticPreview('map',map):undefined;
+  if(imagePath){
+    const image=new Image();image.src=imagePath;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=432;
+    const context=canvas.getContext('2d')!;context.filter='blur(8px)';context.drawImage(image,-16,-16,800,464);
+    context.filter='none';context.fillStyle='rgba(244,248,255,.28)';context.fillRect(0,0,768,432);
+    backdrop=new THREE.CanvasTexture(canvas);backdrop.colorSpace=THREE.SRGBColorSpace;scene.background=backdrop;
+  }
   scene.add(new THREE.HemisphereLight('#fff5e4','#657d9e',2));
   const sun=new THREE.DirectionalLight('#fff2dc',2);sun.position.set(5,10,6);scene.add(sun);
   const floor=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.2,48),new THREE.MeshStandardMaterial({color:colors[mode],roughness:.9}));floor.position.y=-.1;scene.add(floor);
@@ -44,7 +58,7 @@ export async function captureModePreview(renderer:THREE.WebGLRenderer,mode:GameM
     for(let y=0;y<432;y++)frame.data.set(pixels.subarray(y*768*4,(y+1)*768*4),(431-y)*768*4);
     context.putImageData(frame,0,0);return canvas.toDataURL('image/png');
   }finally{
-    renderer.setRenderTarget(previousTarget);settings.quality=previousQuality;target.dispose();
+    renderer.setRenderTarget(previousTarget);settings.quality=previousQuality;target.dispose();backdrop?.dispose();
     views.forEach(view=>{disposeAnimalView(view);view.root.removeFromParent();});
     scene.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();for(const material of Array.isArray(object.material)?object.material:[object.material])material.dispose();}});
   }

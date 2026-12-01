@@ -9,21 +9,28 @@
       "emotes": 10,
       "wallet": "— SOL",
       "barVisible": true,
+      "achievementsStatic": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
       "images": [
         {
-          "src": "/assets/previews/mode-last_stand-default-high-974277cd903a97975212.png",
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-team_score-default-high-1d10b058d5afab5d8027.png",
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-heist_rush-default-high-6657bdc78e93680258fc.png",
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-chaos_lab-default-high-a6e40bf4a308fde67af1.png",
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
           "loaded": true
         }
       ],
@@ -41,21 +48,28 @@
       "emotes": 10,
       "wallet": "— SOL",
       "barVisible": true,
+      "achievementsStatic": true,
+      "shopStatic": [
+        true,
+        true,
+        true
+      ],
+      "shopFallback": true,
       "images": [
         {
-          "src": "/assets/previews/mode-last_stand-default-high-974277cd903a97975212.png",
+          "src": "/assets/previews/mode-last_stand-default-high-2e05f930aae9b6c324ed.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-team_score-default-high-1d10b058d5afab5d8027.png",
+          "src": "/assets/previews/mode-team_score-default-high-712b58d3031d4acfc89d.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-heist_rush-default-high-6657bdc78e93680258fc.png",
+          "src": "/assets/previews/mode-heist_rush-default-high-0f68075abd99bb053856.png",
           "loaded": true
         },
         {
-          "src": "/assets/previews/mode-chaos_lab-default-high-a6e40bf4a308fde67af1.png",
+          "src": "/assets/previews/mode-chaos_lab-default-high-e441fdca2afb7dba6d8d.png",
           "loaded": true
         }
       ],

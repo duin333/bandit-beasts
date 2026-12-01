@@ -13,12 +13,14 @@ const generatedFile=path.join(root,'apps/web/src/engine/preview-generated.ts');
 const args=process.argv.slice(2);
 const get=(name,fallback)=>args.find(x=>x.startsWith(name+'='))?.slice(name.length+1)??fallback;
 const kind=get('--kind','all'), skinOption=get('--skins','all');
-if(!['all','beast','map','mode'].includes(kind))throw new Error('--kind must be all, beast, map or mode');
+if(!['all','beast','map','mode','shop','achievement'].includes(kind))throw new Error('--kind must be all, beast, map, mode, shop or achievement');
+const selectedIds=new Set(get('--ids','').split(',').filter(Boolean));
 const quality=get('--quality','high');
 if(!['high','medium','low'].includes(quality))throw new Error('Invalid quality');
 fs.mkdirSync(publicDir,{recursive:true});
-const prior=fs.existsSync(manifestFile)?JSON.parse(fs.readFileSync(manifestFile,'utf8')):[];
-const entries=new Map(prior.map(entry=>[JSON.stringify([entry.key.kind,entry.key.id,entry.key.skin,entry.key.quality]),entry]));
+let entries=new Map();
+let lock;
+const lockFile=manifestFile+'.lock';
 const identity=key=>JSON.stringify([key.kind,key.id,key.skin,key.quality]);
 const digest=(files,extra)=>{
   const hash=crypto.createHash('sha256').update(JSON.stringify(extra));
@@ -30,7 +32,7 @@ sharedSources.push(path.join(root,'packages/shared/src/skins.ts'),path.join(root
 let browser,cdp,vite;
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bb-previews-'));
 assert.ok(profile.startsWith(path.join(os.tmpdir(),'bb-previews-')));
-let base=get('--url','');let hits=0,written=0;
+let base=get('--url','');let hits=0,written=0,aliases=0;
 async function navigate(page,condition){
   await cdp.send('Page.navigate',{url:base+page});
   for(let i=0;i<400;i++){if(await cdp.evalJs(condition).catch(()=>false))return;await delay(100);}
@@ -52,6 +54,9 @@ function write(key,aspect,bytes){
   entries.set(identity(key),{key,aspect,src:'/assets/previews/'+file});written++;
 }
 try{
+  try{lock=fs.openSync(lockFile,'wx');}catch{throw new Error('Another preview generator holds '+lockFile+'; run generation sequentially.');}
+  const prior=fs.existsSync(manifestFile)?JSON.parse(fs.readFileSync(manifestFile,'utf8')):[];
+  entries=new Map(prior.map(entry=>[JSON.stringify([entry.key.kind,entry.key.id,entry.key.skin,entry.key.quality]),entry]));
   if(!base){
     base='http://127.0.0.1:5191';
     vite=spawn(process.execPath,[path.join(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','5191','--strictPort'],{cwd:path.join(root,'apps/web'),windowsHide:true,stdio:'ignore'});
@@ -103,15 +108,49 @@ try{
     await navigate('/map-review.html','Boolean(window.__gs)');
     for(const mode of ['last_stand','team_score','heist_rush','chaos_lab']){
       const models=['bear','cat','dog','rabbit','panda','fox','tiger','pig'].map(animal=>path.join(root,'apps/web/public/models',animal+'.glb'));
-      const key={kind:'mode',id:mode,skin:'default',quality,assetHash:digest([...sharedSources,...models,path.join(root,'apps/web/src/engine/mode-preview.ts')],{mode,quality})};
+      const backdrop=await cdp.evalJs(`import('/src/engine/mode-preview.ts').then(module=>module.modeBackdrop(${JSON.stringify(mode)}))`);
+      const background=entries.get(identity({kind:'map',id:backdrop,skin:'default',quality:'high'}));
+      const backgroundFiles=background?[path.join(root,'apps/web/public',background.src)]:[];
+      const key={kind:'mode',id:mode,skin:'default',quality,assetHash:digest([...sharedSources,...models,...backgroundFiles,path.join(root,'apps/web/src/engine/mode-preview.ts')],{mode,quality,backdrop})};
       if(cached(key))continue;
       const data=await cdp.evalJs(`import('/src/engine/mode-preview.ts').then(module=>module.captureModePreview(__gs.renderer,${JSON.stringify(mode)},${JSON.stringify(quality)}))`);
       write(key,'16:9',Buffer.from(data.split(',')[1],'base64'));console.log('mode '+mode+': ready');
+    }
+  }
+  if(kind==='all'||kind==='shop'||kind==='achievement'){
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:512,height:512,deviceScaleFactor:1,mobile:false});
+    await navigate('/map-review.html','Boolean(window.__gs)');
+    const catalog=await cdp.evalJs("import('/src/engine/catalog-preview.ts').then(module=>module.previewCatalog)");
+    if(selectedIds.size)for(const id of selectedIds){
+      const candidates=kind==='shop'?catalog.shop:kind==='achievement'?catalog.achievements:[...catalog.shop,...catalog.achievements];
+      if(!candidates.some(item=>item.id===id))throw new Error('Unknown preview ID '+id);
+    }
+    const sources=[...sharedSources,'scene.ts','catalog-preview.ts','cosmetic-vfx.ts','vfx.ts'].map(file=>path.isAbsolute(file)?file:path.join(root,'apps/web/src/engine',file));
+    sources.push(path.join(root,'packages/shared/src/cosmetics.ts'));
+    if(kind!=='achievement')for(const item of catalog.shop){
+      if(selectedIds.size&&!selectedIds.has(item.id))continue;
+      const files=item.files.map(file=>path.join(root,'apps/web/public',file));
+      if(item.cosmeticKind==='emote'&&files.some(file=>!fs.existsSync(file))){console.log('unavailable emote asset: '+item.id);continue;}
+      const key={kind:'shop',id:item.id,skin:'default',quality,assetHash:digest([...sources,...files],{item,quality})};
+      if(cached(key))continue;
+      const url=await cdp.evalJs(`import('/src/engine/catalog-preview.ts').then(module=>module.captureShopPreview(__gs,${JSON.stringify(item)},${JSON.stringify(quality)}))`);
+      write(key,'1:1',Buffer.from(url.split(',')[1],'base64'));console.log('shop '+item.id+': ready');
+    }
+    if(kind!=='shop')for(const item of catalog.achievements){
+      if(selectedIds.size&&!selectedIds.has(item.id))continue;
+      const source=entries.get(identity({kind:'beast',id:item.animal,skin:'default',quality}));
+      if(!source)throw new Error('Generate beast previews before achievements: '+item.animal);
+      const key={kind:'achievement',id:item.id,skin:'default',quality,assetHash:digest([path.join(root,'packages/shared/src/challenges.ts'),path.join(root,'apps/web/src/engine/catalog-preview.ts')],{item,source:source.key.assetHash})};
+      if(cached(key))continue;
+      entries.set(identity(key),{key,aspect:'1:1',src:source.src});aliases++;
     }
   }
   const errors=cdp.events.filter(e=>e.method==='Runtime.exceptionThrown');if(errors.length)throw new Error(JSON.stringify(errors));
   const manifest=[...entries.values()].sort((a,b)=>identity(a.key).localeCompare(identity(b.key)));
   fs.writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
   fs.writeFileSync(generatedFile,'// Generated by node scripts/gen-previews.mjs; do not edit.\nexport const generatedPreviews = '+JSON.stringify(manifest,null,2)+' as const;\n');
-  console.log(`previews: ${written} written, ${hits} cache hits, ${manifest.length} entries`);
-}finally{cdp?.ws.close();browser?.proc.kill();vite?.kill();await delay(500);await removeDirRobust(profile);}
+  console.log(`previews: ${written} written, ${aliases} aliases updated, ${hits} cache hits, ${manifest.length} entries`);
+}finally{
+  cdp?.ws.close();browser?.proc.kill();vite?.kill();await delay(500);await removeDirRobust(profile);
+  if(lock!==undefined){fs.closeSync(lock);fs.unlinkSync(lockFile);}
+}

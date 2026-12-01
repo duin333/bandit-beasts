@@ -1,4 +1,7 @@
 #profileBody [data-ach-list] .chrow[hidden]{display:none}
+.bb-achievement-main{display:flex;flex-direction:row;align-items:center;gap:10px}
+.bb-achievement-thumb{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #a6b8d1;flex:none}
+.bb-achievement-copy{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 #profileBody .bb-profile-identity{border:2px solid #bdd0e5;border-radius:12px;overflow:hidden;margin-bottom:12px}
 #profileBody .bb-profile-banner{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px;background:linear-gradient(120deg,#283e63,#516f9d);color:white}
 #profileBody [data-profile-status]{margin-left:auto}

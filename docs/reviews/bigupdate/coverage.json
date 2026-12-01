@@ -1,7 +1,8 @@
 {
-  "date": "2026-12-01T10:33:28.385Z",
-  "pngEntries": 685,
-  "pngBytes": 50264788,
+  "date": "2026-12-01T11:01:00.410Z",
+  "pngEntries": 824,
+  "uniquePNGs": 807,
+  "pngBytes": 62951311,
   "modes": [
     {
       "mode": "last_stand",
@@ -70,10 +71,13 @@
   "requiredMaps": 12,
   "requiredMemberships": 24,
   "missingBeasts": [],
+  "shopItems": 122,
+  "missingShop": [],
+  "achievementItems": 17,
+  "missingAchievements": [],
   "scope": "Asset inventory only; does not prove gameplay or device performance",
   "open": [
     "Wave 2/H4 map data",
-    "shop/frame/FX/achievement preview coverage",
     "full mode-map playtest",
     "physical-device benchmark"
   ]

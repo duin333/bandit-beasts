@@ -1,0 +1,18 @@
+{
+  "captures": [
+    {
+      "kind": "frame",
+      "id": "frame-bronze"
+    },
+    {
+      "kind": "fx",
+      "id": "fx-bubbles"
+    },
+    {
+      "kind": "emote",
+      "id": "emote-faceHappy"
+    }
+  ],
+  "achievements": 17,
+  "invalidRejected": true
+}

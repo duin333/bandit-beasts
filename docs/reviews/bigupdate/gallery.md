@@ -1,6 +1,6 @@
 # Gallery B hiện tại
 
-685 PNG, 50,264,788 byte. Đã đọc header/kích thước của từng file; 0 beast/skin còn thiếu. Đây là kiểm kê asset, chưa phải nghiệm thu toàn bộ B.
+824 manifest entries dùng 807 PNG riêng, 62,951,311 byte. Đã đọc header/kích thước từng file; 0 beast/skin, 0/122 shop và 0/17 achievement còn thiếu. Achievement dùng lại portrait GLB thật theo stat, không nhân bản PNG. Đây là kiểm kê asset, chưa phải nghiệm thu toàn bộ B.
 
 | Mode | Ảnh minh họa GLB | Map có dữ liệu |
 |---|---|---|
@@ -9,4 +9,4 @@
 | heist_rush | Có | hoi_an_lantern |
 | chaos_lab | Có | cam_ranh_sub, ha_long_bay, golden_bridge, fansipan_peak, cai_rang_market, hoi_an_lantern |
 
-Có 6/12 map và 13/24 memberships. Ảnh mode là minh họa từ GLB thật trên stage, không phải ảnh chứng nhận gameplay/map đã có. Chưa đủ shop/frame/FX/achievement coverage hoặc full flow/benchmark thiết bị thật.
+Có 6/12 map và 13/24 memberships. Ảnh mode là minh họa từ GLB thật trên stage, không phải ảnh chứng nhận gameplay/map đã có. Full flow và benchmark thiết bị thật vẫn có checkpoint riêng.
