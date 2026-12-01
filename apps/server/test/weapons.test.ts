@@ -30,12 +30,13 @@ const punch = (inp: Function, i: number, tick: Function) => { inp(i, { punch: tr
     if (bat) { P(0).weaponKind = "bat"; P(0).weaponHits = 3; }
     const cd0 = P(0).punchCd; punch(inp, 0, tick);
     const cd = P(0).punchCd; tick(0.1); const early = m.pos(P(foe)).x - 1.1; tick(0.8);
-    return { early, dx: m.pos(P(foe)).x - 1.1, cdGain: cd - cd0, hits: P(0).weaponHits };
+    return { early, dx: m.pos(P(foe)).x - 1.1, cdGain: cd - cd0, hits: P(0).weaponHits, dazed: m.isDazed(P(foe)), dazeRem: P(foe).dazedUntil - m.time };
   };
   const base = await run(false), bat = await run(true);
   assert.ok(bat.dx > base.dx * 1.5, `gậy phải hất xa hơn (thường ${base.dx.toFixed(2)}, gậy ${bat.dx.toFixed(2)})`);
   assert.ok(bat.early < 0.05 && base.early > 0.02, `gậy vung chậm thật: chưa trúng sau 0.15s (gậy ${bat.early.toFixed(2)}, thường ${base.early.toFixed(2)})`);
   assert.equal(bat.hits, 2, "mất 1 lượt");
+  assert.ok(bat.dazed && bat.dazeRem > 2.5, `vũ khí phải choáng ngay 1 hit (còn ${bat.dazeRem.toFixed(2)}s)`);
   console.log("✅ gậy bóng chày");
 }
 // 2) Chảo: đỡ cú đấm từ phía trước, phản choáng; đánh từ phía sau thì không đỡ

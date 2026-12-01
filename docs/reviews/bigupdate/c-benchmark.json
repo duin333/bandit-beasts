@@ -1,0 +1,380 @@
+{
+  "generatedAt": "2026-12-01T04:14:16.532Z",
+  "locomotion": {
+    "summary": {
+      "clipIkAvgSlipPerStep": 0.0158,
+      "simbiconAvgSlipPerStep": 0.0023
+    },
+    "rows": [
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 30,
+        "totalSlipMeters": 0.481,
+        "slipPerStepMeters": 0.021,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0584
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 60,
+        "totalSlipMeters": 0.691,
+        "slipPerStepMeters": 0.029,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0149
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 120,
+        "totalSlipMeters": 1.005,
+        "slipPerStepMeters": 0.042,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0137
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 30,
+        "totalSlipMeters": 0.481,
+        "slipPerStepMeters": 0.021,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0099
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 60,
+        "totalSlipMeters": 0.691,
+        "slipPerStepMeters": 0.029,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0092
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 120,
+        "totalSlipMeters": 1.005,
+        "slipPerStepMeters": 0.042,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0149
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 30,
+        "totalSlipMeters": 0.481,
+        "slipPerStepMeters": 0.021,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0074
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 60,
+        "totalSlipMeters": 0.691,
+        "slipPerStepMeters": 0.029,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0068
+      },
+      {
+        "species": "bear",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 120,
+        "totalSlipMeters": 1.005,
+        "slipPerStepMeters": 0.042,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0073
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 30,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0095
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 60,
+        "totalSlipMeters": 0.044,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0085
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 120,
+        "totalSlipMeters": 0.142,
+        "slipPerStepMeters": 0.008,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0142
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 30,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0057
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 60,
+        "totalSlipMeters": 0.044,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0059
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 120,
+        "totalSlipMeters": 0.142,
+        "slipPerStepMeters": 0.008,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0055
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 30,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0056
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 60,
+        "totalSlipMeters": 0.044,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0057
+      },
+      {
+        "species": "bear",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 120,
+        "totalSlipMeters": 0.142,
+        "slipPerStepMeters": 0.008,
+        "maxTorsoRoll": 0.036,
+        "p95CpuMs": 0.0052
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 30,
+        "totalSlipMeters": 0.059,
+        "slipPerStepMeters": 0.003,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0037
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 60,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0047
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "flat",
+        "fps": 120,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0032
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 30,
+        "totalSlipMeters": 0.059,
+        "slipPerStepMeters": 0.003,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.003
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 60,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0045
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "slope",
+        "fps": 120,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0028
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 30,
+        "totalSlipMeters": 0.059,
+        "slipPerStepMeters": 0.003,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0037
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 60,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0029
+      },
+      {
+        "species": "rabbit",
+        "method": "clip_ik_inertia",
+        "surface": "boat",
+        "fps": 120,
+        "totalSlipMeters": 0,
+        "slipPerStepMeters": 0,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0034
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 30,
+        "totalSlipMeters": 0.014,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0031
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 60,
+        "totalSlipMeters": 0.012,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0029
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "flat",
+        "fps": 120,
+        "totalSlipMeters": 0.037,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0021
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 30,
+        "totalSlipMeters": 0.014,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0027
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 60,
+        "totalSlipMeters": 0.012,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0031
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "slope",
+        "fps": 120,
+        "totalSlipMeters": 0.037,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0026
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 30,
+        "totalSlipMeters": 0.014,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0019
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 60,
+        "totalSlipMeters": 0.012,
+        "slipPerStepMeters": 0.001,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0023
+      },
+      {
+        "species": "rabbit",
+        "method": "simbicon_pd",
+        "surface": "boat",
+        "fps": 120,
+        "totalSlipMeters": 0.037,
+        "slipPerStepMeters": 0.002,
+        "maxTorsoRoll": 0.055,
+        "p95CpuMs": 0.0018
+      }
+    ]
+  },
+  "activeRagdoll8Beasts": {
+    "beasts": 8,
+    "snapshotHz": 20,
+    "physicsHz": 60,
+    "p50SolverMs": 0.366,
+    "p95SolverMs": 1.636,
+    "outlierFallbacks": 1,
+    "prematureStandups": 0
+  }
+}

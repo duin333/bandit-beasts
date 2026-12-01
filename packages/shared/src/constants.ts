@@ -18,8 +18,9 @@ export const PHYS = {
   punchRange: 1.7,
   punchCooldown: 0.45,
   dazeThreshold: 900, // tổng lực đấm trong 2s
-  dazeTime: 2.5,
+  dazeTime: 4.0,
   dazeRecover: 0.8,
+  sweeperDaze: 4.5, // choáng khi bị xe/tàu cán trúng
   diveImpulseMul: 1.0,
   diveCooldown: 1.2,
   grabRange: 1.6,
@@ -61,8 +62,8 @@ export const LEDGE = { reach: 0.95, handBelow: 0.5, handAbove: 0.7, hangSec: 3, 
 export const WEAPONS = {
   fish: { hits: 3, mul: 1.6 },
   bat: { hits: 3, mul: 2.0, windup: 0.3 }, // hất xa ×2, vung chậm
-  pan: { guardSec: 15, counterDazeSec: 0.6 }, // đỡ 1 cú đấm từ phía trước rồi phản choáng
-  balloon: { shots: 2, range: 8, flightSec: 0.7, radius: 2, dazeSec: 0.8 }, // ném vòng cung, choáng vùng
+  pan: { guardSec: 15, counterDazeSec: 2.5 }, // đỡ 1 cú đấm từ phía trước rồi phản choáng
+  balloon: { shots: 2, range: 8, flightSec: 0.7, radius: 2, dazeSec: 3.0 }, // ném vòng cung, choáng vùng
   shovel: { hits: 4, mul: 1.75, upPop: 3.5 }, // xẻng sắt: hất tung đối thủ lên trời
   hammer: { hits: 2, mul: 2.45, windup: 0.36 }, // búa tạ: vung chậm, đòn nện bay cực xa
   lollipop: { hits: 4, mul: 1.5, cd: 0.28 }, // kẹo mút khổng lồ: vung siêu nhanh liên hoàn
@@ -101,8 +102,8 @@ export const OBJECTIVE = {
   // Rương đặc biệt (V4 §3.4)
   cursedFromSec: 240, // rương nguyền chỉ thả từ phút 4
   cursedChance: 0.1,
-  cursedStunSec: 1.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
-  cursedBlastRadius: 7,
+  cursedStunSec: 3.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
+  cursedBlastRadius: 11,
   cursedHintRadius: 3, // client hiện ánh tím khi lại gần trong bán kính này
   heavySpeedMul: 0.8, // rương nặng: chậm thêm 20% nếu không có đồng đội cùng khiêng
   heavySellMul: 1.5, // bán lâu hơn 1.5 lần nếu không có người khiêng cùng

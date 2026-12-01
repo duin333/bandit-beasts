@@ -3,15 +3,25 @@ import type { MapDef, V3 } from "./mapkit";
 import type { PowerPadDef, PowerWeaponKind } from "./protocol";
 
 export const POWER_WEAPONS = {
-  rocket: { ammo: 1, speed: 22, life: 2.5, radius: 4.5, impulse: 16, up: 7.5, daze: 1.6 },
-  hot_potato: { ammo: 1, speed: 18, fuse: 2.8, passCd: 0.45, radius: 4.5, impulse: 16, up: 7.5, daze: 1.8 },
+  rocket: { ammo: 1, speed: 22, life: 2.5, radius: 4.5, impulse: 16, up: 7.5, daze: 4.2 },
+  hot_potato: { ammo: 1, speed: 18, fuse: 2.8, passCd: 0.45, radius: 4.5, impulse: 16, up: 7.5, daze: 4.5 },
   blower: { ammo: 3, range: 6.5, coneCos: Math.cos(Math.PI / 9), impulse: 15, up: 4.5 },
 } as const;
 export const POWER_PAD_RADIUS = 1.3;
 export const POWER_PAD_RESPAWN = 42;
 export const BOMB_SPEED_MUL = 1.15;
 export const BOWLING = { speed: 15, up: 7.5, radius: 1.2, daze: 0.9 } as const;
-export const MIMIC = { interval: 75, fuse: 0.8, flee: 6, radius: 3.5 } as const;
+export const MIMIC = {
+  interval: 75,
+  fuse: 0.8,
+  flee: 6,
+  radius: 6.5,
+  daze: 3.5,
+  biteRadius: 1.45,
+  biteDaze: 2.5,
+  biteCd: 1.8,
+  chaseRange: 9,
+} as const;
 
 const WALKABLE_DROP_KINDS = new Set(["floor", "dock", "bridge"]);
 

@@ -122,7 +122,7 @@ console.log(`✅ power-pad placement and ${POWER_PAD_RESPAWN}-second respawn on 
   assert.equal(m.chaos.projectileSnapshot().length, 0, "rocket stops on a thin wall within one tick");
   assert.ok(body(enemy).linvel().x > 10 && body(enemy).linvel().y > 7);
   assert.equal(enemy.treasure, null, "rockets force a chest drop even during stun immunity");
-  close(ally.dazedUntil - m.time, 1.6);
+  close(ally.dazedUntil - m.time, POWER_WEAPONS.rocket.daze);
   close(body(other).linvel().y, 0);
   assert.equal(m.isDazed(host), false, "self splash never stuns the shooter");
   assert.ok(overWire(snapshot()).fx.some(f => f.k === "explosion" && f.p[2] < 0.25 && f.slowmo));
@@ -181,12 +181,44 @@ console.log("✅ rocket ammo, swept collision, knockback, chest drop and rocket 
   m.time = fuseEnds + dt;
   m.chaos.update(0);
   assert.ok(m.isDazed(enemy) && m.isDazed(ally) && !m.isDazed(other));
-  close(enemy.dazedUntil - m.time, 1.8);
+  close(enemy.dazedUntil - m.time, POWER_WEAPONS.hot_potato.daze);
   assert.ok(overWire(snapshot()).fx.some(f => f.k === "explosion" && f.slowmo));
   assert.ok(m.chaos.awards().some(a => a.id === "bombsPassed" && a.count === 1));
   m.world.free();
 }
 console.log("✅ Hot Potato attaches, passes by contact and attack, keeps its fuse and explodes");
+
+{
+  // Lựu đạn ném trúng tường phải nảy bật ngược lại, rơi xuống sàn và lăn (không bao giờ dính tường)
+  const { m, inside, host, grant, step } = await match();
+  grant("hot_potato");
+  place(host, [0, 100, 0]);
+  const wall = m.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 4, 0.2).setTranslation(0, 101.5, 2.5));
+  const floor = m.world.createCollider(RAPIER.ColliderDesc.cuboid(6, 0.1, 6).setTranslation(0, 99.0, 0));
+  inside.projectileBoxes.push(
+    { collider: wall, half: { x: 3, y: 4, z: 0.2 } },
+    { collider: floor, half: { x: 6, y: 0.1, z: 6 } },
+  );
+  host.input = { ...EMPTY_INPUT, yaw: 0, pitch: 0.3 };
+  assert.ok(m.chaos.attack(host));
+  // Bay tới tường (z ≈ 2.3) rồi bật ngược (vz < 0)
+  let bounced = false;
+  for (let i = 0; i < 30; i++) {
+    step();
+    const s = m.chaos.projectileSnapshot()[0];
+    assert.ok(s, "grenade should still be alive before fuse ends");
+    if (s.v[2] < -2) { bounced = true; break; }
+  }
+  assert.ok(bounced, "grenade must bounce back off vertical wall instead of sticking");
+  const afterWallZ = m.chaos.projectileSnapshot()[0].p[2];
+  step(60); // rơi xuống sàn và lăn lùi xa tường
+  const settled = m.chaos.projectileSnapshot()[0];
+  assert.ok(settled, "grenade still alive before 2.6s fuse");
+  assert.ok(settled.p[2] < afterWallZ - 0.8, `grenade must roll away from wall (${settled.p[2].toFixed(2)} vs ${afterWallZ.toFixed(2)})`);
+  assert.ok(settled.p[1] < 99.6 && settled.p[1] > 99.2, `grenade must fall onto floor (y=${settled.p[1].toFixed(2)})`);
+  m.world.free();
+}
+console.log("✅ Hot Potato bounces off vertical walls, falls under gravity and rolls on floor without sticking");
 
 {
   const { m, host, ally, enemy, other, grant, snapshot } = await match();
@@ -259,6 +291,7 @@ for (const branch of ["arming", "fleeing"] as const) {
   m.rand = () => branch === "arming" ? 0.1 : 0.9;
   m.chaos.update(0);
   assert.equal(host.treasure, null);
+  assert.ok(m.isDazed(host), "Mimic bites and dazes the player who opens it");
   assert.equal(m.chaos.mimicSnapshot().find(t => t.id === original.id)?.mimicState, branch);
   const snap = snapshot();
   const roundTrip = overWire(snap);
@@ -269,6 +302,7 @@ for (const branch of ["arming", "fleeing"] as const) {
     step(30);
     const moved = m.chaos.mimicSnapshot().find(t => t.id === original.id)!;
     assert.ok(Math.hypot(moved.p[0] - x, moved.p[2] - z) > 0.7);
+    assert.ok(m.isDazed(enemy), "active Mimic chases and bites nearby players");
     m.time += MIMIC.flee;
     m.chaos.update(0);
     assert.ok(snapshot().fx.some(f => f.k === "mimic_pop" && f.v === 2));
@@ -276,6 +310,7 @@ for (const branch of ["arming", "fleeing"] as const) {
     m.time += MIMIC.fuse + dt;
     m.chaos.update(0);
     assert.ok(body(host).linvel().y > 0 && body(enemy).linvel().y > 0);
+    assert.ok(m.isDazed(enemy), "Mimic explosion dazes players inside its larger blast radius");
     assert.ok(snapshot().fx.some(f => f.k === "explosion" && f.v === MIMIC.radius && !f.slowmo));
   }
   assert.ok(m.chaos.awards().some(a => a.id === "mimicsOpened" && a.playerName === host.name && a.count === 1));

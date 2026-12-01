@@ -707,6 +707,8 @@ Nước biển | Water quality | 海水质量 | 海の品質 | 바다 품질
 Mờ chuyển động | Motion blur | 动态模糊 | モーションブラー | 모션 블러
 Độ mờ | Motion blur strength | 动态模糊强度 | モーションブラーの強さ | 모션 블러 강도
 Phát sáng | Bloom | 泛光 | ブルーム | 블룸
+Tranh sơn dầu | Painterly | 油画风格 | 油絵風 | 유화 스타일
+Hậu kỳ Kuwahara + vân vải canvas kiểu tranh vẽ (tắt mặc định để tối đa FPS) | Kuwahara oil-painting filter and canvas grain (off by default for max FPS) | Kuwahara 油画滤镜与画布纹理（默认关闭以保持最高帧率） | クワハラ油絵フィルターとキャンバス質感（高FPS維持のため初期オフ） | 쿠와하라 유화 필터 및 캔버스 질감 (최대 FPS를 위해 기본 꺼짐)
 Viền sáng | Rim light | 边缘光 | リムライト | 림 라이트
 Viền đen | Black outlines | 物体黑色描边 | オブジェクトの黒い輪郭 | 오브젝트 검은 외곽선
 Góc nhìn | Field of view | 视野 | 視野角 | 시야각

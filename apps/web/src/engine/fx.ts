@@ -129,12 +129,98 @@ export function makeWater(baseColor: string, q: WaterQuality): WaterHandle {
 
 // ---------------------------------------------------------------- hậu kỳ
 const GRADE = {
-  uniforms: { tDiffuse: { value: null as THREE.Texture | null }, uVig: { value: 0.32 }, uSat: { value: 1.1 }, uCon: { value: 1.05 }, uOn: { value: 1 } },
+  uniforms: {
+    tDiffuse: { value: null as THREE.Texture | null },
+    uVig: { value: 0.32 }, uSat: { value: 1.1 }, uCon: { value: 1.05 }, uOn: { value: 1 },
+    uSunScreen: { value: new THREE.Vector2(0.8, 0.85) },
+    uGodRay: { value: 0 },
+    uRayColor: { value: new THREE.Color("#fff0cf") },
+    uAtmosTint: { value: new THREE.Color("#d8e6f2") },
+    uAtmosAmt: { value: 0 },
+    uPainterly: { value: 0 },
+    uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) },
+  },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; uniform float uCon; uniform float uOn; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; uniform float uCon; uniform float uOn;
+    uniform vec2 uSunScreen; uniform float uGodRay; uniform vec3 uRayColor; uniform vec3 uAtmosTint; uniform float uAtmosAmt;
+    uniform float uPainterly; uniform vec2 uTexel;
+    varying vec2 vUv;
+    // Tidewright 50-post.js 8-sector generalized Kuwahara filter (relative-variance weighted oil brushwork, no boxy quadrants)
+    vec3 kuwahara8(vec2 uv, vec2 texel) {
+      vec3 c0 = texture2D(tDiffuse, uv).rgb;
+      vec3 c0s = c0 * c0;
+      vec3 mk[8];
+      float vk[8];
+      float vmin = 1e9;
+      vec2 ax = vec2(1.0, 0.0), ay = vec2(0.0, 1.0);
+      for (int k = 0; k < 8; k++) {
+        vec3 m = c0 * 0.55;
+        vec3 s = c0s * 0.55;
+        float w = 0.55;
+        // 3 radial taps per 45-degree sector (same disc geometry as Tidewright 50-post.js level 0)
+        vec2 p0 = (ax * 0.42) * texel * 3.0;
+        vec2 p1 = (ax * 0.835 - ay * 0.204) * texel * 3.0;
+        vec2 p2 = (ax * 0.835 + ay * 0.204) * texel * 3.0;
+        vec3 s0 = texture2D(tDiffuse, uv + p0).rgb;
+        vec3 s1 = texture2D(tDiffuse, uv + p1).rgb;
+        vec3 s2 = texture2D(tDiffuse, uv + p2).rgb;
+        m += s0 * 0.795 + (s1 + s2) * 0.382;
+        s += s0 * s0 * 0.795 + (s1 * s1 + s2 * s2) * 0.382;
+        w += 0.795 + 0.764;
+        m /= w;
+        s = abs(s / w - m * m);
+        float v = s.r + s.g + s.b;
+        mk[k] = m;
+        vk[k] = v;
+        vmin = min(vmin, v);
+        ax = vec2(ax.x - ax.y, ax.x + ax.y) * 0.70710678;
+        ay = vec2(-ax.y, ax.x);
+      }
+      vec3 acc = vec3(0.0);
+      float wsum = 0.0;
+      float vref = 1.0 / (vmin * 2.2 + 0.0025);
+      for (int k = 0; k < 8; k++) {
+        float x = vk[k] * vref;
+        float wk = 1.0 / (1.0 + x * x);
+        acc += mk[k] * wk;
+        wsum += wk;
+      }
+      return acc / max(wsum, 1e-4);
+    }
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
+      if (uPainterly > 0.01) {
+        // Tidewright-inspired 8-sector oil-painting Kuwahara pass + subtle linen canvas weave (opt-in)
+        vec3 paint = kuwahara8(vUv, uTexel * 1.15);
+        float lum = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+        // Preserve bright emissive highlights (lanterns, lightning, sun) untouched
+        float keep = smoothstep(0.88, 1.30, lum);
+        c.rgb = mix(c.rgb, mix(paint, c.rgb, keep), uPainterly * 0.85);
+        vec2 px = vUv / max(uTexel, vec2(1e-5));
+        float weave = (sin(px.x * 1.55) * 0.5 + sin(px.y * 1.55) * 0.5) * 0.016;
+        c.rgb += weave * uPainterly;
+      }
+      if (uGodRay > 0.005) {
+        // Screen-space crepuscular volumetric sun shafts toward projected sun
+        vec2 delta = (vUv - uSunScreen) * 0.068;
+        vec2 suv = vUv;
+        float decay = 1.0;
+        float rays = 0.0;
+        for (int i = 0; i < 10; i++) {
+          suv -= delta;
+          vec3 s = texture2D(tDiffuse, clamp(suv, 0.002, 0.998)).rgb;
+          float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
+          rays += smoothstep(0.62, 1.05, lum) * decay;
+          decay *= 0.88;
+        }
+        c.rgb += uRayColor * (rays * 0.095) * uGodRay;
+      }
+      if (uAtmosAmt > 0.005) {
+        // Soft atmospheric weather haze veil (stronger toward horizon/upper frame)
+        float hazeGrad = smoothstep(0.05, 0.85, vUv.y);
+        c.rgb = mix(c.rgb, uAtmosTint, uAtmosAmt * (0.45 + 0.55 * hazeGrad));
+      }
       if (uOn > 0.5) {
         float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
         c.rgb = mix(vec3(l), c.rgb, uSat);
@@ -191,11 +277,29 @@ export class PostFx {
     this.motionOn = on && (Math.abs(dx) + Math.abs(dy) + Math.abs(zoom) > 0.0008);
     this.motion.enabled = this.motionOn;
   }
-  setSize(w: number, h: number, pr: number) { this.composer.setPixelRatio(pr); this.composer.setSize(w, h); }
-  set(bloom: boolean, grade: boolean) {
-    this.bloomOn = bloom; this.gradeOn = grade;
-    this.bloom.enabled = bloom; this.grade.enabled = grade;
-    (this.grade.uniforms as typeof GRADE.uniforms).uOn.value = grade ? 1 : 0;
+  setSize(w: number, h: number, pr: number) {
+    this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
+    (this.grade.uniforms as typeof GRADE.uniforms).uTexel.value.set(1 / Math.max(1, w), 1 / Math.max(1, h));
+  }
+  set(bloom: boolean, grade: boolean, tier = 1, painterly = false) {
+    this.bloomOn = bloom; this.gradeOn = grade || painterly;
+    this.bloom.enabled = bloom; this.grade.enabled = grade || painterly;
+    this.bloom.strength = tier >= 3 ? 0.48 : tier >= 2 ? 0.38 : 0.28;
+    this.bloom.radius = tier >= 3 ? 0.62 : 0.5;
+    const gu = this.grade.uniforms as typeof GRADE.uniforms;
+    gu.uOn.value = grade ? 1 : 0;
+    gu.uPainterly.value = painterly ? 1 : 0;
+    gu.uSat.value = tier >= 3 ? 1.14 : tier >= 2 ? 1.1 : 1.05;
+    gu.uCon.value = tier >= 3 ? 1.07 : tier >= 2 ? 1.05 : 1.02;
+    gu.uVig.value = tier >= 3 ? 0.34 : 0.28;
+  }
+  setAtmos(sunScreenX: number, sunScreenY: number, godRay: number, rayColor: THREE.Color, atmosTint: THREE.Color, atmosAmt: number) {
+    const gu = this.grade.uniforms as typeof GRADE.uniforms;
+    gu.uSunScreen.value.set(sunScreenX, sunScreenY);
+    gu.uGodRay.value = godRay;
+    gu.uRayColor.value.copy(rayColor);
+    gu.uAtmosTint.value.copy(atmosTint);
+    gu.uAtmosAmt.value = atmosAmt;
   }
   render() { this.composer.render(); }
 }

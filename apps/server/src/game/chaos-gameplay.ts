@@ -11,7 +11,7 @@ type Pad = PowerPadDef & { readyAt: number };
 type Projectile = { id: number; kind: ProjectileSnap["kind"]; p: Vec3; v: Vec3; owner: string; until: number };
 type Bomb = { owner: string; until: number; nextPass: number; last: Vec3 };
 type Thrown = { owner: string; until: number; last: Vec3; hit: Set<string>; lastHitAt: number; highlighted: boolean };
-type Mimic = { id: number; p: V3; state: MimicState; until: number; yaw: number; floor: number };
+type Mimic = { id: number; p: V3; state: MimicState; until: number; yaw: number; floor: number; biteCd: Map<string, number> };
 type ChaosStat = FunAward["id"] | "rocketHits";
 
 const zero = { x: 0, y: 0, z: 0 };
@@ -185,7 +185,7 @@ export class ChaosGameplay {
 
   private explode(at: Vec3, kind: ProjectileSnap["kind"] | "mimic", ownerId?: string) {
     const m = this.match;
-    const config = kind === "mimic" ? { radius: MIMIC.radius, impulse: 14, up: 6.2, daze: 0 } : POWER_WEAPONS[kind];
+    const config = kind === "mimic" ? { radius: MIMIC.radius, impulse: 16, up: 7.5, daze: MIMIC.daze } : POWER_WEAPONS[kind];
     const owner = ownerId ? m.players.get(ownerId) : undefined;
     let victims = 0;
     for (const p of m.players.values()) {
@@ -206,39 +206,86 @@ export class ChaosGameplay {
 
   private updateProjectiles(dt: number, live: Player[]) {
     const m = this.match;
+    const SKIN_EPS = 0.004;
     for (const shot of this.flying.values()) {
       if (m.time >= shot.until) {
         this.flying.delete(shot.id);
         this.explode(shot.p, shot.kind, shot.owner);
         continue;
       }
-      if (shot.kind === "hot_potato" && shot.v === zero) continue;
-      if (shot.kind === "hot_potato") shot.v.y -= 22 * dt;
-      const delta = { x: shot.v.x * dt, y: shot.v.y * dt, z: shot.v.z * dt };
       const shape = projectileShapes[shot.kind];
-      let fraction = m.projectileWallTime(shot.p, delta, shape.radius, true);
-      let target: Player | undefined;
-      for (const p of live) {
-        if (p.id === shot.owner || !p.collider?.isEnabled()) continue;
-        const hit = p.collider.castShape(zero, shape, shot.p, rotation, delta, 0, Math.min(fraction, 1), true);
-        if (hit && hit.time_of_impact < fraction) { fraction = hit.time_of_impact; target = p; }
-      }
-      shot.p = advance(shot.p, delta, Math.min(1, fraction));
-      if (fraction > 1) continue;
       if (shot.kind === "rocket") {
-        this.flying.delete(shot.id);
-        this.explode(shot.p, "rocket", shot.owner);
-      } else if (target && !this.bombs.has(target.id)) {
-        this.flying.delete(shot.id);
-        this.bombs.set(target.id, {
-          owner: shot.owner, until: m.time + 2.8,
-          nextPass: m.time + POWER_WEAPONS.hot_potato.passCd, last: m.pos(target),
-        });
-        m.emit("bomb_pass", m.pos(target), target.id, undefined, shot.owner);
-      } else {
-        // Nảy nhẹ tự nhiên khi chạm sàn/tường theo hệ số đàn hồi 0.42
-        shot.v = { x: shot.v.x * 0.55, y: Math.abs(shot.v.y) > 1.5 ? -shot.v.y * 0.42 : 0, z: shot.v.z * 0.55 };
-        if (Math.hypot(shot.v.x, shot.v.y, shot.v.z) < 0.6) shot.v = zero;
+        const delta = { x: shot.v.x * dt, y: shot.v.y * dt, z: shot.v.z * dt };
+        let fraction = m.projectileWallTime(shot.p, delta, shape.radius, true);
+        for (const p of live) {
+          if (p.id === shot.owner || !p.collider?.isEnabled()) continue;
+          const hit = p.collider.castShape(zero, shape, shot.p, rotation, delta, 0, Math.min(fraction, 1), true);
+          if (hit && hit.time_of_impact < fraction) fraction = hit.time_of_impact;
+        }
+        shot.p = advance(shot.p, delta, Math.min(1, fraction));
+        if (fraction <= 1) {
+          this.flying.delete(shot.id);
+          this.explode(shot.p, "rocket", shot.owner);
+        }
+        continue;
+      }
+
+      // Lựu đạn (hot_potato): trọng lực liên tục + nảy theo pháp tuyến bề mặt (tường, vật thể, sàn) + lăn có ma sát
+      shot.v.y -= 22 * dt;
+      let rem = dt;
+      for (let bounce = 0; bounce < 3 && rem > 1e-4; bounce++) {
+        const delta = { x: shot.v.x * rem, y: shot.v.y * rem, z: shot.v.z * rem };
+        const wall = m.projectileWallHit(shot.p, delta, shape.radius, true);
+        let fraction = wall ? wall.t : Infinity;
+        let target: Player | undefined;
+        for (const p of live) {
+          if (p.id === shot.owner || !p.collider?.isEnabled()) continue;
+          const hit = p.collider.castShape(zero, shape, shot.p, rotation, delta, 0, Math.min(fraction, 1), true);
+          if (hit && hit.time_of_impact < fraction) { fraction = hit.time_of_impact; target = p; }
+        }
+        if (fraction > 1) {
+          shot.p = advance(shot.p, delta, 1);
+          break;
+        }
+        shot.p = advance(shot.p, delta, fraction);
+        if (target && !this.bombs.has(target.id)) {
+          this.flying.delete(shot.id);
+          this.bombs.set(target.id, {
+            owner: shot.owner, until: m.time + POWER_WEAPONS.hot_potato.fuse,
+            nextPass: m.time + POWER_WEAPONS.hot_potato.passCd, last: m.pos(target),
+          });
+          m.emit("bomb_pass", m.pos(target), target.id, undefined, shot.owner);
+          break;
+        }
+        if (!wall) break;
+        const n = wall.normal;
+        // Đẩy ra ngoài bề mặt một khoảng SKIN_EPS để không bao giờ kẹt/dính vào tường hoặc prop
+        shot.p = { x: shot.p.x + n.x * SKIN_EPS, y: shot.p.y + n.y * SKIN_EPS, z: shot.p.z + n.z * SKIN_EPS };
+        const vn = shot.v.x * n.x + shot.v.y * n.y + shot.v.z * n.z;
+        if (vn < 0) {
+          const isFloor = n.y >= 0.5;
+          const isWall = Math.abs(n.y) < 0.5;
+          const speedInto = -vn;
+          // Nảy lại theo pháp tuyến: tường nảy bật rõ (0.52), sàn nảy mềm (0.45) rồi lăn khi vận tốc nhỏ
+          const restitution = isFloor ? (speedInto > 1.6 ? 0.45 : 0) : isWall ? 0.52 : 0.42;
+          // Tách vận tốc tiếp tuyến để bảo toàn hướng trượt/rơi trên tường và ma sát lăn trên sàn
+          const vtx = shot.v.x - vn * n.x;
+          const vty = shot.v.y - vn * n.y;
+          const vtz = shot.v.z - vn * n.z;
+          const tangMul = isFloor
+            ? (restitution === 0 ? Math.exp(-3.2 * rem) : 0.78)
+            : isWall ? 0.86 : 0.9;
+          shot.v = {
+            x: vtx * tangMul + n.x * speedInto * restitution,
+            y: vty * tangMul + n.y * speedInto * restitution,
+            z: vtz * tangMul + n.z * speedInto * restitution,
+          };
+          if (isFloor && restitution === 0 && Math.hypot(shot.v.x, shot.v.z) < 0.12) {
+            shot.v.x = 0;
+            shot.v.z = 0;
+          }
+        }
+        rem *= (1 - fraction);
       }
     }
   }
@@ -312,9 +359,22 @@ export class ChaosGameplay {
       const floor = chaosFloor(m.map, x, z, 0.65);
       if (floor === null) continue;
       const id = this.mimicId++;
-      this.mimics.set(id, { id, p: [x, floor + 11, z], state: "idle", until: m.time + MIMIC.interval, yaw: 0, floor });
+      this.mimics.set(id, { id, p: [x, floor + 11, z], state: "idle", until: m.time + MIMIC.interval, yaw: 0, floor, biteCd: new Map() });
       return;
     }
+  }
+
+  private biteByMimic(chest: Mimic, victim: Player) {
+    const m = this.match;
+    if (!victim.body || m.isDead(victim) || m.time < (chest.biteCd.get(victim.id) ?? 0)) return false;
+    chest.biteCd.set(victim.id, m.time + MIMIC.biteCd);
+    const vPos = m.pos(victim);
+    const dir = horizontal(difference(vPos, vec(chest.p)));
+    this.knock(victim, dir, 9.5, 4.2);
+    if (victim.treasure != null) m.tr.drop(victim, vec(chest.p));
+    m.daze(victim, undefined, MIMIC.biteDaze);
+    m.emit("hit", vPos, victim.id, 650);
+    return true;
   }
 
   private updateMimics(dt: number, live: Player[]) {
@@ -342,19 +402,41 @@ export class ChaosGameplay {
         const pos = m.pos(trigger);
         chest.state = flee ? "fleeing" : "arming";
         chest.until = m.time + (flee ? MIMIC.flee : MIMIC.fuse);
-        chest.yaw = Math.atan2(chest.p[0] - pos.x, chest.p[2] - pos.z);
+        chest.yaw = Math.atan2(pos.x - chest.p[0], pos.z - chest.p[2]);
         this.count(trigger, "mimicsOpened");
         m.emit("mimic_pop", chest.p, trigger.id, flee ? 1 : 0);
+        // Cắn ngay người chơi vừa mở rương giả
+        this.biteByMimic(chest, trigger);
       }
       if (chest.state === "fleeing") {
+        // Đuổi theo người chơi gần nhất trong tầm để cắn; nếu không có mục tiêu thì chạy loanh quanh
+        let prey: Player | undefined;
+        let bestD: number = MIMIC.chaseRange;
+        for (const p of live) {
+          if (m.isDazed(p) || m.time < (chest.biteCd.get(p.id) ?? 0)) continue;
+          const at = m.pos(p);
+          if (Math.abs(at.y - chest.p[1]) > 2.2) continue;
+          const d = Math.hypot(at.x - chest.p[0], at.z - chest.p[2]);
+          if (d < bestD) { bestD = d; prey = p; }
+        }
+        if (prey) {
+          const at = m.pos(prey);
+          chest.yaw = Math.atan2(at.x - chest.p[0], at.z - chest.p[2]);
+        }
         for (const turn of [0, Math.PI / 3, -Math.PI / 3, Math.PI / 2, -Math.PI / 2, Math.PI]) {
           const yaw = chest.yaw + turn;
-          const x = chest.p[0] + Math.sin(yaw) * 5.2 * dt, z = chest.p[2] + Math.cos(yaw) * 5.2 * dt;
+          const x = chest.p[0] + Math.sin(yaw) * 5.8 * dt, z = chest.p[2] + Math.cos(yaw) * 5.8 * dt;
           const floor = chaosFloor(m.map, x, z, 0.48);
           if (floor === null || Math.abs(floor - chest.floor) > 0.55) continue;
           chest.floor = floor; chest.yaw = yaw;
           chest.p = [x, floor + 0.4 + Math.abs(Math.sin((MIMIC.flee - chest.until + m.time) * 8)) * 0.27, z];
           break;
+        }
+        for (const p of live) {
+          const at = m.pos(p);
+          if (Math.hypot(at.x - chest.p[0], at.z - chest.p[2]) < MIMIC.biteRadius && Math.abs(at.y - chest.p[1]) < 1.6) {
+            this.biteByMimic(chest, p);
+          }
         }
       }
     }

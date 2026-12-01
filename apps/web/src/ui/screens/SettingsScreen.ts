@@ -27,7 +27,7 @@ export function renderSettings() {
   const b = $(setIds.body);
   const tip = (t?: string) => (t ? `<span class="set-tip" tabindex="0" aria-label="${tr("Thông tin")}">${icon("info", 16)}<em>${t}</em></span>` : "");
   const slider = (k: "master" | "music" | "sfx", label: string) => `<label class="row2">${label}<input type="range" min="0" max="1" step="0.05" data-k="${k}" value="${settings[k]}" style="--p:${settings[k] * 100}%" /><span>${Math.round(settings[k] * 100)}%</span></label>`;
-  const chk = (k: "showMinimap" | "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string, desc?: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /><span>${label}</span>${tip(desc)}</label>`;
+  const chk = (k: "showMinimap" | "oneHand" | "dynamicRes" | "invertY" | "showFps" | "bloom" | "grading" | "painterly" | "rim" | "outline" | "ambient" | "motionBlur" | "thermal" | "grabToggle" | "killcam" | "showPings" | "showBounty" | "touchSocial" | "reduceMotion" | "teamSymbols" | "telemetry", label: string, desc?: string) => `<label class="chk"><input type="checkbox" data-k="${k}" ${settings[k] ? "checked" : ""} /><span>${label}</span>${tip(desc)}</label>`;
   const FMT: Record<string, (v: number) => string> = { pct: (v) => `${Math.round(v * 100)}%`, x: (v) => `${v.toFixed(2)}×`, deg: (v) => `${Math.round(v)}°`, raw: (v) => String(v) };
   const rng = (k: "touchSensitivity" | "padDeadzone" | "renderScale" | "particles" | "fov" | "viewDist" | "motionBlurAmt" | "uiScale" | "touchScale", label: string, min: number, max: number, step: number, fmt: string, desc?: string) => `<label class="row2"><span class="row2-lbl">${label}${tip(desc)}</span><input type="range" min="${min}" max="${max}" step="${step}" data-k="${k}" data-fmt="${fmt}" value="${settings[k]}" style="--p:${((settings[k] - min) / (max - min)) * 100}%" /><span>${FMT[fmt](settings[k])}</span></label>`;
 
@@ -50,7 +50,7 @@ export function renderSettings() {
       <div class="row-chk">${chk("rim", "Viền sáng", "Ánh sáng viền nổi bật nhân vật trong cảnh")}${chk("outline", "Viền đen", "Nét viền hoạt hình quanh thú và vật thể")}</div>
       <h4 class="gh">${tr("Hiệu ứng")}</h4>
       ${stepperHtml("water", "Nước biển", wLbl)}
-      <div class="row-chk">${chk("motionBlur", "Mờ chuyển động", "Hiệu ứng mờ nhẹ khi xoay camera nhanh")}${chk("bloom", "Phát sáng", "Quầng sáng rực rỡ ở đèn, kỹ năng và kho báu")}${chk("grading", "Hiệu ứng màu", "Tăng tương phản màu sắc và làm tối nhẹ góc màn hình")}${chk("ambient", "Hạt môi trường", "Bụi bay, đom đóm và hạt không khí theo chủ đề map")}</div>
+      <div class="row-chk">${chk("motionBlur", "Mờ chuyển động", "Hiệu ứng mờ nhẹ khi xoay camera nhanh")}${chk("bloom", "Phát sáng", "Quầng sáng rực rỡ ở đèn, kỹ năng và kho báu")}${chk("grading", "Hiệu ứng màu", "Tăng tương phản màu sắc và làm tối nhẹ góc màn hình")}${chk("painterly", "Tranh sơn dầu", "Hậu kỳ Kuwahara + vân vải canvas kiểu tranh vẽ (tắt mặc định để tối đa FPS)")}${chk("ambient", "Hạt môi trường", "Bụi bay, đom đóm và hạt không khí theo chủ đề map")}</div>
       ${settings.motionBlur ? rng("motionBlurAmt", "Độ mờ", 0.05, 1, 0.05, "pct") : ""}
       ${rng("particles", "Hạt", 0.25, 2, 0.05, "x", "Mật độ hiệu ứng va chạm, vệt chân và vụ nổ")}
       <div class="row-chk">${chk("thermal", "Chống nóng (30 FPS)", "Giảm đồ họa và khóa 30 FPS giúp máy mát, tiết kiệm pin")}</div>`;
@@ -136,7 +136,7 @@ export function renderSettings() {
   for (const [id, cmd] of [["hPause", "pauseDonate"], ["hResume", "resumeDonate"], ["hCancel", "cancelPredict"], ["hOverlay", "overlayLink"]] as const) {
     b.querySelector(`#${id}`)?.addEventListener("click", () => host.send({ t: "hostCmd", cmd }));
   }
-  const GFX = new Set(["renderScale", "shadowQ", "water", "bloom", "grading", "rim", "outline", "particles", "ambient", "viewDist"]);
+  const GFX = new Set(["renderScale", "shadowQ", "water", "bloom", "grading", "painterly", "rim", "outline", "particles", "ambient", "viewDist"]);
   b.querySelectorAll<HTMLInputElement>("[data-k]").forEach((el) => {
     el.addEventListener("input", () => {
       const k = el.dataset.k as string;

@@ -27,7 +27,7 @@ import { dropWinCrate, getInventory, lootOwnerKey } from "../storage/lootstore.j
 import { verifyPaidVote } from "../chain/solana.js";
 import { chain } from "../chain/chain.js";
 import { mintBadge, nftEnabled } from "../chain/nft.js";
-import { rayVsExpandedAABB } from "./swept-sphere.js";
+import { rayVsExpandedAABBHit, type SweptHit } from "./swept-sphere.js";
 import { ChaosGameplay } from "./chaos-gameplay.js";
 import { MechanicsEngine } from "./mechanics-engine.js";
 
@@ -141,6 +141,36 @@ export class Match {
     this.fx.push({ k, p, id, v, by, ...(wk ? { wk } : {}), ...(yaw !== undefined ? { yaw: +yaw.toFixed(2) } : {}), ...(slowmo ? { slowmo: true } : {}) });
   }
   stats = { selfFalls: 0, steals: 0, dazes: 0, deposits: 0, ringOuts: 0, punches: 0, grabs: 0, throws: 0, headHits: 0, legHits: 0 }; // telemetry
+  dazeTrace: { tick: number; time: number; playerId: string; action: string; reason: string; dazedUntil: number; stunImmuneUntil: number; by?: string; duration?: number }[] = [];
+  private recordDazeTrace(p: Player, action: string, reason: string, by?: Player, duration?: number) {
+    if (this.dazeTrace.length >= 256) this.dazeTrace.shift();
+    this.dazeTrace.push({
+      tick: Math.round(this.time * TICK_HZ),
+      time: Math.round(this.time * 1000) / 1000,
+      playerId: p.id,
+      action,
+      reason,
+      dazedUntil: Math.round(p.dazedUntil * 1000) / 1000,
+      stunImmuneUntil: Math.round(p.stunImmuneUntil * 1000) / 1000,
+      by: by?.id,
+      duration: duration !== undefined ? Math.round(duration * 1000) / 1000 : undefined,
+    });
+  }
+  private clearDaze(p: Player, reason: "end_expired" | "end_heal" | "end_ring_out" | "end_respawn" | "end_round_reset", by?: Player, liftY = false) {
+    const wasDazed = p.dazedUntil > 0;
+    p.dazedUntil = 0;
+    p.dmgLog = [];
+    if (p.body && (wasDazed || liftY)) {
+      p.body.lockRotations(true, true);
+      p.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      if (liftY) {
+        const cur = p.body.translation();
+        p.body.setTranslation({ x: cur.x, y: cur.y + 0.4, z: cur.z }, true);
+      }
+    }
+    if (wasDazed) this.recordDazeTrace(p, "end", reason, by);
+  }
   private nextCoinWave = 0;
   private nextWind = 0;
   private windDir = { x: 0, z: 0 };
@@ -869,7 +899,8 @@ export class Match {
       p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
     }
     p.stamina = this.staminaMax(p);
-    p.dazedUntil = 0;
+    if (p.dazedUntil > 0) this.clearDaze(p, "end_respawn");
+    else p.dazedUntil = 0;
     p.launchUntil = 0;
     p.shieldUsed = false;
     p.dmgLog = [];
@@ -952,8 +983,8 @@ export class Match {
     if (Math.floor(this.time * 60) % 120 === 0) this.broadcast({ t: "levers", mask: this.leverMask }); // gửi lại định kỳ cho người mới vào
   }
 
-  projectileWallTime(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean) {
-    let first = Infinity;
+  projectileWallHit(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean): SweptHit | null {
+    let best: SweptHit | null = null;
     for (const { collider, half, center, moves } of this.projectileBoxes) {
       if (!collider.isEnabled()) continue;
       const from = center ?? collider.translation();
@@ -961,10 +992,14 @@ export class Match {
       const relative = next
         ? { x: delta.x + from.x - next.x, y: delta.y + from.y - next.y, z: delta.z + from.z - next.z }
         : delta;
-      const t = rayVsExpandedAABB(origin, relative, from, half, radius);
-      if (t !== null) first = Math.min(first, t);
+      const hit = rayVsExpandedAABBHit(origin, relative, from, half, radius);
+      if (hit && (!best || hit.t < best.t)) best = hit;
     }
-    return first;
+    return best;
+  }
+
+  projectileWallTime(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean) {
+    return this.projectileWallHit(origin, delta, radius, includeMotion)?.t ?? Infinity;
   }
 
   /** Súng xốp: nhặt, bắn (chuột trái), đạn bay có trọng lực nhẹ; trúng đầu → choáng 0.5s + rơi kho, trúng thân → đẩy lùi */
@@ -1026,7 +1061,10 @@ export class Match {
         if (b.y + delta.y * fraction > t.y + 0.3 * target.colliderScale) {
           if (by) this.daze(target, by, FOAM.headStun);
           this.emit("hit", t, target.id, 400, by?.id, undefined, Math.atan2(dir.x, dir.z));
-        } else if (by) this.hit(by, target, dir, FOAM.bodyImpulse * target.body!.mass(), 0.3);
+        } else if (by) {
+          this.hit(by, target, dir, FOAM.bodyImpulse * target.body!.mass(), 0.3);
+          this.daze(target, by, FOAM.bodyStun);
+        }
       }
       if (fraction <= 1) this.foamProj.splice(i, 1);
       else { b.x += delta.x; b.y += delta.y; b.z += delta.z; }
@@ -1064,7 +1102,7 @@ export class Match {
         p.body.setLinvel({ x: v.x + dx * 11, y: Math.max(v.y, 0) + 5, z: v.z + dz * 11 }, true);
         this.emit("hit", t, p.id, 600);
         this.sweepHitAt.set(p.id, this.time + 1.5);
-        this.daze(p, undefined, 1.2);
+        this.daze(p, undefined, PHYS.sweeperDaze);
         break;
       }
     }
@@ -1235,6 +1273,7 @@ export class Match {
       this.holders.delete(p.id); // rơi khỏi map → bỏ súng xốp để súng có thể hồi lại
       p.carry = 0;
       this.releaseGrab(p, false);
+      if (p.dazedUntil > 0) this.clearDaze(p, "end_ring_out");
       p.deadUntil = this.time + PHYS.ringOutRespawn * st.respawnMul * (passive(p.animal).respawnMul ?? 1);
       if (this.modeEngine?.survival) p.deadUntil = Infinity;
       body.setEnabled(false);
@@ -1242,10 +1281,7 @@ export class Match {
     }
     // Hồi từ daze
     if (p.dazedUntil > 0 && this.time >= p.dazedUntil) {
-      p.dazedUntil = 0;
-      body.lockRotations(true, true);
-      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      body.setTranslation({ x: t.x, y: t.y + 0.4, z: t.z }, true);
+      this.clearDaze(p, "end_expired", undefined, true);
       if (st.dazeCounter) {
         p.stunImmuneUntil = Math.max(p.stunImmuneUntil, this.time + 2.5);
         p.skillBuffUntil = Math.max(p.skillBuffUntil, this.time + 2.5);
@@ -1464,7 +1500,7 @@ export class Match {
         if (!this.allied(ally, p) || !ally.body || this.isDead(ally)) continue;
         if (dist2(this.pos(ally), t) > r2) continue;
         ally.stamina = this.staminaMax(ally);
-        if (ally.dazedUntil > this.time) ally.dazedUntil = this.time;
+        if (ally.dazedUntil > this.time) this.clearDaze(ally, "end_heal", p, true);
         ally.stunImmuneUntil = Math.max(ally.stunImmuneUntil, this.time + 1.2);
       }
       this.emit("shield", t, p.id);
@@ -1545,8 +1581,8 @@ export class Match {
     const tp = poseAt(target.hist, rewindTime(this.time, p.viewTime)) ?? this.pos(target);
     const zone = hitZone(this.pos(p).y, tp.y, target.colliderScale, !grounded && p.body!.linvel().y < 0);
     if (!this.allied(target, p)) {
-      if (zone === "head") { this.daze(target, p, 0.6); this.stats.headHits++; }
-      else if (zone === "legs") { this.daze(target, p, 0.3); this.stats.legHits++; }
+      if (zone === "head") { this.daze(target, p, 1.6); this.stats.headHits++; }
+      else if (zone === "legs") { this.daze(target, p, 0.9); this.stats.legHits++; }
     }
   }
   private hit(from: Player, to: Player, dir: { x: number; z: number }, force: number, up: number, bonusDaze = 0, wk?: WeaponKind) {
@@ -1576,32 +1612,44 @@ export class Match {
       this.decoys.push({ id: `decoy-${to.id}-${Math.floor(this.time)}`, src: to, x: tp.x + 0.8, y: tp.y, z: tp.z + 0.8, until: this.time + 6 });
     }
     to.lastHit = { id: from.id, t: this.time };
-    to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
-    to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
-    const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
-    if (sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+    if (!this.isDazed(to) && this.time >= to.stunImmuneUntil) {
+      to.dmgLog.push({ t: this.time, f: force * this.teamStats[from.team].dazeDealtMul + bonusDaze });
+      to.dmgLog = to.dmgLog.filter((e) => this.time - e.t < 2);
+      const sum = to.dmgLog.reduce((s, e) => s + e.f, 0);
+      if (wk || sum > PHYS.dazeThreshold || to.stamina <= 0) this.daze(to, from);
+    }
     return true;
   }
 
   daze(p: Player, by?: Player, duration?: number) {
-    if (this.isDazed(p) || this.time < p.stunImmuneUntil) return;
+    if (this.isDazed(p)) {
+      this.recordDazeTrace(p, "blocked", "already_dazed", by, duration);
+      return;
+    }
+    if (this.time < p.stunImmuneUntil) {
+      this.recordDazeTrace(p, "blocked", "stun_immune", by, duration);
+      return;
+    }
     const bountyHit = by && by.team !== p.team && this.bountyIds.has(p.id) && p.treasure != null && this.time >= (this.bountyCd.get(p.id) ?? 0);
     const st = this.teamStats[p.team];
     if (st.dazeShield && !p.shieldUsed) {
       p.shieldUsed = true;
       p.dmgLog = [];
+      this.recordDazeTrace(p, "blocked", "daze_shield", by, duration);
       this.emit("shield", p.body!.translation(), p.id);
       if (!p.bot) p.send({ t: "toast", msg: "🛡️ Khiên Bất Khuất đã chặn 1 lần choáng!", kind: "good" });
       return;
     }
     // Vịt: đồng đội trong 8m hồi choáng nhanh 30%
     const pandaNear = [...this.players.values()].some((d) => d !== p && d.animal === "panda" && this.allied(d, p) && d.body && !this.isDead(d) && dist2(this.pos(d), this.pos(p)) < 64);
-    p.dazedUntil = this.time + (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1);
+    const actualDur = Math.max(0.25, (duration ?? PHYS.dazeTime) * st.dazeTimeMul * (pandaNear ? 0.7 : 1) * (passive(p.animal).dazeTaken ?? 1) * (by ? passive(by.animal).dazeDealt ?? 1 : 1));
+    p.dazedUntil = this.time + actualDur;
     this.chaos.disarm(p);
     this.stats.dazes++;
     if (by && by.team !== p.team) by.mst.dazes++;
     this.emit("daze", p.body!.translation(), p.id);
     p.stunImmuneUntil = p.dazedUntil + 1.5;
+    this.recordDazeTrace(p, "apply", by ? "hit" : "hazard", by, actualDur);
     p.dmgLog = [];
     p.stealProgress = 0;
     this.releaseGrab(p, false);

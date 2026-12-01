@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-12-01T14:15:13.350Z",
+  "trace": [
+    {
+      "frame": 0,
+      "time": 0,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "impact",
+      "ragdollActive": true,
+      "fallbackActive": false,
+      "getUpOrientation": "face_up",
+      "poseBlend": 0.139
+    },
+    {
+      "frame": 10,
+      "time": 0.167,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "fall",
+      "ragdollActive": true,
+      "fallbackActive": false,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 20,
+      "time": 0.333,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "fall",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 30,
+      "time": 0.5,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 40,
+      "time": 0.667,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 50,
+      "time": 0.833,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 60,
+      "time": 1,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 70,
+      "time": 1.167,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 80,
+      "time": 1.333,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 90,
+      "time": 1.5,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 100,
+      "time": 1.667,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 110,
+      "time": 1.833,
+      "dazed": true,
+      "modelKind": "blocky",
+      "phase": "down",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 1
+    },
+    {
+      "frame": 120,
+      "time": 2,
+      "dazed": false,
+      "modelKind": "blocky",
+      "phase": "get_up",
+      "ragdollActive": false,
+      "fallbackActive": false,
+      "getUpOrientation": "face_up",
+      "poseBlend": 0.994
+    },
+    {
+      "frame": 130,
+      "time": 2.167,
+      "dazed": false,
+      "modelKind": "blocky",
+      "phase": "get_up",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 0.526
+    },
+    {
+      "frame": 140,
+      "time": 2.333,
+      "dazed": false,
+      "modelKind": "blocky",
+      "phase": "get_up",
+      "ragdollActive": false,
+      "fallbackActive": true,
+      "getUpOrientation": "face_up",
+      "poseBlend": 0.018
+    }
+  ]
+}
