@@ -2,6 +2,8 @@
 
 Nhánh local: `bb/bigupdate-b`. Chỉ commit; không push, deploy hay merge vào nhánh của người nhận.
 
+**Cập nhật sau bàn giao B0:** người dùng đã yêu cầu tiếp tục toàn bộ B. B2.1/B2.2 hiện đã có nghiệm thu; B1 đang làm, không còn ở trạng thái chỉ bàn giao B0. Nguồn tiến độ mới nhất là [client-progress.md](client-progress.md) và checklist chính. Các ghi chú B0 bên dưới giữ bối cảnh của lần bàn giao đầu.
+
 ## Phạm vi đã hoàn tất
 
 - B0.1: visual reference board, fixture H0 bốn mode/19 tổ hợp format-phase, preview manifest contract và trang preview riêng.
@@ -30,15 +32,15 @@ Lệnh và bằng chứng: [visual-reference.md](visual-reference.md). TC, build
 
 ## Phạm vi chưa hoàn tất
 
-**B1–B5 còn mở: 17 task. Không coi bản bàn giao này là hoàn tất toàn bộ B.**
+**Hiện B1 và B3–B5 còn mở: 15 task; B0/B2 hoàn tất 4/19 task. Không coi bản bàn giao này là hoàn tất toàn bộ B.**
 
 - B1: client prediction/reset, visual/audio mechanic telegraphs, camera indoor và batching.
-- B2: tất cả thú/skin, quality presets và vòng đời production/preview đầy đủ.
+- B2: đã đạt gallery 1.944 tổ hợp, quality và lifecycle production/preview; giới hạn benchmark thiết bị thật vẫn theo B5.
 - B3: generator ảnh thật, static image consumers và locker/lineup stage.
 - B4: bottom bar, wizard, lobby, profile/achievements/album, locker, shop và HUD năm ngôn ngữ.
 - B5: gallery đủ scope/24 membership, end-to-end và benchmark thiết bị thực.
 
-`soundscape.ts` hiện chỉ được tìm thấy trên nhánh `bb/shader-ragdoll`, chưa tích hợp vào B. API cue mechanic trên nhánh đó chưa thấy caller; cần xử lý tại B1.2. A4/Wave 2 chưa bàn giao sáu map còn lại; B5 cần map/objective thật cùng gate H4. Theo dõi tiến độ chính tại [todo-bigupdate.md](../../../tasks/todo-bigupdate.md).
+`soundscape.ts` và caller cue đã được tích hợp vào B, có kiểm tra Web Audio và disposal. B1.2 vẫn cần nghiệm thu trận thật/HUD/gate/goal theo checklist. A4/Wave 2 chưa bàn giao sáu map còn lại; chỉ các phần B5 cần map/objective thật cùng H4 phải chờ dữ liệu đó. Theo dõi tiến độ chính tại [todo-bigupdate.md](../../../tasks/todo-bigupdate.md).
 
 ## Điểm bắt đầu cho Nhật
 
