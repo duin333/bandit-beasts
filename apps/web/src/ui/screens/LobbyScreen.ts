@@ -15,6 +15,12 @@ let myMapPick: MapId | null = null;
 let mvTotal = 60;
 let lineupTimer:ReturnType<typeof setInterval>|undefined;
 function stopLineupTimer(){clearInterval(lineupTimer);lineupTimer=undefined;}
+function cycleLobbySkin(delta:number){
+  const me=lobby?.players.find(player=>player.id===uiHost().myId());if(!me)return;
+  const skins=[null,...(uiHost().lobbySkins?.()??[])];
+  const index=Math.max(0,skins.findIndex(skin=>skin?.id===me.skin));
+  uiHost().send({t:'pickSkin',skin:skins[(index+delta+skins.length)%skins.length]});
+}
 document.addEventListener('bb:screens',event=>{if(!(event as CustomEvent<string[]>).detail.includes('lobby'))stopLineupTimer();});
 addEventListener('keydown',event=>{
   if(!lobby||document.getElementById('lobby')?.classList.contains('hidden')||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
@@ -24,7 +30,9 @@ addEventListener('keydown',event=>{
     const animals=(Object.keys(ANIMALS) as (keyof typeof ANIMALS)[]).filter(isAnimalUnlocked);
     const index=animals.indexOf(me.animal),delta=event.code==='KeyA'?-1:1;
     const animal=animals[(index+delta+animals.length)%animals.length];if(animal){event.preventDefault();uiHost().send({t:'pickAnimal',animal});}
-  }else if(event.code==='Space'&&lobby.host!==me.id){event.preventDefault();uiHost().send({t:'ready',on:!me.ready});}
+  }else if(event.code==='KeyW'||event.code==='KeyS'){
+    event.preventDefault();cycleLobbySkin(event.code==='KeyW'?-1:1);
+  }else if(event.code==='Space'&&lobby.host!==me.id&&!(event.target as HTMLElement)?.closest('button,a')){event.preventDefault();uiHost().send({t:'ready',on:!me.ready});}
 });
 
 export const getLobby = () => lobby;
@@ -59,6 +67,13 @@ export function renderLobby() {
   if(m.room.lineupEndsAt&&mine){
     carousel.innerHTML=(Object.keys(ANIMALS) as (keyof typeof ANIMALS)[]).filter(isAnimalUnlocked).map(animal=>`<button type="button" data-lineup-animal="${animal}" aria-pressed="${animal===mine.animal}" title="${esc(tr(ANIMALS[animal].name))}"><img src="${animalThumb(animal)}" alt="${esc(tr(ANIMALS[animal].name))}"></button>`).join('');
     carousel.querySelectorAll<HTMLButtonElement>('[data-lineup-animal]').forEach(button=>button.onclick=()=>{const animal=button.dataset.lineupAnimal as keyof typeof ANIMALS;if(isAnimalUnlocked(animal))host.send({t:'pickAnimal',animal});});
+    for(const delta of [-1,1]){
+      const button=document.createElement('button');button.type='button';button.className='bb-lineup-skin bb-tip';
+      button.title=tr('Đổi skin');button.setAttribute('aria-label',tr('Đổi skin')+' '+(delta<0?'←':'→'));
+      button.textContent=(delta<0?'← ':'')+tr('Đổi skin')+(delta>0?' →':'');
+      button.onclick=()=>cycleLobbySkin(delta);carousel.append(button);
+    }
+    carousel.querySelectorAll<HTMLImageElement>('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src='/icon.svg';});
   }
   if (isHost && MAP_IDS.includes(m.map) && draft.map !== m.map) { draft.map = m.map; saveDraft(); }
   const ffa = m.room.teamFormat === 'ffa';

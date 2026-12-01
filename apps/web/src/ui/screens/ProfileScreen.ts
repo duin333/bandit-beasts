@@ -13,6 +13,7 @@ import { refreshHub } from "./HomeHub";
 import {renderAlbum} from './challenges';
 import {renderProfileAchievements,stopProfileAchievements} from './ProfileAchievements';
 import {renderProfilePins} from '../components/ProfilePins';
+import {renderProfileIdentity} from '../components/ProfileIdentity';
 import '../../styles/profile-presentation.css';
 
 export type ProfileTab = "overview" | "beast" | "account" | 'achievements' | 'album';
@@ -196,6 +197,7 @@ export function renderProfile() {
           : `<p class="small">${tr("Thắng một trận khi đã liên kết ví để nhận Huy hiệu Vô địch soulbound.")}</p>`}
       </div>`;
 
+    const identity=document.createElement('section');body.prepend(identity);renderProfileIdentity(identity);
     const pins=document.createElement('section');pins.setAttribute('data-profile-pins','');
     body.querySelector('.prof-hero')?.after(pins);renderProfilePins(pins);
     const inp = body.querySelector<HTMLInputElement>("#profNameInp")!;

@@ -1797,4 +1797,8 @@ Tăng tốc | Turbo Speed | 加速 | スピードアップ | 속도 증가
 Đổi skin | Change Skin | 更换皮肤 | スキン変更 | 스킨 변경
 Yêu thích | Favorite | 收藏 | お気に入り | 즐겨찾기
 Nổi bật | Featured | 精选 | おすすめ | 추천
+Hồ sơ người chơi | Player Profile | 玩家资料 | プレイヤープロフィール | 플레이어 프로필
+Emote nhanh | Quick Emotes | 快捷表情 | クイックエモート | 빠른 이모트
+Bỏ emote | Remove Emote | 移除表情 | エモートを外す | 이모트 제거
+Chọn emote | Choose Emotes | 选择表情 | エモートを選ぶ | 이모트 선택
 `;

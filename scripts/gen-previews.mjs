@@ -13,7 +13,7 @@ const generatedFile=path.join(root,'apps/web/src/engine/preview-generated.ts');
 const args=process.argv.slice(2);
 const get=(name,fallback)=>args.find(x=>x.startsWith(name+'='))?.slice(name.length+1)??fallback;
 const kind=get('--kind','all'), skinOption=get('--skins','all');
-if(!['all','beast','map'].includes(kind))throw new Error('--kind must be all, beast or map');
+if(!['all','beast','map','mode'].includes(kind))throw new Error('--kind must be all, beast, map or mode');
 const quality=get('--quality','high');
 if(!['high','medium','low'].includes(quality))throw new Error('Invalid quality');
 fs.mkdirSync(publicDir,{recursive:true});
@@ -60,7 +60,7 @@ try{
   browser=await launchChrome(findChrome(),profile,{hardware:true});cdp=await connectCdp(browser.debugPort);
   await cdp.send('Page.enable');await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:960,height:720,deviceScaleFactor:1,mobile:false});
-  if(kind!=='map'){
+  if(kind==='all'||kind==='beast'){
     await navigate('/preview.html','Boolean(window.__b0?.ready)');
     const assets=await cdp.evalJs('({animals:__b0.animals,skins:__b0.skins})');
     const skins=skinOption==='all'?['default',...assets.skins]:skinOption.split(',');
@@ -75,7 +75,7 @@ try{
       console.log('beast '+animal+': ready');
     }
   }
-  if(kind!=='beast'){
+  if(kind==='all'||kind==='map'){
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:512,height:288,deviceScaleFactor:1,mobile:false});
     await navigate('/map-review.html','Boolean(window.__gs && window.__MAPS)');
     await cdp.evalJs(`window.__pendingPreviews=0;const originalFetch=fetch;window.fetch=(...args)=>{window.__pendingPreviews++;return originalFetch(...args).finally(()=>window.__pendingPreviews--);};`);
@@ -97,6 +97,16 @@ try{
         if(colors.size<8)throw new Error('Blank map preview');
       })()`);
       const shot=await cdp.send('Page.captureScreenshot',{format:'png'});write(key,'16:9',Buffer.from(shot.data,'base64'));console.log('map '+map.id+': ready');
+    }
+  }
+  if(kind==='all'||kind==='mode'){
+    await navigate('/map-review.html','Boolean(window.__gs)');
+    for(const mode of ['last_stand','team_score','heist_rush','chaos_lab']){
+      const models=['bear','cat','dog','rabbit','panda','fox','tiger','pig'].map(animal=>path.join(root,'apps/web/public/models',animal+'.glb'));
+      const key={kind:'mode',id:mode,skin:'default',quality,assetHash:digest([...sharedSources,...models,path.join(root,'apps/web/src/engine/mode-preview.ts')],{mode,quality})};
+      if(cached(key))continue;
+      const data=await cdp.evalJs(`import('/src/engine/mode-preview.ts').then(module=>module.captureModePreview(__gs.renderer,${JSON.stringify(mode)},${JSON.stringify(quality)}))`);
+      write(key,'16:9',Buffer.from(data.split(',')[1],'base64'));console.log('mode '+mode+': ready');
     }
   }
   const errors=cdp.events.filter(e=>e.method==='Runtime.exceptionThrown');if(errors.length)throw new Error(JSON.stringify(errors));

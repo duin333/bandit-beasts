@@ -1,4 +1,13 @@
 #profileBody [data-ach-list] .chrow[hidden]{display:none}
+#profileBody .bb-profile-identity{border:2px solid #bdd0e5;border-radius:12px;overflow:hidden;margin-bottom:12px}
+#profileBody .bb-profile-banner{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px;background:linear-gradient(120deg,#283e63,#516f9d);color:white}
+#profileBody [data-profile-status]{margin-left:auto}
+#profileBody [data-profile-status]::before{content:'●';margin-right:6px;color:#e8b4a8}
+#profileBody [data-profile-status][data-online=true]::before{color:#9ff0b6}
+#profileBody .bb-profile-emotes{padding:10px;background:#f5f9ff;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#profileBody .bb-profile-emotes>div{display:flex;gap:6px;flex-wrap:wrap}
+#profileBody .bb-profile-emotes button{width:40px;height:40px;padding:4px}
+#profileBody .bb-profile-emotes img{width:100%;height:100%;object-fit:contain}
 #profileBody .bb-profile-pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
 #profileBody .bb-profile-pins button{white-space:normal;min-height:56px}
 #profileBody [data-profile-pins]{padding:12px;border:2px solid #bdd0e5;border-radius:12px;margin:12px 0;background:#f5f9ff}

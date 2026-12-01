@@ -7430,10 +7430,10 @@
       "id": "cai_rang_market",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b77379344c247053c8ec"
+      "assetHash": "02e45abfdc2a3dd9e8d4"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-cai_rang_market-default-high-b77379344c247053c8ec.png"
+    "src": "/assets/previews/map-cai_rang_market-default-high-02e45abfdc2a3dd9e8d4.png"
   },
   {
     "key": {
@@ -7441,10 +7441,10 @@
       "id": "cam_ranh_sub",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b340d0477c73ef408422"
+      "assetHash": "c6cf403939abb813a129"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-cam_ranh_sub-default-high-b340d0477c73ef408422.png"
+    "src": "/assets/previews/map-cam_ranh_sub-default-high-c6cf403939abb813a129.png"
   },
   {
     "key": {
@@ -7452,10 +7452,10 @@
       "id": "fansipan_peak",
       "skin": "default",
       "quality": "high",
-      "assetHash": "95489ca3a1f5c2d0cc5c"
+      "assetHash": "d84205a1de88382eec00"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-fansipan_peak-default-high-95489ca3a1f5c2d0cc5c.png"
+    "src": "/assets/previews/map-fansipan_peak-default-high-d84205a1de88382eec00.png"
   },
   {
     "key": {
@@ -7463,10 +7463,10 @@
       "id": "golden_bridge",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0f1cd561e22fdaec39db"
+      "assetHash": "121185e0b58ddf33cc14"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-golden_bridge-default-high-0f1cd561e22fdaec39db.png"
+    "src": "/assets/previews/map-golden_bridge-default-high-121185e0b58ddf33cc14.png"
   },
   {
     "key": {
@@ -7474,10 +7474,10 @@
       "id": "ha_long_bay",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d70840c6c20f3ec6b8e7"
+      "assetHash": "ae40529710d0f2edc680"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-ha_long_bay-default-high-d70840c6c20f3ec6b8e7.png"
+    "src": "/assets/previews/map-ha_long_bay-default-high-ae40529710d0f2edc680.png"
   },
   {
     "key": {
@@ -7485,9 +7485,53 @@
       "id": "hoi_an_lantern",
       "skin": "default",
       "quality": "high",
-      "assetHash": "eab3b81631d8bfdfd014"
+      "assetHash": "9efab13857c87923d77b"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-hoi_an_lantern-default-high-eab3b81631d8bfdfd014.png"
+    "src": "/assets/previews/map-hoi_an_lantern-default-high-9efab13857c87923d77b.png"
+  },
+  {
+    "key": {
+      "kind": "mode",
+      "id": "chaos_lab",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "a6e40bf4a308fde67af1"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/mode-chaos_lab-default-high-a6e40bf4a308fde67af1.png"
+  },
+  {
+    "key": {
+      "kind": "mode",
+      "id": "heist_rush",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "6657bdc78e93680258fc"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/mode-heist_rush-default-high-6657bdc78e93680258fc.png"
+  },
+  {
+    "key": {
+      "kind": "mode",
+      "id": "last_stand",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "974277cd903a97975212"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/mode-last_stand-default-high-974277cd903a97975212.png"
+  },
+  {
+    "key": {
+      "kind": "mode",
+      "id": "team_score",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "1d10b058d5afab5d8027"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/mode-team_score-default-high-1d10b058d5afab5d8027.png"
   }
 ]

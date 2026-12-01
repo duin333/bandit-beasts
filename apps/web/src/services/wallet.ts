@@ -312,6 +312,11 @@ export async function signSiws(template: string, pubkey: string) {
 const DEVNET = "https://api.devnet.solana.com";
 /** RPC client: VITE_SOLANA_RPC (vd http://127.0.0.1:8899 khi test localnet), mặc định devnet */
 const rpcUrl = () => import.meta.env.VITE_SOLANA_RPC ?? DEVNET;
+/** Read-only balance, using the same configured RPC as wallet transactions. */
+export async function readWalletBalance(address:string):Promise<number>{
+  const {Connection,PublicKey,LAMPORTS_PER_SOL}=await web3();
+  return await new Connection(rpcUrl(),'confirmed').getBalance(new PublicKey(address),'confirmed')/LAMPORTS_PER_SOL;
+}
 const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 
 async function web3() {

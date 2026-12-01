@@ -4,6 +4,7 @@ import { GAME_MODES, MAPS, type GameModeId, type TeamFormat } from '@bb/shared';
 import { $, draft, esc, saveDraft, uiHost } from '../dom';
 import { modeMaps, modeFormats } from '../mode-options';
 import { mapThumb } from '../../engine/thumbs';
+import {staticPreview} from '../../engine/preview-manifest';
 import { ensureName } from '../components/Modal';
 import { go } from '../ui';
 const names: Record<GameModeId,string>={last_stand:'Last Stand',team_score:'Team Score',heist_rush:'Heist Rush',chaos_lab:'Chaos Lab'};
@@ -21,7 +22,8 @@ export function renderPlayStep(){
   next.textContent=tr(step===1?'Tiếp tục':'Tạo phòng');next.disabled=step===2&&!draft.mapPool.length;
   $('stepHint').textContent=tr(step===1?'Chọn chế độ và đội hình.':draft.mapPool.length?'Chọn bản đồ để tìm hoặc tạo phòng.':'Chọn ít nhất một bản đồ.');
   if(step===1){
-    body.innerHTML=`<div class="bb-mode-cards">${(Object.keys(GAME_MODES) as GameModeId[]).map(mode=>`<button type="button" class="card3d bb-mode-card ${mode===draft.gameMode?'sel':''}" data-game-mode="${mode}" aria-pressed="${mode===draft.gameMode}"><b>${names[mode]}</b><span class="bb-tip" title="${tr(rules[mode])}">${tr(tags[mode])}</span></button>`).join('')}</div><div class="bb-format-row" role="group" aria-label="${tr('Đội hình')}">${modeFormats(draft.gameMode).map(f=>`<button type="button" data-format="${f}" aria-pressed="${f===draft.teamFormat}" class="${f===draft.teamFormat?'primary':''}">${formatName(f)}</button>`).join('')}</div>`;
+    body.innerHTML=`<div class="bb-mode-cards">${(Object.keys(GAME_MODES) as GameModeId[]).map(mode=>`<button type="button" class="card3d bb-mode-card ${mode===draft.gameMode?'sel':''}" data-game-mode="${mode}" aria-pressed="${mode===draft.gameMode}"><img src="${staticPreview('mode',mode)??'/icon.svg'}" alt=""><b>${names[mode]}</b><span class="bb-tip" title="${tr(rules[mode])}">${tr(tags[mode])}</span></button>`).join('')}</div><div class="bb-format-row" role="group" aria-label="${tr('Đội hình')}">${modeFormats(draft.gameMode).map(f=>`<button type="button" data-format="${f}" aria-pressed="${f===draft.teamFormat}" class="${f===draft.teamFormat?'primary':''}">${formatName(f)}</button>`).join('')}</div>`;
+    body.querySelectorAll<HTMLImageElement>('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src='/icon.svg';});
     body.querySelectorAll<HTMLButtonElement>('[data-game-mode]').forEach(b=>b.onclick=()=>{
       const mode=b.dataset.gameMode as GameModeId;
       if(mode!==draft.gameMode){draft.gameMode=mode;draft.teamFormat=GAME_MODES[mode].defaultFormat;draft.mapPool=modeMaps(mode);}saveDraft();renderPlayStep();

@@ -870,6 +870,8 @@ net.on(async (m: S2C) => {
       spectator = !m.players.some((p) => p.id === myId); // người bị loại ở Đại tiệc (hoặc khán giả) không nằm trong danh sách người chơi
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
+      const lobbyMe=m.players.find(player=>player.id===myId);
+      if(lobbyMe){equipped=lobbyMe.skin??null;localStorage.setItem('bb.equip',equipped??'');}
       gs.myTeam = myTeam;
       ui.showLobby(m);
       gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId);
@@ -1618,7 +1620,9 @@ ui.initUI({
   setSpectator: (v) => { spectator = v; },
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },
+  connected:()=>net.open,
   walletState: () => ({ address: wallet, enabled: !!profile?.wallet.connect, cluster }),
+  lobbySkins:()=>{const items=(isAdminMode||wallet)?owned():[];return Array.isArray(items)?items.filter(skin=>skin&&typeof skin.asset==='string'&&Object.hasOwn(SKINS,skin.id)):[];},
   walletAction: () => { void walletAction(); },
   walletDisconnect: () => { void walletDisconnect(); },
 });

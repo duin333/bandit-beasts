@@ -1,10 +1,13 @@
 import { ANIMALS, MAP_IDS, GAME_MODES, isGameMode, type GameModeId, type TeamFormat, type AnimalId, type C2S, type MapId, type ModeId, type S2C, type Visibility } from "@bb/shared";
 import { modeMaps, modeFormats, normalizeModePool } from './mode-options';
+import type {EquipSkin} from '@bb/shared';
 import { isAnimalUnlocked } from "../state/progression";
 
 export type Lobby = Extract<S2C, { t: "lobby" }>;
 
 export interface Host {
+  connected?:()=>boolean;
+  lobbySkins?:()=>readonly EquipSkin[];
   send(m: C2S): void;
   toast(msg: string, kind?: "info" | "warn" | "good"): void;
   only(...ids: string[]): void;

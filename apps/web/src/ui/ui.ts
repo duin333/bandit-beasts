@@ -76,7 +76,7 @@ export function initUI(h: Host) {
   initGlobalBottomBar();
   onDraftSaved(refreshGlobalBottomBar);
   onDraftSaved(refreshHub);
-  setOnHubRefresh(() => { if (current === "profileScr") renderProfile(); });
+  setOnHubRefresh(() => { refreshGlobalBottomBar(); if (current === "profileScr") renderProfile(); });
   setVolumes(settings.master, settings.sfx, settings.music);
   hydrateIcons();
   initPickFx();
