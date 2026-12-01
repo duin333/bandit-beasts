@@ -1,6 +1,6 @@
 # Test local phần B
 
-Đã đóng 12/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
+Đã đóng 13/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
 
 ## Khởi động
 
@@ -28,6 +28,7 @@ node scripts/verify-audio-b1.mjs
 node scripts/verify-bigupdate-room.mjs
 node scripts/verify-bigupdate-lineup.mjs
 node --import tsx scripts/verify-bigupdate-menu.mts
+node --import tsx scripts/verify-bigupdate-shop.mts
 node --import tsx scripts/verify-profile-rewards.mts
 node --import tsx scripts/verify-vietnam-flow.mts
 node --import tsx scripts/verify-vietnam-flow.mts --map=cai_rang_market --delay-ms=75

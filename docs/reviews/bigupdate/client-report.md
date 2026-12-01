@@ -1,6 +1,6 @@
 # Báo cáo B — 01/12/2026
 
-Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 12/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 13/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
 
 ## Đã hoàn thành
 
@@ -12,17 +12,17 @@ Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist
 - B4.4: ba tab Profile/Achievements/Album, identity/status/emote, filter/sort, ba pin persist/cap. Reward ngày/tuần đọc invState server, nhận lặp +0; sửa prefix khóa thưởng tuần.
 - B4.5: locker centered/drag chuột và touch, Favorite/Pin persist, pin đưa thú lên đầu carousel; hai viewport × năm locale không overlap. Skin/ba VFX giữ vào snapshot trận thật và sau rejoin bằng UI.
 - B4.7: HUD bốn mode đọc snapshot, overtime countdown/gate sắp đóng/mutator tooltips; 380 ca mọi phase/FFA/spectator × hai viewport × năm locale không overlap scores/OBS/minimap. Trận LS thật và reload resume đạt.
+- B1.1: shared prediction/support/epoch/reset/spectator có regression; Cái Răng RTT thêm150ms qua120 đối chiếu boat sai số0, Fansipan ice active và reload resume chạy độc lập đạt. Giữ lỗi timeout cũ để theo dõi, chưa kết luận nguyên nhân.
+- B4.6: Shop năm tab × hai viewport × năm locale qua guest/owned free equip/unowned/wallet gate, static/fallback và nhãn giá dài; board/info không đè bottom bar. Payment nonce/ownership cũ có regression, không gửi SOL thật trong UI smoke.
 
 ## Các task còn mở
 
 | Task | Đã có / còn thiếu |
 |---|---|
-| B1.1 | Epoch/reset/spectator/ping150ms, support/boat và Chaos prediction có regression. Cần mở rộng đối chiếu browser-server giữa hazard/ice/platform và delay/resume. |
 | B1.2 | Visual đủ bảy primitive, bốn loại bóng/goals/gates; 30 ca audio + 20 vòng live cleanup. Còn playtest đủ primitive trên map cuối. |
 | B1.3 | Sửa ray và xuyên cột sau shake: fixture 160 góc, nhiều cao độ, map-only 10 calls đạt. Chưa có indoor Wave 2 để nghiệm thu camera/lighting/calls trên map thật. |
 | B4.1 | Bar/state/coins/XP/keys/SOL RPC/mute đã có. Mic/friends disabled vì chưa có voice transport/signaling hoặc friends presence API; ví thật chưa đo. |
 | B4.2 | Wizard hai viewport × năm locale không scroll/overflow, CTA trên bar. Chưa đủ sáu map/mode; Team Score giữ empty state. |
-| B4.6 | Showcase năm tab, static/fallback và equip smoke đạt. Còn đầy đủ owned/unowned/giá dài, layout và mua hợp lệ; không dùng SOL thật để smoke. |
 | B5.1 | 6/12 map, 13/24 memberships. Người dùng xác nhận Nhật hiện mới bàn giao Wave 1. Còn Wave 2/H4, full result/vote/rematch và mọi mode–map. |
 | B5.2 | Medium/1080p trên Intel UHD: bốn map đo được 20.8–30.1 FPS, chưa đạt 60 FPS; Cái Răng timeout CDP, Hội An chưa đo. performance.json giữ raw số đo/giới hạn. Điện thoại thật, worst-case VFX/network/tick và final 60s sample chưa nghiệm thu. |
 
@@ -35,6 +35,8 @@ Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist
 - Full suite trước exit 0 nhưng treasure-kinds fail lần đầu rồi qua retry, không phải lượt sạch. Room focus từ root lỗi cwd được giữ ở b5-flow/focused.log; chạy lại tại apps/server đạt trong focused-server-cwd.log.
 - Lượt full suite camera mới fail duy nhất polyfork do bounds chưa có hai GLB lineup. Đã sinh bổ sung đúng hai entries (không đổi bounds cũ); chạy lại polyfork đạt, log b5-flow/polyfork-fixed.log. Không gọi lượt full suite fail là pass hoặc khẳng định đã chạy lại toàn suite sau fix.
 - Browser qua proxy WS 75ms mỗi chiều: Cái Răng đạt 120 đối chiếu transform thuyền sai số 0, full flow/reload resume đạt. Fansipan thấy ice active đúng state nhưng timeout reload resume; B1.1 vẫn mở và lỗi được ghi riêng, không bỏ qua.
+- Cập nhật sau lượt trên: Fansipan chạy độc lập đạt cả ice active và resume; lỗi trước được giữ `fansipan_peak-delay-75-previous.json`, diagnostic UI/socket/runtime/server đã bổ sung khi lỗi tái phát. B1.1 đã đóng theo các bằng chứng hiện có, không gọi đây là một bản sửa lỗi sản phẩm đã xác định nguyên nhân.
+- Camera đã sửa thêm khoảng cách tới trần tối thiểu1.2m đúng plan, hai regression và sweep160 góc/10 map-only calls đạt. B1.3 vẫn cần map indoor Wave2 để nghiệm thu cảnh cuối.
 - Không thêm nhạc tải ngoài; menu.ogg, UI click/hover và soundscape/cue procedural hiện có. WAV để nghe tại b1/audio; chưa cần người dùng tìm thêm âm chuột.
 
 Lệnh chạy và checklist local: [local-test-guide.md](local-test-guide.md). Lịch sử: [client-progress.md](client-progress.md). Không giao phần code B độc lập cho người dùng tự làm; nội dung/API/thiết bị còn thiếu được ghi riêng ở trên.

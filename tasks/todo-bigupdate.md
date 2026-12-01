@@ -333,8 +333,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B3.3 + B4.1. **File:** `apps/web/src/ui/screens/InventoryScreen.ts`, `apps/web/src/state/loadout.ts`, `apps/web/src/ui/components/BeastCard.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; locker→trận giữ skin/VFX/favorite, tab switch không mất state hay camera center. **Nguồn:** fluffy/UI spec/R11/R12.
 
-- [ ] **B4.6 — Shop showcase.** Board trái có năm tab và preview 3D bên phải.
-  - **Đã chỉnh layout chính, chờ nghiệm thu:** board scoped bên trái, năm tab, hero thú đang chọn + grid, dùng renderer/owned/price/buy/equip cũ; không đổi Market. Còn review bố cục/locale/asset error và full flow.
+- [x] **B4.6 — Shop showcase.** Board trái có năm tab và preview 3D bên phải.
+  - **Bằng chứng:** năm tab × hai viewport × năm locale qua guest/owned free equip/unowned skin/wallet gate, giá dài tổng hợp không tràn. Đã sửa board bị rule scale cũ ép xuống dưới bar và info bottom sai; preview static/fallback và ba VFX vào trận đã có kiểm tra riêng. Mua trả phí giữ nonce/ownership/payment flow cũ, chặn khi chưa nối ví, không gửi giao dịch SOL thật trong smoke. `b4-shop/verification.json`; không đổi Market.
   - **Đạt:** Featured/Skins/Effects/Emotes/Frames rõ, hero/grid không đè preview; sở hữu/giá/coins lấy hệ hiện có, không đổi logic Market.
   - **Phụ thuộc:** B3.2 + B4.1/B4.5. **File:** `apps/web/src/main.ts` (hiện có `renderShop`/`renderShopBeastInfo`), `apps/web/src/engine/thumbs.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-shop.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mua/equip qua luồng cũ, thiếu ảnh/asset, giá dài, owned/unowned; không dùng SOL thật để smoke UI. **Nguồn:** UI spec/R12/R08.

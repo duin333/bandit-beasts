@@ -1,0 +1,885 @@
+{
+  "scope": "Guest UI, real free equip and wallet gate; synthetic long label; no SOL transaction",
+  "results": [
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "vi",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 628.9883270263672,
+          "infoBottom": 627,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "611px",
+            "minHeight": "auto",
+            "maxHeight": "611px",
+            "top": 12.650131225585938
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "en",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "zh",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ja",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "locale": "ko",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 624.9884338378906,
+          "infoBottom": 623,
+          "barTop": 631,
+          "boardStyle": {
+            "height": "607px",
+            "minHeight": "auto",
+            "maxHeight": "607px",
+            "top": 12.650054931640625
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "vi",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "en",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "zh",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ja",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "locale": "ko",
+      "states": [
+        {
+          "tab": "beast",
+          "selected": "beast",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "skin",
+          "selected": "skin",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "trail",
+          "selected": "trail",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "emote",
+          "selected": "emote",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        },
+        {
+          "tab": "frame",
+          "selected": "frame",
+          "boardFits": true,
+          "infoFits": true,
+          "boardBottom": 306,
+          "infoBottom": 310,
+          "barTop": 318.5,
+          "boardStyle": {
+            "height": "294px",
+            "minHeight": "auto",
+            "maxHeight": "294px",
+            "top": 12
+          }
+        }
+      ],
+      "freeFrame": true,
+      "paidId": "frame:diamond",
+      "gated": true,
+      "noPayment": true,
+      "unownedSkins": 24,
+      "longPriceFits": true
+    }
+  ]
+}

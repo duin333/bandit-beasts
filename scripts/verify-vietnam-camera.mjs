@@ -22,7 +22,7 @@ try{
         gs.render(1/60);const p=gs.camera.position,origin=vector(point[0],point[1]+1.4,point[2]);
         const direction=p.clone().sub(origin),distance=direction.length();direction.normalize();
         const allowed=gs.camRayLimit(origin.x,origin.y,origin.z,direction.x,direction.y,direction.z,distance);
-        if(allowed<distance-.01||p.x<-9.66||p.x>9.66||p.y>15.66||p.z<-9.66||p.z>9.66)failures.push({label,yaw,pitch,distance,allowed,camera:p.toArray()});cases++;
+        if(allowed<distance-.01||p.x<-9.66||p.x>9.66||p.y>14.81||p.z<-9.66||p.z>9.66)failures.push({label,yaw,pitch,distance,allowed,camera:p.toArray()});cases++;
       }
     }
     gs.freeCam=vector(0,1,0);gs.camInit=false;gs.camYaw=0;gs.camPitch=.4;gs.render(1/60);
