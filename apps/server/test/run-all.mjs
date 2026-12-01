@@ -6,6 +6,8 @@ const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "inp
 FAST.push("director", "stream", "stream-adapters", "stream-room", "stream-remote", "stream-handoff", "stream-policy", "preview-b0", "predict-reset", "mechanic-cues", "mode-options", "indoor-camera", "lobby-skin");
 FAST.push('preview-queue','boat-audio','b-ui-i18n','objective-cues');
 FAST.push('friends-store');
+FAST.push('contacts-hub');
+FAST.push('contacts-ws');
 const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "arena-mechanics", "vietnam-maps"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {

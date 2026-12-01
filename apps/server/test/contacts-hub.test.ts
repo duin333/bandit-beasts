@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';import {DatabaseSync} from 'node:sqlite';import bs58 from 'bs58';
+import type {S2C} from '@bb/shared';import {FriendsStore} from '../src/storage/friends-store';import {ContactsHub,type ContactSession} from '../src/social/contacts-hub';
+test('only SIWS wallets change friendships; voice relays only between consenting current room members',()=>{
+  const db=new DatabaseSync(':memory:'),hub=new ContactsHub(new FriendsStore(db),[]);
+  const wallets=[1,2,3].map(value=>bs58.encode(new Uint8Array(32).fill(value)));
+  const session=(id:string,wallet:string|null,room:string|null)=>{const messages:S2C[]=[];const state={wallet,room};const client:ContactSession={id:()=>id,wallet:()=>state.wallet,room:()=>state.room,send:message=>messages.push(message)};hub.register(client);return {client,state,messages};};
+  const a=session('a',wallets[0],'R1'),b=session('b',wallets[1],'R1'),c=session('c',null,'R2');
+  hub.handle(c.client,{t:'friendRequest',wallet:wallets[0],owner:wallets[1]});assert.equal(c.messages.at(-1)?.t,'error');
+  hub.handle(a.client,{t:'friendRequest',wallet:wallets[1]});hub.handle(a.client,{t:'friendAccept',wallet:wallets[1]});
+  assert.deepEqual(hub.friends(a.client).friends,[]);
+  hub.handle(b.client,{t:'friendAccept',wallet:wallets[0]});assert.deepEqual(hub.friends(a.client).friends,[{wallet:wallets[1],online:true}]);
+  hub.handle(a.client,{t:'voiceJoin',on:true});hub.handle(b.client,{t:'voiceJoin',on:true});hub.handle(c.client,{t:'voiceJoin',on:true});
+  const signal={description:{type:'offer',sdp:'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n'}};
+  hub.handle(a.client,{t:'voiceSignal',to:'c',signal});assert.equal(c.messages.filter(message=>message.t==='voiceSignal').length,0);
+  hub.handle(a.client,{t:'voiceSignal',to:'b',signal,from:'c'});assert.deepEqual(b.messages.at(-1),{t:'voiceSignal',from:'a',signal});
+  const count=b.messages.length;hub.handle(a.client,{t:'voiceSignal',to:'b',signal:{description:{type:'offer',sdp:'m=video 9 RTP/AVP 100'}}});assert.equal(b.messages.length,count);
+  b.state.room='R2';hub.reconcile();hub.handle(a.client,{t:'voiceSignal',to:'b',signal});assert.equal(b.messages.filter(message=>message.t==='voiceSignal').length,1);
+  hub.unregister(b.client);assert.equal(hub.friends(a.client).friends[0].online,false);
+  db.close();
+});
