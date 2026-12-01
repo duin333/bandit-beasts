@@ -251,7 +251,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** TC + browser; chụp warn/active/reset, no double audio trên snapshot lặp, background tab/resume. **Nguồn:** R02/R06 + arena spec.
 
 - [ ] **B1.3 — Enclosed camera, indoor lighting và batching.** Dùng bounds/roof/occluder data của A.
-  - **Đang triển khai:** `indoor-camera.ts` giới hạn ray và clamp cuối theo indoorBounds/ceilingY sau shake; hai test hình học đạt. Lighting/roof/batching và camera sweep chưa nghiệm thu.
+  - **Bằng chứng fixture:** ray chuẩn hóa, camera kéo vào ngay khi gặp vật chắn và kiểm lại sau shake; 160 góc qua cột/trần/corner/nhiều cao độ đạt, map-only 10 calls. Ambient/key/warm fixtures và panel động/reset đã kiểm. Cần map indoor Wave 2 thật để nghiệm thu stairs/elevator/spectator/lighting/calls cuối; fixture không thay map cuối.
   - **Đạt:** camera không qua tường/trần/cột ở góc, stairs, elevator và spectator; trần/đèn treo thật, màu sáng đọc được; map-only ≤45 calls ở cảnh nghiệm thu.
   - **Phụ thuộc:** B1.1 + A3.4 (fixture indoor làm sớm). **File:** `apps/web/src/engine/scene.ts`, `scene-kit.ts`, `mechanics-visuals.ts`, `scripts/verify-vietnam-camera.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + browser camera sweep, ảnh collider overlay và lighting; đo draw calls map-only lẫn toàn scene. **Nguồn:** R04/R06, map geometry từ spec.
@@ -288,8 +288,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B3.1. **File:** `apps/web/src/engine/thumbs.ts`, `preview-manifest.ts`, `apps/web/src/ui/components/BeastCard.ts`, `scripts/verify-vietnam-previews.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + browser cache/network/error-asset; vào trận sau menu không còn GPU việc nền. **Nguồn:** R06/R08.
 
-- [ ] **B3.3 — Locker/lineup stage lifecycle và server ready.** Thú giữa locker hoặc tám slot lineup, không dùng preview giả.
-  - **Bằng chứng lineup:** locker/deck Polyfork thật có manifest/credits; 8 GLB một hàng, 20 vòng GPU lifecycle đạt. `verify-vietnam-flow.mts` qua hai client thật: 4v4/4×2/8FFA, đổi mode reset ready, keyboard có chat guard, touch skin được server xác nhận, deadline 10s, host disconnect, vào trận và reload resume. Locker drag/touch/loadout được theo dõi tiếp tại B4.5; chưa gộp bằng chứng lineup thành nghiệm thu locker.
+- [x] **B3.3 — Locker/lineup stage lifecycle và server ready.** Thú giữa locker hoặc tám slot lineup, không dùng preview giả.
+  - **Bằng chứng:** locker/deck Polyfork thật có manifest/credits; 8 GLB một hàng, 20 vòng GPU lifecycle đạt. `verify-vietnam-flow.mts` qua hai client thật: 4v4/4×2/8FFA, đổi mode reset ready, keyboard có chat guard, touch skin được server xác nhận, deadline 10s, host disconnect, vào trận và reload resume. Locker GLB centered kéo chuột/touch đạt, giữ skin/ba VFX từ shop vào lobby; không idle bounce ở root. Layout/locale locker theo dõi riêng tại B4.5.
   - **Đạt:** countdown 10s/server deadline, YOU/name/ready và switch beast/skin đồng bộ; drag 360° locker không idle bounce, A/D W/S Space/touch không kích hoạt khi gõ chat.
   - **Phụ thuộc:** A1.7 + B2.2; Polyfork stage manifest do A cung cấp theo contract. **File:** `apps/web/src/engine/lineup-stage.ts` NEW, `apps/web/src/main.ts`, `apps/web/src/ui/screens/LobbyScreen.ts`, `apps/web/src/state/input.ts`, `scripts/verify-vietnam-lineup.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC, hai client ready/change/rejoin/host disconnect, tối đa tám slot, đóng stage không còn RAF/listener. **Nguồn:** R11/R08, fluffy/UI specs.
@@ -309,13 +309,13 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→wizard→profile→locker→shop, balance/XP/audio cập nhật đúng. **Nguồn:** UI spec/R11/R12.
 
 - [ ] **B4.2 — Wizard bước mode và map pool.** Bốn mode card, sáu map trong grid 3×2.
-  - **Đã triển khai, chờ nghiệm thu:** `ModeWizard.ts` + `mode-options.ts`, Draft lưu gameMode/teamFormat/mapPool; bốn mode, format hợp lệ, map pool canonical, All/None/Back/Cancel/Create/Find và empty disable. Key mới đủ 5 locale, CSS scope. Map nào A4 chưa cung cấp thì không tạo dữ liệu giả; chưa đánh dấu tiêu chí đủ 6 map/mode hoặc browser viewport đạt.
+  - **Bằng chứng hiện tại:** Draft giữ gameMode/teamFormat/mapPool; bốn mode, format hợp lệ, pool canonical, All/None/Back/Cancel/Create/Find và empty disable. Browser hai viewport × năm locale xác nhận grid không scroll/overflow và CTA trên bottom bar. Chưa đủ 6 map/mode vì A4 chưa có; không tạo dữ liệu giả để tick content.
   - **Đạt:** Play mở trực tiếp mode; format hợp lệ, All/None/Back/Cancel, Find Lobby/Create; pool rỗng disable CTA và lý do, không dropdown/scrollbar/cramped text.
   - **Phụ thuộc:** A1.7 + B3.2 + B4.1 (fixture có thể làm từ H0). **File:** `apps/web/src/ui/screens/PlayWizard.ts`, `HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-wizard.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; bốn mode/mọi format, năm ngôn ngữ, pool choice survive Back, server từ chối forged pool. **Nguồn:** UI/core spec/R12.
 
-- [ ] **B4.3 — Lobby mode/pool controls.** Hiện mode/format/pool và host switch bằng contract server.
-  - **Đã triển khai, chờ nghiệm thu:** controls mode/format/pool theo RoomSettings, non-host/countdown disabled, chặn bỏ chọn hết pool, gửi setRoom và đọc state trả về; 8 slot FFA không gom theo legacy team. Còn kiểm tra hai client/reconnect theo tiêu chí dưới.
+- [x] **B4.3 — Lobby mode/pool controls.** Hiện mode/format/pool và host switch bằng contract server.
+  - **Bằng chứng:** bốn mode button Kenney đọc RoomSettings, host-only/countdown lock, mode/format/pool và ready theo server. Browser hai client xác nhận đúng 2×4, 4×2, 8FFA, forged non-host bị bỏ qua, đổi mode reset ready, chuyển host và reload resume. Focus rooms/matchmaking đạt tại apps/server; log `b5-flow/focused-server-cwd.log`. Lượt đầu chạy từ root lỗi cwd của test cũ được giữ ở focused.log, không tính là pass.
   - **Đạt:** đúng 4v4/4×2/8FFA, non-host không đổi luật; host switch invalidate selection/ready đúng policy; reconnect hiển thị state server.
   - **Phụ thuộc:** B4.2 + B3.3. **File:** `apps/web/src/ui/screens/LobbyScreen.ts`, `RoomsHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; hai client host/non-host, old payload/default Heist và Find Lobby mismatch. **Nguồn:** contract H0/R09/R12.
@@ -326,8 +326,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B4.1 + B3.2. **File:** `apps/web/src/ui/screens/ProfileScreen.ts`, `challenges.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M; tách tab nếu logic backend hiện có làm vượt 5 file.
   - **Kiểm tra:** B4 chung; reward qua luồng hiện có không claim lặp, progress/empty/long names. **Nguồn:** UI spec/R12/R08.
 
-- [ ] **B4.5 — Center-stage Locker và avatar carousel.** Kết nối engine stage với loadout/Inventory.
-  - **Đã triển khai phần chính, chờ nghiệm thu:** profile beast mở stage centered/drag, info phải, circular carousel, active/favorite ring; favorite local, đổi skin qua shop/equip có sẵn, giữ ba slot VFX. Chưa nghiệm thu touch/locker→trận/viewport.
+- [x] **B4.5 — Center-stage Locker và avatar carousel.** Kết nối engine stage với loadout/Inventory.
+  - **Bằng chứng:** GLB centered, native mouse/touch drag, skin/favorite/pin và carousel active/favorite/pinned ring. Pin local đưa thú lên đầu mà không đổi selected beast; skin và cả ba VFX giữ từ shop/locker qua lobby/rejoin tới snapshot trận thật. Hai viewport × năm locale không overlap info/carousel/bar, có ảnh locker. Đã sửa carousel kế thừa grid hai cột và neo sai container; passive dài xem đầy đủ qua tooltip/focus. Xem menu-smoke và b5-flow/local-flow.json.
   - **Đạt:** thú giữa, info cột phải, skin/favorite/pin, avatar tròn có active/favorite ring; kéo xoay/touch ổn định, giữ equipped skin và ba VFX slot.
   - **Phụ thuộc:** B3.3 + B4.1. **File:** `apps/web/src/ui/screens/InventoryScreen.ts`, `apps/web/src/state/loadout.ts`, `apps/web/src/ui/components/BeastCard.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; locker→trận giữ skin/VFX/favorite, tab switch không mất state hay camera center. **Nguồn:** fluffy/UI spec/R11/R12.
@@ -338,8 +338,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B3.2 + B4.1/B4.5. **File:** `apps/web/src/main.ts` (hiện có `renderShop`/`renderShopBeastInfo`), `apps/web/src/engine/thumbs.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-shop.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mua/equip qua luồng cũ, thiếu ảnh/asset, giá dài, owned/unowned; không dùng SOL thật để smoke UI. **Nguồn:** UI spec/R12/R08.
 
-- [ ] **B4.7 — Score HUD và mechanic alert.** Các view renderer theo modeState/mechanics.
-  - **Đã nối dữ liệu, chờ nghiệm thu:** mode-hud.ts render LS star/alive/fog, TS score-target/overtime, HR gate/loot, CL elimination/mutators và warning pills; chỉ đọc snapshot, key mới đủ 5 locale. Chưa kiểm tra overlap OBS/minimap/FFA và reconnect đầy đủ.
+- [x] **B4.7 — Score HUD và mechanic alert.** Các view renderer theo modeState/mechanics.
+  - **Bằng chứng:** HUD LS star/alive/fog, TS target/overtime countdown, HR gate timer/sắp đóng, CL elimination và mutator pill/tooltips chỉ đọc snapshot. 380 ca browser bốn mode/mọi phase/FFA/spectator × hai viewport × năm locale không overlap scores/OBS/minimap. Đã sửa overlap broadcast strip và tên FFA dài. Trận LS thật/reload resume đạt trong flow; đầy đủ playtest map Wave 2 vẫn thuộc B5.
   - **Đạt:** LS sao/alive/fog; TS target/overtime; HR round/loot/gate; CL standings/elimination/mutator pills/tooltips; không local scoring và không chồng OBS/Minimap.
   - **Phụ thuộc:** H1/H2 + B1.2 + B4.3. **File:** `apps/web/src/ui/ui.ts`, `apps/web/src/ui/hud/layout.ts`, `apps/web/src/styles/hud.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-hud.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mọi phase và FFA8 fixture rồi trận thật, spectator/reconnect và snapshot cùng điểm không phát alert lặp. **Nguồn:** UI/core/arena specs, R02/R12.
@@ -352,12 +352,13 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 ### B5 — Final content, runtime và báo cáo chung
 
 - [ ] **B5.1 — Preview/galleries đủ scope và 24 cặp mode–map.** Chuyển fixture UI sang tất cả dữ liệu thật của H4.
-  - **Kiểm kê hiện tại:** script `report-bigupdate-coverage.mts` đọc shared catalogue + toàn bộ PNG, sinh `coverage.json`/`gallery.md`: 685 PNG, 6/12 map và 13/24 memberships. Bốn ảnh mode là minh họa GLB thật, không phải xác nhận Team Score đã có map. Không đánh dấu task xong khi còn thiếu Wave 2/full flow/coverage shop-achievement.
+  - **Kiểm kê hiện tại:** `coverage.json`/`gallery.md`: 824 entries dùng 807 PNG, 6/12 map và 13/24 memberships; không thiếu beast/skin/122 shop/17 achievement hiện có. Bốn ảnh mode là minh họa GLB thật, không phải xác nhận Team Score đã có map. Flow hai client tới match/reload resume đạt; còn Wave 2 và result/vote/rematch/mọi cặp mode–map.
   - **Đạt:** 4 mode images + 12 map 16:9 + tất cả beast/shop/achievement images được dùng đều đúng manifest/nonblank; 24 mode-map memberships có test/playtest và sai mode bị chặn server.
   - **Phụ thuộc:** H4 + B3/B4 xong. **File:** `scripts/gen-previews.mjs`, `apps/web/src/engine/preview-manifest.ts`, `scripts/verify-vietnam-flow.mts` NEW, `docs/reviews/bigupdate/gallery.md` NEW, generated PNG manifest. **Cỡ:** M + assets.
   - **Kiểm tra:** generator + BUILD; full flow create/find→lobby→lineup→match→result→vote/rematch; duo/FFA/squad hỗ trợ, reconnect giữa round, screenshot mỗi map warn/active/reset. **Nguồn:** toàn bộ spec, R11–R25 cho nhận diện.
 
 - [ ] **B5.2 — GPU/network/lifecycle benchmark trên thiết bị ghi rõ.** Đo cùng tám thú và worst-case mechanic/VFX.
+  - **Số đo ban đầu:** Intel UHD D3D11/i5-13420H, Medium/1080p/8 roster slots, warmup10s + sample30s: Cam Ranh 30.1, Hạ Long 24.6, Cầu Vàng 29.9, Fansipan 20.8 FPS. Chưa đạt 60 FPS. Cái Răng timeout CDP, Hội An chưa đo; không suy số liệu. `performance.json` ghi raw stats/p95/p99/giới hạn, log lỗi được giữ. Không gọi đây là benchmark cuối 12 map/device/worst-case.
   - **Đạt:** map-only calls ≤45, payload mechanics <200 bytes/snapshot do A chứng minh; 60 FPS chỉ xác nhận trên cấu hình đã đo, có median/p95/p99/long frame và tick time; mobile chưa đo phải ghi chưa xác minh.
   - **Phụ thuộc:** B5.1 + B2.2 + B1.3. **File:** `scripts/benchmark-gpu.mts` (tái dùng), verification scripts B1/B2, `docs/reviews/bigupdate/performance.json` NEW, `docs/reviews/bigupdate/client-report.md` NEW. **Cỡ:** M.
   - **Kiểm tra:** warmup 10s + 60s/map/quality/device đề xuất; network RTT/jitter, 20 menu open/close, high/medium/mobile 5/3/0 shell; TC + BUILD + SUITE cuối cùng cùng A. **Nguồn:** R01/R02/R05/R06/R08, ngưỡng theo spec.

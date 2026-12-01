@@ -2,22 +2,26 @@
 
 Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12/2026; tiếp tục thực hiện B, không phải bàn giao dừng ở B0. Chỉ commit local, không push/deploy/merge vào nhánh của Nhật.
 
-| Task | Trạng thái | Đã làm / cần làm tiếp |
+| Task | Trạng thái hiện tại | Bằng chứng / phần còn thiếu |
 |---|---|---|
-| B0.1–B0.2 | Đạt trong phạm vi spike | Xem visual-reference.md và bằng chứng B0. |
-| B1.1 | Đang làm | Đã sửa spectator prediction, phần dư input khi reset/resync, loại snapshot round cũ và xóa history khi đổi round. 4 regression test đạt; prediction ping giả 150 ms đạt (avg 0.13 m, p95 0.37 m). Còn browser reconnect/hazard/platform/ice đối chiếu server và renderer epoch. |
-| B1.2 | Đang làm | Bảy cue (tide/wind/ice/floor/gate mở/nhặt-thả bóng) đọc snapshot, chống lặp round/tick/phase; không suy đoán goal từ vị trí bóng. Đã sửa ice đi nhầm bus Music; cue đi SFX. Âm ghe đọc khoảng cách và tốc độ displacement server, reset khi đổi map/round. 24 ca Web Audio + 20 vòng source lifecycle đạt. Còn kiểm tra trận thật đủ bảy primitive, warn-active-reset và resume. |
-| B1.3 | Đang triển khai, chờ nghiệm thu | Camera ray giới hạn indoor bounds/trần; clamp sau shake, hai test hình học đạt. Đã đọc indoorLight ambient/key/intensity, dựng đèn treo từ warmPoints, gộp mesh đèn một draw và tối đa tám point lights. Sáu map hiện có chưa có authored indoorLight/roof; fixture/camera sweep và map indoor cuối vẫn cần nghiệm thu. |
-| B2.1–B2.2 | Đạt gallery và lifecycle đã đo | Đã nối fur GLB production theo high/ultra=5, medium/custom=3, low/mobile=0; 27 thú × 24 skin × 3 mức = 1.944 tổ hợp shader/animation đạt. Tám thú production đổi quality đạt; mobile pointer emulation luôn 0 shell. 20 chu kỳ disposal không tăng GPU resource sau warmup, không hủy geometry cache mà peer đang dùng; phụ kiện gắn sau không nhận fur. Mobile/device FPS và worst-case VFX vẫn thuộc B5. |
-| B3.1–B3.2 | Đạt pipeline/consumer theo dữ liệu H3 | 824 entries dùng 807 PNG: 675 beast/skin + 6 map + 4 mode + 122 shop; 17 achievement tái dùng portrait GLB. Đủ frame/FX/emote/challenge hiện có. Cache invalidation/restore và writer lock đạt; consumers static/fallback shop/beast/achievement ở hai viewport đạt, no-hover-WebGL và queue bounded/cancel đã có. Mode backdrop dùng map hợp lệ khi có; map/content cuối và device benchmark thuộc B5. |
-| B3.3 | Đã có stage Polyfork/countdown/skin intent | Stage dùng renderer game, 8 GLB thật xếp một hàng, locker/deck GLB Polyfork có CC BY credits, ready dùng Kenney checkbox. A/D + carousel đổi thú; W/S + touch đổi skin có ownership/revision guard. State lặp giữ model, dispose sớm không thêm scene muộn; 20 vòng GPU resource đạt. Còn nghiệm thu multi-client/countdown/reconnect. |
-| B4.2–B4.3 | Đã triển khai luồng chính, chờ nghiệm thu | Wizard bốn mode/format → map pool từ shared catalogue, All/None/Back/Cancel/Create/Find, giữ lựa chọn khi Back, chặn pool rỗng. Payload create/quick có gameMode/teamFormat/mapPool. Lobby có mode/format/pool controls host-only, khóa khi countdown và hiển thị 8 slot FFA. Style scope riêng và key mới đủ năm locale. Chưa nghiệm thu hai client/browser/viewport; chưa giả đủ sáu map cho các mode chưa có Wave 2. |
-| B4.1 | Đã có shell/balance, còn dịch vụ social | Bar chung, ẩn trong trận; coins/XP/avatar/name/keys thật. SOL balance đọc RPC cùng cluster, cache 30 giây trên render, guard ví đổi; lỗi hiển thị —. Ví đã nối mở Account, không xin airdrop từ bar. ResizeObserver giữ CTA trên bar, smoke hai viewport đạt. Mic/friends còn disabled do chưa có service. Chưa test với ví thật hoặc mọi màn. |
-| B4.4 | Đạt | Hai viewport × năm locale, filter/sort bằng button, ba pin có cap/persist, identity/status/emote và album trống thật. Thưởng tuần/ngày kiểm qua invState server; nhận lặp +0. Đã sửa loại khóa thưởng tuần. Bằng chứng b4-profile/rewards.json và menu-smoke. |
-| B4.5 | Đã triển khai stage/carousel chính, chờ nghiệm thu | Tủ thú profile dùng stage thật ở giữa, drag xoay, thông tin phải, carousel avatar tròn có selected/favorite, favorite lưu local, giữ loadout ba VFX slot. Đổi skin đi qua shop/equip hiện có; cần kiểm tra touch và chuyển về trận. |
-| B4.6 | Đã chỉnh showcase chính, chờ nghiệm thu | Board trái scoped, năm tab hiện có với tab nổi bật, hero theo thú đang chọn, giữ renderer phải và luồng giá/owned/buy/equip cũ, không sửa Market. Cần review layout/asset-failure và năm locale. |
-| B4.7 | Đã nối renderer HUD theo mode, chờ nghiệm thu | LS star pips/alive/fog, TS score/target/overtime, HR loot/gate timer, CL eliminated/mutators và warning pills đọc snapshot; giữ background var(--c), không local scoring. Key mới đủ năm locale. Còn layout/OBS/minimap/phase/reconnect verification. |
-| B5.1–B5.2 | Đã có kiểm kê, chưa nghiệm thu | coverage.json/gallery.md được sinh từ catalogue và 685 PNG thật: 6/12 map, 13/24 memberships. Chưa đủ shop-achievement preview, full flow, benchmark tám thú/device thật. Chỉ phần cần Wave 2/H4 mới phụ thuộc A; không xem phần độc lập là bị chặn theo. |
+| B0.1–B0.2 | Đạt | Reference/H0/fur spike. |
+| B1.1 | Đang kiểm chứng tích hợp | Reset/epoch/spectator/ping150ms và mutator 0.55g/1.3×/slippery có regression. Còn browser-server hazard/delay/platform/ice. |
+| B1.2 | Visual/audio đã triển khai | Đủ bảy primitive và bốn ball variant; 30 ca audio, 20 live cycles. Còn playtest map cuối. |
+| B1.3 | Fixture đạt, map cuối chưa có | 160 góc camera/cột/trần/shake, 10 map-only calls; cần authored indoor Wave 2. |
+| B2.1–B2.2 | Đạt | 1.944 tổ hợp, quality 5/3/0, cache và 20 vòng dispose. Sửa room/floor/frame texture leak. |
+| B3.1–B3.3 | Đạt | 824 entries/807 PNG; cache/lock/static/fallback. Stage Polyfork có credits, 8 GLB, lifecycle20, hai client/keyboard/touch/deadline/host transfer/resume; locker drag và loadout tới lobby đạt. |
+| B4.1 | Có bar/state, thiếu service | Coins/XP/keys/SOL RPC/mute có; mic/friends thiếu transport/signaling/presence API, ví thật chưa đo. |
+| B4.2 | UI đạt smoke, content chưa đủ | Hai viewport × năm locale không scroll/overflow, CTA trên bar. Team Score thiếu map, chưa đủ sáu map/mode. |
+| B4.3 | Đạt | Hai client: host-only, đổi mode reset ready, đúng 2×4/4×2/8FFA, disconnect/rejoin/resume. Rooms/matchmaking đạt. |
+| B4.4 | Đạt | Identity/status/emote/album thật, filter/sort, ba pin cap/persist; reward server và duplicate +0. |
+| B4.5 | Đạt | Native drag/touch, Favorite/Pin persist và carousel đầu danh sách; skin/3 VFX vào snapshot trận thật. Hai viewport × năm locale đạt, có ảnh. |
+| B4.6 | Còn nghiệm thu mua/owned/layout đầy đủ | Shop năm tab/static/fallback/equip smoke đạt, không đổi Market. |
+| B4.7 | Đạt | 380 ca HUD mọi mode/phase/FFA/spectator, hai viewport × năm locale; không overlap scores/OBS/minimap. LS thật và reload resume đạt. |
+| B5.1–B5.2 | Chưa đạt cuối | 6/12 map, 13/24 memberships; thiếu Wave2/H4, full result/vote/rematch, device/worst-case benchmark. Công cụ GPU Wave1 production đã bổ sung. |
+
+Đã đóng **11/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
+
+Lượt cuối: camera fixture 160 góc/10 map-only calls đạt; HUD 380 ca cả bảy warning đồng thời đạt; locker 10 locale/viewport có ảnh, full flow giữ ba VFX tới trận. Cái Răng thêm RTT150ms đạt 120 đối chiếu boat transform sai số0 và resume; Fansipan ice active đạt nhưng reload resume timeout, B1.1 vẫn mở. Full suite fail polyfork vì thiếu bounds cho hai GLB lineup mới; đã sinh đúng hai entries và chạy lại polyfork đạt. Typecheck/build chạy lại sau pin/bounds. GPU Intel UHD mới có bốn map 20.8–30.1 FPS, chưa đạt60; Cái Răng CDP timeout và Hội An chưa đo. Xem client-report/performance.json, không đánh dấu các giới hạn này là pass.
 
 ## Bằng chứng âm thanh B1 hiện tại
 

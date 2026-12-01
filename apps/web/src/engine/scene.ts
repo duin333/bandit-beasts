@@ -2127,21 +2127,19 @@ export class GameScene {
       smoothDamp(focusZ, target.z, 0.12, dt);
       this.camFocus.set(focusX.x, focusY.x, focusZ.x);
     }
-    const dist = this.camLen;
     const off = _v2.set(
-      -Math.sin(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
-      Math.sin(this.camPitchCur) * dist + 1.5,
-      -Math.cos(this.camYawCur) * Math.cos(this.camPitchCur) * dist,
+      -Math.sin(this.camYawCur) * Math.cos(this.camPitchCur),
+      Math.sin(this.camPitchCur),
+      -Math.cos(this.camYawCur) * Math.cos(this.camPitchCur),
     );
     const fx = this.camFocus;
     // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần mượt mà, nới ra từ từ
     const want = 7.5 * this.camZoomCur;
-    const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x / dist, (off.y - 0.2) / dist, off.z / dist, want + 0.4);
-    const goal = Math.max(1.4, Math.min(want, hitT - 0.35));
-    const kLen = 1 - Math.exp(-dt * (goal < this.camLen ? 22 : 5));
-    this.camLen += (goal - this.camLen) * kLen;
-    const k0 = this.camLen / dist;
-    this.camera.position.set(fx.x + off.x * k0, fx.y + off.y * k0, fx.z + off.z * k0);
+    const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x, off.y, off.z, want + 0.4);
+    const goal = Math.max(0.05, Math.min(want, hitT - 0.35));
+    // Pull in immediately: damping through an occluder exposes its far side for several frames.
+    this.camLen = goal < this.camLen ? goal : this.camLen + (goal - this.camLen) * (1 - Math.exp(-dt * 5));
+    this.camera.position.set(fx.x + off.x * this.camLen, fx.y + 1.4 + off.y * this.camLen, fx.z + off.z * this.camLen);
     this.camera.lookAt(fx.x, fx.y + 1.2, fx.z);
     this.updateMotionBlur(dt);
     if (this.vfx.shake > 0) {
@@ -2204,6 +2202,17 @@ export class GameScene {
       }
     }
     constrainIndoorCamera(this.camera.position,this.mapDef);
+    // Shake can move the final ray across a column even when its unshaken ray was clear.
+    const finalOffset=_v2.set(this.camera.position.x-fx.x,this.camera.position.y-fx.y-1.4,this.camera.position.z-fx.z);
+    const finalDistance=finalOffset.length();
+    if(finalDistance>0.001){
+      finalOffset.divideScalar(finalDistance);
+      const clear=this.camRayLimit(fx.x,fx.y+1.4,fx.z,finalOffset.x,finalOffset.y,finalOffset.z,finalDistance);
+      if(clear<finalDistance){
+        const safe=Math.max(0,clear-.35);
+        this.camera.position.set(fx.x+finalOffset.x*safe,fx.y+1.4+finalOffset.y*safe,fx.z+finalOffset.z*safe);
+      }
+    }
     this.vfx.update(visualDt);
     this.updateSkillWaves(visualDt);
     const fog = this.scene.fog as THREE.FogExp2;

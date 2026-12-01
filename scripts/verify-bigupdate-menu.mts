@@ -47,6 +47,14 @@ try{
       const failedPreview=document.querySelector('#skins .bb-shop-thumb');failedPreview.src='/missing-shop-preview-test.png';
       for(let retry=0;retry<100&&!failedPreview.src.endsWith('/icon.svg');retry++)await new Promise(resolve=>setTimeout(resolve,20));
       const shopFallback=failedPreview.src.endsWith('/icon.svg');
+      const tabBounds=document.getElementById('shopTabs').getBoundingClientRect();
+      const shopTabsFit=[...document.querySelectorAll('#shopTabs button')].every(button=>{const r=button.getBoundingClientRect();return r.left>=tabBounds.left-2&&r.right<=tabBounds.right+2;});
+      document.getElementById('hubBeastBtn').click();
+      for(let retry=0;retry<100&&!__gs.room?.view.model;retry++)await new Promise(resolve=>setTimeout(resolve,20));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const details=document.querySelector('.bb-locker-details').getBoundingClientRect(),carousel=document.querySelector('#profileBody .beast-grid').getBoundingClientRect(),bottom=bar.getBoundingClientRect();
+      const lockerFits=__gs.roomCentered&&Boolean(__gs.room?.view.model)&&details.right<=innerWidth+1&&details.bottom<=carousel.top+1&&carousel.bottom<=bottom.top+1;
+      const lockerBounds={centered:__gs.roomCentered,model:Boolean(__gs.room?.view.model),details:{bottom:details.bottom,right:details.right,children:[...document.querySelector('.bb-locker-details').children].map(child=>({tag:child.tagName,height:child.getBoundingClientRect().height}))},carousel:{top:carousel.top,bottom:carousel.bottom},barTop:bottom.top};
       ui.go('title');document.querySelector('[data-quick]').click();
       await Promise.all([...document.querySelectorAll('.bb-mode-card img')].map(img=>img.decode()));
       const images=[...document.querySelectorAll('.bb-mode-card img')].map(img=>({src:img.getAttribute('src'),loaded:img.naturalWidth>0}));
@@ -62,7 +70,7 @@ try{
       const mapBody=document.getElementById('stepBody'),bounds=mapBody.getBoundingClientRect();
       const mapFits=mapBody.scrollHeight<=mapBody.clientHeight+2&&[...document.querySelectorAll('[data-map]')].every(card=>{const rect=card.getBoundingClientRect();return rect.top>=bounds.top-2&&rect.bottom<=bounds.bottom+2;});
       ui.go('title');
-      return {identity,status,emotes,wallet,barVisible,achievementsStatic,achievementToolsWork,shopStatic,shopFallback,images,maps,modeFits,mapFits,emptyDisabled,selectedEnabled,ctaBottom,barTop};
+      return {identity,status,emotes,wallet,barVisible,achievementsStatic,achievementToolsWork,shopStatic,shopFallback,shopTabsFit,lockerFits,lockerBounds,images,maps,modeFits,mapFits,emptyDisabled,selectedEnabled,ctaBottom,barTop};
     })()`);
     results.push({width,height,locale,...result});
     assert.equal(result.identity,true);assert.equal(result.status,'true');assert.ok(result.emotes>0);
@@ -70,10 +78,13 @@ try{
     assert.equal(result.achievementsStatic,true);assert.equal(result.achievementToolsWork,true);assert.deepEqual(result.shopStatic,[true,true,true]);assert.equal(result.shopFallback,true);
     assert.ok(result.maps>0);assert.equal(result.emptyDisabled,true);assert.equal(result.selectedEnabled,true);
     assert.equal(result.modeFits,true);assert.equal(result.mapFits,true);
+    assert.equal(result.shopTabsFit,true);assert.equal(result.lockerFits,true,JSON.stringify(result));
     assert.ok(result.ctaBottom<=result.barTop,JSON.stringify({overlap:result}));
     await cdp.evalJs("import('/src/ui/ui.ts').then(ui=>ui.go('play'))");
     // A smoke screenshot, not a declaration that every layout meets acceptance criteria.
     const shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,`wizard-${width}x${height}-${locale}.png`),Buffer.from(shot.data,'base64'));
+    await cdp.evalJs("document.getElementById('hubBeastBtn').click()");await delay(100);
+    const lockerShot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,`locker-${width}x${height}-${locale}.png`),Buffer.from(lockerShot.data,'base64'));
   }
   const errors=cdp.events.filter((event:any)=>event.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[]);
   console.log('profile / filters / shop static+fallback / mode-map fit / CTA: 2 viewports × 5 locales PASS');

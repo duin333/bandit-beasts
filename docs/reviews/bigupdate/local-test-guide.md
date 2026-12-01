@@ -1,10 +1,10 @@
 # Test local phần B
 
-**Tiến độ: B0/B2 đạt 4/19 task. B1 và B3 đang làm; B4/B5 chưa hoàn tất. Danh sách này dùng kiểm tra phần đã triển khai, không thay cho nghiệm thu toàn bộ B.** Checklist chuẩn: `tasks/todo-bigupdate.md`; báo cáo chi tiết: [client-progress.md](client-progress.md).
+Đã đóng 11/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
 
 ## Khởi động
 
-Từ root repository, cài `npm ci --no-audit --no-fund`. Mở hai terminal riêng:
+Từ root repo, cài dependency nếu cần: `npm ci --no-audit --no-fund`. Hai terminal riêng:
 
 ```powershell
 $env:BIGUPDATE_WAVE1 = '1'
@@ -15,72 +15,61 @@ npm run dev:server
 npm --workspace=@bb/web run dev -- --host 127.0.0.1 --port 5187 --strictPort
 ```
 
-Game: `http://127.0.0.1:5187/`; fixture/fur lab: `http://127.0.0.1:5187/preview.html`. Các script browser bên dưới tìm Chrome/Edge cài local; có thể đặt `CHROME_PATH` nếu không tìm được browser. Giữ terminal web đang chạy.
+Mở http://127.0.0.1:5187/. Team Score chưa có map thật nên giữ pool rỗng. Browser scripts dùng Chrome/Edge local (CHROME_PATH nếu cần); giữ web ở 5187. Script flow tự mở server cô lập.
 
-## Kiểm tra tự động đã có
+## Kiểm tra tự động
 
 ```powershell
 npm run typecheck
-node --import tsx --test apps/server/test/predict-reset.test.ts apps/server/test/mechanic-cues.test.ts apps/server/test/preview-b0.test.ts
-$env:NO_START_AUG = '1'
-node --import tsx apps/server/test/predict.test.ts
-Remove-Item Env:NO_START_AUG
 node scripts/verify-vietnam-epochs.mjs
+node scripts/verify-vietnam-mechanics.mjs
+node scripts/verify-vietnam-camera.mjs
 node scripts/verify-audio-b1.mjs
-node scripts/verify-fur-gallery.mjs --production-only
-node scripts/verify-fur-gallery.mjs --production-only --mobile
+node scripts/verify-bigupdate-room.mjs
+node scripts/verify-bigupdate-lineup.mjs
+node --import tsx scripts/verify-bigupdate-menu.mts
+node --import tsx scripts/verify-profile-rewards.mts
+node --import tsx scripts/verify-vietnam-flow.mts
+node --import tsx scripts/verify-vietnam-flow.mts --map=cai_rang_market --delay-ms=75
+node --import tsx scripts/verify-vietnam-hud.mts
 node scripts/verify-vietnam-previews.mjs
+node scripts/verify-preview-cache.mjs
 npm --workspace=@bb/web run build
 npm test
 ```
 
-Để chạy gallery toàn bộ: `node scripts/verify-fur-gallery.mjs` (27 thú × 24 skin × 3 shell setting, mất vài phút). `--mobile` là pointer/device emulation trên desktop, không phải benchmark điện thoại.
-
-## Sinh và kiểm tra ảnh preview
+Room tests cũ spawn src/index.ts theo cwd; chạy focus tại apps/server:
 
 ```powershell
-node scripts/gen-previews.mjs
-node scripts/gen-previews.mjs
+Push-Location apps/server
+node --import tsx --test test/rooms.test.ts test/matchmaking.test.ts test/predict-reset.test.ts test/mechanic-cues.test.ts test/objective-cues.test.ts test/b-ui-i18n.test.ts
+Pop-Location
 ```
 
-Generator tự mở Vite riêng tại port 5191 và dọn browser/server khi xong. Có thể dùng server sẵn: `node scripts/gen-previews.mjs --url=http://127.0.0.1:5187`. Lượt thứ hai với input không đổi phải báo toàn bộ cache hit. Có `--kind=beast`, `--kind=map`, `--skins=default` hoặc danh sách skin ID, `--quality=high|medium|low`. Hash bao gồm asset và source renderer liên quan; chưa tuyên bố đã nghiệm thu riêng ca thay binary asset khi đang dùng cache.
+Fur gallery: `node scripts/verify-fur-gallery.mjs` (1.944 tổ hợp), `--production-only` hoặc `--production-only --mobile` cho quality/resource. Mobile là emulation, không phải benchmark điện thoại.
 
-Manifest: `apps/web/public/assets/previews/manifest.json`; entry TS generated: `apps/web/src/engine/preview-generated.ts`. Hiện có 675 ảnh beast/skin 1:1, 6 map và 4 ảnh mode 16:9. Ảnh mode minh họa từ GLB thật trên stage, không chứng nhận gameplay/map đã có. Có `--kind=mode`; lượt kế tiếp phải 4 cache hit. Chưa có đủ 12 map.
-
-## Nghe và xem thủ công
-
-- WAV âm nền/cue ở `docs/reviews/bigupdate/b1/audio/`. Nghe mức âm, độ gắt, sự khác biệt cue; ghi filename + nhận xét. Waveform test chỉ chứng minh tín hiệu/mute/dispose, chưa chứng minh âm hay hoặc dễ nghe trong trận.
-- Vào trận ở sáu map Wave 1: warning/active/reset phải khớp HUD/geometry, không lặp cue mỗi frame, mute/SFX/Music đúng. Các luồng gate/ball và HUD mới còn nghiệm thu; ghi lỗi thay vì tự đánh dấu task xong.
-- Đổi quality high/medium/low, đổi thú/skin; đóng/mở locker/shop nhiều lần rồi vào trận: không mất texture, không còn shell của thú cũ. Ảnh đối chiếu ở `b2/gallery/`.
-- Mở menu trên 1280×720 và 844×390; ảnh static không bị vỡ, lỗi file hiện placeholder. Các layout B4 mới chưa triển khai đầy đủ nên chưa coi giao diện cũ là thiết kế cuối.
-
-## Phần chưa sẵn sàng để nghiệm thu cuối
-
-**Wizard/lobby đã có luồng mới, chờ test:** Home → Play → chọn từng mode/format → Next; All/None, Back giữ lựa chọn, Cancel về Home; pool rỗng phải disable Create/Find. Tạo phòng LS/FFA phải hiện 8 slot; host đổi luật/map, non-host không đổi được, countdown khóa controls. Team Score chưa có map thật trong checkout nên hiện empty state, không thể tạo phòng từ pool rỗng. Chưa đánh dấu các ca này đã nghiệm thu.
-
-B1: reconnect/hazard/prediction đối chiếu browser-server, đủ bảy mechanic và camera indoor. B3: coverage ảnh mode/shop/achievement, lineup/ready và queue lifecycle đầy đủ. B4 đã có các luồng chính, vẫn cần nghiệm thu toàn bộ layout/state. B5: 24 cặp mode–map, full flow/reconnect và benchmark tám thú/VFX trên thiết bị ghi rõ.
-
-## Tính năng menu/HUD/lineup mới để thử sau
-
-- Bottom bar: Home → wizard → profile → locker → shop; Xu/XP/keys đổi theo state, mute hoạt động, vào trận bar phải ẩn. SOL đọc RPC thật, chưa đọc được hiển thị `—`, không số dư giả; nhấn khi đã nối ví mở Account. Mic/Friends vẫn disabled vì chưa có service. Kiểm tra CTA nằm trên bar, cả khi tên dài/đổi locale.
-- Profile: ba tab, lọc/sắp xếp challenge, nhận reward không lặp; ghim/bỏ ghim tối đa ba title đã unlock. Album moments chưa có ảnh phải hiện empty state; collection thú dùng progress thật.
-- Locker: vào Tủ Thú từ Profile, thú ở giữa, kéo xoay và đổi thú qua carousel; favorite còn sau reload, đổi skin qua shop rồi quay lại, không mất ba VFX slot.
-- Shop: năm tab, hero đổi theo thú đang chọn, giá/owned/buy/equip dùng luồng cũ. Chỉ test giao dịch bằng môi trường dev và luồng đã có; không cần chi SOL thật cho smoke UI.
-- HUD: LS stars/alive/fog; TS score/target/overtime; HR loot/gate; CL elimination/mutators. Dữ liệu lấy snapshot, không tự cộng điểm. Kiểm tra OBS/minimap và 8 FFA sau.
-- Lineup: host start theo luồng server, deadline 10 giây; tối đa tám GLB, tên/Bạn/ready; A/D và avatar carousel đổi thú, W/S và nút touch đổi skin đã sở hữu hoặc mặc định, Space non-host đổi ready; gõ chat không kích hoạt hotkey. Guest không equip skin NFT giả, phản hồi xác minh cũ không ghi đè yêu cầu mới. Rời lobby dọn timer/model. Sàn stage vẫn là geometry cấu trúc, chưa phải Polyfork stage cuối.
-
-## Lệnh kiểm tra bổ sung 01/12
+## Preview và benchmark
 
 ```powershell
-node --import tsx --test apps/server/test/lobby-skin.test.ts apps/server/test/preview-queue.test.ts apps/server/test/boat-audio.test.ts apps/server/test/mechanic-cues.test.ts apps/server/test/i18n-coverage.test.ts
-node --import tsx scripts/verify-bigupdate-menu.mts
+node scripts/gen-previews.mjs --kind=all
+node scripts/gen-previews.mjs --kind=all
 node --import tsx scripts/report-bigupdate-coverage.mts
-node scripts/verify-audio-b1.mjs
-node scripts/verify-bigupdate-indoor.mjs
+node --import tsx scripts/benchmark-gpu.mts --vietnam --quality=medium
 ```
 
-Menu script tự chạy server cô lập bật Wave 1 và admin test, dùng Chrome + Vite 5187; không dùng ví/giao dịch thật. Kiểm tra profile/status/bar/4 ảnh mode/pool/CTA ở hai viewport; không thay nghiệm thu mọi màn hoặc điện thoại. Audio script hiện có 24 ca offline và 20 vòng lifecycle: cue ice/gate/ball còn tiếng khi Music=0, im khi SFX=0. Âm ghe đọc khoảng cách/tốc độ từ snapshot, không gắn tiếng thuyền khi chưa có dữ liệu. Thêm kiểm tra thủ công banner/ID/status, đổi emote đang trang bị và ngắt mạng.
+Generator mở Vite tại 5191 và có writer lock; chạy tuần tự. Lượt hai phải cache hit khi source/asset không đổi. Có --kind=beast|map|mode|shop|achievement, --ids=frame-bronze,fx-bubbles, --skins=default và --quality=high|medium|low. Hiện 824 entry/807 PNG; không thiếu beast/skin/shop/achievement đã có.
 
-Indoor script dùng fixture tổng hợp: panel floor động không bị merge, warning/vỡ/reset, ice/gate reset và config ánh sáng. Chưa chứng nhận roof/camera sweep hoặc draw calls map indoor cuối.
+Benchmark cần production build, dùng GPU hardware/1080p/8 slot/tắt dynamic resolution, mỗi map 10s warmup + 30s sample. JSON ghi CPU/OS/renderer/quality/fps/median/p95/p99/spikes/draw calls. Không chạy test/browser khác đồng thời. Có --resume, --quality=low|high|ultra. Chưa thay điện thoại thật hoặc worst-case VFX.
 
-Chưa cần người dùng tìm thêm âm chuột: đã có `ui_click.ogg`, `ui_hover.ogg` và các file UI. Nếu muốn thay soundscape procedural bằng track riêng, ghi rõ file/giấy phép và map tương ứng; đây là lựa chọn nội dung, không chặn các việc B độc lập.
+## Checklist người chơi
+
+1. Home → Play: LS duo/FFA, CL duo, HR duo/squad; All/None, Back/Cancel, pool rỗng khóa Create/Find; CTA không bị bar che.
+2. Hai cửa sổ cùng phòng: non-host không đổi luật; đổi mode/format/pool reset ready. Gõ chat không đổi thú/skin; thử A/D W/S Space và touch, countdown 10s, mất host và reload giữa trận.
+3. Tủ thú: kéo chuột/touch, Favorite/Pin (ghim đưa thú lên đầu carousel), chọn skin/ba VFX qua shop. Vào lobby/trận giữ loadout; đóng/mở không mất texture. Shop đủ năm tab, giá/owned đúng, ảnh lỗi có fallback.
+4. Profile: ba tab, filter/sort, ba pin, emote shortcut; reward ngày/tuần đúng một lần; tài khoản mới có album trống thật.
+5. Trận: warning/active/reset khớp geometry/HUD, bóng/gate theo server; Master/Music/SFX riêng, không lặp cue hoặc xả cue cũ khi resume. Nghe WAV trong docs/reviews/bigupdate/b1/audio và ghi filename nếu cần chỉnh.
+6. vi/en/zh/ja/ko tại 1280×720 và 844×390; HUD/OBS/minimap không đè nhau. Báo lỗi kèm map/mode/quality/thiết bị và bước tái hiện.
+
+Chưa thể nghiệm thu 12 map/24 memberships hoặc Team Score thật trước Wave 2/H4. Mic/friends chưa có service, mobile FPS cần thiết bị thật; các mục đó vẫn mở trong todo.
+
+Lỗi còn theo dõi: `--map=fansipan_peak --delay-ms=75` đã thấy ice active nhưng timeout reload resume. Full suite camera fail vì bounds thiếu hai GLB lineup; bounds đã cập nhật và focused polyfork đạt, chưa chạy lại toàn suite. GPU bốn map Intel UHD Medium/1080p chưa đạt60 FPS; không suy số liệu cho hai map chưa hoàn tất đo.

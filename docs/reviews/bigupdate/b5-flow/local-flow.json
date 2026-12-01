@@ -1,4 +1,16 @@
 {
+  "locker": {
+    "favorite": true,
+    "pinned": "bear",
+    "pinnedFirst": true,
+    "skin": "sakura",
+    "fxSlots": {
+      "body_hand": "bubbles",
+      "footprint": "leaves",
+      "head": "stars"
+    },
+    "centered": true
+  },
   "nonHostRuleChangeRejected": true,
   "formats": [
     {
@@ -22,16 +34,25 @@
   ],
   "modeSwitchResetsReady": true,
   "lineup": {
-    "deadline": 1796125534684,
+    "deadline": 1796129434135,
     "countdown": 10,
     "players": 2,
-    "skin": "sakura"
+    "skin": "neon"
   },
   "touchSkin": true,
   "hostTransferred": true,
   "actualMatch": true,
+  "matchLoadout": {
+    "skin": "galaxy",
+    "fxSlots": {
+      "body_hand": "bubbles",
+      "footprint": "leaves",
+      "head": "stars"
+    },
+    "favorite": true
+  },
   "resumed": {
-    "id": "15f238e3",
+    "id": "706fdc5e",
     "map": "cam_ranh_sub",
     "round": 1,
     "players": 8

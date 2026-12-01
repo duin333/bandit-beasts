@@ -1,0 +1,27 @@
+{"renderer":{"available":true,"renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","vendor":"Google Inc. (Intel)"}}
+Starting cam_ranh_sub day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"cam_ranh_sub","night":false,"fps":30.115866130978866,"medianMs":33.29999999701977,"p95ms":37.600000001490116,"p99ms":41.899999998509884,"maxMs":56.20000000298023,"slowFramesOver33ms":434,"frames":904,"drawCallsMax":128,"pixelRatioMin":1,"players":8,"stats":"calls 128 · tri 393k · PR 1.00 · CPU 0.7ms (vẽ 4.3) · GPU 29.3ms · geo 91 tex 38","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}
+Starting ha_long_bay day
+waiting_match
+waiting_assets
+warmup
+sampling
+{"map":"ha_long_bay","night":false,"fps":24.573465325410357,"medianMs":40.399999998509884,"p95ms":45.100000001490116,"p99ms":49.5,"maxMs":151.69999999552965,"slowFramesOver33ms":727,"frames":737,"drawCallsMax":106,"pixelRatioMin":1,"players":8,"stats":"calls 105 · tri 243k · PR 1.00 · CPU 0.8ms (vẽ 5.1) · GPU 33.0ms · geo 106 tex 38","renderer":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)"}
+Starting golden_bridge day
+waiting_match
+waiting_assets
+warmup
+file:///C:/Users/THIEN%20QUOC%20AN/Documents/Codex/2026-11-26/new-chat/bigupdate-b/scripts/render-map-thumbs.mjs:227
+      reject(new Error("Chrome DevTools timed out at " + method));
+             ^
+
+Error: Chrome DevTools timed out at Runtime.evaluate
+    at Timeout._onTimeout (file:///C:/Users/THIEN%20QUOC%20AN/Documents/Codex/2026-11-26/new-chat/bigupdate-b/scripts/render-map-thumbs.mjs:227:14)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v24.20.0

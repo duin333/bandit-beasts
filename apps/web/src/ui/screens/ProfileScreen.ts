@@ -240,6 +240,9 @@ export function renderProfile() {
   if (profileTab === "beast") {
     let stored:unknown;try{stored=JSON.parse(localStorage.getItem('bb.favoriteAnimals')??'[]');}catch{stored=[];}
     const favorites=new Set(Array.isArray(stored)?stored.filter((id):id is AnimalId=>typeof id==='string'&&Object.hasOwn(ANIMALS,id)):[]);
+    let pinned:AnimalId|undefined;
+    try{const value=localStorage.getItem('bb.pinnedAnimal');if(value&&Object.hasOwn(ANIMALS,value)&&isAnimalUnlocked(value as AnimalId))pinned=value as AnimalId;}catch{}
+    const animals=(Object.keys(ANIMALS) as AnimalId[]).sort((a,b)=>Number(b===pinned)-Number(a===pinned));
     const curFrame = loadout.frame ? FRAMES[loadout.frame]?.name : "Mặc định";
     const curFx = Object.values(loadout.fxSlots).map(id => tr(FX[id].name)).join(" · ") || tr("Không");
     body.innerHTML = `
@@ -247,12 +250,17 @@ export function renderProfile() {
         <span>${tr("Đang chọn:")} <b>${esc(ANIMALS[draft.animal].name)}</b> ${tr("· Đã mở:")} <b>${prog.unlockedAnimals.length}/${totalAnimals}</b> ${tr("· Ví:")} <b>${tr(`${prog.coins} Xu`)}</b> ${tr("· Khung:")} <b>${esc(curFrame)}</b> ${tr("· Hiệu ứng:")} <b>${esc(curFx)}</b></span>
         <button type="button" data-go="shopScr">${icon("shirt", 16)}${tr("Cửa hàng")}</button>
       </div>
-      <div class="beast-grid">${(Object.keys(ANIMALS) as AnimalId[]).map((id) => animalCard(id, id === draft.animal)).join("")}</div>`;
+      <div class="beast-grid">${animals.map((id) => animalCard(id, id === draft.animal)).join("")}</div>`;
     wireSpin(body);
     const info=document.createElement('aside');info.className='bb-locker-details';
-    info.innerHTML=`<h2>${esc(ANIMALS[draft.animal].name)}</h2><b>${esc(ANIMALS[draft.animal].role)}</b><p>${esc(tr(ANIMALS[draft.animal].passive))}</p><button type="button" data-go="shopScr">${tr('Đổi skin')}</button><button type="button" data-favorite aria-pressed="${favorites.has(draft.animal)}">${favorites.has(draft.animal)?'★':'☆'} ${tr('Yêu thích')}</button>`;
+    info.innerHTML=`<h2>${esc(ANIMALS[draft.animal].name)}</h2><b>${esc(ANIMALS[draft.animal].role)}</b><div class="bb-locker-passive bb-tip" tabindex="0" data-tip="${esc(tr(ANIMALS[draft.animal].passive))}"><p>${esc(tr(ANIMALS[draft.animal].passive))}</p></div><div class="bb-locker-actions"><button type="button" data-go="shopScr">${tr('Đổi skin')}</button><button type="button" data-favorite aria-pressed="${favorites.has(draft.animal)}">${favorites.has(draft.animal)?'★':'☆'} ${tr('Yêu thích')}</button><button type="button" data-pin-animal class="bb-tip" data-tip="${tr('Ghim')}" aria-label="${tr('Ghim')}" aria-pressed="${pinned===draft.animal}">📌</button></div>`;
     body.prepend(info);
     body.querySelectorAll<HTMLElement>('[data-animal]').forEach(card=>card.classList.toggle('bb-favorite',favorites.has(card.dataset.animal as AnimalId)));
+    body.querySelectorAll<HTMLElement>('[data-animal]').forEach(card=>card.classList.toggle('bb-pinned',card.dataset.animal===pinned));
+    info.querySelector<HTMLButtonElement>('[data-pin-animal]')!.onclick=()=>{
+      try{if(pinned===draft.animal)localStorage.removeItem('bb.pinnedAnimal');else localStorage.setItem('bb.pinnedAnimal',draft.animal);}catch{}
+      renderProfile();
+    };
     info.querySelector<HTMLButtonElement>('[data-favorite]')!.onclick=()=>{
       if(favorites.has(draft.animal))favorites.delete(draft.animal);else favorites.add(draft.animal);
       try{localStorage.setItem('bb.favoriteAnimals',JSON.stringify([...favorites]));}catch{}
