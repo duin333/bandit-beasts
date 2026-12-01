@@ -57,6 +57,15 @@ Manifest: `apps/web/public/assets/previews/manifest.json`; entry TS generated: `
 
 **Wizard/lobby đã có luồng mới, chờ test:** Home → Play → chọn từng mode/format → Next; All/None, Back giữ lựa chọn, Cancel về Home; pool rỗng phải disable Create/Find. Tạo phòng LS/FFA phải hiện 8 slot; host đổi luật/map, non-host không đổi được, countdown khóa controls. Team Score chưa có map thật trong checkout nên hiện empty state, không thể tạo phòng từ pool rỗng. Chưa đánh dấu các ca này đã nghiệm thu.
 
-B1: reconnect/hazard/prediction đối chiếu browser-server, đủ bảy mechanic và camera indoor. B3: coverage ảnh mode/shop/achievement, lineup/ready và queue lifecycle đầy đủ. B4: bottom bar, wizard, lobby, profile/achievements/album, locker, shop, score HUD năm locale. B5: 24 cặp mode–map, full flow/reconnect và benchmark tám thú/VFX trên thiết bị ghi rõ.
+B1: reconnect/hazard/prediction đối chiếu browser-server, đủ bảy mechanic và camera indoor. B3: coverage ảnh mode/shop/achievement, lineup/ready và queue lifecycle đầy đủ. B4 đã có các luồng chính, vẫn cần nghiệm thu toàn bộ layout/state. B5: 24 cặp mode–map, full flow/reconnect và benchmark tám thú/VFX trên thiết bị ghi rõ.
+
+## Tính năng menu/HUD/lineup mới để thử sau
+
+- Bottom bar: Home → wizard → profile → locker → shop; Xu/XP/keys đổi theo state, mute hoạt động, vào trận bar phải ẩn. Mic/Friends đang disabled vì chưa có service; ô SOL hiển thị ví, chưa có nguồn balance.
+- Profile: ba tab, lọc/sắp xếp challenge, nhận reward không lặp; ghim/bỏ ghim tối đa ba title đã unlock. Album moments chưa có ảnh phải hiện empty state; collection thú dùng progress thật.
+- Locker: vào Tủ Thú từ Profile, thú ở giữa, kéo xoay và đổi thú qua carousel; favorite còn sau reload, đổi skin qua shop rồi quay lại, không mất ba VFX slot.
+- Shop: năm tab, hero đổi theo thú đang chọn, giá/owned/buy/equip dùng luồng cũ. Chỉ test giao dịch bằng môi trường dev và luồng đã có; không cần chi SOL thật cho smoke UI.
+- HUD: LS stars/alive/fog; TS score/target/overtime; HR loot/gate; CL elimination/mutators. Dữ liệu lấy snapshot, không tự cộng điểm. Kiểm tra OBS/minimap và 8 FFA sau.
+- Lineup: host start theo luồng server, deadline 10 giây; tối đa tám GLB, tên/Bạn/ready; A/D và avatar carousel đổi thú, Space non-host đổi ready, gõ chat không kích hoạt hotkey; rời lobby phải dọn timer/model. W/S đổi skin chưa có intent protocol nên chưa triển khai; sàn stage hiện là geometry cấu trúc, chưa phải Polyfork stage cuối.
 
 Chưa cần người dùng tìm thêm âm chuột: đã có `ui_click.ogg`, `ui_hover.ogg` và các file UI. Nếu muốn thay soundscape procedural bằng track riêng, ghi rõ file/giấy phép và map tương ứng; đây là lựa chọn nội dung, không chặn các việc B độc lập.

@@ -6,6 +6,9 @@ import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
 import { MechanicCueTracker } from './mechanic-cues';
+import {constrainIndoorCamera,indoorRayLimit} from './indoor-camera';
+import {LineupStage} from './lineup-stage';
+import type {LobbyPlayer} from '@bb/shared';
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
@@ -26,6 +29,11 @@ import { disposeAnimalView } from './scene-kit';
 import { AnimalView, BUB_W, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, showMatchWeapon, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
 export class GameScene {
+  private lobbyStage:LineupStage|null=null;
+  setLobbyPlayers(players:readonly LobbyPlayer[]|null,myId=''){
+    if(!players){this.lobbyStage?.dispose();this.lobbyStage=null;return;}
+    this.lobbyStage??=new LineupStage();void this.lobbyStage.sync(players,myId);
+  }
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
@@ -1301,6 +1309,7 @@ export class GameScene {
   /** Khung tên xem thử trong phòng Cửa hàng (vẽ lên nhãn thú) */
   setRoomFrame(f?: FrameId) { const v = this.room?.view; if (!v) return; v.label.visible = !!f; if (f) { this.scene.remove(v.label); v.root.remove(v.label); const nl = makeLabel("Bandit", TEAM_COLORS[0], f); nl.position.y = 2.05; v.label = nl; v.root.add(nl); } }
   private roomOff = false;
+  roomCentered = false;
   private drawRoom(time: number, dt: number) {
     const r = this.room!; if (!r.view) return;
     if (!r.view.model && hasModel(r.animal)) {
@@ -1333,9 +1342,9 @@ export class GameScene {
     this.tickEmote(v);
     const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
     const widePreview = innerWidth > innerHeight && innerHeight <= 620 && (!!r.skin || !!this.roomFxSlots);
-    const focusX = portrait ? 1.0 : widePreview ? -1.75 : -0.9;
-    this.camera.position.set(portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(focusX, 1.2, 0.8);
-    if (portrait) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
+    const focusX = this.roomCentered ? 0 : portrait ? 1.0 : widePreview ? -1.75 : -0.9;
+    this.camera.position.set(this.roomCentered ? 0 : portrait ? 1.0 : 0.2, 2.0, portrait ? 10 : 6.6); this.camera.lookAt(focusX, 1.2, 0.8);
+    if (portrait && !this.roomCentered) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
     else if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; }
   }
 
@@ -1957,6 +1966,7 @@ export class GameScene {
       boatDist: Infinity, boatSpeed: 0,
     });
     if (this.ctxLost) return;
+    if(this.lobbyStage&&this.orbit){this.renderer.info.reset();skinTimeU.value=performance.now()/1000;this.lobbyStage.render(this.renderer,dt);return;}
     if (matchMedia("(pointer:coarse)").matches) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0; } // B4: bóng đổ 30 lần/giây trên điện thoại
     const hitStopped = !settings.reduceMotion && performance.now() < this.hitStopUntil;
     const _rt0 = performance.now();
@@ -2170,6 +2180,7 @@ export class GameScene {
         }
       }
     }
+    constrainIndoorCamera(this.camera.position,this.mapDef);
     this.vfx.update(visualDt);
     this.updateSkillWaves(visualDt);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -2186,7 +2197,7 @@ export class GameScene {
 
   /** Khoảng cách đến vật chắn tĩnh đầu tiên trên tia (o + t·d), t ∈ [0,max]; không có thì trả max */
   private camRayLimit(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number {
-    let best = max;
+    let best = indoorRayLimit({x:ox,y:oy,z:oz},{x:dx,y:dy,z:dz},max,this.mapDef);
     for (const b of this.camBoxes) {
       let t0 = 0, t1 = best;
       // slab theo 3 trục

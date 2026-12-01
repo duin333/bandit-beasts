@@ -1758,4 +1758,43 @@ Sống sót và giành ba sao để thắng. | Survive and earn three stars to w
 Đưa vật ghi điểm vào mục tiêu của đội. | Deliver the scoring object to your team's goal. | 将得分物品送入己方目标。 | 得点アイテムをチームのゴールへ運ぶ。 | 득점 물체를 팀 목표 지점으로 운반하세요.
 Mang chiến lợi phẩm đến cổng thoát để ghi điểm. | Carry loot to an exit gate to score. | 将战利品带到出口得分。 | 戦利品を脱出口へ運んで得点。 | 전리품을 탈출구로 운반해 득점하세요.
 Sống sót qua các vòng với luật biến đổi. | Survive rounds with changing rules. | 在变化规则的回合中生存。 | 変化するルールの各ラウンドを生き残る。 | 변화하는 규칙 속에서 라운드를 생존하세요.
+Thành tựu | Achievements | 成就 | 実績 | 업적
+Album | Album | 图鉴 | アルバム | 앨범
+Micro | Microphone | 麦克风 | マイク | 마이크
+Bạn bè | Friends | 好友 | フレンド | 친구
+Âm thanh | Audio | 音频 | オーディオ | 오디오
+Khoảnh khắc | Moments | 精彩瞬间 | 思い出 | 순간
+Chưa có ảnh trong album. | No photos in this album yet. | 相册中暂无照片。 | アルバムにはまだ写真がありません。 | 아직 앨범에 사진이 없습니다.
+Lọc | Filter | 筛选 | フィルター | 필터
+Sắp xếp | Sort | 排序 | 並び替え | 정렬
+Hoàn thành | Completed | 已完成 | 完了 | 완료
+Chưa hoàn thành | Incomplete | 未完成 | 未完了 | 미완료
+Tiến độ | Progress | 进度 | 進捗 | 진행도
+Tên | Name | 名称 | 名前 | 이름
+Trưng bày thành tựu | Achievement showcase | 成就展示 | 実績ショーケース | 업적 전시
+Chưa ghim | Not pinned | 未置顶 | 未ピン留め | 고정되지 않음
+Ghim thành tựu | Pin achievement | 置顶成就 | 実績をピン留め | 업적 고정
+Ghim | Pin | 置顶 | ピン留め | 고정
+Nước đang dâng | Water Rising | 水位上涨 | 水位上昇 | 수위 상승
+Gió giật | Wind Gust | 阵风 | 突風 | 돌풍
+Sàn sắp vỡ | Floor Breaking | 地板即将破裂 | 床が崩れる | 바닥 붕괴 경고
+Sàn đóng băng | Floor Freezing | 地板结冰 | 床が凍結 | 바닥 결빙
+Ghe đang dịch chuyển | Boats Moving | 船只移动 | 船が移動中 | 배 이동 중
+Mục tiêu ghi điểm | Scoring Objective | 得分目标 | 得点目標 | 득점 목표
+Cổng thoát | Escape Gate | 逃生出口 | 脱出口 | 탈출구
+Vòng | Round | 回合 | ラウンド | 라운드
+Còn sống | Alive | 存活 | 生存 | 생존
+Sương độc | Toxic Fog | 毒雾 | 毒霧 | 독성 안개
+Hiệp phụ | Overtime | 加时赛 | 延長戦 | 연장전
+Cổng thoát đang mở | Escape Gate Open | 出口已开启 | 脱出口開放中 | 탈출구 열림
+Cổng thoát đang đóng | Escape Gate Closed | 出口已关闭 | 脱出口閉鎖中 | 탈출구 닫힘
+Trọng lực thấp | Low Gravity | 低重力 | 低重力 | 저중력
+Đầu lớn | Big Head | 大头 | ビッグヘッド | 큰 머리
+Mưa vũ khí | Weapon Rain | 武器雨 | 武器の雨 | 무기 비
+Sàn trơn | Slippery Floor | 湿滑地面 | 滑る床 | 미끄러운 바닥
+Tăng tốc | Turbo Speed | 加速 | スピードアップ | 속도 증가
+Đẩy lùi gấp đôi | Double Knockback | 双倍击退 | 吹き飛ばし2倍 | 넉백 두 배
+Đổi skin | Change Skin | 更换皮肤 | スキン変更 | 스킨 변경
+Yêu thích | Favorite | 收藏 | お気に入り | 즐겨찾기
+Nổi bật | Featured | 精选 | おすすめ | 추천
 `;

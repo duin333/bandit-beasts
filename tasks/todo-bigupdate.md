@@ -251,6 +251,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** TC + browser; chụp warn/active/reset, no double audio trên snapshot lặp, background tab/resume. **Nguồn:** R02/R06 + arena spec.
 
 - [ ] **B1.3 — Enclosed camera, indoor lighting và batching.** Dùng bounds/roof/occluder data của A.
+  - **Đang triển khai:** `indoor-camera.ts` giới hạn ray và clamp cuối theo indoorBounds/ceilingY sau shake; hai test hình học đạt. Lighting/roof/batching và camera sweep chưa nghiệm thu.
   - **Đạt:** camera không qua tường/trần/cột ở góc, stairs, elevator và spectator; trần/đèn treo thật, màu sáng đọc được; map-only ≤45 calls ở cảnh nghiệm thu.
   - **Phụ thuộc:** B1.1 + A3.4 (fixture indoor làm sớm). **File:** `apps/web/src/engine/scene.ts`, `scene-kit.ts`, `mechanics-visuals.ts`, `scripts/verify-vietnam-camera.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + browser camera sweep, ảnh collider overlay và lighting; đo draw calls map-only lẫn toàn scene. **Nguồn:** R04/R06, map geometry từ spec.
@@ -286,6 +287,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** TC + browser cache/network/error-asset; vào trận sau menu không còn GPU việc nền. **Nguồn:** R06/R08.
 
 - [ ] **B3.3 — Locker/lineup stage lifecycle và server ready.** Thú giữa locker hoặc tám slot lineup, không dùng preview giả.
+  - **Đã triển khai phần chính:** stage 8-slot GLB thật dùng chung renderer, tên/Bạn/ready và deadline server; A/D + carousel gửi pickAnimal, Space non-host gửi ready và chặn input/chat; dọn stage/timer khi rời lobby. Còn W/S đổi skin (chưa có intent protocol), Polyfork stage manifest và nghiệm thu multi-client/touch/reconnect. Không đánh dấu hoàn tất.
   - **Đạt:** countdown 10s/server deadline, YOU/name/ready và switch beast/skin đồng bộ; drag 360° locker không idle bounce, A/D W/S Space/touch không kích hoạt khi gõ chat.
   - **Phụ thuộc:** A1.7 + B2.2; Polyfork stage manifest do A cung cấp theo contract. **File:** `apps/web/src/engine/lineup-stage.ts` NEW, `apps/web/src/main.ts`, `apps/web/src/ui/screens/LobbyScreen.ts`, `apps/web/src/state/input.ts`, `scripts/verify-vietnam-lineup.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC, hai client ready/change/rejoin/host disconnect, tối đa tám slot, đóng stage không còn RAF/listener. **Nguồn:** R11/R08, fluffy/UI specs.
@@ -299,6 +301,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 **Quy tắc mọi B4 task:** dùng Kenney assets có trong repo/R12, title 2–4 từ + `.bb-tip`, giữ `background: var(--c)` cho màu đội. Thêm key đủ `vi/en/zh/ja/ko` ngay trong slice, không để tới cuối. Mỗi task TC + FOCUS(i18n-coverage), kiểm tra browser 1280×720 và 844×390; input keyboard/touch/focus có đường đi. B4 style phải scope để không phá Inventory/Market/OBS.
 
 - [ ] **B4.1 — Persistent bottom bar.** Một shell dùng chung qua các menu bắt buộc.
+  - **Đang triển khai:** shell chung + coins/XP/name/avatar/keys thật, nút ví/mute, ẩn khi vào trận và listener singleton. Chưa có SOL balance/mic/friend source trong checkout; không tạo số liệu giả, controls chưa có service để disabled. Chưa nghiệm thu CTA/viewport/lifecycle toàn luồng.
   - **Đạt:** Shop/dot/Coins/SOL/Keys + avatar/name/level/XP/audio/mic/friends nối state thật; không che CTA, không nhân subscription khi đổi screen.
   - **Phụ thuộc:** B0.1. **File:** `apps/web/src/ui/components/GlobalBottomBar.ts` NEW, `ui.ts`, `screens/HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→wizard→profile→locker→shop, balance/XP/audio cập nhật đúng. **Nguồn:** UI spec/R11/R12.
@@ -316,21 +319,25 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** B4 chung; hai client host/non-host, old payload/default Heist và Find Lobby mismatch. **Nguồn:** contract H0/R09/R12.
 
 - [ ] **B4.4 — Profile/Achievements/Album ba tab.** Tái dùng profile/progress state thật.
+  - **Đã triển khai phần chính, chờ hoàn thiện/nghiệm thu:** ba tab, reward/progress hiện có, filter/sort, ba pin title unlock lưu local; empty moments và album thú thật. Giữ tài khoản/tủ thú qua shortcut Profile. Còn banner/status/emotes/layout cuối theo spec.
   - **Đạt:** banner/masked ID/status/Emotes/XP/Reward/3 pins; achievements rows với filter/sort/reward/progress; album và empty state trung thực, không giả dữ liệu.
   - **Phụ thuộc:** B4.1 + B3.2. **File:** `apps/web/src/ui/screens/ProfileScreen.ts`, `challenges.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M; tách tab nếu logic backend hiện có làm vượt 5 file.
   - **Kiểm tra:** B4 chung; reward qua luồng hiện có không claim lặp, progress/empty/long names. **Nguồn:** UI spec/R12/R08.
 
 - [ ] **B4.5 — Center-stage Locker và avatar carousel.** Kết nối engine stage với loadout/Inventory.
+  - **Đã triển khai phần chính, chờ nghiệm thu:** profile beast mở stage centered/drag, info phải, circular carousel, active/favorite ring; favorite local, đổi skin qua shop/equip có sẵn, giữ ba slot VFX. Chưa nghiệm thu touch/locker→trận/viewport.
   - **Đạt:** thú giữa, info cột phải, skin/favorite/pin, avatar tròn có active/favorite ring; kéo xoay/touch ổn định, giữ equipped skin và ba VFX slot.
   - **Phụ thuộc:** B3.3 + B4.1. **File:** `apps/web/src/ui/screens/InventoryScreen.ts`, `apps/web/src/state/loadout.ts`, `apps/web/src/ui/components/BeastCard.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; locker→trận giữ skin/VFX/favorite, tab switch không mất state hay camera center. **Nguồn:** fluffy/UI spec/R11/R12.
 
 - [ ] **B4.6 — Shop showcase.** Board trái có năm tab và preview 3D bên phải.
+  - **Đã chỉnh layout chính, chờ nghiệm thu:** board scoped bên trái, năm tab, hero thú đang chọn + grid, dùng renderer/owned/price/buy/equip cũ; không đổi Market. Còn review bố cục/locale/asset error và full flow.
   - **Đạt:** Featured/Skins/Effects/Emotes/Frames rõ, hero/grid không đè preview; sở hữu/giá/coins lấy hệ hiện có, không đổi logic Market.
   - **Phụ thuộc:** B3.2 + B4.1/B4.5. **File:** `apps/web/src/main.ts` (hiện có `renderShop`/`renderShopBeastInfo`), `apps/web/src/engine/thumbs.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-shop.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mua/equip qua luồng cũ, thiếu ảnh/asset, giá dài, owned/unowned; không dùng SOL thật để smoke UI. **Nguồn:** UI spec/R12/R08.
 
 - [ ] **B4.7 — Score HUD và mechanic alert.** Các view renderer theo modeState/mechanics.
+  - **Đã nối dữ liệu, chờ nghiệm thu:** mode-hud.ts render LS star/alive/fog, TS score-target/overtime, HR gate/loot, CL elimination/mutators và warning pills; chỉ đọc snapshot, key mới đủ 5 locale. Chưa kiểm tra overlap OBS/minimap/FFA và reconnect đầy đủ.
   - **Đạt:** LS sao/alive/fog; TS target/overtime; HR round/loot/gate; CL standings/elimination/mutator pills/tooltips; không local scoring và không chồng OBS/Minimap.
   - **Phụ thuộc:** H1/H2 + B1.2 + B4.3. **File:** `apps/web/src/ui/ui.ts`, `apps/web/src/ui/hud/layout.ts`, `apps/web/src/styles/hud.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-hud.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mọi phase và FFA8 fixture rồi trận thật, spectator/reconnect và snapshot cùng điểm không phát alert lặp. **Nguồn:** UI/core/arena specs, R02/R12.

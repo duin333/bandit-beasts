@@ -50,6 +50,8 @@ import { mountGuide } from "./i18n/guide/guide";
 import { tr } from "./i18n/i18n";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
+import {modeScoreMarkup,renderModeStatus} from './ui/hud/mode-hud';
+import './styles/shop-showcase.css';
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
@@ -87,6 +89,8 @@ const only = (...ids: string[]) => {
   window.clearTimeout(endRevealTimer);
   if (ids.includes("hud") !== !$("hud").classList.contains("hidden")) $("toasts").replaceChildren();
   screens.forEach((s) => show(s, ids.includes(s)));
+  if(!ids.includes('lobby'))gs.setLobbyPlayers(null);
+  document.dispatchEvent(new CustomEvent('bb:screens',{detail:ids}));
 };
 
 const gs = new GameScene($("game") as HTMLCanvasElement);
@@ -521,6 +525,7 @@ function renderShopBeastInfo() {
     <div class="sbi-sec sbi-sk"><small>${tr("Kỹ năng đặc trưng")} · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${tr(sk.name)}:</b> ${tr(sk.desc)}</p></div>`;
 }
 function renderShop() {
+  document.getElementById('shopScr')?.classList.toggle('bb-shop-featured',shopTab==='beast');
   renderShopBeastInfo();
   const mine = owned();
   const canBuy = !!profile?.shop.paid;
@@ -529,7 +534,7 @@ function renderShop() {
   const bar = document.querySelector<HTMLElement>(".shop-animal-bar");
   if (bar) bar.style.display = shopTab === "skin" ? "" : "none";
   if (shopTab === "beast") {
-    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).map((id) => {
+    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).sort((a,b)=>Number(b===shopAnimal)-Number(a===shopAnimal)).map((id) => {
       const a = ANIMALS[id];
       const un = isAnimalUnlocked(id);
       const on = draft.animal === id;
@@ -747,11 +752,19 @@ document.addEventListener("bb:questKey", (e) => {
 
 document.addEventListener("bb:screen", (e) => {
   const id = (e as CustomEvent<string>).detail;
+  if(id!=='profileScr')gs.roomCentered=false;
   if (id === "chalScr") renderChal();
   if (id === "invScr") { renderInventory(); net.send({ t: "getInv", fid }); }
   if (id === "marketScr") { renderMarket(); net.send({ t: "getMarket" }); }
   if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); net.send({ t: "getInv", fid }); }
   else gs.setRoom(false);
+});
+document.addEventListener('bb:profile-tab',event=>{
+  if(ui.currentScreen()!=='profileScr')return;
+  const locker=(event as CustomEvent<string>).detail==='beast';
+  gs.roomCentered=locker;
+  gs.roomFxSlots=locker?loadout.fxSlots:undefined;
+  gs.setRoom(locker,draft.animal,equipped??undefined);
 });
 
 const walletAction = async () => {
@@ -859,6 +872,7 @@ net.on(async (m: S2C) => {
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
       gs.myTeam = myTeam;
       ui.showLobby(m);
+      gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId);
       history.replaceState(null, "", `?room=${m.code}${isAdminMode ? "&admin" : ""}`);
       break;
     }
@@ -1313,19 +1327,13 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
 function renderHud() {
   const s = gs.latest;
   if (!s) return;
+  renderModeStatus(s);
   const mode = s.modeState;
   const leftSec = mode?.phaseLeft ?? (duration > 0 ? Math.max(0, duration - s.time) : s.time);
   const timerEl = $("timer");
   timerEl.textContent = mode || duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
-  const scoresHtml = mode ? mode.scores.map((score, i) => {
-    const team = i % TEAM_COLORS.length;
-    const label = mode.slots && mode.scores.length > TEAM_COLORS.length
-      ? s.players.find(p => p.id === mode.slots?.[i]?.id)?.name ?? TEAM_NAMES[team]
-      : tr(TEAM_NAMES[team]);
-    return '<div class="score" style="--c:' + TEAM_COLORS[team] + '"><b>' + esc(label) + '</b><span class="n">' + score +
-      (mode.target ? ' / ' + mode.target : '') + '</span></div>';
-  }).join("") : s.vaults.map((v) =>
+  const scoresHtml = mode ? modeScoreMarkup(s) : s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
       <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
       <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");

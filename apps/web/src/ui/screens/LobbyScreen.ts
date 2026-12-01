@@ -6,14 +6,30 @@ import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
 import { icon } from "../icons";
 import { openBeastPicker, openRoomSettingsModal } from "../components/Modal";
+import {isAnimalUnlocked} from '../../state/progression';
+import '../../styles/lineup.css';
 
 let lobby: Lobby | null = null;
 let voteTimer: ReturnType<typeof setInterval> | undefined;
 let myMapPick: MapId | null = null;
 let mvTotal = 60;
+let lineupTimer:ReturnType<typeof setInterval>|undefined;
+function stopLineupTimer(){clearInterval(lineupTimer);lineupTimer=undefined;}
+document.addEventListener('bb:screens',event=>{if(!(event as CustomEvent<string[]>).detail.includes('lobby'))stopLineupTimer();});
+addEventListener('keydown',event=>{
+  if(!lobby||document.getElementById('lobby')?.classList.contains('hidden')||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
+  if((event.target as HTMLElement)?.closest('input,textarea,select,[contenteditable="true"],dialog'))return;
+  const me=lobby.players.find(player=>player.id===uiHost().myId());if(!me)return;
+  if(event.code==='KeyA'||event.code==='KeyD'){
+    const animals=(Object.keys(ANIMALS) as (keyof typeof ANIMALS)[]).filter(isAnimalUnlocked);
+    const index=animals.indexOf(me.animal),delta=event.code==='KeyA'?-1:1;
+    const animal=animals[(index+delta+animals.length)%animals.length];if(animal){event.preventDefault();uiHost().send({t:'pickAnimal',animal});}
+  }else if(event.code==='Space'&&lobby.host!==me.id){event.preventDefault();uiHost().send({t:'ready',on:!me.ready});}
+});
 
 export const getLobby = () => lobby;
 export function clearLobbyState() {
+  stopLineupTimer();
   lobby = null;
   clearInterval(voteTimer);
   myMapPick = null;
@@ -26,7 +42,24 @@ export function renderLobby() {
   const host = uiHost();
   const me = host.myId();
   const isHost = m.host === me;
+  stopLineupTimer();
+  $('lobby').classList.toggle('bb-lineup-active',!!m.room.lineupEndsAt);
+  let countdown=document.getElementById('lineupCountdown');
+  if(!countdown){countdown=document.createElement('div');countdown.id='lineupCountdown';$('lobby').append(countdown);}
+  countdown.hidden=!m.room.lineupEndsAt;
+  if(m.room.lineupEndsAt){
+    const deadline=m.room.lineupEndsAt,element=countdown;
+    const update=()=>{element.textContent=String(Math.max(0,Math.ceil((deadline-Date.now())/1000)));};
+    update();lineupTimer=setInterval(update,200);
+  }
   const mine = m.players.find((p) => p.id === me);
+  let carousel=document.getElementById('lineupAnimals');
+  if(!carousel){carousel=document.createElement('div');carousel.id='lineupAnimals';$('lobby').append(carousel);}
+  carousel.hidden=!m.room.lineupEndsAt||!mine;
+  if(m.room.lineupEndsAt&&mine){
+    carousel.innerHTML=(Object.keys(ANIMALS) as (keyof typeof ANIMALS)[]).filter(isAnimalUnlocked).map(animal=>`<button type="button" data-lineup-animal="${animal}" aria-pressed="${animal===mine.animal}" title="${esc(tr(ANIMALS[animal].name))}"><img src="${animalThumb(animal)}" alt="${esc(tr(ANIMALS[animal].name))}"></button>`).join('');
+    carousel.querySelectorAll<HTMLButtonElement>('[data-lineup-animal]').forEach(button=>button.onclick=()=>{const animal=button.dataset.lineupAnimal as keyof typeof ANIMALS;if(isAnimalUnlocked(animal))host.send({t:'pickAnimal',animal});});
+  }
   if (isHost && MAP_IDS.includes(m.map) && draft.map !== m.map) { draft.map = m.map; saveDraft(); }
   const ffa = m.room.teamFormat === 'ffa';
   const size = ffa ? 1 : MODES[m.mode].teamSize;
