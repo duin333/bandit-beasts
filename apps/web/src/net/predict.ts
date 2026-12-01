@@ -134,7 +134,7 @@ export class Predictor {
 
   onSnapshot(s: Snapshot, myId: string) {
     const me = s.players.find((p) => p.id === myId);
-    if (!me) return;
+    if (!me) { this.resync(); return; }
     this.carry = me.carry;
     this.bombBoost = me.bombT !== undefined;
     this.stamSnap = me.stam; this.grabbingNow = !!me.grabbing;
