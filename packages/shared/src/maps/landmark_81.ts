@@ -20,6 +20,10 @@ export const LANDMARK_81 = waveArena({
   modes: ['heist_rush', 'team_score'],
   targetScore: 100,
   enclosed: false,
+  // The authored Skyview GLB has a coffered roof/LED soffit at y≈11.22m.
+  // Keep jumping/follow cameras inside its windows even though the central atrium is open.
+  ceilingY: 11.2,
+  indoorBounds: { min: [-22.9, -15, -19.9], max: [22.9, 11.2, 19.9] },
   sky: 'night',
   below: 'clouds',
   ...points(14, 12, 0, drops),

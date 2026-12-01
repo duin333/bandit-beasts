@@ -1,9 +1,10 @@
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, isWave1Map, showsSellVaults, type GameModeId, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type MechanicSnapshot, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
+import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, isVietnamMap, showsSellVaults, type GameModeId, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type MechanicSnapshot, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { AmbientLifeSystem } from "./ambient-life";
+import {batchMovingActors} from './moving-batch';
 import { drawCosmeticFx } from "./cosmetic-vfx";
 import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
 import { MechanicCueTracker } from './mechanic-cues';
@@ -78,6 +79,7 @@ export class GameScene {
   private post: PostFx | null = null;
   private ambient: Ambient | null = null;
   private ambientLife = new AmbientLifeSystem();
+  private dynamicMapBatches:THREE.SkinnedMesh[]=[];
   private lastWaterQ = "";
   private tickWater(time: number) {
     if (this.waterH) this.waterH.update(time, (this.scene.fog as THREE.FogExp2).color, this.night, this.sun.position);
@@ -87,6 +89,7 @@ export class GameScene {
     skinTimeU.value = time;
     this.tickWater(time);
     this.ambientLife.update(time);
+    for(const batch of this.dynamicMapBatches)batch.userData.updateMovingBatch();
     if (this.ambient) { this.ambient.visible = settings.ambient; if (settings.ambient) this.ambient.update(time, this.camera.position, this.night); }
     const gl = this.renderer.getContext() as WebGL2RenderingContext, tm = this.timer;
     // đo GPU bằng EXT_disjoint_timer_query khi trình duyệt cho phép; kết quả của khung trước đọc ở khung sau (không chặn)
@@ -333,6 +336,8 @@ export class GameScene {
   /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
   gameMode?: GameModeId;
   get ambientAssetsReady() { return this.ambientLife.ready; }
+  private staticMapAssetsReady: Promise<void> = Promise.resolve();
+  get mapAssetsReady() { return Promise.all([this.staticMapAssetsReady, this.ambientLife.ready]); }
   get missingAmbientAssets() { return this.ambientLife.missingAssets; }
   get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
 
@@ -346,7 +351,9 @@ export class GameScene {
       x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2, y0: b.pos[1] - b.size[1] / 2, y1: b.pos[1] + b.size[1] / 2, z0: b.pos[2] - b.size[2] / 2, z1: b.pos[2] + b.size[2] / 2,
     }));
     this.scene.remove(this.mapGroup);
+    this.ambientLife.group.removeFromParent(); // Ambient owner releases its per-map batches once.
     disposeTree(this.mapGroup);
+    this.dynamicMapBatches=[];
     this.mapGroup = new THREE.Group();
     this.scene.add(this.mapGroup);
     this.vaults = [];
@@ -394,7 +401,7 @@ export class GameScene {
     const stairGroup = new THREE.Group();
     const groundMats = new Map<string, THREE.Material>();
     const structureMaterials = new Map<string, THREE.Material>();
-    const wave1 = isWave1Map(def.id);
+    const vietnam = isVietnamMap(def.id);
     const breakIndices = new Set(def.mechanics?.flatMap(m => m.kind === "break_floor" ? m.boxIndices : []));
     def.boxes.forEach((b, i) => {
       if (b.hidden) return;
@@ -411,6 +418,7 @@ export class GameScene {
         const glass = new THREE.Mesh(new THREE.BoxGeometry(...b.size),
           new THREE.MeshStandardMaterial({ color: "#8dd5ed", transparent: true, opacity: 0.22, depthWrite: false }));
         glass.position.set(...b.pos);
+        if(breakIndices.has(i))this.arenaBoxes.set(i,glass);
         g.add(glass);
         return;
       }
@@ -429,7 +437,7 @@ export class GameScene {
         mat = cached;
       } else {
         mat = structureMaterials.get(col) ?? toon(col);
-        if (wave1 && !b.m && !breakIndices.has(i)) structureMaterials.set(col, mat);
+        if (vietnam && !b.m && !breakIndices.has(i)) structureMaterials.set(col, mat);
       }
       mat.userData.shared = b.kind === "stair" || (!b.m && (b.kind === "dock" || b.kind === "floor" || b.kind === "island"));
       const m = new THREE.Mesh(new THREE.BoxGeometry(...b.size), mat);
@@ -441,7 +449,7 @@ export class GameScene {
         stairGroup.add(m);
         return;
       }
-      if (wave1 && !b.m && !breakIndices.has(i)) {
+      if (vietnam && !b.m && !breakIndices.has(i)) {
         stairGroup.add(m);
         return;
       }
@@ -455,7 +463,7 @@ export class GameScene {
       if (b.m) plain.push(m);
       g.add(m);
     });
-    if (stairGroup.children.length) g.add(mergeStatic(stairGroup));
+    if (stairGroup.children.length) g.add(mergeStatic(stairGroup, true));
     if (outlineGeos.length) { const og = mergeGeometries(outlineGeos, false); outlineGeos.forEach((x) => x.dispose()); if (og) g.add(new THREE.Mesh(og, OUTLINE)); }
     if (this.showSellVaults) def.vaults.forEach(([x, y, z], team) => {
       const v = withOutline(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), toon(TEAM_COLORS[team])), 1.04);
@@ -549,7 +557,7 @@ export class GameScene {
     void loadChaosModel("parachute");
     void loadChaosModel("chest");
     void loadChaosModel("mimic");
-    void loadMapModels([...keys, ...(this.showSellVaults ? ["vault"] : []), "blaster/blaster-a"]).then(() => {
+    this.staticMapAssetsReady = loadMapModels([...keys, ...(this.showSellVaults ? ["vault"] : []), "blaster/blaster-a"]).then(() => {
       if (this.mapDef !== def) return;
       // két Blender thay khối màu: vật liệu "team" nhuộm theo đội
       const vg = mapModels.get("vault");
@@ -569,10 +577,12 @@ export class GameScene {
         const o = this.fitModel(b.m!, b.size, b.pos, b.ry ?? 0, b.stretchModel);
         if (!o) continue;
         m.visible = false;
+        const boxIndex=m.userData.box as number;
+        if(breakIndices.has(boxIndex)){this.arenaBoxes.set(boxIndex,o);o.userData.box=boxIndex;o.userData.model=b.m;}
         const i = this.collapsible.indexOf(m);
-        if (i >= 0) { g.add(o); this.collapsible[i] = o as unknown as THREE.Mesh; } else statics.add(o);
+        if (i >= 0||breakIndices.has(boxIndex)) { g.add(o); if(i>=0)this.collapsible[i] = o as unknown as THREE.Mesh; } else statics.add(o);
       }
-      g.add(mergeStatic(statics));
+      g.add(mergeStatic(statics, true));
       for (const { def: mv, obj } of this.moverViews) {
         const asset = mv.m && this.fitModel(mv.m, [mv.size[0] * 1.04, mv.size[1] * 1.6, mv.size[2]], [0, 0, 0], 0, true);
         if (!asset) continue;
@@ -581,12 +591,13 @@ export class GameScene {
       { // B5: gộp đạo cụ tĩnh cùng vật liệu thành ít lưới (giảm draw call)
         const pg = new THREE.Group();
         for (const pd of def.props) { const o = this.placeProp(pd); if (o) pg.add(o); }
-        g.add(mergeStatic(pg));
+        g.add(mergeStatic(pg, true));
       }
       for (const sw of def.sweepers) {
         const o = this.fitModel(sw.a, sw.size, [0, sw.y + sw.size[1] / 2, 0], sw.ry ?? 0) ?? new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a"));
         g.add(o); this.sweepViews.push({ def: sw, obj: o });
       }
+      if(isVietnamMap(def.id))this.dynamicMapBatches=batchMovingActors(g,[...this.moverViews.map(view=>view.obj),...this.sweepViews.map(view=>view.obj),...this.arenaBoxes.values(),...this.leverViews.flatMap(view=>[view.stick,...view.shut,...view.open])]);
       this.applyNightEmissives();
     });
     // sàn di động: thân sàn + viền vàng; vị trí cập nhật mỗi khung theo giờ trận
@@ -2275,6 +2286,7 @@ export class GameScene {
     }
     if (size && this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     OUTLINE.visible = settings.outline;
+    this.scene.traverse(object=>{const mesh=object as THREE.Mesh;if(mesh.isMesh)for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material])if(material.userData.outline)material.visible=settings.outline;});
     rimU.value = settings.rim ? 1 : 0;
     this.vfx?.setScale(settings.particles);
     this.camera.fov = settings.fov;

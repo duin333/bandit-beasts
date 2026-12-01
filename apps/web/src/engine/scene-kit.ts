@@ -1,4 +1,6 @@
 import { applySkinShader } from "./skin-shader";
+import {batchPalette} from './palette-batch';
+import {batchStaticShadows} from './shadow-batch';
 import { attachFurShells, furShellCount, type FurHandle } from './fur-shell';
 import type { SkinDef, FxSlots } from "@bb/shared";
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
@@ -57,10 +59,11 @@ export const _moonDir = new THREE.Vector3(0.3, 0.55, -0.8);
 export function matSig(mat: THREE.Material): string {
   const m = mat as THREE.MeshStandardMaterial;
   const tex = (t?: THREE.Texture | null) => (t ? t.source.uuid + (t.flipY ? "f" : "") + t.wrapS + t.wrapT : "-");
-  return [m.type, tex(m.map), tex(m.normalMap), tex(m.emissiveMap), m.color?.getHex(), m.emissive?.getHex(), m.roughness, m.metalness, m.opacity, m.transparent ? 1 : 0, m.alphaTest, m.side, m.vertexColors ? 1 : 0, m.flatShading ? 1 : 0, m.name].join("|");
+  return [m.type, tex(m.map), tex(m.normalMap), tex(m.emissiveMap), m.color?.getHex(), m.emissive?.getHex(), m.emissiveIntensity, m.userData.pfNightIntensity, m.roughness, m.metalness, m.opacity, m.transparent ? 1 : 0, m.alphaTest, m.side, m.vertexColors ? 1 : 0, m.flatShading ? 1 : 0, m.name].join("|");
 }
 /** B5: gộp mọi lưới tĩnh dưới `root` theo (vật liệu, đổ bóng, bộ thuộc tính) thành một lưới; root phải chưa gắn vào cảnh. Giữ nguyên hình ảnh, giảm draw call. */
-export function mergeStatic(root: THREE.Object3D): THREE.Object3D {
+export function mergeStatic(root: THREE.Object3D, palette = false): THREE.Object3D {
+  if (palette) batchPalette(root);
   root.updateMatrixWorld(true);
   const groups = new Map<string, { mat: THREE.Material; shadow: boolean; geos: THREE.BufferGeometry[] }>();
   const dead: THREE.Mesh[] = [];
@@ -83,11 +86,16 @@ export function mergeStatic(root: THREE.Object3D): THREE.Object3D {
   for (const e of groups.values()) {
     const geo = e.geos.length === 1 ? e.geos[0] : mergeGeometries(e.geos, false);
     if (!geo) continue;
+    if (e.geos.length > 1) e.geos.forEach(part => part.dispose());
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, e.mat); mesh.castShadow = e.shadow; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     out.add(mesh);
   }
   out.userData.merged = true;
+  // Keep meshes excluded above (e.g. transparent/multi-material or skinned content).
+  let remaining=false;root.traverse(object=>{const drawable=object as THREE.Mesh&THREE.Sprite&THREE.Line&THREE.Points;if(drawable.isMesh||drawable.isSprite||drawable.isLine||drawable.isPoints)remaining=true;});
+  if(remaining)out.add(root);
+  if(palette)batchStaticShadows(out);
   return out;
 }
 
@@ -110,12 +118,15 @@ export const _UP = new THREE.Vector3(0, 1, 0);
 export const _v8 = new THREE.Vector3();
 export const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1a1020, side: THREE.BackSide });
 OUTLINE.userData.shared = true; COIN_MAT.userData.shared = true;
+OUTLINE.userData.outline = true;
 
 /** Giải phóng GPU khi dựng lại map (P1) — bỏ qua vật liệu dùng chung */
 export const BUB_W = 296, BUB_H = 128; // C6: canvas cố định cho bong bóng chat/emote
 export function disposeTree(o: THREE.Object3D) {
   o.traverse((c) => {
     c.userData.disposeAnimalFur?.();
+    c.userData.disposeMovingBatch?.();
+    c.userData.disposeShadowBatch?.();
     if (c.userData.chaosVisual) c.userData.disposed = true;
     const m = c as THREE.Mesh;
     if (m.geometry && !(c as THREE.Sprite).isSprite && m.geometry !== COIN_GEO && !m.geometry.userData?.shared) m.geometry.dispose();

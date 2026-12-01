@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
+import {batchPalette} from './palette-batch';
+import {batchMovingActors} from './moving-batch';
 
 export type AmbientActorKind = "pedestrian" | "vehicle" | "boat";
 
@@ -52,6 +54,7 @@ function loadGlb(asset: string): Promise<THREE.Group | null> {
     loader.load(
       `/assets/polyfork/${asset}.glb`,
       (gltf) => {
+        batchPalette(gltf.scene,true);
         // Clones share these resources; the cache owns their lifetime.
         gltf.scene.traverse((object) => {
           const mesh = object as THREE.Mesh;
@@ -180,10 +183,13 @@ export class AmbientLifeSystem {
   ready: Promise<void> = Promise.resolve();
   missingAssets: string[] = [];
   private actors: LiveActor[] = [];
+  private batches: THREE.SkinnedMesh[] = [];
   private epoch = 0;
 
   clear() {
     this.epoch++;
+    for(const batch of this.batches){batch.removeFromParent();batch.geometry.dispose();(batch.material as THREE.Material).dispose();batch.skeleton.dispose();}
+    this.batches=[];
     const skeletons = new Set<THREE.Skeleton>();
     for (const a of this.actors) {
       a.model.traverse((object) => { const mesh = object as THREE.SkinnedMesh; if (mesh.isSkinnedMesh) skeletons.add(mesh.skeleton); });
@@ -215,7 +221,11 @@ export class AmbientLifeSystem {
           if (m.isMesh) {
             m.castShadow = true;
             m.receiveShadow = true;
-            m.frustumCulled = false;
+            m.frustumCulled = true;
+            if((m as THREE.SkinnedMesh).isSkinnedMesh){
+              const skinned=m as THREE.SkinnedMesh;skinned.computeBoundingSphere();
+              if(skinned.boundingSphere)skinned.boundingSphere.radius*=1.5;
+            }
           }
         });
         const root = new THREE.Group();
@@ -233,6 +243,7 @@ export class AmbientLifeSystem {
         this.actors.push({ spec, root, model, len, dirX: dx / len, dirZ: dz / len, rig });
       }
       this.update(0);
+      this.batches=batchMovingActors(this.group,this.actors.map(actor=>actor.root));
     });
   }
 
