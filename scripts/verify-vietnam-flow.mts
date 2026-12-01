@@ -134,7 +134,9 @@ try{
   assert.deepEqual(cdp.events.filter((event:any)=>event.method==='Runtime.exceptionThrown'),[]);
   results.status='passed';
   console.log('UI create / 2 clients / FFA rules / guarded hotkeys / lineup / host disconnect / match / reload resume: PASS');
-}catch(error){results.status='failed';results.error=String(error);throw error;
+}catch(error){results.status='failed';results.error=String(error);
+  results.diagnostic=await cdp?.evalJs(`({ready:document.body.className,resumed:window.__flowResumed??null,map:window.__gs?.mapDef?.id,players:window.__gs?.latest?.players?.length,hudHidden:document.getElementById('hud')?.classList.contains('hidden'),socketState:window.__flowSocket?.readyState,body:document.body.innerText.slice(-1200),exceptions:[]})`).catch(()=>({unresponsive:true}));
+  results.runtimeErrors=cdp?.events.filter((event:any)=>event.method==='Runtime.exceptionThrown').slice(-3);results.serverErrors=server?.stderr().slice(-1500);throw error;
 }finally{
   fs.mkdirSync('docs/reviews/bigupdate/b5-flow',{recursive:true});fs.writeFileSync('docs/reviews/bigupdate/b5-flow/'+(latency||map!=='cam_ranh_sub'?map+'-delay-'+latency:'local-flow')+'.json',JSON.stringify(results,null,2)+'\n');
   cdp?.ws.close();chrome?.proc.kill();await peer?.close();for(const timer of relayTimers)clearTimeout(timer);for(const socket of relaySockets)socket.terminate();if(relay)await new Promise<void>(resolve=>relay!.close(()=>resolve()));await server?.close();await delay(500);await removeDirRobust(profile);

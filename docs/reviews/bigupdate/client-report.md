@@ -1,6 +1,6 @@
 # Báo cáo B — 01/12/2026
 
-Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 11/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+Branch local `bb/bigupdate-b`; chỉ commit, không push/merge/deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 12/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
 
 ## Đã hoàn thành
 

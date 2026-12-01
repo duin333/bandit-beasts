@@ -1,0 +1,68 @@
+{
+  "map": "fansipan_peak",
+  "oneWayDelayMs": 75,
+  "locker": {
+    "favorite": true,
+    "pinned": "bear",
+    "pinnedFirst": true,
+    "skin": "sakura",
+    "fxSlots": {
+      "body_hand": "bubbles",
+      "footprint": "leaves",
+      "head": "stars"
+    },
+    "centered": true
+  },
+  "nonHostRuleChangeRejected": true,
+  "formats": [
+    {
+      "gameMode": "chaos_lab",
+      "teamFormat": "duo",
+      "groups": 4,
+      "slots": 8
+    },
+    {
+      "gameMode": "heist_rush",
+      "teamFormat": "squad",
+      "groups": 2,
+      "slots": 8
+    },
+    {
+      "gameMode": "last_stand",
+      "teamFormat": "ffa",
+      "groups": 8,
+      "slots": 8
+    }
+  ],
+  "modeSwitchResetsReady": true,
+  "lineup": {
+    "deadline": 1796129652473,
+    "countdown": 10,
+    "players": 2,
+    "skin": "neon"
+  },
+  "touchSkin": true,
+  "hostTransferred": true,
+  "actualMatch": true,
+  "matchLoadout": {
+    "skin": "galaxy",
+    "fxSlots": {
+      "body_hand": "bubbles",
+      "footprint": "leaves",
+      "head": "stars"
+    },
+    "favorite": true
+  },
+  "mechanicTransforms": {
+    "checked": 0,
+    "maxError": 0
+  },
+  "ice": {
+    "round": 1,
+    "tick": 153,
+    "phase": "active",
+    "visible": true
+  },
+  "status": "failed",
+  "error": "Timed out: reload → resume"
+}

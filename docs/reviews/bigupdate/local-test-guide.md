@@ -1,6 +1,6 @@
 # Test local phần B
 
-Đã đóng 11/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
+Đã đóng 12/19 task; chưa hoàn tất toàn bộ B. Xem [client-report.md](client-report.md) để phân biệt code, bằng chứng và phần còn thiếu.
 
 ## Khởi động
 

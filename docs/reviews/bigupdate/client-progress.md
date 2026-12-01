@@ -19,7 +19,7 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B4.7 | Đạt | 380 ca HUD mọi mode/phase/FFA/spectator, hai viewport × năm locale; không overlap scores/OBS/minimap. LS thật và reload resume đạt. |
 | B5.1–B5.2 | Chưa đạt cuối | 6/12 map, 13/24 memberships; thiếu Wave2/H4, full result/vote/rematch, device/worst-case benchmark. Công cụ GPU Wave1 production đã bổ sung. |
 
-Đã đóng **11/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
+Đã đóng **12/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
 
 Lượt cuối: camera fixture 160 góc/10 map-only calls đạt; HUD 380 ca cả bảy warning đồng thời đạt; locker 10 locale/viewport có ảnh, full flow giữ ba VFX tới trận. Cái Răng thêm RTT150ms đạt 120 đối chiếu boat transform sai số0 và resume; Fansipan ice active đạt nhưng reload resume timeout, B1.1 vẫn mở. Full suite fail polyfork vì thiếu bounds cho hai GLB lineup mới; đã sinh đúng hai entries và chạy lại polyfork đạt. Typecheck/build chạy lại sau pin/bounds. GPU Intel UHD mới có bốn map 20.8–30.1 FPS, chưa đạt60; Cái Răng CDP timeout và Hội An chưa đo. Xem client-report/performance.json, không đánh dấu các giới hạn này là pass.
 

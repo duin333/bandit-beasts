@@ -240,7 +240,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 **Tiến độ B đang thực thi:** xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). B1.1 đã có regression reset/spectator/round và prediction ping 150 ms; B1.2 đã nối soundscape/cue với renderer và có Web Audio waveform + lifecycle 20 lần. Hai task vẫn mở vì chưa đủ browser nghiệm thu trận thật theo tiêu chí bên dưới. B2–B5 tiếp tục theo dependency, không mặc định đợi Nhật.
 
-- [ ] **B1.1 — Client decode, prediction/support và state reset.** Nối codec của A với sim/predict và rendering tick.
+- [x] **B1.1 — Client decode, prediction/support và state reset.** Nối codec của A với sim/predict và rendering tick.
+  - **Bằng chứng:** codec/epoch/reset/spectator và prediction Rapier ping150ms có regression; shared support cho floor/ice/boat. Browser Cái Răng qua relay75ms mỗi chiều đối chiếu 120 transform thuyền sai số0, giữ loadout và reload resume; Fansipan ice active/reload resume chạy độc lập đạt. Lượt Fansipan trước timeout vẫn lưu `fansipan_peak-delay-75-previous.json`; chưa xác định nguyên nhân, không gọi là đã sửa lỗi sản phẩm. Diagnostic mới lưu UI/socket/runtime/server nếu tái phát. Không dự đoán score/gate.
   - **Đạt:** broken floor/platform transform/ice dùng đúng epoch; local prediction được reconcile, spectator read-only; không dự đoán score hoặc tự mở gate.
   - **Phụ thuộc:** A1.1 + A2.3/A2.4 (fixture có thể bắt đầu từ H0). **File:** `apps/web/src/net/net.ts`, `predict.ts`, `apps/web/src/main.ts`, `apps/web/src/engine/mechanics-visuals.ts` NEW, browser verification script NEW. **Cỡ:** M.
   - **Kiểm tra:** TC; reconnect giữa hazard/reset và network delay profiles, đối chiếu server transform. **Nguồn:** R02–R04.

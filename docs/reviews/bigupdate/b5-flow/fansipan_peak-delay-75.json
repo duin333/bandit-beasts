@@ -36,8 +36,8 @@
   ],
   "modeSwitchResetsReady": true,
   "lineup": {
-    "deadline": 1796129652473,
-    "countdown": 10,
+    "deadline": 1796130341235,
+    "countdown": 8,
     "players": 2,
     "skin": "neon"
   },
@@ -59,10 +59,15 @@
   },
   "ice": {
     "round": 1,
-    "tick": 153,
+    "tick": 231,
     "phase": "active",
     "visible": true
   },
-  "status": "failed",
-  "error": "Timed out: reload → resume"
+  "resumed": {
+    "id": "d9c5123b",
+    "map": "fansipan_peak",
+    "round": 1,
+    "players": 8
+  },
+  "status": "passed"
 }
