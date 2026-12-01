@@ -1,0 +1,11 @@
+✔ preview covers all supported formats/phases using isolated H0 snapshots (1.7935ms)
+✔ fur owns only cloned materials and follows the existing skeleton (4.6044ms)
+✔ fur retains patterned skin hook, clock, and separate layer uniforms (1.9127ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 404.5319

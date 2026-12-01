@@ -224,15 +224,17 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B0 — Bắt đầu song song từ H0
 
-- [ ] **B0.1 — Visual reference board và UI fixture harness.** Xem lại ảnh R11/R13, bố cục chữ trong UI spec, Kenney assets thật; dựng harness bốn mode với snapshot H0.
+- [x] **B0.1 — Visual reference board và UI fixture harness.** Xem lại ảnh R11/R13, bố cục chữ trong UI spec, Kenney assets thật; dựng harness bốn mode với snapshot H0.
   - **Đạt:** board dẫn URL + nhận xét áp dụng, không dùng ảnh web làm preview sản phẩm; liệt kê asset thiếu và mười screenshot chưa có; harness không tạo registry map UI riêng.
   - **Phụ thuộc:** H0, A0.1. **File:** `docs/reviews/bigupdate/visual-reference.md` NEW, `apps/web/src/engine/preview-harness.ts` NEW, `apps/web/src/engine/preview-fixtures.ts` NEW, `apps/web/src/engine/preview-manifest.ts` NEW. **Cỡ:** M. Harness chỉ nạp trong trang/dev flow dùng cho preview, không chạy trong trận production.
   - **Kiểm tra:** web typecheck, mở fixture mỗi phase/format, ảnh hai viewport; bổ sung ý tưởng mới phải đọc nguồn qua Firecrawl trước khi đưa vào code. **Nguồn:** R11–R24 + mode-map-ui spec.
 
-- [ ] **B0.2 — Fur/skin compatibility spike.** Một beast hoạt hình, một skin pattern, 0/3/5 shell.
+- [x] **B0.2 — Fur/skin compatibility spike.** Một beast hoạt hình, một skin pattern, 0/3/5 shell.
   - **Đạt:** skin hook/cache còn nguyên, mắt/mũi không phồng và animation không tách shell; đo draw calls/fill-rate trước khi mở rộng, ghi hướng khả thi hoặc blocker.
   - **Phụ thuộc:** H0. **File:** `apps/web/src/engine/fur-shell.ts` NEW, `skin-shader.ts`, `scene-kit.ts`, preview harness. **Cỡ:** M.
   - **Kiểm tra:** TC, browser shader compile + ảnh close-up/chuyển động và memory lifecycle; không phán FPS từ ảnh tĩnh. **Nguồn:** R05/R07/R08.
+
+**B0 nghiệm thu 01/12/2026:** Đã tích hợp main `5730d6c` và A `6c79d80` (merge `fd6ab00`); H0 thật có trong checkout. [Visual board và báo cáo spike](../docs/reviews/bigupdate/visual-reference.md) ghi nguồn đã xem, asset còn thiếu và mười ảnh UI chưa có. Harness riêng `/preview.html` phủ 19 tổ hợp × 2 viewport, không thêm map registry, không chạy từ production index. Dev + build preview-review đều qua browser/shader/motion và 20 chu kỳ lifecycle mỗi viewport; fur Bear/Sakura 0/3/5 shell có số đo GPU/resolution sweep. TC, BUILD, SUITE đạt; focused preview-b0 đạt 3 test. Đây là nghiệm thu spike một thú, chưa phải B2 toàn bộ skin, benchmark tám thú hoặc mobile thật. Lệnh chạy và bằng chứng nằm trong báo cáo.
 
 ### B1 — Physics presentation và camera
 
