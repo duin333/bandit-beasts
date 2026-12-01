@@ -1,0 +1,15 @@
+Lineup locker-room props — Polyfork School kit (school-456eda).
+GLB files downloaded 2026-12-01, authored at metre scale; no geometry rescaling.
+
+Locker Bank by Polyfork (https://polyfork.dev/asset/locker-bank-1784b8), CC BY 4.0
+Source: https://polyfork.dev/cdn/locker-bank-1784b8.glb
+Size: 1 x 1.8 x 0.5 m; 602 triangles.
+
+Hall Stage Deck by Polyfork (https://polyfork.dev/asset/hall-stage-deck-1f5a11), CC BY 4.0
+Source: https://polyfork.dev/cdn/hall-stage-deck-1f5a11.glb
+Size: 2 x 0.6 x 1 m; 322 triangles.
+
+License: https://creativecommons.org/licenses/by/4.0/
+Kit palette/grid: https://polyfork.dev/kit/school-456eda
+Placement: 45 deck modules on 2 x 1 m bays, top y=0; 17 lockers behind the lineup.
+This is a menu stage with no gameplay collider or map registry changes.
