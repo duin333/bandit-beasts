@@ -1,7 +1,7 @@
 // Client prediction cho nhân vật của mình: chạy bộ mô phỏng nhẹ (shared/sim.ts) ngay khi bấm phím,
 // rồi so với server: lệch nhỏ thì kéo dần về, lệch lớn (> 2.5m) thì nhảy thẳng về vị trí server.
 // Khi bị choáng / bị tóm / đã chết → tắt dự đoán, dùng vị trí server (vì va chạm giữa người chơi do server quyết).
-import { BOMB_SPEED_MUL, MAPS, OBJECTIVE, PHYS, dynamicBoxes, moverPos, predictStep, resolveStats, type AnimalId, type BoxDef, type InputState, type MapId, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
+import { BOMB_SPEED_MUL, MAPS, OBJECTIVE, PHYS, TICK_HZ, arenaSupport, boatOffset, dynamicBoxes, moverPos, predictStep, resolveStats, type AnimalId, type BoxDef, type InputState, type MapId, type MechanicSnapshot, type Modifier, type PlayerSnap, type PredState, type Snapshot } from "@bb/shared";
 
 export class Predictor {
   enabled = typeof localStorage === "undefined" || localStorage.getItem("bb.predict") !== "0";
@@ -29,6 +29,9 @@ export class Predictor {
   others: [number, number, number][] = [];
   leverMask = 0;
   /** ước lượng giờ trận của server: mốc snapshot gần nhất + thời gian trôi + nửa RTT */
+  private arenaStates: readonly MechanicSnapshot[] = [];
+  private arena: ReturnType<typeof arenaSupport> | undefined;
+  private boatDrift = false;
   private t0 = 0;
   private t0wall = 0;
   matchTime() { return this.t0 + (performance.now() - this.t0wall) / 1000 + this.rtt / 2000; }
@@ -46,6 +49,8 @@ export class Predictor {
     this.lowGrav = false;
     this.iceFloor = false;
     this.turboRush = false;
+    this.arenaStates = [];
+    this.arena = undefined;
     this.offset = { x: 0, y: 0, z: 0 };
   }
 
@@ -65,13 +70,26 @@ export class Predictor {
     const md = MAPS[this.mapId];
     const staticBoxes = this.staticBoxes(md);
     const extra = md.movers.length || md.levers.length ? dynamicBoxes(md, mt + 1 / 60, this.leverMask) : undefined;
-    const ride = md.movers.map((m) => ({ p0: moverPos(m, mt), p1: moverPos(m, mt + 1 / 60), size: m.size }));
+    const ride = md.movers.map((m, i) => {
+      const mechanic = md.mechanics?.find(d => d.kind === "floating_boats" && d.moverIndices.includes(i));
+      const state = this.arenaStates.find(s => s.id === mechanic?.id);
+      if (mechanic?.kind !== "floating_boats" || state?.kind !== "floating_boats") {
+        return { p0: moverPos(m, mt), p1: moverPos(m, mt + 1 / TICK_HZ), size: m.size };
+      }
+      const tick = Math.max(0, state.tick + Math.min(6, (mt - this.t0) * TICK_HZ));
+      const drift = this.boatDrift ? mechanic.driftOutPerSec : 0;
+      const p0 = boatOffset(moverPos(m, tick / TICK_HZ), tick, mechanic.bobAmp, drift);
+      const p1 = boatOffset(moverPos(m, (tick + 1) / TICK_HZ), tick + 1, mechanic.bobAmp, drift);
+      extra![i].pos = p1;
+      return { p0, p1, size: m.size };
+    });
     const pressed = inp.jump || !!inp.jp; // jp = cú nhấn ngắn bị nhả trước lúc gửi
     if (!st.hang) st.stam = this.stamSnap; // thể lực: lấy từ snapshot, chỉ tự trừ khi đang treo
     const speedMul = (this.turboRush ? 1.65 : 1) * (this.bombBoost ? BOMB_SPEED_MUL : 1);
     const effTeam = speedMul === 1 ? team : { ...team, speedMul: team.speedMul * speedMul };
     predictStep(st, 1 / 60, { mx: inp.mx, mz: inp.mz, run: inp.run, jump: pressed, grab: inp.grab, yaw: inp.yaw }, pj, {
       animal: this.animal, stats: effTeam, carry: this.carry, scale: this.scale, burden: this.burden, grabbing: this.grabbingNow, slippery: !!map.slippery || this.iceFloor, boxes: staticBoxes, extra, others: this.others,
+      traction: this.arena?.traction({ x: st.x, y: st.y - 0.95 * this.scale, z: st.z }),
       gravity: PHYS.gravity * map.gravityMul * (md.gravityMul ?? 1) * (this.lowGrav ? 0.45 : 1), zones: md.zones, ride,
     });
     return pressed;
@@ -79,8 +97,8 @@ export class Predictor {
   private stamSnap: number | undefined; private grabbingNow = false; private bombBoost = false;
   private sbCache: { key: string; boxes: BoxDef[] } | null = null;
   private staticBoxes(md: (typeof MAPS)[MapId]): BoxDef[] {
-    const key = this.mapId + (this.collapsed ? "c" : "");
-    if (this.sbCache?.key !== key) this.sbCache = { key, boxes: md.boxes.filter((b) => !b.ghost && !(this.collapsed && (b.kind === "platform" || b.kind === "bridge"))) };
+    const key = this.mapId + (this.collapsed ? "c" : "") + this.arenaStates.map(s => s.kind === "break_floor" ? s.brokenMask : "").join("|");
+    if (this.sbCache?.key !== key) this.sbCache = { key, boxes: (this.arena?.boxes ?? md.boxes).filter((b) => !b.ghost && !(this.collapsed && (b.kind === "platform" || b.kind === "bridge"))) };
     return this.sbCache.boxes;
   }
 
@@ -122,6 +140,9 @@ export class Predictor {
     this.stamSnap = me.stam; this.grabbingNow = !!me.grabbing;
     this.scale = me.scale;
     this.collapsed = s.collapsed;
+    this.arenaStates = s.mechanics ?? [];
+    this.arena = this.arenaStates.length ? arenaSupport(MAPS[this.mapId], this.arenaStates) : undefined;
+    this.boatDrift = s.modeState?.mode === "last_stand";
     this.t0 = s.time; this.t0wall = performance.now();
     this.burden = false;
     if (me.treasure) { // rương nặng + không có đồng đội ≤ heavyHelpRange → chậm thêm (suy từ snapshot, khớp server)

@@ -2,18 +2,27 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { WebSocket } from "ws";
-import { MAPS, MAP_IDS, mapForMode, buildDropGrid, PROFILES, type C2S, type S2C } from "@bb/shared";
+import { MAPS, MAP_IDS, mapForMode, buildDropGrid, PROFILES, SNAP_TAG, decodeSnapshot, type C2S, type S2C } from "@bb/shared";
 import { Match } from "../src/game/match.ts";
 
 const PORT = 2599;
-const srv = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { env: { ...process.env, PORT: String(PORT), PROFILE: "hackathon_full" }, stdio: ["ignore", "pipe", "inherit"] });
+const srv = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { env: { ...process.env, PORT: String(PORT), PROFILE: "hackathon_full", BIGUPDATE_WAVE1: "1" }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise<void>((res) => srv.stdout!.on("data", (d) => String(d).includes("Bandit Beasts server") && res()));
 
 class Client {
   ws: WebSocket; msgs: S2C[] = [];
-  constructor(public ip: string) {
+  constructor(public ip: string, snapshots = false) {
     this.ws = new WebSocket(`ws://localhost:${PORT}/ws`, { headers: { "x-forwarded-for": ip } });
-    this.ws.on("message", (d, bin) => { if (!bin) this.msgs.push(JSON.parse(String(d))); });
+    this.ws.on("message", (d, bin) => {
+      if (!bin) { this.msgs.push(JSON.parse(String(d))); return; }
+      if (!snapshots) return;
+      const bytes = d as Buffer;
+      if (bytes[0] !== SNAP_TAG) return;
+      const roster = this.msgs.filter(m => m.t === "roster").at(-1);
+      if (roster) {
+        this.msgs.push(decodeSnapshot(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, roster.entries));
+      }
+    });
   }
   ready() { return new Promise<void>((r) => this.ws.once("open", () => r())); }
   send(m: C2S) { this.ws.send(JSON.stringify(m)); }
@@ -28,9 +37,65 @@ class Client {
   }
   async err(code: string) { return this.wait("error", (m) => m.code === code); }
 }
-const mk = async (ip: string) => { const c = new Client(ip); await c.ready(); await c.wait("welcome"); return c; };
+const mk = async (ip: string, snapshots = false) => { const c = new Client(ip, snapshots); await c.ready(); await c.wait("welcome"); return c; };
 
 try {
+  await Promise.all((["last_stand", "chaos_lab", "heist_rush"] as const).map(async (gameMode, i) => {
+    const [host, guest] = await Promise.all([mk("10.51.0." + (2 * i + 1)), mk("10.51.0." + (2 * i + 2), true)]);
+    try {
+      const map = "hoi_an_lantern";
+      host.send({ t: "create", name: "Wave 1 host", animal: "bear", mode: "duo", bots: true, map });
+      await host.err("BAD_MODE");
+      host.send({ t: "create", name: "Wave 1 host", animal: "bear", mode: "duo", bots: true, gameMode, map });
+      const room = await host.wait("lobby", m => m.map === map);
+      assert.deepEqual(room.room.mapPool, [map]);
+      guest.send({ t: "join", code: room.code, name: "Wave 1 guest", animal: "cat", gameMode, mapPool: [map] });
+      await guest.wait("lobby", m => m.players.length === 2);
+      guest.send({ t: "ready", on: true });
+      await host.wait("lobby", m => m.players.some(p => p.ready && p.name === "Wave 1 guest"));
+      host.send({ t: "start" });
+      await guest.wait("start", m => m.mapId === map && m.gameMode === gameMode, 18000);
+      const snap = await guest.wait("snap", m => m.modeState?.mode === gameMode && !!m.mechanics?.length, 6000);
+      assert.equal(snap.players.length, 8);
+      assert.ok(snap.mechanics?.some(s => s.kind === "tide_submerge"));
+      assert.equal(snap.mechanics?.some(s => s.kind === "escape_gate"), gameMode === "heist_rush");
+      host.send({ t: "leaveRoom" });
+      guest.send({ t: "leaveRoom" });
+      await Promise.all([host.wait("left"), guest.wait("left")]);
+    } finally {
+      host.ws.close();
+      guest.ws.close();
+    }
+  }));
+  console.log("✅ H3: WebSocket tạo phòng, vào trận và nhận snapshot Hội An ở cả ba mode");
+
+  const host = await mk("10.50.0.1"), guest = await mk("10.50.0.2");
+  try {
+    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "ffa", mapPool: [] });
+    await host.err("BAD_MODE");
+    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "ffa", mapPool: ["sky_bank", "sky_bank"] });
+    const room = await host.wait("lobby", m => m.room.gameMode === "last_stand");
+    assert.equal(room.room.teamFormat, "ffa");
+    assert.deepEqual(room.room.mapPool, ["sky_bank"]);
+    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "duo" });
+    await guest.err("BAD_MODE");
+    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "ffa", mapPool: ["sky_bank"] });
+    await guest.wait("lobby", m => m.players.length === 2);
+    host.send({ t: "setRoom", patch: { gameMode: "team_score", mapPool: ["sky_bank"] } });
+    await guest.wait("lobby", m => m.room.gameMode === "team_score" && m.room.teamFormat === "squad");
+    guest.send({ t: "leaveRoom" });
+    await guest.wait("left");
+    guest.send({ t: "quick", name: "Mode guest", animal: "bear", gameMode: "team_score", teamFormat: "squad", mapPool: ["sky_bank"] });
+    await guest.wait("lobby", m => m.code === room.code && m.players.length === 2);
+    guest.send({ t: "leaveRoom" });
+    await guest.wait("left");
+    host.send({ t: "leaveRoom" });
+    await host.wait("left");
+  } finally {
+    guest.ws.close();
+    host.ws.close();
+  }
+
   const A = await mk("10.0.0.1"), B = await mk("10.0.0.1"), C = await mk("10.0.0.2"), D = await mk("10.0.0.3");
 
   // Public room

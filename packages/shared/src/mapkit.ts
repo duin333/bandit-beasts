@@ -2,12 +2,15 @@ import type { ModeId } from "./constants";
 // Bộ khung dựng map: kiểu dữ liệu + hàm tiện ích đối xứng + cơ chế động xác định theo thời gian trận.
 // Mọi thứ ở đây thuần dữ liệu/hàm → server (Rapier) và client (dự đoán + hiển thị) dùng chung một nguồn.
 import type { EventId } from "./events";
+import type { GameModeId } from "./modes";
+import type { ArenaMechanicDef } from "./mechanics";
 import { POLYFORK_BOUNDS } from "./polyfork-bounds";
 
 export type V3 = [number, number, number];
 export type BoxKind = "dock" | "crate" | "platform" | "wall" | "bridge" | "island" | "floor" | "block" | "stair";
 
 export interface BoxDef {
+  cover?: boolean;
   pos: V3;
   size: V3; // kích thước đầy đủ; mỗi hộp vừa là hình vẽ vừa là collider
   kind: BoxKind;
@@ -21,6 +24,10 @@ export interface BoxDef {
   hidden?: boolean;
   /** Chỉ hình, KHÔNG va chạm (model có lối đi thật bên trong; phần đặc đã có collider "hidden" riêng) */
   ghost?: boolean;
+  /** Baked walkable terrain collision proxy. */
+  terrain?: true;
+  glass?: boolean;
+  stretchModel?: boolean;
 }
 
 /** Vật trang trí thuần hình ảnh, KHÔNG va chạm */
@@ -52,6 +59,13 @@ export interface SweeperDef {
 }
 
 export interface MapDef {
+  modes?: readonly GameModeId[];
+  mechanics?: readonly ArenaMechanicDef[];
+  targetScore?: number;
+  enclosed?: boolean;
+  ceilingY?: number;
+  indoorBounds?: { min: V3; max: V3 };
+  indoorLight?: { ambient: string; key: string; intensity: number; warmPoints?: [number, number, number][] };
   id: MapId;
   name: string;
   tag: string; // một cụm từ mô tả cơ chế riêng (hiện ở card)
@@ -80,9 +94,14 @@ export interface MapDef {
   theme: { sky: string; fog: string; water: string | null; colors: Partial<Record<BoxKind, string>> };
 }
 
-export type MapId =
+export type LegacyMapId =
   | "harbor_sunset" | "sky_bank" | "pirate_isle" | "factory" | "fairy_town" | "suburb"
   | "rail_yard" | "moon_base" | "wild_forest" | "toy_room" | "foam_range";
+export type Wave1MapId = "cam_ranh_sub" | "ha_long_bay" | "golden_bridge" | "fansipan_peak" | "cai_rang_market" | "hoi_an_lantern";
+export type MapId = LegacyMapId | Wave1MapId;
+
+/** Legacy heist arenas sell loot at their team vaults. Tagged arenas have mode objectives. */
+export const showsSellVaults = (map: MapDef, gameMode?: GameModeId) => map.modes === undefined && gameMode === undefined;
 
 // ---------- đối xứng xoay 90° quanh tâm ----------
 export const rot90 = ([x, y, z]: V3, k: number): V3 => {
@@ -282,7 +301,7 @@ export function zoneEffect(zones: ZoneDef[], x: number, feetY: number, z: number
   return e ?? NONE;
 }
 
-const SWEEPER_FALLBACK: Record<MapId, { a: string; size: V3; ry?: number }> = {
+const SWEEPER_FALLBACK: Record<LegacyMapId, { a: string; size: V3; ry?: number }> = {
   harbor_sunset:  { a: "pf/chrome-arcology-transit-kit-87a0e1/boxy-delivery-van-a3ceae", size: [2.04, 2.9, 6.0] },
   factory:        { a: "pf/construction-site-9e40b0/skid-steer-loader-268f4d", size: POLYFORK_BOUNDS["pf/construction-site-9e40b0/skid-steer-loader-268f4d"].size },
   fairy_town:     { a: "pf/medieval-village-kit-ca0b43/wooden-cart-bf83d8", size: POLYFORK_BOUNDS["pf/medieval-village-kit-ca0b43/wooden-cart-bf83d8"].size },
@@ -440,7 +459,7 @@ export function buildWindingSweepers(id: string, half: number, boxes: BoxDef[], 
   const count = (h % 2 === 0 ? 4 : 3); // cố định 3–4 vật thể di chuyển mỗi map
   const rawTpl = patrol
     ? { a: patrol.a, size: patrol.size, y: patrol.y, ry: 0 }
-    : { ...(SWEEPER_FALLBACK[id as MapId] ?? { a: "car/truck", size: [2.2, 1.8, 4.2] as V3 }), y: 0, ry: 0 };
+    : { ...(SWEEPER_FALLBACK[id as LegacyMapId] ?? { a: "car/truck", size: [2.2, 1.8, 4.2] as V3 }), y: 0, ry: 0 };
   // Chuẩn hóa kích thước theo trục +Z (chiều ngang X hẹp, chiều dài Z dài) để khớp hướng lái Math.atan2(dx, dz) không bị dẹt xe
   const tpl = { ...rawTpl, size: [Math.min(rawTpl.size[0], rawTpl.size[2]), rawTpl.size[1], Math.max(rawTpl.size[0], rawTpl.size[2])] as V3 };
   const pad = Math.min(2.4, Math.max(tpl.size[0], tpl.size[2]) * 0.42 + 0.45);
@@ -497,7 +516,7 @@ export function buildWindingSweepers(id: string, half: number, boxes: BoxDef[], 
 
 /** Sinh lại lộ trình vật di chuyển ngẫu nhiên theo seed của từng trận (đồng bộ tuyệt đối giữa server & client) */
 export function withMatchSweepers(map: MapDef, seed: number): MapDef {
-  if (String(map.id).startsWith("custom")) return map;
+  if (map.mechanics?.length || String(map.id).startsWith("custom")) return map;
   return { ...map, sweepers: buildWindingSweepers(map.id, map.half, map.boxes, map.vaults, map.sweepers, seed) };
 }
 

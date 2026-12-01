@@ -8,8 +8,9 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "n
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
-import { DONATE, ELO, ITEM_BY_ID, SEASON_ID, SOLANA_KEYS, itemMaxSupply, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, MAPS, PROFILES, customMapId, SKINS, isFrame, resolveFxSlots, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
+import { DONATE, ELO, ITEM_BY_ID, SEASON_ID, SOLANA_KEYS, itemMaxSupply, keyBuyMemo, marketBuyMemo, isRegion, donateMemo, donateSplit, isDonatePack, isWave1Map, MAPS, PROFILES, customMapId, SKINS, isFrame, resolveFxSlots, skinMemo, cosUnlock, cosMemo, type C2S, type EquipSkin, type FeatureProfile, type MapId, type ProfileId, type RoomInfo, type S2C, type SkinId } from "@bb/shared";
 import { Match } from "./game/match.js";
+import { matchesRoomMode, readRoomMode, type RoomMode } from "./game/modes/room-mode.js";
 import { training, trainBots, stopTraining } from "./game/bot-training.js";
 import { fanKey, flushFan } from "./storage/fanstore.js";
 import { likeCommunityMap, topCommunityMaps } from "./storage/custommaps.js";
@@ -60,6 +61,7 @@ export function clientIp(req: IncomingMessage): string {
 
 const roomInfo = (m: Match): RoomInfo => ({
   code: m.code, name: m.roomName || `Phòng ${m.code}`, host: m.hostName(), map: m.map.id, mode: m.mode,
+  gameMode: m.gameMode, teamFormat: m.teamFormat, mapPool: m.mapPool,
   humans: m.humans().length, maxHumans: m.maxHumans, state: m.state === "lobby" ? "lobby" : "playing", locked: m.locked, visibility: m.visibility,
 });
 
@@ -407,10 +409,23 @@ wss.on("connection", (ws: WebSocket, req) => {
     if (++msgCount > 400) return; // rate-limit
     let m: C2S;
     try { m = JSON.parse(String(raw)); } catch { return; }
+    if (!m || typeof m !== "object") return;
     { const f = (m as { fid?: unknown }).fid; if (typeof f === "string" && /^[\w-]{8,64}$/.test(f)) connFid = f; }
+    let requested: RoomMode | undefined;
+    if (m.t === "create" || m.t === "quick" || m.t === "practice" || m.t === "join") {
+      if (m.gameMode !== undefined || m.teamFormat !== undefined || m.mapPool !== undefined) {
+        const selected = m.t === "create" ? m.mapPool ?? m.room?.maps ?? (m.map ? [m.map] : undefined) : m.mapPool;
+        const parsed = readRoomMode(m.gameMode === undefined ? "heist_rush" : m.gameMode, m.teamFormat, selected);
+        if (!parsed || (m.t === "create" && m.map !== undefined && !parsed.mapPool.includes(m.map))) {
+          return err("BAD_MODE", "Chế độ, đội hoặc bản đồ không hợp lệ");
+        }
+        requested = parsed;
+      }
+    }
     switch (m.t) {
       case "create": {
         if (cur()) return;
+        if (!requested && isWave1Map(m.map)) return err("BAD_MODE", "Chế độ, đội hoặc bản đồ không hợp lệ");
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
         const name = String(m.name ?? "").trim().slice(0, 16);
         if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
@@ -418,11 +433,11 @@ wss.on("connection", (ws: WebSocket, req) => {
         const pw = typeof m.room?.password === "string" ? m.room.password : undefined;
         if (vis === "private" && (!pw || pw.length < 4 || pw.length > 20)) return err("BAD_PASSWORD", "Phòng private cần mật khẩu 4–20 ký tự");
         const code = newCode();
-        const mm = new Match(code, m.mode === "duo" ? "duo" : "squad", id, m.bots !== false, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, m.map);
+        const mm = new Match(code, requested ? requested.teamFormat === "squad" ? "squad" : "duo" : m.mode === "duo" ? "duo" : "squad", id, m.bots !== false, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, m.map ?? requested?.mapPool[0], requested);
         mm.roomName = String(m.room?.name ?? `Phòng của ${name}`).replace(/[<>]/g, "").trim().slice(0, 24) || `Phòng ${code}`;
         mm.visibility = vis;
         if (vis === "private") mm.setPassword(pw);
-        if (Array.isArray(m.room?.maps)) mm.setRoom(id, { maps: m.room!.maps });
+        if (!requested && Array.isArray(m.room?.maps)) mm.setRoom(id, { maps: m.room!.maps });
         mm.night = !!m.room?.night;
         { const d = m.room?.durationSec; if (typeof d === "number" && (d === 0 || (d >= 120 && d <= 3600))) mm.matchSec = Math.round(d); }
         mm.ipKey = ip;
@@ -442,7 +457,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         const region = isRegion(m.region) ? m.region : "other", rkey = eloKey(wallet ?? undefined, connFid), myElo = getElo(rkey);
         // T6: ưu tiên cùng vùng + cùng trình (Elo ±200) → cùng vùng → vùng khác chỉ khi phòng đã có ≥ 2 người; trong mỗi nhóm đông người nhất trước
         const tier = (r: Match) => (r.region === region ? (Math.abs(r.avgElo() - myElo) <= ELO.closeBand ? 0 : 1) : r.humans().length >= 2 ? 2 : 9);
-        const cands = [...matches.values()].filter((r) => r.state === "lobby" && r.visibility === "public" && !r.locked && !r.party && !r.practice && !r.byteMode && r.humans().length > 0 && tier(r) < 9)
+        const cands = [...matches.values()].filter((r) => r.state === "lobby" && r.visibility === "public" && !r.locked && !r.party && !r.practice && !r.byteMode && matchesRoomMode(r.roomMode, requested) && (!requested || requested.mapPool.includes(r.map.id)) && r.humans().length > 0 && tier(r) < 9)
           .sort((a, b) => tier(a) - tier(b) || b.humans().length - a.humans().length);
         for (const mm of cands) {
           const r = mm.addPlayer(id, name, m.animal, false, send);
@@ -453,7 +468,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         }
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
         const code = newCode();
-        const mm = new Match(code, "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        const mm = new Match(code, requested && requested.teamFormat !== "squad" ? "duo" : "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, requested?.mapPool[0], requested);
         mm.roomName = `Phòng của ${name}`; mm.visibility = "public"; mm.ipKey = ip; mm.quickAuto = true; mm.region = region;
         mm.onRematch = (map) => rematch(mm, map);
         const r = mm.addPlayer(id, name, m.animal, false, send);
@@ -471,7 +486,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (name.length < 2) return err("BAD_NAME", "Tên cần 2–16 ký tự");
         if (matches.size >= MAX_ROOMS) return err("SERVER_FULL", "Máy chủ đang đầy, thử lại sau ít phút");
         const code = newCode();
-        const mm = new Match(code, "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); });
+        const mm = new Match(code, requested && requested.teamFormat !== "squad" ? "duo" : "squad", id, true, profile, () => { if (matches.get(code) === mm) matches.delete(code); }, requested?.mapPool[0], requested);
         mm.roomName = `Tập luyện`; mm.visibility = "private"; mm.matchSec = 180; mm.practice = true; mm.ipKey = ip;
         mm.onRematch = (map) => rematch(mm, map);
         const r = mm.addPlayer(id, name, m.animal, false, send);
@@ -487,6 +502,7 @@ wss.on("connection", (ws: WebSocket, req) => {
         if (cur()) return;
         const mm = matches.get(String(m.code).toUpperCase());
         if (!mm) return err("NOT_FOUND", "Không tìm thấy phòng");
+        if (requested && (!matchesRoomMode(mm.roomMode, requested) || !requested.mapPool.includes(mm.map.id))) return err("BAD_MODE", "Phòng không khớp lựa chọn");
         if (mm.locked) {
           if (pwLocked(ip)) return err("PW_LOCKED", "Nhập sai nhiều lần, thử lại sau 30 giây");
           if (!mm.checkPassword(m.password)) { pwFail(ip); return err("BAD_PASSWORD", "Sai mật khẩu"); }
@@ -540,9 +556,9 @@ wss.on("connection", (ws: WebSocket, req) => {
       }
       case "setRoom": {
         const mm = cur();
-        if (!mm || !m.patch) return;
+        if (!mm || !m.patch || typeof m.patch !== "object") return;
         const patch = { ...m.patch };
-        if (patch.map && !(patch.map in MAPS)) delete patch.map;
+        if (patch.map !== undefined && !Object.hasOwn(MAPS, patch.map)) return err("ROOM_DENIED", "Bản đồ không hợp lệ");
         const e = mm.setRoom(id, patch);
         if (e) err("ROOM_DENIED", e);
         break;

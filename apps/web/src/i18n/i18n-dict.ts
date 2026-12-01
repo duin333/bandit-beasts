@@ -659,6 +659,11 @@ Nhập sai nhiều lần, thử lại sau 30 giây | Too many wrong attempts, tr
 Hãy kết nối ví (SIWS) trước | Connect your wallet (SIWS) first | 请先连接钱包 (SIWS) | 先にウォレット (SIWS) を接続してください | 먼저 지갑(SIWS)을 연결하세요
 Chữ ký không hợp lệ | Invalid signature | 签名无效 | 署名が無効です | 서명이 올바르지 않습니다
 Chọn ít nhất 1 bản đồ | Pick at least 1 map | 至少选择 1 张地图 | マップを1つ以上選んでください | 맵을 1개 이상 선택하세요
+Chế độ, đội hoặc bản đồ không hợp lệ | Invalid mode, team format, or map | 模式、组队形式或地图无效 | モード、チーム形式、またはマップが無効です | 모드, 팀 형식 또는 맵이 올바르지 않습니다
+Phòng không khớp lựa chọn | This room does not match your selection | 房间与所选条件不匹配 | この部屋は選択した条件に合いません | 이 방은 선택한 조건과 일치하지 않습니다
+Chưa đủ người hoặc đội để bắt đầu | More players or teams are needed to start | 玩家或队伍数量不足，无法开始 | 開始するにはプレイヤーまたはチームが足りません | 시작하려면 플레이어 또는 팀이 더 필요합니다
+Không đổi luật trong lúc chuẩn bị | Room rules are locked during the lineup | 准备期间无法更改房间规则 | 準備中は部屋のルールを変更できません | 준비 중에는 방 규칙을 변경할 수 없습니다
+Bản đồ không hợp lệ | Invalid map | 地图无效 | 無効なマップです | 올바르지 않은 맵입니다
 Phòng private cần mật khẩu | Private rooms need a password | 私人房间需要密码 | プライベートルームにはパスワードが必要です | 비공개 방은 비밀번호가 필요합니다
 Mint skin thất bại, thử lại sau | Minting the skin failed, try again later | 皮肤铸造失败,请稍后重试 | スキンのミントに失敗。後で再試行してください | 스킨 민팅 실패, 나중에 다시 시도하세요
 Không xác minh được skin NFT trong ví | Couldn't verify the skin NFT in your wallet | 无法验证钱包中的皮肤 NFT | ウォレット内のスキンNFTを確認できません | 지갑의 스킨 NFT를 확인할 수 없습니다
@@ -1525,6 +1530,13 @@ Chọn Thú | Choose Beast | 选择动物 | どうぶつ選択 | 동물 선택
 Đổi mật khẩu phòng | Change room password | 修改房间密码 | パスワード変更 | 방 비밀번호 변경
 Trước | Back | 上一步 | 前へ | 이전
 Kỹ năng thú | Beast Skill | 动物技能 | 固有スキル | 동물 스킬
+Bến Tây | West pier | 西侧码头 | 西の桟橋 | 서쪽 선착장
+Bến Đông | East pier | 东侧码头 | 東の桟橋 | 동쪽 선착장
+Mang rương tới bến đang mở | Carry the chest to the open pier | 将宝箱带到开放的码头 | 宝箱を開いている桟橋へ運ぶ | 상자를 열린 선착장으로 옮기세요
+Chờ bến thoát mở | Wait for a pier to open | 等待撤离码头开放 | 脱出用の桟橋が開くのを待つ | 탈출 선착장이 열릴 때까지 기다리세요
+Nhặt rương để đưa tới bến | Pick up a chest to take to a pier | 拾取宝箱并送往码头 | 宝箱を拾って桟橋へ運ぶ | 상자를 주워 선착장으로 옮기세요
+Sống sót để thắng vòng | Survive to win the round | 存活以赢得本轮 | 生き残ってラウンドに勝つ | 살아남아 라운드에서 승리하세요
+Đưa vật ghi điểm vào mục tiêu | Bring the scoring item to the goal | 将得分物品送入目标 | 得点アイテムをゴールへ運ぶ | 점수 아이템을 목표로 가져가세요
 Giành Kho Báu | Capture Treasure | 争夺宝藏 | 宝物争奪 | 보물 쟁탈
 Bám theo từng người chơi (dùng ◀ ▶ hoặc Tab để đổi) | Follow a player (use ◀ ▶ or Tab to switch) | 跟随玩家视角（按 ◀ ▶ 或 Tab 切换） | プレイヤー追従（◀ ▶ または Tab で切替） | 플레이어 추적 (◀ ▶ 또는 Tab으로 전환)
 Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn | Fly freely with WASD/Q/E, click to lock mouse & look | WASD/Q/E 自由飞行，点击锁定鼠标旋转视角 | WASD/Q/Eで自由飛行、クリックで視点操作 | WASD/Q/E 자유 비행, 클릭하여 시점 회전

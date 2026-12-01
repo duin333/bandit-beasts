@@ -5,6 +5,8 @@ import type { SkinId } from "./skins";
 import type { FrameId, FxId, FxSlots } from "./cosmetics";
 import { TREASURE_KINDS, WEAPON_KINDS, type EquippedLootVisual, type MimicState, type PlayerSnap, type PowerWeaponSnap, type Snapshot, type TreasureSnap, type TreasureState } from "./protocol";
 
+import { decodeMechanics, encodeMechanics } from "./mechanics-codec";
+
 const TSTATES: TreasureState[] = ["incoming", "ground", "carried", "selling", "thrown"];
 
 export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3 }
@@ -33,10 +35,11 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   for (const t of s.treasures) if (t.isMimic) mimics.push([t.id, t.mimicState ?? "idle", t.mimicYaw ?? 0]);
   const tail = new TextEncoder().encode(JSON.stringify({
     sold, fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed,
-    powerPads: s.powerPads, projectiles: s.projectiles,
+    powerPads: s.powerPads, projectiles: s.projectiles, modeState: s.modeState,
     power: power.length ? power : undefined, mimics: mimics.length ? mimics : undefined,
   }));
-  const size = 1 + 4 + 4 + 1 + s.players.length * 29 + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length;
+  const mechanics = s.mechanics && encodeMechanics(s.mechanics, roster);
+  const size = 1 + 4 + 4 + 1 + s.players.length * 29 + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length + (mechanics?.length ?? 0);
   const buf = new ArrayBuffer(size);
   const v = new DataView(buf);
   let o = 0;
@@ -83,6 +86,7 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   }
   v.setUint32(o, tail.length, true); o += 4;
   new Uint8Array(buf, o).set(tail);
+  if (mechanics) new Uint8Array(buf, o + tail.length).set(mechanics);
   return new Uint8Array(buf);
 }
 
@@ -209,5 +213,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     t: "snap", time, players, coins, vaults, treasures, ackSeq, fx: tail.fx, hazards: tail.hazards, zone: tail.zone, collapsed: tail.collapsed,
     ...(tail.powerPads ? { powerPads: tail.powerPads } : {}),
     ...(tail.projectiles ? { projectiles: tail.projectiles } : {}),
+    ...(tail.modeState ? { modeState: tail.modeState } : {}),
+    ...(o + len < buf.byteLength ? { mechanics: decodeMechanics(buf, o + len, roster) } : tail.mechanics ? { mechanics: tail.mechanics } : {}),
   };
 }

@@ -40,6 +40,10 @@ function parseArgs(argv) {
   let distDir = DIST_DIR;
   let outDir = OUT_DIR;
   let night = false;
+  let wave1 = false;
+  let statesFile;
+  let quality;
+  let phases;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--maps") {
@@ -49,10 +53,20 @@ function parseArgs(argv) {
     } else if (arg === "--out-dir") {
       if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error("Missing directory after --out-dir");
       outDir = path.resolve(ROOT, argv[++i]);
+    } else if (arg === "--wave1") {
+      wave1 = true;
+    } else if (arg === "--states") {
+      statesFile = path.resolve(ROOT, argv[++i]);
+    } else if (arg === "--phases") {
+      if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error("Missing phases after --phases");
+      phases = new Set(argv[++i].split(","));
+    } else if (arg === "--quality") {
+      quality = argv[++i];
+      if (quality !== "low" && quality !== "high") throw new Error("Expected --quality low or high");
     } else if (arg === "--night") {
       night = true;
     } else if (arg === "--help" || arg === "-h") {
-      console.log(`Usage: node scripts/render-map-thumbs.mjs [--maps moon_base,sky_bank,...] [--dist apps/web/dist] [--night] [--out-dir docs/reviews/checkpoint-a2/night]`);
+      console.log("Usage: node scripts/render-map-thumbs.mjs [--maps id,...] [--dist apps/web/dist] [--night] [--wave1] [--quality low|high] [--phases warning,active,colliders] [--states file.json] [--out-dir directory]");
       process.exit(0);
     } else {
       throw new Error(`Unknown argument: ${arg}`);
@@ -61,7 +75,7 @@ function parseArgs(argv) {
   if (maps.length === 0) throw new Error("No map IDs specified.");
   // Keep night reviews separate from the daytime thumbnails used in the game.
   if (night && outDir === OUT_DIR) throw new Error("Use --out-dir with --night to preserve daytime map thumbnails.");
-  return { maps, distDir, outDir, night };
+  return { maps, distDir, outDir, night, wave1, statesFile, quality, phases };
 }
 
 function findChrome() {
@@ -116,7 +130,7 @@ function startStaticServer(distDir) {
   });
 }
 
-function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = false } = {}) {
+function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = false, singleProcess = false } = {}) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless=new",
@@ -125,6 +139,7 @@ function launchChrome(chromePath, userDataDir, { hardware = false, noSandbox = f
       "--no-first-run",
       "--no-default-browser-check",
       ...(noSandbox ? ["--no-sandbox"] : []),
+      ...(singleProcess ? ["--single-process"] : []),
       "--disable-gpu-sandbox",
       "--enable-webgl",
       "--use-gl=angle",
@@ -207,8 +222,12 @@ async function connectCdp(debugPort) {
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
       const id = nextId++;
-      pending.set(id, { method, resolve, reject });
-      ws.send(JSON.stringify({ id, method, params }));
+        const deadline = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error("Chrome DevTools timed out at " + method));
+    }, 45000);
+    pending.set(id, { method, resolve: r => { clearTimeout(deadline); resolve(r); }, reject: e => { clearTimeout(deadline); reject(e); } });
+    ws.send(JSON.stringify({ id, method, params }));
     });
 
   const evalJs = async (expression) => {
@@ -238,7 +257,8 @@ async function removeDirRobust(dir) {
 }
 
 async function main() {
-  const { maps, distDir, outDir, night } = parseArgs(process.argv.slice(2));
+  const { maps, distDir, outDir, night, wave1, statesFile, quality, phases } = parseArgs(process.argv.slice(2));
+  const states = statesFile ? JSON.parse(fs.readFileSync(statesFile, "utf8")) : {};
   const chromePath = findChrome();
   const tmpBase = process.env.BB_THUMB_TMP || os.tmpdir();
   fs.mkdirSync(tmpBase, { recursive: true });
@@ -250,7 +270,10 @@ async function main() {
   let ws = null;
 
   try {
-    const chrome = await launchChrome(chromePath, userDataDir);
+    const singleProcess = wave1 && process.env.BB_THUMB_LOCAL_SINGLE_PROCESS === "1";
+    const chrome = await launchChrome(chromePath, userDataDir, {
+      hardware: process.env.BB_THUMB_HARDWARE === "1", noSandbox: singleProcess, singleProcess,
+    });
     proc = chrome.proc;
     const cdp = await connectCdp(chrome.debugPort);
     ws = cdp.ws;
@@ -259,24 +282,33 @@ async function main() {
     await cdp.send("Runtime.enable");
     await cdp.send("Network.enable");
     await cdp.send("Emulation.setDeviceMetricsOverride", {
-      width: WIDTH,
-      height: HEIGHT,
+      width: wave1 ? 768 : WIDTH,
+      height: wave1 ? 432 : HEIGHT,
       deviceScaleFactor: 1,
       mobile: false,
     });
 
-    await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    const page = wave1 && fs.existsSync(path.join(distDir, "map-review.html")) ? "map-review.html" : "";
+    if (quality && !page) throw new Error("Build with --mode map-review to capture a specific preset");
+    const qs = quality ? "?quality=" + quality : "";
+    await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/${page}${qs}` });
 
     // Wait for app globals AND main.ts boot completion (body.ready after await loadAssets + setShowcase)
     await cdp.evalJs(`new Promise((resolve, reject) => {
       const t0 = Date.now();
       const tick = () => {
         if (window.__gs && window.__MAPS && window.__getMissingMapModels && document.body.classList.contains("ready")) return resolve(true);
-        if (Date.now() - t0 > 30000) return reject(new Error("Timed out waiting for app ready"));
+        if (Date.now() - t0 > 30000) return reject(new Error("Timed out waiting for app ready: " +
+          JSON.stringify({ scene: !!window.__gs, maps: !!window.__MAPS, ready: document.body.className })));
         setTimeout(tick, 50);
       };
       tick();
-    })`);
+    })`).catch(error => {
+      for (const event of cdp.events.filter(e => e.method === "Runtime.exceptionThrown").slice(-5)) {
+        console.error(event.params.exceptionDetails.exception?.description ?? event.params.exceptionDetails.text);
+      }
+      throw error;
+    });
 
     // Hide all UI overlays, disable showcase stage, and instrument fetch to detect map model/sky completion
     await cdp.evalJs(`(() => {
@@ -284,7 +316,7 @@ async function main() {
         el.style.setProperty("display", "none", "important");
       });
       const gs = window.__gs;
-      gs.setShowcase(false);
+      if (!${Boolean(page)}) gs.setShowcase(false);
       gs.orbit = true;
       gs.setNight(${night});
 
@@ -305,8 +337,14 @@ async function main() {
         if (!def) throw new Error("Unknown map id: " + ${JSON.stringify(id)});
 
         const half = def.half;
-        window.__cam = { p: [half * 0.92, half * 0.92, half * 0.92], l: [0, 1.5, 0] };
+        window.__cam = ${wave1}
+          ? def.enclosed ? { p: [8, 11, 37], l: [0, 5.5, -4] } :
+              def.id === "cam_ranh_sub" ? { p: [13, 14, 36], l: [0, 0, -3] } :
+                def.id === "golden_bridge" ? { p: [11, 10, -36], l: [0, -1, 0] } :
+                { p: [half * 0.35, half * 0.85, half * 1.25], l: [0, 0, 0] }
+          : { p: [half * 0.92, half * 0.92, half * 0.92], l: [0, 1.5, 0] };
         gs.buildMap(def);
+        if (def.modes?.length && gs.showSellVaults) throw new Error("Tagged arena has legacy vault markers");
 
         // Wait until all in-flight fetches settle AND loadMapModels().then(...) populates sweepViews
         let idleStreak = 0;
@@ -325,11 +363,23 @@ async function main() {
         }
         gs.render(0.016);
 
-        return {
-          calls: gs.renderer.info.render.calls,
+        const frameCalls = gs.renderer.info.render.calls;
+        if (${wave1}) {
+          const shadows = gs.renderer.shadowMap.enabled;
+          gs.renderer.shadowMap.enabled = false;
+          gs.renderer.info.reset();
+          gs.renderer.render(gs.scene, gs.camera);
+          gs.renderer.shadowMap.enabled = shadows;
+        }
+        const calls = gs.renderer.info.render.calls;
+        const result = {
+          calls,
+          frameCalls,
           triangles: gs.renderer.info.render.triangles,
           missing: window.__getMissingMapModels(),
         };
+        if (${wave1}) gs.render(0.016);
+        return result;
       })()`);
 
       if (info.missing.length > 0) {
@@ -339,18 +389,51 @@ async function main() {
         throw new Error(`${id}: draw calls ${info.calls} exceeds budget ${MAX_DRAW_CALLS}`);
       }
 
-      const shot = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 88 });
+      const shot = await cdp.send("Page.captureScreenshot", wave1 ? { format: "png" } : { format: "jpeg", quality: 88 });
       const buf = Buffer.from(shot.data, "base64");
-      const outPath = path.join(outDir, `${id}.jpg`);
+      const outPath = path.join(outDir, id + (wave1 ? ".png" : ".jpg"));
       fs.writeFileSync(outPath, buf);
-      console.log(`✔ ${id}: ${(buf.length / 1024).toFixed(1)} KB, drawCalls=${info.calls}, tris=${info.triangles}, missing=0`);
+      console.log(`✔ ${id}: ${(buf.length / 1024).toFixed(1)} KB, drawCalls=${info.calls}, frameCalls=${info.frameCalls}, tris=${info.triangles}, missing=0`);
+      if (states[id]) {
+        const phaseDir = path.join(outDir, id);
+        fs.mkdirSync(phaseDir, { recursive: true });
+        for (const [phase, snapshots] of Object.entries(states[id])) {
+          if (phases && !phases.has(phase)) continue;
+          await cdp.evalJs(`(async () => {
+            const snapshots = ${JSON.stringify(snapshots)};
+            const gs = window.__gs;
+            gs.setArenaStates(snapshots);
+            const gate = snapshots.find(s => s.kind === "escape_gate");
+            if (gate) {
+              const visible = gs.arenaMarkers.get(gate.id)?.flatMap((mesh, i) => mesh.visible ? [i] : []);
+              if (!visible || visible.length !== Number(gate.open) || (gate.open && visible[0] !== gate.activeGateIdx)) {
+                throw new Error("Escape gate marker differs from the authoritative phase");
+              }
+            }
+            window.__gs.render(0.016);
+          })()`);
+          const phaseShot = await cdp.send("Page.captureScreenshot", { format: "png" });
+          fs.writeFileSync(path.join(phaseDir, phase + ".png"), Buffer.from(phaseShot.data, "base64"));
+        }
+        if (phases && !phases.has("colliders")) continue;
+        await cdp.evalJs(`(async () => {
+          window.__gs.setArenaStates([]);
+          window.__gs.showArenaColliders();
+          window.__gs.render(0.016);
+        })()`);
+        const colliderShot = await cdp.send("Page.captureScreenshot", { format: "png" });
+        fs.writeFileSync(path.join(phaseDir, "colliders.png"), Buffer.from(colliderShot.data, "base64"));
+      }
     }
   } finally {
     try { ws?.close(); } catch {}
     if (proc && !proc.killed) {
       proc.kill("SIGKILL");
     }
+    proc?.stdout?.destroy();
+    proc?.stderr?.destroy();
     server.close();
+    server.closeAllConnections();
     await removeDirRobust(userDataDir);
   }
 }

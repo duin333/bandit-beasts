@@ -58,7 +58,7 @@ import { initMarket, renderMarket, setMarketHistory, setMarketListings, setMarke
 import { renderFunAwards } from "./ui/screens/FunAwards";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, withMatchSweepers, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  activeEscapeGate, mapForMode, withMatchSweepers, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
   type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
@@ -948,7 +948,7 @@ net.on(async (m: S2C) => {
       lastCustomId = m.customMap ? m.mapId : "";
       const baseArena = mapForMode(MAPS[m.mapId], m.mode);
       const matchArena = m.sweeperSeed !== undefined ? withMatchSweepers(baseArena, m.sweeperSeed) : baseArena;
-      gs.buildMap(matchArena);
+      gs.buildMap(matchArena, m.gameMode);
       gs.setNight(!!m.night);
       pred.reset(); input.clearLocks();
       pred.mapId = m.mapId;
@@ -1095,7 +1095,7 @@ net.on(async (m: S2C) => {
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
       const title = isDraw ? "Hòa trận!" : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
       $("endTitle").innerHTML = medal(isDraw ? 2 : win ? 1 : 3, 84) + `<span>${esc(tr(title))}</span>`;
-      $("endBanks").innerHTML = rewardHtml + m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join("");
+      $("endBanks").innerHTML = rewardHtml + (gs.gameMode ? m.banks.map((score, i) => '<div class="team"><b>' + esc(tr(TEAM_NAMES[i % TEAM_NAMES.length])) + '</b><div>' + score + '</div></div>').join("") : m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join(""));
       renderFunAwards(m.awards);
       ($("endVerification") as HTMLDetailsElement).open = false;
       $("endSeed").replaceChildren();
@@ -1241,19 +1241,25 @@ function drawMinimap(s: NonNullable<typeof gs.latest>) {
   if (now - hudCache.mini < 90) return;
   hudCache.mini = now;
   const def = gs.mapDef, W = cv.width, k = W / (def.half * 2 + 4), c = (v: number) => W / 2 + v * k;
-  if (miniMap !== def.id + def.vaults.length || !miniBg) {
-    miniMap = def.id + def.vaults.length;
+  const miniKey = [def.id, def.vaults.length, gs.showSellVaults].join(':');
+  if (miniMap !== miniKey || !miniBg) {
+    miniMap = miniKey;
     miniBg = document.createElement("canvas"); miniBg.width = miniBg.height = W;
     const g = miniBg.getContext("2d")!;
     g.fillStyle = def.theme.water ?? "#bfe3ff"; g.globalAlpha = 0.55; g.fillRect(0, 0, W, W); g.globalAlpha = 1;
     const col = def.theme.colors as Record<string, string>;
-    for (const b of def.boxes) { if (b.hidden) continue; g.fillStyle = col[b.kind] ?? "#999"; g.globalAlpha = b.kind === "dock" || b.kind === "island" ? 0.8 : 1; g.fillRect(c(b.pos[0] - b.size[0] / 2), c(b.pos[2] - b.size[2] / 2), b.size[0] * k, b.size[2] * k); }
+    for (const b of def.boxes) { if (b.hidden && !b.terrain) continue; g.fillStyle = col[b.kind] ?? "#999"; g.globalAlpha = b.kind === "dock" || b.kind === "island" ? 0.8 : 1; g.fillRect(c(b.pos[0] - b.size[0] / 2), c(b.pos[2] - b.size[2] / 2), b.size[0] * k, b.size[2] * k); }
     g.globalAlpha = 1;
-    def.vaults.forEach((v, t) => { g.fillStyle = TEAM_COLORS[t]; g.fillRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); g.strokeStyle = "#000"; g.strokeRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); });
+    if (gs.showSellVaults) def.vaults.forEach((v, t) => { g.fillStyle = TEAM_COLORS[t]; g.fillRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); g.strokeStyle = "#000"; g.strokeRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); });
   }
   const g = cv.getContext("2d")!;
   g.clearRect(0, 0, W, W);
   g.drawImage(miniBg, 0, 0);
+  const gate = activeEscapeGate(def, s.mechanics ?? []);
+  if (gate) {
+    g.strokeStyle = "#62f7aa";
+    g.beginPath(); g.arc(c(gate.pos[0]), c(gate.pos[2]), Math.max(4, gate.radius * k), 0, Math.PI * 2); g.stroke();
+  }
   for (const t of s.treasures) {
     g.fillStyle = t.state === "incoming" ? "#ff3344" : "#ffd23f";
     g.beginPath(); g.moveTo(c(t.p[0]), c(t.p[2]) - 6); g.lineTo(c(t.p[0]) + 6, c(t.p[2])); g.lineTo(c(t.p[0]), c(t.p[2]) + 6); g.lineTo(c(t.p[0]) - 6, c(t.p[2])); g.fill();
@@ -1278,8 +1284,9 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
   const tg: Tgt[] = [];
   for (const t of s.treasures) if (t.state !== "thrown") tg.push({ id: t.id, p: t.p, color: t.state === "incoming" ? "#ff5a5f" : t.kind === "cursed" ? "#b05aff" : t.stolenFrom >= 0 ? "#4cd97b" : "#ffd23f" }); // quy ước màu T3: nguy hiểm đỏ cam, phần thưởng vàng, rương nguyền tím
   // C5: đang ôm rương → mũi tên chỉ về két của đội mình
-  const v = meSnap?.treasure ? gs.mapDef.vaults[meSnap.team] : undefined;
-  if (v) tg.push({ id: -1, p: [v[0], 0, v[2]], color: "#6fd3ff" });
+  const gate = activeEscapeGate(gs.mapDef, s.mechanics ?? []);
+  const destination = gs.showSellVaults && meSnap?.treasure ? gs.mapDef.vaults[meSnap.team] : gate?.pos;
+  if (destination && meSnap?.treasure) tg.push({ id: -1, p: destination, color: gate ? "#62f7aa" : "#6fd3ff" });
   for (const t of tg) {
     seen.add(t.id);
     const st = gs.project(t.p[0], t.p[1] + 1, t.p[2]);
@@ -1306,11 +1313,19 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
 function renderHud() {
   const s = gs.latest;
   if (!s) return;
-  const leftSec = duration > 0 ? Math.max(0, duration - s.time) : s.time;
+  const mode = s.modeState;
+  const leftSec = mode?.phaseLeft ?? (duration > 0 ? Math.max(0, duration - s.time) : s.time);
   const timerEl = $("timer");
-  timerEl.textContent = duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
+  timerEl.textContent = mode || duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
-  const scoresHtml = s.vaults.map((v) =>
+  const scoresHtml = mode ? mode.scores.map((score, i) => {
+    const team = i % TEAM_COLORS.length;
+    const label = mode.slots && mode.scores.length > TEAM_COLORS.length
+      ? s.players.find(p => p.id === mode.slots?.[i]?.id)?.name ?? TEAM_NAMES[team]
+      : tr(TEAM_NAMES[team]);
+    return '<div class="score" style="--c:' + TEAM_COLORS[team] + '"><b>' + esc(label) + '</b><span class="n">' + score +
+      (mode.target ? ' / ' + mode.target : '') + '</span></div>';
+  }).join("") : s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
       <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
       <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
@@ -1325,12 +1340,17 @@ function renderHud() {
     const carryHtml = me.dead ? `${icon("warn", 16)} Đang hồi sinh…`
       : me.bombT !== undefined ? `${icon("warn", 16)} <b>${me.bombT.toFixed(1)}s</b> · ${tr("Chạm hoặc đấm để chuyền bom")}`
       : me.dazed ? `${icon("warn", 16)} Choáng!`
+      : gs.gameMode === "heist_rush" ? icon("chest", 16) + " " + tr(mineT
+        ? activeEscapeGate(gs.mapDef, s.mechanics ?? []) ? "Mang rương tới bến đang mở" : "Chờ bến thoát mở"
+        : "Nhặt rương để đưa tới bến")
+      : gs.gameMode === "last_stand" || gs.gameMode === "chaos_lab" ? tr("Sống sót để thắng vòng")
+      : gs.gameMode === "team_score" ? tr("Đưa vật ghi điểm vào mục tiêu")
       : mineT ? (mineT.state === "selling" ? `${icon("coin", 16)} Đang bán… ${Math.round(mineT.sellProgress * 100)}% · giữ trong vòng bán` : mineT.sellProgress > 0 ? `${icon("coin", 16)} Đã bán ${Math.round(mineT.sellProgress * 100)}% · về vòng bán tiếp` : `${icon("chest", 16)} Mang về vòng bán · ${renderKeycap(keybinds.grab, 22)} chuyền`)
       : me.pw ? `${icon(me.pw.kind === "rocket" ? "target" : "power", 16)} <b>${tr(powerNames[me.pw.kind])} · ×${me.pw.ammo}</b>${me.pw.kind === "rocket" ? ` · ${tr("Ngắm xuống để bật lên")}` : ""}`
       : input.isTouch ? `${icon("chest", 16)} ${tr("Giành Kho Báu")}`
       : `${icon("chest", 16)} Giành Kho Báu · giữ ${renderKeycap(keybinds.interact, 22)} ở két địch để cướp`;
     if (carryHtml !== hudCache.carry) { hudCache.carry = carryHtml; carryEl.innerHTML = carryHtml; }
-    show("steal", me.stealing > 0);
+    show("steal", gs.showSellVaults && me.stealing > 0);
     (($("steal").querySelector("i")) as HTMLElement).style.width = `${me.stealing * 100}%`;
   } else {
     carryEl.dataset.state = "";
@@ -1338,7 +1358,7 @@ function renderHud() {
     hudCache.carry = "";
   }
   // thanh bán kho báu cho mọi người thấy → lao vào phá
-  const sell = s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0];
+  const sell = gs.showSellVaults ? s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0] : undefined;
   const sellHtml = sell ? `${tr("Đội")} ${tr(TEAM_NAMES[sell.sellTeam])} ${tr(sell.state === "selling" ? "đang bán" : "bán dở")} ${tr("Kho Báu")} · ${Math.round(sell.sellProgress * 100)}%<div class="bar"><i style="width:${sell.sellProgress * 100}%;background:${TEAM_COLORS[sell.sellTeam]}"></i></div>` : "";
   if (sellHtml !== hudCache.sell) { hudCache.sell = sellHtml; $("sellbar").innerHTML = sellHtml; show("sellbar", !!sell); }
   const fxList = [...activeEffects.values()];

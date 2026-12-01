@@ -1,7 +1,7 @@
 // Kho Báu thả dù (kế hoạch v2, mục 6): máy bay thả → giành → ôm về base → giữ E 10s để bán. Đội đầu tiên bán đủ 5 thắng.
 // Mọi trạng thái do server quyết; client chỉ vẽ theo snapshot.
 import {
-  OBJECTIVE, passive, TEAM_NAMES, buildDropGrid, chooseDrop, groundY, moveSpeed,
+  OBJECTIVE, passive, TEAM_NAMES, buildDropGrid, chooseDrop, moveSpeed,
   type DropCtx, type TreasureEvent, type TreasureKind, type TreasureSnap, type TreasureState,
 } from "@bb/shared";
 import type { Match, Player } from "./match.js";
@@ -36,6 +36,25 @@ export class TreasureSystem {
   telemetry = { drops: 0, cursed: 0, heavy: 0, sold: [0, 0, 0, 0], stolen: 0, firstPick: [0, 0, 0, 0], log: [] as unknown[] };
 
   constructor(private m: Match) {}
+
+  resetRound() {
+    this.list.length = 0;
+    this.recent.length = 0;
+    this.nextDropAt = this.m.time + OBJECTIVE.firstDropAt;
+    for (const player of this.m.players.values()) player.treasure = null;
+  }
+
+  extract(p: Player, gateOpen: boolean): boolean {
+    const loot = this.byCarrier(p);
+    const round = this.m.roundNumber;
+    if (!gateOpen || !loot || loot.carrier !== p.id || this.m.isDead(p) || round === undefined || loot.kind === "cursed") return false;
+    const points = loot.kind === "heavy" ? 40 : 10;
+    if (!this.m.onObjectiveEvent({ kind: "extract", id: String(loot.id), round, team: p.team, points })) return false;
+    this.list = this.list.filter(item => item !== loot);
+    p.treasure = null;
+    this.telemetry.sold[p.team]++;
+    return true;
+  }
 
   get airdrop() { return this.list.find((t) => t.stolenFrom < 0); }
   byCarrier(p: Player) { return p.treasure != null ? this.list.find((t) => t.id === p.treasure) : undefined; }
@@ -76,7 +95,8 @@ export class TreasureSystem {
     const c = this.choose();
     const pos = c?.pos ?? [0, 0.6, 0];
     // V4 §3.4: thẻ "Rương Nặng" → mọi kho thả dù đều nặng; không thì từ phút 4 có 10% là rương nguyền (tối đa 1 cái cùng lúc)
-    const kind: TreasureKind = m.mapStats.heavy ? "heavy"
+    const heavy = m.mapStats.heavy || (m.usesModeRules && m.gameMode === "heist_rush" && m.rand() < 0.25);
+    const kind: TreasureKind = heavy ? "heavy"
       : m.time >= OBJECTIVE.cursedFromSec && !this.list.some((x) => x.kind === "cursed") && m.rand() < OBJECTIVE.cursedChance ? "cursed" : "normal";
     const t: Treasure = {
       id: this.seq++, kind, state: "incoming", p: [pos[0], pos[1], pos[2]], vel: null, carrier: null, sellProgress: 0, sellTeam: -1, stolenFrom: -1,
@@ -131,7 +151,7 @@ export class TreasureSystem {
     t.p = [pos.x, pos.y + 1.2, pos.z];
     t.vel = [dx * OBJECTIVE.kickH, OBJECTIVE.kickV, dz * OBJECTIVE.kickH];
     t.state = "ground";
-    if (groundY(m.map, pos.x, pos.z) === null) { t.sellProgress = 0; t.sellTeam = -1; } // rơi ngoài sàn: không giữ % bán
+    if (m.treasureGround(pos.x, pos.z) === null) { t.sellProgress = 0; t.sellTeam = -1; } // rơi ngoài sàn: không giữ % bán
     this.ev({ k: "dropped", team: p.team, by: p.id, p: t.p });
     if (!p.bot) p.send({ t: "toast", msg: "💥 Bạn làm rơi Kho Báu!", kind: "warn" });
   }
@@ -217,7 +237,7 @@ export class TreasureSystem {
       if (!this.list.includes(t)) continue;
       switch (t.state) {
         case "incoming":
-          if (now >= t.landAt) { t.state = "ground"; t.groundSince = now; t.p[1] = (groundY(m.map, t.p[0], t.p[2]) ?? t.p[1]) + 0.4; }
+          if (now >= t.landAt) { t.state = "ground"; t.groundSince = now; t.p[1] = (m.treasureGround(t.p[0], t.p[2]) ?? t.p[1]) + 0.4; }
           break;
         case "thrown": this.updateThrown(t); break;
         case "ground": this.updateGround(t, dt); break;
@@ -232,14 +252,14 @@ export class TreasureSystem {
     if (t.vel) {
       t.vel[1] -= 20 * dt;
       t.p[0] += t.vel[0] * dt; t.p[1] += t.vel[1] * dt; t.p[2] += t.vel[2] * dt;
-      const g = groundY(m.map, t.p[0], t.p[2]);
+      const g = m.treasureGround(t.p[0], t.p[2], t.p[1] + 0.6);
       if (g !== null && t.p[1] <= g + 0.4 && t.vel[1] <= 0) { t.p[1] = g + 0.4; t.vel = null; t.groundSince = m.time; }
       else if (g === null) { t.vel[0] *= 0.99; t.vel[2] *= 0.99; }
       if (t.p[1] < -6) { this.relocate(t); return; }
       return;
     }
     // đứng trên mép → nếu mất sàn thì rơi
-    if (groundY(m.map, t.p[0], t.p[2]) === null) { t.vel = [0, 0, 0]; return; }
+    if (m.treasureGround(t.p[0], t.p[2]) === null) { t.vel = [0, 0, 0]; return; }
     if (m.time - t.groundSince > OBJECTIVE.groundTimeoutSec) { this.relocate(t); return; }
     // nhặt: người sống, không choáng, chưa ôm gì, gần nhất thắng
     let best: Player | null = null, bd = Infinity;
@@ -281,7 +301,7 @@ export class TreasureSystem {
       this.ev({ k: "picked", team: to.team, by: to.id, p: t.p });
     } else {
       t.state = "ground"; t.groundSince = m.time; t.vel = [0, 0, 0];
-      t.p[1] = Math.max(t.p[1], (groundY(m.map, t.p[0], t.p[2]) ?? 0) + 0.4);
+      t.p[1] = Math.max(t.p[1], (m.treasureGround(t.p[0], t.p[2]) ?? 0) + 0.4);
     }
   }
 
@@ -293,10 +313,11 @@ export class TreasureSystem {
     t.p = [pos.x, pos.y + 1.7 * p.colliderScale, pos.z];
     const [bx, , bz] = m.map.vaults[p.team];
     // phải đang đứng trên sàn (không bán khi đang rơi/lơ lửng ngoài rìa dù x,z nằm trong vòng bán)
-    const floor = groundY(m.map, pos.x, pos.z);
+    const floor = m.treasureGround(pos.x, pos.z);
     const onFloor = floor !== null && pos.y - floor < 4 && m.time - p.groundedAt < 0.3; // phải vừa chạm đất (không bán khi đang rơi / bay)
     const inRing = onFloor && (pos.x - bx) ** 2 + (pos.z - bz) ** 2 < (OBJECTIVE.sellRadius * 1) ** 2;
     const holding = !m.isDazed(p) && !p.grabbedBy; // tự bán khi đứng trong vòng base đội mình (không cần giữ E)
+    if (m.usesModeRules) return; // The escape gate owns extraction.
     const sec = this.sellSec(p) * (t.kind === "heavy" && !this.helped(p) ? OBJECTIVE.heavySellMul : 1);
     let selling = false;
     if (inRing && holding) {
