@@ -1,7 +1,28 @@
 // Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án), phát qua WebAudio.
+import { ProceduralSoundscape, type SoundscapeFrame, type MechanicAudioCue } from './soundscape';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
+let ambientGain: GainNode | null = null;
+let soundscape: ProceduralSoundscape | null = null;
+let soundscapeMap: string | null = null;
+
+export function stopSoundscape() {
+  soundscape?.dispose(); soundscape = null; soundscapeMap = null;
+}
+export function updateSoundscape(frame: SoundscapeFrame) {
+  if (!frame.inMatch) { stopSoundscape(); return; }
+  if (!ctx || !ambientGain || !musicGain) return;
+  if (soundscapeMap !== frame.mapId) stopSoundscape();
+  if (!soundscape) {
+    soundscape = new ProceduralSoundscape(ctx, ambientGain, musicGain);
+    soundscapeMap = frame.mapId;
+  }
+  soundscape.update(frame);
+}
+export function triggerMechanicAudio(cue: MechanicAudioCue) {
+  if (!document.hidden && ctx?.state === 'running') soundscape?.triggerMechanicCue(cue);
+}
 let muted = localStorage.getItem("bb.mute") === "1";
 let volumes = { master: 0.8, sfx: 0.9, music: 0.6 };
 const buffers = new Map<string, AudioBuffer>();
@@ -12,6 +33,7 @@ export function setVolumes(m: number, s: number, mu?: number) {
   volumes = { master: m, sfx: s, music: mu ?? volumes.music };
   if (master) master.gain.value = muted ? 0 : volumes.master;
   if (musicGain) musicGain.gain.value = volumes.music * 0.55;
+  if (ambientGain) ambientGain.gain.value = volumes.sfx;
 }
 
 function load(name: string): Promise<AudioBuffer | null> {
@@ -43,6 +65,7 @@ export function unlockAudio() {
   musicGain = ctx.createGain();
   musicGain.gain.value = volumes.music * 0.55;
   musicGain.connect(master);
+  ambientGain = ctx.createGain(); ambientGain.gain.value = volumes.sfx; ambientGain.connect(master);
   NAMES.forEach((n) => void load(n));
   if (wantMusic) startMusic();
 }
