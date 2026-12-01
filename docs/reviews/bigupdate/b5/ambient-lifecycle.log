@@ -1,0 +1,7 @@
+Wave2 actor cache/20 switches/late load cleanup: PASS {
+  cycles: 20,
+  cachedResources: 51,
+  disposed: 0,
+  actorCount: 9,
+  staleActors: 0
+}

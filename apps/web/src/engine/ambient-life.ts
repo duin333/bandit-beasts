@@ -51,7 +51,16 @@ function loadGlb(asset: string): Promise<THREE.Group | null> {
   const p = new Promise<THREE.Group | null>((resolve) => {
     loader.load(
       `/assets/polyfork/${asset}.glb`,
-      (gltf) => resolve(gltf.scene),
+      (gltf) => {
+        // Clones share these resources; the cache owns their lifetime.
+        gltf.scene.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.geometry.userData.shared = true;
+          for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.userData.shared = true;
+        });
+        resolve(gltf.scene);
+      },
       undefined,
       () => resolve(null),
     );
@@ -168,13 +177,22 @@ function findRig(root: THREE.Object3D): RigBones | undefined {
 
 export class AmbientLifeSystem {
   readonly group = new THREE.Group();
+  ready: Promise<void> = Promise.resolve();
+  missingAssets: string[] = [];
   private actors: LiveActor[] = [];
   private epoch = 0;
 
   clear() {
     this.epoch++;
-    for (const a of this.actors) this.group.remove(a.root);
+    const skeletons = new Set<THREE.Skeleton>();
+    for (const a of this.actors) {
+      a.model.traverse((object) => { const mesh = object as THREE.SkinnedMesh; if (mesh.isSkinnedMesh) skeletons.add(mesh.skeleton); });
+      this.group.remove(a.root);
+    }
+    for (const skeleton of skeletons) skeleton.dispose();
     this.actors = [];
+    this.missingAssets = [];
+    this.ready = Promise.resolve();
   }
 
   loadForMap(mapId: string) {
@@ -183,8 +201,9 @@ export class AmbientLifeSystem {
     if (!specs || !specs.length) return;
     const myEpoch = this.epoch;
     const uniqueAssets = [...new Set(specs.map((s) => s.asset))];
-    void Promise.all(uniqueAssets.map((a) => loadGlb(a).then((scene) => [a, scene] as const))).then((entries) => {
+    this.ready = Promise.all(uniqueAssets.map((a) => loadGlb(a).then((scene) => [a, scene] as const))).then((entries) => {
       if (myEpoch !== this.epoch) return;
+      this.missingAssets = entries.filter(([, scene]) => !scene).map(([asset]) => asset);
       const map = new Map<string, THREE.Group | null>(entries);
       for (const spec of specs) {
         const src = map.get(spec.asset);

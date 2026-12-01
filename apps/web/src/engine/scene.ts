@@ -332,6 +332,8 @@ export class GameScene {
 
   /** Dựng (lại) bản đồ theo MapDef: dùng chung data với server */
   gameMode?: GameModeId;
+  get ambientAssetsReady() { return this.ambientLife.ready; }
+  get missingAmbientAssets() { return this.ambientLife.missingAssets; }
   get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
 
   buildMap(def: MapDef, gameMode?: GameModeId) {
