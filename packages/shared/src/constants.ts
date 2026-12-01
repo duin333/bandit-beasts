@@ -20,6 +20,7 @@ export const PHYS = {
   dazeThreshold: 900, // tổng lực đấm trong 2s
   dazeTime: 4.0,
   dazeRecover: 0.8,
+  sweeperDaze: 4.5, // choáng khi bị xe/tàu cán trúng
   diveImpulseMul: 1.0,
   diveCooldown: 1.2,
   grabRange: 1.6,
@@ -101,7 +102,7 @@ export const OBJECTIVE = {
   // Rương đặc biệt (V4 §3.4)
   cursedFromSec: 240, // rương nguyền chỉ thả từ phút 4
   cursedChance: 0.1,
-  cursedStunSec: 1.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
+  cursedStunSec: 3.5, // bán xong nổ choáng quanh két, KHÔNG tính điểm
   cursedBlastRadius: 7,
   cursedHintRadius: 3, // client hiện ánh tím khi lại gần trong bán kính này
   heavySpeedMul: 0.8, // rương nặng: chậm thêm 20% nếu không có đồng đội cùng khiêng

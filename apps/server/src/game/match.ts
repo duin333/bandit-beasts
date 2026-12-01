@@ -27,7 +27,7 @@ import { dropWinCrate, getInventory, lootOwnerKey } from "../storage/lootstore.j
 import { verifyPaidVote } from "../chain/solana.js";
 import { chain } from "../chain/chain.js";
 import { mintBadge, nftEnabled } from "../chain/nft.js";
-import { rayVsExpandedAABB } from "./swept-sphere.js";
+import { rayVsExpandedAABBHit, type SweptHit } from "./swept-sphere.js";
 import { ChaosGameplay } from "./chaos-gameplay.js";
 
 import { v0y, EMPTY_INPUT, HH, R, dist2, RESUME_GRACE_MS, type Vec3, type Stats, type Player, type Decoy, type HazardState, type Coin } from "./match-types.js";
@@ -815,8 +815,8 @@ export class Match {
     if (Math.floor(this.time * 60) % 120 === 0) this.broadcast({ t: "levers", mask: this.leverMask }); // gửi lại định kỳ cho người mới vào
   }
 
-  projectileWallTime(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean) {
-    let first = Infinity;
+  projectileWallHit(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean): SweptHit | null {
+    let best: SweptHit | null = null;
     for (const { collider, half, center, moves } of this.projectileBoxes) {
       if (!collider.isEnabled()) continue;
       const from = center ?? collider.translation();
@@ -824,10 +824,14 @@ export class Match {
       const relative = next
         ? { x: delta.x + from.x - next.x, y: delta.y + from.y - next.y, z: delta.z + from.z - next.z }
         : delta;
-      const t = rayVsExpandedAABB(origin, relative, from, half, radius);
-      if (t !== null) first = Math.min(first, t);
+      const hit = rayVsExpandedAABBHit(origin, relative, from, half, radius);
+      if (hit && (!best || hit.t < best.t)) best = hit;
     }
-    return first;
+    return best;
+  }
+
+  projectileWallTime(origin: Vec3, delta: Vec3, radius: number, includeMotion: boolean) {
+    return this.projectileWallHit(origin, delta, radius, includeMotion)?.t ?? Infinity;
   }
 
   /** Súng xốp: nhặt, bắn (chuột trái), đạn bay có trọng lực nhẹ; trúng đầu → choáng 0.5s + rơi kho, trúng thân → đẩy lùi */
@@ -930,7 +934,7 @@ export class Match {
         p.body.setLinvel({ x: v.x + dx * 11, y: Math.max(v.y, 0) + 5, z: v.z + dz * 11 }, true);
         this.emit("hit", t, p.id, 600);
         this.sweepHitAt.set(p.id, this.time + 1.5);
-        this.daze(p, undefined, 1.2);
+        this.daze(p, undefined, PHYS.sweeperDaze);
         break;
       }
     }

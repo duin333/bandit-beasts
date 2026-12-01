@@ -3,8 +3,8 @@ import type { MapDef, V3 } from "./mapkit";
 import type { PowerPadDef, PowerWeaponKind } from "./protocol";
 
 export const POWER_WEAPONS = {
-  rocket: { ammo: 1, speed: 22, life: 2.5, radius: 4.5, impulse: 16, up: 7.5, daze: 1.6 },
-  hot_potato: { ammo: 1, speed: 18, fuse: 2.8, passCd: 0.45, radius: 4.5, impulse: 16, up: 7.5, daze: 1.8 },
+  rocket: { ammo: 1, speed: 22, life: 2.5, radius: 4.5, impulse: 16, up: 7.5, daze: 4.2 },
+  hot_potato: { ammo: 1, speed: 18, fuse: 2.8, passCd: 0.45, radius: 4.5, impulse: 16, up: 7.5, daze: 4.5 },
   blower: { ammo: 3, range: 6.5, coneCos: Math.cos(Math.PI / 9), impulse: 15, up: 4.5 },
 } as const;
 export const POWER_PAD_RADIUS = 1.3;
