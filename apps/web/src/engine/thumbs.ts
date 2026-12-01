@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId, type SkinId } from "@bb/shared";
 import { makeAnimal } from "./scene";
 import { disposeAnimalView } from './scene-kit';
+import { staticPreview } from './preview-manifest';
 
 const SIZE = 256;
 let rr: THREE.WebGLRenderer | null = null;
@@ -58,7 +59,7 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
   animalCache.set(key, frames);
   return frames;
 }
-export const animalThumb = (id: AnimalId, team = 0) => animalFrames(id, team, 1)[0];
+export const animalThumb = (id: AnimalId, team = 0) => staticPreview('beast', id) ?? animalFrames(id, team, 1)[0];
 
 const skinCache = new Map<string, string>();
 const skinQueue: Array<{ animal: AnimalId; skin: SkinId; img: HTMLImageElement }> = [];
@@ -66,6 +67,7 @@ let skinRaf = 0;
 
 /** Render ảnh preview 3D thật của thú đang mặc đúng skin (shader + họa tiết thật), cache theo animal:skin */
 export function skinThumb(animal: AnimalId, skin: SkinId): string {
+  const image = staticPreview('beast', animal, skin); if (image) return image;
   const key = `${animal}:${skin}`;
   const hit = skinCache.get(key);
   if (hit) return hit;
@@ -89,11 +91,14 @@ export function skinThumb(animal: AnimalId, skin: SkinId): string {
 }
 
 export function getCachedSkinThumb(animal: AnimalId, skin: SkinId): string | undefined {
-  return skinCache.get(`${animal}:${skin}`);
+  return staticPreview('beast', animal, skin) ?? skinCache.get(`${animal}:${skin}`);
 }
 
 /** Nạp lười từng đợt 4 skin/frame để mở tab Skin mượt tức thì không khựng UI */
 export function queueSkinThumb(animal: AnimalId, skin: SkinId, img: HTMLImageElement) {
+  img.onerror = () => { img.onerror = null; img.src = '/icon.svg'; img.classList.add('ready'); };
+  const image = staticPreview('beast', animal, skin);
+  if (image) { img.src = image; img.classList.add('ready'); return; }
   const hit = skinCache.get(`${animal}:${skin}`);
   if (hit) { img.src = hit; img.classList.add("ready"); return; }
   skinQueue.push({ animal, skin, img });
@@ -130,6 +135,7 @@ const STATIC_MAP_THUMBS = new Set<string>([
 const mapCache = new Map<string, string>();
 /** Ảnh nhìn chéo từ trên xuống của map, ưu tiên ảnh tĩnh Polyfork nếu có, ngược lại vẽ từ MapDef */
 export function mapThumb(id: MapId, mode: ModeId = "duo"): string {
+  const image = staticPreview('map', id); if (image) return image;
   if (!String(id).startsWith("custom_") && STATIC_MAP_THUMBS.has(id)) {
     return `/assets/map-thumbs/${id}.jpg`;
   }

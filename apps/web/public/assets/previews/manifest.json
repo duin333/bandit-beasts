@@ -1,0 +1,7493 @@
+[
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "1b49a6cd1135598a598a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-aurora-high-1b49a6cd1135598a598a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "4898a4113d37b90b8277"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-autumn-high-4898a4113d37b90b8277.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "a6cd9d84651e9cfc79d8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-bronze-high-a6cd9d84651e9cfc79d8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "5c193b893c6e6eec42fc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-candy-high-5c193b893c6e6eec42fc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "45a4255951d64a124eea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-coral-high-45a4255951d64a124eea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "75af61383cb36b3f8ee2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-cyber-high-75af61383cb36b3f8ee2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "44049963e350b5b2cbac"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-default-high-44049963e350b5b2cbac.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "36d2b45b7bd0bc8d06ca"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-emerald-high-36d2b45b7bd0bc8d06ca.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "ba706b9b35098b33610b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-galaxy-high-ba706b9b35098b33610b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "b6967b8edffad4b7458d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-ghost-high-b6967b8edffad4b7458d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "9b0f02b9a0f795d5593c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-gold-high-9b0f02b9a0f795d5593c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "8ae347f98dad6fb08f81"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-honey-high-8ae347f98dad6fb08f81.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "14176f38bc2c3c90db11"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-ice-high-14176f38bc2c3c90db11.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "045f1980072e03fb4952"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-jungle-high-045f1980072e03fb4952.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "992e991ea2d855b0ff2d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-lava-high-992e991ea2d855b0ff2d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "3fa3bbc4c504319c1e85"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-lavender-high-3fa3bbc4c504319c1e85.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "3532b5f7cd8974a53876"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-mint-high-3532b5f7cd8974a53876.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "53b06b3e31efa879b16d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-neon-high-53b06b3e31efa879b16d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "2e34ea146f068d32438f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-ocean-high-2e34ea146f068d32438f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "cbbd90a93a83d6a55474"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-platinum-high-cbbd90a93a83d6a55474.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "01d801cdf2b1fd2dcb5f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-ruby-high-01d801cdf2b1fd2dcb5f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "22bbf6f28489ef00e4c1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-sakura-high-22bbf6f28489ef00e4c1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "73757b3b4b4f461154fc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-shadow-high-73757b3b4b4f461154fc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "3c7480afe7a06e210333"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-silver-high-3c7480afe7a06e210333.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bear",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "9d4d8f665d32b9f7470e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bear-sunset-high-9d4d8f665d32b9f7470e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "b3b032d88971c3e80d6e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-aurora-high-b3b032d88971c3e80d6e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "bc5fb547a89974e09343"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-autumn-high-bc5fb547a89974e09343.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "964781f14d7c29b06877"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-bronze-high-964781f14d7c29b06877.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "048c3ca4ef26f33f1dcb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-candy-high-048c3ca4ef26f33f1dcb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "ba80792824748cfeac14"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-coral-high-ba80792824748cfeac14.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "815fb474d532d92b9bef"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-cyber-high-815fb474d532d92b9bef.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "a203affdd5c576fa1eb5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-default-high-a203affdd5c576fa1eb5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "b9fa1e46545e45592bc6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-emerald-high-b9fa1e46545e45592bc6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "e959e689794f589c4148"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-galaxy-high-e959e689794f589c4148.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "2819d09420497a460b6a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-ghost-high-2819d09420497a460b6a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "777a9f2fb44bd36e9eaf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-gold-high-777a9f2fb44bd36e9eaf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "6a23228fb54da2f2090e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-honey-high-6a23228fb54da2f2090e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "de67225e8a342339ae73"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-ice-high-de67225e8a342339ae73.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "4adb1258dad0db9fdc6e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-jungle-high-4adb1258dad0db9fdc6e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "8ea0e710b8eba318f75d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-lava-high-8ea0e710b8eba318f75d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "6410c2c4f9e0ea888b44"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-lavender-high-6410c2c4f9e0ea888b44.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "a2b1101b21babc1fe86e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-mint-high-a2b1101b21babc1fe86e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "c4fea0921e9bb7c120b7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-neon-high-c4fea0921e9bb7c120b7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "a1bd2edc9b0819e05772"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-ocean-high-a1bd2edc9b0819e05772.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "9a5828ce52d4022a4552"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-platinum-high-9a5828ce52d4022a4552.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "ff24200cdcc6aeff303b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-ruby-high-ff24200cdcc6aeff303b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "18b37c54db95bb8d6782"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-sakura-high-18b37c54db95bb8d6782.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "a1b4fe11ede1a0106670"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-shadow-high-a1b4fe11ede1a0106670.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "08b83e949782f32f40d5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-silver-high-08b83e949782f32f40d5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bull",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "898914bd79218b711c5c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bull-sunset-high-898914bd79218b711c5c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "553adf8ef85f7303b676"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-aurora-high-553adf8ef85f7303b676.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "d1d23e355d87ac73f14a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-autumn-high-d1d23e355d87ac73f14a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "7888a8457ea175124526"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-bronze-high-7888a8457ea175124526.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "66ebc67765763b9af965"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-candy-high-66ebc67765763b9af965.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "95e24411be38fe37c1f7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-coral-high-95e24411be38fe37c1f7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "f3b789fb18488f47eca4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-cyber-high-f3b789fb18488f47eca4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "fd911927c30e0012d013"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-default-high-fd911927c30e0012d013.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "0e242adb3c438360af9e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-emerald-high-0e242adb3c438360af9e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "10d038c7cd92b9ccecc8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-galaxy-high-10d038c7cd92b9ccecc8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "70b7b4b15634c50cee3f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-ghost-high-70b7b4b15634c50cee3f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "6e3253830f971069df74"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-gold-high-6e3253830f971069df74.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "7eca09d02dae5a225847"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-honey-high-7eca09d02dae5a225847.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "13bd37f7be43a162360c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-ice-high-13bd37f7be43a162360c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "2f41afa66ca513e1bd7a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-jungle-high-2f41afa66ca513e1bd7a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "5b67d3ad5c19d71f7fcf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-lava-high-5b67d3ad5c19d71f7fcf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "50919fa0b50a170586d6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-lavender-high-50919fa0b50a170586d6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "8536a3382a8877417a7a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-mint-high-8536a3382a8877417a7a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "4ca25e6922f2e0b5c92a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-neon-high-4ca25e6922f2e0b5c92a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "6f3a8eac720bacf41cec"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-ocean-high-6f3a8eac720bacf41cec.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "822e992b940273854ea8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-platinum-high-822e992b940273854ea8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "d1909f2812e2f05d4b3b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-ruby-high-d1909f2812e2f05d4b3b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "d2a8da816c5cc69b7f39"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-sakura-high-d2a8da816c5cc69b7f39.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "2f674e929fb370b8aa07"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-shadow-high-2f674e929fb370b8aa07.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "b439d3d1d20d9b207f0c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-silver-high-b439d3d1d20d9b207f0c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "bulldog",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "2591a3ab14159d4dec9d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-bulldog-sunset-high-2591a3ab14159d4dec9d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "06f389b871df2305212e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-aurora-high-06f389b871df2305212e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "759f8a33d6f9c426e8c2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-autumn-high-759f8a33d6f9c426e8c2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "bca159318ea350262ae0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-bronze-high-bca159318ea350262ae0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "3c997703d982dfd087e2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-candy-high-3c997703d982dfd087e2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "eee98f9cb4d667e05256"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-coral-high-eee98f9cb4d667e05256.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "593ad7a4d66c6648a825"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-cyber-high-593ad7a4d66c6648a825.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "b35a52feed7b53091cb7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-default-high-b35a52feed7b53091cb7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "02ad35dfdfabb114b30a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-emerald-high-02ad35dfdfabb114b30a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "c54d92769bd5475e9e8c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-galaxy-high-c54d92769bd5475e9e8c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "c13bbfe45d4fefb749d5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-ghost-high-c13bbfe45d4fefb749d5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "d0c16f88731d9bfc63cb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-gold-high-d0c16f88731d9bfc63cb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "0bf622e7f98ab01acaa2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-honey-high-0bf622e7f98ab01acaa2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "91bfed8668c323a23733"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-ice-high-91bfed8668c323a23733.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "a6fb6bf1123355806926"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-jungle-high-a6fb6bf1123355806926.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "0a848355e2f332833931"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-lava-high-0a848355e2f332833931.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "623b897bb4fb3ec025e3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-lavender-high-623b897bb4fb3ec025e3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "b4a47554b44448a03e3f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-mint-high-b4a47554b44448a03e3f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "99fbbb020bd8d9316d5b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-neon-high-99fbbb020bd8d9316d5b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "1f765ae9fb39cde5067c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-ocean-high-1f765ae9fb39cde5067c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "78df566a2cbe731acf1c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-platinum-high-78df566a2cbe731acf1c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "48bc991f72fae5a22bc7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-ruby-high-48bc991f72fae5a22bc7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "4f8c4f651095202b315d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-sakura-high-4f8c4f651095202b315d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "557a7a6f0eed5cde7e18"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-shadow-high-557a7a6f0eed5cde7e18.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "57c042354f2a6a2c34df"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-silver-high-57c042354f2a6a2c34df.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cat",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "91bd6a2c4d7a46f35a18"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cat-sunset-high-91bd6a2c4d7a46f35a18.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "ef153b80cc46888452e0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-aurora-high-ef153b80cc46888452e0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "ee8898eebe4f10262d55"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-autumn-high-ee8898eebe4f10262d55.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "179b861f4b2e9b417b4e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-bronze-high-179b861f4b2e9b417b4e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "c57c083a957b91e14f06"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-candy-high-c57c083a957b91e14f06.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "9b0f51b817df0628f163"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-coral-high-9b0f51b817df0628f163.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "56aa90a9ea78f1739d5f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-cyber-high-56aa90a9ea78f1739d5f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "baea558104b5f36b4f59"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-default-high-baea558104b5f36b4f59.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "91e6f33b00ecdf60787d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-emerald-high-91e6f33b00ecdf60787d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "ef58acc83eaefa767443"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-galaxy-high-ef58acc83eaefa767443.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "077dd1eed29d104a2195"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-ghost-high-077dd1eed29d104a2195.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "97f98455b6cc3b7e5295"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-gold-high-97f98455b6cc3b7e5295.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "d177cb671ba874e1e11c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-honey-high-d177cb671ba874e1e11c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "81a7f9c88a7a8021a8a8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-ice-high-81a7f9c88a7a8021a8a8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "c19710f0b3ad9752649f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-jungle-high-c19710f0b3ad9752649f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "7de19e412654957a31a1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-lava-high-7de19e412654957a31a1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "7cbff602ef6dc6e11444"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-lavender-high-7cbff602ef6dc6e11444.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "70cbfbb5f9d10a77ff40"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-mint-high-70cbfbb5f9d10a77ff40.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "2f1e35d1ca19bc399250"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-neon-high-2f1e35d1ca19bc399250.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "7b4dd3de176487166a62"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-ocean-high-7b4dd3de176487166a62.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "4229086dec75b110e7b1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-platinum-high-4229086dec75b110e7b1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "e1c73cce527bc0d416f2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-ruby-high-e1c73cce527bc0d416f2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "f8ef06b19c0a83ea8135"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-sakura-high-f8ef06b19c0a83ea8135.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "9c5ee6868ad4a1258e5d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-shadow-high-9c5ee6868ad4a1258e5d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "1788a92e0298d947caaf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-silver-high-1788a92e0298d947caaf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "cow",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "92e904618b6551f4d807"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-cow-sunset-high-92e904618b6551f4d807.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "857ac0b85205c14d19f3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-aurora-high-857ac0b85205c14d19f3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "f21fa69dc2e37cf07ba1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-autumn-high-f21fa69dc2e37cf07ba1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "e56a27cb4fd48326217a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-bronze-high-e56a27cb4fd48326217a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "e9fa0a30b244513f8bde"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-candy-high-e9fa0a30b244513f8bde.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "87ec988885d12aa8abc7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-coral-high-87ec988885d12aa8abc7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "e6b0c8713169a7f5264b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-cyber-high-e6b0c8713169a7f5264b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "feebf4e97b3664368e90"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-default-high-feebf4e97b3664368e90.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "eb68e8bc7095a4f77931"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-emerald-high-eb68e8bc7095a4f77931.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "2a49f2b7fcd339215295"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-galaxy-high-2a49f2b7fcd339215295.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "87a306503c231251c95f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-ghost-high-87a306503c231251c95f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "e7001c54ab11be0da5e4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-gold-high-e7001c54ab11be0da5e4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "9de7e38024e6c84eec3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-honey-high-9de7e38024e6c84eec3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "60c29dae1d20465050dc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-ice-high-60c29dae1d20465050dc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "72809ea43864dd63f606"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-jungle-high-72809ea43864dd63f606.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "c0b134e93b1b7cb99d84"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-lava-high-c0b134e93b1b7cb99d84.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "d436cc10c68e06351f66"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-lavender-high-d436cc10c68e06351f66.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "4101c3de2541ebf1053b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-mint-high-4101c3de2541ebf1053b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "7ff080f1a04bd9745192"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-neon-high-7ff080f1a04bd9745192.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "79d6f2d8fc22df403fa8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-ocean-high-79d6f2d8fc22df403fa8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "5557ffb6d8a9b84a46f8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-platinum-high-5557ffb6d8a9b84a46f8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "dd63dce80e1130226032"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-ruby-high-dd63dce80e1130226032.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "35be7e15db665f808b5c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-sakura-high-35be7e15db665f808b5c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "7638f3a8fa5be08354cb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-shadow-high-7638f3a8fa5be08354cb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "0437097992ff18a8af03"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-silver-high-0437097992ff18a8af03.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "deer",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "7b812af321e032d1d35c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-deer-sunset-high-7b812af321e032d1d35c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "666972d94e1cf3132a33"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-aurora-high-666972d94e1cf3132a33.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "2fe69f0c54e2f8c11396"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-autumn-high-2fe69f0c54e2f8c11396.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "0be5afb706fa8d8a0c1b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-bronze-high-0be5afb706fa8d8a0c1b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "7be8870c378fa58920a5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-candy-high-7be8870c378fa58920a5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "2c84cb6a88a4b35d808f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-coral-high-2c84cb6a88a4b35d808f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "828ecfe2242b3c5e3272"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-cyber-high-828ecfe2242b3c5e3272.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "955ea21a13e8c4070957"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-default-high-955ea21a13e8c4070957.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "a3e554500a0eab18322a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-emerald-high-a3e554500a0eab18322a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "a421d5223707b2d44c6c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-galaxy-high-a421d5223707b2d44c6c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "a5a3406f54601beac641"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-ghost-high-a5a3406f54601beac641.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "e7e24d5a06d12b71714d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-gold-high-e7e24d5a06d12b71714d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "1760c2c29ec109b04e46"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-honey-high-1760c2c29ec109b04e46.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "b262d55a3c05c4d533ed"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-ice-high-b262d55a3c05c4d533ed.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "94beaad38814696f6eea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-jungle-high-94beaad38814696f6eea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "df846e21418254ccde40"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-lava-high-df846e21418254ccde40.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "909f59eb3e0efcf8b0bc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-lavender-high-909f59eb3e0efcf8b0bc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "1834e2fd829920930ae8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-mint-high-1834e2fd829920930ae8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "3f13241bec39e45fac6c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-neon-high-3f13241bec39e45fac6c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "22564fe3103454763a88"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-ocean-high-22564fe3103454763a88.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "885650ff7d77234aeeab"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-platinum-high-885650ff7d77234aeeab.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "e05896f9a57771e0eaba"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-ruby-high-e05896f9a57771e0eaba.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "ec92dd90883a1a7b1b82"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-sakura-high-ec92dd90883a1a7b1b82.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "17ff0c954453e55e22c3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-shadow-high-17ff0c954453e55e22c3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "25b1a619180559365fdd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-silver-high-25b1a619180559365fdd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "dog",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "7b9fcf29ef8508d97441"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-dog-sunset-high-7b9fcf29ef8508d97441.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "0451e39f523750581244"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-aurora-high-0451e39f523750581244.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "150b35dd43eda4d716c2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-autumn-high-150b35dd43eda4d716c2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "692a30510a3679fa7847"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-bronze-high-692a30510a3679fa7847.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "fd2e098b7b524df19120"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-candy-high-fd2e098b7b524df19120.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "313b8854e6c56721ab62"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-coral-high-313b8854e6c56721ab62.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "bba6aaebe603f263d54c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-cyber-high-bba6aaebe603f263d54c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "451b16e2f2eb38e8d83c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-default-high-451b16e2f2eb38e8d83c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "53e7ddd120384360b2e1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-emerald-high-53e7ddd120384360b2e1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "857ed01fae070e298721"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-galaxy-high-857ed01fae070e298721.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "990caa86eb9a01f01105"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-ghost-high-990caa86eb9a01f01105.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "e7656b790aa8a4852a93"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-gold-high-e7656b790aa8a4852a93.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "0fe572a7ef42771b2a06"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-honey-high-0fe572a7ef42771b2a06.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "bb5888626e6aaf75a9c5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-ice-high-bb5888626e6aaf75a9c5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "3017ce76bba7def66365"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-jungle-high-3017ce76bba7def66365.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "c45711aa3fc315d41861"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-lava-high-c45711aa3fc315d41861.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "3f53a908b8d4f07bf83b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-lavender-high-3f53a908b8d4f07bf83b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "8b77006eefd2db94bc9a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-mint-high-8b77006eefd2db94bc9a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "48a04c0f846ff480a0f5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-neon-high-48a04c0f846ff480a0f5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "2ee566df9b20fcaaa89d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-ocean-high-2ee566df9b20fcaaa89d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "c469157c06d66d6c8f50"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-platinum-high-c469157c06d66d6c8f50.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "e295463686d2635d527c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-ruby-high-e295463686d2635d527c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "581a56ba5d942910241b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-sakura-high-581a56ba5d942910241b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "5ea8c5e2bea55760f776"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-shadow-high-5ea8c5e2bea55760f776.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "ca0b0661cabde9867c24"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-silver-high-ca0b0661cabde9867c24.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "donkey",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "f94097409a09dd7b9fb5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-donkey-sunset-high-f94097409a09dd7b9fb5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "76e961667e0939ad457b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-aurora-high-76e961667e0939ad457b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "54278858d3f0cb8b7901"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-autumn-high-54278858d3f0cb8b7901.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "e98e8e2f83bfd159d0b9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-bronze-high-e98e8e2f83bfd159d0b9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "3fdbd90c00776da9832b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-candy-high-3fdbd90c00776da9832b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "4bf72c794168b21e13a7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-coral-high-4bf72c794168b21e13a7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "2b216772f4fb5aa84f10"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-cyber-high-2b216772f4fb5aa84f10.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "45696da832c31f2898fa"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-default-high-45696da832c31f2898fa.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "4322b2527cd699ff4f22"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-emerald-high-4322b2527cd699ff4f22.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "4009a1aa7aa7e3623c0f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-galaxy-high-4009a1aa7aa7e3623c0f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "150a4c95ee8a96bb9af4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-ghost-high-150a4c95ee8a96bb9af4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "e883b5201a0fd0f29e13"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-gold-high-e883b5201a0fd0f29e13.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "08a022cb285f0f61557d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-honey-high-08a022cb285f0f61557d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "fe4725cb5de862bf684b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-ice-high-fe4725cb5de862bf684b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "ad1e376967ccf10702c2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-jungle-high-ad1e376967ccf10702c2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "82d1b6739d1a54e6c750"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-lava-high-82d1b6739d1a54e6c750.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "b215903ca7e209632a96"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-lavender-high-b215903ca7e209632a96.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "413558b424e2ec7fa901"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-mint-high-413558b424e2ec7fa901.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "9249cbf5c6d74da88317"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-neon-high-9249cbf5c6d74da88317.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "b00cb880685b97a4f547"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-ocean-high-b00cb880685b97a4f547.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "c42ce200cc0e9769dbd2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-platinum-high-c42ce200cc0e9769dbd2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "7f53f7bb394d373897f4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-ruby-high-7f53f7bb394d373897f4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "1d282659bead6a84bd4c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-sakura-high-1d282659bead6a84bd4c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "4aaf13922eebe9d29ed0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-shadow-high-4aaf13922eebe9d29ed0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "b27319dda310ee7bf31c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-silver-high-b27319dda310ee7bf31c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "elephant",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "a45a381a3c8e130d992e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-elephant-sunset-high-a45a381a3c8e130d992e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "d8d6036a996acda2065d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-aurora-high-d8d6036a996acda2065d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "673a55b1afafc7ed6ad1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-autumn-high-673a55b1afafc7ed6ad1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "68b26bd9763e7a5487c5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-bronze-high-68b26bd9763e7a5487c5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "e9ed54ab17fa37cc7fdd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-candy-high-e9ed54ab17fa37cc7fdd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "1f4bd5194035e8821437"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-coral-high-1f4bd5194035e8821437.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "a59c34e425ff54942e35"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-cyber-high-a59c34e425ff54942e35.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "f2af01482c43a4e214dc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-default-high-f2af01482c43a4e214dc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "528b4cac97cce55af295"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-emerald-high-528b4cac97cce55af295.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "6a65822d9e0d8abbbc8e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-galaxy-high-6a65822d9e0d8abbbc8e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "69b1c41a78d5d570b971"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-ghost-high-69b1c41a78d5d570b971.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "a870303f5c8318e2b0ef"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-gold-high-a870303f5c8318e2b0ef.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "b10b6722cc2f2318f7ec"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-honey-high-b10b6722cc2f2318f7ec.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "64ba65fea9b0f15576fb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-ice-high-64ba65fea9b0f15576fb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "7bb9f09248055bd9bdd2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-jungle-high-7bb9f09248055bd9bdd2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "43227539f84400475464"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-lava-high-43227539f84400475464.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "421e8c55006371d67391"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-lavender-high-421e8c55006371d67391.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "b1794900a72b4858d52f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-mint-high-b1794900a72b4858d52f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "8cce8f41eab8901309bb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-neon-high-8cce8f41eab8901309bb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "c54a24dbbbe430e56a6d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-ocean-high-c54a24dbbbe430e56a6d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "442d1b78956882dd2ed9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-platinum-high-442d1b78956882dd2ed9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "56bf04bea6e21364600e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-ruby-high-56bf04bea6e21364600e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "daff02d9282c93307570"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-sakura-high-daff02d9282c93307570.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "533a4896929cc2887d68"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-shadow-high-533a4896929cc2887d68.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "2674cd00ef4661e4b863"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-silver-high-2674cd00ef4661e4b863.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "fox",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "945995a52e9144876d75"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-fox-sunset-high-945995a52e9144876d75.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "1dd7561c67891658558f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-aurora-high-1dd7561c67891658558f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "82c4a2c6fc250590cdb4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-autumn-high-82c4a2c6fc250590cdb4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "50e07366bdd42a6378fd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-bronze-high-50e07366bdd42a6378fd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "319c8cb88c587fcc000c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-candy-high-319c8cb88c587fcc000c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "862c9056b23f56ad5785"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-coral-high-862c9056b23f56ad5785.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "59347eee701245e1c14f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-cyber-high-59347eee701245e1c14f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "0d322f144b8125d3fae3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-default-high-0d322f144b8125d3fae3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "469ad3b02c5e393c24c2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-emerald-high-469ad3b02c5e393c24c2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "50f2c8c4eb059fa533bf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-galaxy-high-50f2c8c4eb059fa533bf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "31055911a0e02058b624"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-ghost-high-31055911a0e02058b624.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "c42f607a13cb662d7158"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-gold-high-c42f607a13cb662d7158.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "82693b8cadd7c35903eb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-honey-high-82693b8cadd7c35903eb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "55b8a8798312b3617a82"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-ice-high-55b8a8798312b3617a82.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "9274bf0e288e932382b9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-jungle-high-9274bf0e288e932382b9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "7acf70525c06e8328191"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-lava-high-7acf70525c06e8328191.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "15d04d252a00b2a85b31"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-lavender-high-15d04d252a00b2a85b31.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "9566ccf07ad6af321872"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-mint-high-9566ccf07ad6af321872.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "9d9425e7c1a62c6a453a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-neon-high-9d9425e7c1a62c6a453a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "18aeed0af23cec317f64"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-ocean-high-18aeed0af23cec317f64.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "c34d2f506e9d64e7eb70"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-platinum-high-c34d2f506e9d64e7eb70.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "7c915a43f469d67c5957"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-ruby-high-7c915a43f469d67c5957.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "2ed6062b25d3697cb9fe"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-sakura-high-2ed6062b25d3697cb9fe.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "2379d3dadac896fbd058"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-shadow-high-2379d3dadac896fbd058.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "d4ca4a379e9ccb3f885b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-silver-high-d4ca4a379e9ccb3f885b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "hippo",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "351d64234c3392aba5a9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-hippo-sunset-high-351d64234c3392aba5a9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "7dc6ea91467b73fe5381"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-aurora-high-7dc6ea91467b73fe5381.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "9e3b7588c83d129e8247"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-autumn-high-9e3b7588c83d129e8247.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "11ee90fb39d36af10d15"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-bronze-high-11ee90fb39d36af10d15.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "e9954db0e782430734a2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-candy-high-e9954db0e782430734a2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "f227551974eb011074df"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-coral-high-f227551974eb011074df.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "8c020222cc941a518cad"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-cyber-high-8c020222cc941a518cad.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "719de82c8bfe420ef54e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-default-high-719de82c8bfe420ef54e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "97131aef5858cf9b2606"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-emerald-high-97131aef5858cf9b2606.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "99ff44474616df36e0f8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-galaxy-high-99ff44474616df36e0f8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "df1f30f427e17b085526"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-ghost-high-df1f30f427e17b085526.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "638bde63727abad6c20b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-gold-high-638bde63727abad6c20b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "555dfc54f40e24b1211f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-honey-high-555dfc54f40e24b1211f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "f4955f9764a27cf69b86"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-ice-high-f4955f9764a27cf69b86.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "70041c3b3942d9ae33ac"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-jungle-high-70041c3b3942d9ae33ac.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "ce765c675a3b7a254c3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-lava-high-ce765c675a3b7a254c3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "4b7d3d043508f3b9b13b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-lavender-high-4b7d3d043508f3b9b13b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "25e21c523ef7c79917a4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-mint-high-25e21c523ef7c79917a4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "4c64e19b9fdab86070df"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-neon-high-4c64e19b9fdab86070df.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "c97bef738db8618508b4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-ocean-high-c97bef738db8618508b4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "eb6c5703ea4b446db9c5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-platinum-high-eb6c5703ea4b446db9c5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "2861156728d2867e4c4d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-ruby-high-2861156728d2867e4c4d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "a705baaca9cc162c7198"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-sakura-high-a705baaca9cc162c7198.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "b99af58e9da500df3a02"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-shadow-high-b99af58e9da500df3a02.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "a6586e1abf2badf21020"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-silver-high-a6586e1abf2badf21020.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "horse",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "39f78ff8f75dd1749ce3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-horse-sunset-high-39f78ff8f75dd1749ce3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "5205dcb8c4ec131eac8e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-aurora-high-5205dcb8c4ec131eac8e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "c2be4f7f26b24f2027c1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-autumn-high-c2be4f7f26b24f2027c1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "03ff825bfe119b9b097d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-bronze-high-03ff825bfe119b9b097d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "af7567199e26212be128"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-candy-high-af7567199e26212be128.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "7045daae3b1bb0752545"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-coral-high-7045daae3b1bb0752545.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "64587d187f660d1ca3b9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-cyber-high-64587d187f660d1ca3b9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "d97721d8143a51142e20"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-default-high-d97721d8143a51142e20.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "ee15c22b5dc0f2c23835"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-emerald-high-ee15c22b5dc0f2c23835.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "93c1caaf118e61b94fc6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-galaxy-high-93c1caaf118e61b94fc6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "53be62136cb7b0dd9e84"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-ghost-high-53be62136cb7b0dd9e84.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "b8a124028be64f6de076"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-gold-high-b8a124028be64f6de076.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "f7af82cc92ee5da62ca4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-honey-high-f7af82cc92ee5da62ca4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "a2ad26e5dfe03a59bf91"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-ice-high-a2ad26e5dfe03a59bf91.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "6aa02f4f53f4436044db"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-jungle-high-6aa02f4f53f4436044db.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "59bac866d7a7fc6cca43"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-lava-high-59bac866d7a7fc6cca43.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "c539ee90988654a1a7d7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-lavender-high-c539ee90988654a1a7d7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "97a730164386232773ff"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-mint-high-97a730164386232773ff.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "3da4406686b3de621d29"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-neon-high-3da4406686b3de621d29.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "5b4443cc472b7dbd8077"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-ocean-high-5b4443cc472b7dbd8077.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "dd5a9a21896c18d8bded"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-platinum-high-dd5a9a21896c18d8bded.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "3ff201261b979c109c4f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-ruby-high-3ff201261b979c109c4f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "88f9f06dd244003a04e3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-sakura-high-88f9f06dd244003a04e3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "1cb4f2e1012ebbd1cd62"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-shadow-high-1cb4f2e1012ebbd1cd62.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "af788fce455359bb012e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-silver-high-af788fce455359bb012e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "koala",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "e71dc1c544d3420c1fec"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-koala-sunset-high-e71dc1c544d3420c1fec.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "7499de12ea31dbc6a31f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-aurora-high-7499de12ea31dbc6a31f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "9b21885413b710db07de"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-autumn-high-9b21885413b710db07de.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "7be94b02859c9bc462fb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-bronze-high-7be94b02859c9bc462fb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "06ec42515c0881830767"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-candy-high-06ec42515c0881830767.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "eedd746c5436664b3b36"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-coral-high-eedd746c5436664b3b36.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "17e2f3a747ed20583ad8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-cyber-high-17e2f3a747ed20583ad8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "f95f172a35e919fff401"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-default-high-f95f172a35e919fff401.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "e7327f1cb5460fb94a6b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-emerald-high-e7327f1cb5460fb94a6b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "8e870bc3277746227603"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-galaxy-high-8e870bc3277746227603.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "d65b78f9bfc9ccd38515"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-ghost-high-d65b78f9bfc9ccd38515.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "321cbceda56822f228f3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-gold-high-321cbceda56822f228f3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "c667c2c549cb28fa57c7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-honey-high-c667c2c549cb28fa57c7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "7017942f2ff4651ea4d7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-ice-high-7017942f2ff4651ea4d7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "2a3fe4669624b4bc6e92"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-jungle-high-2a3fe4669624b4bc6e92.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "238ced52a323bf80a263"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-lava-high-238ced52a323bf80a263.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "91498133a2a1b5d3cec5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-lavender-high-91498133a2a1b5d3cec5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "8bc32b2e2283799fb231"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-mint-high-8bc32b2e2283799fb231.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "743df7185d71671972a9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-neon-high-743df7185d71671972a9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "7e36b786004bf6841101"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-ocean-high-7e36b786004bf6841101.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "42cf4d01122890d7bb00"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-platinum-high-42cf4d01122890d7bb00.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "0fe7ab9b7baff463987d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-ruby-high-0fe7ab9b7baff463987d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "8c3c36262bcdbcc567eb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-sakura-high-8c3c36262bcdbcc567eb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "4ab6d8f764a5537d85ea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-shadow-high-4ab6d8f764a5537d85ea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "ebbca396e366cd0da3ee"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-silver-high-ebbca396e366cd0da3ee.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "lion",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "dd715e79cdfc1e4efdea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-lion-sunset-high-dd715e79cdfc1e4efdea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "6327a033c9ebdceac9ff"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-aurora-high-6327a033c9ebdceac9ff.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "203cbe0873762d15f5a2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-autumn-high-203cbe0873762d15f5a2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "ac0f1b029f67ca907409"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-bronze-high-ac0f1b029f67ca907409.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "66fe436ccaf502c78fa6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-candy-high-66fe436ccaf502c78fa6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "1f38f093cf58c91b99ea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-coral-high-1f38f093cf58c91b99ea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "d354c75f8ec3e71437ac"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-cyber-high-d354c75f8ec3e71437ac.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "a094449059a4ce260d88"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-default-high-a094449059a4ce260d88.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "d9891c32cfac88574420"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-emerald-high-d9891c32cfac88574420.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "44e1010efbb10e4ef460"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-galaxy-high-44e1010efbb10e4ef460.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "a8ef47c479733045f444"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-ghost-high-a8ef47c479733045f444.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "3454318055716dd66c57"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-gold-high-3454318055716dd66c57.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "dea7bcc02dba836cfa30"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-honey-high-dea7bcc02dba836cfa30.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "48a6bd88dfc186a2c192"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-ice-high-48a6bd88dfc186a2c192.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "f996b1aedd86348d1eda"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-jungle-high-f996b1aedd86348d1eda.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "4d3690f4d248a3a1901b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-lava-high-4d3690f4d248a3a1901b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "291b46f8778560b5d2ef"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-lavender-high-291b46f8778560b5d2ef.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "d8e1e8bc8c743279f92e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-mint-high-d8e1e8bc8c743279f92e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "ed153d5057af7685771f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-neon-high-ed153d5057af7685771f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "b45f2a309354b4749cb3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-ocean-high-b45f2a309354b4749cb3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "8b7cb8ebc94eefe0eca5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-platinum-high-8b7cb8ebc94eefe0eca5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "c06177aba08043af31e9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-ruby-high-c06177aba08043af31e9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "a54119b632a0ce42efab"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-sakura-high-a54119b632a0ce42efab.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "5e0df0184abee35222d1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-shadow-high-5e0df0184abee35222d1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "9b10acb6a2106e1dcd05"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-silver-high-9b10acb6a2106e1dcd05.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "monkey",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "c3f94fb80b87864a07ef"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-monkey-sunset-high-c3f94fb80b87864a07ef.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "a9ad7e69863f6a50f301"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-aurora-high-a9ad7e69863f6a50f301.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "ff52fe002c3b468163ec"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-autumn-high-ff52fe002c3b468163ec.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "3d14c7f01666cb0f7a20"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-bronze-high-3d14c7f01666cb0f7a20.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "31d028bd90b1244acbeb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-candy-high-31d028bd90b1244acbeb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "8b2b42d7795a30ede998"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-coral-high-8b2b42d7795a30ede998.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "f5b371d5174cdda39486"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-cyber-high-f5b371d5174cdda39486.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "675392202cd20e6c55ee"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-default-high-675392202cd20e6c55ee.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "0d423e6a62b4d6aa4ee1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-emerald-high-0d423e6a62b4d6aa4ee1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "a3e64669b7b7184b78e4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-galaxy-high-a3e64669b7b7184b78e4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "ce3af0925e3c1c96da6e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-ghost-high-ce3af0925e3c1c96da6e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "2b0f34cb0e53e518b465"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-gold-high-2b0f34cb0e53e518b465.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "c27b28f6de73d7bf914c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-honey-high-c27b28f6de73d7bf914c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "a125c53c6c6a9aa91d1e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-ice-high-a125c53c6c6a9aa91d1e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "92f3d82bb57d1e8cf897"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-jungle-high-92f3d82bb57d1e8cf897.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "2f04a1ae1173b0980129"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-lava-high-2f04a1ae1173b0980129.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "0d2c5a84f2bd2b8feccf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-lavender-high-0d2c5a84f2bd2b8feccf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "f9cd892c44f362e01559"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-mint-high-f9cd892c44f362e01559.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "cc5aeb2888b3f9c50e40"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-neon-high-cc5aeb2888b3f9c50e40.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "6cf48d18ec4f3aff79ae"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-ocean-high-6cf48d18ec4f3aff79ae.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "528eabe57e7029c78842"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-platinum-high-528eabe57e7029c78842.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "6569947bc7285fa7aead"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-ruby-high-6569947bc7285fa7aead.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "e1d0848bb726cc2d1186"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-sakura-high-e1d0848bb726cc2d1186.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "f99503c7a52497977242"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-shadow-high-f99503c7a52497977242.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "b3f544ce3febcc7a4874"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-silver-high-b3f544ce3febcc7a4874.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "moose",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "d4a7078e5f62e7cb9b69"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-moose-sunset-high-d4a7078e5f62e7cb9b69.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "03892cb56df3aef79800"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-aurora-high-03892cb56df3aef79800.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "39b83d20451078a15b78"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-autumn-high-39b83d20451078a15b78.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "810d73652342c29686c4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-bronze-high-810d73652342c29686c4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "510ed24ac221a90e9e39"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-candy-high-510ed24ac221a90e9e39.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "a9c33a8bb12589332148"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-coral-high-a9c33a8bb12589332148.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "c65e2e35f58a790678b8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-cyber-high-c65e2e35f58a790678b8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "d5036e306dd15eb337a5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-default-high-d5036e306dd15eb337a5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "5c104a63cb123cd738be"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-emerald-high-5c104a63cb123cd738be.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "73ebbddc59b22f2c3ad7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-galaxy-high-73ebbddc59b22f2c3ad7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "c784889c8ebe2da3d24e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-ghost-high-c784889c8ebe2da3d24e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "c7df151310db11a74b5d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-gold-high-c7df151310db11a74b5d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "1ddd44b282518690b672"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-honey-high-1ddd44b282518690b672.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "8889a91950bd0217f315"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-ice-high-8889a91950bd0217f315.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "45f46f869492082da47a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-jungle-high-45f46f869492082da47a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "8b1a109d73b1a49c55e1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-lava-high-8b1a109d73b1a49c55e1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "195d315bdb6cb5cd08ac"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-lavender-high-195d315bdb6cb5cd08ac.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "aa46223e2a131e73fd3b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-mint-high-aa46223e2a131e73fd3b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "3c29ca77835db2735401"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-neon-high-3c29ca77835db2735401.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "ba53722a61d03763befe"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-ocean-high-ba53722a61d03763befe.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "1bc2d15f43220d37ecf4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-platinum-high-1bc2d15f43220d37ecf4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "b50c51d8a2f7353f78e5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-ruby-high-b50c51d8a2f7353f78e5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "803fd9b71af27ae2c639"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-sakura-high-803fd9b71af27ae2c639.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "a29b07df5aeec5dde259"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-shadow-high-a29b07df5aeec5dde259.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "52e47efb487202d60472"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-silver-high-52e47efb487202d60472.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "panda",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "cc8323dfb6df018c95a4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-panda-sunset-high-cc8323dfb6df018c95a4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "874a3ee97e589ba22832"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-aurora-high-874a3ee97e589ba22832.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "169addfb10d219994dff"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-autumn-high-169addfb10d219994dff.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "2ca7e4dcac4e609f2e5b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-bronze-high-2ca7e4dcac4e609f2e5b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "45c113048703287773b9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-candy-high-45c113048703287773b9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "a8ca2a6a87da30b43c27"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-coral-high-a8ca2a6a87da30b43c27.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "99019e289173cf5ff6bb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-cyber-high-99019e289173cf5ff6bb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "7117035194e3d060c136"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-default-high-7117035194e3d060c136.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "e8667cea5c05ecc3999c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-emerald-high-e8667cea5c05ecc3999c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "bdce97b08ac8eb12f9cc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-galaxy-high-bdce97b08ac8eb12f9cc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "1abe7b086afb0f186a37"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-ghost-high-1abe7b086afb0f186a37.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "1b72ebe57752d1858632"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-gold-high-1b72ebe57752d1858632.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "546c296108deb2e2fe47"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-honey-high-546c296108deb2e2fe47.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "e1198f22fb89a9e0f3c5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-ice-high-e1198f22fb89a9e0f3c5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "56b51d1e1d59b8d5d3d5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-jungle-high-56b51d1e1d59b8d5d3d5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "5f25fda3e5ebd20abe3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-lava-high-5f25fda3e5ebd20abe3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "95446b2b019d668e2be8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-lavender-high-95446b2b019d668e2be8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "9595e59bd0217b32003c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-mint-high-9595e59bd0217b32003c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "b37beb44284db60c668e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-neon-high-b37beb44284db60c668e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "5544d6e13f0c79581353"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-ocean-high-5544d6e13f0c79581353.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "f05b3a5b6dc9fc5c3d0b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-platinum-high-f05b3a5b6dc9fc5c3d0b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "cc8bf2bf828b99ff780b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-ruby-high-cc8bf2bf828b99ff780b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "5dfbdd8d901dd0484f98"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-sakura-high-5dfbdd8d901dd0484f98.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "11c3c9e065e3fe986997"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-shadow-high-11c3c9e065e3fe986997.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "871471c7300cc507f4e0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-silver-high-871471c7300cc507f4e0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "pig",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "9b8daba7ae307d3e5b6b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-pig-sunset-high-9b8daba7ae307d3e5b6b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "430599080013dc4486f0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-aurora-high-430599080013dc4486f0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "11366641aaddc35b9fca"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-autumn-high-11366641aaddc35b9fca.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "c514297ac3f8f695de4c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-bronze-high-c514297ac3f8f695de4c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "496dc084ac1a0f5a7749"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-candy-high-496dc084ac1a0f5a7749.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "5cc7f78f7a9e8ddf9c65"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-coral-high-5cc7f78f7a9e8ddf9c65.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "853c81a7fa70a34fb03a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-cyber-high-853c81a7fa70a34fb03a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "9bf8e3b22e1ac9cf138b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-default-high-9bf8e3b22e1ac9cf138b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "ea21ca5f49367cc66c19"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-emerald-high-ea21ca5f49367cc66c19.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "f48579902d7b452f3809"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-galaxy-high-f48579902d7b452f3809.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "543f4304d863c47f557c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-ghost-high-543f4304d863c47f557c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "ecb47bab296573f05e4c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-gold-high-ecb47bab296573f05e4c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "01ac2ffd64b583cfd763"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-honey-high-01ac2ffd64b583cfd763.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "2e25028b0e2ca53ccd5c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-ice-high-2e25028b0e2ca53ccd5c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "42a5e17a02641a8aa7fe"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-jungle-high-42a5e17a02641a8aa7fe.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "6d7faa3ec43f43f5899d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-lava-high-6d7faa3ec43f43f5899d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "4180d141827582144b87"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-lavender-high-4180d141827582144b87.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "d318fab0ba15f093e9c3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-mint-high-d318fab0ba15f093e9c3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "eedf77f2327d65c2242b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-neon-high-eedf77f2327d65c2242b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "5b2f2e1cd792a06b6f66"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-ocean-high-5b2f2e1cd792a06b6f66.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "1afa5ebb8cc14712da68"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-platinum-high-1afa5ebb8cc14712da68.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "ac3d7228f8a91a84a0e9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-ruby-high-ac3d7228f8a91a84a0e9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "bb0e6a279a7e95b84bf0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-sakura-high-bb0e6a279a7e95b84bf0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "397f0c9694b6cd94dfb8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-shadow-high-397f0c9694b6cd94dfb8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "6f4f80c2be0b359bbebf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-silver-high-6f4f80c2be0b359bbebf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rabbit",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "c236892dd2094abe69ba"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rabbit-sunset-high-c236892dd2094abe69ba.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "f16c11b5b327793c4ec8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-aurora-high-f16c11b5b327793c4ec8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "23922783cae7385dccba"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-autumn-high-23922783cae7385dccba.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "484d658d45d92e4fed7d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-bronze-high-484d658d45d92e4fed7d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "0233ebb012fcc72c5d1f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-candy-high-0233ebb012fcc72c5d1f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "94787621c4ce7a374d32"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-coral-high-94787621c4ce7a374d32.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "b691490ccaf3f7adb5bd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-cyber-high-b691490ccaf3f7adb5bd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "f70f4291011872fa9b1d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-default-high-f70f4291011872fa9b1d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "fe69b0f3849925f8c334"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-emerald-high-fe69b0f3849925f8c334.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "cab58713ff64517009db"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-galaxy-high-cab58713ff64517009db.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "23b17fdac83e8aa76cab"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-ghost-high-23b17fdac83e8aa76cab.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "41473222dc869e62bd2d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-gold-high-41473222dc869e62bd2d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "28e2e5bda83a7bfd9d21"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-honey-high-28e2e5bda83a7bfd9d21.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "f4e0a049946c44a6d99d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-ice-high-f4e0a049946c44a6d99d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "e1f48bca608c646c66eb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-jungle-high-e1f48bca608c646c66eb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "b5c298b4c869e369da3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-lava-high-b5c298b4c869e369da3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "a87493ce692dd5b3605b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-lavender-high-a87493ce692dd5b3605b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "62e9cab0bb20e12b17bf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-mint-high-62e9cab0bb20e12b17bf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "fb69595e647898a64f91"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-neon-high-fb69595e647898a64f91.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "70ecd11fbec1457bf3fa"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-ocean-high-70ecd11fbec1457bf3fa.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "addeafeddf89b6f97f6b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-platinum-high-addeafeddf89b6f97f6b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "31a2d36a762e3c84303f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-ruby-high-31a2d36a762e3c84303f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "1ff588733940f689e226"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-sakura-high-1ff588733940f689e226.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "f7183632e49669c8b28a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-shadow-high-f7183632e49669c8b28a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "68796a6dd1ee940ea7fc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-silver-high-68796a6dd1ee940ea7fc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "raccoon",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "403b6ec4c786d17b0c27"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-raccoon-sunset-high-403b6ec4c786d17b0c27.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "297c39b33f36f62542ab"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-aurora-high-297c39b33f36f62542ab.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "765fb1bed5ac09b354c6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-autumn-high-765fb1bed5ac09b354c6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "1328a7262fc1f7d7f875"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-bronze-high-1328a7262fc1f7d7f875.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "e425d0db66250018d644"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-candy-high-e425d0db66250018d644.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "0f2a20b4cdaa1602dfaf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-coral-high-0f2a20b4cdaa1602dfaf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "b7f88ac7e96264edf9b9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-cyber-high-b7f88ac7e96264edf9b9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "5a521e6477f2e07e3409"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-default-high-5a521e6477f2e07e3409.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "631087c7d813e2a29a85"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-emerald-high-631087c7d813e2a29a85.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "0e082f012660c6acffc9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-galaxy-high-0e082f012660c6acffc9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "d9ac76da81a931aff88d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-ghost-high-d9ac76da81a931aff88d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "96f5f88c1b196de873fd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-gold-high-96f5f88c1b196de873fd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "59bb53333bad4a3a81e9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-honey-high-59bb53333bad4a3a81e9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "9ff903dce2bc9b9c1c0d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-ice-high-9ff903dce2bc9b9c1c0d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "d0b4fd773ce2cd4115a2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-jungle-high-d0b4fd773ce2cd4115a2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "edb66ff225082d8f7e3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-lava-high-edb66ff225082d8f7e3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "d6798593dd8888d9cd3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-lavender-high-d6798593dd8888d9cd3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "441a3219debbca2d2937"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-mint-high-441a3219debbca2d2937.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "38d8188e1d69a64419f0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-neon-high-38d8188e1d69a64419f0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "2aaba8f25444444e2393"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-ocean-high-2aaba8f25444444e2393.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "e4c8909280bd62917f0d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-platinum-high-e4c8909280bd62917f0d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "2a818d5b26949a0a7d95"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-ruby-high-2a818d5b26949a0a7d95.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "8df78baa4e6bb596bbc0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-sakura-high-8df78baa4e6bb596bbc0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "140d21bdd10a64855331"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-shadow-high-140d21bdd10a64855331.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "64259be8a6d1d6ad1a0f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-silver-high-64259be8a6d1d6ad1a0f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "rhino",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "1aa27a0ce1cf63f9bc73"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-rhino-sunset-high-1aa27a0ce1cf63f9bc73.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "9751a840f62169755b28"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-aurora-high-9751a840f62169755b28.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "6f0865e0cf3517b8b951"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-autumn-high-6f0865e0cf3517b8b951.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "4cd966f725630aa8f6ae"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-bronze-high-4cd966f725630aa8f6ae.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "1479191b34fab542c6e4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-candy-high-1479191b34fab542c6e4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "9f9b5626287df8a0d9dc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-coral-high-9f9b5626287df8a0d9dc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "186fe0916c0e4bde3fc6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-cyber-high-186fe0916c0e4bde3fc6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "20bf3f751435df2b1990"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-default-high-20bf3f751435df2b1990.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "6c1f07a9cb5abcc386f4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-emerald-high-6c1f07a9cb5abcc386f4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "0639c67ea6fd8a7f95b7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-galaxy-high-0639c67ea6fd8a7f95b7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "46a6ac82fda4f04649ab"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-ghost-high-46a6ac82fda4f04649ab.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "cd48fff29934ec7f52a2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-gold-high-cd48fff29934ec7f52a2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "98551a582c42aa6d7a4a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-honey-high-98551a582c42aa6d7a4a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "6110841a71972693c87b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-ice-high-6110841a71972693c87b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "37af2fbb3f1acea54cbf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-jungle-high-37af2fbb3f1acea54cbf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "ee97fa5fc6ea4921c601"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-lava-high-ee97fa5fc6ea4921c601.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "a0e8414cfe6baf63aa6e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-lavender-high-a0e8414cfe6baf63aa6e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "a36e6c3dc5db437877be"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-mint-high-a36e6c3dc5db437877be.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "bf59bc53fd44a6dd85a9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-neon-high-bf59bc53fd44a6dd85a9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "b13bd16ad119e337a16c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-ocean-high-b13bd16ad119e337a16c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "a75b820605df21b28983"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-platinum-high-a75b820605df21b28983.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "00ec938ca5fe311b13dc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-ruby-high-00ec938ca5fe311b13dc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "bcd0e922cbe969a60f16"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-sakura-high-bcd0e922cbe969a60f16.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "d61ce0d1f7741eb47cda"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-shadow-high-d61ce0d1f7741eb47cda.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "10753a03ca0d50ddb299"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-silver-high-10753a03ca0d50ddb299.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "sheep",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "c2967c786c8df55dbed2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-sheep-sunset-high-c2967c786c8df55dbed2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "26635bf60949cce23254"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-aurora-high-26635bf60949cce23254.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "288ae593a7647b25c0a6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-autumn-high-288ae593a7647b25c0a6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "ccf88c57ad83e26bbd71"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-bronze-high-ccf88c57ad83e26bbd71.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "58383823b612ccc2b0bd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-candy-high-58383823b612ccc2b0bd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "767057ae293101554e20"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-coral-high-767057ae293101554e20.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "d4eea9656ae17c35c7bc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-cyber-high-d4eea9656ae17c35c7bc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "8beeee14b94c6504cafc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-default-high-8beeee14b94c6504cafc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "debd3055d669a1bfe2d1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-emerald-high-debd3055d669a1bfe2d1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "5607bec1726346aebdea"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-galaxy-high-5607bec1726346aebdea.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "ba9a2692faa9749ae810"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-ghost-high-ba9a2692faa9749ae810.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "3f96b5cbd87af1699d01"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-gold-high-3f96b5cbd87af1699d01.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "58df807559364acd93d2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-honey-high-58df807559364acd93d2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "cbfe219b9e09cce7a61d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-ice-high-cbfe219b9e09cce7a61d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "392e6ba8c87d5e49ed2a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-jungle-high-392e6ba8c87d5e49ed2a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "fa91ae59e33e02f009fb"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-lava-high-fa91ae59e33e02f009fb.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "01a4c26b46b23825403d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-lavender-high-01a4c26b46b23825403d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "6f5bf2cb7ccd26a4b979"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-mint-high-6f5bf2cb7ccd26a4b979.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "d7ca5f6d675a1c46f816"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-neon-high-d7ca5f6d675a1c46f816.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "f711a312df7ff3995f90"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-ocean-high-f711a312df7ff3995f90.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "a9877570d92b16d0cb90"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-platinum-high-a9877570d92b16d0cb90.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "cf3c98e58f1f26466427"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-ruby-high-cf3c98e58f1f26466427.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "6db3152ccab9b5c10bd2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-sakura-high-6db3152ccab9b5c10bd2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "732f909448577f7fafad"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-shadow-high-732f909448577f7fafad.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "cbbb95e11587c1477625"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-silver-high-cbbb95e11587c1477625.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "squirrel",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "850acbbcf8b501617a71"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-squirrel-sunset-high-850acbbcf8b501617a71.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "cda9449aa1bc32f51f4f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-aurora-high-cda9449aa1bc32f51f4f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "317216510c2f3510249b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-autumn-high-317216510c2f3510249b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "9cdde02a332b2f38432b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-bronze-high-9cdde02a332b2f38432b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "1ef69aa40c547ca1eebd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-candy-high-1ef69aa40c547ca1eebd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "a6c889c65611173b2ab4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-coral-high-a6c889c65611173b2ab4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "81fe7a8c793d5670f1a8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-cyber-high-81fe7a8c793d5670f1a8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "c8222332e548f29d29ed"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-default-high-c8222332e548f29d29ed.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "27269b3da1acdafd5860"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-emerald-high-27269b3da1acdafd5860.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "9ac4432617f8e3641be8"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-galaxy-high-9ac4432617f8e3641be8.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "75b65009e3aea1c824fa"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-ghost-high-75b65009e3aea1c824fa.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "7f4985dbafa6aadb53af"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-gold-high-7f4985dbafa6aadb53af.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "0b4b3cb644fb21427a7d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-honey-high-0b4b3cb644fb21427a7d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "7488e668d371e7856273"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-ice-high-7488e668d371e7856273.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "5ab74871821daea4e117"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-jungle-high-5ab74871821daea4e117.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "66a1061ea726dbd6cc37"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-lava-high-66a1061ea726dbd6cc37.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "f5a8651e5da4891fdb23"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-lavender-high-f5a8651e5da4891fdb23.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "5bfba02f125169199508"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-mint-high-5bfba02f125169199508.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "5dd5b8b0219e02a7fe5c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-neon-high-5dd5b8b0219e02a7fe5c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "0518aeffb99d2159a3f0"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-ocean-high-0518aeffb99d2159a3f0.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "d01fe3952941a6394876"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-platinum-high-d01fe3952941a6394876.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "797cbcf79f1f3558ea6f"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-ruby-high-797cbcf79f1f3558ea6f.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "35932740e7723355c4b5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-sakura-high-35932740e7723355c4b5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "babe411148f10bfa105d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-shadow-high-babe411148f10bfa105d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "073dc3d93441abee0c99"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-silver-high-073dc3d93441abee0c99.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "teddy",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "b744fd1a1ccc390840bf"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-teddy-sunset-high-b744fd1a1ccc390840bf.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "80c9fc292eccab14a6d7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-aurora-high-80c9fc292eccab14a6d7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "a1556992968c7833e2d5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-autumn-high-a1556992968c7833e2d5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "cc2082025de4c5657833"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-bronze-high-cc2082025de4c5657833.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "6878de5acd8e31f42f5d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-candy-high-6878de5acd8e31f42f5d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "dafe7b560e16064e2d10"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-coral-high-dafe7b560e16064e2d10.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "a988ba99e5c798440ebc"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-cyber-high-a988ba99e5c798440ebc.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "d5e5065434c9d0de1983"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-default-high-d5e5065434c9d0de1983.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "de79329bc67ddcfe5f53"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-emerald-high-de79329bc67ddcfe5f53.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "6649dda5abc32dccb811"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-galaxy-high-6649dda5abc32dccb811.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "4713a10f1fdd284e8913"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-ghost-high-4713a10f1fdd284e8913.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "7a8e580ac8fb86e30532"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-gold-high-7a8e580ac8fb86e30532.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "9f16536f4b56e0091bd7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-honey-high-9f16536f4b56e0091bd7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "6a786868548abfa0676d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-ice-high-6a786868548abfa0676d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "d75f30c38fc9d8385a89"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-jungle-high-d75f30c38fc9d8385a89.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "7a407e8abd575421f506"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-lava-high-7a407e8abd575421f506.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "4535ab0f29cf95100dec"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-lavender-high-4535ab0f29cf95100dec.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "6379df7113200f381b16"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-mint-high-6379df7113200f381b16.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "d24782e6fa8c212ada09"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-neon-high-d24782e6fa8c212ada09.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "bc65a1e8015b257506a1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-ocean-high-bc65a1e8015b257506a1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "bc8b389aa07305828d3c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-platinum-high-bc8b389aa07305828d3c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "0de1f18d3f8e4eb20e7b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-ruby-high-0de1f18d3f8e4eb20e7b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "64d23dd4fb60355511aa"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-sakura-high-64d23dd4fb60355511aa.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "801b2a8752657f10de29"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-shadow-high-801b2a8752657f10de29.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "c0408d30bddbf98a0030"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-silver-high-c0408d30bddbf98a0030.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "tiger",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "9822946a852d663d2cd2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-tiger-sunset-high-9822946a852d663d2cd2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "b2e65ff8e53af9b389b4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-aurora-high-b2e65ff8e53af9b389b4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "6687188844fd0e91794c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-autumn-high-6687188844fd0e91794c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "90e1813882dcc7ce3b5c"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-bronze-high-90e1813882dcc7ce3b5c.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "2b289ee059b06e814fc7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-candy-high-2b289ee059b06e814fc7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "f38559bd16bc61cc2757"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-coral-high-f38559bd16bc61cc2757.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "c6d09a29061c4a16da63"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-cyber-high-c6d09a29061c4a16da63.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "112a3d7a2c0b63107298"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-default-high-112a3d7a2c0b63107298.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "b6fe5c4c5b1efd763073"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-emerald-high-b6fe5c4c5b1efd763073.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "d161d440efc344ab8ed2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-galaxy-high-d161d440efc344ab8ed2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "9e92dd7ce75e0f3ae5ad"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-ghost-high-9e92dd7ce75e0f3ae5ad.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "7f5829c1d245a12debaa"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-gold-high-7f5829c1d245a12debaa.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "9fa0d2b9144b1191c8de"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-honey-high-9fa0d2b9144b1191c8de.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "c3988aad280b82d3d439"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-ice-high-c3988aad280b82d3d439.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "f4b81b897ee037a92094"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-jungle-high-f4b81b897ee037a92094.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "b3f000abf6ca8e4a81b4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-lava-high-b3f000abf6ca8e4a81b4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "01776542c52598bb9cb9"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-lavender-high-01776542c52598bb9cb9.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "3219fd76b66c52cf7385"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-mint-high-3219fd76b66c52cf7385.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "3d35f9d156830970eed2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-neon-high-3d35f9d156830970eed2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "ad83f2e3e548592a999d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-ocean-high-ad83f2e3e548592a999d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "d54e2365b31cb01188f4"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-platinum-high-d54e2365b31cb01188f4.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "026e1524794bb07d29a3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-ruby-high-026e1524794bb07d29a3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "1ce99a1423a784e6ba56"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-sakura-high-1ce99a1423a784e6ba56.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "1742ca4f2b82983f3e08"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-shadow-high-1742ca4f2b82983f3e08.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "1d6e919a43de53c6db34"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-silver-high-1d6e919a43de53c6db34.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "unicorn",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "c25f4e247aaca8394f8d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-unicorn-sunset-high-c25f4e247aaca8394f8d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "aurora",
+      "quality": "high",
+      "assetHash": "3d5036da445d1b18eae6"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-aurora-high-3d5036da445d1b18eae6.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "autumn",
+      "quality": "high",
+      "assetHash": "e36e34651dee0a052bc7"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-autumn-high-e36e34651dee0a052bc7.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "bronze",
+      "quality": "high",
+      "assetHash": "5815c02bd25a6f5a84d2"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-bronze-high-5815c02bd25a6f5a84d2.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "candy",
+      "quality": "high",
+      "assetHash": "1bc445ddfef29b4cab29"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-candy-high-1bc445ddfef29b4cab29.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "coral",
+      "quality": "high",
+      "assetHash": "c4644221afd668f3528a"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-coral-high-c4644221afd668f3528a.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "cyber",
+      "quality": "high",
+      "assetHash": "8c283134fbb2fb0549f5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-cyber-high-8c283134fbb2fb0549f5.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "229715798a31a5653809"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-default-high-229715798a31a5653809.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "emerald",
+      "quality": "high",
+      "assetHash": "b916465b175dd99b5902"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-emerald-high-b916465b175dd99b5902.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "galaxy",
+      "quality": "high",
+      "assetHash": "58a2b6c6d3bf1b7a082b"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-galaxy-high-58a2b6c6d3bf1b7a082b.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "ghost",
+      "quality": "high",
+      "assetHash": "9937b09a021686cad647"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-ghost-high-9937b09a021686cad647.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "gold",
+      "quality": "high",
+      "assetHash": "b77bbfcb33c87fe85f46"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-gold-high-b77bbfcb33c87fe85f46.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "honey",
+      "quality": "high",
+      "assetHash": "43793fcc4e40fe59aa3d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-honey-high-43793fcc4e40fe59aa3d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "ice",
+      "quality": "high",
+      "assetHash": "dc67b963d3f3bcdbd1ff"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-ice-high-dc67b963d3f3bcdbd1ff.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "jungle",
+      "quality": "high",
+      "assetHash": "a163262613f39beff5cd"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-jungle-high-a163262613f39beff5cd.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "lava",
+      "quality": "high",
+      "assetHash": "2e6c800fdff09c90d7b1"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-lava-high-2e6c800fdff09c90d7b1.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "lavender",
+      "quality": "high",
+      "assetHash": "5031896349b00341e20e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-lavender-high-5031896349b00341e20e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "mint",
+      "quality": "high",
+      "assetHash": "2d234aa6cf139aa8ba05"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-mint-high-2d234aa6cf139aa8ba05.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "neon",
+      "quality": "high",
+      "assetHash": "92a6b9d2eb4679d9000e"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-neon-high-92a6b9d2eb4679d9000e.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "ocean",
+      "quality": "high",
+      "assetHash": "9fdcc5b330fc1ab23d16"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-ocean-high-9fdcc5b330fc1ab23d16.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "platinum",
+      "quality": "high",
+      "assetHash": "f2bf6cc91ac049b75693"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-platinum-high-f2bf6cc91ac049b75693.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "ruby",
+      "quality": "high",
+      "assetHash": "4a9c7e9d8e9d763acb14"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-ruby-high-4a9c7e9d8e9d763acb14.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "sakura",
+      "quality": "high",
+      "assetHash": "85179cb268e2b24a910d"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-sakura-high-85179cb268e2b24a910d.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "shadow",
+      "quality": "high",
+      "assetHash": "513b62ea9bfb79cc6f99"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-shadow-high-513b62ea9bfb79cc6f99.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "silver",
+      "quality": "high",
+      "assetHash": "16a0cd91f51134f7f2b3"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-silver-high-16a0cd91f51134f7f2b3.png"
+  },
+  {
+    "key": {
+      "kind": "beast",
+      "id": "zebra",
+      "skin": "sunset",
+      "quality": "high",
+      "assetHash": "34b1cac4243751e976b5"
+    },
+    "aspect": "1:1",
+    "src": "/assets/previews/beast-zebra-sunset-high-34b1cac4243751e976b5.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "cai_rang_market",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "b77379344c247053c8ec"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-cai_rang_market-default-high-b77379344c247053c8ec.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "cam_ranh_sub",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "b340d0477c73ef408422"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-cam_ranh_sub-default-high-b340d0477c73ef408422.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "fansipan_peak",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "95489ca3a1f5c2d0cc5c"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-fansipan_peak-default-high-95489ca3a1f5c2d0cc5c.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "golden_bridge",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "0f1cd561e22fdaec39db"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-golden_bridge-default-high-0f1cd561e22fdaec39db.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "ha_long_bay",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "d70840c6c20f3ec6b8e7"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-ha_long_bay-default-high-d70840c6c20f3ec6b8e7.png"
+  },
+  {
+    "key": {
+      "kind": "map",
+      "id": "hoi_an_lantern",
+      "skin": "default",
+      "quality": "high",
+      "assetHash": "eab3b81631d8bfdfd014"
+    },
+    "aspect": "16:9",
+    "src": "/assets/previews/map-hoi_an_lantern-default-high-eab3b81631d8bfdfd014.png"
+  }
+]

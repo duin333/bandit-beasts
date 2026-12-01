@@ -9,7 +9,8 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B1.2 | Đang làm | Đã nối 4 cue vào snapshot renderer, chống lặp theo round/tick/phase và warning mask. Đã tích hợp soundscape từ nhánh shader, thêm dispose source/node, route ambience/SFX qua SFX volume, nhạc qua Music volume; nhạc không còn reverb đi vòng qua bus SFX. Còn kiểm tra trận thật đủ bảy primitive, gate/ball, text alert/HUD, warn-active-reset và background resume. |
 | B1.3 | Chưa nghiệm thu | Camera indoor/roof, ánh sáng và batching cần làm theo checklist. |
 | B2.1–B2.2 | Đạt gallery và lifecycle đã đo | Đã nối fur GLB production theo high/ultra=5, medium/custom=3, low/mobile=0; 27 thú × 24 skin × 3 mức = 1.944 tổ hợp shader/animation đạt. Tám thú production đổi quality đạt; mobile pointer emulation luôn 0 shell. 20 chu kỳ disposal không tăng GPU resource sau warmup, không hủy geometry cache mà peer đang dùng; phụ kiện gắn sau không nhận fur. Mobile/device FPS và worst-case VFX vẫn thuộc B5. |
-| B3.1–B3.3 | Chưa triển khai | Generator, manifest ảnh thật, static consumers và stage lineup/locker còn mở. |
+| B3.1–B3.2 | Đang làm, đã có pipeline/consumer | Generator render-target GLB + scene map thật đã tạo 681 PNG (675 beast/skin + 6 map), hash/cache và tỷ lệ ảnh đạt. Browser card ưu tiên static, hover không dựng WebGL, lỗi ảnh về icon placeholder. Còn mode/shop/achievement coverage, cache invalidation khi thay asset, lifecycle queue và mobile đầy đủ theo task. |
+| B3.3 | Chưa triển khai | Stage lineup/locker và server-ready còn mở. |
 | B4.1–B4.7 | Chưa triển khai theo layout mới | Bottom bar, wizard, lobby, profile/achievement/album, locker, shop và HUD năm locale còn mở. |
 | B5.1–B5.2 | Chưa triển khai | Gallery/24 cặp mode-map/full flow và benchmark tám thú/device thật. Chỉ nội dung đòi Wave 2/H4 mới chờ A; các task khác tiếp tục được. |
 
@@ -35,5 +36,7 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 Đã có `ui_hover.ogg`, `ui_click.ogg`, các âm UI khác và `menu.ogg`; chưa cần người dùng tìm thêm âm chuột. Soundscape và bốn cue hiện dùng Web Audio procedural từ code đã có. Chưa cần đầu vào mới để tiếp tục B1/B2. Nếu cần thay âm có bản quyền/gu riêng hoặc thiếu asset thật, sẽ ghi rõ map/event, định dạng, loop/one-shot và lý do cần người dùng hỗ trợ thay vì chặn toàn bộ B.
 
 ## Việc tiếp theo
+
+Danh sách chạy/test local: [local-test-guide.md](local-test-guide.md). B3 đã có `scripts/gen-previews.mjs`, manifest cùng PNG dưới `apps/web/public/assets/previews`; 681 entry, 50,075,745 byte PNG ở lượt đầu. Lượt `b3-cache.log` xác nhận 0 ảnh sinh mới, 681 cache hit. `b3-consumers.json` ghi browser static/fallback/no-hover-WebGL. Đây không phải gallery cuối B5 hoặc nghiệm thu đủ tất cả màn UI.
 
 Hoàn thiện kiểm tra browser B1.1/B1.2 và camera B1.3; tiếp tục B3 preview pipeline và B4 UI. Giữ B1 chưa tick đến khi đủ tiêu chí nghiệm thu; B2 đã có bằng chứng gallery/lifecycle, các giới hạn benchmark được chuyển đúng sang B5.

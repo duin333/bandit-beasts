@@ -2,7 +2,8 @@ import { tr } from "../../i18n/i18n";
 import { ANIMALS, ANIMAL_PRICES, type AnimalId } from "@bb/shared";
 import { animalFrames, animalThumb } from "../../engine/thumbs";
 import { isAnimalUnlocked } from "../../state/progression";
-import { settings } from "../../state/settings";
+import { settings, isMobilePlatform } from "../../state/settings";
+import { staticPreview } from '../../engine/preview-manifest';
 import { esc } from "../dom";
 import { icon } from "../icons";
 
@@ -27,10 +28,11 @@ export const animalCard = (id: AnimalId, selected: boolean) => {
 export function wireSpin(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>(".card3d[data-animal]").forEach((el) => {
     const img = el.querySelector<HTMLImageElement>("img.thumb")!;
+    img.onerror = () => { img.onerror = null; img.src = '/icon.svg'; };
     const id = el.dataset.animal as AnimalId;
     let timer: ReturnType<typeof setInterval> | undefined;
     el.addEventListener("mouseenter", () => {
-      if (settings.reduceMotion) return;
+      if (settings.reduceMotion || isMobilePlatform || staticPreview('beast', id)) return;
       const fr = animalFrames(id, 0);
       let i = 0;
       timer = setInterval(() => {

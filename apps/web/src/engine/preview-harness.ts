@@ -20,7 +20,7 @@ stage.append(renderer.domElement);
 let scale = 1, model: ModelInstance | null = null, fur: FurHandle | null = null;
 let owned: THREE.Material[] = [], running = true, raf = 0, last = performance.now(), time = 0, disposed = false;
 let shellCount: FurShellCount = 5;
-let animalId: AnimalId = 'bear', skinId: SkinId = 'sakura';
+let animalId: AnimalId = 'bear', skinId: SkinId | undefined = 'sakura';
 const errors: string[] = [];
 renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
   errors.push([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)].join('\n'));
@@ -43,18 +43,18 @@ function closeBeast() {
 function openBeast() {
   closeBeast(); model = instantiate(animalId);
   if (!model?.mixer) throw new Error(`Animated ${animalId} GLB did not load`);
-  const skin = SKINS[skinId];
+  const skin = skinId ? SKINS[skinId] : undefined;
   model.root.traverse(o => {
     if (!(o as THREE.Mesh).isMesh) return;
     const mesh = o as THREE.Mesh;
-    mesh.material = partMaterial(mesh.material, ANIMALS[animalId], skin.accent, skin.glow, skin);
+    mesh.material = partMaterial(mesh.material, ANIMALS[animalId], skin?.accent, skin?.glow, skin);
     owned.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]));
   });
   playClip(model, 'Jog_Fwd_Loop');
   if (!model.actions.Jog_Fwd_Loop) throw new Error('Bear is missing Jog_Fwd_Loop');
   fur = attachFurShells(model.root, shellCount); scene.add(model.root);
   renderer.compile(scene, camera); renderer.render(scene, camera);
-  status.textContent = `${animalId} · ${skinId} / ${skin.pattern} · ${shellCount} shells`;
+  status.textContent = `${animalId} · ${skinId ?? 'default'} / ${skin?.pattern ?? 'none'} · ${shellCount} shells`;
 }
 
 function selectFixture(index: number) {
@@ -128,9 +128,33 @@ window.addEventListener('pagehide', dispose, { once: true });
 // Test API exists only in the isolated preview entry, never on the main game page.
 const api = { ready: true, fixtures: previewFixtures.map(f => f.id), selectFixture, setShells, stats, gpuSample,
   animals: Object.keys(ANIMALS), skins: Object.keys(SKINS),
-  async setAsset(animal: AnimalId, skin: SkinId) {
-    if (!Object.hasOwn(ANIMALS, animal) || !Object.hasOwn(SKINS, skin)) throw new Error('Unknown beast or skin');
-    await loadModel(animal); animalId = animal; skinId = skin; openBeast();
+  async setAsset(animal: AnimalId, skin: SkinId | 'default') {
+    if (!Object.hasOwn(ANIMALS, animal) || (skin !== 'default' && !Object.hasOwn(SKINS, skin))) throw new Error('Unknown beast or skin');
+    await loadModel(animal); animalId = animal; skinId = skin === 'default' ? undefined : skin; openBeast();
+  },
+  async capture(width = 512, height = 512) {
+    const resume = running, aspect = camera.aspect;
+    const target = new THREE.WebGLRenderTarget(width, height);
+    target.texture.colorSpace = THREE.SRGBColorSpace;
+    running = false;
+    try {
+      model?.mixer?.setTime(0); skinTimeU.value = 0;
+      camera.aspect = width / height; camera.updateProjectionMatrix();
+      await renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(target); renderer.render(scene, camera);
+      const pixels = new Uint8Array(width * height * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+      const colors = new Set<number>();
+      for (let i = 0; i < pixels.length; i += 64) colors.add((pixels[i] << 16) | (pixels[i+1] << 8) | pixels[i+2]);
+      if (colors.size < 8 || errors.length) throw new Error('Blank preview or shader error');
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const context = canvas.getContext('2d')!, frame = context.createImageData(width, height);
+      for(let y=0;y<height;y++) frame.data.set(pixels.subarray(y*width*4,(y+1)*width*4),(height-y-1)*width*4);
+      context.putImageData(frame,0,0); return canvas.toDataURL('image/png');
+    } finally {
+      renderer.setRenderTarget(null); target.dispose(); camera.aspect = aspect; camera.updateProjectionMatrix();
+      running = resume; skinTimeU.value = time;
+    }
   },
   setScale(value: number) { scale = value; resize(); }, closeBeast, openBeast, dispose };
 Object.assign(window, { __b0: api });
