@@ -35,6 +35,7 @@ async function loadAnimalParts(id: string) {
   for (const k of Object.keys(data)) {
     const d = data[k];
     const g = new THREE.BufferGeometry();
+    g.userData.shared = true; // Cache owns animal-part geometry, including heads reused by preview/game.
     g.setAttribute("position", new THREE.BufferAttribute(d.p, 3));
     g.setAttribute("uv", new THREE.BufferAttribute(d.u, 2));
     g.setAttribute("normal", new THREE.BufferAttribute(d.n, 3));

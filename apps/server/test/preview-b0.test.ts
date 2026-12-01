@@ -3,8 +3,17 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { GAME_MODES, SKINS } from '@bb/shared';
 import { previewFixtures } from '../../web/src/engine/preview-fixtures';
-import { attachFurShells } from '../../web/src/engine/fur-shell';
+import { attachFurShells, furShellCount } from '../../web/src/engine/fur-shell';
 import { applySkinShader } from '../../web/src/engine/skin-shader';
+
+test('fur quality keeps mobile/low at zero and desktop medium/high at three/five', () => {
+  for (const quality of ['low', 'medium', 'high', 'ultra', 'custom']) assert.equal(furShellCount(quality, true), 0);
+  assert.equal(furShellCount('low', false), 0);
+  assert.equal(furShellCount('medium', false), 3);
+  assert.equal(furShellCount('high', false), 5);
+  assert.equal(furShellCount('ultra', false), 5);
+  assert.equal(furShellCount('custom', false), 3);
+});
 
 test('preview covers all supported formats/phases using isolated H0 snapshots', () => {
   for (const [mode, rules] of Object.entries(GAME_MODES)) {

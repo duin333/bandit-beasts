@@ -238,6 +238,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B1 — Physics presentation và camera
 
+**Tiến độ B đang thực thi:** xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). B1.1 đã có regression reset/spectator/round và prediction ping 150 ms; B1.2 đã nối soundscape/cue với renderer và có Web Audio waveform + lifecycle 20 lần. Hai task vẫn mở vì chưa đủ browser nghiệm thu trận thật theo tiêu chí bên dưới. B2–B5 tiếp tục theo dependency, không mặc định đợi Nhật.
+
 - [ ] **B1.1 — Client decode, prediction/support và state reset.** Nối codec của A với sim/predict và rendering tick.
   - **Đạt:** broken floor/platform transform/ice dùng đúng epoch; local prediction được reconcile, spectator read-only; không dự đoán score hoặc tự mở gate.
   - **Phụ thuộc:** A1.1 + A2.3/A2.4 (fixture có thể bắt đầu từ H0). **File:** `apps/web/src/net/net.ts`, `predict.ts`, `apps/web/src/main.ts`, `apps/web/src/engine/mechanics-visuals.ts` NEW, browser verification script NEW. **Cỡ:** M.
@@ -259,17 +261,19 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B2 — Fur đầy đủ và quản lý tài nguyên
 
-- [ ] **B2.1 — Tất cả thú/skin với quality presets.** Mở rộng spike, giữ ba slot Cosmetic VFX.
+- [x] **B2.1 — Tất cả thú/skin với quality presets.** Mở rộng spike, giữ ba slot Cosmetic VFX.
   - **Đạt:** 24 skin/chín pattern giữ nguyên, face mask `lum <0.055`, phụ kiện không bị xuyên rõ; 5/3/0 shell theo quality/mobile; không bake GLB.
   - **Phụ thuộc:** B0.2 pass. **File:** `apps/web/src/engine/fur-shell.ts`, `scene-kit.ts`, `skin-shader.ts`, `scripts/verify-vietnam-fur.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC + shader gallery đủ tổ hợp animal/skin hợp lệ; high/medium/mobile và tám thú hoạt hình. **Nguồn:** R05/R07.
 
-- [ ] **B2.2 — Dispose/cache ownership cho fur và preview scenes.** Ngăn rò GPU và phá asset dùng chung.
+- [x] **B2.2 — Dispose/cache ownership cho fur và preview scenes.** Ngăn rò GPU và phá asset dùng chung.
   - **Đạt:** đóng/mở 20 lần không tăng tài nguyên đơn điệu sau warmup; dispose tài nguyên riêng nhưng không hủy GLB texture/geometry đang dùng trong trận.
   - **Phụ thuộc:** B2.1. **File:** `apps/web/src/engine/fur-shell.ts`, `thumbs.ts`, `assets.ts`, `scripts/verify-vietnam-fur.mts`. **Cỡ:** M.
   - **Kiểm tra:** TC, memory/context counters và quay lại trận sau dispose vẫn đủ skin/texture. **Nguồn:** R08.
 
 ### B3 — Preview pipeline và stage 3D
+
+**B2 nghiệm thu gallery/lifecycle 01/12/2026:** [client-progress.md](../docs/reviews/bigupdate/client-progress.md) ghi 1.944 tổ hợp GLB/skin/shell, tám thú production, quality 5/3/0, coarse-pointer 0 shell, 20 chu kỳ dispose/cache peer và kiểm tra phụ kiện không nhận shell. Build và full suite chạy lại đạt. Chưa khẳng định FPS mobile thật hay worst-case tám thú/VFX; các phép đo đó vẫn mở tại B5.
 
 - [ ] **B3.1 — Generator + manifest từ scene/asset thật.** Tái dùng renderer/góc chụp đã có, xuất ảnh có hash.
   - **Đạt:** script CLI rõ, đợi asset/shader/texture, lỗi WebGL fail rõ; PNG hợp lệ và nonblank; map 16:9/circular portrait crop nhất quán, đủ shop/achievement consumers.

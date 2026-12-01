@@ -4,7 +4,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, isWave1Map, showsSellVaults, type GameModeId, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type MechanicSnapshot, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
-import { sfx } from "./audio";
+import { sfx, updateSoundscape, stopSoundscape, triggerMechanicAudio } from "./audio";
+import { MechanicCueTracker } from './mechanic-cues';
 import { groundMaterial, groundTime, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
@@ -20,6 +21,7 @@ import { ARM, HEAD_Y } from "./rigconst";
 import { HIT_STOP_MS, SlowMotionClock, smoothDamp, type DampedValue } from "./game-feel";
 import { ChaosVisuals, chaosPlaceholder } from "./chaos-visuals";
 import { makeChaosVisual } from "./scene-kit";
+import { disposeAnimalView } from './scene-kit';
 
 import { AnimalView, BUB_W, COIN_GEO, COIN_MAT, GOLD, GRAD, GRAD_SOFT, GROUND, INTERP_DELAY, OUTLINE, Spring, TreasureView, WOOD, _UP, _eh, _ep, _moonDir, _qa, _qb, _qi, _qj, _qk, _qp, _stageBg, _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _vPv, animateEquippedLoot, applyMenuXf, disposeTree, headMaterial, lum, makeAnimal, makeLabel, makeMenuObject, makePlane, makeTreasure, matSig, mergeStatic, partMaterial, showMatchWeapon, skinTimeU, stepSpring, syncEquippedLoot, toon, toonGradient, withOutline, BUB_H } from "./scene-kit";
 export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./scene-kit";
@@ -246,6 +248,8 @@ export class GameScene {
   private arenaBoxes = new Map<number, THREE.Object3D>();
   private arenaMarkers = new Map<string, THREE.Object3D[]>();
   private arenaStates: readonly MechanicSnapshot[] = [];
+  private mechanicCues = new MechanicCueTracker();
+  private suppressNextCue = false;
   private leverViews: { stick: THREE.Object3D; shut: THREE.Object3D[]; open: THREE.Object3D[] }[] = [];
   private leverMaskV = 0;
   private gunMeshes: THREE.Object3D[] = [];
@@ -313,6 +317,7 @@ export class GameScene {
   get showSellVaults() { return showsSellVaults(this.mapDef, this.gameMode); }
 
   buildMap(def: MapDef, gameMode?: GameModeId) {
+    this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.mapDef = def;
     this.gameMode = gameMode;
     // vật chắn tĩnh cho camera (bỏ ghost / hộp thấp dưới 0.6m không đáng kể)
@@ -696,6 +701,9 @@ export class GameScene {
   }
 
   setArenaStates(states: readonly MechanicSnapshot[], collapsed = false) {
+    const cues = this.mechanicCues.update(states);
+    if (!this.suppressNextCue && !this.orbit && this.latest) cues.forEach(triggerMechanicAudio);
+    this.suppressNextCue = false;
     this.arenaStates = states;
     for (const def of this.mapDef.mechanics ?? []) {
       const state = states.find(s => s.id === def.id);
@@ -1000,7 +1008,7 @@ export class GameScene {
 
   setShowcase(on: boolean) {
     this.orbit = on;
-    if (!on) { this.setStage(false); this.setRoom(false); if (this.show) { this.scene.remove(this.show); disposeTree(this.show); this.show = null; this.showViews = []; } return; }
+    if (!on) { this.setStage(false); this.setRoom(false); if (this.show) { this.showViews.forEach(disposeAnimalView); this.scene.remove(this.show); disposeTree(this.show); this.show = null; this.showViews = []; } return; }
     if (!this.viewerHook && !location.search.includes("viewer=")) this.setStage(true);
     if (this.show) return;
     this.show = new THREE.Group();
@@ -1145,7 +1153,7 @@ export class GameScene {
     if (!on) {
       const st = this.stage; if (!st) return;
       this.scene.remove(st.g); disposeTree(st.g);
-      for (const v of [st.thief, st.chaser, st.dazed, st.raider]) this.scene.remove(v.root);
+      for (const v of [st.thief, st.chaser, st.dazed, st.raider]) { disposeAnimalView(v); this.scene.remove(v.root); }
       this.scene.background = st.saved.bg; const f = this.scene.fog as THREE.FogExp2; f.density = st.saved.fogD; f.color.copy(st.saved.fogC);
       this.hemi.intensity = st.saved.hemi; this.sun.intensity = st.saved.sun;
       this.mapGroup.visible = true; if (this.water) this.water.visible = true;
@@ -1241,7 +1249,7 @@ export class GameScene {
     if (!on) {
       if (!this.room) return;
       this.room.cleanup?.();
-      if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) this.scene.remove(this.room.view.root);
+      if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; } this.scene.remove(this.room.g); if (this.room.view) { disposeAnimalView(this.room.view); this.scene.remove(this.room.view.root); }
       this.stageVisible(true);
       this.scene.background = this.room.bg as THREE.Color | THREE.Texture | null; (this.scene.fog as THREE.FogExp2).density = this.room.fogD;
       if (!this.stage) { this.mapGroup.visible = true; if (this.water) this.water.visible = true; if (this.show) this.show.visible = true; }
@@ -1278,7 +1286,7 @@ export class GameScene {
     }
     const r = this.room;
     if (!r.view || r.animal !== animal || r.skin !== skin || (!r.view.model && hasModel(animal))) {
-      if (r.view) this.scene.remove(r.view.root);
+      if (r.view) { disposeAnimalView(r.view); this.scene.remove(r.view.root); }
       r.animal = animal; r.skin = skin;
       r.view = makeAnimal(animal, 0, "", skin); r.view.label.visible = false;
       r.view.root.position.set(0, 0.95, 0.2);
@@ -1412,7 +1420,7 @@ export class GameScene {
   }
 
   /** Bỏ bộ đệm nội suy (quay lại từ tab ẩn: tránh nội suy qua khoảng trống dài) */
-  flushSnapshots() { this.clockOff = null; this.snaps = []; this.slowMotion.reset(); this.photoFinishUntil = 0; }
+  flushSnapshots() { this.clockOff = null; this.snaps = []; this.slowMotion.reset(); this.photoFinishUntil = 0; this.suppressNextCue = true; }
 
   replayEnd() { this.flushSnapshots(); this.followOverride = null; this.freeCam = null; }
   /** Camera bám một người cụ thể (replay/killcam) */
@@ -1421,6 +1429,10 @@ export class GameScene {
   /** Camera tự do khi xem replay: điểm nhìn do người xem điều khiển (null = bám thú) */
   freeCam: THREE.Vector3 | null = null;
   pushSnapshot(s: Snapshot) {
+    // Live snapshots never rewind a mode round. replayPush explicitly clears the clock for seeking.
+    const previous = this.latest?.modeState, incoming = s.modeState;
+    if (this.clockOff !== null && previous && incoming &&
+      (incoming.round < previous.round || (incoming.round === previous.round && s.time < this.latest!.time))) return;
     this.latest = s;
     if (s.time < this.lastSnapTime) { this.slowMotion.reset(); this.photoFinishUntil = 0; }
     if (!settings.reduceMotion && !this.orbit && s.fx?.some(f => f.slowmo)) {
@@ -1454,13 +1466,14 @@ export class GameScene {
   private lastSnapTime = 0;
 
   reset() {
+    this.mechanicCues.reset(); this.suppressNextCue = false; stopSoundscape();
     this.clockOff = null;
     this.slowMotion.reset();
     this.photoFinishUntil = 0;
     this.hitStopUntil = 0;
     this.impactTrauma = 0;
     this.camInit = false;
-    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.chaosVisuals.removeActor(a); this.scene.remove(a.root); }
+    for (const a of this.animals.values()) { if (a.rag) a.rag.dead = true; this.chaosVisuals.removeActor(a); disposeAnimalView(a); this.scene.remove(a.root); }
     this.chaosVisuals.reset();
     this.stepRag(0);
     this.coinInst.body.count = this.coinInst.hull.count = 0;
@@ -1937,6 +1950,12 @@ export class GameScene {
   /** Điểm `p` cách thú của mình dưới `r` mét? (dùng cho hit-stop đòn gần) */
   near(p: [number, number, number], r: number): boolean { const me = this.animalPos(this.myId); return !!me && Math.hypot(me[0] - p[0], me[2] - p[2]) < r; }
   render(dt: number) {
+    updateSoundscape({
+      mapId: this.mapDef.id, hasWater: this.mapDef.below === 'water', night: this.night,
+      inMatch: !this.orbit && this.latest !== null, rain: 0, snow: false, storm: 0, dawn: 0,
+      windStrength: this.arenaStates.some(s => s.kind === 'wind_gust' && s.phase === 'active') ? 1 : 0.15,
+      boatDist: Infinity, boatSpeed: 0,
+    });
     if (this.ctxLost) return;
     if (matchMedia("(pointer:coarse)").matches) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0; } // B4: bóng đổ 30 lần/giây trên điện thoại
     const hitStopped = !settings.reduceMotion && performance.now() < this.hitStopUntil;
@@ -1996,7 +2015,7 @@ export class GameScene {
           seen.add(pb.id);
           this.drawPlayer(pa, pb, smp.k, time, visualDt, smp.b.time);
         }
-        for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.chaosVisuals.removeActor(v); this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
+        for (const [id, v] of this.animals) if (!seen.has(id)) { if (v.rag) { v.rag.dead = true; } this.chaosVisuals.removeActor(v); disposeAnimalView(v); this.scene.remove(v.root); if (v.bub) { v.bub.tex.dispose(); v.bub.sp.material.dispose(); } this.animals.delete(id); }
         this.stepRag(visualDt);
       }
       this.drawCoins(smp.b, time);
@@ -2187,6 +2206,9 @@ export class GameScene {
 
   /** Áp preset đồ hoạ + bóng + độ phân giải động từ Cài đặt */
   applyQuality() {
+    const updates: Array<() => void> = [];
+    this.scene.traverse(o => { if (o.userData.updateAnimalFur) updates.push(o.userData.updateAnimalFur); });
+    updates.forEach(update => update());
     const coarse = isMobilePlatform;
     const maxPR = coarse ? 1.5 : 2;
     this.basePR = Math.max(0.5, Math.min(maxPR, Math.min(devicePixelRatio, coarse ? 1.25 : 2) * settings.renderScale));
@@ -2248,7 +2270,7 @@ export class GameScene {
   private drawPlayer(a: PlayerSnap, b: PlayerSnap, k: number, time: number, dt: number, snapshotTime = 0) {
     let v = this.animals.get(b.id);
     if (!v || v.labelText !== b.name || v.animal !== b.animal || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar || (!v.model && hasModel(b.animal))) {
-      if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); this.scene.remove(v.root); }
+      if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); disposeAnimalView(v); this.scene.remove(v.root); }
       v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
       this.animals.set(b.id, v);
       this.scene.add(v.root);

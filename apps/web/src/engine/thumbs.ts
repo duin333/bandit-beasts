@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { MAPS, mapForMode, type ModeId, TEAM_COLORS, type AnimalId, type MapId, type SkinId } from "@bb/shared";
 import { makeAnimal } from "./scene";
+import { disposeAnimalView } from './scene-kit';
 
 const SIZE = 256;
 let rr: THREE.WebGLRenderer | null = null;
@@ -53,7 +54,7 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
     r.render(scene, cam);
     frames.push(r.domElement.toDataURL("image/png"));
   }
-  scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); });
+  disposeAnimalView(a);
   animalCache.set(key, frames);
   return frames;
 }
@@ -83,6 +84,7 @@ export function skinThumb(animal: AnimalId, skin: SkinId): string {
   r.render(scene, cam);
   const url = r.domElement.toDataURL("image/png");
   skinCache.set(key, url);
+  disposeAnimalView(a);
   return url;
 }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ANIMALS, SKINS } from '@bb/shared';
+import { ANIMALS, SKINS, type AnimalId, type SkinId } from '@bb/shared';
 import { loadModel, instantiate, playClip, type ModelInstance } from './models';
 import { partMaterial, skinTimeU } from './scene-kit';
 import { attachFurShells, type FurHandle, type FurShellCount } from './fur-shell';
@@ -20,6 +20,7 @@ stage.append(renderer.domElement);
 let scale = 1, model: ModelInstance | null = null, fur: FurHandle | null = null;
 let owned: THREE.Material[] = [], running = true, raf = 0, last = performance.now(), time = 0, disposed = false;
 let shellCount: FurShellCount = 5;
+let animalId: AnimalId = 'bear', skinId: SkinId = 'sakura';
 const errors: string[] = [];
 renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
   errors.push([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)].join('\n'));
@@ -40,20 +41,20 @@ function closeBeast() {
 }
 
 function openBeast() {
-  closeBeast(); model = instantiate('bear');
-  if (!model?.mixer) throw new Error('Animated bear GLB did not load');
-  const skin = SKINS.sakura;
+  closeBeast(); model = instantiate(animalId);
+  if (!model?.mixer) throw new Error(`Animated ${animalId} GLB did not load`);
+  const skin = SKINS[skinId];
   model.root.traverse(o => {
     if (!(o as THREE.Mesh).isMesh) return;
     const mesh = o as THREE.Mesh;
-    mesh.material = partMaterial(mesh.material, ANIMALS.bear, skin.accent, skin.glow, skin);
+    mesh.material = partMaterial(mesh.material, ANIMALS[animalId], skin.accent, skin.glow, skin);
     owned.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]));
   });
   playClip(model, 'Jog_Fwd_Loop');
   if (!model.actions.Jog_Fwd_Loop) throw new Error('Bear is missing Jog_Fwd_Loop');
   fur = attachFurShells(model.root, shellCount); scene.add(model.root);
   renderer.compile(scene, camera); renderer.render(scene, camera);
-  status.textContent = `Bear · Sakura / blossom · ${shellCount} shells`;
+  status.textContent = `${animalId} · ${skinId} / ${skin.pattern} · ${shellCount} shells`;
 }
 
 function selectFixture(index: number) {
@@ -90,6 +91,7 @@ function stats() {
   const gl = renderer.getContext();
   const debug = gl.getExtension('WEBGL_debug_renderer_info');
   return { shells: shellCount, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+    animal: animalId, skin: skinId,
     geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
     programs: renderer.info.programs?.length, animationTime: model?.mixer?.time, errors: [...errors],
     gpu: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
@@ -125,5 +127,10 @@ await loadModel('bear'); openBeast(); selectFixture(0); raf = requestAnimationFr
 window.addEventListener('pagehide', dispose, { once: true });
 // Test API exists only in the isolated preview entry, never on the main game page.
 const api = { ready: true, fixtures: previewFixtures.map(f => f.id), selectFixture, setShells, stats, gpuSample,
+  animals: Object.keys(ANIMALS), skins: Object.keys(SKINS),
+  async setAsset(animal: AnimalId, skin: SkinId) {
+    if (!Object.hasOwn(ANIMALS, animal) || !Object.hasOwn(SKINS, skin)) throw new Error('Unknown beast or skin');
+    await loadModel(animal); animalId = animal; skinId = skin; openBeast();
+  },
   setScale(value: number) { scale = value; resize(); }, closeBeast, openBeast, dispose };
 Object.assign(window, { __b0: api });

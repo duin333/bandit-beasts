@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 
 export type FurShellCount = 0 | 3 | 5;
+export function furShellCount(quality: string, mobile: boolean): FurShellCount {
+  if (mobile || quality === 'low') return 0;
+  return quality === 'high' || quality === 'ultra' ? 5 : 3;
+}
 export interface FurHandle { shells: THREE.Mesh[]; dispose(): void }
 
 /** Clone materials, preserving the existing skin/rim hooks (Material.clone does not copy hooks). */
@@ -46,12 +50,12 @@ function furMaterial(source: THREE.MeshToonMaterial, layer: number, count: FurSh
 }
 
 /** Spike only: call on a newly instantiated beast, before mounting any cosmetic accessories. */
-export function attachFurShells(root: THREE.Object3D, count: FurShellCount): FurHandle {
+export function attachFurShells(root: THREE.Object3D, count: FurShellCount, eligible: (mesh: THREE.Mesh) => boolean = () => true): FurHandle {
   if (![0, 3, 5].includes(count)) throw new Error('Expected 0, 3 or 5 fur shells');
   const shells: THREE.Mesh[] = [], owned: THREE.Material[] = [];
   const restore: Array<() => void> = [];
   const meshes: THREE.Mesh[] = [];
-  root.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  root.traverse(o => { if ((o as THREE.Mesh).isMesh && eligible(o as THREE.Mesh)) meshes.push(o as THREE.Mesh); });
   for (const mesh of meshes) {
     const original = mesh.material;
     const materials = Array.isArray(original) ? original : [original];

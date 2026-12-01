@@ -1,0 +1,39 @@
+# Tiến độ thực thi phần B
+
+Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12/2026; tiếp tục thực hiện B, không phải bàn giao dừng ở B0. Chỉ commit local, không push/deploy/merge vào nhánh của Nhật.
+
+| Task | Trạng thái | Đã làm / cần làm tiếp |
+|---|---|---|
+| B0.1–B0.2 | Đạt trong phạm vi spike | Xem visual-reference.md và bằng chứng B0. |
+| B1.1 | Đang làm | Đã sửa spectator prediction, phần dư input khi reset/resync, loại snapshot round cũ và xóa history khi đổi round. 4 regression test đạt; prediction ping giả 150 ms đạt (avg 0.13 m, p95 0.37 m). Còn browser reconnect/hazard/platform/ice đối chiếu server và renderer epoch. |
+| B1.2 | Đang làm | Đã nối 4 cue vào snapshot renderer, chống lặp theo round/tick/phase và warning mask. Đã tích hợp soundscape từ nhánh shader, thêm dispose source/node, route ambience/SFX qua SFX volume, nhạc qua Music volume; nhạc không còn reverb đi vòng qua bus SFX. Còn kiểm tra trận thật đủ bảy primitive, gate/ball, text alert/HUD, warn-active-reset và background resume. |
+| B1.3 | Chưa nghiệm thu | Camera indoor/roof, ánh sáng và batching cần làm theo checklist. |
+| B2.1–B2.2 | Đạt gallery và lifecycle đã đo | Đã nối fur GLB production theo high/ultra=5, medium/custom=3, low/mobile=0; 27 thú × 24 skin × 3 mức = 1.944 tổ hợp shader/animation đạt. Tám thú production đổi quality đạt; mobile pointer emulation luôn 0 shell. 20 chu kỳ disposal không tăng GPU resource sau warmup, không hủy geometry cache mà peer đang dùng; phụ kiện gắn sau không nhận fur. Mobile/device FPS và worst-case VFX vẫn thuộc B5. |
+| B3.1–B3.3 | Chưa triển khai | Generator, manifest ảnh thật, static consumers và stage lineup/locker còn mở. |
+| B4.1–B4.7 | Chưa triển khai theo layout mới | Bottom bar, wizard, lobby, profile/achievement/album, locker, shop và HUD năm locale còn mở. |
+| B5.1–B5.2 | Chưa triển khai | Gallery/24 cặp mode-map/full flow và benchmark tám thú/device thật. Chỉ nội dung đòi Wave 2/H4 mới chờ A; các task khác tiếp tục được. |
+
+## Bằng chứng âm thanh B1 hiện tại
+
+- `node scripts/verify-audio-b1.mjs` (Vite dev tại port 5187): Chrome Web Audio thật, 13 ca OfflineAudioContext (sáu map Wave 1, bốn cue, master mute, cả hai bus mute và dispose), waveform khác 0 khi bật và im lặng khi mute/dispose; peak dưới 1. Xuất 10 WAV dưới `b1/audio/` để nghe review.
+- AudioContext live sau gesture unlock: 20 lần tạo/đổi map/dừng; số source hoạt động trở về 0 mỗi lần. JSON: `b1/audio/verification.json`.
+- Đây không phải chứng nhận chất lượng âm nhạc hay test âm trong trận thật. Không kết luận FPS/mobile từ ca browser desktop này.
+- Khi chưa có dữ liệu môi trường thật ở nhánh B, scene truyền rain/storm = 0 và không giả tiếng thuyền từ tọa độ không tồn tại. Nối mưa/sấm/thuyền theo dữ liệu khi tích hợp environment/boat renderer, không đánh dấu những phần đó đã chạy.
+- Source loops và cue đã được dừng khi reset/đổi map/ra menu; cảnh menu không khởi tạo soundscape trận. Khi trở lại tab, cue đầu tiên chỉ cập nhật state để tránh xả cảnh báo cũ.
+- Full suite lần đầu bị ảnh hưởng bởi việc thêm test quality trong khi runner đang chạy (export chưa được viết ở thời điểm runner nạp test); lưu tại `b1/suite.log`. Đã sửa và chạy lại trên source ổn định: `b1/suite-final.log`, exit 0. Không tính lần chạy lỗi là pass.
+
+## Bằng chứng B2
+
+- `node scripts/verify-fur-gallery.mjs`: `b2/gallery/verification.json`, 1.944 tổ hợp và 27 ảnh đại diện; kiểm tra skin hook/cache, shader compile, animation và skeleton dùng chung.
+- `node scripts/verify-fur-gallery.mjs --production-only`: `b2/gallery/production-verification.json`; 20 vòng create/render/dispose trên `makeAnimal` thật, chuyển quality và kiểm tra peer cache, sau đó render tám loài hoạt hình cùng lúc.
+- `node scripts/verify-fur-gallery.mjs --production-only --mobile`: `b2/gallery/mobile-verification.json`; kiểm tra nhánh coarse pointer. Đây là mô phỏng mobile trên Chrome desktop, không phải benchmark điện thoại thật.
+- `disposeAnimalView` dừng mixer, giải phóng skeleton instance/material/label, phục hồi vật liệu trước khi bỏ shell; geometry/cache animal parts được đánh dấu ownership. Thumbnail dùng disposer chung thay vì hủy geometry nguồn. Không sửa logic hoặc số slot Cosmetic VFX.
+- Build production với B2 đạt (`b2/build.log`). Shader/visual review gồm Bear, Elephant, Panda, Rabbit và gallery từng loài; bài test không thay thế kiểm tra tất cả phụ kiện thương mại hay benchmark B5.
+
+## Asset và hỗ trợ từ người dùng
+
+Đã có `ui_hover.ogg`, `ui_click.ogg`, các âm UI khác và `menu.ogg`; chưa cần người dùng tìm thêm âm chuột. Soundscape và bốn cue hiện dùng Web Audio procedural từ code đã có. Chưa cần đầu vào mới để tiếp tục B1/B2. Nếu cần thay âm có bản quyền/gu riêng hoặc thiếu asset thật, sẽ ghi rõ map/event, định dạng, loop/one-shot và lý do cần người dùng hỗ trợ thay vì chặn toàn bộ B.
+
+## Việc tiếp theo
+
+Hoàn thiện kiểm tra browser B1.1/B1.2 và camera B1.3; tiếp tục B3 preview pipeline và B4 UI. Giữ B1 chưa tick đến khi đủ tiêu chí nghiệm thu; B2 đã có bằng chứng gallery/lifecycle, các giới hạn benchmark được chuyển đúng sang B5.

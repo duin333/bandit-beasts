@@ -4,10 +4,10 @@ Ngày đối chiếu: 01/12/2026. Đây là danh sách cần kiểm thử, chưa
 
 ## Trạng thái thực tế
 
-- Phần B mới hoàn tất **B0.1/B0.2 (2/19 task)**; B1–B5 còn 17 task. Preview Lab B0 chỉ nghiệm thu fixture/fur, không phát hay nghiệm thu soundscape từng map.
+- Tiến độ hiện tại ở [client-progress.md](client-progress.md) và checklist chính. B0/B2 đã có bằng chứng; B1 tiếp tục nghiệm thu. Preview Lab không thay cho trận thật.
 - Checkout B đã tích hợp main `5730d6c` và A `6c79d80`. `audio.ts` có SFX chung từ OGG (hit, jump, land, pickup, deposit, alarm, win/lose, UI...) và nhạc menu.
-- `soundscape.ts` và `tidewright-systems.test.ts` có ở `origin/bb/shader-ragdoll` (`bb57942` tại lần fetch gần nhất), **chưa nằm trong checkout B**. D7 được đánh dấu xong trong tài liệu nhánh A không đồng nghĩa code D7 đã tích hợp vào B.
-- Nhánh shader có ambience gió/nước/mưa/sấm/thuyền và nhạc procedural. Có API bốn cue `tide_warn`, `wind_warn`, `ice_freeze`, `bridge_crack`; tìm toàn bộ `apps/web/src` trên nhánh đó chỉ thấy định nghĩa `triggerMechanicAudio`, chưa thấy nơi gọi. Cần nối cue vào chuyển phase từ snapshot tại B1.2, không coi việc có hàm phát âm là đã hoạt động trong trận.
+- Đã tích hợp `soundscape.ts` từ `origin/bb/shader-ragdoll` (`bb57942` tại lần fetch đối chiếu), bổ sung disposal và volume routing. Không kéo toàn bộ nhánh shader hoặc tuyên bố toàn bộ D7 đã nghiệm thu trong B.
+- Bốn cue `tide_warn`, `wind_warn`, `ice_freeze`, `bridge_crack` đã có caller từ renderer qua tracker round/tick/phase. Chrome Web Audio đạt 13 ca waveform/mute/dispose và 20 vòng live source lifecycle. Các cue gate/goal và việc nghe trong trận thật vẫn cần nghiệm thu. Xem `b1/audio/verification.json` và WAV; không đánh dấu ma trận bên dưới là đã nghe đạt.
 - Sáu map Wave 1 có dữ liệu ở checkout này; sáu map Wave 2 vẫn là kế hoạch A4. Các âm thanh đề xuất bên dưới không được coi là đã triển khai.
 
 ## Ma trận nghe thử
