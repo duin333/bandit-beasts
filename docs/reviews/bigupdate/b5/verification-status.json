@@ -1,1 +1,33 @@
-{"typecheckExitCode":0,"buildExitCode":0,"fullSuiteExitCode":0,"fullSuiteRetries":0,"membershipNetworkPairs":24,"ambientLifecycleCycles":20,"previewEntries":830,"fullBrowserResultVoteRematchAccepted":false,"performanceAccepted":false}
+{
+  "typecheckExitCode": 0,
+  "buildExitCode": 0,
+  "fullSuiteExitCode": 0,
+  "fullSuiteRetries": 1,
+  "membershipNetworkPairs": 24,
+  "ambientLifecycleCycles": 20,
+  "previewEntries": 830,
+  "fullBrowserResultVoteRematchAccepted": true,
+  "performanceAccepted": false,
+  "finalFlowPairs": 24,
+  "cameraCases": 2464,
+  "phaseScreenshots": 72,
+  "benchmarkStatus": "complete",
+  "phaseMemberships": 24,
+  "benchmarkTaskComplete": true,
+  "mapBudget": [
+    {
+      "quality": "medium",
+      "maxMapSubmissionCalls": 37,
+      "maxFullFrameCalls": 39
+    },
+    {
+      "quality": "high",
+      "maxMapSubmissionCalls": 37,
+      "maxFullFrameCalls": 52
+    }
+  ],
+  "generationCacheHits": 830,
+  "generationWritten": 0,
+  "physicalMobile": "unverified",
+  "officialCutover": false
+}

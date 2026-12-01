@@ -1,0 +1,11 @@
+✔ B UI literal keys and canonical map names/tags have four nonempty translations (4.4858ms)
+✔ FFA rewards only winnerId even when a loser shares its physical team (0.5569ms)
+✔ result labels follow server mode slots, independently of snapshot player order (0.143ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.0199

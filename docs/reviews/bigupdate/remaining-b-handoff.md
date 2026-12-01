@@ -1,27 +1,21 @@
-# Phần B còn lại sau lượt 01/12/2026
+# Bàn giao B cho Nhật — 01/12/2026
 
-Checklist chuẩn: `tasks/todo-bigupdate.md`; hiện17/19 task đóng. Đã tích hợp A Wave2 `6d686ea` qua `febd84a`, có12map/24memberships trong development catalog. B5 vẫn mở cho nghiệm thu runtime/performance cuối; không suy60fps từ số task.
+Nhánh `bb/bigupdate-b`, đã tích hợp A Wave2 `6d686ea` qua `febd84a`. Đủ12map/24memberships. Checklist `tasks/todo-bigupdate.md`:19/19task triển khai/kiểm tự động/đo và báo cáo đã hoàn thành; đây không phải chứng nhận60FPS hay đóng H5.
 
-## B4.1 — Micro và bạn bè
+## Đã làm trong B5
 
-Đã hoàn thiện và commit `2a08ebd`: mic opt-in trong phòng qua WebRTC, hai browser có audio RTP/energy thật; master mute/leave/tắt dừng track. Friends SIWS request/accept/remove/presence từ SQLite và server. Hai viewport × năm locale/focus và sáu test social/i18n đạt. `b4-contacts/verification.json`; cấu hình ICE/TURN theo `contacts-contract.md`, NAT Internet chưa đo.
+- 24native browser full flows result→8srematch→vote→match, reload/resume, duo/FFA/squad. Test-onlyIPC tiến objective/lineup, không thêm production debug route.
+- 2464camera cases/24memberships;72ảnh warning/active/reset từ MechanicsEngine thật. Warning N/A khi không có hazard warning.
+- Sửa sàn GLB trỏ nhầmplaceholder, kính không ẩn khi vỡ, camera mái Landmark, FFA winner/reward/slot labels và vote translations.
+- Batch palette/static shadows/moving rigs giữ world transforms, night emissive và inverse-transpose normals. Pixel fixtures zero difference;20map lifecycle không dispose cache/double disposal.
+- Preview830entries/813PNG, chạy cache0written/830hits. Typecheck/build exit0; full suite exit0 có1predict retry, giữlog.
+- B5.2 đủ12map Medium60s với8thú/skin/VFX/3shell, High/Low Huế60s và jitter/network/tick/payload logs. [Kết quả](final-benchmark.md), [raw](performance.json).
 
-Người dùng đã chốt: voice chat trong phòng và bạn bè theo ví Solana đã xác thực. Tiếp tục triển khai signaling/state qua WebSocket hiện có và SIWS; chỉ mở microphone sau thao tác người chơi, không fake số online. Không phụ thuộc username/account stub.
+## Nhật / người chơi nghiệm thu tiếp
 
-## B5.1 — Wave2/H4 và full integration
+1. Medium IntelUHD36.7–48.3FPS và High Huế25.9FPS chưa đạt60: H5 performance vẫn mở. Low Huế60.003FPS chỉ chứng minh cửa sổ đo đó; không suy ra12map/mobile. Không hạ ngưỡng để tick nghiệm thu.
+2. Physical mobile, H3 blind recognition/playtest, Internet NAT/TURN chưa đo. Voice/friends đã có code/test; TURN operator cần cấu hình theo contacts-contract.md.
+3. A5.2 official registry/UI cutover chưa thực hiện; catalog hiện mở bằng BIGUPDATE_VIETNAM=1 (alias BIGUPDATE_WAVE1=1). Không tự merge/deploy main/A.
+4. Kiểm người chơi theo [local-test-guide.md](local-test-guide.md), nghe nhạc/cue từng map, kiểm7mechanics/reset, FFA và profile/shop. Không cần tìm asset âm thanh để unblock code hiện tại.
 
-Kiểm tra lại remote đã tìm được A mới `6d686ea` và tích hợp. Có đủ12map/24memberships, mỗi mode6map. Generator đã tạo830entries/813PNG, đủ12map,4mode,beast/skin,122shop,17achievement; không còn dependency asset Wave2.
-
-Còn kiểm camera/telegraph trên map thật và full create/find/lobby/lineup/match/result/vote/rematch ở24cặp hợp lệ. Map indoor giữ indoorBounds/ceilingY/occluder/indoorLight theo shared types, clearance≥1.2m. Đã sửa lỗi disposal cache của ambient actors mới từ A:20 lần đổi map không dispose geometry/material dùng chung và không còn late actor ở map khác. Preview chờ actor assets tải xong, hash có nguồn/GLB ambient.
-
-Đã có browser create/find, Back/Cancel, hai client, mode/format/pool/ready, keyboard/touch, host disconnect, skin/baVFX và reload resume. Proxy WS75ms mỗi chiều qua Cái Răng và Fansipan. Timeout Fansipan ban đầu vẫn lưu cùng diagnostic; lượt độc lập sau đạt, chưa xác định nguyên nhân lỗi cũ.
-
-## B5.2 — Hiệu năng và thiết bị
-
-`performance.json` chứa đủ6map Wave1 Medium/1080p trên IntelUHD/i5-13420H, warmup10s/sample30s:20.1–30.1fps. Chưa đạt60. Low Fansipan sample10s:30fps, GPU7.7ms; cần tách pacing môi trường khỏi GPU render. `b5-benchmark/frame-clock.json` là phép đo riêng, không dùng thay số game.
-
-Runner đã dùng polling để không giữ Runtime.evaluate quá45s, hỗ trợ --maps/--sample-seconds/--quality và resume cùng quality/duration. Mặc định Wave1 sample60s. Không chạy benchmark song song tests/browser khác. Final vẫn cần worst-case8thú/mechanic/VFX, payload/tick/network, đủ map Wave2 và thiết bị thật. Không đổi preset/số shell để che số đo.
-
-## Test và lấy code
-
-Typecheck/build đạt; full suite lượt continuation đạt không retry. Xem `b-final-suite-continuation.log`, `b-final-build.log`, `local-test-guide.md` và từng JSON dưới b1/b4-shop/b5-flow. Nhánh `bb/bigupdate-b`; chỉ push commit, không merge/deploy vào main/A.
+Provenance:12mẫu Medium trước chỉnh normal rigid cuối; High/Low và phase profiles sau chỉnh. Nội dung geometry/preset/shell không cắt giảm. Đọc client-report.md và optimization-ledger.md để xem phạm vi và lịch sử lỗi.

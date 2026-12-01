@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01T15:16:48.257Z",
+  "status": "hardware_available_probe_only",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "deviceScaleFactor": 1,
+  "quality": "medium",
+  "graphicsPreset": {
+    "renderScale": 1,
+    "shadowQ": "low",
+    "water": "standard",
+    "bloom": false,
+    "grading": true,
+    "rim": true,
+    "outline": true,
+    "particles": 1,
+    "ambient": true,
+    "viewDist": 1
+  },
+  "preferDiscrete": true,
+  "os": {
+    "platform": "win32",
+    "release": "10.0.22621",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H"
+  },
+  "dynamicResolution": false,
+  "motionBlur": false,
+  "sampleSeconds": 60,
+  "warmupSeconds": 10,
+  "results": [],
+  "scope": "Vietnam 12-map development catalog, day/first supported mode per map; local Chrome headless D3D11, actual host + 7 bot roster slots and spectator follow camera. No deliberately maximized cosmetic VFX; no physical mobile or whole-match guarantee.",
+  "renderer": {
+    "available": true,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  }
+}

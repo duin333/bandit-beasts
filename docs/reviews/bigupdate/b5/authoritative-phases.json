@@ -1,0 +1,1711 @@
+{
+  "scope": "Actual MechanicsEngine states on authored maps; timers advanced in isolated server simulation. Warning is N/A for maps without warning hazards.",
+  "maps": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "cam_tide",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "warning": [
+        {
+          "id": "cam_tide",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "active": [
+        {
+          "id": "cam_tide",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "reset": [
+        {
+          "id": "cam_tide",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ]
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "cam_tide",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "warning": [
+        {
+          "id": "cam_tide",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "active": [
+        {
+          "id": "cam_tide",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ],
+      "reset": [
+        {
+          "id": "cam_tide",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -2.2
+        }
+      ]
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "bay_bridge",
+          "tick": 0,
+          "round": 1,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        }
+      ],
+      "warning": [
+        {
+          "id": "bay_bridge",
+          "tick": 480,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        }
+      ],
+      "active": [
+        {
+          "id": "bay_bridge",
+          "tick": 660,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "brokenMask": 1,
+          "kind": "break_floor"
+        }
+      ],
+      "reset": [
+        {
+          "id": "bay_bridge",
+          "tick": 0,
+          "round": 2,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        }
+      ]
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "bay_bridge",
+          "tick": 0,
+          "round": 1,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        }
+      ],
+      "warning": [
+        {
+          "id": "bay_bridge",
+          "tick": 480,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        }
+      ],
+      "active": [
+        {
+          "id": "bay_bridge",
+          "tick": 660,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "brokenMask": 1,
+          "kind": "break_floor"
+        }
+      ],
+      "reset": [
+        {
+          "id": "bay_bridge",
+          "tick": 0,
+          "round": 2,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        }
+      ]
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "bridge_gust",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "wind_gust"
+        }
+      ],
+      "warning": [
+        {
+          "id": "bridge_gust",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "wind_gust"
+        }
+      ],
+      "active": [
+        {
+          "id": "bridge_gust",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 4,
+          "kind": "wind_gust"
+        }
+      ],
+      "reset": [
+        {
+          "id": "bridge_gust",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "wind_gust"
+        }
+      ]
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "bridge_gust",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "wind_gust"
+        }
+      ],
+      "warning": [
+        {
+          "id": "bridge_gust",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "wind_gust"
+        }
+      ],
+      "active": [
+        {
+          "id": "bridge_gust",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 4,
+          "kind": "wind_gust"
+        }
+      ],
+      "reset": [
+        {
+          "id": "bridge_gust",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "wind_gust"
+        }
+      ]
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "peak_ice",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 1,
+          "kind": "ice_cycle"
+        }
+      ],
+      "warning": [
+        {
+          "id": "peak_ice",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 0.9833333333333333,
+          "kind": "ice_cycle"
+        }
+      ],
+      "active": [
+        {
+          "id": "peak_ice",
+          "tick": 60,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 7,
+          "kind": "ice_cycle"
+        }
+      ],
+      "reset": [
+        {
+          "id": "peak_ice",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 1,
+          "kind": "ice_cycle"
+        }
+      ]
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "peak_ice",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 1,
+          "kind": "ice_cycle"
+        }
+      ],
+      "warning": [
+        {
+          "id": "peak_ice",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 0.9833333333333333,
+          "kind": "ice_cycle"
+        }
+      ],
+      "active": [
+        {
+          "id": "peak_ice",
+          "tick": 60,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 7,
+          "kind": "ice_cycle"
+        }
+      ],
+      "reset": [
+        {
+          "id": "peak_ice",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 1,
+          "kind": "ice_cycle"
+        }
+      ]
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ],
+      "warning": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ],
+      "active": [
+        {
+          "id": "market_boats",
+          "tick": 1,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.200032898380693,
+              -0.6705795278762702,
+              -7.000021932253795
+            ],
+            [
+              -10.806283070469748,
+              -0.6705795278762702,
+              7.404188713646498
+            ],
+            [
+              10.806283070469748,
+              -0.6705795278762702,
+              -7.404188713646498
+            ],
+            [
+              11.399967101619307,
+              -0.6705795278762702,
+              7.7999780677462045
+            ]
+          ]
+        }
+      ],
+      "reset": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 2,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ],
+      "warning": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ],
+      "active": [
+        {
+          "id": "market_boats",
+          "tick": 1,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.200032898380693,
+              -0.6705795278762702,
+              -7.000021932253795
+            ],
+            [
+              -10.806283070469748,
+              -0.6705795278762702,
+              7.404188713646498
+            ],
+            [
+              10.806283070469748,
+              -0.6705795278762702,
+              -7.404188713646498
+            ],
+            [
+              11.399967101619307,
+              -0.6705795278762702,
+              7.7999780677462045
+            ]
+          ]
+        }
+      ],
+      "reset": [
+        {
+          "id": "market_boats",
+          "tick": 0,
+          "round": 2,
+          "phase": "active",
+          "phaseLeft": 0,
+          "kind": "floating_boats",
+          "positions": [
+            [
+              -10.2,
+              -0.68,
+              -7
+            ],
+            [
+              -10.799999999999999,
+              -0.68,
+              7.3999999999999995
+            ],
+            [
+              10.799999999999999,
+              -0.68,
+              -7.3999999999999995
+            ],
+            [
+              11.4,
+              -0.68,
+              7.8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "warning": [
+        {
+          "id": "hoai_flood",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "active": [
+        {
+          "id": "hoai_flood",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "reset": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ]
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "warning": [
+        {
+          "id": "hoai_flood",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "active": [
+        {
+          "id": "hoai_flood",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ],
+      "reset": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        }
+      ]
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        },
+        {
+          "id": "boat_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "hoai_flood",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.9833333333333334,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        },
+        {
+          "id": "boat_gate",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 7.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "hoai_flood",
+          "tick": 180,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        },
+        {
+          "id": "boat_gate",
+          "tick": 180,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 5,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "hoai_flood",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 3,
+          "kind": "tide_submerge",
+          "waterY": -1.2
+        },
+        {
+          "id": "boat_gate",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ]
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "energy_ball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "energy_ball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "energy_ball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "energy_ball",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "coal_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.399999976158142,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "coal_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.399999976158142,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "coal_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.399999976158142,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "coal_cargo",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.399999976158142,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "station_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "station_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "station_gate",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "station_gate",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ]
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "ben_thanh_gates",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "ben_thanh_gates",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "ben_thanh_gates",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 7.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "ben_thanh_gates",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ]
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "market_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "market_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "market_cargo",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "market_cargo",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "imperial_fireball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.2000000476837158,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "imperial_fireball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.2000000476837158,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "imperial_fireball",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.2000000476837158,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "imperial_fireball",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            1.2000000476837158,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "imperial_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "imperial_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "imperial_gate",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "imperial_gate",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ]
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "sky_glass",
+          "tick": 0,
+          "round": 1,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        },
+        {
+          "id": "elevator_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "sky_glass",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.2,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "elevator_gate",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 7.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "sky_glass",
+          "tick": 133,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "brokenMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "elevator_gate",
+          "tick": 133,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 5.783333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "sky_glass",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 2.2,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "elevator_gate",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8,
+          "kind": "escape_gate"
+        }
+      ]
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "warningApplicable": true,
+      "start": [
+        {
+          "id": "sky_glass",
+          "tick": 0,
+          "round": 1,
+          "phase": "idle",
+          "phaseLeft": 0,
+          "brokenMask": 0,
+          "kind": "break_floor"
+        },
+        {
+          "id": "sky_core",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "sky_glass",
+          "tick": 1,
+          "round": 1,
+          "phase": "warning",
+          "phaseLeft": 2.2,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "sky_core",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "sky_glass",
+          "tick": 133,
+          "round": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "brokenMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "sky_core",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 133,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "sky_glass",
+          "tick": 0,
+          "round": 2,
+          "phase": "warning",
+          "phaseLeft": 2.2,
+          "brokenMask": 0,
+          "warningMask": 1,
+          "kind": "break_floor"
+        },
+        {
+          "id": "sky_core",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "giant_candy",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "warning": [
+        {
+          "id": "giant_candy",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "active": [
+        {
+          "id": "giant_candy",
+          "kind": "score_ball",
+          "round": 1,
+          "tick": 1,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ],
+      "reset": [
+        {
+          "id": "giant_candy",
+          "kind": "score_ball",
+          "round": 2,
+          "tick": 0,
+          "phase": "active",
+          "phaseLeft": 0,
+          "p": [
+            0,
+            0.8999999761581421,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "carrier": null
+        }
+      ]
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "warningApplicable": false,
+      "start": [
+        {
+          "id": "factory_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "warning": [
+        {
+          "id": "factory_gate",
+          "tick": 0,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ],
+      "active": [
+        {
+          "id": "factory_gate",
+          "tick": 1,
+          "round": 1,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 8.983333333333333,
+          "kind": "escape_gate"
+        }
+      ],
+      "reset": [
+        {
+          "id": "factory_gate",
+          "tick": 0,
+          "round": 2,
+          "activeGateIdx": 0,
+          "open": true,
+          "phase": "active",
+          "phaseLeft": 9,
+          "kind": "escape_gate"
+        }
+      ]
+    }
+  ]
+}

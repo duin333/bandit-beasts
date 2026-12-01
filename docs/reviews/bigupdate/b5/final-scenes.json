@@ -1,0 +1,198 @@
+{
+  "scope": "Real authored maps + authoritative server phase captures. Camera collision sweep with impact/quake, 3 screenshots per map. No physical device performance assertion.",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "cases": 128,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "cases": 128,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": true
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "cases": 144,
+      "failures": [],
+      "minRoofClearance": 1.4076528673060373,
+      "warningApplicable": true
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "cases": 144,
+      "failures": [],
+      "minRoofClearance": 1.4198547841383427,
+      "warningApplicable": true
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "cases": 96,
+      "failures": [],
+      "minRoofClearance": null,
+      "warningApplicable": false
+    }
+  ],
+  "runtimeErrors": []
+}

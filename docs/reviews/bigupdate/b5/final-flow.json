@@ -1,0 +1,515 @@
+{
+  "scope": "Native browser create/vote/lineup/match/reload/result/real8s rematch/vote/match. Server objectives and lineup clock advanced by test-only IPC, no synthetic S2C end or production debug route.",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "MNGXSU",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          5e527e8cd733…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "2ZT2FJ",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          1,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          f64322718d9a…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "4KV7RM",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          2be97526b73f…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "JQXZFA",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          0,
+          1,
+          0
+        ],
+        "seed": "Verification code matches\n          4417ab6ffba6…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "2BQ72D",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          cf1a5f105395…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "MZ3KPX",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          0,
+          0,
+          1
+        ],
+        "seed": "Verification code matches\n          e138e7c76ba3…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "PHRG4U",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          3be1044fd811…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "DY8WDH",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          0,
+          1,
+          0
+        ],
+        "seed": "Verification code matches\n          ae831e84ffae…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "A55LYJ",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          a117c27c08cc…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "A8DANQ",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          1,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          ae82baf810f0…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "K8Q6M5",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          851ad11b0cfa…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "ERVJTN",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          0,
+          1,
+          0
+        ],
+        "seed": "Verification code matches\n          6ba8b5261de5…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "format": "squad",
+      "status": "passed",
+      "code": "LKZ57U",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0
+        ],
+        "seed": "Verification code matches\n          7423b1e01e74…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "BKU2XR",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          5,
+          0
+        ],
+        "seed": "Verification code matches\n          a8ccafc973a0…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "GVKQNR",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          100,
+          0
+        ],
+        "seed": "Verification code matches\n          0cb4e055dce8…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "format": "duo",
+      "status": "passed",
+      "code": "WJYA3U",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          17d7c08296a8…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "format": "squad",
+      "status": "passed",
+      "code": "HDLR6F",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0
+        ],
+        "seed": "Verification code matches\n          0dc408d3bec1…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "LKVWUN",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          100,
+          0
+        ],
+        "seed": "Verification code matches\n          b932951fe7bb…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "GB865P",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          100,
+          0
+        ],
+        "seed": "Verification code matches\n          391d35556e17…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "format": "duo",
+      "status": "passed",
+      "code": "9U526B",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          e280a76d398e…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "format": "squad",
+      "status": "passed",
+      "code": "FFK5N5",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0
+        ],
+        "seed": "Verification code matches\n          e3c9dff13043…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "JRWZGJ",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          100,
+          0
+        ],
+        "seed": "Verification code matches\n          f7e027533520…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "KKFZLM",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          120,
+          0
+        ],
+        "seed": "Verification code matches\n          3b3a0a9d11d9…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "format": "duo",
+      "status": "passed",
+      "code": "NDMWPB",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          30,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          6aab9b8c30d6…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    }
+  ]
+}

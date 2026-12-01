@@ -1,0 +1,24 @@
+{
+  "scope": "Native browser create/vote/lineup/match/reload/result/real8s rematch/vote/match. Server objectives and lineup clock advanced by test-only IPC, no synthetic S2C end or production debug route.",
+  "results": [
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "SNTDQK",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          5,
+          0
+        ],
+        "seed": "Verification code matches\n          3cbcf45cbdaa…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    }
+  ]
+}

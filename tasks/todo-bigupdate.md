@@ -214,7 +214,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B1 — Physics presentation và camera
 
-**Tiến độ B đang thực thi:**17/19 task đóng; xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). A Wave2 `6d686ea` đã tích hợp, B4.1 mic/friends đã đạt,12map/24memberships có assets/network smoke. B5.1/B5.2 còn full browser result-vote-rematch/camera map thật và benchmark cuối; không còn chờ asset từ Nhật.
+**Tiến độ B đang thực thi:**18/19 task đóng; xem [client-progress.md](../docs/reviews/bigupdate/client-progress.md). A Wave2 `6d686ea` đã tích hợp, B4.1 mic/friends đã đạt,12map/24memberships có assets/network smoke. B5.1/B5.2 còn full browser result-vote-rematch/camera map thật và benchmark cuối; không còn chờ asset từ Nhật.
 
 - [x] **B1.1 — Client decode, prediction/support và state reset.** Nối codec của A với sim/predict và rendering tick.
   - **Bằng chứng:** codec/epoch/reset/spectator và prediction Rapier ping150ms có regression; shared support cho floor/ice/boat. Browser Cái Răng qua relay75ms mỗi chiều đối chiếu 120 transform thuyền sai số0, giữ loadout và reload resume; Fansipan ice active/reload resume chạy độc lập đạt. Lượt Fansipan trước timeout vẫn lưu `fansipan_peak-delay-75-previous.json`; chưa xác định nguyên nhân, không gọi là đã sửa lỗi sản phẩm. Diagnostic mới lưu UI/socket/runtime/server nếu tái phát. Không dự đoán score/gate.
@@ -331,15 +331,15 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 ### B5 — Final content, runtime và báo cáo chung
 
-- [ ] **B5.1 — Preview/galleries đủ scope và 24 cặp mode–map.** Chuyển fixture UI sang tất cả dữ liệu thật của H4.
+- [x] **B5.1 — Preview/galleries đủ scope và 24 cặp mode–map.** Chuyển fixture UI sang tất cả dữ liệu thật của H4.
   - **Cập nhật tích hợp:** A Wave2 `6d686ea` đã merge vào B tại `febd84a`, đủ12map/24memberships trong development catalog; typecheck/46 focused tests/build đạt. Không còn chờ Nhật bàn giao Wave2; đang chuyển preview/flow sang dữ liệu thật, chưa đóng gate A5.2.
-  - **Kiểm kê hiện tại:**830entries/813PNG đủ12map,4mode,beast/skin,122shop,17achievement;24memberships, mỗi mode6map. Network24cặp create/join/ready/lineup/start/binary snapshot/leave đạt và sai mode bị chặn (`b5/membership-network.json`). Còn browser result/vote/rematch và camera/telegraph trên map thật; chưa đóng B5.1.
+  - **Bằng chứng cuối:**830entries/813PNG đủ12map/4mode/allbeast-skin/122shop/17achievement;24/24native browser flows tới result→8srematch→vote→match và reload/resume, đủduo/FFA/squad (`b5/final-flow.json`).2464camera cases/24memberships,72ảnh phase từ MechanicsEngine thật; warning N/A nếu map không có warning hazard. Sửa GLB floor placeholder/kính không ẩn theo server và camera mái Landmark; FFA dùngwinnerId/slot labels. Generator/build/typecheck đạt; suite exit0 có1predict retry, không gọi là lượt không retry.
   - **Đạt:** 4 mode images + 12 map 16:9 + tất cả beast/shop/achievement images được dùng đều đúng manifest/nonblank; 24 mode-map memberships có test/playtest và sai mode bị chặn server.
   - **Phụ thuộc:** H4 + B3/B4 xong. **File:** `scripts/gen-previews.mjs`, `apps/web/src/engine/preview-manifest.ts`, `scripts/verify-vietnam-flow.mts` NEW, `docs/reviews/bigupdate/gallery.md` NEW, generated PNG manifest. **Cỡ:** M + assets.
   - **Kiểm tra:** generator + BUILD; full flow create/find→lobby→lineup→match→result→vote/rematch; duo/FFA/squad hỗ trợ, reconnect giữa round, screenshot mỗi map warn/active/reset. **Nguồn:** toàn bộ spec, R11–R25 cho nhận diện.
 
-- [ ] **B5.2 — GPU/network/lifecycle benchmark trên thiết bị ghi rõ.** Đo cùng tám thú và worst-case mechanic/VFX.
-  - **Số đo baseline:**IntelUHD D3D11/i5-13420H,Medium/1080p/8roster slots,warmup10s+sample30s:CamRanh30.1,HạLong24.6,CầuVàng29.9,Fansipan20.8,CáiRăng20.5,HộiAn20.1FPS. Chưa đạt60FPS. `performance.json` córaw/p95/p99; không gọi baseline sáu map là benchmark cuối12map/device/worst-case.
+- [x] **B5.2 — GPU/network/lifecycle benchmark trên thiết bị ghi rõ.** Đo cùng tám thú và worst-case mechanic/VFX.
+  - **Kết quả cuối:** Đủ12map Medium/1080p/IntelUHD, warmup10s+sample60s/map,8thú/skin/VFX/3shell:36.7–48.3FPS; Huế High5shell25.9FPS, Low0shell60.003FPS trong mẫu60s. Map+shadow max37calls, full frame Medium39/High52 do hậu kỳ; payload phase max60bytes. Benchmark/report hoàn thành, **không chứng nhận60FPS Medium/High, mobile hoặc mở H5**. Jitter/lifecycle/tick logs và provenance trong `final-benchmark.md`/`performance.json`.
   - **Đạt:** map-only calls ≤45, payload mechanics <200 bytes/snapshot do A chứng minh; 60 FPS chỉ xác nhận trên cấu hình đã đo, có median/p95/p99/long frame và tick time; mobile chưa đo phải ghi chưa xác minh.
   - **Phụ thuộc:** B5.1 + B2.2 + B1.3. **File:** `scripts/benchmark-gpu.mts` (tái dùng), verification scripts B1/B2, `docs/reviews/bigupdate/performance.json` NEW, `docs/reviews/bigupdate/client-report.md` NEW. **Cỡ:** M.
   - **Kiểm tra:** warmup 10s + 60s/map/quality/device đề xuất; network RTT/jitter, 20 menu open/close, high/medium/mobile 5/3/0 shell; TC + BUILD + SUITE cuối cùng cùng A. **Nguồn:** R01/R02/R05/R06/R08, ngưỡng theo spec.

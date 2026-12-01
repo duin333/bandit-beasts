@@ -1,0 +1,70 @@
+{
+  "scope": "Native browser create/vote/lineup/match/reload/result/real8s rematch/vote/match. Server objectives and lineup clock advanced by test-only IPC, no synthetic S2C end or production debug route.",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "ffa",
+      "status": "passed",
+      "code": "M4PLWA",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": "Verification code matches\n          f73831be1362…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "format": "duo",
+      "status": "passed",
+      "code": "47BSFC",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          2,
+          0,
+          0,
+          1
+        ],
+        "seed": "Verification code matches\n          d2b21cd773ad…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "format": "squad",
+      "status": "passed",
+      "code": "MDLF9R",
+      "firstMatch": true,
+      "resume": true,
+      "result": {
+        "winner": 0,
+        "scores": [
+          5,
+          0
+        ],
+        "seed": "Verification code matches\n          a8b58e3879c2…0 chest drops · 0 vault raids",
+        "rematch": 0
+      },
+      "rematch": true
+    }
+  ]
+}

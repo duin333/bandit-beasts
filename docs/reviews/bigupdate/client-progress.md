@@ -17,9 +17,10 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B4.5 | Đạt | Native drag/touch, Favorite/Pin persist và carousel đầu danh sách; skin/3 VFX vào snapshot trận thật. Hai viewport × năm locale đạt, có ảnh. |
 | B4.6 | Đạt | Guest/owned/unowned/wallet gate và giá dài × năm tab × hai viewport × năm locale; sửa board/info đè bar. Static/fallback/equip3VFX có bằng chứng riêng, nonce/ownership regression đạt, không gửi SOL thật. |
 | B4.7 | Đạt | 380 ca HUD mọi mode/phase/FFA/spectator, hai viewport × năm locale; không overlap scores/OBS/minimap. LS thật và reload resume đạt. |
-| B5.1–B5.2 | Đang làm |12map/24memberships từ A,830entries/813PNG không thiếu ảnh. Network24cặp tới binary snapshot/leave đạt; actor lifecycle20đạt. Còn browser result-vote-rematch/camera map thật/device/worst-case. Sáu map Wave1 Medium/IntelUHD20.1–30.1fps, chưa60. |
+| B5.1 | Đạt |24/24native browser result/rematch/vote/match+resume,830entries/813PNG,2464camera cases và72ảnh phase server thật. Sửa sàn GLB/kính/camera mái/FFA result. |
+| B5.2 | Đã đo và báo cáo | 12map Medium60s:36.7–48.3FPS; Huế High25.9/Low60.003FPS. Map+shadow≤37; full frame Medium39/High52. Chưa đạt60Medium/High, mobile chưa đo; H5 giữ mở. |
 
-Đã đóng **17/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
+Đã đóng **19/19 task**, không quy đổi số task thành phần trăm khối lượng code. Báo cáo hiện tại: [client-report.md](client-report.md); lệnh chạy: [local-test-guide.md](local-test-guide.md). Các phần bên dưới giữ lịch sử từng slice và số đo tại thời điểm chạy.
 
 Lượt cuối: camera fixture 160 góc/10 map-only calls đạt; HUD 380 ca cả bảy warning đồng thời đạt; locker 10 locale/viewport có ảnh, full flow giữ ba VFX tới trận. Cái Răng thêm RTT150ms đạt 120 đối chiếu boat transform sai số0 và resume; Fansipan ice active đạt nhưng reload resume timeout, B1.1 vẫn mở. Full suite fail polyfork vì thiếu bounds cho hai GLB lineup mới; đã sinh đúng hai entries và chạy lại polyfork đạt. Typecheck/build chạy lại sau pin/bounds. GPU Intel UHD mới có bốn map 20.8–30.1 FPS, chưa đạt60; Cái Răng CDP timeout và Hội An chưa đo. Xem client-report/performance.json, không đánh dấu các giới hạn này là pass.
 

@@ -1,0 +1,582 @@
+{
+  "scope": "Authored MechanicsEngine phase snapshots; empty carrier roster in this fixture. A codec worst-case regression remains authoritative for all roster/carrier combinations.",
+  "maxBytes": 60,
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 28
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 28
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 34
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 30
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 34
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "ha_long_bay",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 30
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 27
+    },
+    {
+      "map": "golden_bridge",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 27
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 24
+    },
+    {
+      "map": "fansipan_peak",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 24
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 53
+    },
+    {
+      "map": "cai_rang_market",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 53
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "phase": "warning",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "last_stand",
+      "phase": "reset",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "phase": "warning",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "chaos_lab",
+      "phase": "reset",
+      "bytes": 30
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 47
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 47
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 47
+    },
+    {
+      "map": "hoi_an_lantern",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 47
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 40
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 40
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 40
+    },
+    {
+      "map": "my_dinh_arena",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 40
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 39
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 39
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 39
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 39
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 30
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "hanoi_station",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 30
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 33
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 33
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 33
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 33
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 41
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 41
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 41
+    },
+    {
+      "map": "ben_thanh_hall",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 41
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 46
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 46
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 46
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 46
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 31
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 31
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 31
+    },
+    {
+      "map": "hue_citadel",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 31
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 50
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 54
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 50
+    },
+    {
+      "map": "landmark_81",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 54
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 56
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 60
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 56
+    },
+    {
+      "map": "landmark_81",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 60
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "phase": "start",
+      "bytes": 40
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "phase": "warning",
+      "bytes": 40
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "phase": "active",
+      "bytes": 40
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "team_score",
+      "phase": "reset",
+      "bytes": 40
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "phase": "start",
+      "bytes": 30
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "phase": "warning",
+      "bytes": 30
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "phase": "active",
+      "bytes": 30
+    },
+    {
+      "map": "ben_tre_factory",
+      "mode": "heist_rush",
+      "phase": "reset",
+      "bytes": 30
+    }
+  ]
+}

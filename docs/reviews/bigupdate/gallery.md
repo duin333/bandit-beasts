@@ -1,6 +1,6 @@
 # Gallery B hiện tại
 
-830 manifest entries dùng 813 PNG riêng, 63,841,835 byte. Đã đọc header/kích thước từng file; 0 beast/skin, 0/122 shop và 0/17 achievement còn thiếu. Achievement dùng lại portrait GLB thật theo stat, không nhân bản PNG. Đây là kiểm kê asset, chưa phải nghiệm thu toàn bộ B.
+830 manifest entries dùng 813 PNG riêng, 64,211,486 byte. Đã đọc header/kích thước từng file; 0 beast/skin, 0/122 shop và 0/17 achievement còn thiếu. Achievement dùng lại portrait GLB thật theo stat, không nhân bản PNG. Đây là kiểm kê asset, chưa phải nghiệm thu toàn bộ B.
 
 | Mode | Ảnh minh họa GLB | Map có dữ liệu |
 |---|---|---|

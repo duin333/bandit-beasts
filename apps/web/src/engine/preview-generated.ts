@@ -6,10 +6,10 @@ export const generatedPreviews = [
       "id": "d_bounty",
       "skin": "default",
       "quality": "high",
-      "assetHash": "beb8b87ff9388e8cb59c"
+      "assetHash": "56f8add382f248b4da0a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-default-high-f95f172a35e919fff401.png"
+    "src": "/assets/previews/beast-lion-default-high-a5ea7219fcb2ad4405d4.png"
   },
   {
     "key": {
@@ -17,10 +17,10 @@ export const generatedPreviews = [
       "id": "d_climb",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e0c0e7e0a8041da87ef8"
+      "assetHash": "53a326ead2e26fead973"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-default-high-a094449059a4ce260d88.png"
+    "src": "/assets/previews/beast-monkey-default-high-2962ddc75a56e716842f.png"
   },
   {
     "key": {
@@ -28,10 +28,10 @@ export const generatedPreviews = [
       "id": "d_daze",
       "skin": "default",
       "quality": "high",
-      "assetHash": "fac9ced1181e850b8f17"
+      "assetHash": "33e9282ce4c2969e3684"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-default-high-a203affdd5c576fa1eb5.png"
+    "src": "/assets/previews/beast-bull-default-high-13dba1682197530f5fa3.png"
   },
   {
     "key": {
@@ -39,10 +39,10 @@ export const generatedPreviews = [
       "id": "d_pass",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0e2e136b00c8aeddf9ef"
+      "assetHash": "e37b7556f7b74fc0e491"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-default-high-955ea21a13e8c4070957.png"
+    "src": "/assets/previews/beast-dog-default-high-7338a814311962ff2e57.png"
   },
   {
     "key": {
@@ -50,10 +50,10 @@ export const generatedPreviews = [
       "id": "d_ping",
       "skin": "default",
       "quality": "high",
-      "assetHash": "08d56823abbe9abd0396"
+      "assetHash": "ff3b4f7131c25e5aedf3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-default-high-9bf8e3b22e1ac9cf138b.png"
+    "src": "/assets/previews/beast-rabbit-default-high-ae643cdde57eda151e70.png"
   },
   {
     "key": {
@@ -61,10 +61,10 @@ export const generatedPreviews = [
       "id": "d_play",
       "skin": "default",
       "quality": "high",
-      "assetHash": "04954db6dc676dd89b1e"
+      "assetHash": "1ec4879c0c1a37ede197"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-default-high-44049963e350b5b2cbac.png"
+    "src": "/assets/previews/beast-bear-default-high-7f1ee70b741a9fcf533e.png"
   },
   {
     "key": {
@@ -72,10 +72,10 @@ export const generatedPreviews = [
       "id": "d_sold",
       "skin": "default",
       "quality": "high",
-      "assetHash": "3267094254c0c0f7fae9"
+      "assetHash": "b26161ae86e60e10f160"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-default-high-7117035194e3d060c136.png"
+    "src": "/assets/previews/beast-pig-default-high-504179a16f9d4024cf9c.png"
   },
   {
     "key": {
@@ -83,10 +83,10 @@ export const generatedPreviews = [
       "id": "d_steal",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f4cccfba281ae508d2d6"
+      "assetHash": "90fe7e2c12b037364be9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-default-high-f2af01482c43a4e214dc.png"
+    "src": "/assets/previews/beast-fox-default-high-c115352939c5b07cd32b.png"
   },
   {
     "key": {
@@ -94,10 +94,10 @@ export const generatedPreviews = [
       "id": "d_win",
       "skin": "default",
       "quality": "high",
-      "assetHash": "940c8bfea01b61173f46"
+      "assetHash": "8b9b900f5e9fe39036a6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-default-high-d5e5065434c9d0de1983.png"
+    "src": "/assets/previews/beast-tiger-default-high-d74c356ce8b4460535de.png"
   },
   {
     "key": {
@@ -105,10 +105,10 @@ export const generatedPreviews = [
       "id": "w_bounty",
       "skin": "default",
       "quality": "high",
-      "assetHash": "77aa14eaa00ca1ea08cf"
+      "assetHash": "9228bbe4a1bf95332041"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-default-high-f95f172a35e919fff401.png"
+    "src": "/assets/previews/beast-lion-default-high-a5ea7219fcb2ad4405d4.png"
   },
   {
     "key": {
@@ -116,10 +116,10 @@ export const generatedPreviews = [
       "id": "w_climb",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8816c6b467a0e8285424"
+      "assetHash": "2aac3c4c7a7cbc91fdc8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-default-high-a094449059a4ce260d88.png"
+    "src": "/assets/previews/beast-monkey-default-high-2962ddc75a56e716842f.png"
   },
   {
     "key": {
@@ -127,10 +127,10 @@ export const generatedPreviews = [
       "id": "w_daze",
       "skin": "default",
       "quality": "high",
-      "assetHash": "7a92eb599ea9ade8908e"
+      "assetHash": "ffd34adaf84357d789ff"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-default-high-a203affdd5c576fa1eb5.png"
+    "src": "/assets/previews/beast-bull-default-high-13dba1682197530f5fa3.png"
   },
   {
     "key": {
@@ -138,10 +138,10 @@ export const generatedPreviews = [
       "id": "w_pass",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f6fda3e0750864a5206d"
+      "assetHash": "3b70a9b58044c32a1d44"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-default-high-955ea21a13e8c4070957.png"
+    "src": "/assets/previews/beast-dog-default-high-7338a814311962ff2e57.png"
   },
   {
     "key": {
@@ -149,10 +149,10 @@ export const generatedPreviews = [
       "id": "w_play",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c5628ad55b2eb8b11971"
+      "assetHash": "2804fa6d081e33afc8f8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-default-high-44049963e350b5b2cbac.png"
+    "src": "/assets/previews/beast-bear-default-high-7f1ee70b741a9fcf533e.png"
   },
   {
     "key": {
@@ -160,10 +160,10 @@ export const generatedPreviews = [
       "id": "w_sold",
       "skin": "default",
       "quality": "high",
-      "assetHash": "54834c5dad8025021dc9"
+      "assetHash": "971b3f973b39780b193a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-default-high-7117035194e3d060c136.png"
+    "src": "/assets/previews/beast-pig-default-high-504179a16f9d4024cf9c.png"
   },
   {
     "key": {
@@ -171,10 +171,10 @@ export const generatedPreviews = [
       "id": "w_steal",
       "skin": "default",
       "quality": "high",
-      "assetHash": "1c79fc59a5aa43d43cbf"
+      "assetHash": "441018c88b882da2cf8e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-default-high-f2af01482c43a4e214dc.png"
+    "src": "/assets/previews/beast-fox-default-high-c115352939c5b07cd32b.png"
   },
   {
     "key": {
@@ -182,10 +182,10 @@ export const generatedPreviews = [
       "id": "w_win",
       "skin": "default",
       "quality": "high",
-      "assetHash": "466519ba0e5ea8a84130"
+      "assetHash": "84e10557b32f2393d3e4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-default-high-d5e5065434c9d0de1983.png"
+    "src": "/assets/previews/beast-tiger-default-high-d74c356ce8b4460535de.png"
   },
   {
     "key": {
@@ -193,10 +193,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "1b49a6cd1135598a598a"
+      "assetHash": "f70db135b6f8bc764db7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-aurora-high-1b49a6cd1135598a598a.png"
+    "src": "/assets/previews/beast-bear-aurora-high-f70db135b6f8bc764db7.png"
   },
   {
     "key": {
@@ -204,10 +204,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "4898a4113d37b90b8277"
+      "assetHash": "f4ad6cce47a6379c61d6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-autumn-high-4898a4113d37b90b8277.png"
+    "src": "/assets/previews/beast-bear-autumn-high-f4ad6cce47a6379c61d6.png"
   },
   {
     "key": {
@@ -215,10 +215,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "a6cd9d84651e9cfc79d8"
+      "assetHash": "e84de4e1c928fd9ccf33"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-bronze-high-a6cd9d84651e9cfc79d8.png"
+    "src": "/assets/previews/beast-bear-bronze-high-e84de4e1c928fd9ccf33.png"
   },
   {
     "key": {
@@ -226,10 +226,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "5c193b893c6e6eec42fc"
+      "assetHash": "25c9d5fc8fbe959ec06d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-candy-high-5c193b893c6e6eec42fc.png"
+    "src": "/assets/previews/beast-bear-candy-high-25c9d5fc8fbe959ec06d.png"
   },
   {
     "key": {
@@ -237,10 +237,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "45a4255951d64a124eea"
+      "assetHash": "a24ef7884f677c066a9a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-coral-high-45a4255951d64a124eea.png"
+    "src": "/assets/previews/beast-bear-coral-high-a24ef7884f677c066a9a.png"
   },
   {
     "key": {
@@ -248,10 +248,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "75af61383cb36b3f8ee2"
+      "assetHash": "1202091243d7aef9e7a4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-cyber-high-75af61383cb36b3f8ee2.png"
+    "src": "/assets/previews/beast-bear-cyber-high-1202091243d7aef9e7a4.png"
   },
   {
     "key": {
@@ -259,10 +259,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "default",
       "quality": "high",
-      "assetHash": "44049963e350b5b2cbac"
+      "assetHash": "7f1ee70b741a9fcf533e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-default-high-44049963e350b5b2cbac.png"
+    "src": "/assets/previews/beast-bear-default-high-7f1ee70b741a9fcf533e.png"
   },
   {
     "key": {
@@ -270,10 +270,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "36d2b45b7bd0bc8d06ca"
+      "assetHash": "5325a997da061ede46ea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-emerald-high-36d2b45b7bd0bc8d06ca.png"
+    "src": "/assets/previews/beast-bear-emerald-high-5325a997da061ede46ea.png"
   },
   {
     "key": {
@@ -281,10 +281,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "ba706b9b35098b33610b"
+      "assetHash": "6e92eee72835669ba26b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-galaxy-high-ba706b9b35098b33610b.png"
+    "src": "/assets/previews/beast-bear-galaxy-high-6e92eee72835669ba26b.png"
   },
   {
     "key": {
@@ -292,10 +292,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "b6967b8edffad4b7458d"
+      "assetHash": "fb7ab2f980f292a1a2db"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-ghost-high-b6967b8edffad4b7458d.png"
+    "src": "/assets/previews/beast-bear-ghost-high-fb7ab2f980f292a1a2db.png"
   },
   {
     "key": {
@@ -303,10 +303,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "9b0f02b9a0f795d5593c"
+      "assetHash": "a26d61635188efdd184e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-gold-high-9b0f02b9a0f795d5593c.png"
+    "src": "/assets/previews/beast-bear-gold-high-a26d61635188efdd184e.png"
   },
   {
     "key": {
@@ -314,10 +314,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "8ae347f98dad6fb08f81"
+      "assetHash": "2605dc3f25a3b0f7d275"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-honey-high-8ae347f98dad6fb08f81.png"
+    "src": "/assets/previews/beast-bear-honey-high-2605dc3f25a3b0f7d275.png"
   },
   {
     "key": {
@@ -325,10 +325,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "14176f38bc2c3c90db11"
+      "assetHash": "6cecddc640dc57100782"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-ice-high-14176f38bc2c3c90db11.png"
+    "src": "/assets/previews/beast-bear-ice-high-6cecddc640dc57100782.png"
   },
   {
     "key": {
@@ -336,10 +336,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "045f1980072e03fb4952"
+      "assetHash": "1630874fabc3405b83b1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-jungle-high-045f1980072e03fb4952.png"
+    "src": "/assets/previews/beast-bear-jungle-high-1630874fabc3405b83b1.png"
   },
   {
     "key": {
@@ -347,10 +347,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "992e991ea2d855b0ff2d"
+      "assetHash": "c7ae9b40c168d8bd5576"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-lava-high-992e991ea2d855b0ff2d.png"
+    "src": "/assets/previews/beast-bear-lava-high-c7ae9b40c168d8bd5576.png"
   },
   {
     "key": {
@@ -358,10 +358,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "3fa3bbc4c504319c1e85"
+      "assetHash": "7c19a2929f70022f21b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-lavender-high-3fa3bbc4c504319c1e85.png"
+    "src": "/assets/previews/beast-bear-lavender-high-7c19a2929f70022f21b5.png"
   },
   {
     "key": {
@@ -369,10 +369,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "3532b5f7cd8974a53876"
+      "assetHash": "ffb198f4c21f987cf3d4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-mint-high-3532b5f7cd8974a53876.png"
+    "src": "/assets/previews/beast-bear-mint-high-ffb198f4c21f987cf3d4.png"
   },
   {
     "key": {
@@ -380,10 +380,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "53b06b3e31efa879b16d"
+      "assetHash": "c7ea7263f7040dbe848b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-neon-high-53b06b3e31efa879b16d.png"
+    "src": "/assets/previews/beast-bear-neon-high-c7ea7263f7040dbe848b.png"
   },
   {
     "key": {
@@ -391,10 +391,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "2e34ea146f068d32438f"
+      "assetHash": "b52515da3190e7c39837"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-ocean-high-2e34ea146f068d32438f.png"
+    "src": "/assets/previews/beast-bear-ocean-high-b52515da3190e7c39837.png"
   },
   {
     "key": {
@@ -402,10 +402,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "cbbd90a93a83d6a55474"
+      "assetHash": "e185167bb3ec52aa26de"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-platinum-high-cbbd90a93a83d6a55474.png"
+    "src": "/assets/previews/beast-bear-platinum-high-e185167bb3ec52aa26de.png"
   },
   {
     "key": {
@@ -413,10 +413,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "01d801cdf2b1fd2dcb5f"
+      "assetHash": "707a5f173cd52e57f734"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-ruby-high-01d801cdf2b1fd2dcb5f.png"
+    "src": "/assets/previews/beast-bear-ruby-high-707a5f173cd52e57f734.png"
   },
   {
     "key": {
@@ -424,10 +424,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "22bbf6f28489ef00e4c1"
+      "assetHash": "2efed70cc5c2d30b890b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-sakura-high-22bbf6f28489ef00e4c1.png"
+    "src": "/assets/previews/beast-bear-sakura-high-2efed70cc5c2d30b890b.png"
   },
   {
     "key": {
@@ -435,10 +435,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "73757b3b4b4f461154fc"
+      "assetHash": "9a02ed2d3a13685db96e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-shadow-high-73757b3b4b4f461154fc.png"
+    "src": "/assets/previews/beast-bear-shadow-high-9a02ed2d3a13685db96e.png"
   },
   {
     "key": {
@@ -446,10 +446,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "3c7480afe7a06e210333"
+      "assetHash": "9e56255826a296630f66"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-silver-high-3c7480afe7a06e210333.png"
+    "src": "/assets/previews/beast-bear-silver-high-9e56255826a296630f66.png"
   },
   {
     "key": {
@@ -457,10 +457,10 @@ export const generatedPreviews = [
       "id": "bear",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "9d4d8f665d32b9f7470e"
+      "assetHash": "764a2061646715ab0a72"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bear-sunset-high-9d4d8f665d32b9f7470e.png"
+    "src": "/assets/previews/beast-bear-sunset-high-764a2061646715ab0a72.png"
   },
   {
     "key": {
@@ -468,10 +468,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "b3b032d88971c3e80d6e"
+      "assetHash": "16174624eb4c036c4cba"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-aurora-high-b3b032d88971c3e80d6e.png"
+    "src": "/assets/previews/beast-bull-aurora-high-16174624eb4c036c4cba.png"
   },
   {
     "key": {
@@ -479,10 +479,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "bc5fb547a89974e09343"
+      "assetHash": "270d6d08ea63dac0cc40"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-autumn-high-bc5fb547a89974e09343.png"
+    "src": "/assets/previews/beast-bull-autumn-high-270d6d08ea63dac0cc40.png"
   },
   {
     "key": {
@@ -490,10 +490,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "964781f14d7c29b06877"
+      "assetHash": "0cd36a3068d0c98f398e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-bronze-high-964781f14d7c29b06877.png"
+    "src": "/assets/previews/beast-bull-bronze-high-0cd36a3068d0c98f398e.png"
   },
   {
     "key": {
@@ -501,10 +501,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "048c3ca4ef26f33f1dcb"
+      "assetHash": "1f7fb80939f45df9c167"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-candy-high-048c3ca4ef26f33f1dcb.png"
+    "src": "/assets/previews/beast-bull-candy-high-1f7fb80939f45df9c167.png"
   },
   {
     "key": {
@@ -512,10 +512,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "ba80792824748cfeac14"
+      "assetHash": "f237073ca6e38fd30e6a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-coral-high-ba80792824748cfeac14.png"
+    "src": "/assets/previews/beast-bull-coral-high-f237073ca6e38fd30e6a.png"
   },
   {
     "key": {
@@ -523,10 +523,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "815fb474d532d92b9bef"
+      "assetHash": "9205f290f8f2aaa60244"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-cyber-high-815fb474d532d92b9bef.png"
+    "src": "/assets/previews/beast-bull-cyber-high-9205f290f8f2aaa60244.png"
   },
   {
     "key": {
@@ -534,10 +534,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "default",
       "quality": "high",
-      "assetHash": "a203affdd5c576fa1eb5"
+      "assetHash": "13dba1682197530f5fa3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-default-high-a203affdd5c576fa1eb5.png"
+    "src": "/assets/previews/beast-bull-default-high-13dba1682197530f5fa3.png"
   },
   {
     "key": {
@@ -545,10 +545,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "b9fa1e46545e45592bc6"
+      "assetHash": "ff1401b261fa2cfce1da"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-emerald-high-b9fa1e46545e45592bc6.png"
+    "src": "/assets/previews/beast-bull-emerald-high-ff1401b261fa2cfce1da.png"
   },
   {
     "key": {
@@ -556,10 +556,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "e959e689794f589c4148"
+      "assetHash": "13902175c122e9d56894"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-galaxy-high-e959e689794f589c4148.png"
+    "src": "/assets/previews/beast-bull-galaxy-high-13902175c122e9d56894.png"
   },
   {
     "key": {
@@ -567,10 +567,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "2819d09420497a460b6a"
+      "assetHash": "7ec4d2a63efa111460fb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-ghost-high-2819d09420497a460b6a.png"
+    "src": "/assets/previews/beast-bull-ghost-high-7ec4d2a63efa111460fb.png"
   },
   {
     "key": {
@@ -578,10 +578,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "777a9f2fb44bd36e9eaf"
+      "assetHash": "70af44b37906a85c3949"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-gold-high-777a9f2fb44bd36e9eaf.png"
+    "src": "/assets/previews/beast-bull-gold-high-70af44b37906a85c3949.png"
   },
   {
     "key": {
@@ -589,10 +589,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "6a23228fb54da2f2090e"
+      "assetHash": "b47e978653fee69514fd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-honey-high-6a23228fb54da2f2090e.png"
+    "src": "/assets/previews/beast-bull-honey-high-b47e978653fee69514fd.png"
   },
   {
     "key": {
@@ -600,10 +600,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "de67225e8a342339ae73"
+      "assetHash": "a3a46a8791b5b06db0f8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-ice-high-de67225e8a342339ae73.png"
+    "src": "/assets/previews/beast-bull-ice-high-a3a46a8791b5b06db0f8.png"
   },
   {
     "key": {
@@ -611,10 +611,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "4adb1258dad0db9fdc6e"
+      "assetHash": "ccd73d6912aa44d24a7e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-jungle-high-4adb1258dad0db9fdc6e.png"
+    "src": "/assets/previews/beast-bull-jungle-high-ccd73d6912aa44d24a7e.png"
   },
   {
     "key": {
@@ -622,10 +622,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "8ea0e710b8eba318f75d"
+      "assetHash": "248fa01f6898cff9340b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-lava-high-8ea0e710b8eba318f75d.png"
+    "src": "/assets/previews/beast-bull-lava-high-248fa01f6898cff9340b.png"
   },
   {
     "key": {
@@ -633,10 +633,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "6410c2c4f9e0ea888b44"
+      "assetHash": "56825e80aa39488478a7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-lavender-high-6410c2c4f9e0ea888b44.png"
+    "src": "/assets/previews/beast-bull-lavender-high-56825e80aa39488478a7.png"
   },
   {
     "key": {
@@ -644,10 +644,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "a2b1101b21babc1fe86e"
+      "assetHash": "af3a9e5b6cce352ae986"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-mint-high-a2b1101b21babc1fe86e.png"
+    "src": "/assets/previews/beast-bull-mint-high-af3a9e5b6cce352ae986.png"
   },
   {
     "key": {
@@ -655,10 +655,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "c4fea0921e9bb7c120b7"
+      "assetHash": "2365c796b041d1e660b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-neon-high-c4fea0921e9bb7c120b7.png"
+    "src": "/assets/previews/beast-bull-neon-high-2365c796b041d1e660b5.png"
   },
   {
     "key": {
@@ -666,10 +666,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "a1bd2edc9b0819e05772"
+      "assetHash": "b698dc5723d009aa4e6d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-ocean-high-a1bd2edc9b0819e05772.png"
+    "src": "/assets/previews/beast-bull-ocean-high-b698dc5723d009aa4e6d.png"
   },
   {
     "key": {
@@ -677,10 +677,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "9a5828ce52d4022a4552"
+      "assetHash": "3ed7c90de8c3378403db"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-platinum-high-9a5828ce52d4022a4552.png"
+    "src": "/assets/previews/beast-bull-platinum-high-3ed7c90de8c3378403db.png"
   },
   {
     "key": {
@@ -688,10 +688,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "ff24200cdcc6aeff303b"
+      "assetHash": "e55b3a6e3ba22c50ff9e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-ruby-high-ff24200cdcc6aeff303b.png"
+    "src": "/assets/previews/beast-bull-ruby-high-e55b3a6e3ba22c50ff9e.png"
   },
   {
     "key": {
@@ -699,10 +699,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "18b37c54db95bb8d6782"
+      "assetHash": "c258c9390ae3c4b7e572"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-sakura-high-18b37c54db95bb8d6782.png"
+    "src": "/assets/previews/beast-bull-sakura-high-c258c9390ae3c4b7e572.png"
   },
   {
     "key": {
@@ -710,10 +710,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "a1b4fe11ede1a0106670"
+      "assetHash": "6af6891ab1814664c585"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-shadow-high-a1b4fe11ede1a0106670.png"
+    "src": "/assets/previews/beast-bull-shadow-high-6af6891ab1814664c585.png"
   },
   {
     "key": {
@@ -721,10 +721,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "08b83e949782f32f40d5"
+      "assetHash": "0b1f6ad6d5d60cd26f86"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-silver-high-08b83e949782f32f40d5.png"
+    "src": "/assets/previews/beast-bull-silver-high-0b1f6ad6d5d60cd26f86.png"
   },
   {
     "key": {
@@ -732,10 +732,10 @@ export const generatedPreviews = [
       "id": "bull",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "898914bd79218b711c5c"
+      "assetHash": "849e0be551ec168aefa0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bull-sunset-high-898914bd79218b711c5c.png"
+    "src": "/assets/previews/beast-bull-sunset-high-849e0be551ec168aefa0.png"
   },
   {
     "key": {
@@ -743,10 +743,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "553adf8ef85f7303b676"
+      "assetHash": "941660b4a5d86cf12c5b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-aurora-high-553adf8ef85f7303b676.png"
+    "src": "/assets/previews/beast-bulldog-aurora-high-941660b4a5d86cf12c5b.png"
   },
   {
     "key": {
@@ -754,10 +754,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "d1d23e355d87ac73f14a"
+      "assetHash": "2e02f46b60f9f080f28e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-autumn-high-d1d23e355d87ac73f14a.png"
+    "src": "/assets/previews/beast-bulldog-autumn-high-2e02f46b60f9f080f28e.png"
   },
   {
     "key": {
@@ -765,10 +765,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "7888a8457ea175124526"
+      "assetHash": "c552a537d55b01f4f031"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-bronze-high-7888a8457ea175124526.png"
+    "src": "/assets/previews/beast-bulldog-bronze-high-c552a537d55b01f4f031.png"
   },
   {
     "key": {
@@ -776,10 +776,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "66ebc67765763b9af965"
+      "assetHash": "0065f66ba187c785facf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-candy-high-66ebc67765763b9af965.png"
+    "src": "/assets/previews/beast-bulldog-candy-high-0065f66ba187c785facf.png"
   },
   {
     "key": {
@@ -787,10 +787,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "95e24411be38fe37c1f7"
+      "assetHash": "81998bc62e78d51de8f4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-coral-high-95e24411be38fe37c1f7.png"
+    "src": "/assets/previews/beast-bulldog-coral-high-81998bc62e78d51de8f4.png"
   },
   {
     "key": {
@@ -798,10 +798,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "f3b789fb18488f47eca4"
+      "assetHash": "e9cbf981c50cc65a9f7e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-cyber-high-f3b789fb18488f47eca4.png"
+    "src": "/assets/previews/beast-bulldog-cyber-high-e9cbf981c50cc65a9f7e.png"
   },
   {
     "key": {
@@ -809,10 +809,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "default",
       "quality": "high",
-      "assetHash": "fd911927c30e0012d013"
+      "assetHash": "5284a99f063809708c59"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-default-high-fd911927c30e0012d013.png"
+    "src": "/assets/previews/beast-bulldog-default-high-5284a99f063809708c59.png"
   },
   {
     "key": {
@@ -820,10 +820,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "0e242adb3c438360af9e"
+      "assetHash": "e134d39bc55aff7ca7bb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-emerald-high-0e242adb3c438360af9e.png"
+    "src": "/assets/previews/beast-bulldog-emerald-high-e134d39bc55aff7ca7bb.png"
   },
   {
     "key": {
@@ -831,10 +831,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "10d038c7cd92b9ccecc8"
+      "assetHash": "836c9210a4d2240ac26d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-galaxy-high-10d038c7cd92b9ccecc8.png"
+    "src": "/assets/previews/beast-bulldog-galaxy-high-836c9210a4d2240ac26d.png"
   },
   {
     "key": {
@@ -842,10 +842,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "70b7b4b15634c50cee3f"
+      "assetHash": "a136481bd893a20b9934"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-ghost-high-70b7b4b15634c50cee3f.png"
+    "src": "/assets/previews/beast-bulldog-ghost-high-a136481bd893a20b9934.png"
   },
   {
     "key": {
@@ -853,10 +853,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "6e3253830f971069df74"
+      "assetHash": "93cc9d2377e7e4884a33"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-gold-high-6e3253830f971069df74.png"
+    "src": "/assets/previews/beast-bulldog-gold-high-93cc9d2377e7e4884a33.png"
   },
   {
     "key": {
@@ -864,10 +864,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "7eca09d02dae5a225847"
+      "assetHash": "0f2f5b07ce7f65835bdf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-honey-high-7eca09d02dae5a225847.png"
+    "src": "/assets/previews/beast-bulldog-honey-high-0f2f5b07ce7f65835bdf.png"
   },
   {
     "key": {
@@ -875,10 +875,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "13bd37f7be43a162360c"
+      "assetHash": "fed939decdb6971562c7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-ice-high-13bd37f7be43a162360c.png"
+    "src": "/assets/previews/beast-bulldog-ice-high-fed939decdb6971562c7.png"
   },
   {
     "key": {
@@ -886,10 +886,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "2f41afa66ca513e1bd7a"
+      "assetHash": "2c3ec01807de7779aaaf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-jungle-high-2f41afa66ca513e1bd7a.png"
+    "src": "/assets/previews/beast-bulldog-jungle-high-2c3ec01807de7779aaaf.png"
   },
   {
     "key": {
@@ -897,10 +897,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "5b67d3ad5c19d71f7fcf"
+      "assetHash": "2d0ca489e6f19fdfb573"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-lava-high-5b67d3ad5c19d71f7fcf.png"
+    "src": "/assets/previews/beast-bulldog-lava-high-2d0ca489e6f19fdfb573.png"
   },
   {
     "key": {
@@ -908,10 +908,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "50919fa0b50a170586d6"
+      "assetHash": "7ee95ba5b3ceb0007ae6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-lavender-high-50919fa0b50a170586d6.png"
+    "src": "/assets/previews/beast-bulldog-lavender-high-7ee95ba5b3ceb0007ae6.png"
   },
   {
     "key": {
@@ -919,10 +919,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "8536a3382a8877417a7a"
+      "assetHash": "5f0612fe0cd5a42619f9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-mint-high-8536a3382a8877417a7a.png"
+    "src": "/assets/previews/beast-bulldog-mint-high-5f0612fe0cd5a42619f9.png"
   },
   {
     "key": {
@@ -930,10 +930,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "4ca25e6922f2e0b5c92a"
+      "assetHash": "e64c99c8ea0624cdef3f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-neon-high-4ca25e6922f2e0b5c92a.png"
+    "src": "/assets/previews/beast-bulldog-neon-high-e64c99c8ea0624cdef3f.png"
   },
   {
     "key": {
@@ -941,10 +941,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "6f3a8eac720bacf41cec"
+      "assetHash": "e1bb2c8cc2d75e6219b3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-ocean-high-6f3a8eac720bacf41cec.png"
+    "src": "/assets/previews/beast-bulldog-ocean-high-e1bb2c8cc2d75e6219b3.png"
   },
   {
     "key": {
@@ -952,10 +952,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "822e992b940273854ea8"
+      "assetHash": "ce8e79062d555fdb2d7a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-platinum-high-822e992b940273854ea8.png"
+    "src": "/assets/previews/beast-bulldog-platinum-high-ce8e79062d555fdb2d7a.png"
   },
   {
     "key": {
@@ -963,10 +963,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "d1909f2812e2f05d4b3b"
+      "assetHash": "c9bfdf7199bc5b034207"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-ruby-high-d1909f2812e2f05d4b3b.png"
+    "src": "/assets/previews/beast-bulldog-ruby-high-c9bfdf7199bc5b034207.png"
   },
   {
     "key": {
@@ -974,10 +974,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "d2a8da816c5cc69b7f39"
+      "assetHash": "7e5ba4afa3c81d76f075"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-sakura-high-d2a8da816c5cc69b7f39.png"
+    "src": "/assets/previews/beast-bulldog-sakura-high-7e5ba4afa3c81d76f075.png"
   },
   {
     "key": {
@@ -985,10 +985,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "2f674e929fb370b8aa07"
+      "assetHash": "5fc80f7a0ac0b3fe1289"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-shadow-high-2f674e929fb370b8aa07.png"
+    "src": "/assets/previews/beast-bulldog-shadow-high-5fc80f7a0ac0b3fe1289.png"
   },
   {
     "key": {
@@ -996,10 +996,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "b439d3d1d20d9b207f0c"
+      "assetHash": "adb4a6aa765df456b216"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-silver-high-b439d3d1d20d9b207f0c.png"
+    "src": "/assets/previews/beast-bulldog-silver-high-adb4a6aa765df456b216.png"
   },
   {
     "key": {
@@ -1007,10 +1007,10 @@ export const generatedPreviews = [
       "id": "bulldog",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "2591a3ab14159d4dec9d"
+      "assetHash": "2e621122cc388e8e1a28"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-bulldog-sunset-high-2591a3ab14159d4dec9d.png"
+    "src": "/assets/previews/beast-bulldog-sunset-high-2e621122cc388e8e1a28.png"
   },
   {
     "key": {
@@ -1018,10 +1018,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "06f389b871df2305212e"
+      "assetHash": "786d8f321a006f9f1868"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-aurora-high-06f389b871df2305212e.png"
+    "src": "/assets/previews/beast-cat-aurora-high-786d8f321a006f9f1868.png"
   },
   {
     "key": {
@@ -1029,10 +1029,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "759f8a33d6f9c426e8c2"
+      "assetHash": "869dd0746429191ec92d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-autumn-high-759f8a33d6f9c426e8c2.png"
+    "src": "/assets/previews/beast-cat-autumn-high-869dd0746429191ec92d.png"
   },
   {
     "key": {
@@ -1040,10 +1040,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "bca159318ea350262ae0"
+      "assetHash": "7a8d9118088aa9cab6cc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-bronze-high-bca159318ea350262ae0.png"
+    "src": "/assets/previews/beast-cat-bronze-high-7a8d9118088aa9cab6cc.png"
   },
   {
     "key": {
@@ -1051,10 +1051,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "3c997703d982dfd087e2"
+      "assetHash": "a1cc13ef23bb0d10005e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-candy-high-3c997703d982dfd087e2.png"
+    "src": "/assets/previews/beast-cat-candy-high-a1cc13ef23bb0d10005e.png"
   },
   {
     "key": {
@@ -1062,10 +1062,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "eee98f9cb4d667e05256"
+      "assetHash": "6b09561f591064873651"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-coral-high-eee98f9cb4d667e05256.png"
+    "src": "/assets/previews/beast-cat-coral-high-6b09561f591064873651.png"
   },
   {
     "key": {
@@ -1073,10 +1073,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "593ad7a4d66c6648a825"
+      "assetHash": "5b4472556d2dc19e8c4c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-cyber-high-593ad7a4d66c6648a825.png"
+    "src": "/assets/previews/beast-cat-cyber-high-5b4472556d2dc19e8c4c.png"
   },
   {
     "key": {
@@ -1084,10 +1084,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b35a52feed7b53091cb7"
+      "assetHash": "b8fe8a0468152056b801"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-default-high-b35a52feed7b53091cb7.png"
+    "src": "/assets/previews/beast-cat-default-high-b8fe8a0468152056b801.png"
   },
   {
     "key": {
@@ -1095,10 +1095,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "02ad35dfdfabb114b30a"
+      "assetHash": "a1bdccf610273e900df3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-emerald-high-02ad35dfdfabb114b30a.png"
+    "src": "/assets/previews/beast-cat-emerald-high-a1bdccf610273e900df3.png"
   },
   {
     "key": {
@@ -1106,10 +1106,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "c54d92769bd5475e9e8c"
+      "assetHash": "c79f66f9365ad198ced2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-galaxy-high-c54d92769bd5475e9e8c.png"
+    "src": "/assets/previews/beast-cat-galaxy-high-c79f66f9365ad198ced2.png"
   },
   {
     "key": {
@@ -1117,10 +1117,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "c13bbfe45d4fefb749d5"
+      "assetHash": "4a2a236a9ce2c01f9360"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-ghost-high-c13bbfe45d4fefb749d5.png"
+    "src": "/assets/previews/beast-cat-ghost-high-4a2a236a9ce2c01f9360.png"
   },
   {
     "key": {
@@ -1128,10 +1128,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "d0c16f88731d9bfc63cb"
+      "assetHash": "8d1232e626d4b9c673d8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-gold-high-d0c16f88731d9bfc63cb.png"
+    "src": "/assets/previews/beast-cat-gold-high-8d1232e626d4b9c673d8.png"
   },
   {
     "key": {
@@ -1139,10 +1139,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "0bf622e7f98ab01acaa2"
+      "assetHash": "8449ae2f71241f8c8c9e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-honey-high-0bf622e7f98ab01acaa2.png"
+    "src": "/assets/previews/beast-cat-honey-high-8449ae2f71241f8c8c9e.png"
   },
   {
     "key": {
@@ -1150,10 +1150,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "91bfed8668c323a23733"
+      "assetHash": "e17912443f12edae35f5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-ice-high-91bfed8668c323a23733.png"
+    "src": "/assets/previews/beast-cat-ice-high-e17912443f12edae35f5.png"
   },
   {
     "key": {
@@ -1161,10 +1161,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "a6fb6bf1123355806926"
+      "assetHash": "e186c191b1a9c2fadcd8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-jungle-high-a6fb6bf1123355806926.png"
+    "src": "/assets/previews/beast-cat-jungle-high-e186c191b1a9c2fadcd8.png"
   },
   {
     "key": {
@@ -1172,10 +1172,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "0a848355e2f332833931"
+      "assetHash": "9ba81cc668d08c8bb12a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-lava-high-0a848355e2f332833931.png"
+    "src": "/assets/previews/beast-cat-lava-high-9ba81cc668d08c8bb12a.png"
   },
   {
     "key": {
@@ -1183,10 +1183,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "623b897bb4fb3ec025e3"
+      "assetHash": "ffc8309eb9a61d40a2a7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-lavender-high-623b897bb4fb3ec025e3.png"
+    "src": "/assets/previews/beast-cat-lavender-high-ffc8309eb9a61d40a2a7.png"
   },
   {
     "key": {
@@ -1194,10 +1194,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "b4a47554b44448a03e3f"
+      "assetHash": "b387ab5f0e967377d78f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-mint-high-b4a47554b44448a03e3f.png"
+    "src": "/assets/previews/beast-cat-mint-high-b387ab5f0e967377d78f.png"
   },
   {
     "key": {
@@ -1205,10 +1205,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "99fbbb020bd8d9316d5b"
+      "assetHash": "c4e96e52b789712c5d52"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-neon-high-99fbbb020bd8d9316d5b.png"
+    "src": "/assets/previews/beast-cat-neon-high-c4e96e52b789712c5d52.png"
   },
   {
     "key": {
@@ -1216,10 +1216,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "1f765ae9fb39cde5067c"
+      "assetHash": "8997caa568c874ddaa4a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-ocean-high-1f765ae9fb39cde5067c.png"
+    "src": "/assets/previews/beast-cat-ocean-high-8997caa568c874ddaa4a.png"
   },
   {
     "key": {
@@ -1227,10 +1227,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "78df566a2cbe731acf1c"
+      "assetHash": "da44dfc1111919b689bd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-platinum-high-78df566a2cbe731acf1c.png"
+    "src": "/assets/previews/beast-cat-platinum-high-da44dfc1111919b689bd.png"
   },
   {
     "key": {
@@ -1238,10 +1238,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "48bc991f72fae5a22bc7"
+      "assetHash": "767716125338547ec217"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-ruby-high-48bc991f72fae5a22bc7.png"
+    "src": "/assets/previews/beast-cat-ruby-high-767716125338547ec217.png"
   },
   {
     "key": {
@@ -1249,10 +1249,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "4f8c4f651095202b315d"
+      "assetHash": "9f848ec757471514ea20"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-sakura-high-4f8c4f651095202b315d.png"
+    "src": "/assets/previews/beast-cat-sakura-high-9f848ec757471514ea20.png"
   },
   {
     "key": {
@@ -1260,10 +1260,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "557a7a6f0eed5cde7e18"
+      "assetHash": "677eb575532b5c962fec"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-shadow-high-557a7a6f0eed5cde7e18.png"
+    "src": "/assets/previews/beast-cat-shadow-high-677eb575532b5c962fec.png"
   },
   {
     "key": {
@@ -1271,10 +1271,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "57c042354f2a6a2c34df"
+      "assetHash": "49545ffc21d1471fb001"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-silver-high-57c042354f2a6a2c34df.png"
+    "src": "/assets/previews/beast-cat-silver-high-49545ffc21d1471fb001.png"
   },
   {
     "key": {
@@ -1282,10 +1282,10 @@ export const generatedPreviews = [
       "id": "cat",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "91bd6a2c4d7a46f35a18"
+      "assetHash": "fcf1707b1887452d2fcd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cat-sunset-high-91bd6a2c4d7a46f35a18.png"
+    "src": "/assets/previews/beast-cat-sunset-high-fcf1707b1887452d2fcd.png"
   },
   {
     "key": {
@@ -1293,10 +1293,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "ef153b80cc46888452e0"
+      "assetHash": "a2f324a52a87088615ca"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-aurora-high-ef153b80cc46888452e0.png"
+    "src": "/assets/previews/beast-cow-aurora-high-a2f324a52a87088615ca.png"
   },
   {
     "key": {
@@ -1304,10 +1304,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "ee8898eebe4f10262d55"
+      "assetHash": "1d191e5ffbcfce62dc67"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-autumn-high-ee8898eebe4f10262d55.png"
+    "src": "/assets/previews/beast-cow-autumn-high-1d191e5ffbcfce62dc67.png"
   },
   {
     "key": {
@@ -1315,10 +1315,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "179b861f4b2e9b417b4e"
+      "assetHash": "c4f4844ec93339253ef3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-bronze-high-179b861f4b2e9b417b4e.png"
+    "src": "/assets/previews/beast-cow-bronze-high-c4f4844ec93339253ef3.png"
   },
   {
     "key": {
@@ -1326,10 +1326,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "c57c083a957b91e14f06"
+      "assetHash": "199da3f6985837869d5b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-candy-high-c57c083a957b91e14f06.png"
+    "src": "/assets/previews/beast-cow-candy-high-199da3f6985837869d5b.png"
   },
   {
     "key": {
@@ -1337,10 +1337,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "9b0f51b817df0628f163"
+      "assetHash": "34abe92eae92750dacd4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-coral-high-9b0f51b817df0628f163.png"
+    "src": "/assets/previews/beast-cow-coral-high-34abe92eae92750dacd4.png"
   },
   {
     "key": {
@@ -1348,10 +1348,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "56aa90a9ea78f1739d5f"
+      "assetHash": "8a28874cd663b39c2c0f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-cyber-high-56aa90a9ea78f1739d5f.png"
+    "src": "/assets/previews/beast-cow-cyber-high-8a28874cd663b39c2c0f.png"
   },
   {
     "key": {
@@ -1359,10 +1359,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "default",
       "quality": "high",
-      "assetHash": "baea558104b5f36b4f59"
+      "assetHash": "f3cce7ad129ca2a95a95"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-default-high-baea558104b5f36b4f59.png"
+    "src": "/assets/previews/beast-cow-default-high-f3cce7ad129ca2a95a95.png"
   },
   {
     "key": {
@@ -1370,10 +1370,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "91e6f33b00ecdf60787d"
+      "assetHash": "71ac68b21341714da5ea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-emerald-high-91e6f33b00ecdf60787d.png"
+    "src": "/assets/previews/beast-cow-emerald-high-71ac68b21341714da5ea.png"
   },
   {
     "key": {
@@ -1381,10 +1381,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "ef58acc83eaefa767443"
+      "assetHash": "ecddb9185cf4a784eb19"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-galaxy-high-ef58acc83eaefa767443.png"
+    "src": "/assets/previews/beast-cow-galaxy-high-ecddb9185cf4a784eb19.png"
   },
   {
     "key": {
@@ -1392,10 +1392,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "077dd1eed29d104a2195"
+      "assetHash": "e8d7ca4f1cac3bf9af1c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-ghost-high-077dd1eed29d104a2195.png"
+    "src": "/assets/previews/beast-cow-ghost-high-e8d7ca4f1cac3bf9af1c.png"
   },
   {
     "key": {
@@ -1403,10 +1403,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "97f98455b6cc3b7e5295"
+      "assetHash": "0e53a9f234fd4fba42cf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-gold-high-97f98455b6cc3b7e5295.png"
+    "src": "/assets/previews/beast-cow-gold-high-0e53a9f234fd4fba42cf.png"
   },
   {
     "key": {
@@ -1414,10 +1414,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "d177cb671ba874e1e11c"
+      "assetHash": "54b0f50625ff3aa0b2ae"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-honey-high-d177cb671ba874e1e11c.png"
+    "src": "/assets/previews/beast-cow-honey-high-54b0f50625ff3aa0b2ae.png"
   },
   {
     "key": {
@@ -1425,10 +1425,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "81a7f9c88a7a8021a8a8"
+      "assetHash": "b945f33c6b05a41bd790"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-ice-high-81a7f9c88a7a8021a8a8.png"
+    "src": "/assets/previews/beast-cow-ice-high-b945f33c6b05a41bd790.png"
   },
   {
     "key": {
@@ -1436,10 +1436,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "c19710f0b3ad9752649f"
+      "assetHash": "a9eab4ae97e9c94df69a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-jungle-high-c19710f0b3ad9752649f.png"
+    "src": "/assets/previews/beast-cow-jungle-high-a9eab4ae97e9c94df69a.png"
   },
   {
     "key": {
@@ -1447,10 +1447,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "7de19e412654957a31a1"
+      "assetHash": "133bd93834f071170a4b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-lava-high-7de19e412654957a31a1.png"
+    "src": "/assets/previews/beast-cow-lava-high-133bd93834f071170a4b.png"
   },
   {
     "key": {
@@ -1458,10 +1458,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "7cbff602ef6dc6e11444"
+      "assetHash": "d31f65392d9a89f71775"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-lavender-high-7cbff602ef6dc6e11444.png"
+    "src": "/assets/previews/beast-cow-lavender-high-d31f65392d9a89f71775.png"
   },
   {
     "key": {
@@ -1469,10 +1469,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "70cbfbb5f9d10a77ff40"
+      "assetHash": "f40c68fc1ef4bfe7f887"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-mint-high-70cbfbb5f9d10a77ff40.png"
+    "src": "/assets/previews/beast-cow-mint-high-f40c68fc1ef4bfe7f887.png"
   },
   {
     "key": {
@@ -1480,10 +1480,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "2f1e35d1ca19bc399250"
+      "assetHash": "97caa2f0dfa1b99a60b7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-neon-high-2f1e35d1ca19bc399250.png"
+    "src": "/assets/previews/beast-cow-neon-high-97caa2f0dfa1b99a60b7.png"
   },
   {
     "key": {
@@ -1491,10 +1491,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "7b4dd3de176487166a62"
+      "assetHash": "44753fcaf2fca550fe12"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-ocean-high-7b4dd3de176487166a62.png"
+    "src": "/assets/previews/beast-cow-ocean-high-44753fcaf2fca550fe12.png"
   },
   {
     "key": {
@@ -1502,10 +1502,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "4229086dec75b110e7b1"
+      "assetHash": "9f36c84d939c2f45319b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-platinum-high-4229086dec75b110e7b1.png"
+    "src": "/assets/previews/beast-cow-platinum-high-9f36c84d939c2f45319b.png"
   },
   {
     "key": {
@@ -1513,10 +1513,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "e1c73cce527bc0d416f2"
+      "assetHash": "e64188b46b40278cb83d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-ruby-high-e1c73cce527bc0d416f2.png"
+    "src": "/assets/previews/beast-cow-ruby-high-e64188b46b40278cb83d.png"
   },
   {
     "key": {
@@ -1524,10 +1524,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "f8ef06b19c0a83ea8135"
+      "assetHash": "c7345561315ad7baf68f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-sakura-high-f8ef06b19c0a83ea8135.png"
+    "src": "/assets/previews/beast-cow-sakura-high-c7345561315ad7baf68f.png"
   },
   {
     "key": {
@@ -1535,10 +1535,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "9c5ee6868ad4a1258e5d"
+      "assetHash": "ceeebec215057d2be3dc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-shadow-high-9c5ee6868ad4a1258e5d.png"
+    "src": "/assets/previews/beast-cow-shadow-high-ceeebec215057d2be3dc.png"
   },
   {
     "key": {
@@ -1546,10 +1546,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "1788a92e0298d947caaf"
+      "assetHash": "3ce4f229d262fbbb5b8f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-silver-high-1788a92e0298d947caaf.png"
+    "src": "/assets/previews/beast-cow-silver-high-3ce4f229d262fbbb5b8f.png"
   },
   {
     "key": {
@@ -1557,10 +1557,10 @@ export const generatedPreviews = [
       "id": "cow",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "92e904618b6551f4d807"
+      "assetHash": "a372f9e8ee665eaadb7f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-cow-sunset-high-92e904618b6551f4d807.png"
+    "src": "/assets/previews/beast-cow-sunset-high-a372f9e8ee665eaadb7f.png"
   },
   {
     "key": {
@@ -1568,10 +1568,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "857ac0b85205c14d19f3"
+      "assetHash": "e8905ab72b8683e54463"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-aurora-high-857ac0b85205c14d19f3.png"
+    "src": "/assets/previews/beast-deer-aurora-high-e8905ab72b8683e54463.png"
   },
   {
     "key": {
@@ -1579,10 +1579,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "f21fa69dc2e37cf07ba1"
+      "assetHash": "f1671eb842dce07398e8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-autumn-high-f21fa69dc2e37cf07ba1.png"
+    "src": "/assets/previews/beast-deer-autumn-high-f1671eb842dce07398e8.png"
   },
   {
     "key": {
@@ -1590,10 +1590,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "e56a27cb4fd48326217a"
+      "assetHash": "1387843970109b2938d3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-bronze-high-e56a27cb4fd48326217a.png"
+    "src": "/assets/previews/beast-deer-bronze-high-1387843970109b2938d3.png"
   },
   {
     "key": {
@@ -1601,10 +1601,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "e9fa0a30b244513f8bde"
+      "assetHash": "d15c1227e9cbe3da4634"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-candy-high-e9fa0a30b244513f8bde.png"
+    "src": "/assets/previews/beast-deer-candy-high-d15c1227e9cbe3da4634.png"
   },
   {
     "key": {
@@ -1612,10 +1612,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "87ec988885d12aa8abc7"
+      "assetHash": "8d546976e026581b3690"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-coral-high-87ec988885d12aa8abc7.png"
+    "src": "/assets/previews/beast-deer-coral-high-8d546976e026581b3690.png"
   },
   {
     "key": {
@@ -1623,10 +1623,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "e6b0c8713169a7f5264b"
+      "assetHash": "d601e0215d104d9a9c84"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-cyber-high-e6b0c8713169a7f5264b.png"
+    "src": "/assets/previews/beast-deer-cyber-high-d601e0215d104d9a9c84.png"
   },
   {
     "key": {
@@ -1634,10 +1634,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "default",
       "quality": "high",
-      "assetHash": "feebf4e97b3664368e90"
+      "assetHash": "5e070e760f73c3ded8c8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-default-high-feebf4e97b3664368e90.png"
+    "src": "/assets/previews/beast-deer-default-high-5e070e760f73c3ded8c8.png"
   },
   {
     "key": {
@@ -1645,10 +1645,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "eb68e8bc7095a4f77931"
+      "assetHash": "7d76af3e7ed6781cb251"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-emerald-high-eb68e8bc7095a4f77931.png"
+    "src": "/assets/previews/beast-deer-emerald-high-7d76af3e7ed6781cb251.png"
   },
   {
     "key": {
@@ -1656,10 +1656,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "2a49f2b7fcd339215295"
+      "assetHash": "19ec999ad7eb8da2461e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-galaxy-high-2a49f2b7fcd339215295.png"
+    "src": "/assets/previews/beast-deer-galaxy-high-19ec999ad7eb8da2461e.png"
   },
   {
     "key": {
@@ -1667,10 +1667,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "87a306503c231251c95f"
+      "assetHash": "dba5df693b9352a0ef6c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-ghost-high-87a306503c231251c95f.png"
+    "src": "/assets/previews/beast-deer-ghost-high-dba5df693b9352a0ef6c.png"
   },
   {
     "key": {
@@ -1678,10 +1678,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "e7001c54ab11be0da5e4"
+      "assetHash": "16c5237e77865ad43340"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-gold-high-e7001c54ab11be0da5e4.png"
+    "src": "/assets/previews/beast-deer-gold-high-16c5237e77865ad43340.png"
   },
   {
     "key": {
@@ -1689,10 +1689,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "9de7e38024e6c84eec3d"
+      "assetHash": "77df7475127eaecbc0a0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-honey-high-9de7e38024e6c84eec3d.png"
+    "src": "/assets/previews/beast-deer-honey-high-77df7475127eaecbc0a0.png"
   },
   {
     "key": {
@@ -1700,10 +1700,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "60c29dae1d20465050dc"
+      "assetHash": "4b8beb602ded933906d5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-ice-high-60c29dae1d20465050dc.png"
+    "src": "/assets/previews/beast-deer-ice-high-4b8beb602ded933906d5.png"
   },
   {
     "key": {
@@ -1711,10 +1711,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "72809ea43864dd63f606"
+      "assetHash": "0fc3de57aa7e62f0f96b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-jungle-high-72809ea43864dd63f606.png"
+    "src": "/assets/previews/beast-deer-jungle-high-0fc3de57aa7e62f0f96b.png"
   },
   {
     "key": {
@@ -1722,10 +1722,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "c0b134e93b1b7cb99d84"
+      "assetHash": "d5a5931e760bf6cdaef0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-lava-high-c0b134e93b1b7cb99d84.png"
+    "src": "/assets/previews/beast-deer-lava-high-d5a5931e760bf6cdaef0.png"
   },
   {
     "key": {
@@ -1733,10 +1733,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "d436cc10c68e06351f66"
+      "assetHash": "8a8ef3b3c626e33418c9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-lavender-high-d436cc10c68e06351f66.png"
+    "src": "/assets/previews/beast-deer-lavender-high-8a8ef3b3c626e33418c9.png"
   },
   {
     "key": {
@@ -1744,10 +1744,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "4101c3de2541ebf1053b"
+      "assetHash": "1b96c4d03177a9ae0919"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-mint-high-4101c3de2541ebf1053b.png"
+    "src": "/assets/previews/beast-deer-mint-high-1b96c4d03177a9ae0919.png"
   },
   {
     "key": {
@@ -1755,10 +1755,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "7ff080f1a04bd9745192"
+      "assetHash": "181f2855069a143f9616"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-neon-high-7ff080f1a04bd9745192.png"
+    "src": "/assets/previews/beast-deer-neon-high-181f2855069a143f9616.png"
   },
   {
     "key": {
@@ -1766,10 +1766,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "79d6f2d8fc22df403fa8"
+      "assetHash": "b639210873a8fd26a722"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-ocean-high-79d6f2d8fc22df403fa8.png"
+    "src": "/assets/previews/beast-deer-ocean-high-b639210873a8fd26a722.png"
   },
   {
     "key": {
@@ -1777,10 +1777,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "5557ffb6d8a9b84a46f8"
+      "assetHash": "d32858e5608d11a73bd3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-platinum-high-5557ffb6d8a9b84a46f8.png"
+    "src": "/assets/previews/beast-deer-platinum-high-d32858e5608d11a73bd3.png"
   },
   {
     "key": {
@@ -1788,10 +1788,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "dd63dce80e1130226032"
+      "assetHash": "6cb27be30df015c3c9f0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-ruby-high-dd63dce80e1130226032.png"
+    "src": "/assets/previews/beast-deer-ruby-high-6cb27be30df015c3c9f0.png"
   },
   {
     "key": {
@@ -1799,10 +1799,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "35be7e15db665f808b5c"
+      "assetHash": "e1038340db7bf18e48b2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-sakura-high-35be7e15db665f808b5c.png"
+    "src": "/assets/previews/beast-deer-sakura-high-e1038340db7bf18e48b2.png"
   },
   {
     "key": {
@@ -1810,10 +1810,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "7638f3a8fa5be08354cb"
+      "assetHash": "412e479bbc5e3f8d0922"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-shadow-high-7638f3a8fa5be08354cb.png"
+    "src": "/assets/previews/beast-deer-shadow-high-412e479bbc5e3f8d0922.png"
   },
   {
     "key": {
@@ -1821,10 +1821,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "0437097992ff18a8af03"
+      "assetHash": "c89d5cc4f62fef79af66"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-silver-high-0437097992ff18a8af03.png"
+    "src": "/assets/previews/beast-deer-silver-high-c89d5cc4f62fef79af66.png"
   },
   {
     "key": {
@@ -1832,10 +1832,10 @@ export const generatedPreviews = [
       "id": "deer",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "7b812af321e032d1d35c"
+      "assetHash": "d857dc81e14b5df6582b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-deer-sunset-high-7b812af321e032d1d35c.png"
+    "src": "/assets/previews/beast-deer-sunset-high-d857dc81e14b5df6582b.png"
   },
   {
     "key": {
@@ -1843,10 +1843,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "666972d94e1cf3132a33"
+      "assetHash": "6a4843afc0a2c879f5bd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-aurora-high-666972d94e1cf3132a33.png"
+    "src": "/assets/previews/beast-dog-aurora-high-6a4843afc0a2c879f5bd.png"
   },
   {
     "key": {
@@ -1854,10 +1854,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "2fe69f0c54e2f8c11396"
+      "assetHash": "e108d46d12148c43677a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-autumn-high-2fe69f0c54e2f8c11396.png"
+    "src": "/assets/previews/beast-dog-autumn-high-e108d46d12148c43677a.png"
   },
   {
     "key": {
@@ -1865,10 +1865,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "0be5afb706fa8d8a0c1b"
+      "assetHash": "8b77477971bce7e3eb86"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-bronze-high-0be5afb706fa8d8a0c1b.png"
+    "src": "/assets/previews/beast-dog-bronze-high-8b77477971bce7e3eb86.png"
   },
   {
     "key": {
@@ -1876,10 +1876,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "7be8870c378fa58920a5"
+      "assetHash": "b649dda070a4f7dac556"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-candy-high-7be8870c378fa58920a5.png"
+    "src": "/assets/previews/beast-dog-candy-high-b649dda070a4f7dac556.png"
   },
   {
     "key": {
@@ -1887,10 +1887,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "2c84cb6a88a4b35d808f"
+      "assetHash": "e910c7ea9beab6008f05"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-coral-high-2c84cb6a88a4b35d808f.png"
+    "src": "/assets/previews/beast-dog-coral-high-e910c7ea9beab6008f05.png"
   },
   {
     "key": {
@@ -1898,10 +1898,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "828ecfe2242b3c5e3272"
+      "assetHash": "4f1bc3cd550b1692ef50"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-cyber-high-828ecfe2242b3c5e3272.png"
+    "src": "/assets/previews/beast-dog-cyber-high-4f1bc3cd550b1692ef50.png"
   },
   {
     "key": {
@@ -1909,10 +1909,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "default",
       "quality": "high",
-      "assetHash": "955ea21a13e8c4070957"
+      "assetHash": "7338a814311962ff2e57"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-default-high-955ea21a13e8c4070957.png"
+    "src": "/assets/previews/beast-dog-default-high-7338a814311962ff2e57.png"
   },
   {
     "key": {
@@ -1920,10 +1920,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "a3e554500a0eab18322a"
+      "assetHash": "24a0e281bbf6a2466bfe"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-emerald-high-a3e554500a0eab18322a.png"
+    "src": "/assets/previews/beast-dog-emerald-high-24a0e281bbf6a2466bfe.png"
   },
   {
     "key": {
@@ -1931,10 +1931,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "a421d5223707b2d44c6c"
+      "assetHash": "f461c82472ee3f43546c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-galaxy-high-a421d5223707b2d44c6c.png"
+    "src": "/assets/previews/beast-dog-galaxy-high-f461c82472ee3f43546c.png"
   },
   {
     "key": {
@@ -1942,10 +1942,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "a5a3406f54601beac641"
+      "assetHash": "9acc4770e7b3e928ce0c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-ghost-high-a5a3406f54601beac641.png"
+    "src": "/assets/previews/beast-dog-ghost-high-9acc4770e7b3e928ce0c.png"
   },
   {
     "key": {
@@ -1953,10 +1953,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "e7e24d5a06d12b71714d"
+      "assetHash": "305bd0cb37736196b829"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-gold-high-e7e24d5a06d12b71714d.png"
+    "src": "/assets/previews/beast-dog-gold-high-305bd0cb37736196b829.png"
   },
   {
     "key": {
@@ -1964,10 +1964,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "1760c2c29ec109b04e46"
+      "assetHash": "7ddc82045e15d3149741"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-honey-high-1760c2c29ec109b04e46.png"
+    "src": "/assets/previews/beast-dog-honey-high-7ddc82045e15d3149741.png"
   },
   {
     "key": {
@@ -1975,10 +1975,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "b262d55a3c05c4d533ed"
+      "assetHash": "7cc2d171db91f1699b39"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-ice-high-b262d55a3c05c4d533ed.png"
+    "src": "/assets/previews/beast-dog-ice-high-7cc2d171db91f1699b39.png"
   },
   {
     "key": {
@@ -1986,10 +1986,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "94beaad38814696f6eea"
+      "assetHash": "47eae203825f71c57945"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-jungle-high-94beaad38814696f6eea.png"
+    "src": "/assets/previews/beast-dog-jungle-high-47eae203825f71c57945.png"
   },
   {
     "key": {
@@ -1997,10 +1997,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "df846e21418254ccde40"
+      "assetHash": "eb069e26db702d07d2a2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-lava-high-df846e21418254ccde40.png"
+    "src": "/assets/previews/beast-dog-lava-high-eb069e26db702d07d2a2.png"
   },
   {
     "key": {
@@ -2008,10 +2008,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "909f59eb3e0efcf8b0bc"
+      "assetHash": "4d6c8c6f5353e23502be"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-lavender-high-909f59eb3e0efcf8b0bc.png"
+    "src": "/assets/previews/beast-dog-lavender-high-4d6c8c6f5353e23502be.png"
   },
   {
     "key": {
@@ -2019,10 +2019,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "1834e2fd829920930ae8"
+      "assetHash": "329216314bc1715f7ee4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-mint-high-1834e2fd829920930ae8.png"
+    "src": "/assets/previews/beast-dog-mint-high-329216314bc1715f7ee4.png"
   },
   {
     "key": {
@@ -2030,10 +2030,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "3f13241bec39e45fac6c"
+      "assetHash": "b1c392981c3006914e47"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-neon-high-3f13241bec39e45fac6c.png"
+    "src": "/assets/previews/beast-dog-neon-high-b1c392981c3006914e47.png"
   },
   {
     "key": {
@@ -2041,10 +2041,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "22564fe3103454763a88"
+      "assetHash": "1d7823ba14f72b554746"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-ocean-high-22564fe3103454763a88.png"
+    "src": "/assets/previews/beast-dog-ocean-high-1d7823ba14f72b554746.png"
   },
   {
     "key": {
@@ -2052,10 +2052,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "885650ff7d77234aeeab"
+      "assetHash": "cdb07ac77eee043e7396"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-platinum-high-885650ff7d77234aeeab.png"
+    "src": "/assets/previews/beast-dog-platinum-high-cdb07ac77eee043e7396.png"
   },
   {
     "key": {
@@ -2063,10 +2063,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "e05896f9a57771e0eaba"
+      "assetHash": "5103630868f4f5ec5be2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-ruby-high-e05896f9a57771e0eaba.png"
+    "src": "/assets/previews/beast-dog-ruby-high-5103630868f4f5ec5be2.png"
   },
   {
     "key": {
@@ -2074,10 +2074,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "ec92dd90883a1a7b1b82"
+      "assetHash": "bd9197884cc67f56d0e5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-sakura-high-ec92dd90883a1a7b1b82.png"
+    "src": "/assets/previews/beast-dog-sakura-high-bd9197884cc67f56d0e5.png"
   },
   {
     "key": {
@@ -2085,10 +2085,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "17ff0c954453e55e22c3"
+      "assetHash": "2402861ac389cf189a5e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-shadow-high-17ff0c954453e55e22c3.png"
+    "src": "/assets/previews/beast-dog-shadow-high-2402861ac389cf189a5e.png"
   },
   {
     "key": {
@@ -2096,10 +2096,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "25b1a619180559365fdd"
+      "assetHash": "49f157e06b404bc5b43b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-silver-high-25b1a619180559365fdd.png"
+    "src": "/assets/previews/beast-dog-silver-high-49f157e06b404bc5b43b.png"
   },
   {
     "key": {
@@ -2107,10 +2107,10 @@ export const generatedPreviews = [
       "id": "dog",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "7b9fcf29ef8508d97441"
+      "assetHash": "768263cb7efaca088886"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-dog-sunset-high-7b9fcf29ef8508d97441.png"
+    "src": "/assets/previews/beast-dog-sunset-high-768263cb7efaca088886.png"
   },
   {
     "key": {
@@ -2118,10 +2118,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "0451e39f523750581244"
+      "assetHash": "b977c89f599e307646da"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-aurora-high-0451e39f523750581244.png"
+    "src": "/assets/previews/beast-donkey-aurora-high-b977c89f599e307646da.png"
   },
   {
     "key": {
@@ -2129,10 +2129,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "150b35dd43eda4d716c2"
+      "assetHash": "ac0cc32bc5a637f2a5ed"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-autumn-high-150b35dd43eda4d716c2.png"
+    "src": "/assets/previews/beast-donkey-autumn-high-ac0cc32bc5a637f2a5ed.png"
   },
   {
     "key": {
@@ -2140,10 +2140,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "692a30510a3679fa7847"
+      "assetHash": "59cf29b712af176b6683"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-bronze-high-692a30510a3679fa7847.png"
+    "src": "/assets/previews/beast-donkey-bronze-high-59cf29b712af176b6683.png"
   },
   {
     "key": {
@@ -2151,10 +2151,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "fd2e098b7b524df19120"
+      "assetHash": "c2ff063e3e592592776b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-candy-high-fd2e098b7b524df19120.png"
+    "src": "/assets/previews/beast-donkey-candy-high-c2ff063e3e592592776b.png"
   },
   {
     "key": {
@@ -2162,10 +2162,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "313b8854e6c56721ab62"
+      "assetHash": "894152271b38398d8ebc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-coral-high-313b8854e6c56721ab62.png"
+    "src": "/assets/previews/beast-donkey-coral-high-894152271b38398d8ebc.png"
   },
   {
     "key": {
@@ -2173,10 +2173,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "bba6aaebe603f263d54c"
+      "assetHash": "6fc0c54214a7666400ba"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-cyber-high-bba6aaebe603f263d54c.png"
+    "src": "/assets/previews/beast-donkey-cyber-high-6fc0c54214a7666400ba.png"
   },
   {
     "key": {
@@ -2184,10 +2184,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "default",
       "quality": "high",
-      "assetHash": "451b16e2f2eb38e8d83c"
+      "assetHash": "fbed7ff8488a9cb8b7da"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-default-high-451b16e2f2eb38e8d83c.png"
+    "src": "/assets/previews/beast-donkey-default-high-fbed7ff8488a9cb8b7da.png"
   },
   {
     "key": {
@@ -2195,10 +2195,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "53e7ddd120384360b2e1"
+      "assetHash": "e79fdfafd4f66fadf0bb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-emerald-high-53e7ddd120384360b2e1.png"
+    "src": "/assets/previews/beast-donkey-emerald-high-e79fdfafd4f66fadf0bb.png"
   },
   {
     "key": {
@@ -2206,10 +2206,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "857ed01fae070e298721"
+      "assetHash": "35e5a51681de2b7bea29"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-galaxy-high-857ed01fae070e298721.png"
+    "src": "/assets/previews/beast-donkey-galaxy-high-35e5a51681de2b7bea29.png"
   },
   {
     "key": {
@@ -2217,10 +2217,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "990caa86eb9a01f01105"
+      "assetHash": "e5fb0abfe9aaa929e110"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-ghost-high-990caa86eb9a01f01105.png"
+    "src": "/assets/previews/beast-donkey-ghost-high-e5fb0abfe9aaa929e110.png"
   },
   {
     "key": {
@@ -2228,10 +2228,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "e7656b790aa8a4852a93"
+      "assetHash": "7689bc010fbfa0bdb5c8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-gold-high-e7656b790aa8a4852a93.png"
+    "src": "/assets/previews/beast-donkey-gold-high-7689bc010fbfa0bdb5c8.png"
   },
   {
     "key": {
@@ -2239,10 +2239,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "0fe572a7ef42771b2a06"
+      "assetHash": "9d87d8dab0e0d83fc3a6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-honey-high-0fe572a7ef42771b2a06.png"
+    "src": "/assets/previews/beast-donkey-honey-high-9d87d8dab0e0d83fc3a6.png"
   },
   {
     "key": {
@@ -2250,10 +2250,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "bb5888626e6aaf75a9c5"
+      "assetHash": "2ed9a9318a60e96bbd6d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-ice-high-bb5888626e6aaf75a9c5.png"
+    "src": "/assets/previews/beast-donkey-ice-high-2ed9a9318a60e96bbd6d.png"
   },
   {
     "key": {
@@ -2261,10 +2261,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "3017ce76bba7def66365"
+      "assetHash": "baf8001011fce4c509d2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-jungle-high-3017ce76bba7def66365.png"
+    "src": "/assets/previews/beast-donkey-jungle-high-baf8001011fce4c509d2.png"
   },
   {
     "key": {
@@ -2272,10 +2272,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "c45711aa3fc315d41861"
+      "assetHash": "91b9445a35c85789c4fd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-lava-high-c45711aa3fc315d41861.png"
+    "src": "/assets/previews/beast-donkey-lava-high-91b9445a35c85789c4fd.png"
   },
   {
     "key": {
@@ -2283,10 +2283,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "3f53a908b8d4f07bf83b"
+      "assetHash": "44e0d2c6c9e01a5621c7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-lavender-high-3f53a908b8d4f07bf83b.png"
+    "src": "/assets/previews/beast-donkey-lavender-high-44e0d2c6c9e01a5621c7.png"
   },
   {
     "key": {
@@ -2294,10 +2294,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "8b77006eefd2db94bc9a"
+      "assetHash": "9fbcdb47859343c3c1c2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-mint-high-8b77006eefd2db94bc9a.png"
+    "src": "/assets/previews/beast-donkey-mint-high-9fbcdb47859343c3c1c2.png"
   },
   {
     "key": {
@@ -2305,10 +2305,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "48a04c0f846ff480a0f5"
+      "assetHash": "6408a4f90e88df7c976d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-neon-high-48a04c0f846ff480a0f5.png"
+    "src": "/assets/previews/beast-donkey-neon-high-6408a4f90e88df7c976d.png"
   },
   {
     "key": {
@@ -2316,10 +2316,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "2ee566df9b20fcaaa89d"
+      "assetHash": "1a3fba5e3c014803dce6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-ocean-high-2ee566df9b20fcaaa89d.png"
+    "src": "/assets/previews/beast-donkey-ocean-high-1a3fba5e3c014803dce6.png"
   },
   {
     "key": {
@@ -2327,10 +2327,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "c469157c06d66d6c8f50"
+      "assetHash": "7ff0236aa86de6b79e78"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-platinum-high-c469157c06d66d6c8f50.png"
+    "src": "/assets/previews/beast-donkey-platinum-high-7ff0236aa86de6b79e78.png"
   },
   {
     "key": {
@@ -2338,10 +2338,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "e295463686d2635d527c"
+      "assetHash": "c501efa4140331401366"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-ruby-high-e295463686d2635d527c.png"
+    "src": "/assets/previews/beast-donkey-ruby-high-c501efa4140331401366.png"
   },
   {
     "key": {
@@ -2349,10 +2349,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "581a56ba5d942910241b"
+      "assetHash": "bbc2ec48d92730bb8445"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-sakura-high-581a56ba5d942910241b.png"
+    "src": "/assets/previews/beast-donkey-sakura-high-bbc2ec48d92730bb8445.png"
   },
   {
     "key": {
@@ -2360,10 +2360,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "5ea8c5e2bea55760f776"
+      "assetHash": "bd1bb329b13664f63900"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-shadow-high-5ea8c5e2bea55760f776.png"
+    "src": "/assets/previews/beast-donkey-shadow-high-bd1bb329b13664f63900.png"
   },
   {
     "key": {
@@ -2371,10 +2371,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "ca0b0661cabde9867c24"
+      "assetHash": "e87cb63f4fcab82d50e4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-silver-high-ca0b0661cabde9867c24.png"
+    "src": "/assets/previews/beast-donkey-silver-high-e87cb63f4fcab82d50e4.png"
   },
   {
     "key": {
@@ -2382,10 +2382,10 @@ export const generatedPreviews = [
       "id": "donkey",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "f94097409a09dd7b9fb5"
+      "assetHash": "92f9b4ec4efb22a451c4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-donkey-sunset-high-f94097409a09dd7b9fb5.png"
+    "src": "/assets/previews/beast-donkey-sunset-high-92f9b4ec4efb22a451c4.png"
   },
   {
     "key": {
@@ -2393,10 +2393,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "76e961667e0939ad457b"
+      "assetHash": "1aa5f1b43ca0df43745c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-aurora-high-76e961667e0939ad457b.png"
+    "src": "/assets/previews/beast-elephant-aurora-high-1aa5f1b43ca0df43745c.png"
   },
   {
     "key": {
@@ -2404,10 +2404,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "54278858d3f0cb8b7901"
+      "assetHash": "5d780fbd2d458ea5c00d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-autumn-high-54278858d3f0cb8b7901.png"
+    "src": "/assets/previews/beast-elephant-autumn-high-5d780fbd2d458ea5c00d.png"
   },
   {
     "key": {
@@ -2415,10 +2415,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "e98e8e2f83bfd159d0b9"
+      "assetHash": "86a82f375f94c15c9191"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-bronze-high-e98e8e2f83bfd159d0b9.png"
+    "src": "/assets/previews/beast-elephant-bronze-high-86a82f375f94c15c9191.png"
   },
   {
     "key": {
@@ -2426,10 +2426,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "3fdbd90c00776da9832b"
+      "assetHash": "54c67dd320029a760cd8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-candy-high-3fdbd90c00776da9832b.png"
+    "src": "/assets/previews/beast-elephant-candy-high-54c67dd320029a760cd8.png"
   },
   {
     "key": {
@@ -2437,10 +2437,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "4bf72c794168b21e13a7"
+      "assetHash": "c0109bf0e05525ea8c65"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-coral-high-4bf72c794168b21e13a7.png"
+    "src": "/assets/previews/beast-elephant-coral-high-c0109bf0e05525ea8c65.png"
   },
   {
     "key": {
@@ -2448,10 +2448,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "2b216772f4fb5aa84f10"
+      "assetHash": "8e65a8c9f203e2a996c8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-cyber-high-2b216772f4fb5aa84f10.png"
+    "src": "/assets/previews/beast-elephant-cyber-high-8e65a8c9f203e2a996c8.png"
   },
   {
     "key": {
@@ -2459,10 +2459,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "default",
       "quality": "high",
-      "assetHash": "45696da832c31f2898fa"
+      "assetHash": "311f30c2afda84dc506e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-default-high-45696da832c31f2898fa.png"
+    "src": "/assets/previews/beast-elephant-default-high-311f30c2afda84dc506e.png"
   },
   {
     "key": {
@@ -2470,10 +2470,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "4322b2527cd699ff4f22"
+      "assetHash": "978aa4ed1c7c90ab3594"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-emerald-high-4322b2527cd699ff4f22.png"
+    "src": "/assets/previews/beast-elephant-emerald-high-978aa4ed1c7c90ab3594.png"
   },
   {
     "key": {
@@ -2481,10 +2481,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "4009a1aa7aa7e3623c0f"
+      "assetHash": "0429d8cc4825632bd762"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-galaxy-high-4009a1aa7aa7e3623c0f.png"
+    "src": "/assets/previews/beast-elephant-galaxy-high-0429d8cc4825632bd762.png"
   },
   {
     "key": {
@@ -2492,10 +2492,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "150a4c95ee8a96bb9af4"
+      "assetHash": "81b93a5a23e02ed9d8a4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-ghost-high-150a4c95ee8a96bb9af4.png"
+    "src": "/assets/previews/beast-elephant-ghost-high-81b93a5a23e02ed9d8a4.png"
   },
   {
     "key": {
@@ -2503,10 +2503,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "e883b5201a0fd0f29e13"
+      "assetHash": "62fac459673aca87d786"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-gold-high-e883b5201a0fd0f29e13.png"
+    "src": "/assets/previews/beast-elephant-gold-high-62fac459673aca87d786.png"
   },
   {
     "key": {
@@ -2514,10 +2514,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "08a022cb285f0f61557d"
+      "assetHash": "980e3bd4e3e2eb8801cb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-honey-high-08a022cb285f0f61557d.png"
+    "src": "/assets/previews/beast-elephant-honey-high-980e3bd4e3e2eb8801cb.png"
   },
   {
     "key": {
@@ -2525,10 +2525,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "fe4725cb5de862bf684b"
+      "assetHash": "016c0bc6d07769082350"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-ice-high-fe4725cb5de862bf684b.png"
+    "src": "/assets/previews/beast-elephant-ice-high-016c0bc6d07769082350.png"
   },
   {
     "key": {
@@ -2536,10 +2536,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "ad1e376967ccf10702c2"
+      "assetHash": "d77c0fef6f050025cde9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-jungle-high-ad1e376967ccf10702c2.png"
+    "src": "/assets/previews/beast-elephant-jungle-high-d77c0fef6f050025cde9.png"
   },
   {
     "key": {
@@ -2547,10 +2547,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "82d1b6739d1a54e6c750"
+      "assetHash": "c1da7fb8491d7b36d9b3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-lava-high-82d1b6739d1a54e6c750.png"
+    "src": "/assets/previews/beast-elephant-lava-high-c1da7fb8491d7b36d9b3.png"
   },
   {
     "key": {
@@ -2558,10 +2558,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "b215903ca7e209632a96"
+      "assetHash": "d65d4bff096715a86986"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-lavender-high-b215903ca7e209632a96.png"
+    "src": "/assets/previews/beast-elephant-lavender-high-d65d4bff096715a86986.png"
   },
   {
     "key": {
@@ -2569,10 +2569,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "413558b424e2ec7fa901"
+      "assetHash": "b2005f2a3d40e15bad58"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-mint-high-413558b424e2ec7fa901.png"
+    "src": "/assets/previews/beast-elephant-mint-high-b2005f2a3d40e15bad58.png"
   },
   {
     "key": {
@@ -2580,10 +2580,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "9249cbf5c6d74da88317"
+      "assetHash": "2bff5e2141c535dded81"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-neon-high-9249cbf5c6d74da88317.png"
+    "src": "/assets/previews/beast-elephant-neon-high-2bff5e2141c535dded81.png"
   },
   {
     "key": {
@@ -2591,10 +2591,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "b00cb880685b97a4f547"
+      "assetHash": "dff7bee5c38838358df9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-ocean-high-b00cb880685b97a4f547.png"
+    "src": "/assets/previews/beast-elephant-ocean-high-dff7bee5c38838358df9.png"
   },
   {
     "key": {
@@ -2602,10 +2602,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "c42ce200cc0e9769dbd2"
+      "assetHash": "8ddf5f240b6563ad6106"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-platinum-high-c42ce200cc0e9769dbd2.png"
+    "src": "/assets/previews/beast-elephant-platinum-high-8ddf5f240b6563ad6106.png"
   },
   {
     "key": {
@@ -2613,10 +2613,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "7f53f7bb394d373897f4"
+      "assetHash": "3139a1c4fa0351f39508"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-ruby-high-7f53f7bb394d373897f4.png"
+    "src": "/assets/previews/beast-elephant-ruby-high-3139a1c4fa0351f39508.png"
   },
   {
     "key": {
@@ -2624,10 +2624,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "1d282659bead6a84bd4c"
+      "assetHash": "22587e75d60465b2fc7b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-sakura-high-1d282659bead6a84bd4c.png"
+    "src": "/assets/previews/beast-elephant-sakura-high-22587e75d60465b2fc7b.png"
   },
   {
     "key": {
@@ -2635,10 +2635,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "4aaf13922eebe9d29ed0"
+      "assetHash": "f115974006939fb47ca9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-shadow-high-4aaf13922eebe9d29ed0.png"
+    "src": "/assets/previews/beast-elephant-shadow-high-f115974006939fb47ca9.png"
   },
   {
     "key": {
@@ -2646,10 +2646,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "b27319dda310ee7bf31c"
+      "assetHash": "b285bb4e3c09416897f8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-silver-high-b27319dda310ee7bf31c.png"
+    "src": "/assets/previews/beast-elephant-silver-high-b285bb4e3c09416897f8.png"
   },
   {
     "key": {
@@ -2657,10 +2657,10 @@ export const generatedPreviews = [
       "id": "elephant",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "a45a381a3c8e130d992e"
+      "assetHash": "ff294ecd9f8b9e265d29"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-elephant-sunset-high-a45a381a3c8e130d992e.png"
+    "src": "/assets/previews/beast-elephant-sunset-high-ff294ecd9f8b9e265d29.png"
   },
   {
     "key": {
@@ -2668,10 +2668,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "d8d6036a996acda2065d"
+      "assetHash": "9b5800dc68af59f1187d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-aurora-high-d8d6036a996acda2065d.png"
+    "src": "/assets/previews/beast-fox-aurora-high-9b5800dc68af59f1187d.png"
   },
   {
     "key": {
@@ -2679,10 +2679,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "673a55b1afafc7ed6ad1"
+      "assetHash": "de27bc2298558c5b05f2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-autumn-high-673a55b1afafc7ed6ad1.png"
+    "src": "/assets/previews/beast-fox-autumn-high-de27bc2298558c5b05f2.png"
   },
   {
     "key": {
@@ -2690,10 +2690,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "68b26bd9763e7a5487c5"
+      "assetHash": "210fbd45260f7b16700c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-bronze-high-68b26bd9763e7a5487c5.png"
+    "src": "/assets/previews/beast-fox-bronze-high-210fbd45260f7b16700c.png"
   },
   {
     "key": {
@@ -2701,10 +2701,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "e9ed54ab17fa37cc7fdd"
+      "assetHash": "936a5c271dbbe827bdc3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-candy-high-e9ed54ab17fa37cc7fdd.png"
+    "src": "/assets/previews/beast-fox-candy-high-936a5c271dbbe827bdc3.png"
   },
   {
     "key": {
@@ -2712,10 +2712,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "1f4bd5194035e8821437"
+      "assetHash": "dda4455c8fcd7a68ed33"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-coral-high-1f4bd5194035e8821437.png"
+    "src": "/assets/previews/beast-fox-coral-high-dda4455c8fcd7a68ed33.png"
   },
   {
     "key": {
@@ -2723,10 +2723,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "a59c34e425ff54942e35"
+      "assetHash": "b996f4485b31f4035d17"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-cyber-high-a59c34e425ff54942e35.png"
+    "src": "/assets/previews/beast-fox-cyber-high-b996f4485b31f4035d17.png"
   },
   {
     "key": {
@@ -2734,10 +2734,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f2af01482c43a4e214dc"
+      "assetHash": "c115352939c5b07cd32b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-default-high-f2af01482c43a4e214dc.png"
+    "src": "/assets/previews/beast-fox-default-high-c115352939c5b07cd32b.png"
   },
   {
     "key": {
@@ -2745,10 +2745,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "528b4cac97cce55af295"
+      "assetHash": "2eed7b81f64bd906bbc7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-emerald-high-528b4cac97cce55af295.png"
+    "src": "/assets/previews/beast-fox-emerald-high-2eed7b81f64bd906bbc7.png"
   },
   {
     "key": {
@@ -2756,10 +2756,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "6a65822d9e0d8abbbc8e"
+      "assetHash": "03b73d7550e717a017cf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-galaxy-high-6a65822d9e0d8abbbc8e.png"
+    "src": "/assets/previews/beast-fox-galaxy-high-03b73d7550e717a017cf.png"
   },
   {
     "key": {
@@ -2767,10 +2767,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "69b1c41a78d5d570b971"
+      "assetHash": "2e18744ca657a76640ef"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-ghost-high-69b1c41a78d5d570b971.png"
+    "src": "/assets/previews/beast-fox-ghost-high-2e18744ca657a76640ef.png"
   },
   {
     "key": {
@@ -2778,10 +2778,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "a870303f5c8318e2b0ef"
+      "assetHash": "295e4e6d60d25765af60"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-gold-high-a870303f5c8318e2b0ef.png"
+    "src": "/assets/previews/beast-fox-gold-high-295e4e6d60d25765af60.png"
   },
   {
     "key": {
@@ -2789,10 +2789,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "b10b6722cc2f2318f7ec"
+      "assetHash": "98203400e336a227ed08"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-honey-high-b10b6722cc2f2318f7ec.png"
+    "src": "/assets/previews/beast-fox-honey-high-98203400e336a227ed08.png"
   },
   {
     "key": {
@@ -2800,10 +2800,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "64ba65fea9b0f15576fb"
+      "assetHash": "61ad518e12150a997e19"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-ice-high-64ba65fea9b0f15576fb.png"
+    "src": "/assets/previews/beast-fox-ice-high-61ad518e12150a997e19.png"
   },
   {
     "key": {
@@ -2811,10 +2811,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "7bb9f09248055bd9bdd2"
+      "assetHash": "71720e4ea8e1c8cb8c84"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-jungle-high-7bb9f09248055bd9bdd2.png"
+    "src": "/assets/previews/beast-fox-jungle-high-71720e4ea8e1c8cb8c84.png"
   },
   {
     "key": {
@@ -2822,10 +2822,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "43227539f84400475464"
+      "assetHash": "03decab5f9ef03b3ef40"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-lava-high-43227539f84400475464.png"
+    "src": "/assets/previews/beast-fox-lava-high-03decab5f9ef03b3ef40.png"
   },
   {
     "key": {
@@ -2833,10 +2833,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "421e8c55006371d67391"
+      "assetHash": "f39be0b5c62c4ba0f73b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-lavender-high-421e8c55006371d67391.png"
+    "src": "/assets/previews/beast-fox-lavender-high-f39be0b5c62c4ba0f73b.png"
   },
   {
     "key": {
@@ -2844,10 +2844,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "b1794900a72b4858d52f"
+      "assetHash": "5c2598081fa583c61e21"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-mint-high-b1794900a72b4858d52f.png"
+    "src": "/assets/previews/beast-fox-mint-high-5c2598081fa583c61e21.png"
   },
   {
     "key": {
@@ -2855,10 +2855,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "8cce8f41eab8901309bb"
+      "assetHash": "8a6b27586025a2772f5c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-neon-high-8cce8f41eab8901309bb.png"
+    "src": "/assets/previews/beast-fox-neon-high-8a6b27586025a2772f5c.png"
   },
   {
     "key": {
@@ -2866,10 +2866,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "c54a24dbbbe430e56a6d"
+      "assetHash": "6d458355751df8830c3e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-ocean-high-c54a24dbbbe430e56a6d.png"
+    "src": "/assets/previews/beast-fox-ocean-high-6d458355751df8830c3e.png"
   },
   {
     "key": {
@@ -2877,10 +2877,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "442d1b78956882dd2ed9"
+      "assetHash": "230ac43328d3dbda74d0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-platinum-high-442d1b78956882dd2ed9.png"
+    "src": "/assets/previews/beast-fox-platinum-high-230ac43328d3dbda74d0.png"
   },
   {
     "key": {
@@ -2888,10 +2888,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "56bf04bea6e21364600e"
+      "assetHash": "5abdc19a802b282f3651"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-ruby-high-56bf04bea6e21364600e.png"
+    "src": "/assets/previews/beast-fox-ruby-high-5abdc19a802b282f3651.png"
   },
   {
     "key": {
@@ -2899,10 +2899,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "daff02d9282c93307570"
+      "assetHash": "53519c0a305908a391ed"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-sakura-high-daff02d9282c93307570.png"
+    "src": "/assets/previews/beast-fox-sakura-high-53519c0a305908a391ed.png"
   },
   {
     "key": {
@@ -2910,10 +2910,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "533a4896929cc2887d68"
+      "assetHash": "58bd863ffb0f1813fc58"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-shadow-high-533a4896929cc2887d68.png"
+    "src": "/assets/previews/beast-fox-shadow-high-58bd863ffb0f1813fc58.png"
   },
   {
     "key": {
@@ -2921,10 +2921,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "2674cd00ef4661e4b863"
+      "assetHash": "1f560a1d232e8f64b8aa"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-silver-high-2674cd00ef4661e4b863.png"
+    "src": "/assets/previews/beast-fox-silver-high-1f560a1d232e8f64b8aa.png"
   },
   {
     "key": {
@@ -2932,10 +2932,10 @@ export const generatedPreviews = [
       "id": "fox",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "945995a52e9144876d75"
+      "assetHash": "00a9870677ab46763136"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-fox-sunset-high-945995a52e9144876d75.png"
+    "src": "/assets/previews/beast-fox-sunset-high-00a9870677ab46763136.png"
   },
   {
     "key": {
@@ -2943,10 +2943,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "1dd7561c67891658558f"
+      "assetHash": "228ed00668d0f42dcaa3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-aurora-high-1dd7561c67891658558f.png"
+    "src": "/assets/previews/beast-hippo-aurora-high-228ed00668d0f42dcaa3.png"
   },
   {
     "key": {
@@ -2954,10 +2954,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "82c4a2c6fc250590cdb4"
+      "assetHash": "ecf8a7db4c679e2218bc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-autumn-high-82c4a2c6fc250590cdb4.png"
+    "src": "/assets/previews/beast-hippo-autumn-high-ecf8a7db4c679e2218bc.png"
   },
   {
     "key": {
@@ -2965,10 +2965,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "50e07366bdd42a6378fd"
+      "assetHash": "d0d03a1d689bca5dbb9f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-bronze-high-50e07366bdd42a6378fd.png"
+    "src": "/assets/previews/beast-hippo-bronze-high-d0d03a1d689bca5dbb9f.png"
   },
   {
     "key": {
@@ -2976,10 +2976,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "319c8cb88c587fcc000c"
+      "assetHash": "f52a7d83e059aed4a9f1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-candy-high-319c8cb88c587fcc000c.png"
+    "src": "/assets/previews/beast-hippo-candy-high-f52a7d83e059aed4a9f1.png"
   },
   {
     "key": {
@@ -2987,10 +2987,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "862c9056b23f56ad5785"
+      "assetHash": "7628521cabc96f59c028"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-coral-high-862c9056b23f56ad5785.png"
+    "src": "/assets/previews/beast-hippo-coral-high-7628521cabc96f59c028.png"
   },
   {
     "key": {
@@ -2998,10 +2998,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "59347eee701245e1c14f"
+      "assetHash": "6bf24afb5f606a36fd16"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-cyber-high-59347eee701245e1c14f.png"
+    "src": "/assets/previews/beast-hippo-cyber-high-6bf24afb5f606a36fd16.png"
   },
   {
     "key": {
@@ -3009,10 +3009,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0d322f144b8125d3fae3"
+      "assetHash": "b1099d2d19d71656260e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-default-high-0d322f144b8125d3fae3.png"
+    "src": "/assets/previews/beast-hippo-default-high-b1099d2d19d71656260e.png"
   },
   {
     "key": {
@@ -3020,10 +3020,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "469ad3b02c5e393c24c2"
+      "assetHash": "34b508856870b8310ac6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-emerald-high-469ad3b02c5e393c24c2.png"
+    "src": "/assets/previews/beast-hippo-emerald-high-34b508856870b8310ac6.png"
   },
   {
     "key": {
@@ -3031,10 +3031,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "50f2c8c4eb059fa533bf"
+      "assetHash": "a9e649061241abd1c4a2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-galaxy-high-50f2c8c4eb059fa533bf.png"
+    "src": "/assets/previews/beast-hippo-galaxy-high-a9e649061241abd1c4a2.png"
   },
   {
     "key": {
@@ -3042,10 +3042,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "31055911a0e02058b624"
+      "assetHash": "448b4a399b77cd60ec0c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-ghost-high-31055911a0e02058b624.png"
+    "src": "/assets/previews/beast-hippo-ghost-high-448b4a399b77cd60ec0c.png"
   },
   {
     "key": {
@@ -3053,10 +3053,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "c42f607a13cb662d7158"
+      "assetHash": "a0568e5efb9b3f72526d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-gold-high-c42f607a13cb662d7158.png"
+    "src": "/assets/previews/beast-hippo-gold-high-a0568e5efb9b3f72526d.png"
   },
   {
     "key": {
@@ -3064,10 +3064,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "82693b8cadd7c35903eb"
+      "assetHash": "3e3574b777c9a7830261"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-honey-high-82693b8cadd7c35903eb.png"
+    "src": "/assets/previews/beast-hippo-honey-high-3e3574b777c9a7830261.png"
   },
   {
     "key": {
@@ -3075,10 +3075,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "55b8a8798312b3617a82"
+      "assetHash": "47fa56b8c4aba876200a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-ice-high-55b8a8798312b3617a82.png"
+    "src": "/assets/previews/beast-hippo-ice-high-47fa56b8c4aba876200a.png"
   },
   {
     "key": {
@@ -3086,10 +3086,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "9274bf0e288e932382b9"
+      "assetHash": "4049962633ac858b0831"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-jungle-high-9274bf0e288e932382b9.png"
+    "src": "/assets/previews/beast-hippo-jungle-high-4049962633ac858b0831.png"
   },
   {
     "key": {
@@ -3097,10 +3097,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "7acf70525c06e8328191"
+      "assetHash": "622f0d109702e18cde0b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-lava-high-7acf70525c06e8328191.png"
+    "src": "/assets/previews/beast-hippo-lava-high-622f0d109702e18cde0b.png"
   },
   {
     "key": {
@@ -3108,10 +3108,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "15d04d252a00b2a85b31"
+      "assetHash": "9d66021ded7aa3af031c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-lavender-high-15d04d252a00b2a85b31.png"
+    "src": "/assets/previews/beast-hippo-lavender-high-9d66021ded7aa3af031c.png"
   },
   {
     "key": {
@@ -3119,10 +3119,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "9566ccf07ad6af321872"
+      "assetHash": "82c561ca1b6c72b29d46"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-mint-high-9566ccf07ad6af321872.png"
+    "src": "/assets/previews/beast-hippo-mint-high-82c561ca1b6c72b29d46.png"
   },
   {
     "key": {
@@ -3130,10 +3130,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "9d9425e7c1a62c6a453a"
+      "assetHash": "3b0a75687a2fe5cffc69"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-neon-high-9d9425e7c1a62c6a453a.png"
+    "src": "/assets/previews/beast-hippo-neon-high-3b0a75687a2fe5cffc69.png"
   },
   {
     "key": {
@@ -3141,10 +3141,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "18aeed0af23cec317f64"
+      "assetHash": "32c305b6d9c1196b79e9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-ocean-high-18aeed0af23cec317f64.png"
+    "src": "/assets/previews/beast-hippo-ocean-high-32c305b6d9c1196b79e9.png"
   },
   {
     "key": {
@@ -3152,10 +3152,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "c34d2f506e9d64e7eb70"
+      "assetHash": "69d50de3bf7c2e8fae6c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-platinum-high-c34d2f506e9d64e7eb70.png"
+    "src": "/assets/previews/beast-hippo-platinum-high-69d50de3bf7c2e8fae6c.png"
   },
   {
     "key": {
@@ -3163,10 +3163,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "7c915a43f469d67c5957"
+      "assetHash": "36d09ef3aec951758698"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-ruby-high-7c915a43f469d67c5957.png"
+    "src": "/assets/previews/beast-hippo-ruby-high-36d09ef3aec951758698.png"
   },
   {
     "key": {
@@ -3174,10 +3174,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "2ed6062b25d3697cb9fe"
+      "assetHash": "d3667aad569e79f277ae"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-sakura-high-2ed6062b25d3697cb9fe.png"
+    "src": "/assets/previews/beast-hippo-sakura-high-d3667aad569e79f277ae.png"
   },
   {
     "key": {
@@ -3185,10 +3185,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "2379d3dadac896fbd058"
+      "assetHash": "8d6779a7b288e791e81d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-shadow-high-2379d3dadac896fbd058.png"
+    "src": "/assets/previews/beast-hippo-shadow-high-8d6779a7b288e791e81d.png"
   },
   {
     "key": {
@@ -3196,10 +3196,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "d4ca4a379e9ccb3f885b"
+      "assetHash": "f1e8d221dc87acfe37cf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-silver-high-d4ca4a379e9ccb3f885b.png"
+    "src": "/assets/previews/beast-hippo-silver-high-f1e8d221dc87acfe37cf.png"
   },
   {
     "key": {
@@ -3207,10 +3207,10 @@ export const generatedPreviews = [
       "id": "hippo",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "351d64234c3392aba5a9"
+      "assetHash": "5599acf21153df94b89e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-hippo-sunset-high-351d64234c3392aba5a9.png"
+    "src": "/assets/previews/beast-hippo-sunset-high-5599acf21153df94b89e.png"
   },
   {
     "key": {
@@ -3218,10 +3218,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "7dc6ea91467b73fe5381"
+      "assetHash": "6255b236b33e59d40df3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-aurora-high-7dc6ea91467b73fe5381.png"
+    "src": "/assets/previews/beast-horse-aurora-high-6255b236b33e59d40df3.png"
   },
   {
     "key": {
@@ -3229,10 +3229,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "9e3b7588c83d129e8247"
+      "assetHash": "cd11999614a058493cbd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-autumn-high-9e3b7588c83d129e8247.png"
+    "src": "/assets/previews/beast-horse-autumn-high-cd11999614a058493cbd.png"
   },
   {
     "key": {
@@ -3240,10 +3240,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "11ee90fb39d36af10d15"
+      "assetHash": "da5d64ec9883fd88b58f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-bronze-high-11ee90fb39d36af10d15.png"
+    "src": "/assets/previews/beast-horse-bronze-high-da5d64ec9883fd88b58f.png"
   },
   {
     "key": {
@@ -3251,10 +3251,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "e9954db0e782430734a2"
+      "assetHash": "b72fa9a4c2f7d6ed34cd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-candy-high-e9954db0e782430734a2.png"
+    "src": "/assets/previews/beast-horse-candy-high-b72fa9a4c2f7d6ed34cd.png"
   },
   {
     "key": {
@@ -3262,10 +3262,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "f227551974eb011074df"
+      "assetHash": "c4cecdd34a7f14dd8835"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-coral-high-f227551974eb011074df.png"
+    "src": "/assets/previews/beast-horse-coral-high-c4cecdd34a7f14dd8835.png"
   },
   {
     "key": {
@@ -3273,10 +3273,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "8c020222cc941a518cad"
+      "assetHash": "dbb6efd5579a389ad1ee"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-cyber-high-8c020222cc941a518cad.png"
+    "src": "/assets/previews/beast-horse-cyber-high-dbb6efd5579a389ad1ee.png"
   },
   {
     "key": {
@@ -3284,10 +3284,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "default",
       "quality": "high",
-      "assetHash": "719de82c8bfe420ef54e"
+      "assetHash": "c07930340bda585925ea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-default-high-719de82c8bfe420ef54e.png"
+    "src": "/assets/previews/beast-horse-default-high-c07930340bda585925ea.png"
   },
   {
     "key": {
@@ -3295,10 +3295,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "97131aef5858cf9b2606"
+      "assetHash": "456b511fbf57724a5233"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-emerald-high-97131aef5858cf9b2606.png"
+    "src": "/assets/previews/beast-horse-emerald-high-456b511fbf57724a5233.png"
   },
   {
     "key": {
@@ -3306,10 +3306,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "99ff44474616df36e0f8"
+      "assetHash": "a293b496e13d481c00cf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-galaxy-high-99ff44474616df36e0f8.png"
+    "src": "/assets/previews/beast-horse-galaxy-high-a293b496e13d481c00cf.png"
   },
   {
     "key": {
@@ -3317,10 +3317,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "df1f30f427e17b085526"
+      "assetHash": "68de6490377488eae70e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-ghost-high-df1f30f427e17b085526.png"
+    "src": "/assets/previews/beast-horse-ghost-high-68de6490377488eae70e.png"
   },
   {
     "key": {
@@ -3328,10 +3328,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "638bde63727abad6c20b"
+      "assetHash": "0ba4e8d4fa9050c14ad3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-gold-high-638bde63727abad6c20b.png"
+    "src": "/assets/previews/beast-horse-gold-high-0ba4e8d4fa9050c14ad3.png"
   },
   {
     "key": {
@@ -3339,10 +3339,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "555dfc54f40e24b1211f"
+      "assetHash": "e81c48dbbe6b683e5341"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-honey-high-555dfc54f40e24b1211f.png"
+    "src": "/assets/previews/beast-horse-honey-high-e81c48dbbe6b683e5341.png"
   },
   {
     "key": {
@@ -3350,10 +3350,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "f4955f9764a27cf69b86"
+      "assetHash": "8e9ebf3b035a5f627449"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-ice-high-f4955f9764a27cf69b86.png"
+    "src": "/assets/previews/beast-horse-ice-high-8e9ebf3b035a5f627449.png"
   },
   {
     "key": {
@@ -3361,10 +3361,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "70041c3b3942d9ae33ac"
+      "assetHash": "0a604bc5910f610f6724"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-jungle-high-70041c3b3942d9ae33ac.png"
+    "src": "/assets/previews/beast-horse-jungle-high-0a604bc5910f610f6724.png"
   },
   {
     "key": {
@@ -3372,10 +3372,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "ce765c675a3b7a254c3d"
+      "assetHash": "d830b41ac7e134081598"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-lava-high-ce765c675a3b7a254c3d.png"
+    "src": "/assets/previews/beast-horse-lava-high-d830b41ac7e134081598.png"
   },
   {
     "key": {
@@ -3383,10 +3383,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "4b7d3d043508f3b9b13b"
+      "assetHash": "7133a970444824e40f48"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-lavender-high-4b7d3d043508f3b9b13b.png"
+    "src": "/assets/previews/beast-horse-lavender-high-7133a970444824e40f48.png"
   },
   {
     "key": {
@@ -3394,10 +3394,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "25e21c523ef7c79917a4"
+      "assetHash": "4f4d4e5fcf358e34a29a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-mint-high-25e21c523ef7c79917a4.png"
+    "src": "/assets/previews/beast-horse-mint-high-4f4d4e5fcf358e34a29a.png"
   },
   {
     "key": {
@@ -3405,10 +3405,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "4c64e19b9fdab86070df"
+      "assetHash": "b7e2c266c89d88200e5f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-neon-high-4c64e19b9fdab86070df.png"
+    "src": "/assets/previews/beast-horse-neon-high-b7e2c266c89d88200e5f.png"
   },
   {
     "key": {
@@ -3416,10 +3416,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "c97bef738db8618508b4"
+      "assetHash": "6db5906c7cd0ddc0fe3f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-ocean-high-c97bef738db8618508b4.png"
+    "src": "/assets/previews/beast-horse-ocean-high-6db5906c7cd0ddc0fe3f.png"
   },
   {
     "key": {
@@ -3427,10 +3427,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "eb6c5703ea4b446db9c5"
+      "assetHash": "ecc43e4526bcae1a6015"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-platinum-high-eb6c5703ea4b446db9c5.png"
+    "src": "/assets/previews/beast-horse-platinum-high-ecc43e4526bcae1a6015.png"
   },
   {
     "key": {
@@ -3438,10 +3438,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "2861156728d2867e4c4d"
+      "assetHash": "904989b5ba574ce30749"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-ruby-high-2861156728d2867e4c4d.png"
+    "src": "/assets/previews/beast-horse-ruby-high-904989b5ba574ce30749.png"
   },
   {
     "key": {
@@ -3449,10 +3449,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "a705baaca9cc162c7198"
+      "assetHash": "f5318d90d67c5dfc7347"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-sakura-high-a705baaca9cc162c7198.png"
+    "src": "/assets/previews/beast-horse-sakura-high-f5318d90d67c5dfc7347.png"
   },
   {
     "key": {
@@ -3460,10 +3460,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "b99af58e9da500df3a02"
+      "assetHash": "41c662628f2a385cf2ac"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-shadow-high-b99af58e9da500df3a02.png"
+    "src": "/assets/previews/beast-horse-shadow-high-41c662628f2a385cf2ac.png"
   },
   {
     "key": {
@@ -3471,10 +3471,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "a6586e1abf2badf21020"
+      "assetHash": "1aa700482bd2f0682810"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-silver-high-a6586e1abf2badf21020.png"
+    "src": "/assets/previews/beast-horse-silver-high-1aa700482bd2f0682810.png"
   },
   {
     "key": {
@@ -3482,10 +3482,10 @@ export const generatedPreviews = [
       "id": "horse",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "39f78ff8f75dd1749ce3"
+      "assetHash": "b4b3ebd045d5253ed2a8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-horse-sunset-high-39f78ff8f75dd1749ce3.png"
+    "src": "/assets/previews/beast-horse-sunset-high-b4b3ebd045d5253ed2a8.png"
   },
   {
     "key": {
@@ -3493,10 +3493,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "5205dcb8c4ec131eac8e"
+      "assetHash": "a62a627449a4625b33ee"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-aurora-high-5205dcb8c4ec131eac8e.png"
+    "src": "/assets/previews/beast-koala-aurora-high-a62a627449a4625b33ee.png"
   },
   {
     "key": {
@@ -3504,10 +3504,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "c2be4f7f26b24f2027c1"
+      "assetHash": "35750c891d165591eb2c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-autumn-high-c2be4f7f26b24f2027c1.png"
+    "src": "/assets/previews/beast-koala-autumn-high-35750c891d165591eb2c.png"
   },
   {
     "key": {
@@ -3515,10 +3515,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "03ff825bfe119b9b097d"
+      "assetHash": "3db9d64e9760308bd4d0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-bronze-high-03ff825bfe119b9b097d.png"
+    "src": "/assets/previews/beast-koala-bronze-high-3db9d64e9760308bd4d0.png"
   },
   {
     "key": {
@@ -3526,10 +3526,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "af7567199e26212be128"
+      "assetHash": "88db5e3f9014a2f53bfd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-candy-high-af7567199e26212be128.png"
+    "src": "/assets/previews/beast-koala-candy-high-88db5e3f9014a2f53bfd.png"
   },
   {
     "key": {
@@ -3537,10 +3537,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "7045daae3b1bb0752545"
+      "assetHash": "cd75ad2f9ee96ff5ce39"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-coral-high-7045daae3b1bb0752545.png"
+    "src": "/assets/previews/beast-koala-coral-high-cd75ad2f9ee96ff5ce39.png"
   },
   {
     "key": {
@@ -3548,10 +3548,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "64587d187f660d1ca3b9"
+      "assetHash": "0fc310842c46ecbe93b4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-cyber-high-64587d187f660d1ca3b9.png"
+    "src": "/assets/previews/beast-koala-cyber-high-0fc310842c46ecbe93b4.png"
   },
   {
     "key": {
@@ -3559,10 +3559,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d97721d8143a51142e20"
+      "assetHash": "83a4f413f4d9b218031c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-default-high-d97721d8143a51142e20.png"
+    "src": "/assets/previews/beast-koala-default-high-83a4f413f4d9b218031c.png"
   },
   {
     "key": {
@@ -3570,10 +3570,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "ee15c22b5dc0f2c23835"
+      "assetHash": "e138ac440a6c6f601ff9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-emerald-high-ee15c22b5dc0f2c23835.png"
+    "src": "/assets/previews/beast-koala-emerald-high-e138ac440a6c6f601ff9.png"
   },
   {
     "key": {
@@ -3581,10 +3581,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "93c1caaf118e61b94fc6"
+      "assetHash": "9a1634cb930f30681f9a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-galaxy-high-93c1caaf118e61b94fc6.png"
+    "src": "/assets/previews/beast-koala-galaxy-high-9a1634cb930f30681f9a.png"
   },
   {
     "key": {
@@ -3592,10 +3592,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "53be62136cb7b0dd9e84"
+      "assetHash": "0e1086d514cfc6b35abd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-ghost-high-53be62136cb7b0dd9e84.png"
+    "src": "/assets/previews/beast-koala-ghost-high-0e1086d514cfc6b35abd.png"
   },
   {
     "key": {
@@ -3603,10 +3603,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "b8a124028be64f6de076"
+      "assetHash": "299916940703361d75cc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-gold-high-b8a124028be64f6de076.png"
+    "src": "/assets/previews/beast-koala-gold-high-299916940703361d75cc.png"
   },
   {
     "key": {
@@ -3614,10 +3614,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "f7af82cc92ee5da62ca4"
+      "assetHash": "87b00c86e0add51ef3c7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-honey-high-f7af82cc92ee5da62ca4.png"
+    "src": "/assets/previews/beast-koala-honey-high-87b00c86e0add51ef3c7.png"
   },
   {
     "key": {
@@ -3625,10 +3625,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "a2ad26e5dfe03a59bf91"
+      "assetHash": "f81bfeecaeae2249d9b1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-ice-high-a2ad26e5dfe03a59bf91.png"
+    "src": "/assets/previews/beast-koala-ice-high-f81bfeecaeae2249d9b1.png"
   },
   {
     "key": {
@@ -3636,10 +3636,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "6aa02f4f53f4436044db"
+      "assetHash": "7dcd33f1ca9ba262595f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-jungle-high-6aa02f4f53f4436044db.png"
+    "src": "/assets/previews/beast-koala-jungle-high-7dcd33f1ca9ba262595f.png"
   },
   {
     "key": {
@@ -3647,10 +3647,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "59bac866d7a7fc6cca43"
+      "assetHash": "b86b827b3cb79414d02a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-lava-high-59bac866d7a7fc6cca43.png"
+    "src": "/assets/previews/beast-koala-lava-high-b86b827b3cb79414d02a.png"
   },
   {
     "key": {
@@ -3658,10 +3658,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "c539ee90988654a1a7d7"
+      "assetHash": "b16b5298d2603a13799d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-lavender-high-c539ee90988654a1a7d7.png"
+    "src": "/assets/previews/beast-koala-lavender-high-b16b5298d2603a13799d.png"
   },
   {
     "key": {
@@ -3669,10 +3669,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "97a730164386232773ff"
+      "assetHash": "1cca26d5734016ea436a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-mint-high-97a730164386232773ff.png"
+    "src": "/assets/previews/beast-koala-mint-high-1cca26d5734016ea436a.png"
   },
   {
     "key": {
@@ -3680,10 +3680,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "3da4406686b3de621d29"
+      "assetHash": "112eb51877dac74b6e08"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-neon-high-3da4406686b3de621d29.png"
+    "src": "/assets/previews/beast-koala-neon-high-112eb51877dac74b6e08.png"
   },
   {
     "key": {
@@ -3691,10 +3691,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "5b4443cc472b7dbd8077"
+      "assetHash": "3493950bb8286e9f084d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-ocean-high-5b4443cc472b7dbd8077.png"
+    "src": "/assets/previews/beast-koala-ocean-high-3493950bb8286e9f084d.png"
   },
   {
     "key": {
@@ -3702,10 +3702,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "dd5a9a21896c18d8bded"
+      "assetHash": "226dd963301f0d786159"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-platinum-high-dd5a9a21896c18d8bded.png"
+    "src": "/assets/previews/beast-koala-platinum-high-226dd963301f0d786159.png"
   },
   {
     "key": {
@@ -3713,10 +3713,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "3ff201261b979c109c4f"
+      "assetHash": "702673bfbd241d7f7438"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-ruby-high-3ff201261b979c109c4f.png"
+    "src": "/assets/previews/beast-koala-ruby-high-702673bfbd241d7f7438.png"
   },
   {
     "key": {
@@ -3724,10 +3724,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "88f9f06dd244003a04e3"
+      "assetHash": "5c6f3630725cdd81ef34"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-sakura-high-88f9f06dd244003a04e3.png"
+    "src": "/assets/previews/beast-koala-sakura-high-5c6f3630725cdd81ef34.png"
   },
   {
     "key": {
@@ -3735,10 +3735,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "1cb4f2e1012ebbd1cd62"
+      "assetHash": "56db3e760e38977fc090"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-shadow-high-1cb4f2e1012ebbd1cd62.png"
+    "src": "/assets/previews/beast-koala-shadow-high-56db3e760e38977fc090.png"
   },
   {
     "key": {
@@ -3746,10 +3746,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "af788fce455359bb012e"
+      "assetHash": "745689abac7639c4aced"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-silver-high-af788fce455359bb012e.png"
+    "src": "/assets/previews/beast-koala-silver-high-745689abac7639c4aced.png"
   },
   {
     "key": {
@@ -3757,10 +3757,10 @@ export const generatedPreviews = [
       "id": "koala",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "e71dc1c544d3420c1fec"
+      "assetHash": "0b4f25775260f4b85651"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-koala-sunset-high-e71dc1c544d3420c1fec.png"
+    "src": "/assets/previews/beast-koala-sunset-high-0b4f25775260f4b85651.png"
   },
   {
     "key": {
@@ -3768,10 +3768,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "7499de12ea31dbc6a31f"
+      "assetHash": "1739dc62849c5eb728db"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-aurora-high-7499de12ea31dbc6a31f.png"
+    "src": "/assets/previews/beast-lion-aurora-high-1739dc62849c5eb728db.png"
   },
   {
     "key": {
@@ -3779,10 +3779,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "9b21885413b710db07de"
+      "assetHash": "cc304ac2aa52d4aace12"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-autumn-high-9b21885413b710db07de.png"
+    "src": "/assets/previews/beast-lion-autumn-high-cc304ac2aa52d4aace12.png"
   },
   {
     "key": {
@@ -3790,10 +3790,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "7be94b02859c9bc462fb"
+      "assetHash": "5bb0fd8c02ce74d6fccd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-bronze-high-7be94b02859c9bc462fb.png"
+    "src": "/assets/previews/beast-lion-bronze-high-5bb0fd8c02ce74d6fccd.png"
   },
   {
     "key": {
@@ -3801,10 +3801,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "06ec42515c0881830767"
+      "assetHash": "433e0e1c85c8a371c4e4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-candy-high-06ec42515c0881830767.png"
+    "src": "/assets/previews/beast-lion-candy-high-433e0e1c85c8a371c4e4.png"
   },
   {
     "key": {
@@ -3812,10 +3812,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "eedd746c5436664b3b36"
+      "assetHash": "da715633b9c2a834b2b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-coral-high-eedd746c5436664b3b36.png"
+    "src": "/assets/previews/beast-lion-coral-high-da715633b9c2a834b2b5.png"
   },
   {
     "key": {
@@ -3823,10 +3823,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "17e2f3a747ed20583ad8"
+      "assetHash": "9f4e9beb3945375178e2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-cyber-high-17e2f3a747ed20583ad8.png"
+    "src": "/assets/previews/beast-lion-cyber-high-9f4e9beb3945375178e2.png"
   },
   {
     "key": {
@@ -3834,10 +3834,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f95f172a35e919fff401"
+      "assetHash": "a5ea7219fcb2ad4405d4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-default-high-f95f172a35e919fff401.png"
+    "src": "/assets/previews/beast-lion-default-high-a5ea7219fcb2ad4405d4.png"
   },
   {
     "key": {
@@ -3845,10 +3845,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "e7327f1cb5460fb94a6b"
+      "assetHash": "0f14577388bd4cf06eb9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-emerald-high-e7327f1cb5460fb94a6b.png"
+    "src": "/assets/previews/beast-lion-emerald-high-0f14577388bd4cf06eb9.png"
   },
   {
     "key": {
@@ -3856,10 +3856,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "8e870bc3277746227603"
+      "assetHash": "30518e299422417cf500"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-galaxy-high-8e870bc3277746227603.png"
+    "src": "/assets/previews/beast-lion-galaxy-high-30518e299422417cf500.png"
   },
   {
     "key": {
@@ -3867,10 +3867,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "d65b78f9bfc9ccd38515"
+      "assetHash": "39bab417232705aba499"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-ghost-high-d65b78f9bfc9ccd38515.png"
+    "src": "/assets/previews/beast-lion-ghost-high-39bab417232705aba499.png"
   },
   {
     "key": {
@@ -3878,10 +3878,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "321cbceda56822f228f3"
+      "assetHash": "cb01a4f568660d7de69d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-gold-high-321cbceda56822f228f3.png"
+    "src": "/assets/previews/beast-lion-gold-high-cb01a4f568660d7de69d.png"
   },
   {
     "key": {
@@ -3889,10 +3889,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "c667c2c549cb28fa57c7"
+      "assetHash": "905a3d684a8d0ef47771"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-honey-high-c667c2c549cb28fa57c7.png"
+    "src": "/assets/previews/beast-lion-honey-high-905a3d684a8d0ef47771.png"
   },
   {
     "key": {
@@ -3900,10 +3900,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "7017942f2ff4651ea4d7"
+      "assetHash": "4afd4acdda47202664c4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-ice-high-7017942f2ff4651ea4d7.png"
+    "src": "/assets/previews/beast-lion-ice-high-4afd4acdda47202664c4.png"
   },
   {
     "key": {
@@ -3911,10 +3911,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "2a3fe4669624b4bc6e92"
+      "assetHash": "b0bf364c34cbe6a9ec2d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-jungle-high-2a3fe4669624b4bc6e92.png"
+    "src": "/assets/previews/beast-lion-jungle-high-b0bf364c34cbe6a9ec2d.png"
   },
   {
     "key": {
@@ -3922,10 +3922,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "238ced52a323bf80a263"
+      "assetHash": "b07ec48a29cc2cd8ee00"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-lava-high-238ced52a323bf80a263.png"
+    "src": "/assets/previews/beast-lion-lava-high-b07ec48a29cc2cd8ee00.png"
   },
   {
     "key": {
@@ -3933,10 +3933,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "91498133a2a1b5d3cec5"
+      "assetHash": "935f37c89d78903d7ea4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-lavender-high-91498133a2a1b5d3cec5.png"
+    "src": "/assets/previews/beast-lion-lavender-high-935f37c89d78903d7ea4.png"
   },
   {
     "key": {
@@ -3944,10 +3944,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "8bc32b2e2283799fb231"
+      "assetHash": "305d53c88553ba1662ad"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-mint-high-8bc32b2e2283799fb231.png"
+    "src": "/assets/previews/beast-lion-mint-high-305d53c88553ba1662ad.png"
   },
   {
     "key": {
@@ -3955,10 +3955,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "743df7185d71671972a9"
+      "assetHash": "990e5e11823a1575dc2c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-neon-high-743df7185d71671972a9.png"
+    "src": "/assets/previews/beast-lion-neon-high-990e5e11823a1575dc2c.png"
   },
   {
     "key": {
@@ -3966,10 +3966,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "7e36b786004bf6841101"
+      "assetHash": "46ff44c88f8d862d3815"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-ocean-high-7e36b786004bf6841101.png"
+    "src": "/assets/previews/beast-lion-ocean-high-46ff44c88f8d862d3815.png"
   },
   {
     "key": {
@@ -3977,10 +3977,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "42cf4d01122890d7bb00"
+      "assetHash": "cd2496b9cdc92208da96"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-platinum-high-42cf4d01122890d7bb00.png"
+    "src": "/assets/previews/beast-lion-platinum-high-cd2496b9cdc92208da96.png"
   },
   {
     "key": {
@@ -3988,10 +3988,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "0fe7ab9b7baff463987d"
+      "assetHash": "12c28ec59032729813cc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-ruby-high-0fe7ab9b7baff463987d.png"
+    "src": "/assets/previews/beast-lion-ruby-high-12c28ec59032729813cc.png"
   },
   {
     "key": {
@@ -3999,10 +3999,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "8c3c36262bcdbcc567eb"
+      "assetHash": "7317e83e6283c66542c7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-sakura-high-8c3c36262bcdbcc567eb.png"
+    "src": "/assets/previews/beast-lion-sakura-high-7317e83e6283c66542c7.png"
   },
   {
     "key": {
@@ -4010,10 +4010,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "4ab6d8f764a5537d85ea"
+      "assetHash": "4116fe9e29b17b9f106f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-shadow-high-4ab6d8f764a5537d85ea.png"
+    "src": "/assets/previews/beast-lion-shadow-high-4116fe9e29b17b9f106f.png"
   },
   {
     "key": {
@@ -4021,10 +4021,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "ebbca396e366cd0da3ee"
+      "assetHash": "7a4a676006b7cc451053"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-silver-high-ebbca396e366cd0da3ee.png"
+    "src": "/assets/previews/beast-lion-silver-high-7a4a676006b7cc451053.png"
   },
   {
     "key": {
@@ -4032,10 +4032,10 @@ export const generatedPreviews = [
       "id": "lion",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "dd715e79cdfc1e4efdea"
+      "assetHash": "4f7e0f54ef58c5eb1cb0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-lion-sunset-high-dd715e79cdfc1e4efdea.png"
+    "src": "/assets/previews/beast-lion-sunset-high-4f7e0f54ef58c5eb1cb0.png"
   },
   {
     "key": {
@@ -4043,10 +4043,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "6327a033c9ebdceac9ff"
+      "assetHash": "7660a74fd424703e8784"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-aurora-high-6327a033c9ebdceac9ff.png"
+    "src": "/assets/previews/beast-monkey-aurora-high-7660a74fd424703e8784.png"
   },
   {
     "key": {
@@ -4054,10 +4054,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "203cbe0873762d15f5a2"
+      "assetHash": "ac5e21b796ea3aebcd77"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-autumn-high-203cbe0873762d15f5a2.png"
+    "src": "/assets/previews/beast-monkey-autumn-high-ac5e21b796ea3aebcd77.png"
   },
   {
     "key": {
@@ -4065,10 +4065,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "ac0f1b029f67ca907409"
+      "assetHash": "97e69bf6a9dfc19283d3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-bronze-high-ac0f1b029f67ca907409.png"
+    "src": "/assets/previews/beast-monkey-bronze-high-97e69bf6a9dfc19283d3.png"
   },
   {
     "key": {
@@ -4076,10 +4076,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "66fe436ccaf502c78fa6"
+      "assetHash": "c596cb7a81a5330f5e24"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-candy-high-66fe436ccaf502c78fa6.png"
+    "src": "/assets/previews/beast-monkey-candy-high-c596cb7a81a5330f5e24.png"
   },
   {
     "key": {
@@ -4087,10 +4087,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "1f38f093cf58c91b99ea"
+      "assetHash": "5c0b13d939adff6d324b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-coral-high-1f38f093cf58c91b99ea.png"
+    "src": "/assets/previews/beast-monkey-coral-high-5c0b13d939adff6d324b.png"
   },
   {
     "key": {
@@ -4098,10 +4098,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "d354c75f8ec3e71437ac"
+      "assetHash": "ca74a760c58dd5d7633e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-cyber-high-d354c75f8ec3e71437ac.png"
+    "src": "/assets/previews/beast-monkey-cyber-high-ca74a760c58dd5d7633e.png"
   },
   {
     "key": {
@@ -4109,10 +4109,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "default",
       "quality": "high",
-      "assetHash": "a094449059a4ce260d88"
+      "assetHash": "2962ddc75a56e716842f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-default-high-a094449059a4ce260d88.png"
+    "src": "/assets/previews/beast-monkey-default-high-2962ddc75a56e716842f.png"
   },
   {
     "key": {
@@ -4120,10 +4120,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "d9891c32cfac88574420"
+      "assetHash": "1c1385bb0058f921199e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-emerald-high-d9891c32cfac88574420.png"
+    "src": "/assets/previews/beast-monkey-emerald-high-1c1385bb0058f921199e.png"
   },
   {
     "key": {
@@ -4131,10 +4131,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "44e1010efbb10e4ef460"
+      "assetHash": "8a2fe967b7e1d941fcd7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-galaxy-high-44e1010efbb10e4ef460.png"
+    "src": "/assets/previews/beast-monkey-galaxy-high-8a2fe967b7e1d941fcd7.png"
   },
   {
     "key": {
@@ -4142,10 +4142,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "a8ef47c479733045f444"
+      "assetHash": "02d1c3c82fd2c8fcf530"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-ghost-high-a8ef47c479733045f444.png"
+    "src": "/assets/previews/beast-monkey-ghost-high-02d1c3c82fd2c8fcf530.png"
   },
   {
     "key": {
@@ -4153,10 +4153,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "3454318055716dd66c57"
+      "assetHash": "827e34f1ba1e15480b69"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-gold-high-3454318055716dd66c57.png"
+    "src": "/assets/previews/beast-monkey-gold-high-827e34f1ba1e15480b69.png"
   },
   {
     "key": {
@@ -4164,10 +4164,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "dea7bcc02dba836cfa30"
+      "assetHash": "d3aa7e252faeb7485cf3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-honey-high-dea7bcc02dba836cfa30.png"
+    "src": "/assets/previews/beast-monkey-honey-high-d3aa7e252faeb7485cf3.png"
   },
   {
     "key": {
@@ -4175,10 +4175,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "48a6bd88dfc186a2c192"
+      "assetHash": "f2ebbf853d224a672c15"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-ice-high-48a6bd88dfc186a2c192.png"
+    "src": "/assets/previews/beast-monkey-ice-high-f2ebbf853d224a672c15.png"
   },
   {
     "key": {
@@ -4186,10 +4186,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "f996b1aedd86348d1eda"
+      "assetHash": "8c75adef2216b338bb34"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-jungle-high-f996b1aedd86348d1eda.png"
+    "src": "/assets/previews/beast-monkey-jungle-high-8c75adef2216b338bb34.png"
   },
   {
     "key": {
@@ -4197,10 +4197,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "4d3690f4d248a3a1901b"
+      "assetHash": "2e60d601825e47a7ed9c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-lava-high-4d3690f4d248a3a1901b.png"
+    "src": "/assets/previews/beast-monkey-lava-high-2e60d601825e47a7ed9c.png"
   },
   {
     "key": {
@@ -4208,10 +4208,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "291b46f8778560b5d2ef"
+      "assetHash": "8d8ecd94ffa618c17bd4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-lavender-high-291b46f8778560b5d2ef.png"
+    "src": "/assets/previews/beast-monkey-lavender-high-8d8ecd94ffa618c17bd4.png"
   },
   {
     "key": {
@@ -4219,10 +4219,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "d8e1e8bc8c743279f92e"
+      "assetHash": "b9c20f57bc7d13b5c628"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-mint-high-d8e1e8bc8c743279f92e.png"
+    "src": "/assets/previews/beast-monkey-mint-high-b9c20f57bc7d13b5c628.png"
   },
   {
     "key": {
@@ -4230,10 +4230,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "ed153d5057af7685771f"
+      "assetHash": "185419b12493c3aca73d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-neon-high-ed153d5057af7685771f.png"
+    "src": "/assets/previews/beast-monkey-neon-high-185419b12493c3aca73d.png"
   },
   {
     "key": {
@@ -4241,10 +4241,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "b45f2a309354b4749cb3"
+      "assetHash": "384c80d95bffbe286270"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-ocean-high-b45f2a309354b4749cb3.png"
+    "src": "/assets/previews/beast-monkey-ocean-high-384c80d95bffbe286270.png"
   },
   {
     "key": {
@@ -4252,10 +4252,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "8b7cb8ebc94eefe0eca5"
+      "assetHash": "874a97f2723c83079238"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-platinum-high-8b7cb8ebc94eefe0eca5.png"
+    "src": "/assets/previews/beast-monkey-platinum-high-874a97f2723c83079238.png"
   },
   {
     "key": {
@@ -4263,10 +4263,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "c06177aba08043af31e9"
+      "assetHash": "3301e1a45d48a9a120dc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-ruby-high-c06177aba08043af31e9.png"
+    "src": "/assets/previews/beast-monkey-ruby-high-3301e1a45d48a9a120dc.png"
   },
   {
     "key": {
@@ -4274,10 +4274,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "a54119b632a0ce42efab"
+      "assetHash": "8f4cfd7ab6cbe33ea33e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-sakura-high-a54119b632a0ce42efab.png"
+    "src": "/assets/previews/beast-monkey-sakura-high-8f4cfd7ab6cbe33ea33e.png"
   },
   {
     "key": {
@@ -4285,10 +4285,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "5e0df0184abee35222d1"
+      "assetHash": "e9d10c834a19ecf1b6b3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-shadow-high-5e0df0184abee35222d1.png"
+    "src": "/assets/previews/beast-monkey-shadow-high-e9d10c834a19ecf1b6b3.png"
   },
   {
     "key": {
@@ -4296,10 +4296,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "9b10acb6a2106e1dcd05"
+      "assetHash": "60ef17692e28dc0d3238"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-silver-high-9b10acb6a2106e1dcd05.png"
+    "src": "/assets/previews/beast-monkey-silver-high-60ef17692e28dc0d3238.png"
   },
   {
     "key": {
@@ -4307,10 +4307,10 @@ export const generatedPreviews = [
       "id": "monkey",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "c3f94fb80b87864a07ef"
+      "assetHash": "ef6a3d260dd6c8695ec1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-monkey-sunset-high-c3f94fb80b87864a07ef.png"
+    "src": "/assets/previews/beast-monkey-sunset-high-ef6a3d260dd6c8695ec1.png"
   },
   {
     "key": {
@@ -4318,10 +4318,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "a9ad7e69863f6a50f301"
+      "assetHash": "1b68b4bdc8f39ba76ab0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-aurora-high-a9ad7e69863f6a50f301.png"
+    "src": "/assets/previews/beast-moose-aurora-high-1b68b4bdc8f39ba76ab0.png"
   },
   {
     "key": {
@@ -4329,10 +4329,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "ff52fe002c3b468163ec"
+      "assetHash": "3e404765b3332b1575af"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-autumn-high-ff52fe002c3b468163ec.png"
+    "src": "/assets/previews/beast-moose-autumn-high-3e404765b3332b1575af.png"
   },
   {
     "key": {
@@ -4340,10 +4340,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "3d14c7f01666cb0f7a20"
+      "assetHash": "9268100a9973595b58f6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-bronze-high-3d14c7f01666cb0f7a20.png"
+    "src": "/assets/previews/beast-moose-bronze-high-9268100a9973595b58f6.png"
   },
   {
     "key": {
@@ -4351,10 +4351,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "31d028bd90b1244acbeb"
+      "assetHash": "bd3a65c0cce86a4ae981"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-candy-high-31d028bd90b1244acbeb.png"
+    "src": "/assets/previews/beast-moose-candy-high-bd3a65c0cce86a4ae981.png"
   },
   {
     "key": {
@@ -4362,10 +4362,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "8b2b42d7795a30ede998"
+      "assetHash": "b279d95dedd281c1c938"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-coral-high-8b2b42d7795a30ede998.png"
+    "src": "/assets/previews/beast-moose-coral-high-b279d95dedd281c1c938.png"
   },
   {
     "key": {
@@ -4373,10 +4373,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "f5b371d5174cdda39486"
+      "assetHash": "98bc121a4bcb95159daf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-cyber-high-f5b371d5174cdda39486.png"
+    "src": "/assets/previews/beast-moose-cyber-high-98bc121a4bcb95159daf.png"
   },
   {
     "key": {
@@ -4384,10 +4384,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "default",
       "quality": "high",
-      "assetHash": "675392202cd20e6c55ee"
+      "assetHash": "6753c3091fcda4d3f9d8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-default-high-675392202cd20e6c55ee.png"
+    "src": "/assets/previews/beast-moose-default-high-6753c3091fcda4d3f9d8.png"
   },
   {
     "key": {
@@ -4395,10 +4395,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "0d423e6a62b4d6aa4ee1"
+      "assetHash": "689ad2adebaffd523b99"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-emerald-high-0d423e6a62b4d6aa4ee1.png"
+    "src": "/assets/previews/beast-moose-emerald-high-689ad2adebaffd523b99.png"
   },
   {
     "key": {
@@ -4406,10 +4406,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "a3e64669b7b7184b78e4"
+      "assetHash": "c27777728915372100dd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-galaxy-high-a3e64669b7b7184b78e4.png"
+    "src": "/assets/previews/beast-moose-galaxy-high-c27777728915372100dd.png"
   },
   {
     "key": {
@@ -4417,10 +4417,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "ce3af0925e3c1c96da6e"
+      "assetHash": "1677c7f2b4ff358b3001"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-ghost-high-ce3af0925e3c1c96da6e.png"
+    "src": "/assets/previews/beast-moose-ghost-high-1677c7f2b4ff358b3001.png"
   },
   {
     "key": {
@@ -4428,10 +4428,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "2b0f34cb0e53e518b465"
+      "assetHash": "75580ab9c6a4c1ea6640"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-gold-high-2b0f34cb0e53e518b465.png"
+    "src": "/assets/previews/beast-moose-gold-high-75580ab9c6a4c1ea6640.png"
   },
   {
     "key": {
@@ -4439,10 +4439,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "c27b28f6de73d7bf914c"
+      "assetHash": "be933277aa68d0157cee"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-honey-high-c27b28f6de73d7bf914c.png"
+    "src": "/assets/previews/beast-moose-honey-high-be933277aa68d0157cee.png"
   },
   {
     "key": {
@@ -4450,10 +4450,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "a125c53c6c6a9aa91d1e"
+      "assetHash": "440fcc6e13129a041d72"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-ice-high-a125c53c6c6a9aa91d1e.png"
+    "src": "/assets/previews/beast-moose-ice-high-440fcc6e13129a041d72.png"
   },
   {
     "key": {
@@ -4461,10 +4461,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "92f3d82bb57d1e8cf897"
+      "assetHash": "35a6eb2a58aac3c192d8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-jungle-high-92f3d82bb57d1e8cf897.png"
+    "src": "/assets/previews/beast-moose-jungle-high-35a6eb2a58aac3c192d8.png"
   },
   {
     "key": {
@@ -4472,10 +4472,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "2f04a1ae1173b0980129"
+      "assetHash": "666c761ca85484519f19"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-lava-high-2f04a1ae1173b0980129.png"
+    "src": "/assets/previews/beast-moose-lava-high-666c761ca85484519f19.png"
   },
   {
     "key": {
@@ -4483,10 +4483,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "0d2c5a84f2bd2b8feccf"
+      "assetHash": "178f6e32e7949be1ac0d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-lavender-high-0d2c5a84f2bd2b8feccf.png"
+    "src": "/assets/previews/beast-moose-lavender-high-178f6e32e7949be1ac0d.png"
   },
   {
     "key": {
@@ -4494,10 +4494,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "f9cd892c44f362e01559"
+      "assetHash": "b3ea2e1e4b31d861a3e7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-mint-high-f9cd892c44f362e01559.png"
+    "src": "/assets/previews/beast-moose-mint-high-b3ea2e1e4b31d861a3e7.png"
   },
   {
     "key": {
@@ -4505,10 +4505,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "cc5aeb2888b3f9c50e40"
+      "assetHash": "d2d1f89b5ab0597abe21"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-neon-high-cc5aeb2888b3f9c50e40.png"
+    "src": "/assets/previews/beast-moose-neon-high-d2d1f89b5ab0597abe21.png"
   },
   {
     "key": {
@@ -4516,10 +4516,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "6cf48d18ec4f3aff79ae"
+      "assetHash": "58b7a3759a1f9ab2c7db"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-ocean-high-6cf48d18ec4f3aff79ae.png"
+    "src": "/assets/previews/beast-moose-ocean-high-58b7a3759a1f9ab2c7db.png"
   },
   {
     "key": {
@@ -4527,10 +4527,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "528eabe57e7029c78842"
+      "assetHash": "09fdd66b3b35143a66b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-platinum-high-528eabe57e7029c78842.png"
+    "src": "/assets/previews/beast-moose-platinum-high-09fdd66b3b35143a66b5.png"
   },
   {
     "key": {
@@ -4538,10 +4538,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "6569947bc7285fa7aead"
+      "assetHash": "513d1b019c068b39aa58"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-ruby-high-6569947bc7285fa7aead.png"
+    "src": "/assets/previews/beast-moose-ruby-high-513d1b019c068b39aa58.png"
   },
   {
     "key": {
@@ -4549,10 +4549,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "e1d0848bb726cc2d1186"
+      "assetHash": "b247828e9eb494fb9c1a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-sakura-high-e1d0848bb726cc2d1186.png"
+    "src": "/assets/previews/beast-moose-sakura-high-b247828e9eb494fb9c1a.png"
   },
   {
     "key": {
@@ -4560,10 +4560,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "f99503c7a52497977242"
+      "assetHash": "01e55188c61dccb4ac36"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-shadow-high-f99503c7a52497977242.png"
+    "src": "/assets/previews/beast-moose-shadow-high-01e55188c61dccb4ac36.png"
   },
   {
     "key": {
@@ -4571,10 +4571,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "b3f544ce3febcc7a4874"
+      "assetHash": "c60ad6f2155f7b492636"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-silver-high-b3f544ce3febcc7a4874.png"
+    "src": "/assets/previews/beast-moose-silver-high-c60ad6f2155f7b492636.png"
   },
   {
     "key": {
@@ -4582,10 +4582,10 @@ export const generatedPreviews = [
       "id": "moose",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "d4a7078e5f62e7cb9b69"
+      "assetHash": "3c60f99e40e07fd8ea74"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-moose-sunset-high-d4a7078e5f62e7cb9b69.png"
+    "src": "/assets/previews/beast-moose-sunset-high-3c60f99e40e07fd8ea74.png"
   },
   {
     "key": {
@@ -4593,10 +4593,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "03892cb56df3aef79800"
+      "assetHash": "8f479e4db11c50cb1843"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-aurora-high-03892cb56df3aef79800.png"
+    "src": "/assets/previews/beast-panda-aurora-high-8f479e4db11c50cb1843.png"
   },
   {
     "key": {
@@ -4604,10 +4604,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "39b83d20451078a15b78"
+      "assetHash": "c5e3bd0a6ec3f03a836c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-autumn-high-39b83d20451078a15b78.png"
+    "src": "/assets/previews/beast-panda-autumn-high-c5e3bd0a6ec3f03a836c.png"
   },
   {
     "key": {
@@ -4615,10 +4615,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "810d73652342c29686c4"
+      "assetHash": "1fd129a20d72c18c69c1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-bronze-high-810d73652342c29686c4.png"
+    "src": "/assets/previews/beast-panda-bronze-high-1fd129a20d72c18c69c1.png"
   },
   {
     "key": {
@@ -4626,10 +4626,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "510ed24ac221a90e9e39"
+      "assetHash": "32b75e3ca32003233929"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-candy-high-510ed24ac221a90e9e39.png"
+    "src": "/assets/previews/beast-panda-candy-high-32b75e3ca32003233929.png"
   },
   {
     "key": {
@@ -4637,10 +4637,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "a9c33a8bb12589332148"
+      "assetHash": "2fe8f6fc80c5450442da"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-coral-high-a9c33a8bb12589332148.png"
+    "src": "/assets/previews/beast-panda-coral-high-2fe8f6fc80c5450442da.png"
   },
   {
     "key": {
@@ -4648,10 +4648,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "c65e2e35f58a790678b8"
+      "assetHash": "14415c356d38e524d22a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-cyber-high-c65e2e35f58a790678b8.png"
+    "src": "/assets/previews/beast-panda-cyber-high-14415c356d38e524d22a.png"
   },
   {
     "key": {
@@ -4659,10 +4659,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d5036e306dd15eb337a5"
+      "assetHash": "26940267d6f53762ebea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-default-high-d5036e306dd15eb337a5.png"
+    "src": "/assets/previews/beast-panda-default-high-26940267d6f53762ebea.png"
   },
   {
     "key": {
@@ -4670,10 +4670,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "5c104a63cb123cd738be"
+      "assetHash": "81a6c172b9a62b74f0dd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-emerald-high-5c104a63cb123cd738be.png"
+    "src": "/assets/previews/beast-panda-emerald-high-81a6c172b9a62b74f0dd.png"
   },
   {
     "key": {
@@ -4681,10 +4681,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "73ebbddc59b22f2c3ad7"
+      "assetHash": "01a5d06cad40b0873025"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-galaxy-high-73ebbddc59b22f2c3ad7.png"
+    "src": "/assets/previews/beast-panda-galaxy-high-01a5d06cad40b0873025.png"
   },
   {
     "key": {
@@ -4692,10 +4692,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "c784889c8ebe2da3d24e"
+      "assetHash": "18cda90e559f6edabb5f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-ghost-high-c784889c8ebe2da3d24e.png"
+    "src": "/assets/previews/beast-panda-ghost-high-18cda90e559f6edabb5f.png"
   },
   {
     "key": {
@@ -4703,10 +4703,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "c7df151310db11a74b5d"
+      "assetHash": "31bfb8ffed18e0908f4b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-gold-high-c7df151310db11a74b5d.png"
+    "src": "/assets/previews/beast-panda-gold-high-31bfb8ffed18e0908f4b.png"
   },
   {
     "key": {
@@ -4714,10 +4714,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "1ddd44b282518690b672"
+      "assetHash": "9582151df7f180126fa2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-honey-high-1ddd44b282518690b672.png"
+    "src": "/assets/previews/beast-panda-honey-high-9582151df7f180126fa2.png"
   },
   {
     "key": {
@@ -4725,10 +4725,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "8889a91950bd0217f315"
+      "assetHash": "8a6b05c42beb09b6c7ad"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-ice-high-8889a91950bd0217f315.png"
+    "src": "/assets/previews/beast-panda-ice-high-8a6b05c42beb09b6c7ad.png"
   },
   {
     "key": {
@@ -4736,10 +4736,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "45f46f869492082da47a"
+      "assetHash": "d008f05803cb2acc1d09"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-jungle-high-45f46f869492082da47a.png"
+    "src": "/assets/previews/beast-panda-jungle-high-d008f05803cb2acc1d09.png"
   },
   {
     "key": {
@@ -4747,10 +4747,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "8b1a109d73b1a49c55e1"
+      "assetHash": "86218bc739c934da2e53"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-lava-high-8b1a109d73b1a49c55e1.png"
+    "src": "/assets/previews/beast-panda-lava-high-86218bc739c934da2e53.png"
   },
   {
     "key": {
@@ -4758,10 +4758,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "195d315bdb6cb5cd08ac"
+      "assetHash": "4a0259c17dadd3cff78c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-lavender-high-195d315bdb6cb5cd08ac.png"
+    "src": "/assets/previews/beast-panda-lavender-high-4a0259c17dadd3cff78c.png"
   },
   {
     "key": {
@@ -4769,10 +4769,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "aa46223e2a131e73fd3b"
+      "assetHash": "c6599e432da5b3faa327"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-mint-high-aa46223e2a131e73fd3b.png"
+    "src": "/assets/previews/beast-panda-mint-high-c6599e432da5b3faa327.png"
   },
   {
     "key": {
@@ -4780,10 +4780,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "3c29ca77835db2735401"
+      "assetHash": "df3a1076183c86c008a5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-neon-high-3c29ca77835db2735401.png"
+    "src": "/assets/previews/beast-panda-neon-high-df3a1076183c86c008a5.png"
   },
   {
     "key": {
@@ -4791,10 +4791,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "ba53722a61d03763befe"
+      "assetHash": "0cb1eda9327a78db51a4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-ocean-high-ba53722a61d03763befe.png"
+    "src": "/assets/previews/beast-panda-ocean-high-0cb1eda9327a78db51a4.png"
   },
   {
     "key": {
@@ -4802,10 +4802,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "1bc2d15f43220d37ecf4"
+      "assetHash": "2da12920770dddaca71b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-platinum-high-1bc2d15f43220d37ecf4.png"
+    "src": "/assets/previews/beast-panda-platinum-high-2da12920770dddaca71b.png"
   },
   {
     "key": {
@@ -4813,10 +4813,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "b50c51d8a2f7353f78e5"
+      "assetHash": "56e2176d97528b915d73"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-ruby-high-b50c51d8a2f7353f78e5.png"
+    "src": "/assets/previews/beast-panda-ruby-high-56e2176d97528b915d73.png"
   },
   {
     "key": {
@@ -4824,10 +4824,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "803fd9b71af27ae2c639"
+      "assetHash": "c9538831698bbaa65857"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-sakura-high-803fd9b71af27ae2c639.png"
+    "src": "/assets/previews/beast-panda-sakura-high-c9538831698bbaa65857.png"
   },
   {
     "key": {
@@ -4835,10 +4835,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "a29b07df5aeec5dde259"
+      "assetHash": "ff3de158e7cbe48f4678"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-shadow-high-a29b07df5aeec5dde259.png"
+    "src": "/assets/previews/beast-panda-shadow-high-ff3de158e7cbe48f4678.png"
   },
   {
     "key": {
@@ -4846,10 +4846,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "52e47efb487202d60472"
+      "assetHash": "717812bfb2d1b905aa30"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-silver-high-52e47efb487202d60472.png"
+    "src": "/assets/previews/beast-panda-silver-high-717812bfb2d1b905aa30.png"
   },
   {
     "key": {
@@ -4857,10 +4857,10 @@ export const generatedPreviews = [
       "id": "panda",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "cc8323dfb6df018c95a4"
+      "assetHash": "649ec514346c36c53583"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-panda-sunset-high-cc8323dfb6df018c95a4.png"
+    "src": "/assets/previews/beast-panda-sunset-high-649ec514346c36c53583.png"
   },
   {
     "key": {
@@ -4868,10 +4868,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "874a3ee97e589ba22832"
+      "assetHash": "d860b180b493ef14587d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-aurora-high-874a3ee97e589ba22832.png"
+    "src": "/assets/previews/beast-pig-aurora-high-d860b180b493ef14587d.png"
   },
   {
     "key": {
@@ -4879,10 +4879,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "169addfb10d219994dff"
+      "assetHash": "ce2313c9c2a20f645d55"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-autumn-high-169addfb10d219994dff.png"
+    "src": "/assets/previews/beast-pig-autumn-high-ce2313c9c2a20f645d55.png"
   },
   {
     "key": {
@@ -4890,10 +4890,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "2ca7e4dcac4e609f2e5b"
+      "assetHash": "614c94e7e7142fd4f15a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-bronze-high-2ca7e4dcac4e609f2e5b.png"
+    "src": "/assets/previews/beast-pig-bronze-high-614c94e7e7142fd4f15a.png"
   },
   {
     "key": {
@@ -4901,10 +4901,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "45c113048703287773b9"
+      "assetHash": "c7e42f7f979fb870a4ea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-candy-high-45c113048703287773b9.png"
+    "src": "/assets/previews/beast-pig-candy-high-c7e42f7f979fb870a4ea.png"
   },
   {
     "key": {
@@ -4912,10 +4912,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "a8ca2a6a87da30b43c27"
+      "assetHash": "b582c8a874ea8a4f71e3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-coral-high-a8ca2a6a87da30b43c27.png"
+    "src": "/assets/previews/beast-pig-coral-high-b582c8a874ea8a4f71e3.png"
   },
   {
     "key": {
@@ -4923,10 +4923,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "99019e289173cf5ff6bb"
+      "assetHash": "106307f2bc33367ef5d7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-cyber-high-99019e289173cf5ff6bb.png"
+    "src": "/assets/previews/beast-pig-cyber-high-106307f2bc33367ef5d7.png"
   },
   {
     "key": {
@@ -4934,10 +4934,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "default",
       "quality": "high",
-      "assetHash": "7117035194e3d060c136"
+      "assetHash": "504179a16f9d4024cf9c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-default-high-7117035194e3d060c136.png"
+    "src": "/assets/previews/beast-pig-default-high-504179a16f9d4024cf9c.png"
   },
   {
     "key": {
@@ -4945,10 +4945,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "e8667cea5c05ecc3999c"
+      "assetHash": "d6a5c03e13eb73245bcb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-emerald-high-e8667cea5c05ecc3999c.png"
+    "src": "/assets/previews/beast-pig-emerald-high-d6a5c03e13eb73245bcb.png"
   },
   {
     "key": {
@@ -4956,10 +4956,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "bdce97b08ac8eb12f9cc"
+      "assetHash": "4f2ca73ef3a5a53dd846"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-galaxy-high-bdce97b08ac8eb12f9cc.png"
+    "src": "/assets/previews/beast-pig-galaxy-high-4f2ca73ef3a5a53dd846.png"
   },
   {
     "key": {
@@ -4967,10 +4967,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "1abe7b086afb0f186a37"
+      "assetHash": "fdc07b3c7cf6fa499de9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-ghost-high-1abe7b086afb0f186a37.png"
+    "src": "/assets/previews/beast-pig-ghost-high-fdc07b3c7cf6fa499de9.png"
   },
   {
     "key": {
@@ -4978,10 +4978,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "1b72ebe57752d1858632"
+      "assetHash": "dc117dbaa8d11cff634a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-gold-high-1b72ebe57752d1858632.png"
+    "src": "/assets/previews/beast-pig-gold-high-dc117dbaa8d11cff634a.png"
   },
   {
     "key": {
@@ -4989,10 +4989,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "546c296108deb2e2fe47"
+      "assetHash": "eda5e8924ba50bf34257"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-honey-high-546c296108deb2e2fe47.png"
+    "src": "/assets/previews/beast-pig-honey-high-eda5e8924ba50bf34257.png"
   },
   {
     "key": {
@@ -5000,10 +5000,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "e1198f22fb89a9e0f3c5"
+      "assetHash": "4b9e1879c519407dd9ae"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-ice-high-e1198f22fb89a9e0f3c5.png"
+    "src": "/assets/previews/beast-pig-ice-high-4b9e1879c519407dd9ae.png"
   },
   {
     "key": {
@@ -5011,10 +5011,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "56b51d1e1d59b8d5d3d5"
+      "assetHash": "fe07723440427420138f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-jungle-high-56b51d1e1d59b8d5d3d5.png"
+    "src": "/assets/previews/beast-pig-jungle-high-fe07723440427420138f.png"
   },
   {
     "key": {
@@ -5022,10 +5022,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "5f25fda3e5ebd20abe3d"
+      "assetHash": "7e9ee5c52d19bfeb61c3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-lava-high-5f25fda3e5ebd20abe3d.png"
+    "src": "/assets/previews/beast-pig-lava-high-7e9ee5c52d19bfeb61c3.png"
   },
   {
     "key": {
@@ -5033,10 +5033,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "95446b2b019d668e2be8"
+      "assetHash": "9b5fbc705ffd7460090e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-lavender-high-95446b2b019d668e2be8.png"
+    "src": "/assets/previews/beast-pig-lavender-high-9b5fbc705ffd7460090e.png"
   },
   {
     "key": {
@@ -5044,10 +5044,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "9595e59bd0217b32003c"
+      "assetHash": "b14b2382e987436eac78"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-mint-high-9595e59bd0217b32003c.png"
+    "src": "/assets/previews/beast-pig-mint-high-b14b2382e987436eac78.png"
   },
   {
     "key": {
@@ -5055,10 +5055,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "b37beb44284db60c668e"
+      "assetHash": "398274ce1149f6c463cd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-neon-high-b37beb44284db60c668e.png"
+    "src": "/assets/previews/beast-pig-neon-high-398274ce1149f6c463cd.png"
   },
   {
     "key": {
@@ -5066,10 +5066,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "5544d6e13f0c79581353"
+      "assetHash": "82b636fe3e3889041381"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-ocean-high-5544d6e13f0c79581353.png"
+    "src": "/assets/previews/beast-pig-ocean-high-82b636fe3e3889041381.png"
   },
   {
     "key": {
@@ -5077,10 +5077,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "f05b3a5b6dc9fc5c3d0b"
+      "assetHash": "0f102c87b83450710213"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-platinum-high-f05b3a5b6dc9fc5c3d0b.png"
+    "src": "/assets/previews/beast-pig-platinum-high-0f102c87b83450710213.png"
   },
   {
     "key": {
@@ -5088,10 +5088,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "cc8bf2bf828b99ff780b"
+      "assetHash": "43147530163503be4e94"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-ruby-high-cc8bf2bf828b99ff780b.png"
+    "src": "/assets/previews/beast-pig-ruby-high-43147530163503be4e94.png"
   },
   {
     "key": {
@@ -5099,10 +5099,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "5dfbdd8d901dd0484f98"
+      "assetHash": "e977444f0e92d3ccb132"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-sakura-high-5dfbdd8d901dd0484f98.png"
+    "src": "/assets/previews/beast-pig-sakura-high-e977444f0e92d3ccb132.png"
   },
   {
     "key": {
@@ -5110,10 +5110,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "11c3c9e065e3fe986997"
+      "assetHash": "41143236182eec975daa"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-shadow-high-11c3c9e065e3fe986997.png"
+    "src": "/assets/previews/beast-pig-shadow-high-41143236182eec975daa.png"
   },
   {
     "key": {
@@ -5121,10 +5121,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "871471c7300cc507f4e0"
+      "assetHash": "848eecb6b37dce4c368d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-silver-high-871471c7300cc507f4e0.png"
+    "src": "/assets/previews/beast-pig-silver-high-848eecb6b37dce4c368d.png"
   },
   {
     "key": {
@@ -5132,10 +5132,10 @@ export const generatedPreviews = [
       "id": "pig",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "9b8daba7ae307d3e5b6b"
+      "assetHash": "d4e049c73fa8632fc38f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-pig-sunset-high-9b8daba7ae307d3e5b6b.png"
+    "src": "/assets/previews/beast-pig-sunset-high-d4e049c73fa8632fc38f.png"
   },
   {
     "key": {
@@ -5143,10 +5143,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "430599080013dc4486f0"
+      "assetHash": "2d21ecb27977a9825496"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-aurora-high-430599080013dc4486f0.png"
+    "src": "/assets/previews/beast-rabbit-aurora-high-2d21ecb27977a9825496.png"
   },
   {
     "key": {
@@ -5154,10 +5154,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "11366641aaddc35b9fca"
+      "assetHash": "aa3e77f871a6eb18541d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-autumn-high-11366641aaddc35b9fca.png"
+    "src": "/assets/previews/beast-rabbit-autumn-high-aa3e77f871a6eb18541d.png"
   },
   {
     "key": {
@@ -5165,10 +5165,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "c514297ac3f8f695de4c"
+      "assetHash": "9bb42d8d329eca788010"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-bronze-high-c514297ac3f8f695de4c.png"
+    "src": "/assets/previews/beast-rabbit-bronze-high-9bb42d8d329eca788010.png"
   },
   {
     "key": {
@@ -5176,10 +5176,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "496dc084ac1a0f5a7749"
+      "assetHash": "57b2274cfa89127092d4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-candy-high-496dc084ac1a0f5a7749.png"
+    "src": "/assets/previews/beast-rabbit-candy-high-57b2274cfa89127092d4.png"
   },
   {
     "key": {
@@ -5187,10 +5187,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "5cc7f78f7a9e8ddf9c65"
+      "assetHash": "e85fcf3ab4f7975ef6eb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-coral-high-5cc7f78f7a9e8ddf9c65.png"
+    "src": "/assets/previews/beast-rabbit-coral-high-e85fcf3ab4f7975ef6eb.png"
   },
   {
     "key": {
@@ -5198,10 +5198,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "853c81a7fa70a34fb03a"
+      "assetHash": "147f96c08bcd3238d079"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-cyber-high-853c81a7fa70a34fb03a.png"
+    "src": "/assets/previews/beast-rabbit-cyber-high-147f96c08bcd3238d079.png"
   },
   {
     "key": {
@@ -5209,10 +5209,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9bf8e3b22e1ac9cf138b"
+      "assetHash": "ae643cdde57eda151e70"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-default-high-9bf8e3b22e1ac9cf138b.png"
+    "src": "/assets/previews/beast-rabbit-default-high-ae643cdde57eda151e70.png"
   },
   {
     "key": {
@@ -5220,10 +5220,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "ea21ca5f49367cc66c19"
+      "assetHash": "06f88a1ca6be73fc5757"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-emerald-high-ea21ca5f49367cc66c19.png"
+    "src": "/assets/previews/beast-rabbit-emerald-high-06f88a1ca6be73fc5757.png"
   },
   {
     "key": {
@@ -5231,10 +5231,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "f48579902d7b452f3809"
+      "assetHash": "646f299420b80e986d70"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-galaxy-high-f48579902d7b452f3809.png"
+    "src": "/assets/previews/beast-rabbit-galaxy-high-646f299420b80e986d70.png"
   },
   {
     "key": {
@@ -5242,10 +5242,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "543f4304d863c47f557c"
+      "assetHash": "88b07b4532562fb176e9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-ghost-high-543f4304d863c47f557c.png"
+    "src": "/assets/previews/beast-rabbit-ghost-high-88b07b4532562fb176e9.png"
   },
   {
     "key": {
@@ -5253,10 +5253,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "ecb47bab296573f05e4c"
+      "assetHash": "c3105abde114b9c8fcdc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-gold-high-ecb47bab296573f05e4c.png"
+    "src": "/assets/previews/beast-rabbit-gold-high-c3105abde114b9c8fcdc.png"
   },
   {
     "key": {
@@ -5264,10 +5264,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "01ac2ffd64b583cfd763"
+      "assetHash": "e9c09b931e1c6b0bb74b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-honey-high-01ac2ffd64b583cfd763.png"
+    "src": "/assets/previews/beast-rabbit-honey-high-e9c09b931e1c6b0bb74b.png"
   },
   {
     "key": {
@@ -5275,10 +5275,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "2e25028b0e2ca53ccd5c"
+      "assetHash": "d56efc80786079364072"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-ice-high-2e25028b0e2ca53ccd5c.png"
+    "src": "/assets/previews/beast-rabbit-ice-high-d56efc80786079364072.png"
   },
   {
     "key": {
@@ -5286,10 +5286,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "42a5e17a02641a8aa7fe"
+      "assetHash": "65e54d355198184d292a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-jungle-high-42a5e17a02641a8aa7fe.png"
+    "src": "/assets/previews/beast-rabbit-jungle-high-65e54d355198184d292a.png"
   },
   {
     "key": {
@@ -5297,10 +5297,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "6d7faa3ec43f43f5899d"
+      "assetHash": "f5f1dfe600b8127e273f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-lava-high-6d7faa3ec43f43f5899d.png"
+    "src": "/assets/previews/beast-rabbit-lava-high-f5f1dfe600b8127e273f.png"
   },
   {
     "key": {
@@ -5308,10 +5308,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "4180d141827582144b87"
+      "assetHash": "7f1d53be46805feaa31b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-lavender-high-4180d141827582144b87.png"
+    "src": "/assets/previews/beast-rabbit-lavender-high-7f1d53be46805feaa31b.png"
   },
   {
     "key": {
@@ -5319,10 +5319,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "d318fab0ba15f093e9c3"
+      "assetHash": "2856e97eeaac59862edc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-mint-high-d318fab0ba15f093e9c3.png"
+    "src": "/assets/previews/beast-rabbit-mint-high-2856e97eeaac59862edc.png"
   },
   {
     "key": {
@@ -5330,10 +5330,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "eedf77f2327d65c2242b"
+      "assetHash": "62c7f6bf25a81cf0c971"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-neon-high-eedf77f2327d65c2242b.png"
+    "src": "/assets/previews/beast-rabbit-neon-high-62c7f6bf25a81cf0c971.png"
   },
   {
     "key": {
@@ -5341,10 +5341,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "5b2f2e1cd792a06b6f66"
+      "assetHash": "1fdc967c6e90c9216f82"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-ocean-high-5b2f2e1cd792a06b6f66.png"
+    "src": "/assets/previews/beast-rabbit-ocean-high-1fdc967c6e90c9216f82.png"
   },
   {
     "key": {
@@ -5352,10 +5352,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "1afa5ebb8cc14712da68"
+      "assetHash": "e816075469c6c8c8da9f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-platinum-high-1afa5ebb8cc14712da68.png"
+    "src": "/assets/previews/beast-rabbit-platinum-high-e816075469c6c8c8da9f.png"
   },
   {
     "key": {
@@ -5363,10 +5363,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "ac3d7228f8a91a84a0e9"
+      "assetHash": "4329da90a052e28b2f2d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-ruby-high-ac3d7228f8a91a84a0e9.png"
+    "src": "/assets/previews/beast-rabbit-ruby-high-4329da90a052e28b2f2d.png"
   },
   {
     "key": {
@@ -5374,10 +5374,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "bb0e6a279a7e95b84bf0"
+      "assetHash": "55e0bdef44a11519402b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-sakura-high-bb0e6a279a7e95b84bf0.png"
+    "src": "/assets/previews/beast-rabbit-sakura-high-55e0bdef44a11519402b.png"
   },
   {
     "key": {
@@ -5385,10 +5385,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "397f0c9694b6cd94dfb8"
+      "assetHash": "e76b58568cd1e7a9a885"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-shadow-high-397f0c9694b6cd94dfb8.png"
+    "src": "/assets/previews/beast-rabbit-shadow-high-e76b58568cd1e7a9a885.png"
   },
   {
     "key": {
@@ -5396,10 +5396,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "6f4f80c2be0b359bbebf"
+      "assetHash": "36bd0e81c562706a835d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-silver-high-6f4f80c2be0b359bbebf.png"
+    "src": "/assets/previews/beast-rabbit-silver-high-36bd0e81c562706a835d.png"
   },
   {
     "key": {
@@ -5407,10 +5407,10 @@ export const generatedPreviews = [
       "id": "rabbit",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "c236892dd2094abe69ba"
+      "assetHash": "416fca5307bfca026f77"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rabbit-sunset-high-c236892dd2094abe69ba.png"
+    "src": "/assets/previews/beast-rabbit-sunset-high-416fca5307bfca026f77.png"
   },
   {
     "key": {
@@ -5418,10 +5418,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "f16c11b5b327793c4ec8"
+      "assetHash": "f54a4acd64ad8a8969d9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-aurora-high-f16c11b5b327793c4ec8.png"
+    "src": "/assets/previews/beast-raccoon-aurora-high-f54a4acd64ad8a8969d9.png"
   },
   {
     "key": {
@@ -5429,10 +5429,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "23922783cae7385dccba"
+      "assetHash": "0c8685ac9cdb399f0b11"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-autumn-high-23922783cae7385dccba.png"
+    "src": "/assets/previews/beast-raccoon-autumn-high-0c8685ac9cdb399f0b11.png"
   },
   {
     "key": {
@@ -5440,10 +5440,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "484d658d45d92e4fed7d"
+      "assetHash": "e74952a8c9b6fed8afe7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-bronze-high-484d658d45d92e4fed7d.png"
+    "src": "/assets/previews/beast-raccoon-bronze-high-e74952a8c9b6fed8afe7.png"
   },
   {
     "key": {
@@ -5451,10 +5451,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "0233ebb012fcc72c5d1f"
+      "assetHash": "2d3aa6e119dd5bd205d1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-candy-high-0233ebb012fcc72c5d1f.png"
+    "src": "/assets/previews/beast-raccoon-candy-high-2d3aa6e119dd5bd205d1.png"
   },
   {
     "key": {
@@ -5462,10 +5462,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "94787621c4ce7a374d32"
+      "assetHash": "0314ec62f59efbf30cfe"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-coral-high-94787621c4ce7a374d32.png"
+    "src": "/assets/previews/beast-raccoon-coral-high-0314ec62f59efbf30cfe.png"
   },
   {
     "key": {
@@ -5473,10 +5473,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "b691490ccaf3f7adb5bd"
+      "assetHash": "f65da6e05d5a4e6a8c28"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-cyber-high-b691490ccaf3f7adb5bd.png"
+    "src": "/assets/previews/beast-raccoon-cyber-high-f65da6e05d5a4e6a8c28.png"
   },
   {
     "key": {
@@ -5484,10 +5484,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f70f4291011872fa9b1d"
+      "assetHash": "98935b3bb73bc48e279f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-default-high-f70f4291011872fa9b1d.png"
+    "src": "/assets/previews/beast-raccoon-default-high-98935b3bb73bc48e279f.png"
   },
   {
     "key": {
@@ -5495,10 +5495,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "fe69b0f3849925f8c334"
+      "assetHash": "181674c8f5450f31e882"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-emerald-high-fe69b0f3849925f8c334.png"
+    "src": "/assets/previews/beast-raccoon-emerald-high-181674c8f5450f31e882.png"
   },
   {
     "key": {
@@ -5506,10 +5506,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "cab58713ff64517009db"
+      "assetHash": "869c66c9808b36df21e6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-galaxy-high-cab58713ff64517009db.png"
+    "src": "/assets/previews/beast-raccoon-galaxy-high-869c66c9808b36df21e6.png"
   },
   {
     "key": {
@@ -5517,10 +5517,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "23b17fdac83e8aa76cab"
+      "assetHash": "ea4a4a30bb427544719e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-ghost-high-23b17fdac83e8aa76cab.png"
+    "src": "/assets/previews/beast-raccoon-ghost-high-ea4a4a30bb427544719e.png"
   },
   {
     "key": {
@@ -5528,10 +5528,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "41473222dc869e62bd2d"
+      "assetHash": "a3618dce08c16215a713"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-gold-high-41473222dc869e62bd2d.png"
+    "src": "/assets/previews/beast-raccoon-gold-high-a3618dce08c16215a713.png"
   },
   {
     "key": {
@@ -5539,10 +5539,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "28e2e5bda83a7bfd9d21"
+      "assetHash": "716aa97a1cf10951213d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-honey-high-28e2e5bda83a7bfd9d21.png"
+    "src": "/assets/previews/beast-raccoon-honey-high-716aa97a1cf10951213d.png"
   },
   {
     "key": {
@@ -5550,10 +5550,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "f4e0a049946c44a6d99d"
+      "assetHash": "2fbfb4ba1bbb665115ec"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-ice-high-f4e0a049946c44a6d99d.png"
+    "src": "/assets/previews/beast-raccoon-ice-high-2fbfb4ba1bbb665115ec.png"
   },
   {
     "key": {
@@ -5561,10 +5561,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "e1f48bca608c646c66eb"
+      "assetHash": "0a505c5c00d4fbe3afd7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-jungle-high-e1f48bca608c646c66eb.png"
+    "src": "/assets/previews/beast-raccoon-jungle-high-0a505c5c00d4fbe3afd7.png"
   },
   {
     "key": {
@@ -5572,10 +5572,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "b5c298b4c869e369da3d"
+      "assetHash": "4ae9baf0fc4fe7c1d072"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-lava-high-b5c298b4c869e369da3d.png"
+    "src": "/assets/previews/beast-raccoon-lava-high-4ae9baf0fc4fe7c1d072.png"
   },
   {
     "key": {
@@ -5583,10 +5583,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "a87493ce692dd5b3605b"
+      "assetHash": "5878ba372d5e440d8859"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-lavender-high-a87493ce692dd5b3605b.png"
+    "src": "/assets/previews/beast-raccoon-lavender-high-5878ba372d5e440d8859.png"
   },
   {
     "key": {
@@ -5594,10 +5594,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "62e9cab0bb20e12b17bf"
+      "assetHash": "04b30bd7d22b86850b78"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-mint-high-62e9cab0bb20e12b17bf.png"
+    "src": "/assets/previews/beast-raccoon-mint-high-04b30bd7d22b86850b78.png"
   },
   {
     "key": {
@@ -5605,10 +5605,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "fb69595e647898a64f91"
+      "assetHash": "ac74625908c402e00fbf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-neon-high-fb69595e647898a64f91.png"
+    "src": "/assets/previews/beast-raccoon-neon-high-ac74625908c402e00fbf.png"
   },
   {
     "key": {
@@ -5616,10 +5616,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "70ecd11fbec1457bf3fa"
+      "assetHash": "aeec75ac7c530099c007"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-ocean-high-70ecd11fbec1457bf3fa.png"
+    "src": "/assets/previews/beast-raccoon-ocean-high-aeec75ac7c530099c007.png"
   },
   {
     "key": {
@@ -5627,10 +5627,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "addeafeddf89b6f97f6b"
+      "assetHash": "827de7485c888a242936"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-platinum-high-addeafeddf89b6f97f6b.png"
+    "src": "/assets/previews/beast-raccoon-platinum-high-827de7485c888a242936.png"
   },
   {
     "key": {
@@ -5638,10 +5638,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "31a2d36a762e3c84303f"
+      "assetHash": "470af0ca53969a0844de"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-ruby-high-31a2d36a762e3c84303f.png"
+    "src": "/assets/previews/beast-raccoon-ruby-high-470af0ca53969a0844de.png"
   },
   {
     "key": {
@@ -5649,10 +5649,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "1ff588733940f689e226"
+      "assetHash": "ecac9d0964ea433cf58d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-sakura-high-1ff588733940f689e226.png"
+    "src": "/assets/previews/beast-raccoon-sakura-high-ecac9d0964ea433cf58d.png"
   },
   {
     "key": {
@@ -5660,10 +5660,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "f7183632e49669c8b28a"
+      "assetHash": "bb6a25e0a509ad0d8054"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-shadow-high-f7183632e49669c8b28a.png"
+    "src": "/assets/previews/beast-raccoon-shadow-high-bb6a25e0a509ad0d8054.png"
   },
   {
     "key": {
@@ -5671,10 +5671,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "68796a6dd1ee940ea7fc"
+      "assetHash": "d9258dfb8059a933158f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-silver-high-68796a6dd1ee940ea7fc.png"
+    "src": "/assets/previews/beast-raccoon-silver-high-d9258dfb8059a933158f.png"
   },
   {
     "key": {
@@ -5682,10 +5682,10 @@ export const generatedPreviews = [
       "id": "raccoon",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "403b6ec4c786d17b0c27"
+      "assetHash": "9b8bb9b2f0c6dfd34037"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-raccoon-sunset-high-403b6ec4c786d17b0c27.png"
+    "src": "/assets/previews/beast-raccoon-sunset-high-9b8bb9b2f0c6dfd34037.png"
   },
   {
     "key": {
@@ -5693,10 +5693,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "297c39b33f36f62542ab"
+      "assetHash": "910cf5043615b0258990"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-aurora-high-297c39b33f36f62542ab.png"
+    "src": "/assets/previews/beast-rhino-aurora-high-910cf5043615b0258990.png"
   },
   {
     "key": {
@@ -5704,10 +5704,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "765fb1bed5ac09b354c6"
+      "assetHash": "67eb96b91b97528d3ada"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-autumn-high-765fb1bed5ac09b354c6.png"
+    "src": "/assets/previews/beast-rhino-autumn-high-67eb96b91b97528d3ada.png"
   },
   {
     "key": {
@@ -5715,10 +5715,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "1328a7262fc1f7d7f875"
+      "assetHash": "213f657781db87da4098"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-bronze-high-1328a7262fc1f7d7f875.png"
+    "src": "/assets/previews/beast-rhino-bronze-high-213f657781db87da4098.png"
   },
   {
     "key": {
@@ -5726,10 +5726,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "e425d0db66250018d644"
+      "assetHash": "7e4c007ed77ecb8bc4e9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-candy-high-e425d0db66250018d644.png"
+    "src": "/assets/previews/beast-rhino-candy-high-7e4c007ed77ecb8bc4e9.png"
   },
   {
     "key": {
@@ -5737,10 +5737,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "0f2a20b4cdaa1602dfaf"
+      "assetHash": "f34eb25c457dd5f97008"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-coral-high-0f2a20b4cdaa1602dfaf.png"
+    "src": "/assets/previews/beast-rhino-coral-high-f34eb25c457dd5f97008.png"
   },
   {
     "key": {
@@ -5748,10 +5748,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "b7f88ac7e96264edf9b9"
+      "assetHash": "46c18dbfbff95ab761ec"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-cyber-high-b7f88ac7e96264edf9b9.png"
+    "src": "/assets/previews/beast-rhino-cyber-high-46c18dbfbff95ab761ec.png"
   },
   {
     "key": {
@@ -5759,10 +5759,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5a521e6477f2e07e3409"
+      "assetHash": "6c223fefecf989844680"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-default-high-5a521e6477f2e07e3409.png"
+    "src": "/assets/previews/beast-rhino-default-high-6c223fefecf989844680.png"
   },
   {
     "key": {
@@ -5770,10 +5770,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "631087c7d813e2a29a85"
+      "assetHash": "0e3e00fe49d479fbc652"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-emerald-high-631087c7d813e2a29a85.png"
+    "src": "/assets/previews/beast-rhino-emerald-high-0e3e00fe49d479fbc652.png"
   },
   {
     "key": {
@@ -5781,10 +5781,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "0e082f012660c6acffc9"
+      "assetHash": "599ff6cbe4eda80df165"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-galaxy-high-0e082f012660c6acffc9.png"
+    "src": "/assets/previews/beast-rhino-galaxy-high-599ff6cbe4eda80df165.png"
   },
   {
     "key": {
@@ -5792,10 +5792,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "d9ac76da81a931aff88d"
+      "assetHash": "da208c1ef69fa484e039"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-ghost-high-d9ac76da81a931aff88d.png"
+    "src": "/assets/previews/beast-rhino-ghost-high-da208c1ef69fa484e039.png"
   },
   {
     "key": {
@@ -5803,10 +5803,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "96f5f88c1b196de873fd"
+      "assetHash": "d1a38ad7230e7b5e20d9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-gold-high-96f5f88c1b196de873fd.png"
+    "src": "/assets/previews/beast-rhino-gold-high-d1a38ad7230e7b5e20d9.png"
   },
   {
     "key": {
@@ -5814,10 +5814,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "59bb53333bad4a3a81e9"
+      "assetHash": "4145df83f6048a48fff7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-honey-high-59bb53333bad4a3a81e9.png"
+    "src": "/assets/previews/beast-rhino-honey-high-4145df83f6048a48fff7.png"
   },
   {
     "key": {
@@ -5825,10 +5825,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "9ff903dce2bc9b9c1c0d"
+      "assetHash": "60088543930b466dd577"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-ice-high-9ff903dce2bc9b9c1c0d.png"
+    "src": "/assets/previews/beast-rhino-ice-high-60088543930b466dd577.png"
   },
   {
     "key": {
@@ -5836,10 +5836,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "d0b4fd773ce2cd4115a2"
+      "assetHash": "1b3939ca8c8f749218cf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-jungle-high-d0b4fd773ce2cd4115a2.png"
+    "src": "/assets/previews/beast-rhino-jungle-high-1b3939ca8c8f749218cf.png"
   },
   {
     "key": {
@@ -5847,10 +5847,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "edb66ff225082d8f7e3d"
+      "assetHash": "a7f9e6f8db0a50db96c1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-lava-high-edb66ff225082d8f7e3d.png"
+    "src": "/assets/previews/beast-rhino-lava-high-a7f9e6f8db0a50db96c1.png"
   },
   {
     "key": {
@@ -5858,10 +5858,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "d6798593dd8888d9cd3d"
+      "assetHash": "b161af9b7b61c709945b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-lavender-high-d6798593dd8888d9cd3d.png"
+    "src": "/assets/previews/beast-rhino-lavender-high-b161af9b7b61c709945b.png"
   },
   {
     "key": {
@@ -5869,10 +5869,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "441a3219debbca2d2937"
+      "assetHash": "3610edb99bd88a69b0dd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-mint-high-441a3219debbca2d2937.png"
+    "src": "/assets/previews/beast-rhino-mint-high-3610edb99bd88a69b0dd.png"
   },
   {
     "key": {
@@ -5880,10 +5880,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "38d8188e1d69a64419f0"
+      "assetHash": "29dd38ad04a715791a89"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-neon-high-38d8188e1d69a64419f0.png"
+    "src": "/assets/previews/beast-rhino-neon-high-29dd38ad04a715791a89.png"
   },
   {
     "key": {
@@ -5891,10 +5891,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "2aaba8f25444444e2393"
+      "assetHash": "42d570f9c8d71ae3ae96"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-ocean-high-2aaba8f25444444e2393.png"
+    "src": "/assets/previews/beast-rhino-ocean-high-42d570f9c8d71ae3ae96.png"
   },
   {
     "key": {
@@ -5902,10 +5902,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "e4c8909280bd62917f0d"
+      "assetHash": "277fa310e96be7a5b52b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-platinum-high-e4c8909280bd62917f0d.png"
+    "src": "/assets/previews/beast-rhino-platinum-high-277fa310e96be7a5b52b.png"
   },
   {
     "key": {
@@ -5913,10 +5913,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "2a818d5b26949a0a7d95"
+      "assetHash": "9d9cfb461ea18faf726e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-ruby-high-2a818d5b26949a0a7d95.png"
+    "src": "/assets/previews/beast-rhino-ruby-high-9d9cfb461ea18faf726e.png"
   },
   {
     "key": {
@@ -5924,10 +5924,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "8df78baa4e6bb596bbc0"
+      "assetHash": "6de882f4ff76e2e62985"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-sakura-high-8df78baa4e6bb596bbc0.png"
+    "src": "/assets/previews/beast-rhino-sakura-high-6de882f4ff76e2e62985.png"
   },
   {
     "key": {
@@ -5935,10 +5935,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "140d21bdd10a64855331"
+      "assetHash": "4231931aa67c49b506ab"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-shadow-high-140d21bdd10a64855331.png"
+    "src": "/assets/previews/beast-rhino-shadow-high-4231931aa67c49b506ab.png"
   },
   {
     "key": {
@@ -5946,10 +5946,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "64259be8a6d1d6ad1a0f"
+      "assetHash": "f097b9755bc991396673"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-silver-high-64259be8a6d1d6ad1a0f.png"
+    "src": "/assets/previews/beast-rhino-silver-high-f097b9755bc991396673.png"
   },
   {
     "key": {
@@ -5957,10 +5957,10 @@ export const generatedPreviews = [
       "id": "rhino",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "1aa27a0ce1cf63f9bc73"
+      "assetHash": "f49b2302790287ba8cb7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-rhino-sunset-high-1aa27a0ce1cf63f9bc73.png"
+    "src": "/assets/previews/beast-rhino-sunset-high-f49b2302790287ba8cb7.png"
   },
   {
     "key": {
@@ -5968,10 +5968,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "9751a840f62169755b28"
+      "assetHash": "31f4d9da921c1740cc45"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-aurora-high-9751a840f62169755b28.png"
+    "src": "/assets/previews/beast-sheep-aurora-high-31f4d9da921c1740cc45.png"
   },
   {
     "key": {
@@ -5979,10 +5979,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "6f0865e0cf3517b8b951"
+      "assetHash": "64df65dd0c02c66247bb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-autumn-high-6f0865e0cf3517b8b951.png"
+    "src": "/assets/previews/beast-sheep-autumn-high-64df65dd0c02c66247bb.png"
   },
   {
     "key": {
@@ -5990,10 +5990,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "4cd966f725630aa8f6ae"
+      "assetHash": "3421e45625ebc6255bd4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-bronze-high-4cd966f725630aa8f6ae.png"
+    "src": "/assets/previews/beast-sheep-bronze-high-3421e45625ebc6255bd4.png"
   },
   {
     "key": {
@@ -6001,10 +6001,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "1479191b34fab542c6e4"
+      "assetHash": "35ff2341a85c4968f54c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-candy-high-1479191b34fab542c6e4.png"
+    "src": "/assets/previews/beast-sheep-candy-high-35ff2341a85c4968f54c.png"
   },
   {
     "key": {
@@ -6012,10 +6012,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "9f9b5626287df8a0d9dc"
+      "assetHash": "02ed7a104a24f5a81d30"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-coral-high-9f9b5626287df8a0d9dc.png"
+    "src": "/assets/previews/beast-sheep-coral-high-02ed7a104a24f5a81d30.png"
   },
   {
     "key": {
@@ -6023,10 +6023,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "186fe0916c0e4bde3fc6"
+      "assetHash": "b8f7d988ee00e84d43ef"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-cyber-high-186fe0916c0e4bde3fc6.png"
+    "src": "/assets/previews/beast-sheep-cyber-high-b8f7d988ee00e84d43ef.png"
   },
   {
     "key": {
@@ -6034,10 +6034,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "default",
       "quality": "high",
-      "assetHash": "20bf3f751435df2b1990"
+      "assetHash": "4c1ed1bec5d50bc07cc4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-default-high-20bf3f751435df2b1990.png"
+    "src": "/assets/previews/beast-sheep-default-high-4c1ed1bec5d50bc07cc4.png"
   },
   {
     "key": {
@@ -6045,10 +6045,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "6c1f07a9cb5abcc386f4"
+      "assetHash": "a811b1ff8727e44f2290"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-emerald-high-6c1f07a9cb5abcc386f4.png"
+    "src": "/assets/previews/beast-sheep-emerald-high-a811b1ff8727e44f2290.png"
   },
   {
     "key": {
@@ -6056,10 +6056,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "0639c67ea6fd8a7f95b7"
+      "assetHash": "1ab886533da2f70ed745"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-galaxy-high-0639c67ea6fd8a7f95b7.png"
+    "src": "/assets/previews/beast-sheep-galaxy-high-1ab886533da2f70ed745.png"
   },
   {
     "key": {
@@ -6067,10 +6067,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "46a6ac82fda4f04649ab"
+      "assetHash": "4de91aaabec75f165900"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-ghost-high-46a6ac82fda4f04649ab.png"
+    "src": "/assets/previews/beast-sheep-ghost-high-4de91aaabec75f165900.png"
   },
   {
     "key": {
@@ -6078,10 +6078,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "cd48fff29934ec7f52a2"
+      "assetHash": "8c71f71900da10ca6229"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-gold-high-cd48fff29934ec7f52a2.png"
+    "src": "/assets/previews/beast-sheep-gold-high-8c71f71900da10ca6229.png"
   },
   {
     "key": {
@@ -6089,10 +6089,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "98551a582c42aa6d7a4a"
+      "assetHash": "868ca5cceadd16c1b9d2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-honey-high-98551a582c42aa6d7a4a.png"
+    "src": "/assets/previews/beast-sheep-honey-high-868ca5cceadd16c1b9d2.png"
   },
   {
     "key": {
@@ -6100,10 +6100,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "6110841a71972693c87b"
+      "assetHash": "f32f49494e90ca27da30"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-ice-high-6110841a71972693c87b.png"
+    "src": "/assets/previews/beast-sheep-ice-high-f32f49494e90ca27da30.png"
   },
   {
     "key": {
@@ -6111,10 +6111,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "37af2fbb3f1acea54cbf"
+      "assetHash": "9525677ede263581a324"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-jungle-high-37af2fbb3f1acea54cbf.png"
+    "src": "/assets/previews/beast-sheep-jungle-high-9525677ede263581a324.png"
   },
   {
     "key": {
@@ -6122,10 +6122,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "ee97fa5fc6ea4921c601"
+      "assetHash": "af2aa324bf37f69bdf92"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-lava-high-ee97fa5fc6ea4921c601.png"
+    "src": "/assets/previews/beast-sheep-lava-high-af2aa324bf37f69bdf92.png"
   },
   {
     "key": {
@@ -6133,10 +6133,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "a0e8414cfe6baf63aa6e"
+      "assetHash": "6edc9519b8330af87749"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-lavender-high-a0e8414cfe6baf63aa6e.png"
+    "src": "/assets/previews/beast-sheep-lavender-high-6edc9519b8330af87749.png"
   },
   {
     "key": {
@@ -6144,10 +6144,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "a36e6c3dc5db437877be"
+      "assetHash": "6bbe7b7cded155e25924"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-mint-high-a36e6c3dc5db437877be.png"
+    "src": "/assets/previews/beast-sheep-mint-high-6bbe7b7cded155e25924.png"
   },
   {
     "key": {
@@ -6155,10 +6155,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "bf59bc53fd44a6dd85a9"
+      "assetHash": "391dae047f696027e5d7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-neon-high-bf59bc53fd44a6dd85a9.png"
+    "src": "/assets/previews/beast-sheep-neon-high-391dae047f696027e5d7.png"
   },
   {
     "key": {
@@ -6166,10 +6166,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "b13bd16ad119e337a16c"
+      "assetHash": "5d0b0dd78da32e279b9e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-ocean-high-b13bd16ad119e337a16c.png"
+    "src": "/assets/previews/beast-sheep-ocean-high-5d0b0dd78da32e279b9e.png"
   },
   {
     "key": {
@@ -6177,10 +6177,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "a75b820605df21b28983"
+      "assetHash": "72c737e114164ab43e4e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-platinum-high-a75b820605df21b28983.png"
+    "src": "/assets/previews/beast-sheep-platinum-high-72c737e114164ab43e4e.png"
   },
   {
     "key": {
@@ -6188,10 +6188,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "00ec938ca5fe311b13dc"
+      "assetHash": "1d456b62b97faecbc15a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-ruby-high-00ec938ca5fe311b13dc.png"
+    "src": "/assets/previews/beast-sheep-ruby-high-1d456b62b97faecbc15a.png"
   },
   {
     "key": {
@@ -6199,10 +6199,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "bcd0e922cbe969a60f16"
+      "assetHash": "93f6d75e6ffc51ac555b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-sakura-high-bcd0e922cbe969a60f16.png"
+    "src": "/assets/previews/beast-sheep-sakura-high-93f6d75e6ffc51ac555b.png"
   },
   {
     "key": {
@@ -6210,10 +6210,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "d61ce0d1f7741eb47cda"
+      "assetHash": "7ba92437fadfb205bc3f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-shadow-high-d61ce0d1f7741eb47cda.png"
+    "src": "/assets/previews/beast-sheep-shadow-high-7ba92437fadfb205bc3f.png"
   },
   {
     "key": {
@@ -6221,10 +6221,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "10753a03ca0d50ddb299"
+      "assetHash": "80d46164ffdf34d41b80"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-silver-high-10753a03ca0d50ddb299.png"
+    "src": "/assets/previews/beast-sheep-silver-high-80d46164ffdf34d41b80.png"
   },
   {
     "key": {
@@ -6232,10 +6232,10 @@ export const generatedPreviews = [
       "id": "sheep",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "c2967c786c8df55dbed2"
+      "assetHash": "eaf56126d0d64c9a44e9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-sheep-sunset-high-c2967c786c8df55dbed2.png"
+    "src": "/assets/previews/beast-sheep-sunset-high-eaf56126d0d64c9a44e9.png"
   },
   {
     "key": {
@@ -6243,10 +6243,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "26635bf60949cce23254"
+      "assetHash": "046f82ab43e30e2aa90e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-aurora-high-26635bf60949cce23254.png"
+    "src": "/assets/previews/beast-squirrel-aurora-high-046f82ab43e30e2aa90e.png"
   },
   {
     "key": {
@@ -6254,10 +6254,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "288ae593a7647b25c0a6"
+      "assetHash": "00d024dbd68335239b08"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-autumn-high-288ae593a7647b25c0a6.png"
+    "src": "/assets/previews/beast-squirrel-autumn-high-00d024dbd68335239b08.png"
   },
   {
     "key": {
@@ -6265,10 +6265,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "ccf88c57ad83e26bbd71"
+      "assetHash": "18c8356f79417024f4b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-bronze-high-ccf88c57ad83e26bbd71.png"
+    "src": "/assets/previews/beast-squirrel-bronze-high-18c8356f79417024f4b5.png"
   },
   {
     "key": {
@@ -6276,10 +6276,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "58383823b612ccc2b0bd"
+      "assetHash": "c4fb7e85fce8fe094e2d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-candy-high-58383823b612ccc2b0bd.png"
+    "src": "/assets/previews/beast-squirrel-candy-high-c4fb7e85fce8fe094e2d.png"
   },
   {
     "key": {
@@ -6287,10 +6287,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "767057ae293101554e20"
+      "assetHash": "ab86c0f2702c5fe730d2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-coral-high-767057ae293101554e20.png"
+    "src": "/assets/previews/beast-squirrel-coral-high-ab86c0f2702c5fe730d2.png"
   },
   {
     "key": {
@@ -6298,10 +6298,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "d4eea9656ae17c35c7bc"
+      "assetHash": "8f70aeff1591a8f32d35"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-cyber-high-d4eea9656ae17c35c7bc.png"
+    "src": "/assets/previews/beast-squirrel-cyber-high-8f70aeff1591a8f32d35.png"
   },
   {
     "key": {
@@ -6309,10 +6309,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8beeee14b94c6504cafc"
+      "assetHash": "da2a0db5ccdbb876ada8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-default-high-8beeee14b94c6504cafc.png"
+    "src": "/assets/previews/beast-squirrel-default-high-da2a0db5ccdbb876ada8.png"
   },
   {
     "key": {
@@ -6320,10 +6320,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "debd3055d669a1bfe2d1"
+      "assetHash": "e0a6af440acf690a4de3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-emerald-high-debd3055d669a1bfe2d1.png"
+    "src": "/assets/previews/beast-squirrel-emerald-high-e0a6af440acf690a4de3.png"
   },
   {
     "key": {
@@ -6331,10 +6331,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "5607bec1726346aebdea"
+      "assetHash": "1af713a32770273f85a4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-galaxy-high-5607bec1726346aebdea.png"
+    "src": "/assets/previews/beast-squirrel-galaxy-high-1af713a32770273f85a4.png"
   },
   {
     "key": {
@@ -6342,10 +6342,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "ba9a2692faa9749ae810"
+      "assetHash": "2cb51155f72bfe80ba4f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-ghost-high-ba9a2692faa9749ae810.png"
+    "src": "/assets/previews/beast-squirrel-ghost-high-2cb51155f72bfe80ba4f.png"
   },
   {
     "key": {
@@ -6353,10 +6353,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "3f96b5cbd87af1699d01"
+      "assetHash": "766f55aec5cdb7871a9a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-gold-high-3f96b5cbd87af1699d01.png"
+    "src": "/assets/previews/beast-squirrel-gold-high-766f55aec5cdb7871a9a.png"
   },
   {
     "key": {
@@ -6364,10 +6364,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "58df807559364acd93d2"
+      "assetHash": "ec7efc2a96b4802c9826"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-honey-high-58df807559364acd93d2.png"
+    "src": "/assets/previews/beast-squirrel-honey-high-ec7efc2a96b4802c9826.png"
   },
   {
     "key": {
@@ -6375,10 +6375,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "cbfe219b9e09cce7a61d"
+      "assetHash": "a34f6ab70f09474f20ca"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-ice-high-cbfe219b9e09cce7a61d.png"
+    "src": "/assets/previews/beast-squirrel-ice-high-a34f6ab70f09474f20ca.png"
   },
   {
     "key": {
@@ -6386,10 +6386,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "392e6ba8c87d5e49ed2a"
+      "assetHash": "425ed824237bfc632889"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-jungle-high-392e6ba8c87d5e49ed2a.png"
+    "src": "/assets/previews/beast-squirrel-jungle-high-425ed824237bfc632889.png"
   },
   {
     "key": {
@@ -6397,10 +6397,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "fa91ae59e33e02f009fb"
+      "assetHash": "0c907495b59d5142f43e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-lava-high-fa91ae59e33e02f009fb.png"
+    "src": "/assets/previews/beast-squirrel-lava-high-0c907495b59d5142f43e.png"
   },
   {
     "key": {
@@ -6408,10 +6408,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "01a4c26b46b23825403d"
+      "assetHash": "c901190e7a98b7d01e63"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-lavender-high-01a4c26b46b23825403d.png"
+    "src": "/assets/previews/beast-squirrel-lavender-high-c901190e7a98b7d01e63.png"
   },
   {
     "key": {
@@ -6419,10 +6419,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "6f5bf2cb7ccd26a4b979"
+      "assetHash": "f94bd26c13e631a5de0d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-mint-high-6f5bf2cb7ccd26a4b979.png"
+    "src": "/assets/previews/beast-squirrel-mint-high-f94bd26c13e631a5de0d.png"
   },
   {
     "key": {
@@ -6430,10 +6430,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "d7ca5f6d675a1c46f816"
+      "assetHash": "1e9055e045d55faad03f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-neon-high-d7ca5f6d675a1c46f816.png"
+    "src": "/assets/previews/beast-squirrel-neon-high-1e9055e045d55faad03f.png"
   },
   {
     "key": {
@@ -6441,10 +6441,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "f711a312df7ff3995f90"
+      "assetHash": "4e8c9460c28db42f09b6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-ocean-high-f711a312df7ff3995f90.png"
+    "src": "/assets/previews/beast-squirrel-ocean-high-4e8c9460c28db42f09b6.png"
   },
   {
     "key": {
@@ -6452,10 +6452,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "a9877570d92b16d0cb90"
+      "assetHash": "dcf28ca0e575dc00801b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-platinum-high-a9877570d92b16d0cb90.png"
+    "src": "/assets/previews/beast-squirrel-platinum-high-dcf28ca0e575dc00801b.png"
   },
   {
     "key": {
@@ -6463,10 +6463,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "cf3c98e58f1f26466427"
+      "assetHash": "2ae34fe2efc95d8c9151"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-ruby-high-cf3c98e58f1f26466427.png"
+    "src": "/assets/previews/beast-squirrel-ruby-high-2ae34fe2efc95d8c9151.png"
   },
   {
     "key": {
@@ -6474,10 +6474,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "6db3152ccab9b5c10bd2"
+      "assetHash": "d86c038adb7674eb57c7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-sakura-high-6db3152ccab9b5c10bd2.png"
+    "src": "/assets/previews/beast-squirrel-sakura-high-d86c038adb7674eb57c7.png"
   },
   {
     "key": {
@@ -6485,10 +6485,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "732f909448577f7fafad"
+      "assetHash": "fa10eec308cec6128a57"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-shadow-high-732f909448577f7fafad.png"
+    "src": "/assets/previews/beast-squirrel-shadow-high-fa10eec308cec6128a57.png"
   },
   {
     "key": {
@@ -6496,10 +6496,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "cbbb95e11587c1477625"
+      "assetHash": "f894c0ffc3da15cee58e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-silver-high-cbbb95e11587c1477625.png"
+    "src": "/assets/previews/beast-squirrel-silver-high-f894c0ffc3da15cee58e.png"
   },
   {
     "key": {
@@ -6507,10 +6507,10 @@ export const generatedPreviews = [
       "id": "squirrel",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "850acbbcf8b501617a71"
+      "assetHash": "935fa4c4a794b32ed74c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-squirrel-sunset-high-850acbbcf8b501617a71.png"
+    "src": "/assets/previews/beast-squirrel-sunset-high-935fa4c4a794b32ed74c.png"
   },
   {
     "key": {
@@ -6518,10 +6518,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "cda9449aa1bc32f51f4f"
+      "assetHash": "24252458841e0923b617"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-aurora-high-cda9449aa1bc32f51f4f.png"
+    "src": "/assets/previews/beast-teddy-aurora-high-24252458841e0923b617.png"
   },
   {
     "key": {
@@ -6529,10 +6529,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "317216510c2f3510249b"
+      "assetHash": "a989cd306447bf0cb6e3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-autumn-high-317216510c2f3510249b.png"
+    "src": "/assets/previews/beast-teddy-autumn-high-a989cd306447bf0cb6e3.png"
   },
   {
     "key": {
@@ -6540,10 +6540,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "9cdde02a332b2f38432b"
+      "assetHash": "e9c66ff3b2afa0cb5442"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-bronze-high-9cdde02a332b2f38432b.png"
+    "src": "/assets/previews/beast-teddy-bronze-high-e9c66ff3b2afa0cb5442.png"
   },
   {
     "key": {
@@ -6551,10 +6551,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "1ef69aa40c547ca1eebd"
+      "assetHash": "db81382072ec03c667cb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-candy-high-1ef69aa40c547ca1eebd.png"
+    "src": "/assets/previews/beast-teddy-candy-high-db81382072ec03c667cb.png"
   },
   {
     "key": {
@@ -6562,10 +6562,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "a6c889c65611173b2ab4"
+      "assetHash": "98d3bd7a7c1edee7d56b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-coral-high-a6c889c65611173b2ab4.png"
+    "src": "/assets/previews/beast-teddy-coral-high-98d3bd7a7c1edee7d56b.png"
   },
   {
     "key": {
@@ -6573,10 +6573,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "81fe7a8c793d5670f1a8"
+      "assetHash": "d4c124554e36b01c56b6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-cyber-high-81fe7a8c793d5670f1a8.png"
+    "src": "/assets/previews/beast-teddy-cyber-high-d4c124554e36b01c56b6.png"
   },
   {
     "key": {
@@ -6584,10 +6584,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c8222332e548f29d29ed"
+      "assetHash": "b0faa9bb99ff937c0072"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-default-high-c8222332e548f29d29ed.png"
+    "src": "/assets/previews/beast-teddy-default-high-b0faa9bb99ff937c0072.png"
   },
   {
     "key": {
@@ -6595,10 +6595,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "27269b3da1acdafd5860"
+      "assetHash": "9784adea24f547df7687"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-emerald-high-27269b3da1acdafd5860.png"
+    "src": "/assets/previews/beast-teddy-emerald-high-9784adea24f547df7687.png"
   },
   {
     "key": {
@@ -6606,10 +6606,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "9ac4432617f8e3641be8"
+      "assetHash": "0e6d405a8615b625becd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-galaxy-high-9ac4432617f8e3641be8.png"
+    "src": "/assets/previews/beast-teddy-galaxy-high-0e6d405a8615b625becd.png"
   },
   {
     "key": {
@@ -6617,10 +6617,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "75b65009e3aea1c824fa"
+      "assetHash": "d396a2d5dffd1e531414"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-ghost-high-75b65009e3aea1c824fa.png"
+    "src": "/assets/previews/beast-teddy-ghost-high-d396a2d5dffd1e531414.png"
   },
   {
     "key": {
@@ -6628,10 +6628,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "7f4985dbafa6aadb53af"
+      "assetHash": "4d5fcd752443d55191cc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-gold-high-7f4985dbafa6aadb53af.png"
+    "src": "/assets/previews/beast-teddy-gold-high-4d5fcd752443d55191cc.png"
   },
   {
     "key": {
@@ -6639,10 +6639,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "0b4b3cb644fb21427a7d"
+      "assetHash": "f851fd61bbaeadaeb985"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-honey-high-0b4b3cb644fb21427a7d.png"
+    "src": "/assets/previews/beast-teddy-honey-high-f851fd61bbaeadaeb985.png"
   },
   {
     "key": {
@@ -6650,10 +6650,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "7488e668d371e7856273"
+      "assetHash": "2310daaa9205e1803406"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-ice-high-7488e668d371e7856273.png"
+    "src": "/assets/previews/beast-teddy-ice-high-2310daaa9205e1803406.png"
   },
   {
     "key": {
@@ -6661,10 +6661,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "5ab74871821daea4e117"
+      "assetHash": "db81141f465df3bb94d9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-jungle-high-5ab74871821daea4e117.png"
+    "src": "/assets/previews/beast-teddy-jungle-high-db81141f465df3bb94d9.png"
   },
   {
     "key": {
@@ -6672,10 +6672,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "66a1061ea726dbd6cc37"
+      "assetHash": "388a384bec45ac356004"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-lava-high-66a1061ea726dbd6cc37.png"
+    "src": "/assets/previews/beast-teddy-lava-high-388a384bec45ac356004.png"
   },
   {
     "key": {
@@ -6683,10 +6683,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "f5a8651e5da4891fdb23"
+      "assetHash": "302319236a150e4169e5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-lavender-high-f5a8651e5da4891fdb23.png"
+    "src": "/assets/previews/beast-teddy-lavender-high-302319236a150e4169e5.png"
   },
   {
     "key": {
@@ -6694,10 +6694,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "5bfba02f125169199508"
+      "assetHash": "21017e46670874dc011a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-mint-high-5bfba02f125169199508.png"
+    "src": "/assets/previews/beast-teddy-mint-high-21017e46670874dc011a.png"
   },
   {
     "key": {
@@ -6705,10 +6705,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "5dd5b8b0219e02a7fe5c"
+      "assetHash": "262b12fe91c846405f53"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-neon-high-5dd5b8b0219e02a7fe5c.png"
+    "src": "/assets/previews/beast-teddy-neon-high-262b12fe91c846405f53.png"
   },
   {
     "key": {
@@ -6716,10 +6716,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "0518aeffb99d2159a3f0"
+      "assetHash": "98a479df8875b846861c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-ocean-high-0518aeffb99d2159a3f0.png"
+    "src": "/assets/previews/beast-teddy-ocean-high-98a479df8875b846861c.png"
   },
   {
     "key": {
@@ -6727,10 +6727,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "d01fe3952941a6394876"
+      "assetHash": "a89b172dcdd208148530"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-platinum-high-d01fe3952941a6394876.png"
+    "src": "/assets/previews/beast-teddy-platinum-high-a89b172dcdd208148530.png"
   },
   {
     "key": {
@@ -6738,10 +6738,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "797cbcf79f1f3558ea6f"
+      "assetHash": "956f24012f33225e7804"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-ruby-high-797cbcf79f1f3558ea6f.png"
+    "src": "/assets/previews/beast-teddy-ruby-high-956f24012f33225e7804.png"
   },
   {
     "key": {
@@ -6749,10 +6749,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "35932740e7723355c4b5"
+      "assetHash": "9a72605db0f9f0f37d34"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-sakura-high-35932740e7723355c4b5.png"
+    "src": "/assets/previews/beast-teddy-sakura-high-9a72605db0f9f0f37d34.png"
   },
   {
     "key": {
@@ -6760,10 +6760,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "babe411148f10bfa105d"
+      "assetHash": "773ab8cfdca725cd3922"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-shadow-high-babe411148f10bfa105d.png"
+    "src": "/assets/previews/beast-teddy-shadow-high-773ab8cfdca725cd3922.png"
   },
   {
     "key": {
@@ -6771,10 +6771,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "073dc3d93441abee0c99"
+      "assetHash": "509960851ef3b6cb0d99"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-silver-high-073dc3d93441abee0c99.png"
+    "src": "/assets/previews/beast-teddy-silver-high-509960851ef3b6cb0d99.png"
   },
   {
     "key": {
@@ -6782,10 +6782,10 @@ export const generatedPreviews = [
       "id": "teddy",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "b744fd1a1ccc390840bf"
+      "assetHash": "5fd768a30554b941f200"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-teddy-sunset-high-b744fd1a1ccc390840bf.png"
+    "src": "/assets/previews/beast-teddy-sunset-high-5fd768a30554b941f200.png"
   },
   {
     "key": {
@@ -6793,10 +6793,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "80c9fc292eccab14a6d7"
+      "assetHash": "091e573e13215a019a21"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-aurora-high-80c9fc292eccab14a6d7.png"
+    "src": "/assets/previews/beast-tiger-aurora-high-091e573e13215a019a21.png"
   },
   {
     "key": {
@@ -6804,10 +6804,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "a1556992968c7833e2d5"
+      "assetHash": "2284a46178591573f799"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-autumn-high-a1556992968c7833e2d5.png"
+    "src": "/assets/previews/beast-tiger-autumn-high-2284a46178591573f799.png"
   },
   {
     "key": {
@@ -6815,10 +6815,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "cc2082025de4c5657833"
+      "assetHash": "615b7d986fffa951b92f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-bronze-high-cc2082025de4c5657833.png"
+    "src": "/assets/previews/beast-tiger-bronze-high-615b7d986fffa951b92f.png"
   },
   {
     "key": {
@@ -6826,10 +6826,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "6878de5acd8e31f42f5d"
+      "assetHash": "1ab76a363fbd694b72b7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-candy-high-6878de5acd8e31f42f5d.png"
+    "src": "/assets/previews/beast-tiger-candy-high-1ab76a363fbd694b72b7.png"
   },
   {
     "key": {
@@ -6837,10 +6837,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "dafe7b560e16064e2d10"
+      "assetHash": "8996c2ca1d7609799d0b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-coral-high-dafe7b560e16064e2d10.png"
+    "src": "/assets/previews/beast-tiger-coral-high-8996c2ca1d7609799d0b.png"
   },
   {
     "key": {
@@ -6848,10 +6848,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "a988ba99e5c798440ebc"
+      "assetHash": "f8ae9fe6756be5748a2c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-cyber-high-a988ba99e5c798440ebc.png"
+    "src": "/assets/previews/beast-tiger-cyber-high-f8ae9fe6756be5748a2c.png"
   },
   {
     "key": {
@@ -6859,10 +6859,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d5e5065434c9d0de1983"
+      "assetHash": "d74c356ce8b4460535de"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-default-high-d5e5065434c9d0de1983.png"
+    "src": "/assets/previews/beast-tiger-default-high-d74c356ce8b4460535de.png"
   },
   {
     "key": {
@@ -6870,10 +6870,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "de79329bc67ddcfe5f53"
+      "assetHash": "b7267a3af8cd597c353b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-emerald-high-de79329bc67ddcfe5f53.png"
+    "src": "/assets/previews/beast-tiger-emerald-high-b7267a3af8cd597c353b.png"
   },
   {
     "key": {
@@ -6881,10 +6881,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "6649dda5abc32dccb811"
+      "assetHash": "369f352dfba2decb5c7a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-galaxy-high-6649dda5abc32dccb811.png"
+    "src": "/assets/previews/beast-tiger-galaxy-high-369f352dfba2decb5c7a.png"
   },
   {
     "key": {
@@ -6892,10 +6892,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "4713a10f1fdd284e8913"
+      "assetHash": "342c5b48b12f975f7881"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-ghost-high-4713a10f1fdd284e8913.png"
+    "src": "/assets/previews/beast-tiger-ghost-high-342c5b48b12f975f7881.png"
   },
   {
     "key": {
@@ -6903,10 +6903,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "7a8e580ac8fb86e30532"
+      "assetHash": "e4acee320e3bda8c3d7e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-gold-high-7a8e580ac8fb86e30532.png"
+    "src": "/assets/previews/beast-tiger-gold-high-e4acee320e3bda8c3d7e.png"
   },
   {
     "key": {
@@ -6914,10 +6914,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "9f16536f4b56e0091bd7"
+      "assetHash": "9bd3bf08ba7d6d41a0c4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-honey-high-9f16536f4b56e0091bd7.png"
+    "src": "/assets/previews/beast-tiger-honey-high-9bd3bf08ba7d6d41a0c4.png"
   },
   {
     "key": {
@@ -6925,10 +6925,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "6a786868548abfa0676d"
+      "assetHash": "1b5439c2e76b1fdfe2e1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-ice-high-6a786868548abfa0676d.png"
+    "src": "/assets/previews/beast-tiger-ice-high-1b5439c2e76b1fdfe2e1.png"
   },
   {
     "key": {
@@ -6936,10 +6936,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "d75f30c38fc9d8385a89"
+      "assetHash": "cd8cd35623a045e7abe2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-jungle-high-d75f30c38fc9d8385a89.png"
+    "src": "/assets/previews/beast-tiger-jungle-high-cd8cd35623a045e7abe2.png"
   },
   {
     "key": {
@@ -6947,10 +6947,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "7a407e8abd575421f506"
+      "assetHash": "546d2329a005a72bcd7e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-lava-high-7a407e8abd575421f506.png"
+    "src": "/assets/previews/beast-tiger-lava-high-546d2329a005a72bcd7e.png"
   },
   {
     "key": {
@@ -6958,10 +6958,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "4535ab0f29cf95100dec"
+      "assetHash": "9c420d19714f6a170b43"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-lavender-high-4535ab0f29cf95100dec.png"
+    "src": "/assets/previews/beast-tiger-lavender-high-9c420d19714f6a170b43.png"
   },
   {
     "key": {
@@ -6969,10 +6969,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "6379df7113200f381b16"
+      "assetHash": "c0d32766234eeae4a59f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-mint-high-6379df7113200f381b16.png"
+    "src": "/assets/previews/beast-tiger-mint-high-c0d32766234eeae4a59f.png"
   },
   {
     "key": {
@@ -6980,10 +6980,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "d24782e6fa8c212ada09"
+      "assetHash": "dd3f966cbc4a00c4f596"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-neon-high-d24782e6fa8c212ada09.png"
+    "src": "/assets/previews/beast-tiger-neon-high-dd3f966cbc4a00c4f596.png"
   },
   {
     "key": {
@@ -6991,10 +6991,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "bc65a1e8015b257506a1"
+      "assetHash": "714c3a03c3181994a1c4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-ocean-high-bc65a1e8015b257506a1.png"
+    "src": "/assets/previews/beast-tiger-ocean-high-714c3a03c3181994a1c4.png"
   },
   {
     "key": {
@@ -7002,10 +7002,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "bc8b389aa07305828d3c"
+      "assetHash": "ad59ee74266c67215105"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-platinum-high-bc8b389aa07305828d3c.png"
+    "src": "/assets/previews/beast-tiger-platinum-high-ad59ee74266c67215105.png"
   },
   {
     "key": {
@@ -7013,10 +7013,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "0de1f18d3f8e4eb20e7b"
+      "assetHash": "26d09141f6e21a568bb4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-ruby-high-0de1f18d3f8e4eb20e7b.png"
+    "src": "/assets/previews/beast-tiger-ruby-high-26d09141f6e21a568bb4.png"
   },
   {
     "key": {
@@ -7024,10 +7024,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "64d23dd4fb60355511aa"
+      "assetHash": "05746a0153f7caadf29d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-sakura-high-64d23dd4fb60355511aa.png"
+    "src": "/assets/previews/beast-tiger-sakura-high-05746a0153f7caadf29d.png"
   },
   {
     "key": {
@@ -7035,10 +7035,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "801b2a8752657f10de29"
+      "assetHash": "d300eb264e7adc503a33"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-shadow-high-801b2a8752657f10de29.png"
+    "src": "/assets/previews/beast-tiger-shadow-high-d300eb264e7adc503a33.png"
   },
   {
     "key": {
@@ -7046,10 +7046,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "c0408d30bddbf98a0030"
+      "assetHash": "a281ee35cd9969cc6cc0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-silver-high-c0408d30bddbf98a0030.png"
+    "src": "/assets/previews/beast-tiger-silver-high-a281ee35cd9969cc6cc0.png"
   },
   {
     "key": {
@@ -7057,10 +7057,10 @@ export const generatedPreviews = [
       "id": "tiger",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "9822946a852d663d2cd2"
+      "assetHash": "264e2f740f92a34e7fa5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-tiger-sunset-high-9822946a852d663d2cd2.png"
+    "src": "/assets/previews/beast-tiger-sunset-high-264e2f740f92a34e7fa5.png"
   },
   {
     "key": {
@@ -7068,10 +7068,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "b2e65ff8e53af9b389b4"
+      "assetHash": "15f8b014d8e958a92062"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-aurora-high-b2e65ff8e53af9b389b4.png"
+    "src": "/assets/previews/beast-unicorn-aurora-high-15f8b014d8e958a92062.png"
   },
   {
     "key": {
@@ -7079,10 +7079,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "6687188844fd0e91794c"
+      "assetHash": "eb87aefeb38d52a71d38"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-autumn-high-6687188844fd0e91794c.png"
+    "src": "/assets/previews/beast-unicorn-autumn-high-eb87aefeb38d52a71d38.png"
   },
   {
     "key": {
@@ -7090,10 +7090,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "90e1813882dcc7ce3b5c"
+      "assetHash": "d2fc1624027312da29ff"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-bronze-high-90e1813882dcc7ce3b5c.png"
+    "src": "/assets/previews/beast-unicorn-bronze-high-d2fc1624027312da29ff.png"
   },
   {
     "key": {
@@ -7101,10 +7101,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "2b289ee059b06e814fc7"
+      "assetHash": "c6aa77487d401efcba62"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-candy-high-2b289ee059b06e814fc7.png"
+    "src": "/assets/previews/beast-unicorn-candy-high-c6aa77487d401efcba62.png"
   },
   {
     "key": {
@@ -7112,10 +7112,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "f38559bd16bc61cc2757"
+      "assetHash": "778763af02d2f5705b3b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-coral-high-f38559bd16bc61cc2757.png"
+    "src": "/assets/previews/beast-unicorn-coral-high-778763af02d2f5705b3b.png"
   },
   {
     "key": {
@@ -7123,10 +7123,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "c6d09a29061c4a16da63"
+      "assetHash": "d936764ffee8ed22f3dc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-cyber-high-c6d09a29061c4a16da63.png"
+    "src": "/assets/previews/beast-unicorn-cyber-high-d936764ffee8ed22f3dc.png"
   },
   {
     "key": {
@@ -7134,10 +7134,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "default",
       "quality": "high",
-      "assetHash": "112a3d7a2c0b63107298"
+      "assetHash": "3e2987d765a9fd7f5504"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-default-high-112a3d7a2c0b63107298.png"
+    "src": "/assets/previews/beast-unicorn-default-high-3e2987d765a9fd7f5504.png"
   },
   {
     "key": {
@@ -7145,10 +7145,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "b6fe5c4c5b1efd763073"
+      "assetHash": "27f739b907e4bea23549"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-emerald-high-b6fe5c4c5b1efd763073.png"
+    "src": "/assets/previews/beast-unicorn-emerald-high-27f739b907e4bea23549.png"
   },
   {
     "key": {
@@ -7156,10 +7156,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "d161d440efc344ab8ed2"
+      "assetHash": "4332fb3b6abb2bdb2e7f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-galaxy-high-d161d440efc344ab8ed2.png"
+    "src": "/assets/previews/beast-unicorn-galaxy-high-4332fb3b6abb2bdb2e7f.png"
   },
   {
     "key": {
@@ -7167,10 +7167,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "9e92dd7ce75e0f3ae5ad"
+      "assetHash": "086e9d3673f0a7b877f5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-ghost-high-9e92dd7ce75e0f3ae5ad.png"
+    "src": "/assets/previews/beast-unicorn-ghost-high-086e9d3673f0a7b877f5.png"
   },
   {
     "key": {
@@ -7178,10 +7178,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "7f5829c1d245a12debaa"
+      "assetHash": "8b9345d8b70d79f198a2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-gold-high-7f5829c1d245a12debaa.png"
+    "src": "/assets/previews/beast-unicorn-gold-high-8b9345d8b70d79f198a2.png"
   },
   {
     "key": {
@@ -7189,10 +7189,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "9fa0d2b9144b1191c8de"
+      "assetHash": "a99794b17ff249e6e667"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-honey-high-9fa0d2b9144b1191c8de.png"
+    "src": "/assets/previews/beast-unicorn-honey-high-a99794b17ff249e6e667.png"
   },
   {
     "key": {
@@ -7200,10 +7200,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "c3988aad280b82d3d439"
+      "assetHash": "31208f0ab2bdf9bd8003"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-ice-high-c3988aad280b82d3d439.png"
+    "src": "/assets/previews/beast-unicorn-ice-high-31208f0ab2bdf9bd8003.png"
   },
   {
     "key": {
@@ -7211,10 +7211,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "f4b81b897ee037a92094"
+      "assetHash": "9e6bd3fcf4bb2a631443"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-jungle-high-f4b81b897ee037a92094.png"
+    "src": "/assets/previews/beast-unicorn-jungle-high-9e6bd3fcf4bb2a631443.png"
   },
   {
     "key": {
@@ -7222,10 +7222,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "b3f000abf6ca8e4a81b4"
+      "assetHash": "ac05f9bbe3e887d5cdde"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-lava-high-b3f000abf6ca8e4a81b4.png"
+    "src": "/assets/previews/beast-unicorn-lava-high-ac05f9bbe3e887d5cdde.png"
   },
   {
     "key": {
@@ -7233,10 +7233,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "01776542c52598bb9cb9"
+      "assetHash": "96bca425e54c31516da4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-lavender-high-01776542c52598bb9cb9.png"
+    "src": "/assets/previews/beast-unicorn-lavender-high-96bca425e54c31516da4.png"
   },
   {
     "key": {
@@ -7244,10 +7244,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "3219fd76b66c52cf7385"
+      "assetHash": "ac397e627a6e7ac66906"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-mint-high-3219fd76b66c52cf7385.png"
+    "src": "/assets/previews/beast-unicorn-mint-high-ac397e627a6e7ac66906.png"
   },
   {
     "key": {
@@ -7255,10 +7255,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "3d35f9d156830970eed2"
+      "assetHash": "4f9ea0ac75ba4e0af8be"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-neon-high-3d35f9d156830970eed2.png"
+    "src": "/assets/previews/beast-unicorn-neon-high-4f9ea0ac75ba4e0af8be.png"
   },
   {
     "key": {
@@ -7266,10 +7266,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "ad83f2e3e548592a999d"
+      "assetHash": "9644a5a7d6319e6f9968"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-ocean-high-ad83f2e3e548592a999d.png"
+    "src": "/assets/previews/beast-unicorn-ocean-high-9644a5a7d6319e6f9968.png"
   },
   {
     "key": {
@@ -7277,10 +7277,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "d54e2365b31cb01188f4"
+      "assetHash": "6598f031862e0c56009d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-platinum-high-d54e2365b31cb01188f4.png"
+    "src": "/assets/previews/beast-unicorn-platinum-high-6598f031862e0c56009d.png"
   },
   {
     "key": {
@@ -7288,10 +7288,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "026e1524794bb07d29a3"
+      "assetHash": "9bc5f708ab050f87949e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-ruby-high-026e1524794bb07d29a3.png"
+    "src": "/assets/previews/beast-unicorn-ruby-high-9bc5f708ab050f87949e.png"
   },
   {
     "key": {
@@ -7299,10 +7299,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "1ce99a1423a784e6ba56"
+      "assetHash": "b2b1e38ecbefae33acc8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-sakura-high-1ce99a1423a784e6ba56.png"
+    "src": "/assets/previews/beast-unicorn-sakura-high-b2b1e38ecbefae33acc8.png"
   },
   {
     "key": {
@@ -7310,10 +7310,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "1742ca4f2b82983f3e08"
+      "assetHash": "02703fcf95c2b3c5df87"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-shadow-high-1742ca4f2b82983f3e08.png"
+    "src": "/assets/previews/beast-unicorn-shadow-high-02703fcf95c2b3c5df87.png"
   },
   {
     "key": {
@@ -7321,10 +7321,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "1d6e919a43de53c6db34"
+      "assetHash": "04e9131dd17ab140d653"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-silver-high-1d6e919a43de53c6db34.png"
+    "src": "/assets/previews/beast-unicorn-silver-high-04e9131dd17ab140d653.png"
   },
   {
     "key": {
@@ -7332,10 +7332,10 @@ export const generatedPreviews = [
       "id": "unicorn",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "c25f4e247aaca8394f8d"
+      "assetHash": "3a58cd4f6ab052dcf803"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-unicorn-sunset-high-c25f4e247aaca8394f8d.png"
+    "src": "/assets/previews/beast-unicorn-sunset-high-3a58cd4f6ab052dcf803.png"
   },
   {
     "key": {
@@ -7343,10 +7343,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "aurora",
       "quality": "high",
-      "assetHash": "3d5036da445d1b18eae6"
+      "assetHash": "fb2eca8caf27dda92943"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-aurora-high-3d5036da445d1b18eae6.png"
+    "src": "/assets/previews/beast-zebra-aurora-high-fb2eca8caf27dda92943.png"
   },
   {
     "key": {
@@ -7354,10 +7354,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "autumn",
       "quality": "high",
-      "assetHash": "e36e34651dee0a052bc7"
+      "assetHash": "53fed9ba0972562d4e35"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-autumn-high-e36e34651dee0a052bc7.png"
+    "src": "/assets/previews/beast-zebra-autumn-high-53fed9ba0972562d4e35.png"
   },
   {
     "key": {
@@ -7365,10 +7365,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "bronze",
       "quality": "high",
-      "assetHash": "5815c02bd25a6f5a84d2"
+      "assetHash": "9f70f27252b4828aa8cc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-bronze-high-5815c02bd25a6f5a84d2.png"
+    "src": "/assets/previews/beast-zebra-bronze-high-9f70f27252b4828aa8cc.png"
   },
   {
     "key": {
@@ -7376,10 +7376,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "candy",
       "quality": "high",
-      "assetHash": "1bc445ddfef29b4cab29"
+      "assetHash": "f568ec76277a19c24fb2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-candy-high-1bc445ddfef29b4cab29.png"
+    "src": "/assets/previews/beast-zebra-candy-high-f568ec76277a19c24fb2.png"
   },
   {
     "key": {
@@ -7387,10 +7387,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "coral",
       "quality": "high",
-      "assetHash": "c4644221afd668f3528a"
+      "assetHash": "b15a3261f96c37c91d2c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-coral-high-c4644221afd668f3528a.png"
+    "src": "/assets/previews/beast-zebra-coral-high-b15a3261f96c37c91d2c.png"
   },
   {
     "key": {
@@ -7398,10 +7398,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "cyber",
       "quality": "high",
-      "assetHash": "8c283134fbb2fb0549f5"
+      "assetHash": "76574855429de5ad9d2f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-cyber-high-8c283134fbb2fb0549f5.png"
+    "src": "/assets/previews/beast-zebra-cyber-high-76574855429de5ad9d2f.png"
   },
   {
     "key": {
@@ -7409,10 +7409,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "default",
       "quality": "high",
-      "assetHash": "229715798a31a5653809"
+      "assetHash": "1b9f0cce0f9b37ae102e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-default-high-229715798a31a5653809.png"
+    "src": "/assets/previews/beast-zebra-default-high-1b9f0cce0f9b37ae102e.png"
   },
   {
     "key": {
@@ -7420,10 +7420,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "emerald",
       "quality": "high",
-      "assetHash": "b916465b175dd99b5902"
+      "assetHash": "02ea938f1f81e459b6aa"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-emerald-high-b916465b175dd99b5902.png"
+    "src": "/assets/previews/beast-zebra-emerald-high-02ea938f1f81e459b6aa.png"
   },
   {
     "key": {
@@ -7431,10 +7431,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "galaxy",
       "quality": "high",
-      "assetHash": "58a2b6c6d3bf1b7a082b"
+      "assetHash": "043eeeeb766e2ce10da8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-galaxy-high-58a2b6c6d3bf1b7a082b.png"
+    "src": "/assets/previews/beast-zebra-galaxy-high-043eeeeb766e2ce10da8.png"
   },
   {
     "key": {
@@ -7442,10 +7442,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "ghost",
       "quality": "high",
-      "assetHash": "9937b09a021686cad647"
+      "assetHash": "5f6f2fe19e54d43dd3e5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-ghost-high-9937b09a021686cad647.png"
+    "src": "/assets/previews/beast-zebra-ghost-high-5f6f2fe19e54d43dd3e5.png"
   },
   {
     "key": {
@@ -7453,10 +7453,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "gold",
       "quality": "high",
-      "assetHash": "b77bbfcb33c87fe85f46"
+      "assetHash": "284383401512c4bebd04"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-gold-high-b77bbfcb33c87fe85f46.png"
+    "src": "/assets/previews/beast-zebra-gold-high-284383401512c4bebd04.png"
   },
   {
     "key": {
@@ -7464,10 +7464,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "honey",
       "quality": "high",
-      "assetHash": "43793fcc4e40fe59aa3d"
+      "assetHash": "939ae4da0dc4c4d04e1f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-honey-high-43793fcc4e40fe59aa3d.png"
+    "src": "/assets/previews/beast-zebra-honey-high-939ae4da0dc4c4d04e1f.png"
   },
   {
     "key": {
@@ -7475,10 +7475,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "ice",
       "quality": "high",
-      "assetHash": "dc67b963d3f3bcdbd1ff"
+      "assetHash": "489eedc47087db1938a5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-ice-high-dc67b963d3f3bcdbd1ff.png"
+    "src": "/assets/previews/beast-zebra-ice-high-489eedc47087db1938a5.png"
   },
   {
     "key": {
@@ -7486,10 +7486,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "jungle",
       "quality": "high",
-      "assetHash": "a163262613f39beff5cd"
+      "assetHash": "743531ff1990f37406e6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-jungle-high-a163262613f39beff5cd.png"
+    "src": "/assets/previews/beast-zebra-jungle-high-743531ff1990f37406e6.png"
   },
   {
     "key": {
@@ -7497,10 +7497,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "lava",
       "quality": "high",
-      "assetHash": "2e6c800fdff09c90d7b1"
+      "assetHash": "c70c6faf6dc65bd42fdc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-lava-high-2e6c800fdff09c90d7b1.png"
+    "src": "/assets/previews/beast-zebra-lava-high-c70c6faf6dc65bd42fdc.png"
   },
   {
     "key": {
@@ -7508,10 +7508,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "lavender",
       "quality": "high",
-      "assetHash": "5031896349b00341e20e"
+      "assetHash": "3eeacb85ebcb527eacc2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-lavender-high-5031896349b00341e20e.png"
+    "src": "/assets/previews/beast-zebra-lavender-high-3eeacb85ebcb527eacc2.png"
   },
   {
     "key": {
@@ -7519,10 +7519,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "mint",
       "quality": "high",
-      "assetHash": "2d234aa6cf139aa8ba05"
+      "assetHash": "018c52d99f4344ba31f1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-mint-high-2d234aa6cf139aa8ba05.png"
+    "src": "/assets/previews/beast-zebra-mint-high-018c52d99f4344ba31f1.png"
   },
   {
     "key": {
@@ -7530,10 +7530,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "neon",
       "quality": "high",
-      "assetHash": "92a6b9d2eb4679d9000e"
+      "assetHash": "90cd2c8cd85e781923c8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-neon-high-92a6b9d2eb4679d9000e.png"
+    "src": "/assets/previews/beast-zebra-neon-high-90cd2c8cd85e781923c8.png"
   },
   {
     "key": {
@@ -7541,10 +7541,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "ocean",
       "quality": "high",
-      "assetHash": "9fdcc5b330fc1ab23d16"
+      "assetHash": "21281c4a324c15d8ce09"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-ocean-high-9fdcc5b330fc1ab23d16.png"
+    "src": "/assets/previews/beast-zebra-ocean-high-21281c4a324c15d8ce09.png"
   },
   {
     "key": {
@@ -7552,10 +7552,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "platinum",
       "quality": "high",
-      "assetHash": "f2bf6cc91ac049b75693"
+      "assetHash": "7b15b5337892a3ecade9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-platinum-high-f2bf6cc91ac049b75693.png"
+    "src": "/assets/previews/beast-zebra-platinum-high-7b15b5337892a3ecade9.png"
   },
   {
     "key": {
@@ -7563,10 +7563,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "ruby",
       "quality": "high",
-      "assetHash": "4a9c7e9d8e9d763acb14"
+      "assetHash": "122a983c98ced29f626d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-ruby-high-4a9c7e9d8e9d763acb14.png"
+    "src": "/assets/previews/beast-zebra-ruby-high-122a983c98ced29f626d.png"
   },
   {
     "key": {
@@ -7574,10 +7574,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "sakura",
       "quality": "high",
-      "assetHash": "85179cb268e2b24a910d"
+      "assetHash": "3e98096fa33db0d6401f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-sakura-high-85179cb268e2b24a910d.png"
+    "src": "/assets/previews/beast-zebra-sakura-high-3e98096fa33db0d6401f.png"
   },
   {
     "key": {
@@ -7585,10 +7585,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "shadow",
       "quality": "high",
-      "assetHash": "513b62ea9bfb79cc6f99"
+      "assetHash": "aa0c27951f338abb729d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-shadow-high-513b62ea9bfb79cc6f99.png"
+    "src": "/assets/previews/beast-zebra-shadow-high-aa0c27951f338abb729d.png"
   },
   {
     "key": {
@@ -7596,10 +7596,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "silver",
       "quality": "high",
-      "assetHash": "16a0cd91f51134f7f2b3"
+      "assetHash": "280fab615377bec8e913"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-silver-high-16a0cd91f51134f7f2b3.png"
+    "src": "/assets/previews/beast-zebra-silver-high-280fab615377bec8e913.png"
   },
   {
     "key": {
@@ -7607,10 +7607,10 @@ export const generatedPreviews = [
       "id": "zebra",
       "skin": "sunset",
       "quality": "high",
-      "assetHash": "34b1cac4243751e976b5"
+      "assetHash": "ff407942039aa1931901"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/beast-zebra-sunset-high-34b1cac4243751e976b5.png"
+    "src": "/assets/previews/beast-zebra-sunset-high-ff407942039aa1931901.png"
   },
   {
     "key": {
@@ -7618,10 +7618,10 @@ export const generatedPreviews = [
       "id": "ben_thanh_hall",
       "skin": "default",
       "quality": "high",
-      "assetHash": "dfe7f2ae1fa7664b4fd3"
+      "assetHash": "35b3b6df1af17a969bf1"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-ben_thanh_hall-default-high-dfe7f2ae1fa7664b4fd3.png"
+    "src": "/assets/previews/map-ben_thanh_hall-default-high-35b3b6df1af17a969bf1.png"
   },
   {
     "key": {
@@ -7629,10 +7629,10 @@ export const generatedPreviews = [
       "id": "ben_tre_factory",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f210232a9085e5e5673f"
+      "assetHash": "93ad8d14106aa26eb270"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-ben_tre_factory-default-high-f210232a9085e5e5673f.png"
+    "src": "/assets/previews/map-ben_tre_factory-default-high-93ad8d14106aa26eb270.png"
   },
   {
     "key": {
@@ -7640,10 +7640,10 @@ export const generatedPreviews = [
       "id": "cai_rang_market",
       "skin": "default",
       "quality": "high",
-      "assetHash": "30a641835a3db12ce4a9"
+      "assetHash": "8aecef1aaea56fc6dee8"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-cai_rang_market-default-high-30a641835a3db12ce4a9.png"
+    "src": "/assets/previews/map-cai_rang_market-default-high-8aecef1aaea56fc6dee8.png"
   },
   {
     "key": {
@@ -7651,10 +7651,10 @@ export const generatedPreviews = [
       "id": "cam_ranh_sub",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c1cee5fa337a16e7d946"
+      "assetHash": "184d3b34ee35025a9484"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-cam_ranh_sub-default-high-c1cee5fa337a16e7d946.png"
+    "src": "/assets/previews/map-cam_ranh_sub-default-high-184d3b34ee35025a9484.png"
   },
   {
     "key": {
@@ -7662,10 +7662,10 @@ export const generatedPreviews = [
       "id": "fansipan_peak",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9640b8166568cdbc13d1"
+      "assetHash": "d9dc754dd787df4e5e0d"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-fansipan_peak-default-high-9640b8166568cdbc13d1.png"
+    "src": "/assets/previews/map-fansipan_peak-default-high-d9dc754dd787df4e5e0d.png"
   },
   {
     "key": {
@@ -7673,10 +7673,10 @@ export const generatedPreviews = [
       "id": "golden_bridge",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d993830549d05d98ade3"
+      "assetHash": "dbca72e29d747df402e5"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-golden_bridge-default-high-d993830549d05d98ade3.png"
+    "src": "/assets/previews/map-golden_bridge-default-high-dbca72e29d747df402e5.png"
   },
   {
     "key": {
@@ -7684,10 +7684,10 @@ export const generatedPreviews = [
       "id": "ha_long_bay",
       "skin": "default",
       "quality": "high",
-      "assetHash": "300488c5ab60c1beccca"
+      "assetHash": "229bbcc168bbfcbcaaa7"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-ha_long_bay-default-high-300488c5ab60c1beccca.png"
+    "src": "/assets/previews/map-ha_long_bay-default-high-229bbcc168bbfcbcaaa7.png"
   },
   {
     "key": {
@@ -7695,10 +7695,10 @@ export const generatedPreviews = [
       "id": "hanoi_station",
       "skin": "default",
       "quality": "high",
-      "assetHash": "a131e4c1f58da15afc82"
+      "assetHash": "99133b2655869244c46e"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-hanoi_station-default-high-a131e4c1f58da15afc82.png"
+    "src": "/assets/previews/map-hanoi_station-default-high-99133b2655869244c46e.png"
   },
   {
     "key": {
@@ -7706,10 +7706,10 @@ export const generatedPreviews = [
       "id": "hoi_an_lantern",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d3895e7be7a295b756f7"
+      "assetHash": "826ab3b468e1a13cf221"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-hoi_an_lantern-default-high-d3895e7be7a295b756f7.png"
+    "src": "/assets/previews/map-hoi_an_lantern-default-high-826ab3b468e1a13cf221.png"
   },
   {
     "key": {
@@ -7717,10 +7717,10 @@ export const generatedPreviews = [
       "id": "hue_citadel",
       "skin": "default",
       "quality": "high",
-      "assetHash": "3664bd3a51dbb558757c"
+      "assetHash": "959c7ca9776b120b0613"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-hue_citadel-default-high-3664bd3a51dbb558757c.png"
+    "src": "/assets/previews/map-hue_citadel-default-high-959c7ca9776b120b0613.png"
   },
   {
     "key": {
@@ -7728,10 +7728,10 @@ export const generatedPreviews = [
       "id": "landmark_81",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c5090c1f1fca78fd4b82"
+      "assetHash": "cb66c1b17a1ad2cf91c9"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-landmark_81-default-high-c5090c1f1fca78fd4b82.png"
+    "src": "/assets/previews/map-landmark_81-default-high-cb66c1b17a1ad2cf91c9.png"
   },
   {
     "key": {
@@ -7739,10 +7739,10 @@ export const generatedPreviews = [
       "id": "my_dinh_arena",
       "skin": "default",
       "quality": "high",
-      "assetHash": "fc78e1aa84f62fb3025a"
+      "assetHash": "dfffb9bdbe077424934e"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/map-my_dinh_arena-default-high-fc78e1aa84f62fb3025a.png"
+    "src": "/assets/previews/map-my_dinh_arena-default-high-dfffb9bdbe077424934e.png"
   },
   {
     "key": {
@@ -7750,10 +7750,10 @@ export const generatedPreviews = [
       "id": "chaos_lab",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8109c87909f988b25ad1"
+      "assetHash": "2f6e79f0f09f22aa514c"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/mode-chaos_lab-default-high-8109c87909f988b25ad1.png"
+    "src": "/assets/previews/mode-chaos_lab-default-high-2f6e79f0f09f22aa514c.png"
   },
   {
     "key": {
@@ -7761,10 +7761,10 @@ export const generatedPreviews = [
       "id": "heist_rush",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9a60554308dbb6848f7c"
+      "assetHash": "99452552d567e8502593"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/mode-heist_rush-default-high-9a60554308dbb6848f7c.png"
+    "src": "/assets/previews/mode-heist_rush-default-high-99452552d567e8502593.png"
   },
   {
     "key": {
@@ -7772,10 +7772,10 @@ export const generatedPreviews = [
       "id": "last_stand",
       "skin": "default",
       "quality": "high",
-      "assetHash": "53b492be62e9a9cf2a4f"
+      "assetHash": "80a88508037a2c738a1e"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/mode-last_stand-default-high-53b492be62e9a9cf2a4f.png"
+    "src": "/assets/previews/mode-last_stand-default-high-80a88508037a2c738a1e.png"
   },
   {
     "key": {
@@ -7783,10 +7783,10 @@ export const generatedPreviews = [
       "id": "team_score",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ab27bcd1bc09c23cf712"
+      "assetHash": "897e114b720e27ef7c3c"
     },
     "aspect": "16:9",
-    "src": "/assets/previews/mode-team_score-default-high-ab27bcd1bc09c23cf712.png"
+    "src": "/assets/previews/mode-team_score-default-high-897e114b720e27ef7c3c.png"
   },
   {
     "key": {
@@ -7794,10 +7794,10 @@ export const generatedPreviews = [
       "id": "emote-alert",
       "skin": "default",
       "quality": "high",
-      "assetHash": "492cdf5a4cc0ca6ca3bb"
+      "assetHash": "73a90cb4d4231df4f902"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-alert-default-high-492cdf5a4cc0ca6ca3bb.png"
+    "src": "/assets/previews/shop-emote-alert-default-high-73a90cb4d4231df4f902.png"
   },
   {
     "key": {
@@ -7805,10 +7805,10 @@ export const generatedPreviews = [
       "id": "emote-anger",
       "skin": "default",
       "quality": "high",
-      "assetHash": "37ce40437fc97623de52"
+      "assetHash": "fedab391bb0353fd5bd3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-anger-default-high-37ce40437fc97623de52.png"
+    "src": "/assets/previews/shop-emote-anger-default-high-fedab391bb0353fd5bd3.png"
   },
   {
     "key": {
@@ -7816,10 +7816,10 @@ export const generatedPreviews = [
       "id": "emote-bars",
       "skin": "default",
       "quality": "high",
-      "assetHash": "dd1b557fee6153b03f3d"
+      "assetHash": "a8eb3f6c7b2b763f5376"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bars-default-high-dd1b557fee6153b03f3d.png"
+    "src": "/assets/previews/shop-emote-bars-default-high-a8eb3f6c7b2b763f5376.png"
   },
   {
     "key": {
@@ -7827,10 +7827,10 @@ export const generatedPreviews = [
       "id": "emote-bunny1",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9e0fa7fe2c1460a9fb7b"
+      "assetHash": "c2732743dc0fc5547a7f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny1-default-high-9e0fa7fe2c1460a9fb7b.png"
+    "src": "/assets/previews/shop-emote-bunny1-default-high-c2732743dc0fc5547a7f.png"
   },
   {
     "key": {
@@ -7838,10 +7838,10 @@ export const generatedPreviews = [
       "id": "emote-bunny10",
       "skin": "default",
       "quality": "high",
-      "assetHash": "68f03f82ddbbdb412408"
+      "assetHash": "4bd3644ffc342ca0a4fc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny10-default-high-68f03f82ddbbdb412408.png"
+    "src": "/assets/previews/shop-emote-bunny10-default-high-4bd3644ffc342ca0a4fc.png"
   },
   {
     "key": {
@@ -7849,10 +7849,10 @@ export const generatedPreviews = [
       "id": "emote-bunny11",
       "skin": "default",
       "quality": "high",
-      "assetHash": "81d6e20df92451190dcd"
+      "assetHash": "ef080fb63da9580ef513"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny11-default-high-81d6e20df92451190dcd.png"
+    "src": "/assets/previews/shop-emote-bunny11-default-high-ef080fb63da9580ef513.png"
   },
   {
     "key": {
@@ -7860,10 +7860,10 @@ export const generatedPreviews = [
       "id": "emote-bunny12",
       "skin": "default",
       "quality": "high",
-      "assetHash": "854ad3c418b5e217995d"
+      "assetHash": "97744898085af25cac5b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny12-default-high-854ad3c418b5e217995d.png"
+    "src": "/assets/previews/shop-emote-bunny12-default-high-97744898085af25cac5b.png"
   },
   {
     "key": {
@@ -7871,10 +7871,10 @@ export const generatedPreviews = [
       "id": "emote-bunny13",
       "skin": "default",
       "quality": "high",
-      "assetHash": "7abe627b4b690e6f797a"
+      "assetHash": "1ecfd4f99596b4a25f0f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny13-default-high-7abe627b4b690e6f797a.png"
+    "src": "/assets/previews/shop-emote-bunny13-default-high-1ecfd4f99596b4a25f0f.png"
   },
   {
     "key": {
@@ -7882,10 +7882,10 @@ export const generatedPreviews = [
       "id": "emote-bunny14",
       "skin": "default",
       "quality": "high",
-      "assetHash": "1ccc95c294d682889e25"
+      "assetHash": "8068d04266856d386985"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny14-default-high-1ccc95c294d682889e25.png"
+    "src": "/assets/previews/shop-emote-bunny14-default-high-8068d04266856d386985.png"
   },
   {
     "key": {
@@ -7893,10 +7893,10 @@ export const generatedPreviews = [
       "id": "emote-bunny15",
       "skin": "default",
       "quality": "high",
-      "assetHash": "6a3ee37d631ac3604156"
+      "assetHash": "3588f66ef1dda3a82ddd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny15-default-high-6a3ee37d631ac3604156.png"
+    "src": "/assets/previews/shop-emote-bunny15-default-high-3588f66ef1dda3a82ddd.png"
   },
   {
     "key": {
@@ -7904,10 +7904,10 @@ export const generatedPreviews = [
       "id": "emote-bunny16",
       "skin": "default",
       "quality": "high",
-      "assetHash": "3880016b7d73991fd891"
+      "assetHash": "00804de051413f6a76ac"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny16-default-high-3880016b7d73991fd891.png"
+    "src": "/assets/previews/shop-emote-bunny16-default-high-00804de051413f6a76ac.png"
   },
   {
     "key": {
@@ -7915,10 +7915,10 @@ export const generatedPreviews = [
       "id": "emote-bunny17",
       "skin": "default",
       "quality": "high",
-      "assetHash": "79f5b870e7c6881544a3"
+      "assetHash": "ef44a9a2da3800aec161"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny17-default-high-79f5b870e7c6881544a3.png"
+    "src": "/assets/previews/shop-emote-bunny17-default-high-ef44a9a2da3800aec161.png"
   },
   {
     "key": {
@@ -7926,10 +7926,10 @@ export const generatedPreviews = [
       "id": "emote-bunny18",
       "skin": "default",
       "quality": "high",
-      "assetHash": "809f1b50bd413521acd3"
+      "assetHash": "5ac74de604b1a4e3b524"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny18-default-high-809f1b50bd413521acd3.png"
+    "src": "/assets/previews/shop-emote-bunny18-default-high-5ac74de604b1a4e3b524.png"
   },
   {
     "key": {
@@ -7937,10 +7937,10 @@ export const generatedPreviews = [
       "id": "emote-bunny19",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c926ce71ee6c4a95c1af"
+      "assetHash": "17838dfe2837bedfc017"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny19-default-high-c926ce71ee6c4a95c1af.png"
+    "src": "/assets/previews/shop-emote-bunny19-default-high-17838dfe2837bedfc017.png"
   },
   {
     "key": {
@@ -7948,10 +7948,10 @@ export const generatedPreviews = [
       "id": "emote-bunny2",
       "skin": "default",
       "quality": "high",
-      "assetHash": "960dc2b0847276252912"
+      "assetHash": "84d99e73c6291fe687c3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny2-default-high-960dc2b0847276252912.png"
+    "src": "/assets/previews/shop-emote-bunny2-default-high-84d99e73c6291fe687c3.png"
   },
   {
     "key": {
@@ -7959,10 +7959,10 @@ export const generatedPreviews = [
       "id": "emote-bunny20",
       "skin": "default",
       "quality": "high",
-      "assetHash": "edeb18837f584f63dcf9"
+      "assetHash": "b69b5e0ed704f2cf3e45"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny20-default-high-edeb18837f584f63dcf9.png"
+    "src": "/assets/previews/shop-emote-bunny20-default-high-b69b5e0ed704f2cf3e45.png"
   },
   {
     "key": {
@@ -7970,10 +7970,10 @@ export const generatedPreviews = [
       "id": "emote-bunny21",
       "skin": "default",
       "quality": "high",
-      "assetHash": "2815701197408bda65f1"
+      "assetHash": "359ef0db4dbdb1fd9bcf"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny21-default-high-2815701197408bda65f1.png"
+    "src": "/assets/previews/shop-emote-bunny21-default-high-359ef0db4dbdb1fd9bcf.png"
   },
   {
     "key": {
@@ -7981,10 +7981,10 @@ export const generatedPreviews = [
       "id": "emote-bunny22",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5728d73fb000f8d00891"
+      "assetHash": "f5be158a2051b93da5ec"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny22-default-high-5728d73fb000f8d00891.png"
+    "src": "/assets/previews/shop-emote-bunny22-default-high-f5be158a2051b93da5ec.png"
   },
   {
     "key": {
@@ -7992,10 +7992,10 @@ export const generatedPreviews = [
       "id": "emote-bunny23",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d47edac25bbab1fcf6af"
+      "assetHash": "0e3e42f2184236363fa6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny23-default-high-d47edac25bbab1fcf6af.png"
+    "src": "/assets/previews/shop-emote-bunny23-default-high-0e3e42f2184236363fa6.png"
   },
   {
     "key": {
@@ -8003,10 +8003,10 @@ export const generatedPreviews = [
       "id": "emote-bunny24",
       "skin": "default",
       "quality": "high",
-      "assetHash": "88e34f53f8b8c0dc35b3"
+      "assetHash": "3e5c5ec39e72b517181c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny24-default-high-88e34f53f8b8c0dc35b3.png"
+    "src": "/assets/previews/shop-emote-bunny24-default-high-3e5c5ec39e72b517181c.png"
   },
   {
     "key": {
@@ -8014,10 +8014,10 @@ export const generatedPreviews = [
       "id": "emote-bunny25",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9dcd42dbf61b01a8faa0"
+      "assetHash": "b8d872eadc9d20c4ef62"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny25-default-high-9dcd42dbf61b01a8faa0.png"
+    "src": "/assets/previews/shop-emote-bunny25-default-high-b8d872eadc9d20c4ef62.png"
   },
   {
     "key": {
@@ -8025,10 +8025,10 @@ export const generatedPreviews = [
       "id": "emote-bunny26",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e5a36231571062773684"
+      "assetHash": "bf650ff27d2f4fd1e53a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny26-default-high-e5a36231571062773684.png"
+    "src": "/assets/previews/shop-emote-bunny26-default-high-bf650ff27d2f4fd1e53a.png"
   },
   {
     "key": {
@@ -8036,10 +8036,10 @@ export const generatedPreviews = [
       "id": "emote-bunny3",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e56eb062e8c59f94491f"
+      "assetHash": "83e8c445d6dd56a568b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny3-default-high-e56eb062e8c59f94491f.png"
+    "src": "/assets/previews/shop-emote-bunny3-default-high-83e8c445d6dd56a568b5.png"
   },
   {
     "key": {
@@ -8047,10 +8047,10 @@ export const generatedPreviews = [
       "id": "emote-bunny4",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5f7eb2da7843bb1b6d3d"
+      "assetHash": "a1ba98d716dd22dfbee9"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny4-default-high-5f7eb2da7843bb1b6d3d.png"
+    "src": "/assets/previews/shop-emote-bunny4-default-high-a1ba98d716dd22dfbee9.png"
   },
   {
     "key": {
@@ -8058,10 +8058,10 @@ export const generatedPreviews = [
       "id": "emote-bunny5",
       "skin": "default",
       "quality": "high",
-      "assetHash": "04bfabe56993afbf5e64"
+      "assetHash": "e5e5b47b701dc8ecfc79"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny5-default-high-04bfabe56993afbf5e64.png"
+    "src": "/assets/previews/shop-emote-bunny5-default-high-e5e5b47b701dc8ecfc79.png"
   },
   {
     "key": {
@@ -8069,10 +8069,10 @@ export const generatedPreviews = [
       "id": "emote-bunny6",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c0f5db7e575662db2293"
+      "assetHash": "b825a99398b5ca60419b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny6-default-high-c0f5db7e575662db2293.png"
+    "src": "/assets/previews/shop-emote-bunny6-default-high-b825a99398b5ca60419b.png"
   },
   {
     "key": {
@@ -8080,10 +8080,10 @@ export const generatedPreviews = [
       "id": "emote-bunny7",
       "skin": "default",
       "quality": "high",
-      "assetHash": "07e8d2d2b375105a9636"
+      "assetHash": "031f279b2210386553bc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny7-default-high-07e8d2d2b375105a9636.png"
+    "src": "/assets/previews/shop-emote-bunny7-default-high-031f279b2210386553bc.png"
   },
   {
     "key": {
@@ -8091,10 +8091,10 @@ export const generatedPreviews = [
       "id": "emote-bunny8",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e1a5dd144dffa94b3176"
+      "assetHash": "709a96883c1bea353fee"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny8-default-high-e1a5dd144dffa94b3176.png"
+    "src": "/assets/previews/shop-emote-bunny8-default-high-709a96883c1bea353fee.png"
   },
   {
     "key": {
@@ -8102,10 +8102,10 @@ export const generatedPreviews = [
       "id": "emote-bunny9",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8fe1f6688aa193138682"
+      "assetHash": "e6bd7a71b5aa55f0d0dd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-bunny9-default-high-8fe1f6688aa193138682.png"
+    "src": "/assets/previews/shop-emote-bunny9-default-high-e6bd7a71b5aa55f0d0dd.png"
   },
   {
     "key": {
@@ -8113,10 +8113,10 @@ export const generatedPreviews = [
       "id": "emote-cash",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c69f3a1ad010476ae3d6"
+      "assetHash": "3c6b72661b3948b979c0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-cash-default-high-c69f3a1ad010476ae3d6.png"
+    "src": "/assets/previews/shop-emote-cash-default-high-3c6b72661b3948b979c0.png"
   },
   {
     "key": {
@@ -8124,10 +8124,10 @@ export const generatedPreviews = [
       "id": "emote-circle",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f17e633d8f8c6deaea94"
+      "assetHash": "f269b610643382db2d3a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-circle-default-high-f17e633d8f8c6deaea94.png"
+    "src": "/assets/previews/shop-emote-circle-default-high-f269b610643382db2d3a.png"
   },
   {
     "key": {
@@ -8135,10 +8135,10 @@ export const generatedPreviews = [
       "id": "emote-cloud",
       "skin": "default",
       "quality": "high",
-      "assetHash": "eb8a163d3991f8911af0"
+      "assetHash": "45dc33772c974dd67eea"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-cloud-default-high-eb8a163d3991f8911af0.png"
+    "src": "/assets/previews/shop-emote-cloud-default-high-45dc33772c974dd67eea.png"
   },
   {
     "key": {
@@ -8146,10 +8146,10 @@ export const generatedPreviews = [
       "id": "emote-cross",
       "skin": "default",
       "quality": "high",
-      "assetHash": "facc49c17bbd4a9a54de"
+      "assetHash": "c0cf65462da9e3dcc6e4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-cross-default-high-facc49c17bbd4a9a54de.png"
+    "src": "/assets/previews/shop-emote-cross-default-high-c0cf65462da9e3dcc6e4.png"
   },
   {
     "key": {
@@ -8157,10 +8157,10 @@ export const generatedPreviews = [
       "id": "emote-dots",
       "skin": "default",
       "quality": "high",
-      "assetHash": "651e86d0b4098df93a79"
+      "assetHash": "7b7ee7680ee8801ebdd4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-dots-default-high-651e86d0b4098df93a79.png"
+    "src": "/assets/previews/shop-emote-dots-default-high-7b7ee7680ee8801ebdd4.png"
   },
   {
     "key": {
@@ -8168,10 +8168,10 @@ export const generatedPreviews = [
       "id": "emote-drop",
       "skin": "default",
       "quality": "high",
-      "assetHash": "fbeeaca02902b00fa0e7"
+      "assetHash": "6d8bb2f65c923809091e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-drop-default-high-fbeeaca02902b00fa0e7.png"
+    "src": "/assets/previews/shop-emote-drop-default-high-6d8bb2f65c923809091e.png"
   },
   {
     "key": {
@@ -8179,10 +8179,10 @@ export const generatedPreviews = [
       "id": "emote-exclamation",
       "skin": "default",
       "quality": "high",
-      "assetHash": "12b9692a201b25ad6e3b"
+      "assetHash": "eec81e3d910ca7cb2bc7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-exclamation-default-high-12b9692a201b25ad6e3b.png"
+    "src": "/assets/previews/shop-emote-exclamation-default-high-eec81e3d910ca7cb2bc7.png"
   },
   {
     "key": {
@@ -8190,10 +8190,10 @@ export const generatedPreviews = [
       "id": "emote-exclamations",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9a0f2a7072e9da3e163d"
+      "assetHash": "fa8639910204746c936a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-exclamations-default-high-9a0f2a7072e9da3e163d.png"
+    "src": "/assets/previews/shop-emote-exclamations-default-high-fa8639910204746c936a.png"
   },
   {
     "key": {
@@ -8201,10 +8201,10 @@ export const generatedPreviews = [
       "id": "emote-faceAngry",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ff49573b22e9350bbafd"
+      "assetHash": "7eae4bcec672218de999"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-faceAngry-default-high-ff49573b22e9350bbafd.png"
+    "src": "/assets/previews/shop-emote-faceAngry-default-high-7eae4bcec672218de999.png"
   },
   {
     "key": {
@@ -8212,10 +8212,10 @@ export const generatedPreviews = [
       "id": "emote-faceHappy",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5e6507344f873a4e4fd1"
+      "assetHash": "56f75ddcab69e5a2577b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-faceHappy-default-high-5e6507344f873a4e4fd1.png"
+    "src": "/assets/previews/shop-emote-faceHappy-default-high-56f75ddcab69e5a2577b.png"
   },
   {
     "key": {
@@ -8223,10 +8223,10 @@ export const generatedPreviews = [
       "id": "emote-faceSad",
       "skin": "default",
       "quality": "high",
-      "assetHash": "bde5033d52709a6612ef"
+      "assetHash": "8fb6f73f412950379af4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-faceSad-default-high-bde5033d52709a6612ef.png"
+    "src": "/assets/previews/shop-emote-faceSad-default-high-8fb6f73f412950379af4.png"
   },
   {
     "key": {
@@ -8234,10 +8234,10 @@ export const generatedPreviews = [
       "id": "emote-fox1",
       "skin": "default",
       "quality": "high",
-      "assetHash": "4918b5535f4a6158d60b"
+      "assetHash": "434e7af4a670afbc0448"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox1-default-high-4918b5535f4a6158d60b.png"
+    "src": "/assets/previews/shop-emote-fox1-default-high-434e7af4a670afbc0448.png"
   },
   {
     "key": {
@@ -8245,10 +8245,10 @@ export const generatedPreviews = [
       "id": "emote-fox10",
       "skin": "default",
       "quality": "high",
-      "assetHash": "38204e900ce10c9b092f"
+      "assetHash": "a592d58035971599498a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox10-default-high-38204e900ce10c9b092f.png"
+    "src": "/assets/previews/shop-emote-fox10-default-high-a592d58035971599498a.png"
   },
   {
     "key": {
@@ -8256,10 +8256,10 @@ export const generatedPreviews = [
       "id": "emote-fox11",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0759ede36b841131c825"
+      "assetHash": "cb525e413e1a73083c7a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox11-default-high-0759ede36b841131c825.png"
+    "src": "/assets/previews/shop-emote-fox11-default-high-cb525e413e1a73083c7a.png"
   },
   {
     "key": {
@@ -8267,10 +8267,10 @@ export const generatedPreviews = [
       "id": "emote-fox12",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e8c4bee28c4f37f20634"
+      "assetHash": "92cb562e7073a0d35420"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox12-default-high-e8c4bee28c4f37f20634.png"
+    "src": "/assets/previews/shop-emote-fox12-default-high-92cb562e7073a0d35420.png"
   },
   {
     "key": {
@@ -8278,10 +8278,10 @@ export const generatedPreviews = [
       "id": "emote-fox13",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0eb0a6b0717650036ee4"
+      "assetHash": "54a403f1adfcf280fc44"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox13-default-high-0eb0a6b0717650036ee4.png"
+    "src": "/assets/previews/shop-emote-fox13-default-high-54a403f1adfcf280fc44.png"
   },
   {
     "key": {
@@ -8289,10 +8289,10 @@ export const generatedPreviews = [
       "id": "emote-fox14",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0be6badb446f6393dfda"
+      "assetHash": "7a7f13ba1c8f61886b9e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox14-default-high-0be6badb446f6393dfda.png"
+    "src": "/assets/previews/shop-emote-fox14-default-high-7a7f13ba1c8f61886b9e.png"
   },
   {
     "key": {
@@ -8300,10 +8300,10 @@ export const generatedPreviews = [
       "id": "emote-fox15",
       "skin": "default",
       "quality": "high",
-      "assetHash": "51f081ef2b0a0037a03d"
+      "assetHash": "f5bd96435b8db4633912"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox15-default-high-51f081ef2b0a0037a03d.png"
+    "src": "/assets/previews/shop-emote-fox15-default-high-f5bd96435b8db4633912.png"
   },
   {
     "key": {
@@ -8311,10 +8311,10 @@ export const generatedPreviews = [
       "id": "emote-fox16",
       "skin": "default",
       "quality": "high",
-      "assetHash": "05d1c79ef3fa0e221796"
+      "assetHash": "740c95334529aa53bdcc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox16-default-high-05d1c79ef3fa0e221796.png"
+    "src": "/assets/previews/shop-emote-fox16-default-high-740c95334529aa53bdcc.png"
   },
   {
     "key": {
@@ -8322,10 +8322,10 @@ export const generatedPreviews = [
       "id": "emote-fox17",
       "skin": "default",
       "quality": "high",
-      "assetHash": "6e241637bcf4b15ab4eb"
+      "assetHash": "a1328d28f6142ca0b394"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox17-default-high-6e241637bcf4b15ab4eb.png"
+    "src": "/assets/previews/shop-emote-fox17-default-high-a1328d28f6142ca0b394.png"
   },
   {
     "key": {
@@ -8333,10 +8333,10 @@ export const generatedPreviews = [
       "id": "emote-fox18",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d7715b12716561aea14f"
+      "assetHash": "40e52aed68be73a52033"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox18-default-high-d7715b12716561aea14f.png"
+    "src": "/assets/previews/shop-emote-fox18-default-high-40e52aed68be73a52033.png"
   },
   {
     "key": {
@@ -8344,10 +8344,10 @@ export const generatedPreviews = [
       "id": "emote-fox19",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5689a1f0063c51411c2d"
+      "assetHash": "7df0c9e74a083165054a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox19-default-high-5689a1f0063c51411c2d.png"
+    "src": "/assets/previews/shop-emote-fox19-default-high-7df0c9e74a083165054a.png"
   },
   {
     "key": {
@@ -8355,10 +8355,10 @@ export const generatedPreviews = [
       "id": "emote-fox2",
       "skin": "default",
       "quality": "high",
-      "assetHash": "63aa46883dcf38588283"
+      "assetHash": "f156eb5d4513682f7f96"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox2-default-high-63aa46883dcf38588283.png"
+    "src": "/assets/previews/shop-emote-fox2-default-high-f156eb5d4513682f7f96.png"
   },
   {
     "key": {
@@ -8366,10 +8366,10 @@ export const generatedPreviews = [
       "id": "emote-fox3",
       "skin": "default",
       "quality": "high",
-      "assetHash": "fd3cd932911d572805e1"
+      "assetHash": "442706af0cb886c8c2b5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox3-default-high-fd3cd932911d572805e1.png"
+    "src": "/assets/previews/shop-emote-fox3-default-high-442706af0cb886c8c2b5.png"
   },
   {
     "key": {
@@ -8377,10 +8377,10 @@ export const generatedPreviews = [
       "id": "emote-fox4",
       "skin": "default",
       "quality": "high",
-      "assetHash": "26fefa83579515c9a71a"
+      "assetHash": "3466b9fd94fd09e67fde"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox4-default-high-26fefa83579515c9a71a.png"
+    "src": "/assets/previews/shop-emote-fox4-default-high-3466b9fd94fd09e67fde.png"
   },
   {
     "key": {
@@ -8388,10 +8388,10 @@ export const generatedPreviews = [
       "id": "emote-fox5",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b5f593ce4c885b00445e"
+      "assetHash": "f5c870ee9b1ea2f919fe"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox5-default-high-b5f593ce4c885b00445e.png"
+    "src": "/assets/previews/shop-emote-fox5-default-high-f5c870ee9b1ea2f919fe.png"
   },
   {
     "key": {
@@ -8399,10 +8399,10 @@ export const generatedPreviews = [
       "id": "emote-fox6",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e122f499ff329c0aba50"
+      "assetHash": "4d6624accf0375a036d8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox6-default-high-e122f499ff329c0aba50.png"
+    "src": "/assets/previews/shop-emote-fox6-default-high-4d6624accf0375a036d8.png"
   },
   {
     "key": {
@@ -8410,10 +8410,10 @@ export const generatedPreviews = [
       "id": "emote-fox7",
       "skin": "default",
       "quality": "high",
-      "assetHash": "3a518b1338b89c1f4fa2"
+      "assetHash": "2c32bb717b34910f4d62"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox7-default-high-3a518b1338b89c1f4fa2.png"
+    "src": "/assets/previews/shop-emote-fox7-default-high-2c32bb717b34910f4d62.png"
   },
   {
     "key": {
@@ -8421,10 +8421,10 @@ export const generatedPreviews = [
       "id": "emote-fox8",
       "skin": "default",
       "quality": "high",
-      "assetHash": "333558ff0e1d94019b8d"
+      "assetHash": "47d320aa668015663b01"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox8-default-high-333558ff0e1d94019b8d.png"
+    "src": "/assets/previews/shop-emote-fox8-default-high-47d320aa668015663b01.png"
   },
   {
     "key": {
@@ -8432,10 +8432,10 @@ export const generatedPreviews = [
       "id": "emote-fox9",
       "skin": "default",
       "quality": "high",
-      "assetHash": "6f968185af074458fc56"
+      "assetHash": "bdc78e1f420ef2a843d7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-fox9-default-high-6f968185af074458fc56.png"
+    "src": "/assets/previews/shop-emote-fox9-default-high-bdc78e1f420ef2a843d7.png"
   },
   {
     "key": {
@@ -8443,10 +8443,10 @@ export const generatedPreviews = [
       "id": "emote-heart",
       "skin": "default",
       "quality": "high",
-      "assetHash": "972780fa5c343d5f7b6d"
+      "assetHash": "062642b447352257ac63"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-heart-default-high-972780fa5c343d5f7b6d.png"
+    "src": "/assets/previews/shop-emote-heart-default-high-062642b447352257ac63.png"
   },
   {
     "key": {
@@ -8454,10 +8454,10 @@ export const generatedPreviews = [
       "id": "emote-heartBroken",
       "skin": "default",
       "quality": "high",
-      "assetHash": "2360fc9beb8af290b4f2"
+      "assetHash": "81f942e973dd764713fb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-heartBroken-default-high-2360fc9beb8af290b4f2.png"
+    "src": "/assets/previews/shop-emote-heartBroken-default-high-81f942e973dd764713fb.png"
   },
   {
     "key": {
@@ -8465,10 +8465,10 @@ export const generatedPreviews = [
       "id": "emote-hearts",
       "skin": "default",
       "quality": "high",
-      "assetHash": "db768e297ce546993bf5"
+      "assetHash": "8efbe2f50ade55a02bd4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-hearts-default-high-db768e297ce546993bf5.png"
+    "src": "/assets/previews/shop-emote-hearts-default-high-8efbe2f50ade55a02bd4.png"
   },
   {
     "key": {
@@ -8476,10 +8476,10 @@ export const generatedPreviews = [
       "id": "emote-idea",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5a83271fb4f0bacc95b8"
+      "assetHash": "dc63b82933f7aeca712d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-idea-default-high-5a83271fb4f0bacc95b8.png"
+    "src": "/assets/previews/shop-emote-idea-default-high-dc63b82933f7aeca712d.png"
   },
   {
     "key": {
@@ -8487,10 +8487,10 @@ export const generatedPreviews = [
       "id": "emote-laugh",
       "skin": "default",
       "quality": "high",
-      "assetHash": "4e649f1853f2f1b0c545"
+      "assetHash": "f5239b5bfec1d31dc553"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-laugh-default-high-4e649f1853f2f1b0c545.png"
+    "src": "/assets/previews/shop-emote-laugh-default-high-f5239b5bfec1d31dc553.png"
   },
   {
     "key": {
@@ -8498,10 +8498,10 @@ export const generatedPreviews = [
       "id": "emote-music",
       "skin": "default",
       "quality": "high",
-      "assetHash": "3ab53c6cb16581b24ed6"
+      "assetHash": "e3eef47e686c9b5deedd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-music-default-high-3ab53c6cb16581b24ed6.png"
+    "src": "/assets/previews/shop-emote-music-default-high-e3eef47e686c9b5deedd.png"
   },
   {
     "key": {
@@ -8509,10 +8509,10 @@ export const generatedPreviews = [
       "id": "emote-question",
       "skin": "default",
       "quality": "high",
-      "assetHash": "24fd9ab109e6182e4b70"
+      "assetHash": "39cf1757cc4d8a5b43af"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-question-default-high-24fd9ab109e6182e4b70.png"
+    "src": "/assets/previews/shop-emote-question-default-high-39cf1757cc4d8a5b43af.png"
   },
   {
     "key": {
@@ -8520,10 +8520,10 @@ export const generatedPreviews = [
       "id": "emote-sleep",
       "skin": "default",
       "quality": "high",
-      "assetHash": "028dbd78bf937544b4fd"
+      "assetHash": "e99b4f0704fcdd52a05c"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-sleep-default-high-028dbd78bf937544b4fd.png"
+    "src": "/assets/previews/shop-emote-sleep-default-high-e99b4f0704fcdd52a05c.png"
   },
   {
     "key": {
@@ -8531,10 +8531,10 @@ export const generatedPreviews = [
       "id": "emote-star",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e934653420cd9f8d0c07"
+      "assetHash": "ac03ed2adcae10e253a0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-star-default-high-e934653420cd9f8d0c07.png"
+    "src": "/assets/previews/shop-emote-star-default-high-ac03ed2adcae10e253a0.png"
   },
   {
     "key": {
@@ -8542,10 +8542,10 @@ export const generatedPreviews = [
       "id": "emote-stars",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d57e5860f36128e6d9c8"
+      "assetHash": "ff4c115a2de4bd0e9e66"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-stars-default-high-d57e5860f36128e6d9c8.png"
+    "src": "/assets/previews/shop-emote-stars-default-high-ff4c115a2de4bd0e9e66.png"
   },
   {
     "key": {
@@ -8553,10 +8553,10 @@ export const generatedPreviews = [
       "id": "emote-swirl",
       "skin": "default",
       "quality": "high",
-      "assetHash": "94383123b943c27f5cd1"
+      "assetHash": "cc07cf386d2cf27ebd9d"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-swirl-default-high-94383123b943c27f5cd1.png"
+    "src": "/assets/previews/shop-emote-swirl-default-high-cc07cf386d2cf27ebd9d.png"
   },
   {
     "key": {
@@ -8564,10 +8564,10 @@ export const generatedPreviews = [
       "id": "emote-viral1",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ff402e960ac27046c641"
+      "assetHash": "438e8686bdd00e0812e0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-viral1-default-high-ff402e960ac27046c641.png"
+    "src": "/assets/previews/shop-emote-viral1-default-high-438e8686bdd00e0812e0.png"
   },
   {
     "key": {
@@ -8575,10 +8575,10 @@ export const generatedPreviews = [
       "id": "emote-viral2",
       "skin": "default",
       "quality": "high",
-      "assetHash": "2491c3769f1495823eea"
+      "assetHash": "ce2710f9c9d9fdd39d02"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-viral2-default-high-2491c3769f1495823eea.png"
+    "src": "/assets/previews/shop-emote-viral2-default-high-ce2710f9c9d9fdd39d02.png"
   },
   {
     "key": {
@@ -8586,10 +8586,10 @@ export const generatedPreviews = [
       "id": "emote-viral3",
       "skin": "default",
       "quality": "high",
-      "assetHash": "4240a164334e7600e1de"
+      "assetHash": "775e80e34808e4a04d66"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-viral3-default-high-4240a164334e7600e1de.png"
+    "src": "/assets/previews/shop-emote-viral3-default-high-775e80e34808e4a04d66.png"
   },
   {
     "key": {
@@ -8597,10 +8597,10 @@ export const generatedPreviews = [
       "id": "emote-viral4",
       "skin": "default",
       "quality": "high",
-      "assetHash": "a8c495bb2df0c230e2a7"
+      "assetHash": "e5477383a6d78dd6a725"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-emote-viral4-default-high-a8c495bb2df0c230e2a7.png"
+    "src": "/assets/previews/shop-emote-viral4-default-high-e5477383a6d78dd6a725.png"
   },
   {
     "key": {
@@ -8608,10 +8608,10 @@ export const generatedPreviews = [
       "id": "frame-bronze",
       "skin": "default",
       "quality": "high",
-      "assetHash": "08f225c33aa2d6ff0bda"
+      "assetHash": "8d6d5883b8239231cc16"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-bronze-default-high-08f225c33aa2d6ff0bda.png"
+    "src": "/assets/previews/shop-frame-bronze-default-high-8d6d5883b8239231cc16.png"
   },
   {
     "key": {
@@ -8619,10 +8619,10 @@ export const generatedPreviews = [
       "id": "frame-celestial",
       "skin": "default",
       "quality": "high",
-      "assetHash": "63535a7146df00dcab25"
+      "assetHash": "bc068f746cc52a862a13"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-celestial-default-high-63535a7146df00dcab25.png"
+    "src": "/assets/previews/shop-frame-celestial-default-high-bc068f746cc52a862a13.png"
   },
   {
     "key": {
@@ -8630,10 +8630,10 @@ export const generatedPreviews = [
       "id": "frame-challenger",
       "skin": "default",
       "quality": "high",
-      "assetHash": "f5597e12185bb68384de"
+      "assetHash": "51ec7bd3bdedc16894fd"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-challenger-default-high-f5597e12185bb68384de.png"
+    "src": "/assets/previews/shop-frame-challenger-default-high-51ec7bd3bdedc16894fd.png"
   },
   {
     "key": {
@@ -8641,10 +8641,10 @@ export const generatedPreviews = [
       "id": "frame-cybergrid",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b60374a34127a21b290d"
+      "assetHash": "6861a2d33ffe46aa2036"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-cybergrid-default-high-b60374a34127a21b290d.png"
+    "src": "/assets/previews/shop-frame-cybergrid-default-high-6861a2d33ffe46aa2036.png"
   },
   {
     "key": {
@@ -8652,10 +8652,10 @@ export const generatedPreviews = [
       "id": "frame-diamond",
       "skin": "default",
       "quality": "high",
-      "assetHash": "54490d302d295d346b7b"
+      "assetHash": "030fb73bb3b1ea369e9e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-diamond-default-high-54490d302d295d346b7b.png"
+    "src": "/assets/previews/shop-frame-diamond-default-high-030fb73bb3b1ea369e9e.png"
   },
   {
     "key": {
@@ -8663,10 +8663,10 @@ export const generatedPreviews = [
       "id": "frame-dragon",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0bc0ffb56ed48faff5ac"
+      "assetHash": "1c7e773357a91820ae55"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-dragon-default-high-0bc0ffb56ed48faff5ac.png"
+    "src": "/assets/previews/shop-frame-dragon-default-high-1c7e773357a91820ae55.png"
   },
   {
     "key": {
@@ -8674,10 +8674,10 @@ export const generatedPreviews = [
       "id": "frame-fire",
       "skin": "default",
       "quality": "high",
-      "assetHash": "940d2d27b93e95b7b59c"
+      "assetHash": "712cd82542e086f37841"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-fire-default-high-940d2d27b93e95b7b59c.png"
+    "src": "/assets/previews/shop-frame-fire-default-high-712cd82542e086f37841.png"
   },
   {
     "key": {
@@ -8685,10 +8685,10 @@ export const generatedPreviews = [
       "id": "frame-galaxy",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ccbe68c91c4243926550"
+      "assetHash": "faf23dae4f376ed1c4f8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-galaxy-default-high-ccbe68c91c4243926550.png"
+    "src": "/assets/previews/shop-frame-galaxy-default-high-faf23dae4f376ed1c4f8.png"
   },
   {
     "key": {
@@ -8696,10 +8696,10 @@ export const generatedPreviews = [
       "id": "frame-gold",
       "skin": "default",
       "quality": "high",
-      "assetHash": "671d6f1f45cf4868a1af"
+      "assetHash": "7aa1cd711f8140a5b52f"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-gold-default-high-671d6f1f45cf4868a1af.png"
+    "src": "/assets/previews/shop-frame-gold-default-high-7aa1cd711f8140a5b52f.png"
   },
   {
     "key": {
@@ -8707,10 +8707,10 @@ export const generatedPreviews = [
       "id": "frame-ice",
       "skin": "default",
       "quality": "high",
-      "assetHash": "1b79b22d6b595e6c1c90"
+      "assetHash": "449125a44bede9cbcac8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-ice-default-high-1b79b22d6b595e6c1c90.png"
+    "src": "/assets/previews/shop-frame-ice-default-high-449125a44bede9cbcac8.png"
   },
   {
     "key": {
@@ -8718,10 +8718,10 @@ export const generatedPreviews = [
       "id": "frame-neon",
       "skin": "default",
       "quality": "high",
-      "assetHash": "173183813ee48192b818"
+      "assetHash": "9fba83c8aa7f479fd1d6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-neon-default-high-173183813ee48192b818.png"
+    "src": "/assets/previews/shop-frame-neon-default-high-9fba83c8aa7f479fd1d6.png"
   },
   {
     "key": {
@@ -8729,10 +8729,10 @@ export const generatedPreviews = [
       "id": "frame-obsidian",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c0d826c154d4a266a938"
+      "assetHash": "623e1289fc838e305b08"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-obsidian-default-high-c0d826c154d4a266a938.png"
+    "src": "/assets/previews/shop-frame-obsidian-default-high-623e1289fc838e305b08.png"
   },
   {
     "key": {
@@ -8740,10 +8740,10 @@ export const generatedPreviews = [
       "id": "frame-rainbow",
       "skin": "default",
       "quality": "high",
-      "assetHash": "792c83fb5b14a8439044"
+      "assetHash": "74ff43e0d532221cf035"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-rainbow-default-high-792c83fb5b14a8439044.png"
+    "src": "/assets/previews/shop-frame-rainbow-default-high-74ff43e0d532221cf035.png"
   },
   {
     "key": {
@@ -8751,10 +8751,10 @@ export const generatedPreviews = [
       "id": "frame-sakura",
       "skin": "default",
       "quality": "high",
-      "assetHash": "e6e0da85573af6602db5"
+      "assetHash": "75fe12fd5b366e4f34b3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-sakura-default-high-e6e0da85573af6602db5.png"
+    "src": "/assets/previews/shop-frame-sakura-default-high-75fe12fd5b366e4f34b3.png"
   },
   {
     "key": {
@@ -8762,10 +8762,10 @@ export const generatedPreviews = [
       "id": "frame-silver",
       "skin": "default",
       "quality": "high",
-      "assetHash": "73144537941279738ef7"
+      "assetHash": "4a7fbdce54d26135dfb2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-silver-default-high-73144537941279738ef7.png"
+    "src": "/assets/previews/shop-frame-silver-default-high-4a7fbdce54d26135dfb2.png"
   },
   {
     "key": {
@@ -8773,10 +8773,10 @@ export const generatedPreviews = [
       "id": "frame-solflare",
       "skin": "default",
       "quality": "high",
-      "assetHash": "7d4e601c0b8e26814838"
+      "assetHash": "eda947c42a5a7869f679"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-solflare-default-high-7d4e601c0b8e26814838.png"
+    "src": "/assets/previews/shop-frame-solflare-default-high-eda947c42a5a7869f679.png"
   },
   {
     "key": {
@@ -8784,10 +8784,10 @@ export const generatedPreviews = [
       "id": "frame-taskmaster",
       "skin": "default",
       "quality": "high",
-      "assetHash": "94d4dc0b74b49a8eee2b"
+      "assetHash": "06bf8bfb8e52c0e3c5b7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-taskmaster-default-high-94d4dc0b74b49a8eee2b.png"
+    "src": "/assets/previews/shop-frame-taskmaster-default-high-06bf8bfb8e52c0e3c5b7.png"
   },
   {
     "key": {
@@ -8795,10 +8795,10 @@ export const generatedPreviews = [
       "id": "frame-thunder",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c3afc2c88c8136a777de"
+      "assetHash": "84464115092b3d48490b"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-frame-thunder-default-high-c3afc2c88c8136a777de.png"
+    "src": "/assets/previews/shop-frame-thunder-default-high-84464115092b3d48490b.png"
   },
   {
     "key": {
@@ -8806,10 +8806,10 @@ export const generatedPreviews = [
       "id": "fx-aura",
       "skin": "default",
       "quality": "high",
-      "assetHash": "bf1cad194b9b79747cff"
+      "assetHash": "38fbbedf95d0fda92ef6"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-aura-default-high-bf1cad194b9b79747cff.png"
+    "src": "/assets/previews/shop-fx-aura-default-high-38fbbedf95d0fda92ef6.png"
   },
   {
     "key": {
@@ -8817,10 +8817,10 @@ export const generatedPreviews = [
       "id": "fx-aurora_halo",
       "skin": "default",
       "quality": "high",
-      "assetHash": "4be7230748a8dbe59515"
+      "assetHash": "c0ba9c477fd023e687b0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-aurora_halo-default-high-4be7230748a8dbe59515.png"
+    "src": "/assets/previews/shop-fx-aurora_halo-default-high-c0ba9c477fd023e687b0.png"
   },
   {
     "key": {
@@ -8828,10 +8828,10 @@ export const generatedPreviews = [
       "id": "fx-aurora_steps",
       "skin": "default",
       "quality": "high",
-      "assetHash": "52ae72b077af455b8a09"
+      "assetHash": "fecdea1791bd6a2f76a1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-aurora_steps-default-high-52ae72b077af455b8a09.png"
+    "src": "/assets/previews/shop-fx-aurora_steps-default-high-fecdea1791bd6a2f76a1.png"
   },
   {
     "key": {
@@ -8839,10 +8839,10 @@ export const generatedPreviews = [
       "id": "fx-blood_moon",
       "skin": "default",
       "quality": "high",
-      "assetHash": "2135438a7b404c0b4e55"
+      "assetHash": "35c5a41f491968210321"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-blood_moon-default-high-2135438a7b404c0b4e55.png"
+    "src": "/assets/previews/shop-fx-blood_moon-default-high-35c5a41f491968210321.png"
   },
   {
     "key": {
@@ -8850,10 +8850,10 @@ export const generatedPreviews = [
       "id": "fx-bubbles",
       "skin": "default",
       "quality": "high",
-      "assetHash": "9db8a5667a49bfa9f704"
+      "assetHash": "f7ac1ca6e4b071661a7a"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-bubbles-default-high-9db8a5667a49bfa9f704.png"
+    "src": "/assets/previews/shop-fx-bubbles-default-high-f7ac1ca6e4b071661a7a.png"
   },
   {
     "key": {
@@ -8861,10 +8861,10 @@ export const generatedPreviews = [
       "id": "fx-cyber_halo",
       "skin": "default",
       "quality": "high",
-      "assetHash": "0c7a9cd4a8258a6f0e2a"
+      "assetHash": "6560995c13e0a9de5281"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-cyber_halo-default-high-0c7a9cd4a8258a6f0e2a.png"
+    "src": "/assets/previews/shop-fx-cyber_halo-default-high-6560995c13e0a9de5281.png"
   },
   {
     "key": {
@@ -8872,10 +8872,10 @@ export const generatedPreviews = [
       "id": "fx-cyber_matrix",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b2d06dcd4e238985e04e"
+      "assetHash": "6550f70d06a115fc0183"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-cyber_matrix-default-high-b2d06dcd4e238985e04e.png"
+    "src": "/assets/previews/shop-fx-cyber_matrix-default-high-6550f70d06a115fc0183.png"
   },
   {
     "key": {
@@ -8883,10 +8883,10 @@ export const generatedPreviews = [
       "id": "fx-flames",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8f503971593f960be8df"
+      "assetHash": "170300057f7523b1dc3e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-flames-default-high-8f503971593f960be8df.png"
+    "src": "/assets/previews/shop-fx-flames-default-high-170300057f7523b1dc3e.png"
   },
   {
     "key": {
@@ -8894,10 +8894,10 @@ export const generatedPreviews = [
       "id": "fx-frost_crown",
       "skin": "default",
       "quality": "high",
-      "assetHash": "46c815152dbd5ebc6ecd"
+      "assetHash": "8ff7388c30cb33e34153"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-frost_crown-default-high-46c815152dbd5ebc6ecd.png"
+    "src": "/assets/previews/shop-fx-frost_crown-default-high-8ff7388c30cb33e34153.png"
   },
   {
     "key": {
@@ -8905,10 +8905,10 @@ export const generatedPreviews = [
       "id": "fx-frost_nova",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ead0ea38e4d0757209b3"
+      "assetHash": "9329ada8a3e6067c3509"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-frost_nova-default-high-ead0ea38e4d0757209b3.png"
+    "src": "/assets/previews/shop-fx-frost_nova-default-high-9329ada8a3e6067c3509.png"
   },
   {
     "key": {
@@ -8916,10 +8916,10 @@ export const generatedPreviews = [
       "id": "fx-galaxy_nebula",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c180605c4a00acc22cf2"
+      "assetHash": "a54a652dac0982ab0855"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-galaxy_nebula-default-high-c180605c4a00acc22cf2.png"
+    "src": "/assets/previews/shop-fx-galaxy_nebula-default-high-a54a652dac0982ab0855.png"
   },
   {
     "key": {
@@ -8927,10 +8927,10 @@ export const generatedPreviews = [
       "id": "fx-galaxy_trail",
       "skin": "default",
       "quality": "high",
-      "assetHash": "5603072ace0b44f4508c"
+      "assetHash": "bf6e2807aaa2b0aeab19"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-galaxy_trail-default-high-5603072ace0b44f4508c.png"
+    "src": "/assets/previews/shop-fx-galaxy_trail-default-high-bf6e2807aaa2b0aeab19.png"
   },
   {
     "key": {
@@ -8938,10 +8938,10 @@ export const generatedPreviews = [
       "id": "fx-gold_glory",
       "skin": "default",
       "quality": "high",
-      "assetHash": "977d3fc7840df4a91bd8"
+      "assetHash": "b7526a6ffbbb9980c2f2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-gold_glory-default-high-977d3fc7840df4a91bd8.png"
+    "src": "/assets/previews/shop-fx-gold_glory-default-high-b7526a6ffbbb9980c2f2.png"
   },
   {
     "key": {
@@ -8949,10 +8949,10 @@ export const generatedPreviews = [
       "id": "fx-gold_steps",
       "skin": "default",
       "quality": "high",
-      "assetHash": "af20e1ee108789370337"
+      "assetHash": "5cdd17c6d0fa42713d21"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-gold_steps-default-high-af20e1ee108789370337.png"
+    "src": "/assets/previews/shop-fx-gold_steps-default-high-5cdd17c6d0fa42713d21.png"
   },
   {
     "key": {
@@ -8960,10 +8960,10 @@ export const generatedPreviews = [
       "id": "fx-hearts",
       "skin": "default",
       "quality": "high",
-      "assetHash": "52c0f199ba5a24632aab"
+      "assetHash": "961039ccd1122becfdcc"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-hearts-default-high-52c0f199ba5a24632aab.png"
+    "src": "/assets/previews/shop-fx-hearts-default-high-961039ccd1122becfdcc.png"
   },
   {
     "key": {
@@ -8971,10 +8971,10 @@ export const generatedPreviews = [
       "id": "fx-ice_shards",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8c17851cb1ba5fdb0d93"
+      "assetHash": "c212ae65afe6bcb513b7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-ice_shards-default-high-8c17851cb1ba5fdb0d93.png"
+    "src": "/assets/previews/shop-fx-ice_shards-default-high-c212ae65afe6bcb513b7.png"
   },
   {
     "key": {
@@ -8982,10 +8982,10 @@ export const generatedPreviews = [
       "id": "fx-leaves",
       "skin": "default",
       "quality": "high",
-      "assetHash": "90379056269ce4de8e85"
+      "assetHash": "d98fe64ebe21c1d388a5"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-leaves-default-high-90379056269ce4de8e85.png"
+    "src": "/assets/previews/shop-fx-leaves-default-high-d98fe64ebe21c1d388a5.png"
   },
   {
     "key": {
@@ -8993,10 +8993,10 @@ export const generatedPreviews = [
       "id": "fx-lightning",
       "skin": "default",
       "quality": "high",
-      "assetHash": "ff1857f481f92985325f"
+      "assetHash": "1a5a1ccff0dedebcb0a7"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-lightning-default-high-ff1857f481f92985325f.png"
+    "src": "/assets/previews/shop-fx-lightning-default-high-1a5a1ccff0dedebcb0a7.png"
   },
   {
     "key": {
@@ -9004,10 +9004,10 @@ export const generatedPreviews = [
       "id": "fx-magma_steps",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8f852a4e41bf16022bbc"
+      "assetHash": "10e288888047ce29a1c8"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-magma_steps-default-high-8f852a4e41bf16022bbc.png"
+    "src": "/assets/previews/shop-fx-magma_steps-default-high-10e288888047ce29a1c8.png"
   },
   {
     "key": {
@@ -9015,10 +9015,10 @@ export const generatedPreviews = [
       "id": "fx-poison_mist",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c40264875ba68e11459a"
+      "assetHash": "f6a7d94371413dca2bc1"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-poison_mist-default-high-c40264875ba68e11459a.png"
+    "src": "/assets/previews/shop-fx-poison_mist-default-high-f6a7d94371413dca2bc1.png"
   },
   {
     "key": {
@@ -9026,10 +9026,10 @@ export const generatedPreviews = [
       "id": "fx-rainbow",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8661902a3da5f91c1afd"
+      "assetHash": "0b3496463424693f29fa"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-rainbow-default-high-8661902a3da5f91c1afd.png"
+    "src": "/assets/previews/shop-fx-rainbow-default-high-0b3496463424693f29fa.png"
   },
   {
     "key": {
@@ -9037,10 +9037,10 @@ export const generatedPreviews = [
       "id": "fx-sakura_blossom",
       "skin": "default",
       "quality": "high",
-      "assetHash": "a403e65e0befb901a3b0"
+      "assetHash": "7adf94c8934c803d95bb"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-sakura_blossom-default-high-a403e65e0befb901a3b0.png"
+    "src": "/assets/previews/shop-fx-sakura_blossom-default-high-7adf94c8934c803d95bb.png"
   },
   {
     "key": {
@@ -9048,10 +9048,10 @@ export const generatedPreviews = [
       "id": "fx-sakura_crown",
       "skin": "default",
       "quality": "high",
-      "assetHash": "b5199e71c1efcaef8422"
+      "assetHash": "2074856a1cab453c49a4"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-sakura_crown-default-high-b5199e71c1efcaef8422.png"
+    "src": "/assets/previews/shop-fx-sakura_crown-default-high-2074856a1cab453c49a4.png"
   },
   {
     "key": {
@@ -9059,10 +9059,10 @@ export const generatedPreviews = [
       "id": "fx-sakura_petals",
       "skin": "default",
       "quality": "high",
-      "assetHash": "c549398f298f27d6b327"
+      "assetHash": "543eb334336ad39b043e"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-sakura_petals-default-high-c549398f298f27d6b327.png"
+    "src": "/assets/previews/shop-fx-sakura_petals-default-high-543eb334336ad39b043e.png"
   },
   {
     "key": {
@@ -9070,10 +9070,10 @@ export const generatedPreviews = [
       "id": "fx-snow",
       "skin": "default",
       "quality": "high",
-      "assetHash": "30a1ab414bc2387c8ff9"
+      "assetHash": "fdf756211430011216af"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-snow-default-high-30a1ab414bc2387c8ff9.png"
+    "src": "/assets/previews/shop-fx-snow-default-high-fdf756211430011216af.png"
   },
   {
     "key": {
@@ -9081,10 +9081,10 @@ export const generatedPreviews = [
       "id": "fx-solar_flare",
       "skin": "default",
       "quality": "high",
-      "assetHash": "232e2c9be5c4a861248a"
+      "assetHash": "c06f819144ac45625bd3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-solar_flare-default-high-232e2c9be5c4a861248a.png"
+    "src": "/assets/previews/shop-fx-solar_flare-default-high-c06f819144ac45625bd3.png"
   },
   {
     "key": {
@@ -9092,10 +9092,10 @@ export const generatedPreviews = [
       "id": "fx-sparks",
       "skin": "default",
       "quality": "high",
-      "assetHash": "8bbf834ca6881c5508a1"
+      "assetHash": "47c4526e0ac15afa81db"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-sparks-default-high-8bbf834ca6881c5508a1.png"
+    "src": "/assets/previews/shop-fx-sparks-default-high-47c4526e0ac15afa81db.png"
   },
   {
     "key": {
@@ -9103,10 +9103,10 @@ export const generatedPreviews = [
       "id": "fx-stars",
       "skin": "default",
       "quality": "high",
-      "assetHash": "941b1e4939c61853a6eb"
+      "assetHash": "b007579f7b4f2cf45ae3"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-stars-default-high-941b1e4939c61853a6eb.png"
+    "src": "/assets/previews/shop-fx-stars-default-high-b007579f7b4f2cf45ae3.png"
   },
   {
     "key": {
@@ -9114,10 +9114,10 @@ export const generatedPreviews = [
       "id": "fx-void_rift",
       "skin": "default",
       "quality": "high",
-      "assetHash": "d9228c5210c38a5b0493"
+      "assetHash": "e31755f226bc361a3bf0"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-void_rift-default-high-d9228c5210c38a5b0493.png"
+    "src": "/assets/previews/shop-fx-void_rift-default-high-e31755f226bc361a3bf0.png"
   },
   {
     "key": {
@@ -9125,9 +9125,9 @@ export const generatedPreviews = [
       "id": "fx-wisps",
       "skin": "default",
       "quality": "high",
-      "assetHash": "cdd62635451b53da3c23"
+      "assetHash": "6f2dd47a137bd6dda2f2"
     },
     "aspect": "1:1",
-    "src": "/assets/previews/shop-fx-wisps-default-high-cdd62635451b53da3c23.png"
+    "src": "/assets/previews/shop-fx-wisps-default-high-6f2dd47a137bd6dda2f2.png"
   }
 ] as const;

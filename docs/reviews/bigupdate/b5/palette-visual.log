@@ -1,0 +1,8 @@
+Palette visual equivalence incl mirrored/transformed colors: PASS {
+  beforeCalls: 16,
+  afterCalls: 4,
+  maxChannelDelta: 0,
+  channelsOverTolerance: 0,
+  nightMaxChannelDelta: 0,
+  nightChannelsOverTolerance: 0
+}

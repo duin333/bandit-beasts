@@ -1,0 +1,10 @@
+{
+  "beforeCalls": 17,
+  "afterCalls": 11,
+  "maxChannelDelta": 0,
+  "channelsOverTolerance": 0,
+  "proxyInstances": [
+    1,
+    1
+  ]
+}

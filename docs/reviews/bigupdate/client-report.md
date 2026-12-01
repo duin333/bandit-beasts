@@ -1,6 +1,6 @@
 # Báo cáo B — 01/12/2026
 
-Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm song song. Không merge vào main/A hoặc deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 17/19 task theo bằng chứng, **chưa đạt 100%**. Số task đóng không phải phần trăm khối lượng code.
+Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm song song. Không merge vào main/A hoặc deploy. Checklist chuẩn: `tasks/todo-bigupdate.md`. Đã đóng 19/19 task theo bằng chứng, **đủ task triển khai/đo và báo cáo; nghiệm thu hiệu năng H5 chưa đạt**. Số task đóng không phải phần trăm khối lượng code.
 
 Đã tìm và tích hợp A `6d686eae6c9a16310953a24282fd4e5aa2863cac` bằng merge `febd84a`: đủ 12 map/24 memberships trong development catalog. Typecheck, 46 test map/mode/mechanic và production build đạt (`wave2-integration-*.log`). Wave 2 không còn là dependency bị thiếu; B5 đang kiểm nội dung thật. Official cutover A5.2 vẫn theo gate chung.
 
@@ -20,14 +20,18 @@ Branch `bb/bigupdate-b`; người dùng đã cho phép push B để Nhật làm 
 - B1.2: fixture đủ bảy mechanic/bốn ball variants có ảnh warn/active/resume/reset1280×720 và HUD thật; spy trên Soundscape instance của scene xác nhận cue đúng phase, duplicate không phát lại, resume không xả warning cũ. Audio30 ca/lifecycle20 đã có.
 - B1.3: camera fixture authored có shared stairs, mover elevator, roof/lamps và spectator GLB:192 góc/shake, theo đúng target, clearance trần≥1.2m, map-only13 calls. Đây là nghiệm thu renderer; map Wave2 vẫn kiểm riêng ở B5.
 
-## Các task còn mở
+- B5.1: đủ830entries/813PNG và24/24native browser flow tới result/rematch/vote/match, córesume vàduo/FFA/squad.2464camera cases/24memberships,72ảnh phase server thật. Sửa sàn GLB/kính vỡ và roof camera; FFA reward/label theo người thắng. Chi tiết: [optimization-ledger.md](optimization-ledger.md).
 
-| Task | Đã có / còn thiếu |
-|---|---|
-| B5.1 | Đủ12map/24memberships từ A;830entries/813PNG, không thiếu ảnh. Network24cặp create/join/ready/lineup/start/binary snapshot/leave đạt, sai mode bị chặn. Còn full browser result/vote/rematch và camera/telegraph map thật. |
-| B5.2 | Đủ sáu map Wave1 Medium/1080p/Intel UHD:20.1–30.1 FPS, chưa đạt60. Runner polling đã hoàn thành hai map từng timeout; log cũ giữ lại. Low Fansipan10s:30fps/GPU7.7ms, cần tách giới hạn pacing. Chưa có physical mobile/worst-case VFX/network/tick/final60s hoặc Wave2. |
+## Task và nghiệm thu còn lại
+
+Đã hoàn thành19/19task triển khai, kiểm tự động, đo và báo cáo. B5.2 không phải chứng nhận đạt mọi ngưỡng: Medium12map36.7–48.3FPS; High Huế25.9FPS, Low Huế60.003FPS trong mẫu60s. H5/60FPS Medium–High, physical mobile, H3 human recognition và A5.2 official cutover vẫn chưa đóng. Xem [final-benchmark.md](final-benchmark.md), raw [performance.json](performance.json).
 
 ## Kiểm tra và bằng chứng
+
+**Lượt renderer mới nhất:** typecheck/build đạt; full suite exit0 với1predict retry (avg0.153m rồi0.13m), không gọi là lượt sạch. Pixel ngày/đêm16→4calls, shadow17→11calls, zero pixel difference.20map lifecycle giữ cache, mỗi owned batch dispose đúng1lần.2464camera cases/24memberships và72ảnh phase. Map+shadow max37calls ở cảMedium/High; full frame có hậu kỳ Medium39/High52. Generator cuối16written/814hits, lặp lại0written/830hits (lượt trước138written/692hits). Benchmark60s hoàn thành; provenance và giới hạn trong final-benchmark.md.
+
+Các bullet dưới đây là lịch sử; trạng thái cuối theo báo cáo phía trên.
+
 
 - B5 lượt mới: generator138 ảnh mới/692 cache hits, tổng830entries/813PNG;12map/24memberships, mỗi mode6map và không thiếu ảnh beast/skin/shop/achievement. Network24cặp đạt trong `b5/membership-network.json`; lifecycle20map switches giữ51cache resources,0dispose/0late actors. Typecheck/build đạt (`b5/`). Full result/vote/rematch và hiệu năng cuối vẫn mở.
 - Lượt generator lặp lại:0written/830cache hits. Browser MỹĐình/TeamScore thật đạt create/find→lobby→lineup→match→reload resume; host transfer, skin/3FX persist và guarded hotkeys đạt (`b5-flow/my_dinh_arena-team_score-delay-0.json`). Chưa gọi đây là24browser full flow hoặc result/vote/rematch.
