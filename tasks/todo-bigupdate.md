@@ -304,11 +304,13 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→wizard→profile→locker→shop, balance/XP/audio cập nhật đúng. **Nguồn:** UI spec/R11/R12.
 
 - [ ] **B4.2 — Wizard bước mode và map pool.** Bốn mode card, sáu map trong grid 3×2.
+  - **Đã triển khai, chờ nghiệm thu:** `ModeWizard.ts` + `mode-options.ts`, Draft lưu gameMode/teamFormat/mapPool; bốn mode, format hợp lệ, map pool canonical, All/None/Back/Cancel/Create/Find và empty disable. Key mới đủ 5 locale, CSS scope. Map nào A4 chưa cung cấp thì không tạo dữ liệu giả; chưa đánh dấu tiêu chí đủ 6 map/mode hoặc browser viewport đạt.
   - **Đạt:** Play mở trực tiếp mode; format hợp lệ, All/None/Back/Cancel, Find Lobby/Create; pool rỗng disable CTA và lý do, không dropdown/scrollbar/cramped text.
   - **Phụ thuộc:** A1.7 + B3.2 + B4.1 (fixture có thể làm từ H0). **File:** `apps/web/src/ui/screens/PlayWizard.ts`, `HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-wizard.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; bốn mode/mọi format, năm ngôn ngữ, pool choice survive Back, server từ chối forged pool. **Nguồn:** UI/core spec/R12.
 
 - [ ] **B4.3 — Lobby mode/pool controls.** Hiện mode/format/pool và host switch bằng contract server.
+  - **Đã triển khai, chờ nghiệm thu:** controls mode/format/pool theo RoomSettings, non-host/countdown disabled, chặn bỏ chọn hết pool, gửi setRoom và đọc state trả về; 8 slot FFA không gom theo legacy team. Còn kiểm tra hai client/reconnect theo tiêu chí dưới.
   - **Đạt:** đúng 4v4/4×2/8FFA, non-host không đổi luật; host switch invalidate selection/ready đúng policy; reconnect hiển thị state server.
   - **Phụ thuộc:** B4.2 + B3.3. **File:** `apps/web/src/ui/screens/LobbyScreen.ts`, `RoomsHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; hai client host/non-host, old payload/default Heist và Find Lobby mismatch. **Nguồn:** contract H0/R09/R12.

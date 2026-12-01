@@ -1,5 +1,6 @@
 import { tr } from "../../i18n/i18n";
-import { ANIMALS, frameCss, isCustomMapId, MAP_IDS, MAPS, MODES, TEAM_NAMES, type C2S, type MapId, type ModeId, type S2C } from "@bb/shared";
+import { ANIMALS, GAME_MODES, frameCss, isCustomMapId, MAP_IDS, MAPS, MODES, TEAM_NAMES, type GameModeId, type C2S, type MapId, type ModeId, type S2C } from "@bb/shared";
+import { modeMaps, modeFormats } from '../mode-options';
 import { menuMusic } from "../../engine/audio";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
@@ -27,20 +28,21 @@ export function renderLobby() {
   const isHost = m.host === me;
   const mine = m.players.find((p) => p.id === me);
   if (isHost && MAP_IDS.includes(m.map) && draft.map !== m.map) { draft.map = m.map; saveDraft(); }
-  const size = MODES[m.mode].teamSize;
-  const teamIds = Array.from({ length: MODES[m.mode].teamCount }, (_, i) => i);
+  const ffa = m.room.teamFormat === 'ffa';
+  const size = ffa ? 1 : MODES[m.mode].teamSize;
+  const teamIds = Array.from({ length: ffa ? 8 : MODES[m.mode].teamCount }, (_, i) => i);
   $("lobbyCode").textContent = m.code;
   $("lobbyName").textContent = m.room.name;
   $("lobbyName").title = m.room.name;
   $("lobbyLock").innerHTML = m.locked ? icon("lock", 16) : "";
 
   $("teams4").innerHTML = teamIds.map((t) => {
-    const ps = m.players.filter((p) => p.team === t);
+    const ps = ffa ? m.players.slice(t,t+1) : m.players.filter((p) => p.team === t);
     const slots = Array.from({ length: size }, (_, i) => ps[i]);
-    return `<div class="tc t${t}"><div class="team-heading">${icon("flag", 14)}<b>${TEAM_NAMES[t]}</b><span>${ps.length}/${size}</span></div>${slots.map((p) => p ? `<div class="slot">
+    return `<div class="tc t${t%4}"><div class="team-heading">${icon("flag", 14)}<b>${ffa ? 'FFA '+(t+1) : TEAM_NAMES[t]}</b><span>${ps.length}/${size}</span></div>${slots.map((p) => p ? `<div class="slot">
         <img class="av" src="${p.avatar || animalThumb(p.animal, t)}" alt="" /><div class="nm"><b><span data-no-i18n title="${esc(p.name)}" style="${p.frame ? frameCss(p.frame) : ""}">${esc(p.name)}</span>${m.host === p.id ? icon("crown", 13) : ""}</b><small>${esc(ANIMALS[p.animal].name)}</small></div>
         <span class="rd">${p.ready && m.host !== p.id ? icon("check", 18) : ""}</span>
-        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="${tr("Kick")}">${icon("x", 14)}</button>${teamIds.filter((x) => x !== t).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
+        ${isHost && p.id !== me ? `<div class="hctl"><button data-kick="${p.id}" title="${tr("Kick")}">${icon("x", 14)}</button>${(ffa?[]:teamIds.filter((x) => x !== t)).map((x) => `<button class="tdot t${x}" aria-label="${TEAM_NAMES[x]}" data-mv="${p.id}" data-team="${x}"></button>`).join("")}</div>` : ""}</div>`
       : `<div class="slot empty">${m.room.bots ? icon("bot", 22) : ""}</div>`).join("")}</div>`;
   }).join("");
 
@@ -52,7 +54,7 @@ export function renderLobby() {
   side.innerHTML = `
     <div class="lobby-panel">
       <div class="lobby-meta-row">
-        <span class="pill ok">${icon("users", 13)} ${m.mode === "squad" ? "4v4" : "Duo 4×2"}</span>
+        <span class="pill ok">${icon("users", 13)} ${ffa ? '8 FFA' : m.mode === "squad" ? "4v4" : "Duo 4×2"}</span>
         <span class="pill">${icon("clock", 13)} ${durLbl}</span>
         <span class="pill">${icon(m.room.visibility === "public" ? "globe" : "lock", 13)} ${m.room.visibility === "public" ? "Public" : "Private"}</span>
         ${m.room.bots ? `<span class="pill">${icon("bot", 13)} ${tr("Bot")}</span>` : ""}
@@ -80,6 +82,27 @@ export function renderLobby() {
     ${isHost ? `<button type="button" id="lbRoomCfg" class="lobby-full-btn">${icon("gear", 16)}${tr("Cài đặt phòng & Donate")}</button><button type="button" id="lbStudio" class="lobby-full-btn">${icon("star", 16)}${tr("Studio streamer")}</button>` : ""}`;
 
   const s = (t: C2S) => host.send(t);
+  if (m.room.gameMode) {
+    const mode = m.room.gameMode, locked = !isHost || !!m.room.lineupEndsAt;
+    const controls = document.createElement('div'); controls.className = 'lobby-panel bb-mode-wizard';
+    controls.innerHTML = `<label>${tr('Chọn chế độ')}<select data-lobby-mode ${locked?'disabled':''}>${(Object.keys(GAME_MODES) as GameModeId[]).map(id=>`<option value="${id}" ${id===mode?'selected':''} ${modeMaps(id).length?'':'disabled'}>${id.replaceAll('_',' ')}</option>`).join('')}</select></label><div class="bb-format-row">${modeFormats(mode).map(format=>`<button type="button" data-lobby-format="${format}" aria-pressed="${format===m.room.teamFormat}" ${locked?'disabled':''}>${format==='squad'?'4v4':format==='duo'?'4×2':'8 FFA'}</button>`).join('')}</div><b>${tr('Chọn bản đồ')} · ${m.room.mapPool?.length??0}</b>${modeMaps(mode).map(id=>`<label class="chk"><input type="checkbox" data-lobby-map="${id}" ${(m.room.mapPool??[]).includes(id)?'checked':''} ${locked?'disabled':''}>${esc(MAPS[id].name)}</label>`).join('')}`;
+    side.prepend(controls);
+    controls.querySelector<HTMLSelectElement>('[data-lobby-mode]')!.onchange=e=>{
+      const gameMode=(e.target as HTMLSelectElement).value as GameModeId;
+      s({t:'setRoom',patch:{gameMode,teamFormat:GAME_MODES[gameMode].defaultFormat,mapPool:modeMaps(gameMode)}});
+    };
+    controls.querySelectorAll<HTMLButtonElement>('[data-lobby-format]').forEach(button=>button.onclick=()=>{
+      const format=modeFormats(mode).find(format=>format===button.dataset.lobbyFormat)!;
+      s({t:'setRoom',patch:{teamFormat:format}});
+    });
+    controls.querySelectorAll<HTMLInputElement>('[data-lobby-map]').forEach(input=>input.onchange=()=>{
+      const pool=Array.from(controls.querySelectorAll<HTMLInputElement>('[data-lobby-map]:checked')).map(input=>modeMaps(mode).find(id=>id===input.dataset.lobbyMap)!);
+      if(!pool.length){input.checked=true;host.toast(tr('Chọn ít nhất một bản đồ.'),'warn');return;}
+      s({t:'setRoom',patch:{mapPool:pool}});
+    });
+    side.querySelector('[data-seg="mode"]')?.remove();
+    side.querySelector('[data-party]')?.closest('.partybox')?.remove();
+  }
   const body = $("lobbyBody");
   body.querySelectorAll<HTMLElement>("[data-kick]").forEach((b) => b.addEventListener("click", () => s({ t: "kick", playerId: b.dataset.kick! })));
   body.querySelectorAll<HTMLElement>("[data-mv]").forEach((b) => b.addEventListener("click", () => s({ t: "setTeam", playerId: b.dataset.mv!, team: Number(b.dataset.team) })));

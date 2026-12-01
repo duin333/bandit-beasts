@@ -11,7 +11,8 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 | B2.1–B2.2 | Đạt gallery và lifecycle đã đo | Đã nối fur GLB production theo high/ultra=5, medium/custom=3, low/mobile=0; 27 thú × 24 skin × 3 mức = 1.944 tổ hợp shader/animation đạt. Tám thú production đổi quality đạt; mobile pointer emulation luôn 0 shell. 20 chu kỳ disposal không tăng GPU resource sau warmup, không hủy geometry cache mà peer đang dùng; phụ kiện gắn sau không nhận fur. Mobile/device FPS và worst-case VFX vẫn thuộc B5. |
 | B3.1–B3.2 | Đang làm, đã có pipeline/consumer | Generator render-target GLB + scene map thật đã tạo 681 PNG (675 beast/skin + 6 map), hash/cache và tỷ lệ ảnh đạt. Browser card ưu tiên static, hover không dựng WebGL, lỗi ảnh về icon placeholder. Còn mode/shop/achievement coverage, cache invalidation khi thay asset, lifecycle queue và mobile đầy đủ theo task. |
 | B3.3 | Chưa triển khai | Stage lineup/locker và server-ready còn mở. |
-| B4.1–B4.7 | Chưa triển khai theo layout mới | Bottom bar, wizard, lobby, profile/achievement/album, locker, shop và HUD năm locale còn mở. |
+| B4.2–B4.3 | Đã triển khai luồng chính, chờ nghiệm thu | Wizard bốn mode/format → map pool từ shared catalogue, All/None/Back/Cancel/Create/Find, giữ lựa chọn khi Back, chặn pool rỗng. Payload create/quick có gameMode/teamFormat/mapPool. Lobby có mode/format/pool controls host-only, khóa khi countdown và hiển thị 8 slot FFA. Style scope riêng và key mới đủ năm locale. Chưa nghiệm thu hai client/browser/viewport; chưa giả đủ sáu map cho các mode chưa có Wave 2. |
+| B4.1, B4.4–B4.7 | Chưa triển khai theo layout mới | Bottom bar, profile/achievement/album, locker, shop và HUD năm locale còn mở. |
 | B5.1–B5.2 | Chưa triển khai | Gallery/24 cặp mode-map/full flow và benchmark tám thú/device thật. Chỉ nội dung đòi Wave 2/H4 mới chờ A; các task khác tiếp tục được. |
 
 ## Bằng chứng âm thanh B1 hiện tại
@@ -36,6 +37,8 @@ Theo `tasks/plan-bigupdate.md` và `tasks/todo-bigupdate.md`. Cập nhật 01/12
 Đã có `ui_hover.ogg`, `ui_click.ogg`, các âm UI khác và `menu.ogg`; chưa cần người dùng tìm thêm âm chuột. Soundscape và bốn cue hiện dùng Web Audio procedural từ code đã có. Chưa cần đầu vào mới để tiếp tục B1/B2. Nếu cần thay âm có bản quyền/gu riêng hoặc thiếu asset thật, sẽ ghi rõ map/event, định dạng, loop/one-shot và lý do cần người dùng hỗ trợ thay vì chặn toàn bộ B.
 
 ## Việc tiếp theo
+
+Theo yêu cầu mới của người dùng: ưu tiên triển khai tính năng, dời nghiệm thu tổng thể sang sau; vẫn chạy compile/build và focused check để tránh tích lỗi. Wizard/lobby được ghi là đã triển khai nhưng không tick nghiệm thu B4.2/B4.3. Typecheck, build (`wizard-build.log`), focused mode-options và i18n-coverage đạt ở slice này. `mode-options.ts` đọc cả map development non-enumerable từ shared MAPS, không tạo registry map UI riêng. Team Score chưa có map trong checkout nên CTA không giả hoạt động.
 
 Danh sách chạy/test local: [local-test-guide.md](local-test-guide.md). B3 đã có `scripts/gen-previews.mjs`, manifest cùng PNG dưới `apps/web/public/assets/previews`; 681 entry, 50,075,745 byte PNG ở lượt đầu. Lượt `b3-cache.log` xác nhận 0 ảnh sinh mới, 681 cache hit. `b3-consumers.json` ghi browser static/fallback/no-hover-WebGL. Đây không phải gallery cuối B5 hoặc nghiệm thu đủ tất cả màn UI.
 

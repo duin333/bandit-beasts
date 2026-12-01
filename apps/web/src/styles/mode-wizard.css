@@ -1,0 +1,15 @@
+.bb-mode-wizard .bb-mode-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:12px 0}
+.bb-mode-wizard .bb-mode-card{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:#f7fbff url('/assets/ui/frame-blue.png') center/100% 100% no-repeat;border:0;padding:20px 10px}
+.bb-mode-wizard .bb-mode-card.sel{outline:4px solid #63b54c;outline-offset:-5px}
+.bb-mode-wizard .bb-mode-card b{font-size:clamp(16px,2vw,24px)}
+.bb-mode-wizard .bb-mode-card .bb-tip{background:#e3efff;border-radius:20px;padding:7px 12px}
+.bb-mode-wizard .bb-format-row,.bb-mode-wizard .bb-pool-head,.bb-mode-wizard .bb-pool-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}
+.bb-mode-wizard .bb-map-pool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bb-mode-wizard .bb-map-choice{min-width:0;display:flex;flex-direction:column;gap:5px;background:#f3f8ff;border:3px solid #a6bad3;border-radius:12px;padding:8px;text-align:left}
+.bb-mode-wizard .bb-map-choice.sel{border-color:#62b84b;background:#eefae8}
+.bb-mode-wizard .bb-map-choice img{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:6px}
+.bb-mode-wizard .bb-map-choice small{font-size:12px;line-height:1.25}
+.bb-mode-wizard button:focus-visible{outline:3px solid #245da8;outline-offset:3px}
+.bb-mode-wizard button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-height:500px){.bb-mode-wizard .bb-mode-card{min-height:115px;gap:12px}.bb-mode-wizard .bb-mode-cards{gap:8px;padding:0}.bb-mode-wizard .bb-map-choice{padding:4px;gap:2px}.bb-mode-wizard .bb-map-choice img{max-height:66px}.bb-mode-wizard .bb-format-row,.bb-mode-wizard .bb-pool-head,.bb-mode-wizard .bb-pool-actions{margin:6px 0}.bb-mode-wizard .bb-map-pool{gap:6px}.bb-mode-wizard .bb-map-choice b{font-size:12px}.bb-mode-wizard .bb-map-choice small{font-size:10px}}
+@media(max-width:550px) and (orientation:portrait){.bb-mode-wizard .bb-mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-mode-wizard .bb-map-pool{grid-template-columns:repeat(2,minmax(0,1fr))}}

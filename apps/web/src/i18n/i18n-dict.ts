@@ -1740,4 +1740,22 @@ Vòng Anh Đào | Sakura Crown | 樱花光环 | 桜の冠 | 벚꽃 왕관
 Vương Miện Băng | Frost Crown | 冰霜王冠 | 氷の王冠 | 서리 왕관
 Vòng Cyber | Cyber Halo | 赛博光环 | サイバーハロー | 사이버 헤일로
 Vầng Cực Quang | Aurora Halo | 极光光环 | オーロラハロー | 오로라 헤일로
+Chọn chế độ | Select Mode | 选择模式 | モード選択 | 모드 선택
+Chọn bản đồ | Select Maps | 选择地图 | マップ選択 | 맵 선택
+Đội hình | Team Format | 队伍形式 | チーム形式 | 팀 구성
+Chọn chế độ và đội hình. | Choose a mode and team format. | 选择模式和队伍形式。 | モードとチーム形式を選択。 | 모드와 팀 구성을 선택하세요.
+Chọn bản đồ để tìm hoặc tạo phòng. | Select maps to find or create a lobby. | 选择地图以查找或创建房间。 | マップを選んでロビーを検索・作成。 | 맵을 선택해 방을 찾거나 만드세요.
+Chọn ít nhất một bản đồ. | Select at least one map. | 请至少选择一张地图。 | マップを1つ以上選択してください。 | 맵을 하나 이상 선택하세요.
+Chưa có bản đồ cho chế độ này. | Maps for this mode are not available yet. | 此模式暂无可用地图。 | このモードのマップはまだありません。 | 이 모드의 맵은 아직 없습니다.
+Cướp và thoát | Loot and Escape | 掠夺与逃脱 | 奪って脱出 | 약탈과 탈출
+Luật biến đổi | Changing Rules | 变化规则 | 変化するルール | 변화하는 규칙
+Ghi điểm | Score Points | 得分 | 得点 | 득점
+Sống sót | Survive | 生存 | 生き残れ | 생존
+Tạo phòng | Create Lobby | 创建房间 | ロビー作成 | 방 만들기
+Tìm phòng | Find Lobby | 查找房间 | ロビー検索 | 방 찾기
+Bỏ chọn | Select None | 全部取消 | 全解除 | 선택 해제
+Sống sót và giành ba sao để thắng. | Survive and earn three stars to win. | 生存并赢得三颗星以获胜。 | 生き残って星を3つ獲得すると勝利。 | 생존하고 별 세 개를 모아 승리하세요.
+Đưa vật ghi điểm vào mục tiêu của đội. | Deliver the scoring object to your team's goal. | 将得分物品送入己方目标。 | 得点アイテムをチームのゴールへ運ぶ。 | 득점 물체를 팀 목표 지점으로 운반하세요.
+Mang chiến lợi phẩm đến cổng thoát để ghi điểm. | Carry loot to an exit gate to score. | 将战利品带到出口得分。 | 戦利品を脱出口へ運んで得点。 | 전리품을 탈출구로 운반해 득점하세요.
+Sống sót qua các vòng với luật biến đổi. | Survive rounds with changing rules. | 在变化规则的回合中生存。 | 変化するルールの各ラウンドを生き残る。 | 변화하는 규칙 속에서 라운드를 생존하세요.
 `;
