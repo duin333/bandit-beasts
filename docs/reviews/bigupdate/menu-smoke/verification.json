@@ -1,0 +1,69 @@
+{
+  "scope": "Local browser smoke, not full B acceptance",
+  "results": [
+    {
+      "width": 1280,
+      "height": 720,
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-974277cd903a97975212.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-1d10b058d5afab5d8027.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-6657bdc78e93680258fc.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-a6e40bf4a308fde67af1.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 590,
+      "barTop": 631
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "identity": true,
+      "status": "true",
+      "emotes": 10,
+      "wallet": "— SOL",
+      "barVisible": true,
+      "images": [
+        {
+          "src": "/assets/previews/mode-last_stand-default-high-974277cd903a97975212.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-team_score-default-high-1d10b058d5afab5d8027.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-heist_rush-default-high-6657bdc78e93680258fc.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/previews/mode-chaos_lab-default-high-a6e40bf4a308fde67af1.png",
+          "loaded": true
+        }
+      ],
+      "maps": 6,
+      "emptyDisabled": true,
+      "selectedEnabled": true,
+      "ctaBottom": 266,
+      "barTop": 302
+    }
+  ]
+}

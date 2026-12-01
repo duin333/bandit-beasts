@@ -16,12 +16,12 @@ Mỗi hàng phải có bản ghi âm/video trong trận, map/mode, round/tick v�
 
 | Map | Nền cần nghe | Sự kiện/cue cần kiểm | Tình trạng |
 |---|---|---|---|
-| `cam_ranh_sub` — Cam Ranh | Gió, nước biển; thuyền khi có trong cảnh | Còi cảnh báo nước (`tide_warn`), nước dâng/giữ/rút; warning ≥2 giây trước nguy hiểm theo server | ☐ Chờ tích hợp audio; map đã có |
-| `ha_long_bay` — Hạ Long | Nước, gió; thuyền theo khoảng cách | Gỗ rạn (`bridge_crack`) trong warning, phân biệt lúc cầu thực sự gãy; panel không gãy thì không phát tiếng sập | ☐ Chờ tích hợp audio; map đã có |
-| `golden_bridge` — Cầu Vàng | Gió núi; không phát sóng biển chỉ vì có nền mây | Gió rít (`wind_warn`), cơn gió tăng/giảm đúng phase; trú sau cover vẫn phân biệt cue nguy hiểm với ambience | ☐ Chờ tích hợp audio; map đã có |
-| `fansipan_peak` — Fansipan | Gió vùng cao; không phát tiếng biển | Chuông đóng băng (`ice_freeze`), thời điểm băng bật/tắt khớp snapshot; không lặp chuông mỗi frame | ☐ Chờ tích hợp audio; map đã có |
-| `cai_rang_market` — Cái Răng | Nước sông, tiếng thuyền khi đến gần | Ghe bob/drift theo state; kiểm tra tiếng không bật/tắt đột ngột theo từng frame. Ambience chợ là đề xuất riêng, chưa có bằng chứng triển khai | ☐ Chờ tích hợp audio; map đã có |
-| `hoi_an_lantern` — Hội An | Nước sông ban đêm, gió nhẹ; không chồng nhạc menu | Cảnh báo lũ; cue bến mở/sắp đóng/đổi bến (còn cần thiết kế/nối); cue extraction theo server; LS/CL không phát cue mục tiêu HR không tồn tại | ☐ Chờ tích hợp audio; map đã có |
+| `cam_ranh_sub` — Cam Ranh | Gió, nước biển; thuyền khi có trong cảnh | Còi cảnh báo nước (`tide_warn`), nước dâng/giữ/rút; warning ≥2 giây trước nguy hiểm theo server | ☐ Đã nối; chờ nghe trận thật |
+| `ha_long_bay` — Hạ Long | Nước, gió; thuyền theo khoảng cách | Gỗ rạn (`bridge_crack`) trong warning, phân biệt lúc cầu thực sự gãy; panel không gãy thì không phát tiếng sập | ☐ Đã nối; chờ nghe trận thật |
+| `golden_bridge` — Cầu Vàng | Gió núi; không phát sóng biển chỉ vì có nền mây | Gió rít (`wind_warn`), cơn gió tăng/giảm đúng phase; trú sau cover vẫn phân biệt cue nguy hiểm với ambience | ☐ Đã nối; chờ nghe trận thật |
+| `fansipan_peak` — Fansipan | Gió vùng cao; không phát tiếng biển | Chuông đóng băng (`ice_freeze`), thời điểm băng bật/tắt khớp snapshot; không lặp chuông mỗi frame | ☐ Đã nối; chờ nghe trận thật |
+| `cai_rang_market` — Cái Răng | Nước sông, tiếng thuyền khi đến gần | Ghe bob/drift theo state; kiểm tra tiếng không bật/tắt đột ngột theo từng frame. Ambience chợ là đề xuất riêng, chưa có bằng chứng triển khai | ☐ Đã nối; chờ nghe trận thật |
+| `hoi_an_lantern` — Hội An | Nước sông ban đêm, gió nhẹ; không chồng nhạc menu | Cảnh báo lũ; cue gate_open đã nối mở/đổi bến; cue sắp đóng/extraction còn cần thiết kế/nối; cue extraction theo server; LS/CL không phát cue mục tiêu HR không tồn tại | ☐ Đã nối; chờ nghe trận thật |
 | `ben_thanh_hall` — Bến Thành | Đề xuất ambience chợ trong nhà, âm lượng thấp | Bốn cổng luân phiên: mở/sắp đóng/đổi cổng; ghi điểm TS hoặc extraction HR đúng luật đã chốt | ☐ Chờ A4 và audio mapping |
 | `hanoi_station` — Ga Hà Nội | Đề xuất tiếng ga/tàu; không dùng tiếng còi tàu làm tín hiệu chấm điểm | Sweeper/tàu cảnh báo, kiện than vào goal, cổng/extraction; âm thanh chỉ khi server chấp nhận sự kiện | ☐ Chờ A4 và audio mapping |
 | `my_dinh_arena` — Mỹ Đình | Đề xuất ambience nhà thi đấu vừa phải | Bóng/va chạm, goal đúng đội, target 5, overtime, kết quả trận; không phát hai lần cho một bàn | ☐ Chờ A4 và audio mapping |

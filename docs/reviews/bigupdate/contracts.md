@@ -9,3 +9,10 @@
 - Chaos Lab dùng survival và tính thứ hạng theo round. Nếu đội gục hết thì lấy thời điểm thành viên cuối cùng bị loại. Đội còn sống xếp trên đội đã gục. Hòa xử lý bằng thứ tự xoay theo seed và round. Mỗi round dùng một cặp modifier trong vòng curated. `big_head` tạm dùng scale collider hiện có ở mức 1.2×. `weapon_rain` thêm tối đa bốn điểm vũ khí ngắn hồi tại điểm rơi có sàn hợp lệ. Rapid-loot và mục tiêu ghi điểm của Bến Thành/Landmark vẫn là quyết định cho A4 theo plan.
 - Sàn vỡ và các hazard gây chết cần warning ít nhất hai giây khi A2 triển khai. `BoxDef.cover`, `MapDef.ceilingY` và `MapDef.indoorBounds` có sẵn để A2/B đọc cùng layout.
 - Preview do B sở hữu. Khóa cache gồm kind/id/skin/quality/assetHash. A bàn giao ID ổn định, map metadata và manifest asset. Đường ảnh static theo spec. Fixture ở `apps/server/test/fixtures/vietnam-contracts.ts` dùng làm mẫu cho 4 mode và 7 mechanic.
+
+## B bổ sung 01/12: đổi skin trong lobby
+
+- C2S `pickSkin` nhận `skin: EquipSkin | null`; `null` trả về skin mặc định. Server chỉ chấp nhận người chơi thuộc lobby hiện tại, giới hạn 6 intent/5 giây. Không thay đổi scoring, map hay ready policy.
+- Skin phải thuộc own-property của `SKINS`, asset ID dài 1–128 ký tự và được xác minh với ví đã SIWS; guest không thể tự nhận quyền sở hữu. Admin chỉ qua chế độ server test hiện có. Không tin cache frontend.
+- Mỗi yêu cầu có revision nội bộ; kết quả ownership đến sau đổi ví/phòng/player hoặc intent mới không được ghi đè state. Lobby broadcast là xác nhận, client không optimistic-equip.
+- W/S và hai nút touch dùng cùng intent. A/D/Space giữ luồng server cũ, không kích hoạt trong input/chat/dialog.

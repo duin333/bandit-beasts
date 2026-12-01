@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-01T10:33:28.385Z",
+  "pngEntries": 685,
+  "pngBytes": 50264788,
+  "modes": [
+    {
+      "mode": "last_stand",
+      "image": true,
+      "maps": [
+        "cam_ranh_sub",
+        "ha_long_bay",
+        "golden_bridge",
+        "fansipan_peak",
+        "cai_rang_market",
+        "hoi_an_lantern"
+      ]
+    },
+    {
+      "mode": "team_score",
+      "image": true,
+      "maps": []
+    },
+    {
+      "mode": "heist_rush",
+      "image": true,
+      "maps": [
+        "hoi_an_lantern"
+      ]
+    },
+    {
+      "mode": "chaos_lab",
+      "image": true,
+      "maps": [
+        "cam_ranh_sub",
+        "ha_long_bay",
+        "golden_bridge",
+        "fansipan_peak",
+        "cai_rang_market",
+        "hoi_an_lantern"
+      ]
+    }
+  ],
+  "maps": [
+    {
+      "id": "cam_ranh_sub",
+      "image": true
+    },
+    {
+      "id": "ha_long_bay",
+      "image": true
+    },
+    {
+      "id": "golden_bridge",
+      "image": true
+    },
+    {
+      "id": "fansipan_peak",
+      "image": true
+    },
+    {
+      "id": "cai_rang_market",
+      "image": true
+    },
+    {
+      "id": "hoi_an_lantern",
+      "image": true
+    }
+  ],
+  "memberships": 13,
+  "requiredMaps": 12,
+  "requiredMemberships": 24,
+  "missingBeasts": [],
+  "scope": "Asset inventory only; does not prove gameplay or device performance",
+  "open": [
+    "Wave 2/H4 map data",
+    "shop/frame/FX/achievement preview coverage",
+    "full mode-map playtest",
+    "physical-device benchmark"
+  ]
+}

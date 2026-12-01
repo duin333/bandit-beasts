@@ -287,7 +287,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** TC + browser cache/network/error-asset; vào trận sau menu không còn GPU việc nền. **Nguồn:** R06/R08.
 
 - [ ] **B3.3 — Locker/lineup stage lifecycle và server ready.** Thú giữa locker hoặc tám slot lineup, không dùng preview giả.
-  - **Đã triển khai phần chính:** stage 8-slot GLB thật dùng chung renderer, tên/Bạn/ready và deadline server; A/D + carousel gửi pickAnimal, Space non-host gửi ready và chặn input/chat; dọn stage/timer khi rời lobby. Còn W/S đổi skin (chưa có intent protocol), Polyfork stage manifest và nghiệm thu multi-client/touch/reconnect. Không đánh dấu hoàn tất.
+  - **Đã triển khai phần chính:** stage 8-slot GLB thật dùng chung renderer, tên/Bạn/ready và deadline server; A/D + carousel gửi pickAnimal, W/S + nút touch gửi pickSkin có server ownership/revision guard, Space non-host gửi ready và chặn input/chat; dọn stage/timer khi rời lobby. 4 test skin gồm WebSocket đạt. Còn Polyfork stage manifest và nghiệm thu multi-client/touch/reconnect. Không đánh dấu hoàn tất.
   - **Đạt:** countdown 10s/server deadline, YOU/name/ready và switch beast/skin đồng bộ; drag 360° locker không idle bounce, A/D W/S Space/touch không kích hoạt khi gõ chat.
   - **Phụ thuộc:** A1.7 + B2.2; Polyfork stage manifest do A cung cấp theo contract. **File:** `apps/web/src/engine/lineup-stage.ts` NEW, `apps/web/src/main.ts`, `apps/web/src/ui/screens/LobbyScreen.ts`, `apps/web/src/state/input.ts`, `scripts/verify-vietnam-lineup.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** TC, hai client ready/change/rejoin/host disconnect, tối đa tám slot, đóng stage không còn RAF/listener. **Nguồn:** R11/R08, fluffy/UI specs.
@@ -301,7 +301,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 **Quy tắc mọi B4 task:** dùng Kenney assets có trong repo/R12, title 2–4 từ + `.bb-tip`, giữ `background: var(--c)` cho màu đội. Thêm key đủ `vi/en/zh/ja/ko` ngay trong slice, không để tới cuối. Mỗi task TC + FOCUS(i18n-coverage), kiểm tra browser 1280×720 và 844×390; input keyboard/touch/focus có đường đi. B4 style phải scope để không phá Inventory/Market/OBS.
 
 - [ ] **B4.1 — Persistent bottom bar.** Một shell dùng chung qua các menu bắt buộc.
-  - **Đang triển khai:** shell chung + coins/XP/name/avatar/keys thật, nút ví/mute, ẩn khi vào trận và listener singleton. Chưa có SOL balance/mic/friend source trong checkout; không tạo số liệu giả, controls chưa có service để disabled. Chưa nghiệm thu CTA/viewport/lifecycle toàn luồng.
+  - **Đang triển khai:** shell chung + coins/XP/name/avatar/keys thật, SOL balance đọc RPC cùng cluster với ví, nút ví/mute, ẩn khi vào trận và listener singleton. Nút ví đã kết nối mở Account; không xin airdrop từ bar. ResizeObserver dự phòng đúng chiều cao bar; browser smoke xác nhận CTA wizard không bị bar che ở hai viewport. Mic/friend chưa có service, vẫn disabled. Chưa nghiệm thu toàn luồng.
   - **Đạt:** Shop/dot/Coins/SOL/Keys + avatar/name/level/XP/audio/mic/friends nối state thật; không che CTA, không nhân subscription khi đổi screen.
   - **Phụ thuộc:** B0.1. **File:** `apps/web/src/ui/components/GlobalBottomBar.ts` NEW, `ui.ts`, `screens/HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→wizard→profile→locker→shop, balance/XP/audio cập nhật đúng. **Nguồn:** UI spec/R11/R12.
@@ -319,7 +319,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Kiểm tra:** B4 chung; hai client host/non-host, old payload/default Heist và Find Lobby mismatch. **Nguồn:** contract H0/R09/R12.
 
 - [ ] **B4.4 — Profile/Achievements/Album ba tab.** Tái dùng profile/progress state thật.
-  - **Đã triển khai phần chính, chờ hoàn thiện/nghiệm thu:** ba tab, reward/progress hiện có, filter/sort, ba pin title unlock lưu local; empty moments và album thú thật. Giữ tài khoản/tủ thú qua shortcut Profile. Còn banner/status/emotes/layout cuối theo spec.
+  - **Đã triển khai phần chính, chờ nghiệm thu:** ba tab, reward/progress hiện có, filter/sort, ba pin title unlock lưu local; banner, ID rút gọn, trạng thái WebSocket, thanh emote loadout thật, empty moments và album thú thật. Giữ tài khoản/tủ thú qua shortcut Profile. Còn review layout/full flow theo spec.
   - **Đạt:** banner/masked ID/status/Emotes/XP/Reward/3 pins; achievements rows với filter/sort/reward/progress; album và empty state trung thực, không giả dữ liệu.
   - **Phụ thuộc:** B4.1 + B3.2. **File:** `apps/web/src/ui/screens/ProfileScreen.ts`, `challenges.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M; tách tab nếu logic backend hiện có làm vượt 5 file.
   - **Kiểm tra:** B4 chung; reward qua luồng hiện có không claim lặp, progress/empty/long names. **Nguồn:** UI spec/R12/R08.
@@ -350,6 +350,7 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 ### B5 — Final content, runtime và báo cáo chung
 
 - [ ] **B5.1 — Preview/galleries đủ scope và 24 cặp mode–map.** Chuyển fixture UI sang tất cả dữ liệu thật của H4.
+  - **Kiểm kê hiện tại:** script `report-bigupdate-coverage.mts` đọc shared catalogue + toàn bộ PNG, sinh `coverage.json`/`gallery.md`: 685 PNG, 6/12 map và 13/24 memberships. Bốn ảnh mode là minh họa GLB thật, không phải xác nhận Team Score đã có map. Không đánh dấu task xong khi còn thiếu Wave 2/full flow/coverage shop-achievement.
   - **Đạt:** 4 mode images + 12 map 16:9 + tất cả beast/shop/achievement images được dùng đều đúng manifest/nonblank; 24 mode-map memberships có test/playtest và sai mode bị chặn server.
   - **Phụ thuộc:** H4 + B3/B4 xong. **File:** `scripts/gen-previews.mjs`, `apps/web/src/engine/preview-manifest.ts`, `scripts/verify-vietnam-flow.mts` NEW, `docs/reviews/bigupdate/gallery.md` NEW, generated PNG manifest. **Cỡ:** M + assets.
   - **Kiểm tra:** generator + BUILD; full flow create/find→lobby→lineup→match→result→vote/rematch; duo/FFA/squad hỗ trợ, reconnect giữa round, screenshot mỗi map warn/active/reset. **Nguồn:** toàn bộ spec, R11–R25 cho nhận diện.
