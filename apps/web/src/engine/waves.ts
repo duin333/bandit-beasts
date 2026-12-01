@@ -1,6 +1,6 @@
 /**
- * Shared 4-component Gerstner wave model (CPU/GPU parity, inspired by Tidewright 10-env.js).
- * Both water.ts (GLSL vertex/fragment) and boats.ts (CPU spring-damper buoyancy) evaluate these exact constants.
+ * Shared 8-component Gerstner ocean wave model (CPU/GPU parity, calibrated from Tidewright 10-env.js).
+ * High steepness Q (0.68..0.86) + multi-octave wavelengths create genuine rolling, pinched swells ("sóng dập dìu").
  */
 
 export interface WaveComponent {
@@ -8,31 +8,37 @@ export interface WaveComponent {
   readonly dz: number;
   readonly q: number;     // steepness (0..1)
   readonly l: number;     // wavelength (meters)
-  readonly amp: number;   // relative amplitude weight
+  readonly amp: number;   // relative amplitude weight (sum ≈ 1.0)
   readonly phase: number; // initial phase offset
   readonly speed: number; // deep-water dispersion c = sqrt(g * L / 2pi)
 }
 
 const TAU = Math.PI * 2;
-const makeWave = (angleDeg: number, q: number, l: number, amp: number, phase: number): WaveComponent => {
-  const rad = (angleDeg * Math.PI) / 180;
+const PREVAILING = Math.atan2(0.5, 0.866); // Tidewright prevailing wind direction (30 deg)
+
+const makeWave = (l: number, amp: number, q: number, offsetRad: number, idx: number): WaveComponent => {
+  const a = PREVAILING + offsetRad;
   return {
-    dx: Math.sin(rad),
-    dz: Math.cos(rad),
+    dx: Math.sin(a),
+    dz: Math.cos(a),
     q,
     l,
     amp,
-    phase,
+    phase: idx * 1.7,
     speed: Math.sqrt((9.81 * l) / TAU),
   };
 };
 
-// 4 well-separated directional components (prevailing swell + cross-swell + mid chop + short chop)
+// 8-component Tidewright-scaled spectrum (long rolling swells -> lively mid chop -> crisp short chop)
 export const GERSTNER_WAVES: readonly WaveComponent[] = [
-  makeWave(24, 0.36, 22.0, 0.44, 0.0),
-  makeWave(-38, 0.30, 14.5, 0.28, 1.7),
-  makeWave(68, 0.24, 8.8, 0.18, 3.4),
-  makeWave(-74, 0.20, 5.4, 0.10, 5.1),
+  makeWave(62.0, 0.34, 0.76,  0.00, 0),
+  makeWave(39.0, 0.24, 0.80,  0.36, 1),
+  makeWave(24.5, 0.16, 0.84, -0.44, 2),
+  makeWave(15.5, 0.10, 0.86,  0.78, 3),
+  makeWave( 9.8, 0.065, 0.84, -0.93, 4),
+  makeWave( 6.2, 0.042, 0.78,  0.22, 5),
+  makeWave( 3.9, 0.030, 0.72,  1.38, 6),
+  makeWave( 2.4, 0.023, 0.65, -1.27, 7),
 ];
 
 export interface WaveSample {
@@ -49,16 +55,16 @@ export function createWaveSample(): WaveSample {
   return { x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, jacobian: 1 };
 }
 
-/** Per-map sea state multiplier so bays feel livelier than sheltered rivers. */
+/** Per-map sea state multiplier so open bays roll lively while sheltered rivers stay gentler. */
 export function mapWaveScale(mapId: string): number {
-  if (mapId === "cam_ranh_sub") return 1.25;
-  if (mapId === "ha_long_bay") return 1.0;
-  if (mapId === "cai_rang_market") return 0.55;
-  if (mapId === "hoi_an_lantern") return 0.45;
-  return 0.85;
+  if (mapId === "cam_ranh_sub") return 1.15;
+  if (mapId === "ha_long_bay" || mapId === "harbor_sunset") return 1.05;
+  if (mapId === "cai_rang_market") return 0.52;
+  if (mapId === "hoi_an_lantern") return 0.44;
+  return 0.95;
 }
 
-/** Raw Gerstner displacement + analytical normal + Jacobian at rest point (x, z). */
+/** Raw 8-wave Gerstner displacement + analytical normal + Jacobian at rest point (x, z). */
 export function sampleWave(x: number, z: number, t: number, amplitude: number, out: WaveSample): WaveSample {
   let dx = 0, dy = 0, dz = 0;
   let nx = 0, ny = 0, nz = 0;

@@ -298,8 +298,8 @@ const VI: Chapter[] = [
     id: "settings", title: "Cài đặt",
     blocks: [
       { rows: [
-        ["Âm thanh", "Chỉnh âm lượng tổng, nhạc nền và âm hiệu."],
-        ["Đồ hoạ", "Chọn mức chất lượng, độ phân giải, bóng đổ, nước biển và các hiệu ứng hình ảnh. Có chế độ chống nóng máy cho điện thoại."],
+        ["Âm thanh", "Chỉnh âm lượng tổng, nhạc nền và âm hiệu. Game tổng hợp âm thanh môi trường (gió, sóng biển, mưa, sấm chớp, vệt nước thuyền) và nhạc nền thích ứng theo thời tiết hoàn toàn bằng Web Audio API."],
+        ["Đồ hoạ", "Chọn mức chất lượng, độ phân giải, bóng đổ, nước biển sóng Gerstner dập dìu (kèm bọt sóng và vệt nước chữ V sau thuyền), bầu trời mây/chớp/mưa xiên, và tùy chọn hậu kỳ Tranh sơn dầu (Kuwahara + vân vải, tắt mặc định để tối đa FPS). Có chế độ chống nóng máy cho điện thoại."],
         ["Điều khiển", "Độ nhạy chuột, đảo trục dọc, nút Tóm kiểu chạm để giữ trên cảm ứng, và bảng phím tắt."],
         ["Hiển thị", "Hiện FPS và ping mạng, hiện ping của đồng đội, hiện vương miện treo thưởng, bật tắt Killcam và nút Ping, Chat nhanh trên cảm ứng."],
       ], head: ["Mục", "Chức năng"] },
@@ -600,8 +600,8 @@ const EN: Chapter[] = [
     id: "settings", title: "Settings",
     blocks: [
       { rows: [
-        ["Audio", "Adjust master volume, music and sound effects."],
-        ["Graphics", "Choose quality, resolution, shadows, water and visual effects. A cool down mode is available for phones."],
+        ["Audio", "Adjust master volume, music and sound effects. Ambient wind, rolling waves, rain, thunder, boat wakes and adaptive weather music are synthesized in real time via Web Audio API."],
+        ["Graphics", "Choose quality, resolution, shadows, Gerstner rolling ocean waves (with crest foam and V-shaped boat wakes), dynamic storm clouds/lightning/slanted rain, and the optional Painterly (Kuwahara + canvas grain) filter (off by default for max FPS). A cool down mode is available for phones."],
         ["Controls", "Mouse sensitivity, invert vertical axis, tap to hold Grab on touch screens, and the key list."],
         ["Display", "Show FPS and network ping, show teammate pings, show bounty crowns, toggle Killcam and the Ping and Quick chat buttons on touch screens."],
       ], head: ["Tab", "What it does"] },
