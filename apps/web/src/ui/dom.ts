@@ -1,4 +1,5 @@
-import { ANIMALS, MAP_IDS, type AnimalId, type C2S, type MapId, type ModeId, type S2C, type Visibility } from "@bb/shared";
+import { ANIMALS, MAP_IDS, GAME_MODES, isGameMode, type GameModeId, type TeamFormat, type AnimalId, type C2S, type MapId, type ModeId, type S2C, type Visibility } from "@bb/shared";
+import { modeMaps, modeFormats, normalizeModePool } from './mode-options';
 import { isAnimalUnlocked } from "../state/progression";
 
 export type Lobby = Extract<S2C, { t: "lobby" }>;
@@ -23,6 +24,9 @@ export const esc = (s: unknown) =>
 export const cleanName = (s: string) => s.replace(/[^\p{L}\p{N} _.\-]/gu, "").slice(0, 16);
 
 export interface Draft {
+  gameMode: GameModeId;
+  teamFormat: TeamFormat;
+  mapPool: MapId[];
   name: string;
   mode: ModeId;
   animal: AnimalId;
@@ -47,6 +51,7 @@ export const DURS: [number, string][] = [
 const KEY = "bb.draft";
 export const draft: Draft = (() => {
   const d: Draft = {
+    gameMode: 'heist_rush', teamFormat: 'squad', mapPool: modeMaps('heist_rush'),
     name: localStorage.getItem("bb.name") ?? "",
     mode: "squad",
     animal: (localStorage.getItem("bb.animal") as AnimalId) || "bear",
@@ -59,6 +64,9 @@ export const draft: Draft = (() => {
     durationSec: 600,
   };
   try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* ignore */ }
+  if (!isGameMode(d.gameMode)) d.gameMode = 'heist_rush';
+  if (!modeFormats(d.gameMode).includes(d.teamFormat)) d.teamFormat = GAME_MODES[d.gameMode].defaultFormat;
+  d.mapPool = Array.isArray(d.mapPool) ? normalizeModePool(d.gameMode, d.mapPool) : modeMaps(d.gameMode);
   if (!isAnimalUnlocked(d.animal)) d.animal = "bear";
   if (d.mode !== "duo") d.mode = "squad";
   if (!ANIMALS[d.animal]) d.animal = "bear";
