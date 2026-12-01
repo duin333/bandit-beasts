@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { ANIMAL_SKILLS, FRAMES, emoteFrames, type EquippedLootVisual, type FrameId, type FxSlots, ANIMALS, MAPS, moverPos, sweeperPos, sweeperDir, type BoxDef, type MoverDef, type PropDef, type SweeperDef, type EmoteId, OBJECTIVE, SKINS, groundY, type MapDef, type TreasureEvent, type TreasureSnap, type SkinId, TEAM_COLORS, type AnimalId, type Fx, type Hazard, type PlayerSnap, type Snapshot, type EventId, type WeaponKind } from "@bb/shared";
 import { Vfx } from "./vfx";
 import { drawCosmeticFx } from "./cosmetic-vfx";
-import { sfx } from "./audio";
+import { sfx, triggerThunderAudio, updateSoundscape } from "./audio";
 import { groundMaterial, groundTime, groundWetness, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
@@ -16,6 +16,8 @@ import { tr } from "../i18n/i18n";
 import { addRim, Ambient, PostFx, rimU } from "./fx";
 import { ArenaEnvironment, environmentTier, environmentWeather, usesAtmosphere } from "./environment";
 import { ArenaWater } from "./water";
+import { isRoamingBoatAsset, RoamingBoatSim } from "./boats";
+import { mapWaveScale } from "./waves";
 import { applyDazeRigPose, finishRigPose, hasModel, instantiate, playAnim, playClip, playSpeciesAttack, type ModelInstance } from "./models";
 import { createDazeAnimState, stepDazeAnim } from "./daze-anim";
 import { ANIMAL_ATTACK } from "@bb/shared";
@@ -52,6 +54,9 @@ export class GameScene {
   private snaps: { at: number; s: Snapshot }[] = [];
   private water: THREE.Mesh | null = null;
   private waterH: ArenaWater | null = null;
+  private boatSim: RoamingBoatSim | null = null;
+  private boatNodes: THREE.Object3D[] = [];
+  private lastFrameTime = 0;
   private readonly environment: ArenaEnvironment;
   private environmentTime = 0;
   reviewClock?: number;
@@ -69,8 +74,7 @@ export class GameScene {
     if (this.mapDef.below !== "water" || !this.waterColor) return;
     this.waterH = new ArenaWater(this.waterColor, this.waterTier);
     this.water = this.waterH.mesh;
-    this.water.position.y = this.arenaStates.find(s => s.kind === "tide_submerge")?.waterY ??
-      this.mapDef.mechanics?.find(s => s.kind === "tide_submerge")?.baseY ?? -3;
+    this.water.position.y = -3;
     this.mapGroup.add(this.water);
   }
   private post: PostFx | null = null;
@@ -79,13 +83,20 @@ export class GameScene {
   /** Render 1 khung: qua hậu kỳ (bloom/chỉnh màu) nếu bật, ngược lại vẽ thẳng. Cập nhật bụi/nước. */
   private renderFrame(time = performance.now() / 1000) {
     skinTimeU.value = time;
+    const dt = Math.min(0.05, Math.max(0.001, this.lastFrameTime ? time - this.lastFrameTime : 0.016));
+    this.lastFrameTime = time;
     const outdoor = this.mapGroup.visible;
     const sky = outdoor && usesAtmosphere(this.mapDef);
     const tier = environmentTier(settings);
     const skyTier = settings.dynamicRes && this.curPR + 0.01 < this.basePR * 0.78 ? Math.min(tier, 1) : tier;
-    const tide = this.arenaStates.find(s => s.kind === "tide_submerge");
-    const weather = environmentWeather(this.mapDef, tide?.phase === "active", this.activeEvents.has("fog") || this.activeEvents.has("ice_floor"));
+    const weather = environmentWeather(this.mapDef, false, this.activeEvents.has("fog") || this.activeEvents.has("ice_floor"));
     const clock = this.reviewClock ?? this.environmentTime;
+    const windMul = weather.snow ? 0.72 : 0.35 + weather.amount * 0.65;
+    const windX = 0.85 * windMul;
+    const windZ = 0.35 * windMul;
+    const dawn = this.mapDef.sky === "morning" ? 0.25 + 0.25 * Math.sin(clock * 0.04) : 0;
+    const stormFx = this.environment.stepWeather(dt, weather.amount, weather.snow, settings.reduceMotion, Math.max(0, dawn), windX, windZ);
+    if (outdoor && stormFx.justFlashed) triggerThunderAudio(stormFx.thunderDelay, Math.min(1, stormFx.flash));
     groundWetness.value = outdoor && !weather.snow && tier > 0 ? weather.amount : 0;
     if (sky) this.sun.position.copy(this.sun.target.position).addScaledVector(this.environment.direction, 64);
     if (outdoor && this.scene.fog instanceof THREE.FogExp2) {
@@ -93,7 +104,7 @@ export class GameScene {
       const weatherFog = weather.amount > 0 ? (weather.snow ? 0.009 : 0.0065) * weather.amount : 0;
       this.scene.fog.density = (baseFog + weatherFog) * settings.viewDist;
     }
-    this.environment.draw(this.renderer, this.camera, skyTier, clock, sky, weather, settings.reduceMotion);
+    this.environment.draw(this.renderer, this.camera, skyTier, clock, sky, weather, settings.reduceMotion, windX, windZ);
     if (this.post) {
       if (sky && tier >= 2 && !settings.reduceMotion) {
         _v1.copy(this.camera.position).addScaledVector(this.environment.direction, 120).project(this.camera);
@@ -107,11 +118,40 @@ export class GameScene {
         this.post.setAtmos(0.5, 0.85, 0, this.environment.light, this.environment.horizon, 0);
       }
     }
+    if (this.boatSim && outdoor) {
+      const wY = this.water?.position.y ?? -1.6;
+      const wAmp = this.waterH?.amplitude ?? 0.14;
+      this.boatSim.step(dt, clock, wY, wAmp, windX, windZ);
+      for (let i = 0; i < this.boatSim.boats.length; i++) {
+        const b = this.boatSim.boats[i];
+        const node = this.boatNodes[i];
+        if (!node) continue;
+        node.position.set(b.x, b.y, b.z);
+        node.rotation.order = "YXZ";
+        node.rotation.set(b.pitch, b.heading + b.modelYawOffset, b.roll);
+      }
+    }
     if (this.waterH && outdoor) {
+      this.waterH.setBoats(this.boatSim ? this.boatSim.getWakeInputs() : []);
       this.waterH.update(clock, (this.scene.fog as THREE.FogExp2).color, this.sun.color, this.environment.direction, this.mapNight,
-        weather.snow ? 0 : weather.amount, !!this.mapDef.mechanics?.some(m => m.kind === "tide_submerge"));
+        weather.snow ? 0 : weather.amount, false,
+        mapWaveScale(this.mapDef.id), stormFx.flash);
       this.waterH.capture(this.renderer, this.scene, this.camera);
     }
+    const nearBoat = this.boatSim ? this.boatSim.nearestBoat(this.camera.position.x, this.camera.position.z) : { dist: Infinity, speed: 0 };
+    updateSoundscape({
+      mapId: this.mapDef.id,
+      hasWater: this.mapDef.below === "water",
+      night: this.mapNight,
+      rain: weather.amount,
+      snow: weather.snow,
+      windStrength: Math.hypot(windX, windZ),
+      storm: weather.snow ? 0.25 : weather.amount,
+      dawn: Math.max(0, dawn),
+      boatDist: nearBoat.dist,
+      boatSpeed: nearBoat.speed,
+      inMatch: outdoor && this.reviewClock === undefined,
+    });
     if (this.ambient) {
       this.ambient.visible = settings.ambient && !settings.reduceMotion && !(outdoor && weather.amount > 0);
       if (this.ambient.visible) this.ambient.update(time, this.camera.position, this.mapNight);
@@ -369,6 +409,8 @@ export class GameScene {
     this.pulsers = [];
     this.sweepViews = [];
     this.moverViews = [];
+    this.boatSim = null;
+    this.boatNodes = [];
     this.leverViews = [];
     this.leverMaskV = 0;
     this.water = null; this.waterH = null;
@@ -566,10 +608,32 @@ export class GameScene {
         if (i >= 0) { g.add(o); this.collapsible[i] = o as unknown as THREE.Mesh; } else statics.add(o);
       }
       g.add(mergeStatic(statics));
-      { // B5: gộp đạo cụ tĩnh cùng vật liệu thành ít lưới (giảm draw call)
+      { // B5: gộp đạo cụ tĩnh cùng vật liệu thành ít lưới; riêng thuyền bối cảnh trên map nước chạy tự hành né vật cản!
         const pg = new THREE.Group();
-        for (const pd of def.props) { const o = this.placeProp(pd); if (o) pg.add(o); }
+        const boatProps: PropDef[] = [];
+        const boatNodes: THREE.Object3D[] = [];
+        for (const pd of def.props) {
+          if (def.below === "water" && isRoamingBoatAsset(pd.a)) {
+            const localBoat = this.placeProp({ ...pd, p: [0, 0, 0], ry: 0 });
+            if (localBoat) {
+              const pivot = new THREE.Group();
+              pivot.position.set(pd.p[0], pd.p[1], pd.p[2]);
+              pivot.rotation.y = pd.ry ?? 0;
+              const boatWrap = new THREE.Group();
+              boatWrap.add(localBoat);
+              pivot.add(mergeStatic(boatWrap));
+              g.add(pivot);
+              boatProps.push(pd);
+              boatNodes.push(pivot);
+            }
+          } else {
+            const o = this.placeProp(pd);
+            if (o) pg.add(o);
+          }
+        }
         g.add(mergeStatic(pg));
+        this.boatSim = boatProps.length ? new RoamingBoatSim(def, boatProps) : null;
+        this.boatNodes = boatNodes;
       }
       for (const sw of def.sweepers) {
         const o = this.fitModel(sw.a, sw.size, [0, sw.y + sw.size[1] / 2, 0], sw.ry ?? 0) ?? new THREE.Mesh(new THREE.BoxGeometry(...sw.size), toon("#d84a3a"));
@@ -642,6 +706,7 @@ export class GameScene {
       v.open.forEach((o) => { o.visible = on; });
     });
   }
+
 
   private animateMap(time: number, matchT: number) {
     this.environmentTime = matchT;
@@ -2126,7 +2191,7 @@ export class GameScene {
     rimU.value = settings.rim ? 1 : 0;
     this.vfx?.setScale(settings.particles);
     this.camera.fov = settings.fov;
-    this.post?.set(settings.bloom && !settings.reduceMotion, settings.grading, environmentTier(settings));
+    this.post?.set(settings.bloom && !settings.reduceMotion, settings.grading, environmentTier(settings), settings.painterly && !settings.reduceMotion);
     if (this.mapDef && this.lastWaterQ !== this.waterTier) { this.lastWaterQ = this.waterTier; this.buildWater(); }
     this.resize();
   }

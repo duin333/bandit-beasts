@@ -1,17 +1,71 @@
 import * as THREE from "three";
+import { GERSTNER_WAVES } from "./waves";
+
+export const MAX_WAKE_BOATS = 8;
+
+export interface BoatWakeInput {
+  x: number;
+  z: number;
+  dirX: number;
+  dirZ: number;
+  speed: number;
+  length: number;
+  halfWidth: number;
+}
+
+// Bake the 4 shared Gerstner waves directly into GLSL constants for exact CPU/GPU parity.
+const GLSL_WAVES = GERSTNER_WAVES.map(
+  (w, i) => `const vec4 W${i}A = vec4(${w.dx.toFixed(5)}, ${w.dz.toFixed(5)}, ${w.q.toFixed(4)}, ${w.l.toFixed(3)});
+const vec3 W${i}B = vec3(${w.speed.toFixed(5)}, ${w.amp.toFixed(4)}, ${w.phase.toFixed(4)});`,
+).join("\n");
 
 const VERTEX = /* glsl */ `
 uniform float uTime, uAmplitude;
-varying vec3 worldPosition, viewPosition;
+varying vec3 worldPosition, viewPosition, vWaveNormal;
 varying vec4 clipPosition;
+varying float vJacobian, vWaveHeight;
 #include <fog_pars_vertex>
+${GLSL_WAVES}
+
+void evalGerstner(vec2 p, float t, float amp, out vec3 disp, out vec3 norm, out float jac) {
+  disp = vec3(0.0);
+  vec3 nAcc = vec3(0.0);
+  float jxx = 1.0, jzz = 1.0, jxz = 0.0;
+  if (amp > 0.0001) {
+    vec4 WA[4]; WA[0] = W0A; WA[1] = W1A; WA[2] = W2A; WA[3] = W3A;
+    vec3 WB[4]; WB[0] = W0B; WB[1] = W1B; WB[2] = W2B; WB[3] = W3B;
+    for (int i = 0; i < 4; i++) {
+      vec2 D = WA[i].xy;
+      float Q = WA[i].z, L = WA[i].w;
+      float spd = WB[i].x, a = WB[i].y * amp, ph0 = WB[i].z;
+      float k = 6.2831853 / L;
+      float ph = k * dot(D, p) - spd * k * t + ph0;
+      float s = sin(ph), c = cos(ph);
+      float qa = Q * a, wa = k * a;
+      disp.xz += D * (qa * c);
+      disp.y += a * s;
+      nAcc.xz -= D * (wa * c);
+      nAcc.y -= Q * wa * s;
+      float jt = Q * wa * s;
+      jxx -= D.x * D.x * jt;
+      jzz -= D.y * D.y * jt;
+      jxz -= D.x * D.y * jt;
+    }
+  }
+  norm = normalize(vec3(nAcc.x, 1.0 + nAcc.y, nAcc.z));
+  jac = jxx * jzz - jxz * jxz;
+}
+
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
-  vec2 p = world.xz;
-  float wave = sin(dot(p, vec2(0.41, 0.17)) - uTime * 1.32) * 0.64
-             + sin(dot(p, vec2(-0.18, 0.52)) + uTime * 1.68) * 0.36;
-  world.y += uAmplitude * wave;
+  vec3 disp, wNorm;
+  float jac;
+  evalGerstner(world.xz, uTime, uAmplitude, disp, wNorm, jac);
+  world.xyz += disp;
   worldPosition = world.xyz;
+  vWaveNormal = wNorm;
+  vJacobian = jac;
+  vWaveHeight = disp.y;
   vec4 mvPosition = viewMatrix * world;
   viewPosition = mvPosition.xyz;
   clipPosition = projectionMatrix * mvPosition;
@@ -21,37 +75,43 @@ void main() {
 `;
 
 const FRAGMENT = /* glsl */ `
-uniform float uTime, uNight, uRain, uNear, uFar, uSceneReady;
+uniform float uTime, uNight, uRain, uNear, uFar, uSceneReady, uFlash, uAmplitude;
 uniform vec3 uBase, uSky, uSun, uSunDir;
-uniform int uTier;
+uniform int uTier, uBoatCount;
 uniform sampler2D uOpaque, uDepth;
 uniform mat4 uProjection;
-varying vec3 worldPosition, viewPosition;
+uniform vec4 uBoatPos[${MAX_WAKE_BOATS}]; // x, z, speed, length
+uniform vec4 uBoatDir[${MAX_WAKE_BOATS}]; // dirX, dirZ, halfWidth, 0
+varying vec3 worldPosition, viewPosition, vWaveNormal;
 varying vec4 clipPosition;
+varying float vJacobian, vWaveHeight;
 #include <packing>
 #include <fog_pars_fragment>
+
 float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p + 19.19); return fract(p.x * p.y); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  f *= f * (3.0-2.0*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);
+  f *= f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
 }
 float depthAt(vec2 uv) { return -perspectiveDepthToViewZ(texture2D(uDepth, uv).r, uNear, uFar); }
+
 vec3 reflectionColor(vec3 ray, vec3 base) {
   for (int i = 0; i < 8; i++) {
     vec3 point = viewPosition + ray * (0.7 + 0.85 * float(i));
     if (point.z > -uNear) break;
     vec4 clip = uProjection * vec4(point, 1.0);
     vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
-    if (min(min(uv.x, uv.y), min(1.0-uv.x, 1.0-uv.y)) < 0.01) break;
+    if (min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y)) < 0.01) break;
     float difference = -point.z - depthAt(uv);
     if (difference > 0.0 && difference < 1.05 && -point.z < uFar * 0.98) {
-      float edge = smoothstep(0.02, 0.18, min(min(uv.x, uv.y), min(1.0-uv.x, 1.0-uv.y)));
+      float edge = smoothstep(0.02, 0.18, min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y)));
       return mix(base, texture2D(uOpaque, uv).rgb, edge * 0.72);
     }
   }
   return base;
 }
+
 float waterHeight(vec2 p, float t, int octaves) {
   float h = 0.0, amp = 0.52;
   vec2 d1 = vec2(t * 0.28, -t * 0.19);
@@ -66,11 +126,22 @@ float waterHeight(vec2 p, float t, int octaves) {
   }
   return h;
 }
+
+// Tidewright-inspired long broken glitter column under low sun/moon
+float glitterColumn(vec3 R, vec3 L, float azSharp, float elSoft) {
+  vec2 rh = normalize(R.xz + vec2(1e-5));
+  vec2 lh = normalize(L.xz + vec2(1e-5));
+  float az = pow(max(dot(rh, lh), 0.0), azSharp);
+  float el = exp(-pow((R.y - L.y) / elSoft, 2.0));
+  return az * el;
+}
+
 void main() {
   vec2 p = worldPosition.xz;
   float dist = length(viewPosition);
   int oct = uTier >= 3 ? 4 : uTier >= 2 ? 3 : 2;
-  // Organic rotated FBM micro-ripples (no repeating sine polka-dot grid)
+
+  // Organic rotated FBM micro-ripples blended with analytical Gerstner wave normal
   float eps = mix(0.16, 0.45, smoothstep(10.0, 90.0, dist));
   float h0 = waterHeight(p, uTime, oct);
   float hx = waterHeight(p + vec2(eps, 0.0), uTime, oct);
@@ -78,26 +149,77 @@ void main() {
   float rippleStrength = (uTier >= 2 ? 0.52 : 0.36) + uRain * 0.24;
   vec2 slope = vec2(hx - h0, hz - h0) / eps * rippleStrength;
   slope *= 1.0 - smoothstep(45.0, 185.0, dist);
-  vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
+  vec3 fbmN = normalize(vec3(-slope.x, 1.0, -slope.y));
+  vec3 N = normalize(vec3(vWaveNormal.x + fbmN.x * 0.65, vWaveNormal.y, vWaveNormal.z + fbmN.z * 0.65));
+
   vec3 V = normalize(cameraPosition - worldPosition);
   float NdotV = clamp(dot(N, V), 0.0, 1.0);
-  // Physical Schlick Fresnel for water (F0 = 0.02)
   float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
 
-  // Deep-to-shallow rich teal-blue body color
+  // Deep-to-shallow rich teal-blue body + backlit emerald wave-crest SSS (Tidewright style)
   vec3 deepCol = uBase * (uNight > 0.5 ? vec3(0.32, 0.42, 0.58) : vec3(0.38, 0.56, 0.68));
   vec3 shallowCol = mix(uBase, vec3(0.28, 0.66, 0.72), 0.38);
   vec3 water = mix(deepCol, shallowCol, clamp(0.18 + h0 * 0.14, 0.0, 0.45));
+  float crest = smoothstep(0.05, 0.32, vWaveHeight / max(uAmplitude, 0.08));
+  float backlit = pow(max(dot(-V, uSunDir), 0.0), 3.0) * (0.35 + 0.65 * (1.0 - NdotV));
+  vec3 sss = vec3(0.08, 0.46, 0.42) * crest * (0.28 + backlit * 0.95) * (1.0 - uNight * 0.75);
+  water += sss;
 
-  // Silky reflected sky gradient + warm sun-side atmospheric glow
+  // Silky reflected sky gradient + warm sun/moon glow + lightning flash reflection
   vec3 R = reflect(-V, N);
   float reflElev = clamp(R.y, 0.0, 1.0);
   vec3 skyZen = uNight > 0.5 ? vec3(0.06, 0.10, 0.22) : vec3(0.24, 0.48, 0.76);
   vec3 reflected = mix(uSky, skyZen, pow(reflElev, 0.65));
   float reflSun = max(dot(R, uSunDir), 0.0);
-  reflected += uSun * pow(reflSun, 8.0) * (uNight > 0.5 ? 0.12 : 0.32);
+  reflected += uSun * pow(reflSun, 8.0) * (uNight > 0.5 ? 0.14 : 0.32);
+  reflected += vec3(0.62, 0.74, 1.0) * uFlash * (0.25 + 0.55 * fresnel);
 
+  // Mathematical Gerstner Jacobian crest foam (whitecaps on sharp crests)
   float foam = 0.0;
+  if (uTier >= 2 && uAmplitude > 0.04) {
+    float crestPinch = smoothstep(0.84, 0.44, vJacobian);
+    float foamLace = smoothstep(0.30, 0.74, h0);
+    foam = max(foam, crestPinch * foamLace * 0.62);
+  }
+
+  // Real-time Kelvin V-shaped boat wake + stern wash + hull contact AO (0 extra draw calls!)
+  float hullAO = 1.0;
+  if (uTier >= 1 && uBoatCount > 0) {
+    for (int i = 0; i < ${MAX_WAKE_BOATS}; i++) {
+      if (i >= uBoatCount) break;
+      vec4 bp = uBoatPos[i];
+      vec4 bd = uBoatDir[i];
+      float spd = bp.z;
+      float bLen = max(bp.w, 3.0);
+      float bHw = max(bd.z, 1.0);
+      vec2 rel = p - bp.xy;
+      float along = dot(rel, bd.xy);                        // + ahead of bow, - behind stern
+      float across = abs(rel.x * (-bd.y) + rel.y * bd.x);   // perpendicular distance from keel
+
+      // Contact shadow directly under/around the hull so the boat sits naturally in the water
+      float hullMask = (1.0 - smoothstep(bLen * 0.42, bLen * 0.72, abs(along)))
+                     * (1.0 - smoothstep(bHw * 0.65, bHw * 1.45, across));
+      hullAO *= 1.0 - hullMask * 0.46;
+
+      // Trailing Kelvin V-wake (19.5 deg half-angle -> tan ≈ 0.354)
+      float behind = -along - bLen * 0.32;
+      float wakeLen = clamp(spd * 5.2, 4.0, 26.0);
+      if (behind > -1.0 && behind < wakeLen && spd > 0.25) {
+        float fade = smoothstep(-0.6, 1.4, behind) * (1.0 - smoothstep(wakeLen * 0.32, wakeLen, behind));
+        float armPos = bHw * 0.72 + max(behind, 0.0) * 0.354;
+        float armW = 0.45 + max(behind, 0.0) * 0.11;
+        float vArm = exp(-pow((across - armPos) / armW, 2.0));
+        float ripples = 0.65 + 0.35 * sin(behind * 2.2 - uTime * 5.5 + across * 1.4);
+        float centerWash = exp(-pow(across / (bHw * 0.85 + max(behind, 0.0) * 0.09), 2.0))
+                         * (1.0 - smoothstep(0.0, wakeLen * 0.62, behind));
+        float spdK = smoothstep(0.25, 2.4, spd);
+        float wFoam = (vArm * ripples * 0.78 + centerWash * 0.56) * fade * spdK * (0.52 + 0.48 * h0);
+        foam = max(foam, clamp(wFoam, 0.0, 0.82));
+      }
+    }
+  }
+
+  // Depth-based refraction + organic shoreline foam
   if (uSceneReady > 0.5) {
     vec2 uv = clipPosition.xy / clipPosition.w * 0.5 + 0.5;
     float atWater = -viewPosition.z;
@@ -108,22 +230,24 @@ void main() {
       if (depthAt(source) < atWater + 0.015) source = uv;
       vec3 transmit = exp(-thickness * vec3(0.58, 0.30, 0.22));
       water = mix(water, texture2D(uOpaque, source).rgb, transmit * 0.85);
-      // Organic shoreline foam ONLY right against geometry/shores
       float shore = 1.0 - smoothstep(0.04, 0.58, thickness);
-      foam = shore * smoothstep(0.28, 0.72, h0) * 0.68;
+      foam = max(foam, shore * smoothstep(0.26, 0.72, h0) * 0.72);
     }
     if (uTier == 3) reflected = reflectionColor(mat3(viewMatrix) * R, reflected);
   }
 
-  // Crisp Bliss-style shimmering sun glitter path across the water
+  // Crisp moon/sun glitter path + elongated broken reflection column (Tidewright style)
   vec3 H = normalize(V + uSunDir);
   float NdotH = max(dot(N, H), 0.0);
   float glitterTight = pow(NdotH, uTier >= 2 ? 320.0 : 120.0) * 1.45;
-  float glitterBroad = pow(NdotH, 32.0) * 0.22;
-  vec3 sunSpec = uSun * (glitterTight + glitterBroad) * (1.0 - uRain * 0.45) * (uNight > 0.5 ? 0.32 : 1.0);
+  float glitterBroad = pow(NdotH, 32.0) * 0.20;
+  float colLobe = glitterColumn(R, uSunDir, uNight > 0.5 ? 55.0 : 42.0, 0.24) * (uNight > 0.5 ? 0.32 : 0.42);
+  vec3 sunSpec = uSun * (glitterTight + glitterBroad + colLobe) * (1.0 - uRain * 0.45) * (uNight > 0.5 ? 0.48 : 1.0);
+  sunSpec *= (1.0 - foam * 0.75); // foam diffuses specular
 
-  vec3 color = mix(water, reflected, clamp(fresnel * 0.88 + 0.08, 0.0, 0.94)) + sunSpec;
-  color = mix(color, vec3(0.92, 0.96, 0.98) * (1.0 - uNight * 0.55), foam);
+  vec3 color = mix(water, reflected, clamp(fresnel * 0.88 + 0.08, 0.0, 0.94)) * hullAO + sunSpec;
+  vec3 foamColor = mix(vec3(0.92, 0.96, 0.98), vec3(0.54, 0.62, 0.74), uNight) + vec3(0.35, 0.42, 0.55) * uFlash;
+  color = mix(color, foamColor, clamp(foam, 0.0, 0.92));
 
   // Seamless atmospheric horizon mist (dissolves distant ocean edge into sky)
   float horizonMist = smoothstep(55.0, 225.0, dist);
@@ -144,14 +268,17 @@ export class ArenaWater {
   private available = true;
   private readonly screenSize = new THREE.Vector2();
   private readonly excluded: THREE.Object3D[] = [];
+  private readonly boatPos: THREE.Vector4[] = Array.from({ length: MAX_WAKE_BOATS }, () => new THREE.Vector4());
+  private readonly boatDir: THREE.Vector4[] = Array.from({ length: MAX_WAKE_BOATS }, () => new THREE.Vector4(0, 1, 1.5, 0));
   private readonly uniforms;
 
   constructor(color: string, private readonly tier: number) {
     this.uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uTime: { value: 0 }, uAmplitude: { value: 0 }, uTier: { value: tier },
+      uTime: { value: 0 }, uAmplitude: { value: 0 }, uTier: { value: tier }, uFlash: { value: 0 },
       uBase: { value: new THREE.Color(color) }, uSky: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
       uSunDir: { value: new THREE.Vector3() }, uNear: { value: 0.1 }, uFar: { value: 400 }, uNight: { value: 0 }, uRain: { value: 0 },
       uSceneReady: { value: 0 }, uOpaque: { value: null }, uDepth: { value: null }, uProjection: { value: new THREE.Matrix4() },
+      uBoatCount: { value: 0 }, uBoatPos: { value: this.boatPos }, uBoatDir: { value: this.boatDir },
     }]);
     const material = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, fog: true, transparent: true });
     const segments = tier === 3 ? 96 : tier === 2 ? 72 : 2;
@@ -162,7 +289,31 @@ export class ArenaWater {
     this.mesh.frustumCulled = false;
   }
 
-  update(time: number, sky: THREE.Color, light: THREE.Color, sun: THREE.Vector3, night: boolean, rain: number, authoritative: boolean) {
+  get amplitude() {
+    return this.uniforms.uAmplitude.value as number;
+  }
+
+  setBoats(boats: readonly BoatWakeInput[]) {
+    const count = Math.min(boats.length, MAX_WAKE_BOATS);
+    this.uniforms.uBoatCount.value = count;
+    for (let i = 0; i < count; i++) {
+      const b = boats[i];
+      this.boatPos[i].set(b.x, b.z, b.speed, b.length);
+      this.boatDir[i].set(b.dirX, b.dirZ, b.halfWidth, 0);
+    }
+  }
+
+  update(
+    time: number,
+    sky: THREE.Color,
+    light: THREE.Color,
+    sun: THREE.Vector3,
+    night: boolean,
+    rain: number,
+    authoritative: boolean,
+    waveScale = 1,
+    lightningFlash = 0,
+  ) {
     const u = this.uniforms;
     u.uTime.value = time;
     u.uSky.value.copy(sky);
@@ -170,8 +321,10 @@ export class ArenaWater {
     u.uSunDir.value.copy(sun).normalize();
     u.uNight.value = Number(night);
     u.uRain.value = rain;
-    // Keep the silhouette close to the server surface on maps with tidal mechanics.
-    u.uAmplitude.value = this.tier < 2 ? 0 : authoritative ? 0.055 : this.tier === 3 ? 0.22 : 0.14;
+    u.uFlash.value = lightningFlash;
+    // Keep tidal surface height faithful to server physics while giving non-tidal bays lively Gerstner waves.
+    const baseAmp = this.tier < 2 ? 0 : authoritative ? 0.075 : this.tier === 3 ? 0.28 : 0.18;
+    u.uAmplitude.value = baseAmp * waveScale;
   }
 
   capture(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {

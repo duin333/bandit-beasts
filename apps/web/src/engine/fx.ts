@@ -137,14 +137,44 @@ const GRADE = {
     uRayColor: { value: new THREE.Color("#fff0cf") },
     uAtmosTint: { value: new THREE.Color("#d8e6f2") },
     uAtmosAmt: { value: 0 },
+    uPainterly: { value: 0 },
+    uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; uniform float uCon; uniform float uOn;
     uniform vec2 uSunScreen; uniform float uGodRay; uniform vec3 uRayColor; uniform vec3 uAtmosTint; uniform float uAtmosAmt;
+    uniform float uPainterly; uniform vec2 uTexel;
     varying vec2 vUv;
+    vec3 kuwahara4(vec2 uv, vec2 texel) {
+      vec3 m[4]; vec3 s[4];
+      for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); s[k] = vec3(0.0); }
+      for (int j = -2; j <= 0; j++) for (int i = -2; i <= 0; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[0] += col; s[0] += col * col; }
+      for (int j = -2; j <= 0; j++) for (int i = 0; i <= 2; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[1] += col; s[1] += col * col; }
+      for (int j = 0; j <= 2; j++) for (int i = 0; i <= 2; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[2] += col; s[2] += col * col; }
+      for (int j = 0; j <= 2; j++) for (int i = -2; i <= 0; i++) { vec3 col = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * texel).rgb; m[3] += col; s[3] += col * col; }
+      float minVar = 1e6; vec3 best = vec3(0.0);
+      for (int k = 0; k < 4; k++) {
+        m[k] /= 9.0;
+        vec3 v = abs(s[k] / 9.0 - m[k] * m[k]);
+        float sig = v.r + v.g + v.b;
+        if (sig < minVar) { minVar = sig; best = m[k]; }
+      }
+      return best;
+    }
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
+      if (uPainterly > 0.01) {
+        // Tidewright-inspired oil-painting Kuwahara pass + subtle linen canvas weave (opt-in)
+        vec3 paint = kuwahara4(vUv, uTexel * 1.15);
+        float lum = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+        // Preserve bright emissive highlights (lanterns, lightning, sun) untouched
+        float keep = smoothstep(0.92, 1.35, lum);
+        c.rgb = mix(c.rgb, mix(paint, c.rgb, keep), uPainterly * 0.82);
+        vec2 px = vUv / max(uTexel, vec2(1e-5));
+        float weave = (sin(px.x * 1.55) * 0.5 + sin(px.y * 1.55) * 0.5) * 0.018;
+        c.rgb += weave * uPainterly;
+      }
       if (uGodRay > 0.005) {
         // Screen-space crepuscular volumetric sun shafts toward projected sun
         vec2 delta = (vUv - uSunScreen) * 0.068;
@@ -221,14 +251,18 @@ export class PostFx {
     this.motionOn = on && (Math.abs(dx) + Math.abs(dy) + Math.abs(zoom) > 0.0008);
     this.motion.enabled = this.motionOn;
   }
-  setSize(w: number, h: number, pr: number) { this.composer.setPixelRatio(pr); this.composer.setSize(w, h); }
-  set(bloom: boolean, grade: boolean, tier = 1) {
-    this.bloomOn = bloom; this.gradeOn = grade;
-    this.bloom.enabled = bloom; this.grade.enabled = grade;
+  setSize(w: number, h: number, pr: number) {
+    this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
+    (this.grade.uniforms as typeof GRADE.uniforms).uTexel.value.set(1 / Math.max(1, w), 1 / Math.max(1, h));
+  }
+  set(bloom: boolean, grade: boolean, tier = 1, painterly = false) {
+    this.bloomOn = bloom; this.gradeOn = grade || painterly;
+    this.bloom.enabled = bloom; this.grade.enabled = grade || painterly;
     this.bloom.strength = tier >= 3 ? 0.48 : tier >= 2 ? 0.38 : 0.28;
     this.bloom.radius = tier >= 3 ? 0.62 : 0.5;
     const gu = this.grade.uniforms as typeof GRADE.uniforms;
     gu.uOn.value = grade ? 1 : 0;
+    gu.uPainterly.value = painterly ? 1 : 0;
     gu.uSat.value = tier >= 3 ? 1.14 : tier >= 2 ? 1.1 : 1.05;
     gu.uCon.value = tier >= 3 ? 1.07 : tier >= 2 ? 1.05 : 1.02;
     gu.uVig.value = tier >= 3 ? 0.34 : 0.28;

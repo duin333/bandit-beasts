@@ -11,8 +11,9 @@ export function environmentTier(s: Pick<Settings, "quality" | "water" | "shadowQ
 }
 
 export function environmentWeather(map: MapDef, flooding: boolean, storm: boolean) {
-  if (map.id === "fansipan_peak") return { snow: true, amount: storm ? 0.75 : 0.3 };
-  if (storm || (flooding && (map.id === "cam_ranh_sub" || map.id === "hoi_an_lantern"))) return { snow: false, amount: storm ? 0.75 : 0.55 };
+  const id: string = map.id;
+  if (id === "fansipan_peak" || id === "glacier_ridge") return { snow: true, amount: storm ? 0.75 : 0.3 };
+  if (storm || (flooding && (id === "cam_ranh_sub" || id === "hoi_an_lantern"))) return { snow: false, amount: storm ? 0.75 : 0.55 };
   return { snow: false, amount: 0 };
 }
 
@@ -24,8 +25,9 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }
 const SKY = /* glsl */ `
 varying vec2 vUv;
 uniform mat4 uProjectionInverse, uCamera;
-uniform vec3 uPosition, uSun, uHorizon, uZenith, uLight;
-uniform float uTime, uWeather, uNight, uCloudBelow, uDirect;
+uniform vec3 uPosition, uSun, uHorizon, uZenith, uLight, uFlashDir;
+uniform vec2 uWind;
+uniform float uTime, uWeather, uNight, uCloudBelow, uDirect, uFlash, uDawn;
 uniform int uTier;
 
 float hash(vec3 p) {
@@ -75,11 +77,15 @@ void main() {
   float elevation = max(dir.y, 0.0);
   float alignment = max(dot(dir, uSun), 0.0);
 
-  // Bliss-inspired Rayleigh zenith-to-horizon gradient + warm Mie sun haze
+  // Bliss + Tidewright Rayleigh zenith-to-horizon gradient + smooth storm-to-dawn peach/rose horizon shift
   float horizonCurve = pow(1.0 - elevation, 3.2);
-  vec3 midSky = mix(uZenith, uHorizon, 0.38);
-  vec3 sky = mix(uZenith, midSky, smoothstep(0.0, 0.55, 1.0 - elevation));
-  sky = mix(sky, uHorizon, horizonCurve);
+  vec3 dawnHorizon = vec3(0.98, 0.64, 0.50);
+  vec3 dawnZenith = vec3(0.26, 0.44, 0.72);
+  vec3 effHorizon = mix(uHorizon, dawnHorizon, uDawn * 0.72);
+  vec3 effZenith = mix(uZenith, dawnZenith, uDawn * 0.65);
+  vec3 midSky = mix(effZenith, effHorizon, 0.38);
+  vec3 sky = mix(effZenith, midSky, smoothstep(0.0, 0.55, 1.0 - elevation));
+  sky = mix(sky, effHorizon, horizonCurve);
 
   // Warm atmospheric Mie scattering halo around sun + glowing sun disc
   float mieWide = pow(alignment, 5.0) * (0.34 - uWeather * 0.16);
@@ -150,9 +156,22 @@ void main() {
           }
         }
         vec3 cloudFinal = sky * transmittance + gathered;
-        sky = mix(sky, mix(uHorizon, cloudFinal, 0.35 + 0.65 * distFade), distFade);
+        sky = mix(sky, mix(effHorizon, cloudFinal, 0.35 + 0.65 * distFade), distFade);
+      }
+      // Low fast-moving wind-driven scud layer (parallax depth during storms/wind, inspired by Tidewright 20-sky.js)
+      if (!below && uWeather > 0.12 && dir.y > 0.04) {
+        vec2 scudUv = (uPosition.xz + dir.xz * (18.0 / max(dir.y, 0.06))) * 0.028 + uWind * uTime * 0.042;
+        float scud = smoothstep(0.56 - uWeather * 0.14, 0.84, noise3(vec3(scudUv, uTime * 0.03)));
+        vec3 scudCol = mix(shadowCloud * 0.78, vec3(0.66, 0.76, 0.96), uFlash * 0.55);
+        sky = mix(sky, scudCol, scud * uWeather * 0.42 * dirFade);
       }
     }
+  }
+  // In-cloud sheet lightning glow during storms (synchronized with ocean flash & delayed thunder)
+  if (uFlash > 0.005 && dir.y > -0.05) {
+    float boltAlign = max(dot(dir, normalize(uFlashDir)), 0.0);
+    float sheet = (pow(boltAlign, 6.0) * 0.85 + pow(boltAlign, 28.0) * 1.4) * smoothstep(-0.05, 0.25, dir.y);
+    sky += vec3(0.72, 0.82, 1.0) * sheet * uFlash;
   }
   // Volumetric diagonal crepuscular god rays piercing through cloud gaps (High/Ultra)
   if (uTier >= 2 && uNight < 0.5) {
@@ -182,8 +201,14 @@ export class ArenaEnvironment {
     uProjectionInverse: { value: new THREE.Matrix4() }, uCamera: { value: new THREE.Matrix4() },
     uPosition: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3() },
     uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uLight: { value: new THREE.Color() },
-    uTime: { value: 0 }, uWeather: { value: 0 }, uNight: { value: 0 }, uCloudBelow: { value: 0 }, uDirect: { value: 1 }, uTier: { value: 0 },
+    uFlashDir: { value: new THREE.Vector3(0.25, 0.42, -0.87).normalize() },
+    uWind: { value: new THREE.Vector2(0.85, 0.35) },
+    uTime: { value: 0 }, uWeather: { value: 0 }, uNight: { value: 0 }, uCloudBelow: { value: 0 },
+    uDirect: { value: 1 }, uTier: { value: 0 }, uFlash: { value: 0 }, uDawn: { value: 0 },
   };
+  private flashValue = 0;
+  private nextFlashIn = 7.5;
+  private flashSeed = 9137;
   private readonly material = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: SCREEN, fragmentShader: SKY, depthWrite: false, depthTest: false });
   private readonly screen = new THREE.ShaderMaterial({
     uniforms: { sky: { value: null as THREE.Texture | null } },
@@ -225,9 +250,37 @@ export class ArenaEnvironment {
     this.uniforms.uCloudBelow.value = Number(map.below === "clouds");
   }
 
-  draw(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, tier: number, time: number, enabled: boolean, weather: { amount: number; snow: boolean }, reduced: boolean) {
+  get lightningFlash() { return this.flashValue; }
+
+  /** Update storm lightning flash decay & trigger periodic double-flicker sheet lightning in storms. */
+  stepWeather(dt: number, weatherAmount: number, snow: boolean, reduced: boolean, dawn = 0, windX = 0.85, windZ = 0.35): { flash: number; justFlashed: boolean; thunderDelay: number } {
+    this.uniforms.uDawn.value = dawn;
+    this.uniforms.uWind.value.set(windX, windZ);
+    this.flashValue = Math.max(0, this.flashValue * Math.exp(-dt * 7.5));
+    let justFlashed = false;
+    let thunderDelay = 0.8;
+    if (!snow && !reduced && weatherAmount >= 0.48) {
+      this.nextFlashIn -= dt * (0.7 + weatherAmount * 0.8);
+      if (this.nextFlashIn <= 0) {
+        this.flashSeed = (Math.imul(this.flashSeed, 1664525) + 1013904223) >>> 0;
+        const r1 = (this.flashSeed & 0xffff) / 65536;
+        const r2 = ((this.flashSeed >>> 16) & 0xffff) / 65536;
+        this.flashValue = 0.85 + r1 * 0.55;
+        this.uniforms.uFlashDir.value.set((r1 - 0.5) * 1.4, 0.25 + r2 * 0.35, -0.85).normalize();
+        this.nextFlashIn = 6.5 + r2 * 11.5;
+        justFlashed = true;
+        thunderDelay = 0.45 + r1 * 1.1;
+      }
+    } else {
+      this.nextFlashIn = Math.min(this.nextFlashIn, 5.5);
+    }
+    this.uniforms.uFlash.value = this.flashValue;
+    return { flash: this.flashValue, justFlashed, thunderDelay };
+  }
+
+  draw(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, tier: number, time: number, enabled: boolean, weather: { amount: number; snow: boolean }, reduced: boolean, windX = 0.85, windZ = 0.35) {
     this.layer.visible = enabled;
-    this.precipitation.update(camera, tier, time, enabled && !reduced ? weather.amount : 0, weather.snow);
+    this.precipitation.update(camera, tier, time, enabled && !reduced ? weather.amount : 0, weather.snow, windX, windZ);
     if (!enabled) return;
     camera.updateMatrixWorld();
     this.uniforms.uProjectionInverse.value.copy(camera.projectionMatrixInverse);
@@ -258,6 +311,7 @@ class Precipitation {
   readonly points: THREE.Points;
   private readonly uniforms = {
     uTime: { value: 0 }, uSnow: { value: 0 }, uAlpha: { value: 0 }, uOrigin: { value: new THREE.Vector3() },
+    uWind: { value: new THREE.Vector2(0.85, 0.35) },
   };
   constructor() {
     const count = 1500;
@@ -271,15 +325,16 @@ class Precipitation {
     const material = new THREE.ShaderMaterial({
       uniforms: this.uniforms, transparent: true, depthWrite: false,
       vertexShader: `
-        uniform float uTime, uSnow; uniform vec3 uOrigin;
+        uniform float uTime, uSnow; uniform vec3 uOrigin; uniform vec2 uWind;
         varying float alpha;
         void main() {
           float speed = mix(17.0, 2.6, uSnow) * (0.72 + position.z * 0.55);
-          float windX = mix(-0.14, 0.06, uSnow) * uTime + sin(position.z * 21.0 + uTime * 1.4) * uSnow * 0.06;
+          float windX = mix(-0.18 * uWind.x, 0.06, uSnow) * uTime + sin(position.z * 21.0 + uTime * 1.4) * uSnow * 0.06;
+          float windZ = mix(-0.12 * uWind.y, 0.02, uSnow) * uTime;
           vec3 p = uOrigin + vec3(
             (fract(position.x + windX) - 0.5) * 28.0,
             fract(position.y - uTime * speed / 18.0) * 18.0 - 7.0,
-            (fract(position.z + uTime * 0.02 * uSnow) - 0.5) * 28.0
+            (fract(position.z + windZ) - 0.5) * 28.0
           );
           vec4 mv = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
@@ -287,10 +342,10 @@ class Precipitation {
           alpha = smoothstep(0.8, 4.0, -mv.z) * (1.0 - smoothstep(14.0, 27.0, -mv.z));
         }`,
       fragmentShader: `
-        uniform float uSnow, uAlpha; varying float alpha;
+        uniform float uSnow, uAlpha; uniform vec2 uWind; varying float alpha;
         void main() {
           vec2 p = gl_PointCoord - 0.5;
-          p.x -= p.y * 0.34 * (1.0 - uSnow);
+          p.x -= p.y * clamp(uWind.x * 0.36, -0.45, 0.45) * (1.0 - uSnow);
           float d = length(p * vec2(mix(5.2, 1.0, uSnow), 1.0));
           float shape = 1.0 - smoothstep(mix(0.08, 0.12, uSnow), 0.5, d);
           vec3 col = mix(vec3(0.76, 0.86, 0.96), vec3(0.97, 0.99, 1.0), uSnow);
@@ -304,12 +359,13 @@ class Precipitation {
     this.points.visible = false;
   }
 
-  update(camera: THREE.Camera, tier: number, time: number, strength: number, snow: boolean) {
+  update(camera: THREE.Camera, tier: number, time: number, strength: number, snow: boolean, windX = 0.85, windZ = 0.35) {
     this.points.visible = strength > 0;
     if (!this.points.visible) return;
     this.uniforms.uTime.value = time;
     this.uniforms.uSnow.value = Number(snow);
     this.uniforms.uOrigin.value.copy(camera.position);
+    this.uniforms.uWind.value.set(windX, windZ);
     this.uniforms.uAlpha.value = Math.min(1, strength * (snow ? 1.15 : 0.78));
     this.points.geometry.setDrawRange(0, [200, 520, 980, 1500][tier]);
   }

@@ -11,6 +11,7 @@ export interface Settings {
   water: WaterQ;
   bloom: boolean;         // phát sáng (xu, đèn, skin phát sáng)
   grading: boolean;       // vignette + chỉnh màu
+  painterly: boolean;     // hậu kỳ tranh sơn dầu (Kuwahara + vân vải canvas, mặc định tắt để tối ưu FPS)
   rim: boolean;           // viền sáng cho thú/vật toon
   outline: boolean;       // viền đen
   particles: number;      // mật độ hạt 0.25..2
@@ -59,6 +60,7 @@ export const DEFAULTS: Settings = {
   quality: isTouch ? "low" : "medium",
   ...PRESETS[isTouch ? "low" : "medium"],
   dynamicRes: true,
+  painterly: false,
   fpsCap: 0,
   fov: 65,
   master: 0.8,

@@ -1,7 +1,9 @@
-// Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án), phát qua WebAudio.
+// Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án) + soundscape WebAudio procedural.
+import { ProceduralSoundscape, type MechanicAudioCue, type SoundscapeFrame } from "./soundscape";
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
+let soundscape: ProceduralSoundscape | null = null;
 let muted = localStorage.getItem("bb.mute") === "1";
 let volumes = { master: 0.8, sfx: 0.9, music: 0.6 };
 const buffers = new Map<string, AudioBuffer>();
@@ -43,8 +45,21 @@ export function unlockAudio() {
   musicGain = ctx.createGain();
   musicGain.gain.value = volumes.music * 0.55;
   musicGain.connect(master);
+  soundscape = new ProceduralSoundscape(ctx, master, musicGain);
   NAMES.forEach((n) => void load(n));
   if (wantMusic) startMusic();
+}
+
+export function updateSoundscape(frame: SoundscapeFrame) {
+  soundscape?.update(frame);
+}
+
+export function triggerThunderAudio(delaySec = 0.65, intensity = 0.85) {
+  soundscape?.triggerThunder(delaySec, intensity);
+}
+
+export function triggerMechanicAudio(cue: MechanicAudioCue) {
+  soundscape?.triggerMechanicCue(cue);
 }
 addEventListener("pointerdown", unlockAudio);
 addEventListener("keydown", unlockAudio);
