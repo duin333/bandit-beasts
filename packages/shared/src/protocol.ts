@@ -148,7 +148,7 @@ export interface InputState {
 }
 
 // ===== Client → Server =====
-export type C2S =
+export type C2S = import('./contacts').ContactsC2S
   | (ModeRoomOptions & { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string })
   | (ModeRoomOptions & { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string })
   | (ModeRoomOptions & { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } })
@@ -301,7 +301,7 @@ export interface CardView {
   desc: string;
 }
 
-export type S2C =
+export type S2C = import('./contacts').ContactsS2C
   | { t: "welcome"; id: string; profile: FeatureProfile; treasury: string | null; explorerCluster: string }
   | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: LobbyPlayer[]; room: RoomSettings; locked: boolean; spectators: number }
   | { t: "rooms"; public: RoomInfo[]; lan: RoomInfo[] }
