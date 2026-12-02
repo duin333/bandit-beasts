@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "hidden": true,
+      "titleBottom": 1080,
+      "viewport": 1080,
+      "wizardBarVisible": true,
+      "returnHomeHidden": true,
+      "overflow": false
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "hidden": true,
+      "titleBottom": 390,
+      "viewport": 390,
+      "wizardBarVisible": true,
+      "returnHomeHidden": true,
+      "overflow": false
+    }
+  ],
+  "runtimeErrors": []
+}

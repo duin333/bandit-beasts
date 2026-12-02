@@ -7,7 +7,7 @@ import {draft,esc,uiHost} from '../dom';
 import '../../styles/bottom-bar.css';
 import {readWalletBalance} from '../../services/wallet';
 
-const screens=new Set(['title','play','profileScr','invScr','shopScr','lobby']);
+const screens=new Set(['play','profileScr','invScr','shopScr','lobby']);
 let bar:HTMLElement|undefined,screen='title';
 let balanceAddress='',balance:number|null=null,balanceAt=0,balanceLoading=false;
 function render(){

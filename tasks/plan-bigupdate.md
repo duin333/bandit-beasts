@@ -231,7 +231,7 @@ Lineup và Locker dùng thú thật: tối đa tám slot side-by-side, nhãn tê
 
 | Slice | Hành vi nghiệm thu |
 |---|---|
-| Persistent bottom bar | Có trên Home, wizard, profile, locker, shop; Shop/dot/Coins/SOL/Keys bên trái, avatar/name/XP/audio/mic/friends bên phải; số dư thật, không nhân bản WebSocket/listener |
+| Persistent bottom bar | Có trên wizard, profile, locker, shop; Home bỏ bar theo yêu cầu review ngày 02/12/2026. Shop/dot/Coins/SOL/Keys bên trái, avatar/name/XP/audio/mic/friends bên phải; số dư thật, không nhân bản WebSocket/listener |
 | Play Wizard | Play mở thẳng bốn mode card → sáu map 3×2; format chỉ hiện lựa chọn hợp lệ; All/None, Cancel/Back, Find Lobby/Create; None vô hiệu hai CTA kèm lý do dịch đủ |
 | Lobby | Mode/format/pool rõ; host đổi mode thì server validate lại pool/readiness; client cũ/reconnect theo contract A |
 | Profile | Ba tab Profile/Achievements/Album; banner/masked ID/status, emote shortcut, XP/reward/pinned 3 achievements; filter/sort + progress; album/empty state thật |
