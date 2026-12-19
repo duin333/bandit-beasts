@@ -1,5 +1,9 @@
 # Spec: `stream-interact` — TikTok Live & Twitch Real-Time Game Interaction — V1
 
+> **[TapPlay — Một lần xác thực, cả khán đài cùng chơi](SPEC-tapplay.md)** là đề xuất cho QR, passkey và nhiều lượt tương tác micro-USDC trong một phiên. Thả đồ là một trong các thao tác của TapPlay.
+
+> **Đề xuất mở rộng donate** — [Thả đồ xuống sàn đấu](SPEC-arena-drops.md) mô tả cách chọn vùng, né bom và tranh vũ khí. Khi bật tính năng này, quy tắc chọn vùng thay cho việc thả cạnh streamer ở mục 5. Bản mở rộng đang chờ duyệt riêng.
+
 ## Objective
 Biến mỗi buổi livestream Bandit Beasts trên **TikTok Live** và **Twitch** thành một sân chơi tương tác trực tiếp: khán giả không chỉ ngồi xem mà có thể **tác động thẳng vào trận đấu đang diễn ra** thông qua:
 1. **TikTok Live Connector:** Lắng nghe sự kiện trực tiếp từ phòng live TikTok (Gift như Hoa hồng, Tim, Sư tử, Like burst, Follow, Comment lệnh `!event`, `!vote`).
