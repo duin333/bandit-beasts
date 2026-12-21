@@ -31,7 +31,7 @@ export function seo(mode = "production"): Plugin {
     if (!origin || !paths.includes(path)) return '<meta name="robots" content="noindex, follow" />';
     const canonical = origin + path;
     const image = origin + "/icons/icon-512.png";
-    const schema = { "@context": "https://schema.org", "@type": "VideoGame", name: "Bandit Beasts", url: origin + "/", image, description: "Game thú tranh kho báu online, chơi theo đội 4v4 hoặc Duo trên trình duyệt.", gamePlatform: "Web browser", playMode: "MultiPlayer", genre: ["Action", "Party game"], inLanguage: "vi" };
-    return `<meta name="robots" content="index, follow, max-image-preview:large" /><link rel="canonical" href="${canonical}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${image}" /><meta property="og:image:alt" content="Biểu tượng Bandit Beasts" /><meta name="twitter:image" content="${image}" />${path === "/" ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
+    const schema = { "@context": "https://schema.org", "@type": "VideoGame", name: "Bandit Beasts", url: origin + "/", image, description: "A 3D multiplayer browser brawler where animal teams fight for treasure.", gamePlatform: "Web browser", playMode: "MultiPlayer", genre: ["Action", "Party game"], inLanguage: "en" };
+    return `<meta name="robots" content="index, follow, max-image-preview:large" /><link rel="canonical" href="${canonical}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${image}" /><meta property="og:image:alt" content="Bandit Beasts icon" /><meta name="twitter:image" content="${image}" />${path === "/" ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
   }
 }

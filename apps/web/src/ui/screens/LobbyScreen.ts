@@ -1,6 +1,6 @@
 import { tr } from "../../i18n/i18n";
 import { ANIMALS, GAME_MODES, frameCss, isCustomMapId, MAP_IDS, MAPS, MODES, matchTeamCapacities, TEAM_NAMES, type GameModeId, type C2S, type MapId, type ModeId, type S2C } from "@bb/shared";
-import { modeMaps, modeFormats,modeNames } from '../mode-options';
+import { modeMaps, modeFormats, modeNames, teamFormatLabel } from '../mode-options';
 import { menuMusic } from "../../engine/audio";
 import { animalThumb, mapThumb } from "../../engine/thumbs";
 import { $, draft, DURS, esc, saveDraft, uiHost, type Lobby } from "../dom";
@@ -162,8 +162,13 @@ export function renderLobby() {
   const capacities = m.room.teamFormat && matchTeamCapacities(m.room.teamFormat);
   const teamIds = Array.from({ length: ffa ? 8 : capacities?.length ?? MODES[m.mode].teamCount }, (_, i) => i);
   $("lobbyCode").textContent = m.code;
-  $("lobbyName").textContent = m.room.name;
-  $("lobbyName").title = m.room.name;
+  const roomOwner = m.players.find((player) => player.id === m.host);
+  const defaultRoomName = roomOwner ? `Phòng của ${roomOwner.name}`.slice(0, 24) : undefined;
+  const roomLabel = roomOwner && m.room.name === defaultRoomName
+    ? `${tr("Phòng của")} ${roomOwner.name}`
+    : m.room.name;
+  $("lobbyName").textContent = roomLabel;
+  $("lobbyName").title = roomLabel;
   $("lobbyLock").innerHTML = m.locked ? icon("lock", 16) : "";
 
   $("teams4").innerHTML = teamIds.map((t) => {
@@ -183,7 +188,7 @@ export function renderLobby() {
     <div class="lobby-panel">
       <div class="lobby-meta-row">
         ${m.room.gameMode ? `<span class="pill ok">${icon("trophy", 13)} ${tr(modeNames[m.room.gameMode])}</span>` : ""}
-        <span class="pill ok">${icon("users", 13)} ${ffa ? tr('Đấu đơn (Tự do)') : m.mode === "squad" ? tr('Đấu đội 4v4') : tr('Cặp đôi (2v2)')}</span>
+        <span class="pill ok">${icon("users", 13)} ${tr(teamFormatLabel(m.room.teamFormat ?? m.mode))}</span>
         ${(!m.room.gameMode || m.room.gameMode === "classic") ? `<span class="pill">${icon("clock", 13)} ${tr(durLbl)}</span>` : ""}
         <span class="pill">${icon(m.room.visibility === "public" ? "globe" : "lock", 13)} ${m.room.visibility === "public" ? tr("Công khai") : tr("Riêng tư")}</span>
         ${m.room.bots ? `<span class="pill">${icon("bot", 13)} ${tr("Bot")}</span>` : ""}
@@ -207,7 +212,7 @@ export function renderLobby() {
   const hasSeats = !capacities || m.room.bots || humans.length === capacities.reduce((total, seats) => total + seats, 0);
   startBtn.classList.toggle("hidden", !isHost || inLineup);
   startBtn.disabled = !allReady || !hasSeats;
-  startBtn.textContent = allReady ? tr("Bắt đầu") : `Chờ sẵn sàng (${readyCnt}/${others.length})`;
+  startBtn.textContent = allReady ? tr("Bắt đầu") : `${tr("Chờ sẵn sàng")} (${readyCnt}/${others.length})`;
   startBtn.title = !hasSeats ? tr("Chưa đủ người hoặc đội để bắt đầu") : allReady ? "" : tr("Tất cả người chơi trong phòng phải bấm Sẵn sàng");
   $("btnReady").classList.toggle("hidden", isHost || inLineup);
   $("btnReady").textContent = mine?.ready ? tr("Huỷ sẵn sàng") : tr("Sẵn sàng");

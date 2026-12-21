@@ -372,6 +372,7 @@ Chưa có phòng | No rooms yet | 暂无房间 | ルームなし | 방이 없습
 Không có phòng cùng mạng | No rooms on your network | 同网络内没有房间 | 同じネットワークにルームなし | 같은 네트워크에 방 없음
 Cùng mạng | Same network | 同一网络 | 同一ネットワーク | 같은 네트워크
 Sẵn sàng | Ready | 准备 | 準備完了 | 준비
+Chờ sẵn sàng | Waiting for players | 等待玩家准备 | プレイヤーの準備待ち | 플레이어 준비 대기
 Huỷ sẵn sàng | Cancel ready | 取消准备 | 準備解除 | 준비 취소
 Đã bạn bị chủ phòng mời ra khỏi phòng | You were kicked from the room | 你被房主移出了房间 | ホストにキックされました | 방장에게 강퇴당했습니다
 Bạn đã bị chủ phòng mời ra khỏi phòng | You were kicked from the room | 你被房主移出了房间 | ホストにキックされました | 방장에게 강퇴당했습니다
@@ -1444,6 +1445,19 @@ Chọn thú | Pick Beast | 选择动物 | 選択 | 선택
 Suy nghĩ… | Thinking… | 思考中… | 考え中… | 생각 중…
 Mồ hôi | Sweat | 流汗 | 汗 | 땀
 Buồn ngủ | Sleepy | 困倦 | 眠い | 졸림
+Sân luyện tập | Practice Range | 训练场 | 練習場 | 연습장
+Bước lên bục để lấy vũ khí. Quay lại để nạp đầy. | Step onto a pad to pick up a weapon. Return to refill it. | 踏上平台拾取武器。返回平台可补充弹药。 | 台に乗ると武器を取得します。戻ると補充できます。 | 발판에 올라 무기를 얻으세요. 다시 밟으면 보충됩니다.
+Cá khô | Dried Fish | 鱼干 | 干し魚 | 말린 생선
+Gậy | Bat | 球棒 | バット | 방망이
+Chảo | Frying Pan | 平底锅 | フライパン | 프라이팬
+Bóng nước | Water Balloon | 水球 | 水風船 | 물풍선
+Xẻng | Shovel | 铁锹 | シャベル | 삽
+Búa | Hammer | 锤子 | ハンマー | 망치
+Kẹo | Lollipop | 棒棒糖 | ロリポップ | 막대사탕
+Giác hút | Plunger | 吸盘 | ラバーカップ | 뚫어뻥
+Tên lửa | Rocket | 火箭 | ロケット | 로켓
+Máy thổi | Blower | 吹风机 | ブロワー | 송풍기
+Bom | Bomb | 炸弹 | 爆弾 | 폭탄
 Súng xốp | Foam Gun | 泡沫枪 | フォームガン | 폼건
 Bản Đồ | Map | 地图 | マップ | 맵
 Sự kiện Hỗn loạn | Chaos Event | 混乱事件 | カオスイベント | 혼돈 이벤트

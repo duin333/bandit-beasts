@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PRACTICE_RACK, type PracticeWeapon } from "@bb/shared";
 import { makeLabel } from "./scene-kit";
+import { tr } from "../i18n/i18n";
 import { chaosModels, loadChaosModel, mapModels } from "./assets";
 
 
@@ -31,7 +32,7 @@ export function addPracticeRack(group: THREE.Group) {
     item.rotation.y += 0.85;
     item.position.sub(new THREE.Box3().setFromObject(item).getCenter(new THREE.Vector3()));
     item.position.y += 0.78;
-    const label = makeLabel(names[weapon], "#ffffff", undefined, undefined, true);
+    const label = makeLabel(tr(names[weapon]), "#ffffff", undefined, undefined, true);
     label.scale.multiplyScalar(1.2);
     label.position.y = 1.62;
     const display = new THREE.Group();

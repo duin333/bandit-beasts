@@ -34,8 +34,7 @@ function detect(): Lang {
   if (fromUrl) return fromUrl;
   const saved = localStorage.getItem(KEY) as Lang | null;
   if (saved && LANGS.some((l) => l.id === saved)) return saved;
-  const n = (navigator.language || "vi").toLowerCase();
-  return n.startsWith("zh") ? "zh" : n.startsWith("ja") ? "ja" : n.startsWith("ko") ? "ko" : n.startsWith("en") ? "en" : "vi";
+  return "en";
 }
 let lang: Lang = detect();
 export const getLang = () => lang;
