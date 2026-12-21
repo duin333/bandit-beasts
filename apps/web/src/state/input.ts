@@ -12,16 +12,23 @@ export class Input {
   seq = 0;
   /** nhấn-từ-lần-gửi-trước (latch) cho nhảy/đấm/tóm/lặn/kỹ năng: không mất cú bấm ngắn hơn chu kỳ gửi */
   private latch = { jump: false, punch: false, grab: false, dive: false, skill: false };
-  triggerSkill() { this.latch.skill = true; }
+  triggerSkill() { if (this.enabled) this.latch.skill = true; }
   get isTouch() { return matchMedia("(pointer: coarse)").matches || document.body.classList.contains("ui-mobile"); }
   private active = false;
   private resetTouchControls = () => {};
   get enabled() { return this.active; }
   set enabled(on: boolean) {
-    if (this.active && !on) this.clearTouch();
+    if (this.active === on) return;
+    this.clearTouch();
     this.active = on;
+    if (on && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
+    this.syncPointerLockHint();
   }
   clearTouch() {
+    this.keys.clear();
+    this.mouseL = this.mouseR = false;
     this.resetTouchControls();
     this.clearLocks();
     this.latch.jump = this.latch.punch = this.latch.grab = this.latch.dive = this.latch.skill = false;
@@ -29,9 +36,37 @@ export class Input {
   /** Mốc thời điểm vừa khóa chuột — bỏ qua vài chục ms đầu để tránh nhảy góc camera */
   private lockAt = 0;
 
-  constructor(private canvas: HTMLCanvasElement, private gs: GameScene, private onPointerLockHint: (show: boolean) => void) {
+  private get renderCanvas() {
+    return this.surface instanceof HTMLCanvasElement ? this.surface : this.surface.querySelector("canvas");
+  }
+
+  private get lookLocked() {
+    return document.pointerLockElement !== null && document.pointerLockElement === this.renderCanvas;
+  }
+
+  syncPointerLockHint() {
+    this.onPointerLockHint(this.enabled && !this.isTouch && !this.lookLocked);
+  }
+
+  async requestLook() {
+    const canvas = this.renderCanvas;
+    if (!this.enabled || this.isTouch || !canvas?.requestPointerLock || this.lookLocked) return;
+    try {
+      const req = canvas.requestPointerLock as unknown as (opts?: { unadjustedMovement?: boolean }) => Promise<void> | void;
+      const p = req.call(canvas, { unadjustedMovement: true });
+      if (p && typeof (p as Promise<void>).catch === "function") {
+        await (p as Promise<void>).catch(() => Promise.resolve(canvas.requestPointerLock?.()).catch(() => this.syncPointerLockHint()));
+      }
+    } catch {
+      try { canvas.requestPointerLock?.(); } catch { this.syncPointerLockHint(); }
+    }
+  }
+
+  constructor(private surface: HTMLElement, private gs: GameScene, private onPointerLockHint: (show: boolean) => void) {
     addEventListener("keydown", (e) => {
-      if (capturingKey || (e.target as HTMLElement)?.tagName === "INPUT") return;
+      const editEl = e.target instanceof Element ? e.target.closest("input,textarea,select,[contenteditable]:not([contenteditable='false'])") : null;
+      const editing = Boolean(editEl && editEl.getClientRects().length > 0);
+      if (!this.enabled || capturingKey || editing) return;
       if (!e.repeat) {
         if (e.code === keybinds.jump) this.latch.jump = true;
         if (e.code === keybinds.punch || e.code === "KeyJ") this.latch.punch = true;
@@ -43,16 +78,14 @@ export class Input {
       if (["Space", "ControlLeft", "Tab", keybinds.jump, keybinds.dive].includes(e.code) && this.enabled) e.preventDefault();
     });
     addEventListener("keyup", (e) => this.keys.delete(e.code));
-    addEventListener("blur", () => { this.keys.clear(); this.mouseL = this.mouseR = false; this.clearTouch(); });
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-    canvas.addEventListener("mousedown", (e) => {
-      if (capturingKey || !this.enabled || this.isTouch) return;
-      if (document.pointerLockElement !== canvas) {
-        try {
-          const p = (canvas.requestPointerLock as unknown as (opts?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
-          if (p && typeof (p as Promise<void>).catch === "function") (p as Promise<void>).catch(() => canvas.requestPointerLock?.());
-        } catch { canvas.requestPointerLock?.(); }
-      }
+    addEventListener("blur", () => this.clearTouch());
+    surface.addEventListener("contextmenu", (e) => e.preventDefault());
+    addEventListener("mousedown", (e) => {
+      if (capturingKey || !this.enabled) return;
+      const target = e.target as HTMLElement | null;
+      if (this.isTouch && target?.closest?.("#touch")) return;
+      if (!this.lookLocked && (!target || !surface.contains(target))) return;
+      if (!this.isTouch) void this.requestLook();
       const mc = mouseCode(e.button);
       this.keys.add(mc);
       if (e.button === 0) this.mouseL = true;
@@ -69,7 +102,7 @@ export class Input {
       if (e.button === 2) this.mouseR = false;
     });
     addEventListener("mousemove", (e) => {
-      if (document.pointerLockElement !== canvas) return;
+      if (!this.enabled || !this.lookLocked) return;
       if (performance.now() - this.lockAt < 100) return;
       // Lọc lỗi spike movementX/Y bất thường của Chromium Pointer Lock (>220px trong 1 sự kiện) và kẹp biên ±80px
       const rx = e.movementX, ry = e.movementY;
@@ -80,11 +113,12 @@ export class Input {
       gs.camYaw -= dx * sens;
       gs.camPitch = Math.max(-0.2, Math.min(1.15, gs.camPitch + dy * sens * (settings.invertY ? -1 : 1)));
     });
-    canvas.addEventListener("wheel", (e) => { e.preventDefault(); gs.camZoom = Math.max(0.55, Math.min(1.45, gs.camZoom * (1 + Math.sign(e.deltaY) * 0.07))); }, { passive: false });
+    surface.addEventListener("wheel", (e) => { e.preventDefault(); gs.camZoom = Math.max(0.55, Math.min(1.45, gs.camZoom * (1 + Math.sign(e.deltaY) * 0.07))); }, { passive: false });
     document.addEventListener("pointerlockchange", () => {
-      if (document.pointerLockElement === canvas) this.lockAt = performance.now();
-      this.onPointerLockHint(this.enabled && !this.isTouch && document.pointerLockElement !== canvas);
+      if (this.lookLocked) this.lockAt = performance.now();
+      this.syncPointerLockHint();
     });
+    document.addEventListener("pointerlockerror", () => this.syncPointerLockHint());
     this.setupTouch();
   }
 
@@ -172,9 +206,9 @@ export class Input {
       const [a, b] = camera.values();
       return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
     };
-    this.canvas.addEventListener("touchstart", (e) => {
+    this.surface.addEventListener("touchstart", (e) => {
       if (!this.enabled) return;
-      const rect = this.canvas.getBoundingClientRect();
+      const rect = this.surface.getBoundingClientRect();
       for (const t of e.changedTouches) {
         if (camera.size >= 2) break;
         if (t.clientX > rect.left + rect.width / 2) camera.set(t.identifier, { x: t.clientX, y: t.clientY });
@@ -182,7 +216,7 @@ export class Input {
       pinchDistance = distance();
       e.preventDefault();
     }, { passive: false });
-    this.canvas.addEventListener("touchmove", (e) => {
+    this.surface.addEventListener("touchmove", (e) => {
       for (const t of e.changedTouches) {
         const point = camera.get(t.identifier);
         if (!point) continue;
@@ -205,8 +239,8 @@ export class Input {
       for (const t of e.changedTouches) camera.delete(t.identifier);
       pinchDistance = distance();
     };
-    this.canvas.addEventListener("touchend", releaseCamera);
-    this.canvas.addEventListener("touchcancel", releaseCamera);
+    this.surface.addEventListener("touchend", releaseCamera);
+    this.surface.addEventListener("touchcancel", releaseCamera);
     this.resetTouchControls = () => {
       mouseStick = false;
       endStick();
@@ -236,7 +270,13 @@ export class Input {
    * A = nhảy · X = đấm · Y = chộp · B = lao · LB = tương tác (E) · RB/L3/RT = chạy.
    */
   private pad(consume: boolean) {
-    const g = navigator.getGamepads?.().find((x) => x && x.connected && x.mapping === "standard") ?? null;
+    let g: Gamepad | undefined | null;
+    try {
+      g = Array.from(navigator.getGamepads?.() ?? []).find((pad) => pad?.connected && pad.mapping === "standard");
+    } catch (error) {
+      // Embedded webviews can deny the Gamepad API while keyboard and touch remain available.
+      if (!(error instanceof DOMException && error.name === "SecurityError")) throw error;
+    }
     if (!g) { this.padPrev = []; return { f: 0, r: 0, run: false, jump: false, punch: false, grab: false, dive: false, interact: false }; }
     const deadzone = settings.padDeadzone;
     const dz = (v: number) => Math.abs(v) <= deadzone ? 0 : (v - Math.sign(v) * deadzone) / (1 - deadzone);

@@ -1,0 +1,74 @@
+{
+  "mapId": "ha_long_bay",
+  "anchorName": "Vịnh Hạ Long (Quảng Ninh)",
+  "lat0": 20.9101,
+  "lon0": 107.1839,
+  "scale": 0.12,
+  "bbox": [
+    20.9021,
+    107.1759,
+    20.9181,
+    107.1919
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 31,
+    "midgroundRadius": 78,
+    "backgroundRadius": 240
+  },
+  "features": [
+    {
+      "id": "islet_west",
+      "role": "playable_island",
+      "kind": "point",
+      "coords": [
+        [
+          -14.97,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "islet_center",
+      "role": "playable_island",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "islet_east",
+      "role": "playable_island",
+      "kind": "point",
+      "coords": [
+        [
+          14.97,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "karst_arc_n",
+      "role": "background_karst",
+      "kind": "line",
+      "coords": [
+        [
+          -111.06,
+          -88.87
+        ],
+        [
+          0,
+          -107.44
+        ],
+        [
+          111.06,
+          -84.89
+        ]
+      ]
+    }
+  ]
+}

@@ -10,6 +10,6 @@ test('wizard reads non-enumerable development maps from the shared catalogue',()
 test('wizard filters forged/unsupported IDs and duplicate pool entries',()=>{
   assert.deepEqual(normalizeModePool('last_stand',['ha_long_bay','ha_long_bay','harbor_sunset','missing' as MapId]),['ha_long_bay']);
   assert.deepEqual(normalizeModePool('last_stand',[]),[]);
-  assert.deepEqual(modeFormats('team_score'),['squad']);
-  assert.deepEqual(modeFormats('last_stand'),['duo','ffa']);
+  assert.deepEqual(modeFormats('team_score'),['3x2','2x2']);
+  assert.deepEqual(modeFormats('last_stand'),['1x4','2x3']);
 });

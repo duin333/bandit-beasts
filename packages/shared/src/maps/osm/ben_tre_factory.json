@@ -1,0 +1,71 @@
+{
+  "mapId": "ben_tre_factory",
+  "anchorName": "Xưởng kẹo dừa sông Hàm Luông (Bến Tre)",
+  "lat0": 10.2333,
+  "lon0": 106.3756,
+  "scale": 0.24,
+  "bbox": [
+    10.2253,
+    106.3676,
+    10.2413,
+    106.3836
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 30,
+    "midgroundRadius": 76,
+    "backgroundRadius": 220
+  },
+  "features": [
+    {
+      "id": "factory_hall",
+      "role": "playable_hall",
+      "kind": "polygon",
+      "coords": [
+        [
+          -18.4,
+          -13.26
+        ],
+        [
+          18.4,
+          -13.26
+        ],
+        [
+          18.4,
+          13.26
+        ],
+        [
+          -18.4,
+          13.26
+        ]
+      ]
+    },
+    {
+      "id": "ham_luong_pier",
+      "role": "escape_pier",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          21.22
+        ]
+      ]
+    },
+    {
+      "id": "coconut_groves",
+      "role": "background_bank",
+      "kind": "line",
+      "coords": [
+        [
+          -94.65,
+          -92.85
+        ],
+        [
+          89.39,
+          -92.85
+        ]
+      ]
+    }
+  ]
+}

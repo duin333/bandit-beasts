@@ -1,19 +1,28 @@
 import { TICK_HZ } from './constants';
 import type { BoxDef, MapDef } from './mapkit';
 type Point = [number, number, number];
+export interface MechanicForces {
+  windVel: [number, number];
+  tractionMul: number;
+  submerged: boolean;
+  submergeRatio: number;
+}
+
 export type ArenaMechanicDef = { id: string } & (
-  | { kind: 'tide_submerge'; baseY: number; peakY: number; safeY: number; periodSec: number; warnSec: number; riseSec: number; holdSec: number; pushForce: number }
-  | { kind: 'wind_gust'; dir: [number, number]; force: number; periodSec: number; warnSec: number; activeSec: number }
+  | { kind: 'tide_submerge'; baseY: number; peakY: number; safeY: number; periodSec: number; warnSec: number; riseSec: number; holdSec: number; pushForce: number; drownSec?: number }
+  | { kind: 'wind_gust'; dir: [number, number]; force: number; periodSec: number; warnSec: number; activeSec: number; windSpeed?: number }
   | { kind: 'break_floor'; boxIndices: number[]; trigger: 'timer' | 'weight'; warnSec: number; maxPlayers?: number }
-  | { kind: 'ice_cycle'; periodSec: number; activeSec: number; frictionMul: number; boxIndices?: number[] }
+  | { kind: 'ice_cycle'; periodSec: number; activeSec: number; frictionMul: number; warnSec?: number; delaySec?: number; boxIndices?: number[] }
   | { kind: 'floating_boats'; moverIndices: number[]; bobAmp: number; driftOutPerSec?: number }
   | { kind: 'score_ball'; variant: 'ball' | 'candy' | 'coal' | 'fireball'; spawn: Point; radius: number; points: number; goals: { team: number; pos: Point; size: Point }[] }
   | { kind: 'escape_gate'; gates: { pos: Point; radius: number; label: string }[]; openSec: number; rotateSec: number }
 );
 
 export type MechanicSnapshot = { id: string; round: number; tick: number; phase: 'idle' | 'warning' | 'active'; phaseLeft: number } & (
+  | { kind: 'survival'; hazard: 'water' | 'gas'; height: number }
+  | { kind: 'survival'; hazard: 'snow'; center: [number, number]; radius: number }
   | { kind: 'tide_submerge'; waterY: number }
-  | { kind: 'wind_gust' | 'ice_cycle' }
+  | { kind: 'wind_gust' } | { kind: 'ice_cycle' }
   | { kind: 'break_floor'; brokenMask: number; warningMask?: number }
   | { kind: 'floating_boats'; positions: Point[] }
   | { kind: 'score_ball'; p: Point; v: Point; carrier: string | null }
@@ -33,8 +42,9 @@ type Volume = { pos: readonly number[]; size: readonly number[] };
 
 export const mechanicTicks = (seconds: number) => Math.max(1, Math.round(seconds * TICK_HZ));
 
-export function hazardSchedule(tick: number, period: number, warn: number, active: number) {
-  const at = tick % Math.max(period, warn + active);
+export function hazardSchedule(tick: number, period: number, warn: number, active: number, delay = 0) {
+  if (tick < delay) return { phase: 'idle', phaseLeft: (delay - tick) / TICK_HZ, activeTick: 0 } as const;
+  const at = (tick - delay) % Math.max(period, warn + active);
   const phase = at < warn ? 'warning' : at < warn + active ? 'active' : 'idle';
   const until = phase === 'warning' ? warn : phase === 'active' ? warn + active : Math.max(period, warn + active);
   return { phase, phaseLeft: (until - at) / TICK_HZ, activeTick: Math.max(0, at - warn) } as const;

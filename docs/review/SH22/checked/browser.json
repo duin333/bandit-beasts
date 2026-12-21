@@ -1,0 +1,20 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "custom_practice",
+      "bots": 4,
+      "drawCalls": 53,
+      "triangles": 58627,
+      "p50": 16.69999999999709,
+      "p95": 16.900000000001455,
+      "stations": 12,
+      "loaded": 12
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

@@ -1,5 +1,6 @@
 // Particle GPU-instanced: 1 draw call cho hạt hình khối va chạm + 1 draw call billboard sprite 16 hình thù riêng cho 18 Hiệu ứng mỹ phẩm.
 import * as THREE from "three";
+import { createFxSpriteTSLMaterial } from "../r3f/VfxSpriteTSL";
 
 const MAX = 600;
 const SMAX = 420;
@@ -333,7 +334,16 @@ export class Vfx {
     this.emitSprite(at, shape, color, 1, opts.flat ? 0 : 0.2, { ...opts, grav: 0 });
   }
 
-  constructor(scene: THREE.Scene, private lowQuality = false) {
+  private tslEnabled = false;
+  enableTSL() {
+    if (this.tslEnabled) return;
+    this.tslEnabled = true;
+    const prev = this.sMesh.material as THREE.Material;
+    this.sMesh.material = createFxSpriteTSLMaterial(getFxAtlas()) as unknown as THREE.Material;
+    prev.dispose();
+  }
+
+  constructor(scene: THREE.Scene, private lowQuality = false, useTSL = false) {
     this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
@@ -395,7 +405,11 @@ export class Vfx {
         }
       `,
     });
-    this.sMesh = new THREE.InstancedMesh(sGeo, sMat, SMAX);
+    this.sMesh = new THREE.InstancedMesh(sGeo, useTSL ? (createFxSpriteTSLMaterial(getFxAtlas()) as unknown as THREE.Material) : sMat, SMAX);
+    if (useTSL) {
+      this.tslEnabled = true;
+      sMat.dispose();
+    }
     this.sMesh.frustumCulled = false;
     this.sMesh.renderOrder = 12;
     this.sMesh.count = 0;

@@ -13,7 +13,7 @@ export class FriendsPanel{
   open(){
     if(!this.wallet()){this.toast(tr('Kết nối và xác thực ví trước.'));this.connect();return;}
     this.send({t:'friendsGet'});let activeRoot:HTMLElement;const origin=document.activeElement as HTMLElement|null;
-    void modal<void>(`<div class="modal-head"><h3>${tr('Bạn bè')}</h3><button type="button" data-friends-close aria-label="${tr('Đóng')}">×</button></div><section data-friends-panel><label>${tr('Địa chỉ ví bạn bè')}<input data-friend-wallet maxlength="44" autocomplete="off" spellcheck="false"></label><button type="button" data-friend-send>${tr('Gửi lời mời')}</button><div data-friends-list></div></section>`,(close,root)=>{
+    void modal<void>(`<div class="modal-head"><h3>${tr('Bạn bè')}</h3><button type="button" data-friends-close aria-label="${tr('Đóng')}">×</button></div><section data-friends-panel><label class="bb-friend-lbl" for="friendWalletInp">${tr('Địa chỉ ví bạn bè')}</label><div class="bb-friend-add-row"><input id="friendWalletInp" data-friend-wallet maxlength="44" autocomplete="off" spellcheck="false" placeholder="Solana wallet…"><button type="button" class="primary" data-friend-send>${tr('Gửi lời mời')}</button></div><div data-friends-list></div></section>`,(close,root)=>{
       activeRoot=root;this.root=root;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',tr('Bạn bè'));this.paint();root.querySelector<HTMLInputElement>('[data-friend-wallet]')!.focus();root.querySelector('[data-friends-close]')!.addEventListener('click',()=>close());
       root.addEventListener('keydown',event=>{
         if(event.key==='Escape'){event.stopPropagation();close();return;}

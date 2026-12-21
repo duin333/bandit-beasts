@@ -15,7 +15,6 @@ export interface Host {
   toast(msg: string, kind?: "info" | "warn" | "good"): void;
   only(...ids: string[]): void;
   myId(): string;
-  applyMap(id: MapId, mode: ModeId): void;
   setSpectator(v: boolean): void;
   setShowcase(on: boolean): void;
   leaveRoom(): void;

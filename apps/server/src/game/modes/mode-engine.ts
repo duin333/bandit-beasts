@@ -1,6 +1,8 @@
-import { GAME_MODES, type GameModeId, type ModeSnapshot, type MutatorId, type ObjectiveEvent } from '@bb/shared';
+import { GAME_MODES, type RoundModeId, type ModeSnapshot, type MutatorId, type ObjectiveEvent } from '@bb/shared';
 
 const BREAK_SECONDS = 3;
+const SUDDEN_DEATH_SECONDS = 30;
+const HEIST_REGULATION_ROUNDS = 3;
 const CHAOS_ROTATION: readonly (readonly MutatorId[])[] = [
   ['low_gravity', 'big_head'], ['weapon_rain', 'slippery_floor'], ['turbo_speed', 'double_knockback'],
 ];
@@ -10,16 +12,17 @@ export class ModeEngine {
   private phase: ModeSnapshot['phase'] = 'play';
   private elapsed = 0;
   private winner?: number;
+  private heistOvertime = false;
   private readonly scores: number[];
   private readonly eliminated = new Set<number>();
   private readonly knockedOutAt = new Map<number, number>();
   private readonly seen = new Set<string>();
   private readonly slots: number[];
-  readonly mode: GameModeId;
+  readonly mode: RoundModeId;
   private readonly seed: number;
   private readonly target: number;
 
-  constructor(mode: GameModeId, groups: number, seed: number, target: number = GAME_MODES.team_score.target, slots = Array.from({ length: groups }, (_, i) => i)) {
+  constructor(mode: RoundModeId, groups: number, seed: number, target: number = GAME_MODES.team_score.target, slots = Array.from({ length: groups }, (_, i) => i)) {
     this.mode = mode;
     this.seed = seed >>> 0;
     this.target = mode === 'team_score' ? target : GAME_MODES[mode].target;
@@ -31,7 +34,9 @@ export class ModeEngine {
   get currentPhase() { return this.phase; }
   get roundNumber() { return this.round; }
   get targetScore() { return this.target; }
-  get roundSeconds() { return GAME_MODES[this.mode].roundSec; }
+  get roundSeconds() {
+    return GAME_MODES[this.mode].roundSec;
+  }
   get mutators(): readonly MutatorId[] {
     return this.mode === 'chaos_lab' && this.phase === 'play' ? CHAOS_ROTATION[(this.seed + this.round - 1) % CHAOS_ROTATION.length] : [];
   }
@@ -53,10 +58,17 @@ export class ModeEngine {
     return true;
   }
 
-  private get maxRounds() { return this.mode === 'last_stand' ? 0 : this.mode === 'team_score' ? 1 : 3; }
+  private get maxRounds() {
+    switch (this.mode) {
+      case 'last_stand': return 0;
+      case 'team_score': return 1;
+      case 'chaos_lab': return 3;
+      case 'heist_rush': return HEIST_REGULATION_ROUNDS + Number(this.heistOvertime);
+    }
+  }
   private get limit() {
     if (this.phase === 'round_end') return BREAK_SECONDS;
-    if (this.phase === 'overtime') return 30;
+    if (this.phase === 'overtime' && this.mode !== 'heist_rush') return SUDDEN_DEATH_SECONDS;
     return this.roundSeconds;
   }
 
@@ -78,7 +90,7 @@ export class ModeEngine {
       if (!expired) return;
       this.round++;
       this.elapsed = 0;
-      this.phase = 'play';
+      this.phase = this.heistOvertime ? 'overtime' : 'play';
       this.knockedOutAt.clear();
       this.seen.clear();
       return;
@@ -88,6 +100,11 @@ export class ModeEngine {
       const alive = teams.filter(group => this.slots.some((slot, i) => slot === group && !this.knockedOutAt.has(i)));
       if (alive.length > 1 && !expired) return;
       if (this.mode === 'last_stand') {
+        if (alive.length > 1 && this.phase === 'play') {
+          this.phase = 'overtime';
+          this.elapsed = 0;
+          return;
+        }
         if (alive.length === 1 && ++this.scores[alive[0]] >= this.target) return this.finish(alive[0]);
       } else {
         const life = (group: number) => Math.max(...this.slots.flatMap((slot, i) => slot === group ? [this.knockedOutAt.get(i) ?? Infinity] : []));
@@ -109,7 +126,11 @@ export class ModeEngine {
         this.elapsed = 0;
         return;
       }
-      if (this.round >= this.maxRounds) return this.finish(this.leader());
+      if (this.round >= this.maxRounds) {
+        const winner = this.leader();
+        if (winner >= 0 || this.heistOvertime) return this.finish(winner);
+        this.heistOvertime = true;
+      }
     }
     this.phase = 'round_end';
     this.elapsed = 0;
@@ -122,7 +143,6 @@ export class ModeEngine {
       phaseLeft: this.phase === 'match_end' ? 0 : Math.max(0, this.limit - this.elapsed),
       scores: [...this.scores], target: this.target, aliveMask, eliminatedTeams: [...this.eliminated],
       mutators: [...this.mutators], ...(this.winner !== undefined ? { winner: this.winner } : {}),
-      ...(this.mode === 'last_stand' && this.phase === 'play' ? { fogLeft: Math.max(0, 50 - this.elapsed) } : {}),
     };
   }
 }

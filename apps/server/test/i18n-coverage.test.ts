@@ -15,7 +15,7 @@ const mobileCopy = [
   "CHỌN LÕI", "Đã chọn", "Lõi Bản Đồ", "Lõi Bạc", "Lõi Vàng", "Lõi Kim Cương",
   "Phòng chờ", "Rời phòng", "Bắt đầu", "Đội bạn thắng", "Hòa trận!", "Két", "Về trang chủ",
   "Kiểm tra kết quả", "Mã xác minh khớp", "Mã xác minh không khớp", "lần thả rương", "lần cướp két",
-  "Cài Bandit Beasts", "Chia sẻ → Thêm vào màn hình chính", "Cài ứng dụng", "Đang kết nối lại…",
+  "Cài ZoozDays", "Chia sẻ → Thêm vào màn hình chính", "Cài ứng dụng", "Đang kết nối lại…",
   ...TEAM_NAMES,
   ...Object.values(MOBILE_EVENT_HINTS),
   ...[...AUGMENTS, ...Object.values(EVENTS)].flatMap(({ name, desc }) => [name, desc]),

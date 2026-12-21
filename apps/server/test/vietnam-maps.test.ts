@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import RAPIER from '@dimforge/rapier3d-compat';
 import test from 'node:test';
 import {
-  DEFAULT_VIETNAM_MAP_BY_MODE, LEGACY_MAP_IDS, LEGACY_MAPS, MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ,
+  DEFAULT_VIETNAM_MAP_BY_MODE, LAST_STAND_RULES, LEGACY_MAP_IDS, LEGACY_MAPS, MAP_IDS, MAPS, PHYS, POLYFORK_BOUNDS, PROFILES, TICK_HZ,
   VIETNAM_IDS, VIETNAM_MAPS, VIETNAM_WAVE1, VIETNAM_WAVE2, WAVE1_IDS, WAVE2_IDS,
   arenaSupport, activeEscapeGate, customMapId, customTemplate, groundY, inWindShadow, isLegacyMapId,
   migrateMapPool, migrateMapSetting, resolveReplayMap, showsSellVaults, sweeperPos, vietnamMapsForMode,
@@ -43,27 +43,36 @@ const runTicks = (driver: Driver, seconds: number) => {
   for (let i = 0; i < Math.round(seconds * TICK_HZ); i++) driver.tick(dt);
 };
 
-test('Wave 1 is explicitly enabled and validates the whole requested development pool', () => {
-  const old = process.env.BIGUPDATE_WAVE1;
+test('V2 defaults to the official mode pools and preserves explicit rollout overrides', () => {
+  const flags = ['BIGUPDATE_WAVE1', 'BIGUPDATE_VIETNAM'] as const;
+  const previous = flags.map(flag => process.env[flag]);
   try {
-    delete process.env.BIGUPDATE_WAVE1;
+    for (const flag of flags) delete process.env[flag];
+    assert.deepEqual(readRoomMode('last_stand', undefined, undefined)?.mapPool, WAVE1_IDS);
+    assert.deepEqual(readRoomMode('classic', undefined, undefined)?.mapPool, MAP_IDS);
+    process.env.BIGUPDATE_VIETNAM = '0';
     assert.equal(readRoomMode('last_stand', undefined, ['cam_ranh_sub']), null);
+    assert.deepEqual(readRoomMode('classic', undefined, undefined)?.mapPool, MAP_IDS);
     process.env.BIGUPDATE_WAVE1 = '1';
     assert.equal(readRoomMode('heist_rush', undefined, ['cam_ranh_sub']), null);
     assert.equal(readRoomMode('last_stand', undefined, ['cam_ranh_sub', 'harbor_sunset']), null);
     assert.equal(readRoomMode('last_stand', undefined, ['cam_ranh_sub', 'unknown']), null);
     assert.deepEqual(readRoomMode('last_stand', undefined, WAVE1_IDS)?.mapPool, WAVE1_IDS);
     assert.deepEqual(readRoomMode('heist_rush', undefined, ['hoi_an_lantern'])?.mapPool, ['hoi_an_lantern']);
-    assert.deepEqual(readRoomMode('heist_rush', undefined, undefined)?.mapPool, MAP_IDS);
+    assert.deepEqual(readRoomMode('heist_rush', undefined, undefined)?.mapPool, VIETNAM_IDS.filter(id => MAPS[id].modes?.includes('heist_rush')));
+    assert.deepEqual(readRoomMode('classic', undefined, undefined)?.mapPool, MAP_IDS);
     assert.equal(Object.keys(MAPS).length, 11);
   } finally {
-    if (old === undefined) delete process.env.BIGUPDATE_WAVE1;
-    else process.env.BIGUPDATE_WAVE1 = old;
+    flags.forEach((flag, index) => {
+      if (previous[index] === undefined) delete process.env[flag];
+      else process.env[flag] = previous[index];
+    });
   }
 });
 
 test('only the legacy sell objective displays vaults and only an open gate supplies an extraction target', () => {
   assert.equal(showsSellVaults(MAPS.harbor_sunset), true);
+  assert.equal(showsSellVaults(MAPS.harbor_sunset, 'classic'), true);
   assert.equal(showsSellVaults(MAPS.harbor_sunset, 'team_score'), false);
   assert.ok(Object.values(VIETNAM_WAVE1).every(map => !showsSellVaults(map)));
   const map = VIETNAM_WAVE1.hoi_an_lantern;
@@ -133,9 +142,24 @@ test('authored spawns and drops have support and all placed Polyfork GLBs have m
   }
   assert.equal(previous, 2.4);
   const gold = VIETNAM_WAVE1.golden_bridge;
-  for (let x = -20; x <= 20; x += 0.25) assert.equal(ground(gold.boxes, x, 1), 0);
-  assert.equal(inWindShadow({ x: 2, y: 0.95, z: -2.8 }, [1, 0], gold.boxes), true);
-  assert.equal(inWindShadow({ x: 2, y: 0.95, z: 1 }, [1, 0], gold.boxes), false);
+  for (const side of [-1,1]) {
+    let previous = .5;
+    for (let d = 20; d >= 0; d -= .05) {
+      const height = ground(gold.boxes, side*d, 1)!;
+      assert.ok(height >= previous && height - previous < .08);
+      previous = height;
+    }
+    assert.equal(previous, 1.25);
+  }
+  for (const pillar of gold.boxes.filter(b => b.cover)) {
+    const x = pillar.pos[0] + pillar.size[0]/2 + .85;
+    const z = pillar.pos[2];
+    const deck = gold.boxes.filter(b=>b.kind==='bridge');
+    for (const dz of [-.5,0,.5]) assert.ok(ground(deck,x,z+dz)! > 0);
+    assert.ok(inWindShadow({x,y:ground(deck,x,z)!+.95,z}, [1,0], gold.boxes));
+  }
+  assert.equal(inWindShadow({ x: 2, y: 2.2, z: -.45 }, [1, 0], gold.boxes), true);
+  assert.equal(inWindShadow({ x: 2, y: 2.2, z: 1 }, [1, 0], gold.boxes), false);
   const peak = VIETNAM_WAVE1.fansipan_peak;
   assert.notDeepEqual(route(peak, { x: -12, z: -8 }, { x: 0, z: 0 }, true, true), { x: -12, z: -8 });
   assert.ok(!peak.enclosed && peak.ceilingY === undefined, 'Fansipan summit is open-air');
@@ -155,7 +179,7 @@ async function play(id: VietnamMapId, gameMode: GameModeId, verify: (m: Match, d
     const host = m.addPlayer('host', 'Tester H3', animal, false, msg => messages.push(msg), 0) as Player;
     await driver.startPlaying('host');
     clearInterval(driver.loop);
-    assert.ok(m.players.size >= 8, id + ' populated match');
+    assert.equal(m.players.size, m.maxHumans, id + ' populated match');
     assert.equal(m.map.id, id);
     assert.equal(m.gameMode, gameMode);
     const start = m.mechanics!.snapshot();
@@ -185,10 +209,16 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
       const shots = mode === reviewMode(id) ? (evidence[id] ??= {}) : {};
       switch (id) {
         case 'cam_ranh_sub': {
+          if (mode === 'last_stand') tickTo(m, LAST_STAND_RULES.tideDelaySec);
           shots.warning = m.mechanics!.snapshot();
-          tickTo(m, 5.5);
-          const tide = state(m, 'tide_submerge');
-          assert.ok(Math.abs(tide.waterY - 1.32) < 1e-8);
+          tickTo(m, 90);
+          if (mode === 'last_stand') {
+            const flood = state(m, 'survival');
+            assert.ok(flood.hazard === 'water' && Math.abs(flood.height - 1.95) < 1e-8);
+          } else {
+            const flood = state(m, 'survival');
+            assert.ok(flood.hazard === 'water' && Math.abs(flood.height - 1.72) < 1e-8);
+          }
           place(host, [0, 3.35, 0]);
           m.mechanics!.beforePhysics(dt);
           assert.equal(host.body!.linvel().x, 0);
@@ -205,7 +235,7 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
           assert.equal(panels.brokenMask, 63);
           shots.active = m.mechanics!.snapshot();
           const safe = arenaSupport(m.map, m.mechanics!.snapshot()).boxes;
-          for (let x = -20; x <= 20; x += 0.25) assert.equal(ground(safe, x, 7), 0, 'alternate crossing');
+          for (let x = -20; x <= 20; x += 0.25) assert.ok(ground(safe, x, 7)! >= 0, 'alternate crossing');
           m.mechanics!.reset(2);
           assert.equal(state(m, 'break_floor').brokenMask, 0);
           break;
@@ -213,10 +243,10 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
         case 'golden_bridge': {
           shots.warning = m.mechanics!.snapshot();
           tickTo(m, 3.2);
-          place(host, [2, 0.95, -2.8]);
+          place(host, [2, 2.2, -.45]);
           m.mechanics!.beforePhysics(dt);
           assert.equal(host.body!.linvel().x, 0);
-          place(host, [2, 0.95, 1]);
+          place(host, [2, 2.2, 1]);
           m.mechanics!.beforePhysics(dt);
           assert.ok(host.body!.linvel().x > 0);
           shots.active = m.mechanics!.snapshot();
@@ -224,10 +254,16 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
         }
         case 'fansipan_peak': {
           place(host, [0, 0.95, 1]);
-          assert.equal(m.mechanics!.traction(host), 0.22);
-          shots.active = m.mechanics!.snapshot();
-          tickTo(m, 9);
           assert.equal(m.mechanics!.traction(host), 1);
+          tickTo(m, 90);
+          const storm = state(m, 'survival');
+          const radius = mode === 'last_stand' ? 9 : 10;
+          assert.ok(storm.hazard === 'snow' && storm.radius === radius);
+          place(host, [radius, 1, 0]);
+          assert.equal(m.mechanics!.traction(host), 1);
+          place(host, [radius+.01, 4, 0]);
+          assert.equal(m.mechanics!.traction(host), m.hasMutator('slippery_floor') ? .75 : .14);
+          shots.active = m.mechanics!.snapshot();
           assert.equal(m.map.sweepers.length, 1);
           const cabin = m.map.sweepers[0];
           const [x, z] = sweeperPos(cabin, m.time + dt);
@@ -235,7 +271,7 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
           driver.tick(dt);
           assert.ok(host.dazedUntil > m.time);
           m.mechanics!.reset(2);
-          shots.warning = m.mechanics!.snapshot();
+          assert.equal(m.mechanics!.traction(host), 1);
           break;
         }
         case 'cai_rang_market': {
@@ -261,10 +297,13 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
             const token = 'h3-market-resume';
             host.resumeToken = token;
             m.removePlayer(host.id, true);
-            assert.equal([...m.players.values()].filter(p => p.bot).length, 8);
+            assert.equal([...m.players.values()].filter(p => p.bot).length, m.maxHumans);
             m.botRand = () => 0.99;
             runTicks(driver, 0.15);
             const ridden = state(m, 'floating_boats').positions;
+            const flood = state(m, 'survival');
+            assert.ok(flood.hazard === 'water');
+            for (const [, y] of ridden) assert.ok(Math.abs(y - flood.height) <= 0.181);
             assert.ok(Math.abs(cargo.p[0] - ridden[0][0]) < 0.06);
             assert.ok(Math.abs(cargo.p[1] - ridden[0][1] - 1.025) < 0.06);
             const heights = [...m.players.values()].map((p, i) => m.pos(p).y - ridden[i % ridden.length][1]);
@@ -279,14 +318,23 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
           break;
         }
         case 'hoi_an_lantern': {
+          if (mode === 'last_stand') tickTo(m, LAST_STAND_RULES.tideDelaySec);
           shots.warning = m.mechanics!.snapshot();
-          tickTo(m, 8);
-          assert.ok(Math.abs(state(m, 'tide_submerge').waterY - 0.8) < 1e-8);
+          tickTo(m, mode === 'heist_rush' ? 8 : 90);
+          if (mode !== 'heist_rush') {
+            const flood = state(m, 'survival');
+            assert.ok(flood.hazard === 'water' && flood.height > 1.55);
+          } else {
+            const tide = state(m,'survival');
+            assert.ok(tide.hazard === 'water' && tide.height === 1.3);
+            for (const x of [-13,13]) for (let z=-7; z<=17.4; z+=.1)
+              assert.ok(ground(m.map.boxes,x,z)! > tide.height);
+          }
           shots.active = m.mechanics!.snapshot();
           if (mode !== 'heist_rush') {
             assert.equal(state(m, 'escape_gate'), undefined);
             for (let round = 1; round <= 3; round++) {
-              for (const p of m.players.values()) if (p !== host) place(p, [0, PHYS.ringOutY - 5, 0]);
+              for (const p of m.players.values()) if (mode === 'last_stand' ? p.team !== host.team : p !== host) place(p, [0, PHYS.ringOutY - 5, 0]);
               runTicks(driver, 3.05);
               if (round < 3) assert.equal(m.roundNumber, round + 1);
             }
@@ -320,15 +368,17 @@ for (const id of WAVE1_IDS) for (const mode of VIETNAM_WAVE1[id].modes!) {
 test('Cam Ranh: a player can reach the command deck before the first flood rises', async () => {
   await play('cam_ranh_sub', 'last_stand', (m, driver, host) => {
     m.mechanics!.reset(1);
+    tickTo(m, 45);
+    place(host, [10, 0.97, 0]);
     assert.deepEqual(m.mechanics!.botTarget(host)?.pos, [0, 2.4, 0]);
     for (const p of m.players.values()) if (p !== host) place(p, [12, 1.2, 4.7]);
-    place(host, [-9.8, 0.97, 0]);
-    for (let i = 0; i < 3 * TICK_HZ && m.pos(host).x < -2.5; i++) {
-      m.setInput(host.id, { ...host.input, seq: i + 1, mx: 1, mz: 0, run: true, jump: false });
+    place(host, [9.8, 0.97, 0]);
+    for (let i = 0; i < 3 * TICK_HZ && m.pos(host).x > 2.5; i++) {
+      m.setInput(host.id, { ...host.input, seq: i + 1, mx: -1, mz: 0, run: true, jump: false });
       driver.tick(dt);
     }
     const pos = m.pos(host);
-    assert.ok(pos.x >= -2.5 && pos.y >= 3.2, JSON.stringify(pos));
+    assert.ok(pos.x <= 2.5 && pos.y >= 3.2, JSON.stringify(pos));
   });
 });
 
@@ -339,11 +389,11 @@ for (const animal of ['cat', 'elephant'] as const) {
       const [sx, sy, sz] = m.map.spawns[0];
       place(host, [sx - 0.8, sy, sz - 0.8]);
       m.mechanics!.reset(1);
-      const tide = state(m, 'tide_submerge');
+      tickTo(m, 45);
       let stairEntrance = false;
       let elapsed = 0;
       const positions: V3[] = [];
-      while (elapsed < tide.phaseLeft && m.pos(host).y < 3.2) {
+      while (elapsed < 4 && m.pos(host).y < 3.2) {
         const at = m.pos(host);
         positions.push([at.x, at.y, at.z]);
         stairEntrance ||= at.x > -10.7 && Math.abs(at.z) < 1.2;
@@ -359,6 +409,39 @@ for (const animal of ['cat', 'elephant'] as const) {
       camRoutes[animal] = { time: elapsed, positions };
       assert.ok(final.y >= 3.2, animal + ' ' + elapsed.toFixed(2) + 's ' + JSON.stringify(m.pos(host)));
     }, animal);
+  });
+}
+
+for (const id of ['ha_long_bay', 'hoi_an_lantern', 'cai_rang_market'] as const) {
+  for (const side of [-1, 1]) test(id + ' escape route ' + side, async () => {
+    await play(id, 'last_stand', (m, driver, host) => {
+      const bay = id === 'ha_long_bay';
+      const market = id === 'cai_rang_market';
+      const startY = id === 'hoi_an_lantern' ? 2.4 : 1;
+      tickTo(m, market ? 52 : 45);
+      // Isolate route support from random opponent grabs during the ascent.
+      for (const p of m.players.values()) if (p !== host) {
+        p.bot = false;
+        place(p, [14, startY, -8]);
+      }
+      place(host, [side * 13, startY, bay ? 7.5 : 8]);
+      if (market) {
+        driver.tick(dt);
+        const [x,y,z] = state(m, 'floating_boats').positions[side < 0 ? 1 : 3];
+        place(host, [x,y + 1.575,z]);
+      }
+      if (bay) assert.equal(state(m, 'break_floor').brokenMask, 63);
+      for (let i = 0; i < 8 * TICK_HZ; i++) {
+        const target = m.mechanics!.botTarget(host)?.pos;
+        if (!target) break;
+        const at = m.pos(host);
+        const dx = target[0] - at.x, dz = target[2] - at.z;
+        const len = Math.max(0.01, Math.hypot(dx, dz));
+        m.setInput(host.id, { ...host.input, seq: i + 1, mx: dx / len, mz: dz / len, run: true, jump: false });
+        driver.tick(dt);
+      }
+      assert.ok(m.pos(host).y > (bay || market ? 3.1 : 3.9), JSON.stringify(m.pos(host)));
+    });
   });
 }
 
@@ -470,7 +553,7 @@ test('A4.7 — 12-map matrix, 24 mode memberships, Wave 2 enclosed geometry, Pol
   }).includes('out_of_bounds'));
 });
 
-test('A4.1 — My Dinh Arena: 4v4 Team Score target 5, ball scoring works end-to-end', async () => {
+test('A4.1 — My Dinh Arena: Team Score target 5, ball scoring works end-to-end', async () => {
   await play('my_dinh_arena', 'team_score', (m, driver) => {
     assert.equal(m.map.targetScore, 5);
     const ball = m.mechanics!.snapshot().find(s => s.kind === 'score_ball');
@@ -606,4 +689,23 @@ test('A5.1 — Legacy ID migration policy, custom_* preservation, and replay res
 test.after(() => {
   if (process.env.BB_WAVE1_ROUTES) writeFileSync(process.env.BB_WAVE1_ROUTES, JSON.stringify({ tickHz: TICK_HZ, routes: camRoutes }) + '\n');
   if (process.env.BB_WAVE1_EVIDENCE) writeFileSync(process.env.BB_WAVE1_EVIDENCE, JSON.stringify(evidence, null, 2) + '\n');
+});
+
+for (const side of [-1,1]) test('Golden Bridge walk over collider seams from ' + side, async () => {
+  await play('golden_bridge','last_stand',(m,driver,host) => {
+    // Keep opponents out of the walk lane so punches cannot change the seam measurement.
+    let slot = 0;
+    for (const player of m.players.values()) if (player !== host) {
+      player.bot = false;
+      place(player, [-10 + 4*slot++,2.3,7]);
+    }
+    place(host,[side*20,1.45,2]);
+    tickTo(m, 7.1); // calm interval
+    for (let i=1; i<=5*TICK_HZ && side*m.pos(host).x > .75; i++) {
+      m.setInput(host.id,{...host.input, seq:i, mx:-side, mz:0, run:false, jump:false});
+      driver.tick(dt);
+      assert.ok(!m.isDead(host) && m.pos(host).y > 1.3);
+    }
+    assert.ok(Math.abs(m.pos(host).x) < 1 && m.pos(host).y > 2, JSON.stringify(m.pos(host)));
+  });
 });

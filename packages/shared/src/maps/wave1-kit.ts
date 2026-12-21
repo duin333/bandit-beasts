@@ -24,6 +24,19 @@ export function terrainBoxes(terrain: { kind: BoxKind; strips: readonly (readonl
 
 export const waterDrops = (r: number, y = 0.4) => ring([0, y, r]);
 
+/** A raised terrace approached from either end along Z. */
+export function refuge(z: number, base: number, top: number, width: number, depth: number) {
+  const steps = Math.ceil((top - base) / 0.1);
+  const run = 0.25;
+  return [
+    slab('platform', 0, z, width, depth, top, top - base),
+    ...[-1, 1].flatMap(side => Array.from({ length: steps }, (_, i) => {
+      const height = (top - base) * (steps - i) / steps;
+      return slab('stair', 0, z + side * (depth / 2 + (i + 0.5) * run), width, run, base + height, height);
+    })),
+  ];
+}
+
 export function ascent(x: number, z: number, dir: -1 | 1, steps: number, top: number, width: number, run = 1) {
   return Array.from({ length: steps }, (_, i) => {
     const rise = top * (i + 1) / steps;

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="g6" x1="16" y1="16" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDA4AF"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="shine6" x1="20" y1="18" x2="72" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 56L20 88l14-7 8 9 6-30Z" fill="#E11D48" opacity="0.9"/>
+  <path d="M66 56l10 32-14-7-8 9-6-30Z" fill="#E11D48"/>
+  <circle cx="48" cy="44" r="30" fill="url(#g6)" stroke="#ffffff" stroke-width="3.5"/>
+  <circle cx="48" cy="44" r="23" fill="rgba(15,23,42,0.16)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+  <circle cx="48" cy="44" r="28" fill="url(#shine6)"/>
+  <g transform="translate(32 28) scale(1.333)" color="#ffffff"><path d="M7.5 11.5V7.8a1.8 1.8 0 0 1 3.6 0V11m0-3.8a1.8 1.8 0 0 1 3.6 0V11m0-2.8a1.8 1.8 0 0 1 3.6 0v4.8c0 3.6-2.4 6.2-6 6.2h-2c-3 0-5-2.1-5-5.2v-2.2a1.8 1.8 0 0 1 2.2-1.8Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

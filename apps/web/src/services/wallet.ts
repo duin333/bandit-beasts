@@ -39,7 +39,7 @@ const WALLET_NAME_KEY = "bb.walletName";
 const WALLET_ADDR_KEY = "bb.wallet";
 const MWA_AUTH_KEY = "bb.mwaAuth";
 const APP_IDENTITY = {
-  name: "Bandit Beasts",
+  name: "ZoozDays",
   uri: "https://bandit-beasts.vercel.app",
   icon: "favicon.ico",
 };

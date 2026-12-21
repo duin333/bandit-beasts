@@ -26,6 +26,7 @@ import { $, esc } from "../dom";
 import { icon } from "../icons";
 import { loadout } from "../../state/loadout";
 import { FX_SLOT_INFO } from "../components/FxSlots";
+import { stepperHtml, wireStepper } from "../components/Stepper";
 
 export interface InvData {
   crates: Record<string, number>;
@@ -57,6 +58,7 @@ let invData: InvData = {
 export type InventoryTab = "crates" | "keys" | "items" | "wheel" | "fx";
 let invTab: InventoryTab = "crates";
 let itemCrateFilter: string = "all";
+let itemView: "owned" | "catalog" = "owned";
 let actions: InvActions | null = null;
 let wheelSpinning = false;
 let wheelDeg = 0;
@@ -189,52 +191,66 @@ export function renderInventory() {
       }).join("")}</div>`;
     host.querySelectorAll<HTMLButtonElement>("[data-buy-key]").forEach((b) => (b.onclick = () => actions?.onBuyKey(b.dataset.buyKey as LootRarity)));
   } else if (invTab === "items") {
-    const ownedHtml = invData.items.length
-      ? `<div class="inv-grid">${invData.items.map((it) => {
-          const def = ITEM_BY_ID[it.itemId];
-          if (!def) return "";
-          const rm = RARITY_META[def.rarity];
-          return `<div class="inv-card rar-${def.rarity} has ${it.equipped ? "eq" : ""}">
-            <div class="inv-card-top">
-              <span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span>
-              ${it.mintAddress ? `<span class="pill ok">${icon("check", 11)} NFT</span>` : ""}
-            </div>
-            <div class="inv-thumb">${itemImgHtml(def)}</div>
-            <b class="inv-name">${esc(def.name)}</b>
-            ${provenanceHtml(it)}
-            <small class="inv-desc"><span>${tr("Sàn")}</span> ${formatSol(def.floorLamports)}</small>
-            <div class="inv-act-row">
-              ${it.listedId
-                ? `<button type="button" data-go-mkt>${icon("coin", 13)} <span>${tr("Trên Chợ")}</span></button>`
-                : `<button type="button" class="${it.equipped ? "ok" : ""}" data-eq="${it.instanceId}">${tr(it.equipped ? "Đang đeo" : "Đeo")}</button>
-                   ${!it.mintAddress ? `<button type="button" class="primary" data-mint="${it.instanceId}">${icon("diamond", 13)} ${tr("Mint")}</button>` : ""}
-                   <button type="button" data-sell="${it.instanceId}">${icon("coin", 13)} <span>${tr("Bán")}</span></button>`}
-            </div>
-          </div>`;
-        }).join("")}</div>`
-      : "";
+    const crateOpts: [string, string][] = [["all", tr("Tất cả rương")], ...SOLANA_CRATES.map((c): [string, string] => [c.id, tr(c.name)])];
+    const crateLabel = crateOpts.find(([id]) => id === itemCrateFilter)?.[1] ?? tr("Tất cả rương");
 
-    const pool = itemCrateFilter === "all" ? [...SOLANA_ITEMS] : (ITEMS_BY_CRATE[itemCrateFilter] ?? []);
-    const catalogHtml = `
-      <div class="mkt-bar">
-        <div class="mkt-rars">
-          <button type="button" class="${itemCrateFilter === "all" ? "on" : ""}" data-icr="all">${tr("Tất cả")}</button>
-          ${SOLANA_CRATES.map((c) => `<button type="button" class="${itemCrateFilter === c.id ? "on" : ""}" data-icr="${c.id}">${esc(tr(c.name))}</button>`).join("")}
+    const topBarHtml = `
+      <div class="inv-items-bar">
+        <div class="inv-seg" role="group" aria-label="${tr("Vật phẩm")}">
+          <button type="button" data-iview="owned" aria-pressed="${itemView === "owned"}">${icon("chest", 14)} ${tr("Đồ của tôi")} (${invData.items.length})</button>
+          <button type="button" data-iview="catalog" aria-pressed="${itemView === "catalog"}">${icon("book", 14)} ${tr("Danh mục")} (${SOLANA_ITEMS.length})</button>
         </div>
-      </div>
-      <div class="inv-grid compact">${pool.map((def) => {
+        ${itemView === "catalog" ? `<div class="inv-crate-step">${stepperHtml("invCrate", "", crateLabel)}</div>` : ""}
+      </div>`;
+
+    let contentHtml = "";
+    if (itemView === "owned") {
+      contentHtml = invData.items.length
+        ? `<div class="inv-grid">${invData.items.map((it) => {
+            const def = ITEM_BY_ID[it.itemId];
+            if (!def) return "";
+            const rm = RARITY_META[def.rarity];
+            return `<div class="inv-card rar-${def.rarity} has ${it.equipped ? "eq" : ""}">
+              <div class="inv-card-top">
+                <span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span>
+                ${it.mintAddress ? `<span class="pill ok">${icon("check", 11)} NFT</span>` : ""}
+              </div>
+              <div class="inv-thumb">${itemImgHtml(def)}</div>
+              <b class="inv-name">${esc(def.name)}</b>
+              ${provenanceHtml(it)}
+              <small class="inv-desc"><span>${tr("Sàn")}</span> ${formatSol(def.floorLamports)}</small>
+              <div class="inv-act-row">
+                ${it.listedId
+                  ? `<button type="button" data-go-mkt>${icon("coin", 13)} <span>${tr("Trên Chợ")}</span></button>`
+                  : `<button type="button" class="${it.equipped ? "ok" : ""}" data-eq="${it.instanceId}">${tr(it.equipped ? "Đang đeo" : "Đeo")}</button>
+                     ${!it.mintAddress ? `<button type="button" class="primary" data-mint="${it.instanceId}">${icon("diamond", 13)} ${tr("Mint")}</button>` : ""}
+                     <button type="button" data-sell="${it.instanceId}">${icon("coin", 13)} <span>${tr("Bán")}</span></button>`}
+              </div>
+            </div>`;
+          }).join("")}</div>`
+        : `<div class="inv-empty-owned"><p>${tr("Bạn chưa sở hữu vật phẩm nào.")}</p><button type="button" class="primary" data-go-crates>${icon("chest", 15)} ${tr("Mở rương ngay")}</button></div>`;
+    } else {
+      const pool = itemCrateFilter === "all" ? [...SOLANA_ITEMS] : (ITEMS_BY_CRATE[itemCrateFilter] ?? []);
+      contentHtml = `<div class="inv-grid compact">${pool.map((def) => {
         const rm = RARITY_META[def.rarity];
         const count = invData.items.filter((x) => x.itemId === def.id).length;
-        return `<div class="inv-card rar-${def.rarity} ${count > 0 ? "has" : "empty"}">
-          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">${count > 0 ? `×${count}` : "—"}</b></div>
+        return `<div class="inv-card rar-${def.rarity} ${count > 0 ? "has" : "empty is-unowned"}">
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty ${count > 0 ? "owned-badge" : ""}">${count > 0 ? `×${count}` : tr("Chưa có")}</b></div>
           <div class="inv-thumb sm">${itemImgHtml(def)}</div>
           <b class="inv-name">${esc(def.name)}</b>
           <small class="inv-desc">${formatSol(def.floorLamports)}</small>
         </div>`;
       }).join("")}</div>`;
+    }
 
-    host.innerHTML = ownedHtml + catalogHtml;
-    host.querySelectorAll<HTMLButtonElement>("[data-icr]").forEach((b) => (b.onclick = () => { itemCrateFilter = b.dataset.icr!; renderInventory(); }));
+    host.innerHTML = topBarHtml + contentHtml;
+    host.querySelectorAll<HTMLButtonElement>("[data-iview]").forEach((b) => {
+      b.onclick = () => { itemView = b.dataset.iview as "owned" | "catalog"; renderInventory(); };
+    });
+    host.querySelector<HTMLButtonElement>("[data-go-crates]")?.addEventListener("click", () => setInvTab("crates"));
+    if (itemView === "catalog") {
+      wireStepper(host, "invCrate", crateOpts, itemCrateFilter, (v) => { itemCrateFilter = v; renderInventory(); });
+    }
     host.querySelectorAll<HTMLButtonElement>("[data-eq]").forEach((b) => {
       b.onclick = () => {
         const cur = invData.items.find((x) => x.instanceId === b.dataset.eq);

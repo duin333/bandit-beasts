@@ -1,0 +1,12 @@
+{
+  "shopWindow": {
+    "color": "#ffbe55",
+    "intensity": 1.4,
+    "albedo": "#1b1d20"
+  },
+  "upperWindow": {
+    "color": "#ffd078",
+    "intensity": 1.35,
+    "albedo": "#3c4145"
+  }
+}

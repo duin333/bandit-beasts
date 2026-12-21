@@ -1,5 +1,39 @@
 import assert from 'node:assert/strict';import test from 'node:test';import * as THREE from 'three';
 import {batchPalette} from '../../web/src/engine/palette-batch';
+import {createGameGltfLoader} from '../../web/src/engine/gltf-loader';
+
+test('glTF byte indices are widened before reaching the WebGPU backend', async () => {
+  const buffer = Buffer.alloc(40);
+  new Float32Array(buffer.buffer, buffer.byteOffset, 9).set([0,0,0, 1,0,0, 0,1,0]);
+  buffer.set([0,1,2], 36);
+  const document = {
+    asset: { version: '2.0' },
+    buffers: [{ byteLength: buffer.length }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 36 }, { buffer: 0, byteOffset: 36, byteLength: 3 }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0,0,0], max: [1,1,0] },
+      { bufferView: 1, componentType: 5121, count: 3, type: 'SCALAR' },
+    ],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+    nodes: [{ mesh: 0 }], scenes: [{ nodes: [0] }], scene: 0,
+  };
+  const json = JSON.stringify(document);
+  const jsonChunk = Buffer.from(json.padEnd(Math.ceil(json.length / 4) * 4));
+  const glb = Buffer.alloc(28 + jsonChunk.length + buffer.length);
+  glb.write('glTF', 0);
+  glb.writeUInt32LE(2, 4);
+  glb.writeUInt32LE(glb.length, 8);
+  glb.writeUInt32LE(jsonChunk.length, 12);
+  glb.write('JSON', 16);
+  jsonChunk.copy(glb, 20);
+  glb.writeUInt32LE(buffer.length, 20 + jsonChunk.length);
+  glb.write('BIN\0', 24 + jsonChunk.length);
+  buffer.copy(glb, 28 + jsonChunk.length);
+  const { scene } = await createGameGltfLoader().parseAsync(Uint8Array.from(glb).buffer, '');
+  const index = (scene.children[0] as THREE.Mesh).geometry.getIndex();
+  assert.ok(index?.array instanceof Uint16Array);
+  assert.deepEqual([...index.array], [0,1,2]);
+});
 test('palette batching preserves transformed colors and cache-owned sources',()=>{
   const root=new THREE.Group(),geometry=new THREE.BoxGeometry(1,1,1),red=new THREE.MeshStandardMaterial({color:'#ff0000'}),blue=new THREE.MeshStandardMaterial({color:'#0000ff'});root.position.x=10;
   let disposed=0;geometry.addEventListener('dispose',()=>disposed++);red.addEventListener('dispose',()=>disposed++);blue.addEventListener('dispose',()=>disposed++);

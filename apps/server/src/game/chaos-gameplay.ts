@@ -1,6 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import {
-  BOWLING, FUN_AWARD_IDS, MIMIC, POWER_PAD_RADIUS, POWER_WEAPONS, buildPowerPads, chaosFloor,
+  BOWLING, FUN_AWARD_IDS, LAST_STAND_RULES, MIMIC, POWER_PAD_RADIUS, POWER_WEAPONS, buildPowerPads, chaosFloor,
   type FunAward, type MimicState, type PowerPadDef, type PowerPadSnap, type PowerWeaponSnap,
   type ProjectileSnap, type TreasureSnap, type V3,
 } from "@bb/shared";
@@ -36,6 +36,8 @@ export class ChaosGameplay {
   private thrown = new Map<string, Thrown>();
   private mimics = new Map<number, Mimic>();
   private projectileId = 0;
+  private dropId = 0;
+  private nextWeaponDrop = 0;
   private mimicId = 0xf000;
   private nextMimicsAt: number = MIMIC.interval;
   private stats = new Map<string, { name: string; counts: Partial<Record<ChaosStat, number>> }>();
@@ -59,6 +61,12 @@ export class ChaosGameplay {
 
   private buildRoundPads() {
     const { map, time } = this.match;
+    if (this.match.practice) { this.pads = []; return; }
+    if (this.match.gameMode === "last_stand") {
+      this.pads = [];
+      this.nextWeaponDrop = time + LAST_STAND_RULES.weaponFirstSec;
+      return;
+    }
     this.pads = buildPowerPads(map).map(pad => ({ ...pad, readyAt: time }));
     if (!this.match.hasMutator("weapon_rain")) return;
     const kinds = ["rocket", "blower", "hot_potato"] as const;
@@ -71,6 +79,38 @@ export class ChaosGameplay {
       this.pads.push({ id: this.pads.length + 1, pos: [x, y, z], weapon: kinds[added % kinds.length], respawnSec: 3, readyAt: time });
       added++;
     }
+  }
+
+  private dropWeaponCluster() {
+    const match = this.match;
+    const map = match.mechanics?.supportMap() ?? match.map;
+    const anchors = [...map.dropPoints, ...map.coinSpawns];
+    const start = Math.floor(match.rand() * anchors.length);
+    const limit = Math.min(map.half - 2, match.zone ?? Infinity);
+    const tide = match.mechanics?.snapshot().find(state => state.kind === 'survival' || state.kind === 'tide_submerge' && state.phase === 'active');
+    let cluster: V3[] = [];
+    for (let attempt = 0; attempt < anchors.length && cluster.length < 3; attempt++) {
+      const [x, , z] = anchors[(start + attempt) % anchors.length];
+      const angle = match.rand() * Math.PI * 2;
+      const points: V3[] = [];
+      for (let offset = 0; offset < 7 && points.length < 3; offset++) {
+        const heading = angle + (offset - 1) * Math.PI / 3;
+        const px = x + (offset ? Math.cos(heading) * 3 : 0);
+        const pz = z + (offset ? Math.sin(heading) * 3 : 0);
+        if (Math.max(Math.abs(px), Math.abs(pz)) + POWER_PAD_RADIUS > limit ||
+            points.some(p => Math.hypot(p[0] - px, p[2] - pz) < POWER_PAD_RADIUS * 2)) continue;
+        const y = chaosFloor(map, px, pz, POWER_PAD_RADIUS);
+        if (y !== null && tide?.kind === 'survival' && (tide.hazard === 'snow'
+          ? Math.hypot(px - tide.center[0], pz - tide.center[1]) + POWER_PAD_RADIUS > tide.radius
+          : y + 1.55 < tide.height)) continue;
+        if (y === null || (tide?.kind === 'tide_submerge' && y < tide.waterY) || points.some(p => Math.abs(p[1] - y) > 0.5)) continue;
+        points.push([px, y, pz]);
+      }
+      if (points.length > cluster.length) cluster = points;
+    }
+    const weapons = ["rocket", "blower", "hot_potato"] as const;
+    this.pads = cluster.map(pos => ({ id: ++this.dropId, pos,
+      weapon: weapons[Math.floor(match.rand() * weapons.length)], respawnSec: Infinity, readyAt: match.time }));
   }
 
   count(player: Player, stat: ChaosStat) {
@@ -104,6 +144,9 @@ export class ChaosGameplay {
   bombTime(p: Player) {
     const bomb = this.bombs.get(p.id);
     return bomb ? round(Math.max(0, bomb.until - this.match.time)) : undefined;
+  }
+  practiceWeapon(p: Player, kind: PowerWeaponSnap["kind"]) {
+    if (this.match.practice) this.held.set(p.id, {kind, ammo: POWER_WEAPONS[kind].ammo});
   }
   disarm(p: Player) { this.held.delete(p.id); }
   isCannonball(p: Player) { return this.thrown.has(p.id); }
@@ -440,7 +483,7 @@ export class ChaosGameplay {
         }
       }
     }
-    if (m.time >= this.nextMimicsAt) {
+    if (!m.practice && m.time >= this.nextMimicsAt) {
       this.nextMimicsAt = m.time + MIMIC.interval;
       this.spawnMimics();
     }
@@ -448,6 +491,10 @@ export class ChaosGameplay {
 
   update(dt: number) {
     const m = this.match;
+    if (m.gameMode === "last_stand" && m.time >= this.nextWeaponDrop) {
+      this.nextWeaponDrop = m.time + LAST_STAND_RULES.weaponIntervalSec;
+      this.dropWeaponCluster();
+    }
     const live = [...m.players.values()].filter(p => p.body && !m.isDead(p));
     for (const id of this.held.keys()) {
       const p = m.players.get(id);
@@ -486,7 +533,8 @@ export class ChaosGameplay {
   }
 
   padSnapshot(): PowerPadSnap[] {
-    return this.pads.map(pad => ({ id: pad.id, p: pad.pos, kind: pad.weapon, readyIn: round(Math.max(0, pad.readyAt - this.match.time)) }));
+    return this.pads.filter(pad => Number.isFinite(pad.readyAt)).map(pad =>
+      ({ id: pad.id, p: pad.pos, kind: pad.weapon, readyIn: round(Math.max(0, pad.readyAt - this.match.time)) }));
   }
   projectileSnapshot(): ProjectileSnap[] {
     return [...this.flying.values()].map(shot => ({ id: shot.id, kind: shot.kind, p: tuple(shot.p).map(round) as V3, v: tuple(shot.v).map(round) as V3 }));

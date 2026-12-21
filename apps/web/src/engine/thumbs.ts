@@ -60,7 +60,8 @@ export function animalFrames(id: AnimalId, team = 0, count = 12): string[] {
   animalCache.set(key, frames);
   return frames;
 }
-export const animalThumb = (id: AnimalId, team = 0) => staticPreview('beast', id) ?? animalFrames(id, team, 1)[0];
+export const animalThumb = (id: AnimalId, _team = 0, locked = false) =>
+  locked ? `/assets/avatars/beasts-locked/${id}.png` : `/assets/avatars/beasts/${id}.png`;
 
 const skinCache = new Map<string, string>();
 const skinQueue=new PreviewQueue<HTMLImageElement,{animal:AnimalId;skin:SkinId}>();
@@ -123,6 +124,18 @@ export function queueSkinThumb(animal: AnimalId, skin: SkinId, img: HTMLImageEle
 }
 
 const STATIC_MAP_THUMBS = new Set<string>([
+  "cam_ranh_sub",
+  "ha_long_bay",
+  "golden_bridge",
+  "fansipan_peak",
+  "cai_rang_market",
+  "hoi_an_lantern",
+  "my_dinh_arena",
+  "hanoi_station",
+  "ben_thanh_hall",
+  "hue_citadel",
+  "landmark_81",
+  "ben_tre_factory",
   "factory",
   "rail_yard",
   "fairy_town",
@@ -137,12 +150,12 @@ const STATIC_MAP_THUMBS = new Set<string>([
 ]);
 
 const mapCache = new Map<string, string>();
-/** Ảnh nhìn chéo từ trên xuống của map, ưu tiên ảnh tĩnh Polyfork nếu có, ngược lại vẽ từ MapDef */
+/** Ảnh nhìn chéo từ trên xuống của map, ưu tiên ảnh tĩnh tùy chỉnh 2.5D */
 export function mapThumb(id: MapId, mode: ModeId = "duo"): string {
-  const image = staticPreview('map', id); if (image) return image;
   if (!String(id).startsWith("custom_") && STATIC_MAP_THUMBS.has(id)) {
     return `/assets/map-thumbs/${id}.jpg`;
   }
+  const image = staticPreview('map', id); if (image) return image;
   const key = id + mode;
   const hit = mapCache.get(key);
   if (hit) return hit;

@@ -1,7 +1,8 @@
 import { applySkinShader } from "./skin-shader";
 import {batchPalette} from './palette-batch';
 import {batchStaticShadows} from './shadow-batch';
-import { attachFurShells, furShellCount, type FurHandle } from './fur-shell';
+import { attachFurShells, furShellCount, isTSLFurEnabled, type FurHandle } from './fur-shell';
+import { createSkinTSLMaterial } from '../r3f/AnimalFurTSL';
 import type { SkinDef, FxSlots } from "@bb/shared";
 // Render Three.js: map greybox, thú dựng từ khối cơ bản (toon + viền inverted hull), xu, két, nội suy snapshot.
 import * as THREE from "three";
@@ -14,7 +15,7 @@ import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName
 import { Ragdoll, initRagdoll, ragdollReady, ragdollSlotsFree, stepRagdolls } from "./ragdoll";
 import type { DazeAnimState } from "./daze-anim";
 import { DEFAULT_MENU, PART_KEYS, partPivot, type MenuData, type MenuItem, type PartKey } from "../editors/menudata";
-import { animalParts, heads, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture, chaosModels, loadChaosModel, type ChaosModel } from "./assets";
+import { animalParts, ensureAnimalParts, heads, loadSky, mapModels, loadMapModels, lootModels, loadLootModel, loadNftTexture, chaosModels, loadChaosModel, type ChaosModel } from "./assets";
 import type { WeaponKind } from "@bb/shared";
 import { isMobilePlatform, onSettings, settings, SHADOW_SIZE, TEAM_SYMBOLS } from "../state/settings";
 import { addRim, Ambient, makeWater, PostFx, rimU, type WaterHandle } from "./fx";
@@ -77,7 +78,9 @@ export function mergeStatic(root: THREE.Object3D, palette = false): THREE.Object
     // Center the 128m cell on the arena origin so symmetric props share a batch.
     const cell = m.material.name?.startsWith("pf-night-") ? "night" : `${Math.floor((cc.x + 64) / 128)},${Math.floor((cc.z + 64) / 128)}`;
     const key = `${cell}|${matSig(m.material)}|${m.castShadow ? 1 : 0}|${names}|${g.index ? "i" : "n"}`;
-    const ge = g.clone(); ge.applyMatrix4(m.matrixWorld);
+    const ge = g.clone();
+    ge.userData = { ...ge.userData, shared: false };
+    ge.applyMatrix4(m.matrixWorld);
     let e = groups.get(key); if (!e) groups.set(key, e = { mat: m.material, shadow: m.castShadow, geos: [] });
     e.geos.push(ge); dead.push(m);
   });
@@ -105,6 +108,9 @@ export function mergeStatic(root: THREE.Object3D, palette = false): THREE.Object
 export const GROUND: Record<string, GroundStyle> = {
   harbor_sunset: "planks", sky_bank: "grass", pirate_isle: "sand", factory: "plates", fairy_town: "grass", suburb: "grass",
   rail_yard: "gravel", moon_base: "regolith", wild_forest: "grass", toy_room: "carpet", foam_range: "turf",
+  ha_long_bay: "sand", cai_rang_market: "planks", golden_bridge: "tiles", fansipan_peak: "snow",
+  hoi_an_lantern: "tiles", ben_thanh_hall: "tiles", landmark_81: "tiles", ben_tre_factory: "tiles",
+  hanoi_station: "gravel", hue_citadel: "tiles", cam_ranh_sub: "plates", my_dinh_arena: "turf",
 };
 export const lum = (c: string) => { const k = new THREE.Color(c); return 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b; };
 export const toon = (color: string | number) => new THREE.MeshToonMaterial({ color, gradientMap: GRAD });
@@ -142,6 +148,7 @@ export function disposeAnimalView(view: AnimalView) {
   view.root.userData.animalDisposed = true;
   view.equippedReq++;
   view.root.userData.disposeAnimalFur?.();
+  if (view.root.userData.frost) disposeTree(view.root.userData.frost);
   view.model?.mixer?.stopAllAction();
   if (view.model) view.model.mixer?.uncacheRoot(view.model.root);
   const skeletons = new Set<THREE.Skeleton>();
@@ -244,6 +251,7 @@ export function makePlane() {
 }
 
 export interface AnimalView {
+  foamGun?: THREE.Object3D;
   labelFar?: boolean;
   root: THREE.Group;
   head: THREE.Group;
@@ -280,6 +288,9 @@ export interface AnimalView {
   extras: THREE.Object3D[];
   sp: { armR: Spring; armL: Spring; armOut: Spring; head: Spring; headSide: Spring; lean: Spring };
   phase: number;
+  rollPivot?: THREE.Group;
+  rollStarted?: number;
+  rollPendingUntil?: number;
   skillTrailUntil?: number;
   skillTrailColor?: string;
   skillShield?: THREE.Mesh;
@@ -292,7 +303,7 @@ export interface AnimalView {
   equippedAura?: THREE.Object3D;
 }
 
-export function makeLabel(text: string, color: string, frameId?: FrameId, avatarUrl?: string) {
+export function makeLabel(text: string, color: string, frameId?: FrameId, avatarUrl?: string, backdrop = false) {
   const c = document.createElement("canvas");
   c.width = 320; c.height = 68;
   const g = c.getContext("2d")!;
@@ -311,6 +322,11 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
     const fr = frameId ? FRAMES[frameId] : undefined;
     const rrect = (ix: number, iy: number, iw: number, ih: number, ir: number) => { g.beginPath(); g.roundRect(ix, iy, iw, ih, ir); };
 
+    if (backdrop) {
+      g.fillStyle = "#142b48ee";
+      rrect(bx, by, boxW, bh, 14);
+      g.fill();
+    }
     if (fr) {
       const gr = g.createLinearGradient(bx, 0, bx + boxW, 0);
       if (frameId === "rainbow") ["#ff5a5a", "#ffd23f", "#5aff8a", "#5ad1ff", "#b05aff"].forEach((col, i) => gr.addColorStop(i / 4, col));
@@ -376,7 +392,7 @@ export function makeLabel(text: string, color: string, frameId?: FrameId, avatar
     img.onload = () => draw(img);
     img.src = avatarUrl;
   }
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true });
   const frDef = frameId ? FRAMES[frameId] : undefined;
   if (frDef) {
     const mode = frameId === "rainbow" ? 3 : frDef.style === "prism" ? 2 : frDef.style === "cyber" ? 4 : frDef.style === "royal" || frDef.style === "glow" ? 1 : 0;
@@ -482,6 +498,9 @@ export function partMaterial(m: THREE.Material | THREE.Material[], def: { color:
 /** Vật liệu thú: có skin → gradient-map theo độ sáng texture gốc (chuẩn hoá theo dải sáng của TỪNG thú) nên hoa văn, mắt, mõm vẫn còn và skin hợp với mọi con. */
 export function headMaterial(map: THREE.Texture | undefined, tint: string | null | undefined, skin?: SkinDef) {
   const color = map && skin ? "#ffffff" : tint ?? "#ffffff";
+  if (skin && isTSLFurEnabled()) {
+    return createSkinTSLMaterial(map ?? null, color, skin) as unknown as THREE.MeshToonMaterial;
+  }
   const mat = addRim(new THREE.MeshToonMaterial({ map: map ?? null, gradientMap: GRAD_SOFT, color }), skin?.rim);
   return skin ? applySkinShader(mat, skin, skinTimeU) : mat;
 }
@@ -596,13 +615,17 @@ const WEAPON_FALLBACKS: Record<WeaponKind, (group: THREE.Group) => void> = {
   },
 };
 
+function makeMatchWeapon(kind: WeaponKind) {
+  return makeChaosVisual(kind, () => {
+    const group = new THREE.Group();
+    WEAPON_FALLBACKS[kind](group);
+    return group;
+  });
+}
+
 export function showMatchWeapon(view: AnimalView, kind: WeaponKind) {
   if (!view.weapons[kind]) {
-    const weapon = makeChaosVisual(kind, () => {
-      const group = new THREE.Group();
-      WEAPON_FALLBACKS[kind](group);
-      return group;
-    });
+    const weapon = makeMatchWeapon(kind);
     view.weapons[kind] = weapon;
     view.fish.add(weapon);
   }
@@ -611,6 +634,7 @@ export function showMatchWeapon(view: AnimalView, kind: WeaponKind) {
 
 export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?: SkinId, frameId?: FrameId, fxId?: FxId, articulated = false, avatarUrl?: string): AnimalView {
   const P = animalParts.get(animal);
+  if (!P) void ensureAnimalParts(animal);
   const baked = !!(P?.body && heads.get(animal)); // Pack007: bộ phận đã bake đúng tỉ lệ/vị trí trong root
   const skin = skinId ? SKINS[skinId] : undefined;
   const def = skin ? { ...ANIMALS[animal], color: skin.body } : ANIMALS[animal];
@@ -627,12 +651,14 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   if (!P?.belly) belly.scale.set(1, 1.3, 0.5);
   belly.position.set(0, -0.15, (P?.body ? (animal === "bear" ? 0.38 : 0.3) : 0.27));
   if (!baked) torso.add(belly); // Pack007 đã có bụng trong texture
-  // khăn đội
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.09, 8, 20), toon(TEAM_COLORS[team]));
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = baked ? -0.08 : 0.2;
-  if (baked) scarf.scale.set(0.62, 0.62, 0.62);
-  if (!baked) torso.add(scarf); // thú Pack007: bỏ khăn/tấm trước ngực
+  const model = articulated ? null : instantiate(animal);
+  // The procedural scarf only fits the fallback capsule, not the GLB skeleton.
+  if (!model && !baked) {
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.09, 8, 20), toon(TEAM_COLORS[team]));
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 0.2;
+    torso.add(scarf);
+  }
 
   const head = new THREE.Group();
   head.position.y = HEAD_Y;
@@ -729,7 +755,6 @@ export function makeAnimal(animal: AnimalId, team: number, name: string, skinId?
   const fish = new THREE.Group();
   const weapons: Record<string, THREE.Object3D> = {};
   fish.visible = false;
-  const model = articulated ? null : instantiate(animal);
   const headSock = new THREE.Group();
   const backSock = new THREE.Group();
   const handSock = new THREE.Group();

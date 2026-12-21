@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gateSchedule, hazardSchedule, inWindShadow } from '@bb/shared';
+import { gateSchedule, hazardSchedule, inWindShadow, LAST_STAND_RULES } from '@bb/shared';
 
 test('lethal hazards give two seconds of warning and gates close on their deadline', () => {
   assert.equal(hazardSchedule(119, 600, 120, 60).phase, 'warning');
@@ -18,7 +18,7 @@ test('wind cover only shelters downwind bodies', () => {
 
 import { arenaSupport, encodeMechanics, PROFILES, stepHorizontalVel, type ArenaMechanicDef, type BoxDef, type MechanicSnapshot, type S2C } from '@bb/shared';
 import { Match, type Player } from '../src/game/match.ts';
-import { readRoomMode } from '../src/game/modes/room-mode.ts';
+import { type RoomMode } from '../src/game/modes/room-mode.ts';
 import { mechanicFixtures } from './fixtures/vietnam-contracts.ts';
 import { arenaObjectiveFixture, arenaSceneFixture } from './fixtures/arena-scene.ts';
 import { botThink } from '../src/game/bots.ts';
@@ -30,7 +30,7 @@ const dt = 1 / 60;
 
 async function withArena(mode: Mode, mechanics: ArenaMechanicDef[], body: (m: Match, driver: Driver, players: Player[], messages: S2C[]) => void,
   boxes = [deck], movers: Match['map']['movers'] = [], bots = false, routes: Partial<Pick<Match['map'], 'levers' | 'zones'>> = {}) {
-  const cfg = readRoomMode(mode, undefined, ['harbor_sunset'])!;
+  const cfg: RoomMode = { gameMode: mode, teamFormat: mode === 'team_score' || mode === 'heist_rush' ? 'squad' : 'duo', mapPool: ['harbor_sunset'] };
   const match = new Match('A2', cfg.teamFormat === 'squad' ? 'squad' : 'duo', 'host', bots, PROFILES.hackathon_full, () => {}, 'harbor_sunset', cfg);
   const driver = match as unknown as Driver;
   const messages: S2C[] = [];
@@ -89,7 +89,8 @@ test('arena panel warning, ice traction, tide shelter and reset use authoritativ
     assert.equal(state(m, 'break_floor').brokenMask, 1);
     assert.ok(!arenaSupport(m.map, engine.snapshot()).boxes.includes(panel));
     assert.equal(m.treasureGround(-4, 0), 0);
-    for (let i = 0; i < 60; i++) engine.advance();
+    assert.equal(state(m, 'tide_submerge').phase, 'idle');
+    while (state(m, 'tide_submerge').tick < (LAST_STAND_RULES.tideDelaySec + LAST_STAND_RULES.tideWarningSec + 1) * 60) engine.advance();
     assert.equal(state(m, 'tide_submerge').waterY, 1);
     place(a, 4, 0.95, 0);
     engine.beforePhysics(dt);

@@ -1,14 +1,14 @@
 // Imported by the offline generator through the review page; never imported by the game.
 import * as THREE from 'three';
-import {GAME_MODES,MAPS,TEAM_COLORS,type GameModeId,type AnimalId,type MapId} from '@bb/shared';
+import {GAME_MODES,mapsForGameMode,TEAM_COLORS,type GameModeId,type AnimalId} from '@bb/shared';
 import {staticPreview} from './preview-manifest';
 import {makeAnimal,disposeAnimalView,type AnimalView} from './scene-kit';
 import {loadModel} from './models';
 import {settings} from '../state/settings';
 const animals:AnimalId[]=['bear','cat','dog','rabbit','panda','fox','tiger','pig'];
 export function modeBackdrop(mode:GameModeId){
-  const maps=Object.getOwnPropertyNames(MAPS).map(id=>MAPS[id as MapId]).filter(map=>map.modes?.includes(mode));
-  return maps[mode==='chaos_lab'?Math.min(2,maps.length-1):0]?.id;
+  const maps=mapsForGameMode(mode);
+  return maps[mode==='chaos_lab'?Math.min(2,maps.length-1):0];
 }
 
 /** Illustrative mode art composed from real animated GLBs, independent of map availability. */
@@ -16,7 +16,7 @@ export async function captureModePreview(renderer:THREE.WebGLRenderer,mode:GameM
   if(!Object.hasOwn(GAME_MODES,mode))throw new Error('Unknown mode');
   await Promise.all(animals.map(loadModel));
   const scene=new THREE.Scene(),views:AnimalView[]=[],previousQuality=settings.quality;
-  const colors={last_stand:0xe4edc7,team_score:0xc5e5f1,heist_rush:0xf6dfb1,chaos_lab:0xe4d2ef};
+  const colors={last_stand:0xe4edc7,team_score:0xc5e5f1,heist_rush:0xf6dfb1,chaos_lab:0xe4d2ef,classic:0xe7cba7};
   scene.background=new THREE.Color(colors[mode]);
   let backdrop:THREE.CanvasTexture|undefined;
   const map=modeBackdrop(mode),imagePath=map?staticPreview('map',map):undefined;

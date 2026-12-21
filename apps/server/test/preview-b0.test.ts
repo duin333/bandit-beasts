@@ -15,8 +15,9 @@ test('fur quality keeps mobile/low at zero and desktop medium/high at three/five
   assert.equal(furShellCount('custom', false), 3);
 });
 
-test('preview covers all supported formats/phases using isolated H0 snapshots', () => {
+test('preview covers all round-mode formats and phases using isolated H0 snapshots', () => {
   for (const [mode, rules] of Object.entries(GAME_MODES)) {
+    if (!('roundSec' in rules)) continue;
     for (const format of rules.formats) for (const phase of ['play', 'round_end', 'match_end', ...(mode === 'team_score' ? ['overtime'] : [])]) {
       assert.ok(previewFixtures.some(f => f.snapshot.modeState?.mode === mode && f.format === format && f.snapshot.modeState.phase === phase));
     }

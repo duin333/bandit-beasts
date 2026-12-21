@@ -1,0 +1,12 @@
+{
+  "crown": {
+    "color": "#9bb8ff",
+    "intensity": 1.35,
+    "albedo": "#b7a6f5"
+  },
+  "glass": {
+    "color": "#ffe0a3",
+    "intensity": 1.0,
+    "albedo": "#5d6b7c"
+  }
+}

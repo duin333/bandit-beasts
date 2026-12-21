@@ -1,20 +1,53 @@
-import {TITLES} from '@bb/shared';
-import {isTitleUnlocked} from '../../state/progression';
-import {tr} from '../../i18n/i18n';
-import {esc} from '../dom';
-const key='bb.profile.pins.v1';
-export function renderProfilePins(host:HTMLElement){
-  let saved:unknown;try{saved=JSON.parse(localStorage.getItem(key)??'[]');}catch{saved=[];}
-  const available=TITLES.filter(title=>isTitleUnlocked(title.id));
-  const pins=Array.isArray(saved)?[...new Set(saved.filter((id):id is string=>typeof id==='string'&&available.some(title=>title.id===id)))].slice(0,3):[];
-  host.innerHTML=`<h4>${tr('Trưng bày thành tựu')}</h4><div class="bb-profile-pins">${[0,1,2].map(index=>{
-    const title=available.find(title=>title.id===pins[index]);
-    return `<button type="button" data-pin-remove="${index}" ${title?'':'disabled'} title="${esc(title?tr(title.cond):tr('Chưa ghim'))}">${title?esc(tr(title.name)):tr('Chưa ghim')}</button>`;
-  }).join('')}</div><div class="row"><select data-pin-choice aria-label="${tr('Ghim thành tựu')}">${available.filter(title=>!pins.includes(title.id)).map(title=>`<option value="${title.id}">${esc(tr(title.name))}</option>`).join('')}</select><button type="button" data-pin-add ${pins.length>=3||available.every(title=>pins.includes(title.id))?'disabled':''}>${tr('Ghim')}</button></div>`;
-  const save=(next:string[])=>{try{localStorage.setItem(key,JSON.stringify(next));}catch{}renderProfilePins(host);};
-  host.querySelectorAll<HTMLButtonElement>('[data-pin-remove]').forEach(button=>button.onclick=()=>save(pins.filter((_,index)=>index!==Number(button.dataset.pinRemove))));
-  host.querySelector<HTMLButtonElement>('[data-pin-add]')!.onclick=()=>{
-    const selected=host.querySelector<HTMLSelectElement>('[data-pin-choice]')!.value;
-    if(pins.length<3&&!pins.includes(selected)&&available.some(title=>title.id===selected))save([...pins,selected]);
+import { TITLES } from '@bb/shared';
+import { isTitleUnlocked } from '../../state/progression';
+import { tr } from '../../i18n/i18n';
+import { esc } from '../dom';
+import { icon } from '../icons';
+
+const key = 'bb.profile.pins.v1';
+
+export function renderProfilePins(host: HTMLElement) {
+  let saved: unknown;
+  try { saved = JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { saved = []; }
+  const available = TITLES.filter(title => isTitleUnlocked(title.id));
+  const pins = Array.isArray(saved)
+    ? [...new Set(saved.filter((id): id is string => typeof id === 'string' && available.some(title => title.id === id)))].slice(0, 3)
+    : [];
+  const remaining = available.filter(title => !pins.includes(title.id));
+
+  host.innerHTML = `
+    <div class="prof-sec-head">
+      <h4>${icon('trophy', 15)} ${tr('Kệ trưng bày')} <small>${pins.length}/3</small></h4>
+      ${remaining.length && pins.length < 3 ? `<span class="small">${tr('Bấm ô trống để ghim danh hiệu')}</span>` : ''}
+    </div>
+    <div class="prof-showcase-grid">${[0, 1, 2].map(index => {
+      const title = available.find(t => t.id === pins[index]);
+      if (title) {
+        return `<button type="button" class="prof-slot is-filled" data-pin-remove="${index}" style="--tc:${title.color}" title="${esc(tr(title.cond))} — ${tr('Bấm để gỡ')}">
+          <span class="prof-slot-ic">${icon('star', 18)}</span>
+          <b>${esc(tr(title.name))}</b>
+          <small>${tr('Đã ghim · Bấm gỡ')}</small>
+        </button>`;
+      }
+      const next = remaining[0];
+      return `<button type="button" class="prof-slot is-empty" data-pin-slot="${index}" ${next ? '' : 'disabled'}>
+        <span class="prof-slot-ic">${icon('plus', 18)}</span>
+        <b>${next ? tr('Ghim danh hiệu') : tr('Ô trống')}</b>
+        <small>${next ? esc(tr(next.name)) : tr('Mở thêm danh hiệu')}</small>
+      </button>`;
+    }).join('')}</div>`;
+
+  const save = (next: string[]) => {
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+    renderProfilePins(host);
   };
+  host.querySelectorAll<HTMLButtonElement>('[data-pin-remove]').forEach(button => {
+    button.onclick = () => save(pins.filter((_, index) => index !== Number(button.dataset.pinRemove)));
+  });
+  host.querySelectorAll<HTMLButtonElement>('[data-pin-slot]').forEach(button => {
+    button.onclick = () => {
+      const next = remaining[0];
+      if (next && pins.length < 3) save([...pins, next.id]);
+    };
+  });
 }

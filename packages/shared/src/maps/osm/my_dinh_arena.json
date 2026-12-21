@@ -1,0 +1,75 @@
+{
+  "mapId": "my_dinh_arena",
+  "anchorName": "SVĐ Quốc gia Mỹ Đình (Hà Nội)",
+  "lat0": 21.0205,
+  "lon0": 105.7639,
+  "scale": 0.24,
+  "bbox": [
+    21.0125,
+    105.7559,
+    21.0285,
+    105.7719
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 34,
+    "midgroundRadius": 85,
+    "backgroundRadius": 240
+  },
+  "features": [
+    {
+      "id": "stadium_pitch",
+      "role": "playable_pitch",
+      "kind": "polygon",
+      "coords": [
+        [
+          -22.44,
+          -15.92
+        ],
+        [
+          22.44,
+          -15.92
+        ],
+        [
+          22.44,
+          15.92
+        ],
+        [
+          -22.44,
+          15.92
+        ]
+      ]
+    },
+    {
+      "id": "west_arch",
+      "role": "midground_truss",
+      "kind": "line",
+      "coords": [
+        [
+          -27.43,
+          -23.88
+        ],
+        [
+          -27.43,
+          23.88
+        ]
+      ]
+    },
+    {
+      "id": "east_arch",
+      "role": "midground_truss",
+      "kind": "line",
+      "coords": [
+        [
+          27.43,
+          -23.88
+        ],
+        [
+          27.43,
+          23.88
+        ]
+      ]
+    }
+  ]
+}

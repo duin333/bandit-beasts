@@ -4,7 +4,8 @@
 // { "bear": { "file": "bear.glb", "scale": 1, "rotY": 0, "anims": { "idle": "Idle", "run": "Run" } } }
 // Model sẽ được tự co về cao ~1.9m, đặt chân chạm đất, mặt hướng +Z (chỉnh rotY nếu ngược).
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createGameGltfLoader } from "./gltf-loader";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { animTune, loadAnimTune, restPositions, tuneClips, tuneSkeleton } from "./animtune";
 import { isMobilePlatform } from "../state/settings";
@@ -17,7 +18,7 @@ export interface ModelEntry { file: string; scale?: number; rotY?: number; anims
 const loaded = new Map<string, { gltf: GLTF; entry: ModelEntry; fit: number; offsetY: number; clips: THREE.AnimationClip[] }>();
 const inFlight = new Map<string, Promise<void>>();
 let manifestCache: Record<string, ModelEntry> | null = null;
-const sharedLoader = new GLTFLoader();
+const sharedLoader = createGameGltfLoader();
 
 async function ensureManifest(): Promise<Record<string, ModelEntry>> {
   if (manifestCache) return manifestCache;

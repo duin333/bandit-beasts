@@ -1,4 +1,4 @@
-import { GAME_MODES, MAP_IDS, MAPS, VIETNAM_IDS, isGameMode, isVietnamMap, type GameModeId, type MapId, type TeamFormat } from '@bb/shared';
+import { GAME_MODES, isGameMode, mapsForGameMode, type GameModeId, type MapId, type TeamFormat } from '@bb/shared';
 
 export interface RoomMode {
   gameMode: GameModeId;
@@ -11,15 +11,13 @@ export function readRoomMode(gameMode: unknown, teamFormat: unknown, pool: unkno
   const def = GAME_MODES[gameMode];
   const format = teamFormat ?? def.defaultFormat;
   if (!(def.formats as readonly unknown[]).includes(format)) return null;
-  if (pool !== undefined && !Array.isArray(pool)) return null;
-  if (pool?.some(isVietnamMap)) {
-    const mapPool = VIETNAM_IDS.filter(id => pool.includes(id) && MAPS[id].modes?.includes(gameMode));
-    const enabled = process.env.BIGUPDATE_WAVE1 === '1' || process.env.BIGUPDATE_VIETNAM === '1';
-    if (!enabled || !mapPool.length || mapPool.length !== new Set(pool).size) return null;
-    return { gameMode, teamFormat: format as TeamFormat, mapPool };
-  }
-  const mapPool = pool === undefined ? MAP_IDS : MAP_IDS.filter(id => pool.includes(id));
-  if (!mapPool.length) return null;
+  const { BIGUPDATE_VIETNAM: vietnam, BIGUPDATE_WAVE1: wave1 } = process.env;
+  const enabled = (vietnam === undefined && wave1 === undefined) || vietnam === '1' || wave1 === '1';
+  if (gameMode !== 'classic' && !enabled) return null;
+  const eligible = mapsForGameMode(gameMode);
+  if (pool !== undefined && (!Array.isArray(pool) || pool.some(id => !eligible.includes(id)))) return null;
+  const mapPool = pool === undefined ? eligible : eligible.filter(id => pool.includes(id));
+  if (mapPool.length === 0) return null;
   return { gameMode, teamFormat: format as TeamFormat, mapPool };
 }
 

@@ -11,7 +11,7 @@ export function batchStaticShadows(root:THREE.Object3D){
   for(const group of groups.values()){
     if(group.parts.length<2){group.parts.forEach(part=>part.dispose());continue;}
     const geometry=mergeGeometries(group.parts,false);group.parts.forEach(part=>part.dispose());if(!geometry)continue;
-    const material=new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(2.0,2.0,2.0,1.0);}',fragmentShader:'void main(){gl_FragColor=vec4(0.0);}',colorWrite:false,depthWrite:false,side:group.source.side});material.shadowSide=group.source.shadowSide;
+    const material=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:group.source.side});material.shadowSide=group.source.shadowSide;
     const proxy=new THREE.InstancedMesh(geometry,material,1);proxy.setMatrixAt(0,new THREE.Matrix4());proxy.name='bb-static-shadow-batch';proxy.castShadow=true;
     // Shadow rendering uses one instance. Color rendering uses zero instances, so no extra submission.
     proxy.onBeforeRender=()=>{proxy.count=0;};proxy.onAfterRender=()=>{proxy.count=1;};proxy.userData.disposeShadowBatch=()=>proxy.dispose();

@@ -39,3 +39,7 @@ export * from "./maps/custom";
 export * from "./region";
 export * from "./stream";
 export * from "./contacts";
+
+export { bridgeHeight } from "./maps/golden_bridge";
+
+export * from "./practice";

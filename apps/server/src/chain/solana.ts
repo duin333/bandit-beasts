@@ -9,7 +9,7 @@ export const RPC_URL = process.env.SOLANA_RPC ?? "https://api.devnet.solana.com"
 
 if (/mainnet/i.test(RPC_URL)) throw new Error("Bandit Beasts MVP chỉ chạy devnet. Không dùng RPC mainnet.");
 
-export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+export async function rpc<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
   const res = await fetch(RPC_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },

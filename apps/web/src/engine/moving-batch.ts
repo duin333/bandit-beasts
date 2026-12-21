@@ -46,7 +46,7 @@ export function batchMovingActors(parent:THREE.Group,roots:THREE.Object3D[]){
     const geometry=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());
     if(!geometry){rigidBones.forEach(bone=>bone.removeFromParent());continue;}
     const palette=material.clone();palette.color.set(0xffffff);palette.vertexColors=true;palette.userData={...material.userData,shared:false};
-    const merged=new THREE.SkinnedMesh(geometry,palette);merged.bind(new THREE.Skeleton(bones,inverses),new THREE.Matrix4());merged.castShadow=meshes[0].castShadow;merged.receiveShadow=meshes[0].receiveShadow;
+    const merged=new THREE.SkinnedMesh(geometry,palette);merged.bind(new THREE.Skeleton(bones,inverses),new THREE.Matrix4());merged.castShadow=meshes[0].castShadow;merged.receiveShadow=meshes[0].receiveShadow;merged.raycast=()=>{};
     // Routes span the whole arena. Keep a conservative bound as bones move each frame.
     merged.boundingSphere=new THREE.Sphere(new THREE.Vector3(),180);
     meshes.forEach(mesh=>{

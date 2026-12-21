@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bandit Beasts · Rig</title>
+  <title>ZoozDays · Rig</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="stylesheet" href="/src/styles/index.css" />
   <style>
     html, body { touch-action: auto; user-select: none; background: #0f1020; }
     #app { position: fixed; inset: 0; display: grid; grid-template-columns: 66px 212px 1fr 300px; gap: 8px; padding: 8px; }
-    .panel { color: var(--ink); border-style: solid; border-width: 12px 12px 18px; border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 12px 12px 18px stretch; padding: 0 2px 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .panel { color: var(--ink); background: var(--bb-crystal-light-strong, rgba(255,255,255,0.88)); border: 1px solid rgba(15,23,42,0.14); border-radius: 18px; box-shadow: 0 12px 28px rgba(15,23,42,0.16); padding: 0 2px 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
     .scroll { overflow: auto; min-height: 0; flex: 1; padding: 2px 4px 4px; }
     .scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: #b8b9cb; border-radius: 4px; }
     /* thanh công cụ dọc */
     #rail { align-items: center; gap: 6px; padding: 4px 0; } #rail .grp { display: flex; flex-direction: column; gap: 6px; align-items: center; } #rail .fill { flex: 1; }
-    #rail hr, .hr { width: 44px; height: 8px; border: 0; margin: 2px 0; background: url(/assets/ui/divider.png) center / 100% 100% no-repeat; opacity: .8; }
+    #rail hr, .hr { width: 44px; height: 8px; border: 0; margin: 2px 0; background: rgba(15,23,42,0.14); height: 1px; opacity: .8; }
     button.ib, button.ib.sm { min-width: 42px; width: 42px; min-height: 42px; height: 42px; padding: 0 0 4px; position: relative; font-size: 0; border-width: 6px 6px 9px; border-image-width: 6px 6px 9px; }
-    button.ib.on { color: #fff; border-image-source: url(/assets/ui/btn-blue.png); }
-    button.ib.go { color: #fff; border-image-source: url(/assets/ui/btn-green.png); }
-    button.ib.warn { color: #fff; border-image-source: url(/assets/ui/btn-yellow.png); } button.ib.warn.dirty { animation: pulse 1s infinite alternate; }
-    button.ib.bad { color: #fff; border-image-source: url(/assets/ui/btn-red.png); }
+    button.ib.on { color: #fff; background: var(--bb-sky-bg); color: #fff; }
+    button.ib.go { color: #fff; background: var(--bb-mint-bg); color: #fff; }
+    button.ib.warn { color: #fff; background: var(--bb-gold-bg); color: #451a03; } button.ib.warn.dirty { animation: pulse 1s infinite alternate; }
+    button.ib.bad { color: #fff; background: var(--bb-coral-bg); color: #fff; }
     @keyframes pulse { to { filter: brightness(1.25); } }
     button.ib .ax { position: absolute; right: 3px; bottom: 5px; font-size: 10px; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 1px 0 #000a; background: #0008; border-radius: 4px; padding: 1px 3px; }
     /* danh sách thú */
@@ -104,7 +104,7 @@
   </aside>
 
   <aside class="panel" id="left">
-    <div id="sbox"><i class="ic" style="--i:url(/assets/icons/search.png);width:20px;height:20px;color:#6c6f8c"></i><input id="search" autocomplete="off" /></div>
+    <div id="sbox"><span class="ic bb-ic" data-icon="search" data-icon-size="20" style="width:20px;height:20px;color:#6c6f8c"></span><input id="search" autocomplete="off" /></div>
     <div class="scroll"><div id="animals"></div></div>
   </aside>
 
@@ -159,7 +159,7 @@
 
 <div id="copyDlg">
   <div class="panel" id="copyBox">
-    <div class="hd"><i class="ic" style="--i:url(/assets/icons/ed-copy.png);width:22px;height:22px"></i>
+    <div class="hd"><span class="ic bb-ic" data-icon="ed-copy" data-icon-size="22" style="width:22px;height:22px"></span>
       <div id="scope"><button class="ib sm on" data-s="part" data-icon="ed-cursor" data-icon-size="22" title="Bộ phận đang chọn"></button><button class="ib sm" data-s="all" data-icon="ed-local" data-icon-size="22" title="Toàn bộ thú"></button></div>
       <span class="sp"></span>
       <button class="ib sm" id="cp-all" data-icon="ed-check" data-icon-size="22" title="Chọn tất cả"></button>

@@ -56,11 +56,11 @@ let bountyIds = new Set<string>();
 const crowns = new Map<string, HTMLElement>();
 export function setBounty(ids: string[]) { bountyIds = new Set(ids); }
 export function clearBounty() { bountyIds.clear(); for (const el of crowns.values()) el.remove(); crowns.clear(); }
-export function drawBounty(gs: GameScene, players: { id: string; p: [number, number, number]; dead?: boolean }[], myTeamIds: Set<string>) {
+export function drawBounty(gs: GameScene, players: { id: string; p: [number, number, number]; dead?: boolean; invis?: boolean }[], myTeamIds: Set<string>) {
   const root = $("pings"); if (!root) return;
   for (const [id, el] of crowns) if (!bountyIds.has(id)) { el.remove(); crowns.delete(id); }
   for (const pl of players) {
-    if (!bountyIds.has(pl.id) || pl.dead) { crowns.get(pl.id)?.remove(); crowns.delete(pl.id); continue; }
+    if (!bountyIds.has(pl.id) || pl.dead || (pl.invis && !myTeamIds.has(pl.id))) { crowns.get(pl.id)?.remove(); crowns.delete(pl.id); continue; }
     let el = crowns.get(pl.id);
     if (!el) { el = document.createElement("div"); el.className = "crown"; el.innerHTML = icon("crown", 20); root.appendChild(el); crowns.set(pl.id, el); }
     el.dataset.foe = myTeamIds.has(pl.id) ? "0" : "1"; // kẻ địch bị treo thưởng → viền đỏ hơn

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Bandit Beasts",
-  "short_name": "Bandit Beasts",
+  "name": "ZoozDays",
+  "short_name": "ZoozDays",
   "description": "Game thú tranh kho báu trên trình duyệt. Lập đội 4v4 hoặc Duo, bán đủ 3 rương để chiến thắng.",
   "lang": "vi",
   "start_url": "/?source=pwa",

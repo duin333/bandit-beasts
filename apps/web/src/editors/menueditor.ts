@@ -7,7 +7,7 @@ import { TransformControls } from "three/examples/jsm/controls/TransformControls
 import { ANIMALS } from "@bb/shared";
 import { loadMapModels } from "../engine/assets";
 import { clipNames } from "../engine/clips";
-import { hydrateIcons } from "../ui/icons";
+import { ensureIconSprite, hydrateIcons, icon } from "../ui/icons";
 import { DEFAULT_MENU, PART_KEYS, partPivot, PART_NAME, type HeldDef, type MenuData, type MenuItem, type PartKey, type PartXf, type V3 } from "./menudata";
 import { applyMenuXf, makeMenuObject, type GameScene } from "../engine/scene";
 
@@ -24,12 +24,12 @@ body.menuedit > *:not(#game):not(#medit):not(#toasts) { display: none !important
 #medit { position: fixed; inset: 0; pointer-events: none; font: 600 12px "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink, #1b1d33); z-index: 50; }
 /* khung = Kenney UI Pack (frame-grey), nút/ô nhập/slider kế thừa style.css, icon = Kenney Game Icons */
 #medit .pn { position: absolute; top: 8px; bottom: 8px; width: 276px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; padding: 4px 6px 8px;
-  border-style: solid; border-width: 12px 12px 18px; border-image: url(/assets/ui/frame-grey.png) 24 24 36 fill / 12px 12px 18px stretch; }
+  background: rgba(255,255,255,0.9); border: 1px solid rgba(15,23,42,0.14); border-radius: 16px; box-shadow: 0 12px 28px rgba(15,23,42,0.18); }
 #medit .pn.l { left: 8px; } #medit .pn.r { right: 8px; width: 300px; overflow-y: auto; }
 #medit h4 { margin: 6px 0 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; display: flex; align-items: center; gap: 6px; }
 #medit button { min-height: 34px; padding: 0 10px 3px; font-size: 12px; border-width: 6px 6px 9px; border-image-width: 6px 6px 9px; gap: 5px; }
 #medit button.sq { min-width: 38px; width: 38px; padding: 0 0 3px; }
-#medit button.on { color: #fff; border-image-source: url(/assets/ui/btn-blue.png); } #medit button.go { color: #fff; border-image-source: url(/assets/ui/btn-green.png); } #medit button.bad { color: #fff; border-image-source: url(/assets/ui/btn-red.png); }
+#medit button.on { color: #fff; background: #0284c7; color: #fff; } #medit button.go { color: #fff; background: #059669; color: #fff; } #medit button.bad { color: #fff; background: #e11d48; color: #fff; }
 #medit input:not([type=range]):not([type=checkbox]):not([type=color]), #medit select { font: inherit; min-width: 0; padding: 3px 6px; }
 #medit input[type=color] { width: 46px; height: 28px; padding: 0; border: 0; background: none; } #medit input[type=range] { accent-color: #4a8fe8; }
 #medit .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; } #medit .row > * { flex: 1; } #medit .row > .s { flex: 0 0 auto; }
@@ -156,7 +156,7 @@ export async function startMenuEditor(gs: GameScene) {
   function paintList() {
     $("mcnt").textContent = `(${data.items.length})`;
     const rows: HTMLElement[] = [];
-    for (const r of ROLES) { const d = document.createElement("div"); d.className = "it" + (sel && sel.t !== "item" && sel.r === r ? " sel" : ""); d.innerHTML = `<i class="ic" style="--i:url(/assets/icons/user.png);width:14px;height:14px"></i>${ROLE_NAME[r]}<small>${data.actors[r].a}</small>`; d.onclick = () => select({ t: "actor", r }); rows.push(d); }
+    for (const r of ROLES) { const d = document.createElement("div"); d.className = "it" + (sel && sel.t !== "item" && sel.r === r ? " sel" : ""); d.innerHTML = `${icon("user", 14)}${ROLE_NAME[r]}<small>${data.actors[r].a}</small>`; d.onclick = () => select({ t: "actor", r }); rows.push(d); }
     data.items.forEach((it, i) => { const d = document.createElement("div"); d.className = "it" + (sel?.t === "item" && sel.i === i ? " sel" : ""); d.innerHTML = `${it.k}<small>#${i}</small>`; d.onclick = () => select({ t: "item", i }); rows.push(d); });
     $("mlist").replaceChildren(...rows);
     $("mlist").querySelector(".sel")?.scrollIntoView({ block: "nearest" });

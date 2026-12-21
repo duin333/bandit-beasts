@@ -1,0 +1,113 @@
+/* ==========================================================================
+   BANDIT BEASTS — GAME-GRADE MOTION & MICRO-INTERACTIONS (Zero Web Bobbing)
+   Deformable press + overshoot, diagonal glint, action-triggered SVG icons,
+   combat HUD impact punch, radial cooldown lock-in, live 3D keycap press.
+   ========================================================================== */
+
+/* ---- Diagonal Specular Glint Sweep (Hover / Medal Sheen) ---- */
+@keyframes bbGlint {
+  0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  20%  { opacity: 0.72; }
+  100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+
+/* ---- Deformable Button Release Overshoot ---- */
+@keyframes bbReleasePop {
+  0%   { transform: scale(0.94, 0.91) translateY(2px); }
+  55%  { transform: scale(1.035, 1.02) translateY(-1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* ---- Panel Snap-In Entrance ---- */
+@keyframes bbPanelSnap {
+  0%   { opacity: 0; transform: scale(0.95) translateY(10px); }
+  70%  { opacity: 1; transform: scale(1.01) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---- Action-Triggered Icon Micro-Animations ---- */
+@keyframes bbIconSpin {
+  0%   { transform: rotate(0deg); }
+  65%  { transform: rotate(62deg); }
+  100% { transform: rotate(45deg); }
+}
+
+@keyframes bbIconLunge {
+  0%   { transform: translate(0, 0) scale(1); }
+  45%  { transform: translate(3px, -2px) scale(1.12); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes bbIconShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  22%      { transform: rotate(-12deg) scale(1.08); }
+  52%      { transform: rotate(10deg) scale(1.08); }
+  78%      { transform: rotate(-6deg) scale(1.03); }
+}
+
+@keyframes bbIconStamp {
+  0%   { transform: scale(1.38) translateY(-6px); opacity: 0.6; }
+  65%  { transform: scale(0.92) translateY(1px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes bbIconGlint {
+  0%   { filter: brightness(1); transform: scale(1); }
+  45%  { filter: brightness(1.32) drop-shadow(0 0 6px rgba(253, 224, 71, 0.85)); transform: scale(1.1); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+/* ---- Combat-Reactive HUD Animations ---- */
+@keyframes bbImpactPop {
+  0%   { transform: scale(1); filter: brightness(1); }
+  35%  { transform: scale(1.24); filter: brightness(1.45); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes bbSkillReadyFlash {
+  0%   { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.9); }
+  55%  { transform: scale(1.09); box-shadow: 0 0 0 14px rgba(253, 224, 71, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); }
+}
+
+@keyframes bbDangerPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+  50%      { transform: scale(1.02); box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+}
+
+/* ---- Action-Triggered Icon Utilities ---- */
+.bb-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  transition: transform var(--bb-dur-hover) var(--bb-ease-pop), filter var(--bb-dur-hover) ease;
+}
+.bb-ic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+button:hover .bb-ic--spin, .bb-btn:hover .bb-ic--spin { animation: bbIconSpin 340ms var(--bb-ease-pop) forwards; }
+button:hover .bb-ic--lunge, .bb-btn:hover .bb-ic--lunge { animation: bbIconLunge 260ms var(--bb-ease-pop); }
+button:hover .bb-ic--shake, .bb-btn:hover .bb-ic--shake { animation: bbIconShake 320ms var(--bb-ease-snap); }
+button:hover .bb-ic--glint, .bb-btn:hover .bb-ic--glint { animation: bbIconGlint 360ms ease-out; }
+.bb-ic--stamp { animation: bbIconStamp 300ms var(--bb-ease-pop); }
+
+/* ---- Runtime Trigger Classes (fired by ui/motion.ts) ---- */
+.bb-impact-pop { animation: bbImpactPop 280ms var(--bb-ease-pop); }
+.bb-skill-ready { animation: bbSkillReadyFlash 480ms var(--bb-ease-pop); }
+.bb-danger-pulse { animation: bbDangerPulse 900ms ease-in-out infinite; }
+.bb-panel-enter { animation: bbPanelSnap var(--bb-dur-enter) var(--bb-ease-pop); }
+
+/* ---- Reduced Motion Guard (System + In-Game Setting) ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

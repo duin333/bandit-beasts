@@ -28,13 +28,12 @@ body.ui-desktop .hub-pedit { margin-left: 6px; }
 body.ui-desktop .hub-utils { gap: 8px; }
 body.ui-desktop .hub-ubtn,
 body.ui-desktop #langBox.in-hub #langBtn {
-  height: 46px;
-  min-height: 46px;
-  padding: 0 14px 4px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
   gap: 7px;
   font-size: 13.5px;
-  border-width: 7px 7px 10px;
-  border-image-width: 7px 7px 10px;
+  border-width: 1.5px;
 }
 
 body.ui-desktop .hub-dock { gap: 8px; }
@@ -42,50 +41,52 @@ body.ui-desktop .hub-sub-actions { gap: 8px; }
 body.ui-desktop .hub-sbtn,
 body.ui-desktop .hub-beast-chip,
 body.ui-desktop #walletBox.hub-wallet button {
-  height: 44px;
-  min-height: 44px;
-  padding: 0 14px 4px;
-  font-size: 13.5px;
-  border-width: 7px 7px 10px;
-  border-image-width: 7px 7px 10px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-width: 1.5px;
 }
 body.ui-desktop .hub-play-btn {
   width: 100%;
-  min-width: 300px;
-  height: 58px;
-  min-height: 58px;
-  font-size: 20px;
-  padding: 0 20px 4px;
-  border-width: 8px 8px 12px;
-  border-image-width: 8px 8px 12px;
+  height: 52px;
+  min-height: 52px;
+  font-size: 17px;
+  padding: 0 18px;
+  border-width: 1.5px;
 }
 
-/* Vote Bản đồ 60s (#mapVoteScr) trên Desktop: lưới 4 cột hiển thị đủ 11 bản đồ gọn gàng */
+/* Vote Bản đồ (#mapVoteScr) trên Desktop: Flex tối đa 3 cột/hàng, còn lại tràn xuống dưới */
 body.ui-desktop .mv-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  align-content: start;
-  grid-auto-rows: max-content;
-  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 14px;
+  padding: 6px;
 }
 body.ui-desktop .card3d.mv-card {
+  flex: 0 1 calc((100% - 28px) / 3);
+  max-width: calc((100% - 28px) / 3);
+  min-width: 220px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
   height: auto;
   min-height: 0;
-  padding: 7px;
-  gap: 4px;
+  padding: 9px;
+  gap: 6px;
   overflow: hidden;
   text-align: left;
+  border-radius: 14px;
 }
 body.ui-desktop .card3d.mv-card .mv-thumb {
   position: relative;
   width: 100%;
-  height: clamp(84px, 14vh, 118px);
-  border-radius: 6px;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  border-radius: 10px;
   overflow: hidden;
   background: #23263d;
   flex: none;

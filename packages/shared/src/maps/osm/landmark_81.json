@@ -1,0 +1,71 @@
+{
+  "mapId": "landmark_81",
+  "anchorName": "Landmark 81 Skyview (TP.HCM)",
+  "lat0": 10.795,
+  "lon0": 106.7218,
+  "scale": 0.32,
+  "bbox": [
+    10.787,
+    106.7138,
+    10.803,
+    106.7298
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 28,
+    "midgroundRadius": 78,
+    "backgroundRadius": 260
+  },
+  "features": [
+    {
+      "id": "sky_deck",
+      "role": "playable_deck",
+      "kind": "polygon",
+      "coords": [
+        [
+          -17.5,
+          -17.69
+        ],
+        [
+          17.5,
+          -17.69
+        ],
+        [
+          17.5,
+          17.69
+        ],
+        [
+          -17.5,
+          17.69
+        ]
+      ]
+    },
+    {
+      "id": "spire_crown",
+      "role": "landmark_spire",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "saigon_river",
+      "role": "background_water",
+      "kind": "line",
+      "coords": [
+        [
+          -132.97,
+          -159.18
+        ],
+        [
+          146.97,
+          106.12
+        ]
+      ]
+    }
+  ]
+}

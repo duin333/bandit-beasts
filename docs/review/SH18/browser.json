@@ -1,0 +1,835 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "screen": "menu",
+      "width": 1920,
+      "height": 1080,
+      "buttons": [
+        {
+          "x": 120,
+          "y": 473.5,
+          "width": 440,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 547.3125,
+          "width": 440,
+          "height": 72,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 637.125,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 348.90625,
+          "y": 637.125,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 696.9375,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 348.90625,
+          "y": 696.9375,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 271.171875,
+          "y": 756.75,
+          "width": 137.640625,
+          "height": 40,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 1020,
+        "width": 1920,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 45,
+      "triangles": 219735,
+      "p50": 16.699999999999818,
+      "p95": 16.899999999999636
+    },
+    {
+      "screen": "menu",
+      "width": 1680,
+      "height": 720,
+      "buttons": [
+        {
+          "x": 105,
+          "y": 274.703125,
+          "width": 440,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 342.578125,
+          "width": 440,
+          "height": 53.265625,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 407.71875,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 330.9375,
+          "y": 407.71875,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 461.59375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 330.9375,
+          "y": 461.59375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 256.296875,
+          "y": 515.46875,
+          "width": 137.390625,
+          "height": 40,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 660,
+        "width": 1680,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 55,
+      "triangles": 220995,
+      "p50": 16.69999999999891,
+      "p95": 16.80000000000109
+    },
+    {
+      "screen": "menu",
+      "width": 1024,
+      "height": 768,
+      "buttons": [
+        {
+          "x": 30.71875,
+          "y": 291.34375,
+          "width": 348.15625,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 360.015625,
+          "width": 348.15625,
+          "height": 56.828125,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 429.515625,
+          "width": 167.734375,
+          "height": 42,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 211.125,
+          "y": 429.515625,
+          "width": 167.75,
+          "height": 42,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 484.1875,
+          "width": 167.734375,
+          "height": 42,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 211.125,
+          "y": 484.1875,
+          "width": 167.75,
+          "height": 42,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 147.796875,
+          "y": 538.859375,
+          "width": 114,
+          "height": 40,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 708,
+        "width": 1024,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 48,
+      "triangles": 220763,
+      "p50": 16.69999999999891,
+      "p95": 16.80000000000109
+    },
+    {
+      "screen": "menu",
+      "width": 844,
+      "height": 390,
+      "buttons": [
+        {
+          "x": 33.75,
+          "y": 83.296875,
+          "width": 286.953125,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 137.296875,
+          "width": 286.953125,
+          "height": 36,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 181.296875,
+          "width": 139.46875,
+          "height": 36,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 181.21875,
+          "y": 181.296875,
+          "width": 139.484375,
+          "height": 36,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 225.296875,
+          "width": 139.46875,
+          "height": 36,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 181.21875,
+          "y": 225.296875,
+          "width": 139.484375,
+          "height": 36,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 133.171875,
+          "y": 269.296875,
+          "width": 88.09375,
+          "height": 36,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 340,
+        "width": 844,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 59,
+      "triangles": 221919,
+      "p50": 16.69999999999891,
+      "p95": 16.80000000000109
+    },
+    {
+      "screen": "menu",
+      "width": 667,
+      "height": 375,
+      "buttons": [
+        {
+          "x": 26.671875,
+          "y": 74.640625,
+          "width": 245,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 128.640625,
+          "width": 245,
+          "height": 36,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 172.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 153.171875,
+          "y": 172.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 216.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 153.171875,
+          "y": 216.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105.125,
+          "y": 260.640625,
+          "width": 88.09375,
+          "height": 36,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 325,
+        "width": 667,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 52,
+      "triangles": 218720,
+      "p50": 16.600000000000364,
+      "p95": 16.80000000000109
+    },
+    {
+      "screen": "menu",
+      "width": 568,
+      "height": 320,
+      "buttons": [
+        {
+          "x": 22.71875,
+          "y": 44.328125,
+          "width": 238.546875,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 96.328125,
+          "width": 238.546875,
+          "height": 36,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 138.328125,
+          "width": 116.265625,
+          "height": 36,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 144.984375,
+          "y": 138.328125,
+          "width": 116.28125,
+          "height": 36,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 180.328125,
+          "width": 116.265625,
+          "height": 36,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 144.984375,
+          "y": 180.328125,
+          "width": 116.28125,
+          "height": 36,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 97.9375,
+          "y": 222.328125,
+          "width": 88.09375,
+          "height": 36,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 270,
+        "width": 568,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 52,
+      "triangles": 217740,
+      "p50": 16.69999999999891,
+      "p95": 16.80000000000109
+    },
+    {
+      "screen": "menu",
+      "width": 390,
+      "height": 844,
+      "buttons": [
+        {
+          "x": 15.59375,
+          "y": 521,
+          "width": 358.796875,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 15.59375,
+          "y": 577,
+          "width": 358.796875,
+          "height": 36,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 15.59375,
+          "y": 623,
+          "width": 174.390625,
+          "height": 36,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 199.984375,
+          "y": 623,
+          "width": 174.40625,
+          "height": 36,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 15.59375,
+          "y": 669,
+          "width": 174.390625,
+          "height": 36,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 199.984375,
+          "y": 669,
+          "width": 174.40625,
+          "height": 36,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 150.9375,
+          "y": 715,
+          "width": 88.09375,
+          "height": 36,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 757,
+        "width": 390,
+        "height": 87
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 26,
+      "triangles": 211297,
+      "p50": 16.69999999999891,
+      "p95": 17.200000000000728
+    },
+    {
+      "screen": "menu",
+      "width": 360,
+      "height": 640,
+      "buttons": [
+        {
+          "x": 14.40625,
+          "y": 329,
+          "width": 331.1875,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 14.40625,
+          "y": 382,
+          "width": 331.1875,
+          "height": 36,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 14.40625,
+          "y": 425,
+          "width": 162.09375,
+          "height": 36,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 183.5,
+          "y": 425,
+          "width": 162.09375,
+          "height": 36,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 14.40625,
+          "y": 468,
+          "width": 162.09375,
+          "height": 36,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 183.5,
+          "y": 468,
+          "width": 162.09375,
+          "height": 36,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 135.953125,
+          "y": 511,
+          "width": 88.09375,
+          "height": 36,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 553,
+        "width": 360,
+        "height": 87
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 27,
+      "triangles": 214296,
+      "p50": 16.69999999999709,
+      "p95": 17.100000000002183
+    },
+    {
+      "screen": "menu",
+      "width": 1280,
+      "height": 720,
+      "buttons": [
+        {
+          "x": 80,
+          "y": 274.703125,
+          "width": 345.59375,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 80,
+          "y": 342.578125,
+          "width": 345.59375,
+          "height": 53.265625,
+          "label": "Phòng chơi",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 80,
+          "y": 407.71875,
+          "width": 166.859375,
+          "height": 42,
+          "label": "Luyện tập",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 258.734375,
+          "y": 407.71875,
+          "width": 166.859375,
+          "height": 42,
+          "label": "Xem trận",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 80,
+          "y": 461.59375,
+          "width": 166.859375,
+          "height": 42,
+          "label": "Thành tựu",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 258.734375,
+          "y": 461.59375,
+          "width": 166.859375,
+          "height": 42,
+          "label": "Kho đồ",
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 191.90625,
+          "y": 515.46875,
+          "width": 121.78125,
+          "height": 40,
+          "label": "Cài đặt",
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 660,
+        "width": 1280,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:57970/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 53,
+      "triangles": 220739,
+      "p50": 16.700000000000728,
+      "p95": 16.899999999997817
+    },
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "captured",
+      "renderer": {
+        "drawCalls": 53,
+        "triangles": 456643,
+        "backend": "webgpu",
+        "stats": "calls 1664 · tri 457k · PR 0.85 · CPU 3.3ms (vẽ 0.0) · GPU n/a · geo 56 tex 33"
+      },
+      "frames": {
+        "p50": 16.600000000002183,
+        "p95": 16.900000000001455,
+        "seed": {
+          "commit": "f5b2abaa736bf34338878101263b65ca6ce7a0d507859c0f5385956b7fd339f0",
+          "sweeper": 2057189417
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 5.4,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 324,
+            "phase": "active",
+            "phaseLeft": 144.60000610351562,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.156972885131836
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

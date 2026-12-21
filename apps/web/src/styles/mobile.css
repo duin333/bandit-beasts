@@ -2,9 +2,9 @@
    MOBILE LANDSCAPE-FIRST UI (body.ui-mobile) — Tách biệt hoàn toàn khỏi Desktop
    ========================================================================== */
 
-/* 1. Thiết bị cầm dọc: bắt buộc xoay ngang trên mọi màn hình */
+/* 1. Thiết bị cầm dọc: giữ menu chính khả dụng, xoay ngang khi vào chơi */
 @media (orientation: portrait) {
-  body.ui-mobile #rotateHint {
+  body.ui-mobile:not(:has(#title:not(.hidden))) #rotateHint {
     position: fixed !important;
     inset: 0 !important;
     z-index: 95 !important;
@@ -65,18 +65,16 @@ body.ui-mobile button {
   padding: 0 10px 3px;
   font-size: 12px;
   gap: 5px;
-  border-width: 6px 6px 8px;
-  border-image-width: 6px 6px 8px;
+  border-width: 1.5px;
 }
 body.ui-mobile input:not([type=checkbox]):not([type=range]) {
   padding: 5px 8px;
   font-size: 12.5px;
-  border-width: 6px;
-  border-image-width: 6px;
+  border-width: 1.5px;
 }
 body.ui-mobile .gstep { min-width: 168px; gap: 4px; }
 body.ui-mobile .gstep-btn { width: 32px; height: 32px; min-height: 32px !important; }
-body.ui-mobile .gstep-val { padding: 4px 8px; font-size: 12px; border-width: 5px; }
+body.ui-mobile .gstep-val { padding: 4px 8px; font-size: 12px; border-width: 1.5px; }
 body.ui-mobile .kb-grid { display: flex; flex-direction: column; gap: 5px; max-width: 480px; }
 body.ui-mobile .kb-row { padding: 3px 10px; min-height: 36px; }
 body.ui-mobile .kb-lbl { font-size: 12px; }
@@ -84,34 +82,6 @@ body.ui-mobile .kb-btn { min-width: 68px; min-height: 30px; height: 30px; font-s
 body.ui-mobile .flow-foot button.primary { min-width: 140px; }
 
 /* ---- Home Hub (Mobile ngang) ---- */
-body.ui-mobile .screen.scr-hub {
-  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-}
-body.ui-mobile:has(#netstats:not(.hidden)) .screen.scr-hub {
-  padding-bottom: max(26px, calc(env(safe-area-inset-bottom) + 24px)) !important;
-}
-body.ui-mobile .hub-top,
-body.ui-mobile .hub-bottom { flex-wrap: nowrap; gap: 8px; }
-body.ui-mobile .hub-top { align-items: center; }
-
-body.ui-mobile .hub-brand {
-  display: block;
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-}
-body.ui-mobile .hub-brand .logo {
-  font-size: clamp(28px, 5.6vw, 44px);
-  gap: 10px;
-  padding: 2px 16px 10px;
-}
-body.ui-mobile .hub-brand .logo::after { height: 4px; }
-body.ui-mobile .hub-brand .logo .logo-top { letter-spacing: 4px; -webkit-text-stroke: 2px #1a1d36; }
-body.ui-mobile .hub-brand .logo .logo-bot { letter-spacing: 3px; -webkit-text-stroke: 2px #5c3300; }
-body.ui-mobile .logo-sparks i { width: 12px; height: 12px; }
-
 body.ui-mobile .hub-prof {
   height: auto;
   min-height: 0;
@@ -141,8 +111,7 @@ body.ui-mobile .hub-ubtn {
   height: 40px;
   min-height: 40px;
   padding: 0 0 2px;
-  border-width: 6px 6px 8px;
-  border-image-width: 6px 6px 8px;
+  border-width: 1.5px;
 }
 body.ui-mobile .hub-ubtn .ic { width: 17px !important; height: 17px !important; }
 body.ui-mobile:not(:has(#hud:not(.hidden))) #langBox.in-hub { display: inline-flex !important; }
@@ -152,8 +121,7 @@ body.ui-mobile #langBox.in-hub #langBtn {
   min-width: 44px;
   padding: 0 8px 2px;
   font-size: 11.5px;
-  border-width: 6px 6px 8px;
-  border-image-width: 6px 6px 8px;
+  border-width: 1.5px;
 }
 
 body.ui-mobile .hub-left-dock { gap: 6px; flex-wrap: nowrap; align-items: center; }
@@ -164,8 +132,7 @@ body.ui-mobile .hub-sbtn {
   min-height: 36px;
   padding: 0 9px 2px;
   font-size: 11.5px;
-  border-width: 6px 6px 8px;
-  border-image-width: 6px 6px 8px;
+  border-width: 1.5px;
   white-space: nowrap;
 }
 body.ui-mobile .hub-beast-chip .ic,
@@ -181,8 +148,7 @@ body.ui-mobile .hub-play-btn {
   min-height: 42px;
   font-size: 15px;
   padding: 0 14px 3px;
-  border-width: 6px 6px 9px;
-  border-image-width: 6px 6px 9px;
+  border-width: 1.5px;
 }
 @media (max-width: 740px) {
   body.ui-mobile .hub-bottom { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
@@ -355,8 +321,7 @@ body.ui-mobile #vote .vcard {
   min-height: clamp(194px, 62dvh, 248px);
   padding: 13px 5px 6px;
   gap: 6px;
-  border-width: 7px 7px 10px !important;
-  border-image-width: 7px 7px 10px !important;
+  border-width: 1.5px !important;
 }
 body.ui-mobile #vote .vcard:is(.on, :hover) { transform: none; }
 body.ui-mobile #vote .vc-top-gem { top: -12px; width: 20px; height: 20px; }
@@ -428,8 +393,7 @@ body.ui-mobile #hudCenter > * {
 body.ui-mobile #timer {
   font-size: calc(16px * var(--mobile-hud-scale));
   padding: 0 7px 2px;
-  border-width: 4px 7px 7px;
-  border-image-width: 4px 7px 7px;
+  border-width: 1.5px;
   white-space: nowrap;
 }
 body.ui-mobile #timer.urgent { animation: none; }
@@ -487,17 +451,17 @@ body.ui-mobile #stick {
   place-items: center;
   background: transparent;
   border: 8px solid transparent;
-  border-image: url(/assets/ui/frame-grey.png) 24 24 fill / 8px stretch;
+  background: rgba(15, 23, 42, 0.62); backdrop-filter: var(--bb-blur-md); border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 18px;
   opacity: .82;
 }
-body.ui-mobile #stick.sprint { border-image-source: url(/assets/ui/frame-yellow.png); }
+body.ui-mobile #stick.sprint { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
 body.ui-mobile #stick i {
   position: static;
   width: 55%;
   height: 55%;
   background: transparent;
   border: 7px solid transparent;
-  border-image: url(/assets/ui/btn-blue.png) 20 20 28 fill / 7px stretch;
+  background: var(--bb-sky-bg); color: var(--bb-sky-ink); border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 16px;
   pointer-events: none;
 }
 body.ui-mobile #touch .tb {
@@ -514,13 +478,13 @@ body.ui-mobile #touch .tb[data-k=punch] {
   height: var(--mobile-punch);
   right: var(--mobile-right);
   bottom: var(--mobile-bottom);
-  border-image-source: url(/assets/ui/btn-red.png);
+  background: var(--bb-coral-bg); color: var(--bb-coral-ink); border-color: rgba(255, 255, 255, 0.5);
 }
 body.ui-mobile #touch .tb[data-k=punch] .ic { width: 28px !important; height: 28px !important; }
 body.ui-mobile .tb[data-k=jump] {
   right: var(--mobile-right);
   bottom: calc(var(--mobile-bottom) + var(--mobile-step) + 10px);
-  border-image-source: url(/assets/ui/btn-green.png);
+  background: var(--bb-mint-bg); color: var(--bb-mint-ink); border-color: rgba(255, 255, 255, 0.55);
 }
 body.ui-mobile .tb[data-k=grab] {
   right: calc(var(--mobile-right) + var(--mobile-step));
@@ -569,8 +533,7 @@ body.ui-mobile #eventVote {
   zoom: 1;
   overflow-y: auto;
   padding: 3px 7px 4px;
-  border-width: 7px 7px 9px;
-  border-image-width: 7px 7px 9px;
+  border-width: 1.5px;
   touch-action: pan-y;
 }
 body.ui-mobile #eventVote .vhead { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; line-height: 1.2; }
@@ -609,8 +572,7 @@ body.ui-mobile #qcWheel button {
   min-width: 0;
   min-height: 38px;
   padding: 1px 4px;
-  border-width: 4px 4px 6px;
-  border-image-width: 4px 4px 6px;
+  border-width: 1.5px;
   font-size: 11px;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -619,8 +581,8 @@ body.ui-mobile #qcWheel button {
 body.ui-mobile #qcWheel kbd { display: none; }
 
 body.ui-mobile #notices { top: calc(var(--mobile-top) + 30px); }
-body.ui-mobile #notices .k-panel { border-width: 5px 6px 8px; border-image-width: 5px 6px 8px; }
-body.ui-mobile #notices .toast.warn { border-image-source: url(/assets/ui/btn-yellow.png); }
+body.ui-mobile #notices .k-panel { border-width: 1.5px; }
+body.ui-mobile #notices .toast.warn { background: var(--bb-gold-bg); color: var(--bb-gold-ink); border-color: rgba(255, 255, 255, 0.72); }
 body.ui-mobile:has(#title:not(.hidden)) #notices {
   top: calc(var(--mobile-top) + 46px);
   left: auto;
@@ -654,10 +616,9 @@ body.ui-mobile .csgo-slot { width: 118px; }
 
 /* ---- Nút & Banner Cài đặt PWA (iOS / Android) ---- */
 #pwaBanner {
-  position: relative;
-  align-self: center;
-  flex: none;
-  margin-top: auto;
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: 0;
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -671,9 +632,27 @@ body.ui-mobile .csgo-slot { width: 118px; }
 #pwaBanner > span { min-width: 0; overflow-wrap: anywhere; }
 #pwaBanner.hidden { display: none !important; }
 #pwaBanner .pwa-act { min-height: 32px; padding: 0 10px 2px; font-size: 12px; white-space: nowrap; }
-#pwaBanner .pwa-x { min-height: 28px; width: 28px; padding: 0; border-width: 4px; border-image-width: 4px; }
+#pwaBanner .pwa-x { min-height: 28px; width: 28px; padding: 0; border-width: 1.5px; }
 
 body.ui-mobile .sp-top { top: 44px; padding: 2px 10px; gap: 10px; font-size: 12px; }
 body.ui-mobile .sp-hype i { width: 100px; height: 10px; }
 body.ui-mobile .sp-side { top: 82px; width: 210px; font-size: 11.5px; }
 body.ui-mobile .sp-cheer button { min-height: 32px; font-size: 11.5px; padding: 0 8px 2px; }
+
+@media (max-width: 640px) {
+  #guide .guide-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 6px;
+  }
+  #guide .guide-nav {
+    flex-direction: row !important;
+    overflow-x: auto;
+    overflow-y: hidden !important;
+    padding-bottom: 4px;
+  }
+  #guide .guide-nav button { white-space: nowrap; }
+  #guide .guide-body { min-width: 0; overflow-wrap: anywhere; padding-inline: 12px; }
+  #guide .guide-body h2 { font-size: 19px; }
+  #guide .gtab { table-layout: fixed; }
+}

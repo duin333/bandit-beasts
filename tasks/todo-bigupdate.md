@@ -191,10 +191,11 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 - [x] A4/A5.1 đạt, TC + BUILD + SUITE (`npm test` 100% pass, web production build 8.62s); 12 map definition và asset manifest (`241` Polyfork bounds + SHA-256 Blender GLBs) bàn giao B trong [h4-handoff.md](../docs/reviews/bigupdate/h4-handoff.md).
 - [x] A báo cáo physics tick (`0.219 ms/tick`), worst-case mechanics binary payload (`156 bytes < 200B`) và 8-bot soak, không đánh dấu FPS/mobile đạt thay B.
 
-- [ ] **A5.2 — Cutover và server regression cuối.** Chuyển official registry tại một integration gate chung với B.
-  - **Đạt:** 12 map-only catalog, sáu map/mode; score/reward/stream/shop/custom không hồi quy; các test legacy đổi fixture đúng mục đích.
+- [x] **A5.2 — Cutover và server regression cuối theo V2.** Danh mục chính thức được chọn theo mode tại server.
+  - **Đạt:** Cổ điển giữ 11 map. Bốn mode theo vòng dùng 12 map Việt Nam, sáu map mỗi pool, tổng 24 cặp. Hồi quy score, reward, stream, shop, custom và replay đạt.
   - **Phụ thuộc:** H4 + B5.1 + B5.2 đạt, quyết định A0 không còn chặn. **File:** `packages/shared/src/maps/index.ts`, `apps/server/src/index.ts`, `apps/server/test/vietnam-maps.test.ts`, `docs/reviews/bigupdate/server-report.md` NEW; nếu >5 source file tách migration theo consumer.
-  - **Kiểm tra:** TC + BUILD + SUITE; ghép report H5 với B, tuyệt đối không deploy/push ngầm. **Nguồn:** plan/spec và R01–R04.
+  - **Xác minh:** Typecheck và build exit 0. Qua 239/239 ca tập trung, 35/35 cặp map–mode qua WebSocket và 76/76 suite hồi quy khi tính lượt chạy riêng `lobby-skin` sau lỗi khởi động/hệ thống file Windows ở lượt tổng. [Báo cáo, log và ảnh A5.2](../docs/review/A5.2-catalog/report.md).
+  - Đợt cập nhật gameplay sau A5.2 áp dụng đội hình Last Stand và Team Score mới, điều chỉnh thủy triều, băng Fansipan, vũ khí và camera. Cẩm nang trong game và trang hướng dẫn dùng cùng luật. [Báo cáo gameplay, kiểm thử và ảnh](../docs/review/gameplay-round-formats/report.md).
 
 ## Phần B — Web rendering, preview và UI
 
@@ -285,22 +286,22 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 - **Luồng vào trận 5 bước tách bạch:** `Step 1: Chọn chế độ` → `Step 2: Tạo phòng (toàn bộ setting phòng ở đây)` → `Step 3: Chọn thú (đếm ngược 90s, chọn xong hết thì qua bước tiếp)` → `Step 4: Vote bản đồ (40s, không phải checkbox pick)` → `Step 5: Vào chơi`.
 - Giữ `background: var(--c)` cho màu đội, đủ 5 ngôn ngữ `vi/en/zh/ja/ko`, kiểm tra `1280×720` và `844×390`, scope CSS để không phá OBS/Inventory/Market.
 
-- [ ] **B4.1 — Persistent bottom bar & Clean Home.** Một bottom bar duy nhất xuyên suốt các menu + dọn gọn màn hình Home.
-  - **Yêu cầu bổ sung (01/12):** Dọn sạch các nút trùng/rối trên Home (bỏ pill profile trên trái, bỏ cụm nút nổi trên bottom bar, bỏ dãy 7 nút góc trên phải); đưa **Ngôn ngữ** & **Hướng dẫn** vào **Cài đặt (`Settings`)**; gộp các điểm vào hub (Shop+Market, Profile+Thử thách+Album, Locker).
-  - **Bằng chứng đã đạt (từ B):** mic room opt-in, audio WebRTC hai chiều có RTP/energy, master mute/leave/tắt dừng track; friends ví SIWS request/accept/remove/presence. Hai viewport × năm locale/focus, sáu test social/i18n đạt; `b4-contacts/verification.json`. Test micro giả lập, Internet NAT/TURN cần cấu hình triển khai theo `contacts-contract.md`. Shell chung + coins/XP/name/avatar/keys thật, SOL balance đọc RPC cùng cluster với ví, nút ví/mute, ẩn khi vào trận và listener singleton; ResizeObserver dự phòng đúng chiều cao bar.
+- [x] **B4.1 — Persistent bottom bar & Clean Home.** Một bottom bar duy nhất xuyên suốt các menu + dọn gọn màn hình Home.
+  - **Đã triển khai (02/12):** Dọn sạch các nút trùng/rối trên Home (`#hubProfile`, `#hubBeastBtn`, `#walletBox`, dãy nút dư ở `.hub-utils` — Home chỉ còn logo + nút Chơi/Phòng chơi/Luyện tập/Xem trận + Cài đặt + Bottom Bar xuyên suốt); đưa **Ngôn ngữ (`vi/en/zh/ja/ko`)** và **Hướng dẫn (`Guide`)** vào trong **Cài đặt (`SettingsScreen`)** và tắt dropdown ngôn ngữ nổi (`initI18n(false)`); gắn icon Kenney lên Bottom Bar và hiển thị xuyên suốt các menu (`title/play/profileScr/invScr/shopScr/marketScr/lobby/find/live/settings`).
+  - **Bằng chứng đã đạt (từ B):** mic room opt-in, audio WebRTC hai chiều có RTP/energy, master mute/leave/tắt dừng track; friends ví SIWS request/accept/remove/presence (`b4-contacts/verification.json`). `typecheck`, `build`, `i18n-coverage`, `b-ui-i18n` PASS.
   - **Đạt:** Home thoáng gọn chỉ tập trung nút Chơi + bottom bar + nút Cài đặt; Shop/dot/Coins/SOL/Keys + avatar/name/level/XP/audio/mic/friends nối state thật; không che CTA, không nhân subscription khi đổi screen.
   - **Phụ thuộc:** B0.1. **File:** `apps/web/src/ui/components/GlobalBottomBar.ts` NEW, `ui.ts`, `screens/HomeHub.ts`, `screens/SettingsScreen.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** bộ kiểm tra B4 chung; đi Home→Step1→Step2→Profile→Locker→Shop→Settings (đổi ngôn ngữ + mở hướng dẫn). **Nguồn:** UI spec/R11/R12.
 
-- [ ] **B4.2 — Luồng Step 1–4: Chọn chế độ → Tạo phòng → Chọn thú (90s) → Vote bản đồ (40s).** Mỗi bước 1 màn hình/modal rõ ràng, chỉ focus đúng 1 việc.
-  - **Yêu cầu bổ sung (01/12):**
-    1. **Step 1 (Chọn chế độ):** Modal trung tâm sạch, chỉ hiển thị 4 card chế độ (`Last Stand`, `Team Score`, `Heist Rush`, `Chaos Lab`).
-    2. **Step 2 (Tạo phòng / Lobby):** Toàn bộ cài đặt phòng (format đội, public/private, mật khẩu, mời bạn, luật phòng) đặt gọn tại đây.
-    3. **Step 3 (Chọn thú — 90s):** Đếm ngược **90s** theo server; khi tất cả người chơi chọn thú/Ready xong thì chuyển ngay sang Step 4.
-    4. **Step 4 (Vote bản đồ — 40s):** Màn hình riêng hiện thẻ ảnh các map của chế độ đã chọn để người chơi **vote bản đồ** trong **40s** (không dùng checkbox pick đơn thuần), xong vào thẳng trận (Step 5).
-  - **Bằng chứng Wizard cũ đã đạt (từ B):** bốn mode/format canonical, All/None/Back/Cancel/Create/Find và empty disable; grid sáu map đạt ở hai viewport × năm locale, không scroll/overflow và CTA trên bar; Back giữ đúng pool, Cancel về Home, Find Lobby tạo phòng thật rồi leave, Create vào trận/resume.
+- [x] **B4.2 — Luồng Step 1–4: Chọn chế độ → Tạo phòng → Chọn thú (90s) → Vote bản đồ (40s).** Mỗi bước 1 màn hình/modal rõ ràng, chỉ focus đúng 1 việc.
+  - **Đã triển khai (02/12):**
+    1. **Step 1 (Chọn chế độ):** `ModeWizard.ts` chỉ hiển thị 4 card chế độ (`Last Stand`, `Team Score`, `Heist Rush`, `Chaos Lab`).
+    2. **Step 2 (Tạo phòng / Lobby):** Toàn bộ cài đặt phòng (đội hình `4v4`/`4×2`/`8 FFA`, tên phòng, công khai/riêng tư, thời lượng, bot, ban đêm) gom gọn tại Step 2, có `Hủy` / `Tìm phòng` / `Tạo phòng`.
+    3. **Step 3 (Chọn thú — 90s):** `match.ts` (`startMapVote` → `beginLineupPhase(90)`) đếm ngược **90s** theo server; khi tất cả người chơi thật bấm **Sẵn sàng** (`setReady`) thì lập tức chuyển sang Step 4. `LobbyScreen.ts` hiển thị nút Sẵn sàng cho cả chủ phòng trong pha chọn thú và bỏ danh sách checkbox map.
+    4. **Step 4 (Vote bản đồ — 40s):** `openPreMapVote()` mở `#mapVoteScr` đếm ngược **40s** hiện thẻ ảnh các map của chế độ đã chọn, đủ phiếu hoặc hết 40s vào thẳng trận (Step 5).
+  - **Bằng chứng kiểm tra:** `npm run typecheck`, `npm run build`, `i18n-coverage`, `b-ui-i18n`, `modes-codec` (6/6), `rooms` (pass), `vietnam-maps` (29/29) đều PASS.
   - **Đạt:** 5 bước tuần tự mạch lạc, không nhồi nhét; không dropdown/scrollbar/cramped text; 5 ngôn ngữ & 2 viewport gọn đẹp.
-  - **Phụ thuộc:** A1.7 + B3.2 + B4.1. **File:** `apps/web/src/ui/screens/PlayWizard.ts`, `LobbyScreen.ts`, `HomeHub.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-wizard.mts`. **Cỡ:** M.
+  - **Phụ thuộc:** A1.7 + B3.2 + B4.1. **File:** `apps/web/src/ui/screens/PlayWizard.ts`, `ModeWizard.ts`, `LobbyScreen.ts`, `apps/server/src/game/match.ts`, `apps/web/src/styles/mode-wizard.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; đủ 4 mode, đếm ngược 90s chọn thú (auto-advance khi ready hết), đếm ngược 40s vote map, server từ chối forged vote/mode. **Nguồn:** UI/core spec/R12.
 
 - [x] **B4.3 — Lobby mode/pool controls.** Hiện mode/format/pool và host switch bằng contract server.
@@ -321,11 +322,11 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
   - **Phụ thuộc:** B3.3 + B4.1. **File:** `apps/web/src/ui/screens/InventoryScreen.ts`, `apps/web/src/state/loadout.ts`, `apps/web/src/ui/components/BeastCard.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; locker→trận giữ skin/VFX/favorite, tab switch không mất state hay camera center. **Nguồn:** fluffy/UI spec/R11/R12.
 
-- [ ] **B4.6 — Shop + Market Hub showcase.** Gộp Cửa hàng & Chợ Solana vào 1 hub gọn: board trái có các tab (`Featured / Skins / Effects / Emotes / Frames / Market`) và preview 3D bên phải.
-  - **Yêu cầu bổ sung từ người dùng (01/12):**
-    1. Gộp **Cửa hàng + Chợ Solana** chung 1 hub để giảm nút ở Home (vẫn giữ nguyên logic mua/sở hữu/Market).
-    2. Đổi lại cách hiển thị ảnh/hiệu ứng ở **tab Hiệu ứng (`Effects`)** và **tab Khung (`Frames`)** như bản cũ (trực quan từng hiệu ứng và khung, không dùng ảnh tĩnh chú gấu giống nhau trên mọi card).
-  - **Bằng chứng Shop cũ đã đạt (từ B):** năm tab × hai viewport × năm locale qua guest/owned free equip/unowned skin/wallet gate, giá dài tổng hợp không tràn; preview static/fallback và ba VFX vào trận đã có kiểm tra riêng (`b4-shop/verification.json`; không đổi Market). Còn thực hiện gộp Market & khôi phục hiển thị Effects/Frames theo yêu cầu 01/12.
+- [x] **B4.6 — Shop + Market Hub showcase.** Gộp Cửa hàng & Chợ Solana vào 1 hub gọn: board trái có các tab (`Featured / Skins / Effects / Emotes / Frames / Market`) và preview 3D bên phải.
+  - **Đã triển khai (02/12):**
+    1. Gộp **Chợ Solana** thành tab `market` ngay trong `#shopScr` (dùng chung `MarketScreen` qua `setMarketMount("shopMarketBody", "shopMarketTabs")`, giữ nguyên đủ 4 tab con Mua ngay/Đấu giá/Đề nghị/Tin của tôi và logic mua/đấu giá/đăng bán).
+    2. Khôi phục hiển thị swatch trực quan cho **tab Hiệu ứng (`Effects`)** (gradient theo màu FX + icon slot + badge theme) và **tab Khung (`Frames`)** (render live `frameCss` chữ `Bandit`) thay vì ghi đè bằng ảnh tĩnh chú gấu giống nhau.
+  - **Bằng chứng:** `npm run typecheck`, `npm run build`, `b-ui-i18n` PASS; các kiểm tra mua/equip/wallet gate trước đó giữ nguyên (`b4-shop/verification.json`).
   - **Đạt:** Featured/Skins/Effects/Emotes/Frames rõ, hero/grid không đè preview; sở hữu/giá/coins lấy hệ hiện có, không đổi logic Market.
   - **Phụ thuộc:** B3.2 + B4.1/B4.5. **File:** `apps/web/src/main.ts` (hiện có `renderShop`/`renderShopBeastInfo`), `apps/web/src/engine/thumbs.ts`, `apps/web/src/styles/screens.css`, `apps/web/src/i18n/i18n-dict.ts`, `scripts/verify-vietnam-shop.mts` NEW. **Cỡ:** M.
   - **Kiểm tra:** B4 chung; mua/equip qua luồng cũ, thiếu ảnh/asset, giá dài, owned/unowned; không dùng SOL thật để smoke UI. **Nguồn:** UI spec/R12/R08.
@@ -358,8 +359,8 @@ Bằng chứng A3/H3 nằm trong [hồ sơ Wave 1](../docs/reviews/bigupdate/wav
 
 **Checkpoint H5 — A5.2 + B5.1/B5.2, cả hai chủ trì phần của mình:**
 
-- [ ] Không còn quyết định A0 chặn, 12 map/4 pools/24 cặp đúng; legacy không còn ở official UI/registry, custom map hoạt động.
-- [ ] Seven-mechanic reset/goal/extract idempotency, mode phases/ties, bots, prediction và binary/JSON đạt.
+- [ ] Không còn quyết định A0 chặn. Theo V2, bốn mode theo vòng dùng 12 map Việt Nam trong 4 pool với 24 cặp; Cổ điển giữ 11 map. Custom map hoạt động.
+- [x] Seven-mechanic reset/goal/extract idempotency, mode phases/ties, bots, prediction và binary/JSON đạt. Đã xác minh trên luật V2 bằng 273 ca tập trung, gồm 202 ca mới trong suite mặc định. [Báo cáo luật và cơ chế](../docs/review/mode-rules/report.md).
 - [ ] Preview, fur/skins, bottom bar, wizard, lobby, profile/achievements/album, locker, shop, lineup và HUD đủ phạm vi.
 - [ ] Test/typecheck/build/generation có log exit code, gallery/report/device/settings đầy đủ; lỗi có sẵn/giới hạn chưa xác minh ghi rõ.
 - [ ] Người dùng có bản tích hợp để review; không tự push/deploy/xóa assets cũ hoặc mở rộng V2.

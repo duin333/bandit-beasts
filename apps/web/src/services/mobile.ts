@@ -145,7 +145,7 @@ export function initMobileRuntime(onBack: () => void, lifecycle?: MobileLifecycl
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as BeforeInstallPromptEvent;
-    banner.innerHTML = `<span>${tr("Cài Bandit Beasts")}</span><button type="button" class="ok pwa-act">${tr("Cài ứng dụng")}</button><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
+    banner.innerHTML = `<span>${tr("Cài ZoozDays")}</span><button type="button" class="ok pwa-act">${tr("Cài ứng dụng")}</button><button type="button" class="pwa-x" aria-label="${tr("Đóng")}">${icon("x", 14)}</button>`;
     banner.classList.remove("hidden");
     banner.querySelector(".pwa-act")?.addEventListener("click", async () => {
       if (!deferred) return;

@@ -8,7 +8,7 @@
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
   --font-display: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-logo: "Kenney Future", "Be Vietnam Pro", sans-serif;
+  --font-logo: "Be Vietnam Pro", system-ui, sans-serif;
   --color-ink: #1a1d36;
   --color-ink2: #3d4466;
   --color-paper: #dadbe6;
@@ -68,7 +68,9 @@ canvas#game { @apply fixed inset-0 w-full h-full block opacity-0 transition-opac
 body.ready canvas#game { @apply opacity-100; }
 .hidden { display: none !important; }
 
-@import "./kenney.css";
+@import "./bb-tokens.css";
+@import "./bb-motion.css";
+@import "./bb-surfaces.css";
 @import "./screens.css";
 @import "./hud.css";
 @import "./desktop.css";

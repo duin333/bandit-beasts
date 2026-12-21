@@ -84,6 +84,17 @@ export class ScoreBall {
 
   isCarriedBy(p: Player) { return this.carrier === p.id; }
 
+  dropInPlace(p: Player) {
+    if (this.carrier !== p.id) return false;
+    const pos = this.match.pos(p);
+    this.carrier = null;
+    this.body.setTranslation({ x: pos.x, y: pos.y + 0.35, z: pos.z }, true);
+    this.body.setEnabled(true);
+    this.body.setLinvel({ x: 0, y: 1.2, z: 0 }, true);
+    this.previous = this.body.translation();
+    return true;
+  }
+
   private release(p?: Player, speed = 0) {
     this.carrier = null;
     this.body.setEnabled(true);

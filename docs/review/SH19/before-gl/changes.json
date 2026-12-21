@@ -1,0 +1,114 @@
+[
+  {
+    "name": "medium",
+    "calls": 66,
+    "triangles": 607876,
+    "frame": 234,
+    "p50": 16.69999999999709,
+    "p95": 16.700000000000728,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "medium"
+  },
+  {
+    "name": "high",
+    "calls": 75,
+    "triangles": 678566,
+    "frame": 319,
+    "p50": 16.60000000000582,
+    "p95": 16.799999999995634,
+    "post": {
+      "tier": "high",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "high"
+  },
+  {
+    "name": "ultra",
+    "calls": 75,
+    "triangles": 678566,
+    "frame": 421,
+    "p50": 16.69999999999709,
+    "p95": 16.799999999995634,
+    "post": {
+      "tier": "ultra",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "ultra"
+  },
+  {
+    "name": "low",
+    "calls": 54,
+    "triangles": 459279,
+    "frame": 509,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "low",
+      "bloom": false,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "low"
+  },
+  {
+    "name": "medium-again",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 601,
+    "p50": 16.69999999999709,
+    "p95": 16.799999999995634,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "medium"
+  },
+  {
+    "name": "shadow",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 710,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "custom"
+  },
+  {
+    "name": "water",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 812,
+    "p50": 16.60000000000582,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "custom"
+  }
+]

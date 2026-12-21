@@ -131,7 +131,7 @@ export function openRoomSettingsModal(m: Lobby) {
          <button type="button" data-vis="private" class="${m.room.visibility === "private" ? "on" : ""}">${icon("lock", 16)}${tr("Riêng tư")}</button>
        </div>
        ${m.room.visibility === "private" ? `<button type="button" id="rsPw">${icon("key", 16)}${tr("Đổi mật khẩu phòng")}</button>` : ""}
-       ${stepperHtml("rsDur", "Thời gian trận", durLbl)}
+       ${(!m.room.gameMode || m.room.gameMode === "classic") ? stepperHtml("rsDur", tr("Thời gian trận"), tr(durLbl)) : ""}
        <div class="toggle-row">
          <label class="chk"><input type="checkbox" id="rsBots" ${m.room.bots ? "checked" : ""} /> ${tr("Tự điền Bot")}</label>
          <label class="chk"><input type="checkbox" id="rsNight" ${m.room.night ? "checked" : ""} /> ${tr("Ban đêm")}</label>

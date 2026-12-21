@@ -1,0 +1,63 @@
+{
+  "mapId": "cai_rang_market",
+  "anchorName": "Chợ nổi Cái Răng (Cần Thơ)",
+  "lat0": 10.0028,
+  "lon0": 105.7448,
+  "scale": 0.16,
+  "bbox": [
+    9.9948,
+    105.7368,
+    10.0108,
+    105.7528
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 28,
+    "midgroundRadius": 74,
+    "backgroundRadius": 220
+  },
+  "features": [
+    {
+      "id": "can_tho_river",
+      "role": "waterway",
+      "kind": "line",
+      "coords": [
+        [
+          -66.65,
+          0
+        ],
+        [
+          64.9,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "market_cluster",
+      "role": "playable_boats",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "riverbank_n",
+      "role": "background_bank",
+      "kind": "line",
+      "coords": [
+        [
+          -66.65,
+          -60.13
+        ],
+        [
+          64.9,
+          -60.13
+        ]
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { tr } from "../../i18n/i18n";
+import { getLang, LANGS, setLang, tr, type Lang } from "../../i18n/i18n";
 import { setVolumes } from "../../engine/audio";
 import { KEYBIND_LIST, keyLabel, keybinds, mouseCode, renderKeycap, resetKeybinds, setCapturingKey, setKeybind, type KeyAction } from "../../state/keybinds";
 import { applyPreset, saveGfx, saveSettings, setThermal, settings, type Quality } from "../../state/settings";
@@ -7,6 +7,7 @@ import { icon, key } from "../icons";
 import { openLayoutEditor } from "../hud/layout";
 import { stepperHtml, wireStepper } from "../components/Stepper";
 import { getLobby } from "./LobbyScreen";
+import { go } from "../ui";
 
 const kc = (t: string) => `<kbd class="kc"><b>${t}</b></kbd>`;
 
@@ -125,13 +126,21 @@ export function renderSettings() {
     );
   } else {
     const lobby = getLobby();
-    b.innerHTML = `<h4 class="gh">${tr("Thông tin")}</h4><div class="row-chk">${chk("showMinimap", "Bản đồ nhỏ", "Hiển thị bản đồ thu nhỏ ở góc dưới phải")}${chk("showFps", "FPS & Ping", "Hiện tốc độ khung hình và độ trễ mạng")}${chk("telemetry", "Gửi dữ liệu hiệu năng", "Gửi số liệu FPS ẩn danh sau trận giúp tối ưu game")}</div>
+    const curLang = getLang();
+    const langOpts: [Lang, string][] = LANGS.map((l) => [l.id, l.name]);
+    const langLbl = LANGS.find((l) => l.id === curLang)?.name ?? "Tiếng Việt";
+    b.innerHTML = `${stepperHtml("setLang", tr("Ngôn ngữ"), langLbl)}
+    ${setIds.body !== "mBody" ? `<h4 class="gh">${tr("Hướng dẫn")}</h4><div class="row-chk"><button type="button" id="openGuide">${icon("book", 16)} ${tr("Hướng dẫn")}</button></div>` : ""}
+    <h4 class="gh">${tr("Thông tin")}</h4><div class="row-chk">${chk("showMinimap", "Bản đồ nhỏ", "Hiển thị bản đồ thu nhỏ ở góc dưới phải")}${chk("showFps", "FPS & Ping", "Hiện tốc độ khung hình và độ trễ mạng")}${chk("telemetry", "Gửi dữ liệu hiệu năng", "Gửi số liệu FPS ẩn danh sau trận giúp tối ưu game")}</div>
     <h4 class="gh">${tr("Trong trận")}</h4><div class="row-chk">${chk("showPings", "Ping đồng đội", "Hiện điểm đánh dấu chiến thuật của đồng đội")}${chk("showBounty", "Vương miện thưởng", "Hiện vương miện trên đầu người bị treo thưởng")}${chk("killcam", "Killcam khi rơi", "Phát lại vài giây cuối khi bạn rơi khỏi bản đồ")}${matchMedia("(pointer:coarse)").matches ? chk("touchSocial", "Nút Ping & Chat nhanh", "Hiện nút Ping và Chat nhanh trên màn hình cảm ứng") : ""}</div>
     <h4 class="gh">${tr("Bố cục")}</h4><button id="openLayout">${icon("wrench", 16)}${tr("Tuỳ chỉnh bố cục nút")}</button>${setIds.body === "mBody" && lobby?.host === host.myId() ? `<h4 class="gh">${tr("Chủ phòng")}</h4><div class="row-chk"><button id="hPause">${tr("Tạm dừng donate")}</button><button id="hResume">${tr("Mở lại donate")}</button><button id="hCancel">${tr("Huỷ dự đoán")}</button><button id="hOverlay">${tr("Link OBS")}</button></div>` : ""}
     <h4 class="gh">${tr("Trợ năng")}</h4><div class="row-chk">${chk("reduceMotion", "Giảm rung & nháy", "Tắt rung camera và hiệu ứng dừng khung hình khi va chạm")}${chk("teamSymbols", "Ký hiệu đội (mù màu)", "Thêm biểu tượng hình học riêng cho từng màu đội")}${matchMedia("(pointer:coarse)").matches ? chk("oneHand", "Chế độ một tay", "Gom cần gạt và các nút hành động về phía ngón cái phải") : ""}</div>${rng("uiScale", "Cỡ giao diện", 0.85, 1.4, 0.05, "x", "Phóng to hoặc thu nhỏ toàn bộ HUD trong trận")}${matchMedia("(pointer:coarse)").matches ? rng("touchScale", "Cỡ nút cảm ứng", 0.8, 1.5, 0.05, "x", "Điều chỉnh kích thước các nút bấm cảm ứng") : ""}
+    <h4 class="gh">${tr("Nguồn dữ liệu & Ghi công")}</h4><p class="small">${tr("Dữ liệu bản đồ địa lý:")} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL 1.0)</a></p>
     <p class="small">${tr("Replay ở màn kết thúc · Camera tự do: WASD, Q/E, Shift.")}</p>`;
+    wireStepper(b, "setLang", langOpts, curLang, (v) => { setLang(v); renderSettings(); });
   }
 
+  b.querySelector("#openGuide")?.addEventListener("click", () => go("guide"));
   b.querySelector("#openLayout")?.addEventListener("click", () => openLayoutEditor());
   for (const [id, cmd] of [["hPause", "pauseDonate"], ["hResume", "resumeDonate"], ["hCancel", "cancelPredict"], ["hOverlay", "overlayLink"]] as const) {
     b.querySelector(`#${id}`)?.addEventListener("click", () => host.send({ t: "hostCmd", cmd }));

@@ -1,6 +1,6 @@
 // Nạp asset 3D đã biên dịch (scripts/build-assets.py): đầu thú + rương Kenney. Chưa nạp xong thì scene dùng khối dựng sẵn.
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createGameGltfLoader } from "./gltf-loader";
 import { ITEM_BY_ID, POLYFORK_BOUNDS } from "@bb/shared";
 import { loadClips } from "./clips";
 import { parseAbin } from "./abin";
@@ -77,7 +77,7 @@ export function loadChaosModel(key: ChaosModel): Promise<THREE.Group | null> {
   const pending = chaosLoading.get(key);
   if (pending) return pending;
   const url = `/assets/polyfork/chaos-gameplay/${CHAOS_MODELS[key]}`;
-  const job = new GLTFLoader().loadAsync(url).then(({ scene }) => {
+  const job = createGameGltfLoader().loadAsync(url).then(({ scene }) => {
     scene.traverse(child => {
       const mesh = child as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -196,7 +196,7 @@ export function applyPolyforkNightZones(key: string, root: THREE.Object3D): void
     if (m.isMesh) meshes.push(m);
   });
 
-  const eps = 0.02;
+  const eps = 0.008;
   const matchVert = (col: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, vi: number, lin: THREE.Color) =>
     Math.abs(col.getX(vi) - lin.r) <= eps &&
     Math.abs(col.getY(vi) - lin.g) <= eps &&
@@ -286,7 +286,7 @@ export function applyPolyforkNightZones(key: string, root: THREE.Object3D): void
 }
 
 export function loadMapModels(keys: Iterable<string>): Promise<void> {
-  const gl = new GLTFLoader();
+  const gl = createGameGltfLoader();
   const jobs: Promise<void>[] = [];
   for (const k of new Set(keys)) {
     if (mapModels.has(k)) continue;
@@ -312,6 +312,9 @@ export function loadMapModels(keys: Iterable<string>): Promise<void> {
         if (isPf) {
           applyPolyforkNightZones(k, g.scene);
         }
+        g.scene.traverse(object => {
+          if (object instanceof THREE.Mesh) object.geometry.userData.shared = true;
+        });
         mapModels.set(k, g.scene);
       }).catch((err) => {
         missingMapModels.add(k);
@@ -339,7 +342,7 @@ export function loadLootModel(itemId: string): Promise<THREE.Group | null> {
     lootModels.set(itemId, null);
     return Promise.resolve(null);
   }
-  const p = new GLTFLoader().loadAsync(def.glb).then((g) => {
+  const p = createGameGltfLoader().loadAsync(def.glb).then((g) => {
     const obj = g.scene;
     obj.traverse((c) => {
       const m = c as THREE.Mesh;
@@ -408,17 +411,39 @@ const listeners: (() => void)[] = [];
 export const onAssetsReady = (f: () => void) => { if (assetsDone) f(); else listeners.push(f); };
 let assetsDone = false;
 
+const animalPartsLoading = new Map<string, Promise<void>>();
+export function ensureAnimalParts(id: string): Promise<void> {
+  if (animalParts.has(id)) return Promise.resolve();
+  const hit = animalPartsLoading.get(id);
+  if (hit) return hit;
+  const p = loadAnimalParts(id)
+    .then(() => { document.dispatchEvent(new CustomEvent("bb:animal-loaded", { detail: id })); })
+    .catch(() => {})
+    .finally(() => { animalPartsLoading.delete(id); });
+  animalPartsLoading.set(id, p);
+  return p;
+}
+
 export function loadAssets(): Promise<void> {
   if (ready) return ready;
   ready = (async () => {
     try {
       const animalMeta: Record<string, unknown> = await fetch("/assets/animals/meta.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       await loadRig();
-      const gl = new GLTFLoader();
+      const gl = createGameGltfLoader();
+      // Preload only starter + Title Hub beasts + user's saved beast on boot (-42 requests / -3.3MB);
+      // remaining beasts stream on-demand via ensureAnimalParts().
+      const bootBeasts = new Set<string>(["bear", "cat", "rabbit", "fox", "pig", "panda"]);
+      try { const saved = localStorage.getItem("bb.animal"); if (saved && saved in animalMeta) bootBeasts.add(saved); } catch {}
       const jobs: Promise<unknown>[] = [
         loadClips().catch(() => {}),
-        ...Object.keys(animalMeta).map((id) => loadAnimalParts(id).catch(() => {})),
-        gl.loadAsync("/assets/props/crate.glb").then((g) => { props.set("crate", g.scene); }).catch(() => {}),
+        ...[...bootBeasts].filter((id) => id in animalMeta).map((id) => ensureAnimalParts(id)),
+        gl.loadAsync("/assets/props/crate.glb").then((g) => {
+          g.scene.traverse(object => {
+            if (object instanceof THREE.Mesh) object.geometry.userData.shared = true;
+          });
+          props.set("crate", g.scene);
+        }).catch(() => {}),
       ];
       // A6: tiến độ tải thật theo số tệp xong
       let done = 0; const total = jobs.length;

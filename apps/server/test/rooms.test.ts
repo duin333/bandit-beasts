@@ -56,8 +56,8 @@ try {
       host.send({ t: "start" });
       await guest.wait("start", m => m.mapId === map && m.gameMode === gameMode, 18000);
       const snap = await guest.wait("snap", m => m.modeState?.mode === gameMode && !!m.mechanics?.length, 6000);
-      assert.equal(snap.players.length, 8);
-      assert.ok(snap.mechanics?.some(s => s.kind === "tide_submerge"));
+      assert.equal(snap.players.length, gameMode === "last_stand" ? 6 : 8);
+      assert.ok(snap.mechanics?.some(s => s.kind === "survival" && s.hazard === "water"));
       assert.equal(snap.mechanics?.some(s => s.kind === "escape_gate"), gameMode === "heist_rush");
       host.send({ t: "leaveRoom" });
       guest.send({ t: "leaveRoom" });
@@ -71,21 +71,23 @@ try {
 
   const host = await mk("10.50.0.1"), guest = await mk("10.50.0.2");
   try {
-    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "ffa", mapPool: [] });
+    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "1x4", mapPool: [] });
     await host.err("BAD_MODE");
-    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "ffa", mapPool: ["sky_bank", "sky_bank"] });
+    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "1x4", mapPool: ["sky_bank"] });
+    await host.err("BAD_MODE");
+    host.send({ t: "create", name: "Mode host", animal: "bear", mode: "duo", bots: true, gameMode: "last_stand", teamFormat: "1x4", mapPool: ["ha_long_bay", "ha_long_bay"] });
     const room = await host.wait("lobby", m => m.room.gameMode === "last_stand");
-    assert.equal(room.room.teamFormat, "ffa");
-    assert.deepEqual(room.room.mapPool, ["sky_bank"]);
-    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "duo" });
+    assert.equal(room.room.teamFormat, "1x4");
+    assert.deepEqual(room.room.mapPool, ["ha_long_bay"]);
+    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "2x3" });
     await guest.err("BAD_MODE");
-    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "ffa", mapPool: ["sky_bank"] });
+    guest.send({ t: "join", code: room.code, name: "Mode guest", animal: "bear", gameMode: "last_stand", teamFormat: "1x4", mapPool: ["ha_long_bay"] });
     await guest.wait("lobby", m => m.players.length === 2);
-    host.send({ t: "setRoom", patch: { gameMode: "team_score", mapPool: ["sky_bank"] } });
-    await guest.wait("lobby", m => m.room.gameMode === "team_score" && m.room.teamFormat === "squad");
+    host.send({ t: "setRoom", patch: { gameMode: "team_score", mapPool: ["my_dinh_arena"] } });
+    await guest.wait("lobby", m => m.room.gameMode === "team_score" && m.room.teamFormat === "2x2" && m.map === "my_dinh_arena");
     guest.send({ t: "leaveRoom" });
     await guest.wait("left");
-    guest.send({ t: "quick", name: "Mode guest", animal: "bear", gameMode: "team_score", teamFormat: "squad", mapPool: ["sky_bank"] });
+    guest.send({ t: "quick", name: "Mode guest", animal: "bear", gameMode: "team_score", teamFormat: "2x2", mapPool: ["my_dinh_arena"] });
     await guest.wait("lobby", m => m.code === room.code && m.players.length === 2);
     guest.send({ t: "leaveRoom" });
     await guest.wait("left");

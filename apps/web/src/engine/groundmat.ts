@@ -1,8 +1,9 @@
 // Vật liệu mặt đất thủ tục (không cần texture ngoài): nhiễu giá trị theo toạ độ thế giới, mỗi map một kiểu bề mặt.
 import * as THREE from "three";
+import { groundTSLTime, groundTSLWetness, makeGroundTSL } from "../r3f/GroundTSL";
 
-export type GroundStyle = "grass" | "sand" | "planks" | "plates" | "gravel" | "regolith" | "carpet" | "turf" | "asphalt";
-const IDS: Record<GroundStyle, number> = { grass: 1, sand: 2, planks: 3, plates: 4, gravel: 5, regolith: 6, carpet: 7, turf: 8, asphalt: 9 };
+export type GroundStyle = "grass" | "sand" | "planks" | "plates" | "gravel" | "regolith" | "carpet" | "turf" | "asphalt" | "tiles" | "snow";
+const IDS: Record<GroundStyle, number> = { grass: 1, sand: 2, planks: 3, plates: 4, gravel: 5, regolith: 6, carpet: 7, turf: 8, asphalt: 9, tiles: 10, snow: 11 };
 
 const HEAD = /* glsl */ `
 varying vec3 vWP;
@@ -76,15 +77,22 @@ vec3 groundTint(vec3 base, vec3 wp){
 #elif GSTYLE == 9 // nhựa đường: hạt mịn + vá
   c *= 0.85 + 0.3 * h21(floor(p * 10.0)) + 0.12 * (big - 0.5);
   c = mix(c, c * 1.15, step(0.97, fine));
+#elif GSTYLE == 10 // gạch lát
+  vec2 tile = p / 1.45;
+  vec2 edge = abs(fract(tile) - 0.5) * 2.0;
+  c *= (0.9 + 0.2 * h21(floor(tile))) * (1.0 - 0.33 * smoothstep(0.92, 0.995, max(edge.x, edge.y)));
+#elif GSTYLE == 11 // tuyết nén
+  c *= 0.9 + 0.18 * big + 0.05 * sin(p.x * 1.6 + p.y * 0.8 + big * 6.0) + 0.09 * (fine - 0.5);
 #endif
   return mix(base * (0.93 + 0.14 * big), c, 0.45 + 0.55 * detail);
 }
 `;
 
 /** Đồng hồ & độ ẩm dùng chung cho mọi mặt đất (scene cập nhật mỗi khung) */
-export const groundTime = { value: 0 };
-export const groundWetness = { value: 0 };
-export function groundMaterial(color: string | number, style: GroundStyle, gradientMap: THREE.Texture) {
+export const groundTime = groundTSLTime;
+export const groundWetness = groundTSLWetness;
+export function groundMaterial(color: string | number, style: GroundStyle, gradientMap: THREE.Texture, useTSL: boolean) {
+  if (useTSL) return makeGroundTSL(color, style, gradientMap);
   const m = new THREE.MeshToonMaterial({ color, gradientMap });
   m.customProgramCacheKey = () => `ground${IDS[style]}`; // cùng kiểu → dùng chung 1 shader program
   m.onBeforeCompile = (sh) => {

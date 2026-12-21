@@ -1,0 +1,116 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "passed",
+      "lobby": {
+        "buildMap": 0,
+        "renderFrame": 0,
+        "animateMap": 0,
+        "art": true,
+        "studioButtons": [
+          "lbStudio"
+        ]
+      },
+      "renderer": {
+        "drawCalls": 64,
+        "triangles": 454283,
+        "backend": "webgl2",
+        "stats": "calls 162 · tri 454k · PR 0.85 · CPU 1.4ms (vẽ 0.0) · GPU n/a · geo 65 tex 16"
+      },
+      "frames": {
+        "p50": 16.69999999999709,
+        "p95": 16.900000000001455,
+        "seed": {
+          "commit": "2262b4c5c73cb0027fb20dc1d304f5a14e0f02a241daf761ae1ec357723b4925",
+          "sweeper": 1921239563
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 17.45,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 1047,
+            "phase": "active",
+            "phaseLeft": 132.5500030517578,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -1.7924658060073853
+          }
+        ]
+      },
+      "studio": "Studio streamer",
+      "settings": [
+        {
+          "width": 873,
+          "height": 813,
+          "tabs": [
+            {
+              "name": "Âm thanh",
+              "fits": true
+            },
+            {
+              "name": "Đồ hoạ",
+              "fits": true
+            },
+            {
+              "name": "Điều khiển",
+              "fits": true
+            },
+            {
+              "name": "Hiển thị",
+              "fits": true
+            }
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "tabs": [
+            {
+              "name": "Âm thanh",
+              "fits": true
+            },
+            {
+              "name": "Đồ hoạ",
+              "fits": true
+            },
+            {
+              "name": "Điều khiển",
+              "fits": true
+            },
+            {
+              "name": "Hiển thị",
+              "fits": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "animal": "bull",
+    "model": true,
+    "scarf": true
+  },
+  {
+    "animal": "tiger",
+    "model": true,
+    "scarf": true
+  },
+  {
+    "animal": "raccoon",
+    "model": true,
+    "scarf": true
+  },
+  {
+    "animal": "bulldog",
+    "model": true,
+    "scarf": true
+  }
+]

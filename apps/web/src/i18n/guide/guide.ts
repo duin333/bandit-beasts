@@ -10,7 +10,7 @@ import { KO } from "./guide-ko";
 
 /** Icon Kenney có sẵn của game cho từng chương, dùng chung bộ icon với phần còn lại của giao diện */
 const CH_ICON: Record<string, string> = {
-  intro: "info", start: "play", controls: "gamepad", treasure: "coin", combat: "fist", ledge: "ed-under", animals: "user", weapons: "star",
+  intro: "info", modes: "gamepad", start: "play", controls: "gamepad", treasure: "coin", combat: "fist", ledge: "ed-under", animals: "user", weapons: "star",
   special: "warn", augments: "diamond", solana_loot: "chest", stream_donate: "share", team: "users", party: "trophy", maps: "map", replay: "ed-film", progress: "target", shop: "wallet", settings: "gear", tips: "check",
 };
 
@@ -19,18 +19,37 @@ const VI: Chapter[] = [
   {
     id: "intro", title: "Giới thiệu",
     blocks: [
-      { p: "Bandit Beasts là game hành động nhiều người chơi, nơi các loài thú đối đầu để giành Kho Báu từ trên trời rơi xuống. Có hai đội trong 4v4 và bốn đội trong Duo. Mỗi đội có một két riêng đặt ở góc bản đồ." },
-      { p: "Đội đầu tiên bán thành công ba Kho Báu sẽ giành chiến thắng. Bạn có thể nhặt Kho Báu, mang về két của mình để bán, cướp Kho Báu từ két đối thủ, hoặc đấm và tóm đối thủ để họ đánh rơi những gì đang ôm." },
-      { h: "Hai chế độ chơi" },
-      { rows: [["4v4", "Hai đội, bốn người mỗi đội."], ["Duo", "Mỗi đội hai người. Trận kéo dài mười phút."]], head: ["Chế độ", "Mô tả"] },
+      { p: "ZoozDays là game hành động nhiều người chơi. Điều kiện thắng và cách chia đội phụ thuộc vào chế độ bạn chọn." },
+      { rows: [["Cổ điển", "Hai đội bốn người hoặc bốn đội hai người. Đội đầu tiên bán đủ ba rương ở két của mình thắng."], ["Last Stand", "1vs3 hoặc ba đội hai người. Đội sống cuối mỗi vòng nhận một sao. Đội đạt ba sao thắng."], ["Team Score", "Hai đội, mỗi đội hai hoặc ba người. Đưa vật ghi điểm vào mục tiêu của đội để ghi điểm."], ["Heist Rush", "Mang chiến lợi phẩm qua cổng thoát để cộng điểm qua các vòng."], ["Chaos Lab", "Sống sót qua các vòng loại với luật biến đổi."]], head: ["Chế độ", "Mô tả"] },
       { tip: "Mọi tính toán vật lý và luật chơi đều do máy chủ quyết định, nên không ai gian lận được bằng cách sửa dữ liệu trên máy mình." },
+    ],
+  },
+  {
+    id: "modes", title: "Các chế độ chơi",
+    blocks: [
+      { h: "Cổ điển" },
+      { p: "Hai đội 4 người hoặc bốn đội 2 người, trên 11 bản đồ Cổ điển." },
+      { p: "Nhặt rương rồi đứng trong vòng bán ở két đội mình để bán tự động. Đội bán đủ 3 rương hợp lệ trước thắng. Chủ phòng chọn thời lượng trận. Nếu đang bán dở khi hết giờ, trận được kéo dài tối đa 30 giây. Nếu vẫn hòa ở vị trí dẫn đầu và đã có đội bán được rương, trận vào 90 giây quyết định. Đội bán được rương tiếp theo thắng." },
+      { h: "Last Stand" },
+      { p: "1vs3 là mỗi người một đội, đấu với ba đối thủ. Thể thức còn lại có ba đội, mỗi đội 2 người." },
+      { p: "Mỗi vòng kéo dài 150 giây, có thể thêm 30 giây hiệp phụ. Đội trụ cuối nhận một sao. Hòa thì không tính sao. Đủ ba sao là thắng. Người bị loại trở lại ở vòng sau." },
+      { ul: ["Choáng tối đa 2 giây. Vũ khí rơi thành cụm ở vị trí ngẫu nhiên từ giây thứ 5, sau đó mỗi 18 giây.","Nước dâng liên tục ở Cam Ranh, Hạ Long, Cái Răng và Hội An. Đến phút cuối, nước có thể ngập đầu thú ở vùng thấp. Hãy lên cao. Ở Cầu Vàng, tránh khí độc bằng cách chạy về giữa cầu.","Trên Fansipan, chạy về sân đá trong vòng tuyết đang thu nhỏ. Bước ra ngoài sẽ trượt và phủ băng dần.","Khi ngập đầu trong nước, khí độc hoặc ra ngoài vòng tuyết, viền màn hình đậm dần thay cho đồng hồ. Bạn có 3,5 giây để thoát. Ở nơi an toàn nửa giây để hồi phục. Quá hạn, thú bị khóa rồi bị loại sau nửa giây.","Sau khi bị hạ, camera ưu tiên đồng đội còn sống, rồi bám đối thủ nếu đội bạn đã bị loại."] },
+      { h: "Team Score" },
+      { p: "Hai đội, mỗi đội 3 hoặc 2 người. Trận chính kéo dài 180 giây, người bị hạ hồi sinh sau 3 giây. Khi bị hạ, bạn làm rơi bóng tại chỗ." },
+      { p: "Đưa vật ghi điểm vào mục tiêu theo bản đồ. Mỹ Đình cần 5 bàn, các bản đồ Team Score còn lại cần 100 điểm. Đội đạt mục tiêu trước hoặc dẫn khi hết giờ thắng. Nếu hòa, trận vào Golden Score tối đa 30 giây. Điểm tiếp theo kết thúc trận. Nếu hết giờ phụ mà vẫn hòa, trận kết thúc hòa." },
+      { h: "Heist Rush" },
+      { p: "Hai đội 4 người hoặc bốn đội 2 người. Có ba hiệp 90 giây và người bị hạ hồi sinh sau 3 giây. Tại Hội An, đi theo đường cao tới bến mở để tránh lũ. Nếu bị hạ, bạn làm rơi loot tại chỗ." },
+      { p: "Thu gom chiến lợi phẩm rồi mang qua cổng thoát đang mở. Đồng hồ của cổng cho biết khi nào cổng đóng hoặc đổi vị trí. Đội có tổng điểm cao nhất sau ba hiệp thắng. Nếu hòa đầu bảng, chơi thêm một hiệp 90 giây với chiến lợi phẩm mới. Nếu vẫn hòa, trận kết thúc hòa." },
+      { h: "Chaos Lab" },
+      { p: "Bốn đội 2 người, tối đa ba hiệp 90 giây. Mỗi hiệp có hai biến thể, chẳng hạn trọng lực thấp, sàn trơn hoặc lực đẩy gấp đôi. Nước, khí và bão tuyết nhẹ hơn Last Stand, mạnh dần từ giây 45. Chú ý viền màn hình." },
+      { p: "Người bị hạ ngồi ngoài đến hết hiệp. Mỗi hiệp xếp hạng các đội theo thời gian trụ lại. Sau hai hiệp đầu, đội xếp cuối bị loại khỏi trận. Hai đội còn lại tranh thắng ở hiệp cuối. Xem HUD đầu hiệp để biết biến thể nào đang chạy." },
     ],
   },
   {
     id: "start", title: "Vào trận",
     blocks: [
       { p: "Từ màn hình chính, chọn Vào chơi để đi qua bốn bước. Bạn có thể quay lại bất cứ lúc nào." },
-      { steps: ["Chọn chế độ 4v4 hoặc Duo.", "Chọn loài thú bạn muốn dùng. Mỗi loài có chỉ số và nội tại riêng.", "Đặt tên nhân vật và chọn trang phục, khung tên, hiệu ứng đã mở khoá.", "Tạo phòng mới hoặc vào phòng có sẵn."] },
+      { steps: ["Chọn chế độ và thể thức. Trong Last Stand, 1vs3 là đấu đơn với ba đối thủ.", "Chọn loài thú bạn muốn dùng. Mỗi loài có chỉ số và nội tại riêng.", "Đặt tên nhân vật và chọn trang phục, khung tên, hiệu ứng đã mở khoá.", "Tạo phòng mới hoặc vào phòng có sẵn."] },
       { h: "Phòng chờ" },
       { ul: ["Chủ phòng chọn bản đồ, chế độ ban ngày hay ban đêm, thời lượng trận và có thêm máy hay không.", "Mỗi người chọn đội và bấm Sẵn sàng. Chủ phòng bấm Bắt đầu khi mọi người đã sẵn sàng.", "Phòng có thể đặt mật khẩu hoặc để công khai. Ở mục Tìm phòng bạn thấy các phòng đang mở.", "Trận kế tiếp dùng bản đồ hiện tại của phòng."] },
     ],
@@ -66,7 +85,7 @@ const VI: Chapter[] = [
   {
     id: "treasure", title: "Kho Báu và két",
     blocks: [
-      { p: "Kho Báu là mục tiêu chính của trận. Tại mỗi thời điểm chỉ có đúng 1 rương thả dù trên sân cho tới khi được bán xong (chỉ cướp két địch mới có thể tạo rương thứ 2 cùng lúc)." },
+      { p: "Trong Cổ điển, Kho Báu là mục tiêu chính của trận. Tại mỗi thời điểm chỉ có đúng 1 rương thả dù trên sân cho tới khi được bán xong (chỉ cướp két địch mới có thể tạo rương thứ 2 cùng lúc)." },
       { h: "Nhặt và mang" },
       { ul: ["Đi lại gần rương để nhặt. Người vừa làm rơi rương không thể nhặt lại trong một giây.", "Khi ôm rương, bạn chạy chậm hơn và nhảy thấp hơn. Bạn cũng không thể bám mép.", "Rương nằm trên đất quá ba mươi giây mà không ai chạm vào sẽ được thả lại ở một vị trí mới.", "Khi đang ôm rương, chỉ cần có đồng đội đứng trong bán kính mười hai mét (bất kể hướng nào) rồi nhấn Tóm để chuyền rương cho họ. Chuyền rương giúp thoát khỏi kẻ đang đuổi. Rương nặng không chuyền được."] },
       { h: "Bán Kho Báu" },
@@ -124,7 +143,7 @@ const VI: Chapter[] = [
   {
     id: "weapons", title: "Vũ khí vui (8 loại)",
     blocks: [
-      { p: "Thùng vũ khí rơi đều đặn trên sân (từ giây 18, mỗi 22 giây, tối đa 3 thùng cùng lúc). Nhặt thùng để nhận ngẫu nhiên 1 trong 8 vũ khí cận chiến/ném có model 3D riêng trên tay:" },
+      { p: "Trong Cổ điển, thùng vũ khí bắt đầu rơi từ giây 18, mỗi 22 giây, tối đa 3 thùng cùng lúc. Nhặt thùng để nhận ngẫu nhiên 1 trong 8 vũ khí cận chiến/ném có model 3D riêng trên tay:" },
       { rows: [
         ["Cá khổng lồ", "3 cú đánh lực đẩy mạnh hơn +60%."],
         ["Gậy bóng chày", "3 cú vung hất bay gấp đôi (lấy đà nhẹ)."],
@@ -328,18 +347,37 @@ const EN: Chapter[] = [
   {
     id: "intro", title: "Introduction",
     blocks: [
-      { p: "Bandit Beasts is a multiplayer action game where animals fight over treasure dropped from the sky. There are two teams in 4v4 and four in Duo. Each team has its own vault in a corner of the map." },
-      { p: "The first team to sell three treasures wins. Pick up treasure, carry it to your vault and sell it, steal treasure from other vaults, or punch and grab rivals so they drop what they carry." },
-      { h: "Two game modes" },
-      { rows: [["4v4", "Two teams of four players."], ["Duo", "Two players per team. A match lasts ten minutes."]], head: ["Mode", "Description"] },
+      { p: "ZoozDays is a multiplayer action game. Team formats and win conditions depend on the selected mode." },
+      { rows: [["Classic", "Two teams of four or four teams of two. Sell three treasures at your vault to win."], ["Last Stand", "1vs3 or three teams of two. The last team alive earns a star each round. First to three stars wins."], ["Team Score", "Two teams of two or three. Deliver the scoring object to your team's objective."], ["Heist Rush", "Extract loot through an open gate to build your team's score across rounds."], ["Chaos Lab", "Survive elimination rounds with rotating mutators."]], head: ["Mode", "Description"] },
       { tip: "All physics and rules are decided by the server, so nobody can cheat by editing data on their own machine." },
+    ],
+  },
+  {
+    id: "modes", title: "Game modes",
+    blocks: [
+      { h: "Classic" },
+      { p: "Two teams of four or four teams of two, across 11 Classic maps." },
+      { p: "Pick up a treasure and stay inside your vault’s sell ring to sell it automatically. First to sell three qualifying treasures wins. The host chooses the match length. A sale in progress at expiry can extend play by up to 30 seconds. If the leading teams are still tied and at least one treasure has sold, a 90-second sudden death begins. The next sale wins." },
+      { h: "Last Stand" },
+      { p: "Choose 1vs3 to play solo against three opponents, or play in three teams of two." },
+      { p: "Rounds last 150 seconds with up to 30 seconds of overtime. The last team standing earns a star. A draw awards none. First to three wins. Eliminated players return next round." },
+      { ul: ["Stuns last up to 2 seconds. Weapons drop together at a random location after 5 seconds, then every 18 seconds.","Water rises steadily at Cam Ranh, Ha Long, Cai Rang and Hoi An. Reach high ground before the last minute. On Golden Bridge, run uphill to the middle to escape rising gas.","On Fansipan, stay inside the shrinking snow circle. Outside it, you slip and ice gradually covers your animal.","When your head goes under water or gas, or you leave the circle, the screen edges darken instead of showing a timer. Escape within 3.5 seconds and stay safe for half a second to recover. Otherwise you lose control and are eliminated half a second later.","After elimination, the camera follows a surviving teammate, or an opponent once your team is out."] },
+      { h: "Team Score" },
+      { p: "Two teams of three or two teams of two. Regulation lasts 180 seconds. Knocked-out players respawn after three seconds. A knockout drops the ball where you fell." },
+      { p: "Deliver the scoring object to the map’s objective. Mỹ Đình requires five goals. The other Team Score maps require 100 points. Reach the target first or lead at expiry to win. A tie starts up to 30 seconds of Golden Score. The next score wins. If nobody scores, the match is a draw." },
+      { h: "Heist Rush" },
+      { p: "Two teams of four or four teams of two play three 90-second rounds. Knocked-out players respawn after three seconds. In Hoi An, follow the high path to the open gate to avoid flooding. A knockout drops your loot in place." },
+      { p: "Collect loot and carry it through the active escape gate. Watch the gate timer as the active exit rotates. The highest total across three rounds wins. A tie for first adds one 90-second round with fresh loot. If the top score is still tied, the match is a draw." },
+      { h: "Chaos Lab" },
+      { p: "Four teams of two play up to three 90-second rounds. Each round has two mutators, such as low gravity, a slippery floor, or double knockback. Water, gas and snow are milder than in Last Stand and intensify after 45 seconds. Watch the screen edges." },
+      { p: "Knocked-out players sit out the round. Teams are ranked by how long they survive. The lowest-ranked team is eliminated after each of the first two rounds. The final two teams play for the win. Check the HUD at the start of each round for the active mutators." },
     ],
   },
   {
     id: "start", title: "Starting a match",
     blocks: [
       { p: "From the main screen choose Play to go through four steps. You can go back at any time." },
-      { steps: ["Choose 4v4 or Duo.", "Choose your animal. Every animal has its own stats and passive.", "Enter a name and pick the outfit, name frame and effect you have unlocked.", "Create a new room or join an existing one."] },
+      { steps: ["Choose a mode and format. In Last Stand, 1vs3 means playing solo against three opponents.", "Choose your animal. Every animal has its own stats and passive.", "Enter a name and pick the outfit, name frame and effect you have unlocked.", "Create a new room or join an existing one."] },
       { h: "The lobby" },
       { ul: ["The host picks the map, day or night, match length and whether bots fill empty slots.", "Everyone picks a team and presses Ready. The host presses Start once everyone is ready.", "Rooms can have a password or be public. Find Room lists the open rooms.", "Rematches use the selected map."] },
     ],
@@ -431,7 +469,7 @@ const EN: Chapter[] = [
   {
     id: "weapons", title: "Fun weapons",
     blocks: [
-      { p: "Weapon crates appear on the map, first at ninety seconds and then every seventy-five seconds. Pick one up to get one of four items at random. Weapons are used with the Punch button. Every swing uses up one charge, even when it misses. The baseball bat winds up for about a third of a second before it lands." },
+      { p: "In Classic, weapon crates start dropping at 18 seconds, then every 22 seconds, with up to three on the map at once. Each crate grants a random weapon. Weapons are used with the Punch button. Every swing uses up one charge, even when it misses. The baseball bat winds up for about a third of a second before it lands." },
       { rows: [
         ["Dried fish", "Three punches that hit about sixty percent harder."],
         ["Bat", "Three swings that launch twice as far, but the swing is a little slower."],

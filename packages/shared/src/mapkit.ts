@@ -4,6 +4,7 @@ import type { ModeId } from "./constants";
 import type { EventId } from "./events";
 import type { GameModeId } from "./modes";
 import type { ArenaMechanicDef } from "./mechanics";
+import type { OsmMapMeta, SceneryLayerDef, SeabedDef } from "./maps/seabed";
 import { POLYFORK_BOUNDS } from "./polyfork-bounds";
 
 export type V3 = [number, number, number];
@@ -61,6 +62,9 @@ export interface SweeperDef {
 export interface MapDef {
   modes?: readonly GameModeId[];
   mechanics?: readonly ArenaMechanicDef[];
+  survival?: {
+    levels: readonly [number, number, number]; // start, final minute, overtime
+  } & ({ hazard: 'water' | 'gas' } | { hazard: 'snow'; center: [number, number] });
   targetScore?: number;
   enclosed?: boolean;
   ceilingY?: number;
@@ -92,6 +96,12 @@ export interface MapDef {
   /** Hiện đáy mây / nước / hố đen dưới map */
   below: "water" | "clouds" | "void" | "floor";
   theme: { sky: string; fog: string; water: string | null; colors: Partial<Record<BoxKind, string>> };
+  /** V2 layered scenery (foreground / midground / background) with explicit collider parity. */
+  layers?: readonly SceneryLayerDef[];
+  /** V2 underwater seabed elevation & coral/rocks/bèo ecosystem for water maps. */
+  seabed?: SeabedDef;
+  /** V2 offline OSM geographic anchor & ODbL attribution metadata. */
+  osm?: OsmMapMeta;
 }
 
 export const LEGACY_MAP_IDS = [
@@ -108,7 +118,7 @@ export const isLegacyMapId = (id: unknown): id is LegacyMapId =>
   typeof id === "string" && (LEGACY_MAP_IDS as readonly string[]).includes(id);
 
 /** A5.1 — Deterministic default Vietnam map per mode when migrating retired legacy settings/defaults. */
-export const DEFAULT_VIETNAM_MAP_BY_MODE: Readonly<Record<GameModeId, VietnamMapId>> = Object.freeze({
+export const DEFAULT_VIETNAM_MAP_BY_MODE: Readonly<Partial<Record<GameModeId, VietnamMapId>>> = Object.freeze({
   last_stand: "cam_ranh_sub",
   team_score: "my_dinh_arena",
   heist_rush: "ben_thanh_hall",
@@ -130,7 +140,7 @@ export function migrateMapSetting(
   }
   if (mode) {
     const preferred = DEFAULT_VIETNAM_MAP_BY_MODE[mode];
-    if ((catalog as readonly string[]).includes(preferred)) return preferred;
+    if (preferred && catalog.includes(preferred)) return preferred;
   }
   return catalog[0] ?? "cam_ranh_sub";
 }
@@ -165,7 +175,8 @@ export function migrateMapPool(
 }
 
 /** Legacy heist arenas sell loot at their team vaults. Tagged arenas have mode objectives. */
-export const showsSellVaults = (map: MapDef, gameMode?: GameModeId) => map.modes === undefined && gameMode === undefined;
+export const showsSellVaults = (map: MapDef, gameMode?: GameModeId) =>
+  map.modes === undefined && (gameMode === undefined || gameMode === "classic");
 
 // ---------- đối xứng xoay 90° quanh tâm ----------
 export const rot90 = ([x, y, z]: V3, k: number): V3 => {

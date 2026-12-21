@@ -1,43 +1,87 @@
-.bb-mode-wizard .bb-mode-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:12px 0}
-.bb-mode-wizard .bb-mode-card{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:#f7fbff url('/assets/ui/frame-blue.png') center/100% 100% no-repeat;border:0;padding:20px 10px}
-.bb-mode-wizard .bb-mode-card.sel{outline:4px solid #63b54c;outline-offset:-5px}
-.bb-mode-wizard .bb-mode-card img{display:block;width:100%;max-height:112px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
-.bb-mode-wizard .bb-mode-card b{font-size:clamp(16px,2vw,24px)}
-.bb-mode-wizard .bb-mode-card .bb-tip{background:#e3efff;border-radius:20px;padding:7px 12px}
-.bb-mode-wizard .bb-format-row,.bb-mode-wizard .bb-pool-head,.bb-mode-wizard .bb-pool-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}
-.bb-mode-wizard .bb-map-pool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.bb-mode-wizard .bb-map-choice{min-width:0;display:flex;flex-direction:column;gap:5px;background:#f3f8ff;border:3px solid #a6bad3;border-radius:12px;padding:8px;text-align:left}
-.bb-mode-wizard .bb-map-choice.sel{border-color:#62b84b;background:#eefae8}
-.bb-mode-wizard .bb-map-choice img{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:6px}
-.bb-mode-wizard .bb-map-choice small{font-size:12px;line-height:1.25}
-.bb-mode-wizard button:focus-visible{outline:3px solid #245da8;outline-offset:3px}
-.bb-mode-wizard button:disabled{opacity:.45;cursor:not-allowed}
-@media(max-height:500px){.bb-mode-wizard .bb-mode-card{min-height:115px;gap:12px}.bb-mode-wizard .bb-mode-cards{gap:8px;padding:0}.bb-mode-wizard .bb-map-choice{padding:4px;gap:2px}.bb-mode-wizard .bb-map-choice img{max-height:66px}.bb-mode-wizard .bb-format-row,.bb-mode-wizard .bb-pool-head,.bb-mode-wizard .bb-pool-actions{margin:6px 0}.bb-mode-wizard .bb-map-pool{gap:6px}.bb-mode-wizard .bb-map-choice b{font-size:12px}.bb-mode-wizard .bb-map-choice small{font-size:10px}}
-@media(max-width:550px) and (orientation:portrait){.bb-mode-wizard .bb-mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-mode-wizard .bb-map-pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* The picker gets the available panel height; footer actions never enter the grid. */
-#stepBody.bb-mode-wizard{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:4px 6px}
-.bb-mode-wizard .bb-mode-cards{flex:1;min-height:0;padding:0}
-.bb-mode-wizard .bb-mode-card{min-height:0;gap:8px;padding:12px}
-.bb-mode-wizard .bb-mode-card img{flex:1;min-height:0;height:0;max-height:none;object-fit:contain}
-.bb-mode-wizard .bb-format-row{flex:none;margin:2px 0}
-.bb-mode-wizard .bb-pool-head{flex:none;height:32px;margin:0;gap:8px}
-.bb-mode-wizard .bb-pool-head button{padding:4px 10px;min-height:30px}
-.bb-mode-wizard .bb-map-pool{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
-.bb-mode-wizard .bb-map-choice{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:3px}
-.bb-mode-wizard .bb-map-choice img{min-height:0;height:100%;max-height:none;object-fit:contain}
-.bb-mode-wizard .bb-map-choice b{line-height:1.2}
-.bb-mode-wizard .bb-map-choice small{justify-content:flex-start;line-height:1.2}
-.bb-mode-wizard .bb-mode-card:focus-visible .bb-tip::after,.bb-mode-wizard .bb-map-choice:focus-visible .bb-tip::after{opacity:1}
-.bb-wizard-actions{display:flex;gap:8px}.bb-wizard-actions[hidden]{display:none}
-#play .play-foot{flex-wrap:nowrap;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:6px;flex-shrink:0}
-#play #stepNext{min-width:110px}#play #stepHint{margin-right:auto}
-@media(max-height:500px){
-  #play .flow{padding:6px 10px}#play .flow-head{margin-bottom:4px;min-height:32px}
-  #play #stepTitle{font-size:16px}#stepBody.bb-mode-wizard{gap:6px;padding:2px 4px}
-  .bb-mode-wizard .bb-mode-card{gap:4px;padding:8px}.bb-mode-wizard .bb-mode-card b{font-size:16px}
-  .bb-mode-wizard .bb-mode-card .bb-tip{padding:3px 6px;font-size:11px}
-  .bb-mode-wizard .bb-map-choice{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;padding:4px;gap:3px 6px}
-  .bb-mode-wizard .bb-map-choice img{grid-row:1/span 2;max-height:100%;height:100%}
-  .bb-mode-wizard .bb-map-choice b{align-self:end;font-size:12px}.bb-mode-wizard .bb-map-choice small{align-self:start;font-size:11px}
+/* Compact centered rectangle modal for Step 1 (Select Mode) & Step 2 (Create Room) */
+#play .flow.bb-wiz-compact{
+  height:auto !important;
+  max-height:calc((100dvh - var(--bb-bottom-height,64px) - 24px)/var(--uiz,1));
+  max-width:740px;
+  width:min(94vw,740px);
+  margin:auto;
 }
+#stepBody.bb-mode-wizard{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:4px 4px}
+
+.bb-mode-wizard .bb-mode-cards{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  padding:2px 0;
+}
+.bb-mode-wizard .bb-mode-card{
+  position:relative;
+  flex:0 1 calc((100% - 10px) / 2);
+  max-width:calc((100% - 10px) / 2);
+  min-width:240px;
+  aspect-ratio:12/5;
+  min-height:0;
+  max-height:none;
+  padding:0 !important;
+  overflow:hidden;
+  border-radius:14px !important;
+  border:1.5px solid rgba(255,255,255,.55) !important;
+  background:#1e293b !important;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(15,23,42,.22);
+  transition:transform .18s var(--bb-ease-pop),border-color .16s ease,box-shadow .16s ease;
+}
+.bb-mode-wizard .bb-mode-card:hover{transform:translateY(-4px) scale(1.015);border-color:#38bdf8 !important;box-shadow:0 14px 28px rgba(2,132,199,.28)}
+.bb-mode-wizard .bb-mode-card.sel{border-color:#10b981 !important;box-shadow:0 0 0 3px rgba(16,185,129,.35),0 14px 28px rgba(15,23,42,.28)}
+.bb-mode-wizard .bb-mode-card img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+}
+.bb-mode-wizard .bb-mode-cap{
+  position:relative;z-index:2;width:100%;
+  padding:22px 10px 12px;
+  background:linear-gradient(to top,rgba(14,22,42,.92) 0%,rgba(14,22,42,.62) 65%,transparent 100%);
+  display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+}
+.bb-mode-wizard .bb-mode-cap b{font-size:17px;color:#fff;line-height:1.15;text-shadow:0 2px 4px rgba(0,0,0,.65)}
+.bb-mode-wizard .bb-mode-cap span{
+  font-size:11.5px;font-weight:700;color:#1b3556;
+  background:#eaf3ff;border-radius:999px;padding:3px 10px;
+}
+
+.bb-mode-wizard .bb-format-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.bb-mode-wizard .bb-format-row button{white-space:nowrap;padding:0 14px;min-height:40px}
+.bb-mode-wizard button:focus-visible{outline:3px solid #245da8;outline-offset:2px}
+.bb-mode-wizard button:disabled{opacity:.45;cursor:not-allowed}
+
+.bb-wizard-actions{display:flex;gap:8px}.bb-wizard-actions[hidden]{display:none}
+#play .play-foot{flex-wrap:nowrap;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:8px;flex-shrink:0}
+#play #stepNext{min-width:118px;white-space:nowrap}
+#play #stepHint{margin-right:auto}
+
+/* Step 2: Room Setup */
+.bb-room-setup{display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:4px auto;padding:4px 2px}
+.bb-setup-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bb-setup-lbl{font-weight:800;min-width:128px;white-space:nowrap;color:#1b2c48}
+.bb-setup-row input[type="text"],.bb-setup-row input[type="password"]{flex:1;min-width:0}
+.bb-vis-seg{display:inline-flex;gap:6px;flex-wrap:nowrap}
+.bb-vis-seg button{white-space:nowrap;min-width:96px;padding:0 14px}
+.bb-setup-checks{justify-content:flex-start;gap:20px;flex-wrap:wrap;padding-top:2px}
+.bb-room-setup .gstep{margin:0}
+
+@media(max-width:760px){
+  .bb-mode-wizard .bb-mode-cards{gap:10px}
+  .bb-mode-wizard .bb-mode-card{flex:0 1 calc((100% - 10px) / 2);max-width:calc((100% - 10px) / 2);min-width:160px;aspect-ratio:12/5;min-height:0;max-height:none}
+}
+@media(max-height:500px){
+  #play .flow.bb-wiz-compact{padding:8px 12px}
+  .bb-mode-wizard .bb-mode-card{aspect-ratio:12/5;min-height:0;max-height:none}
+  .bb-room-setup{gap:6px}
+}
+
+/* Prevent wrapping in RoomsHub scope/create buttons */
+.scope-seg button,.create-card .seg button{white-space:nowrap}
+body:has(#mapVoteScr:not(.hidden)) #creator-open{display:none}

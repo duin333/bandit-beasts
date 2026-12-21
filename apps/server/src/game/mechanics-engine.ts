@@ -1,5 +1,5 @@
-import { TICK_HZ, boatOffset, encodeMechanics, gateSchedule, hazardSchedule, inWindShadow, mechanicTicks, moverPos, onMechanicSurface,
-  type ArenaMechanicDef, type MapDef, type MechanicSnapshot, type V3 } from '@bb/shared';
+import { LAST_STAND_RULES, TICK_HZ, boatOffset, encodeMechanics, gateSchedule, hazardSchedule, inWindShadow, mechanicTicks, moverPos, onMechanicSurface,
+  type ArenaMechanicDef, type MapDef, type MechanicForces, type MechanicSnapshot, type V3 } from '@bb/shared';
 import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Match, Player } from './match.js';
 import { ScoreBall } from './mechanics/score-ball.js';
@@ -8,6 +8,28 @@ type Point = { x: number; y: number; z: number };
 type Phase = Pick<MechanicSnapshot, 'phase' | 'phaseLeft'>;
 const MIN_WARNING = 2 * TICK_HZ;
 const calm: Phase = { phase: 'idle', phaseLeft: 0 };
+const exposureTicks = mechanicTicks(LAST_STAND_RULES.exposureSec);
+const recoveryTicks = mechanicTicks(LAST_STAND_RULES.recoverySec);
+const knockoutTicks = mechanicTicks(LAST_STAND_RULES.knockoutSec);
+
+type Boundary = Extract<MechanicSnapshot, { kind: 'survival' }>;
+
+function boundaryAt(profile: NonNullable<MapDef['survival']>, round: number, tick: number, chaos: boolean): Boundary {
+  const duration = chaos ? 90 : LAST_STAND_RULES.survivalSec;
+  const elapsed = Math.min(duration, tick / TICK_HZ);
+  const split = chaos ? 45 : duration - 60;
+  const [start, mid, final] = profile.levels;
+  const middle = !chaos ? mid : profile.hazard === 'snow' ? 20 : 0;
+  const end = !chaos ? final : profile.hazard === 'snow' ? 10 : profile.hazard === 'gas' ? 2.16 : 1.72;
+  const first = elapsed <= split;
+  const t = first ? elapsed / split : (elapsed - split) / (duration - split);
+  const eased = t * t * (3 - 2 * t);
+  const value = first ? start + (middle - start) * eased : middle + (end - middle) * eased;
+  const base = { kind: 'survival', id: 'zone', phase: 'active', phaseLeft: duration - elapsed, round, tick } as const;
+  return profile.hazard === 'snow'
+    ? { ...base, hazard: 'snow', center: profile.center, radius: value }
+    : { ...base, hazard: profile.hazard, height: value };
+}
 
 export class MechanicsEngine {
   private tick = 0;
@@ -18,6 +40,11 @@ export class MechanicsEngine {
   private readonly breakAt = new Map<string, number[]>();
   private readonly broken = new Set<number>();
   private readonly unsafe = new Set<number>();
+  private readonly submergeSec = new Map<string, number>();
+  private readonly drowned = new Set<string>();
+  private readonly exposures = new Map<string, { ticks: number; safe: number }>();
+  private boundary?: Boundary;
+  private readonly steeredThisTick = new Set<string>();
   private states: MechanicSnapshot[] = [];
   private support?: MapDef;
   private supportKey = "";
@@ -63,9 +90,27 @@ export class MechanicsEngine {
     for (const index of this.broken) this.surfaceByIndex[index]?.setEnabled(true);
     this.broken.clear();
     this.unsafe.clear();
+    this.submergeSec.clear();
+    this.drowned.clear();
+    this.exposures.clear();
+    this.steeredThisTick.clear();
     for (const times of this.breakAt.values()) times.fill(Infinity);
     for (const ball of this.balls) ball.reset();
     this.refresh();
+  }
+
+  clearPlayer(id: string) {
+    this.exposures.delete(id);
+    this.submergeSec.delete(id);
+    this.drowned.delete(id);
+    this.steeredThisTick.delete(id);
+  }
+
+  dropBallBy(p: Player) {
+    for (const ball of this.balls) {
+      if (ball.dropInPlace(p)) return true;
+    }
+    return false;
   }
 
   isBoat(index: number) { return this.boatByMover.has(index); }
@@ -74,7 +119,13 @@ export class MechanicsEngine {
     if (!def) return undefined;
     const m = this.match.map.movers[index];
     const drift = this.match.gameMode === 'last_stand' ? def.driftOutPerSec : 0;
-    return boatOffset(moverPos(m, this.tick / TICK_HZ), this.tick, def.bobAmp, drift);
+    const base = moverPos(m, this.tick / TICK_HZ);
+    if (this.boundary?.hazard === 'water') {
+      // Keep the centre of the hull at the waterline before applying the bob.
+      base[1] = this.boundary.height;
+      return boatOffset(base, this.tick, def.bobAmp, drift, 2.4);
+    }
+    return boatOffset(base, this.tick, def.bobAmp, drift);
   }
 
   private feet(p: Player): Point {
@@ -111,14 +162,26 @@ export class MechanicsEngine {
   private refresh(live = this.live()) {
     this.unsafe.clear();
     const states: MechanicSnapshot[] = [];
+    const chaos = this.match.gameMode === 'chaos_lab';
+    const profile = chaos || this.match.gameMode === 'last_stand' || this.match.gameMode === 'team_score' ? this.match.map.survival : undefined;
+    this.boundary = profile && boundaryAt(profile, this.round, this.tick, chaos);
+    if (this.boundary) states.push(this.boundary);
     for (const def of this.defs) {
+      if (profile && (def.kind === 'tide_submerge' || def.kind === 'ice_cycle')) continue;
       const base = { id: def.id, tick: this.tick, round: this.round };
       switch (def.kind) {
         case 'tide_submerge': {
           const rise = mechanicTicks(def.riseSec), hold = Math.max(0, Math.round(def.holdSec * TICK_HZ));
-          const { activeTick, ...phase } = hazardSchedule(this.tick, mechanicTicks(def.periodSec), Math.max(MIN_WARNING, mechanicTicks(def.warnSec)), rise * 2 + hold);
+          const rules = this.match.gameMode === 'last_stand' ? LAST_STAND_RULES : undefined;
+          const { activeTick, ...phase } = hazardSchedule(this.tick, mechanicTicks(rules?.tidePeriodSec ?? def.periodSec),
+            Math.max(MIN_WARNING, mechanicTicks(rules?.tideWarningSec ?? def.warnSec)), rise * 2 + hold,
+            rules ? mechanicTicks(rules.tideDelaySec) : 0);
           const f = phase.phase === 'active' ? Math.max(0, Math.min(1, activeTick / rise, (rise * 2 + hold - activeTick) / rise)) : 0;
-          states.push({ ...base, ...phase, kind: def.kind, waterY: def.baseY + (def.peakY - def.baseY) * f });
+          const waterY = def.baseY + (def.peakY - def.baseY) * f;
+          if (this.match.gameMode === 'heist_rush' && this.match.map.id === 'hoi_an_lantern') {
+            this.boundary = { ...base, ...phase, kind: 'survival', hazard:'water', height: waterY };
+            states.push(this.boundary);
+          } else states.push({ ...base, ...phase, kind: def.kind, waterY });
           break;
         }
         case 'wind_gust': {
@@ -127,7 +190,8 @@ export class MechanicsEngine {
           break;
         }
         case 'ice_cycle': {
-          const { activeTick: _, ...phase } = hazardSchedule(this.tick, mechanicTicks(def.periodSec), TICK_HZ, mechanicTicks(def.activeSec));
+          const { activeTick: _, ...phase } = hazardSchedule(this.tick, mechanicTicks(def.periodSec),
+            mechanicTicks(def.warnSec ?? 1), mechanicTicks(def.activeSec), def.delaySec ? mechanicTicks(def.delaySec) : 0);
           states.push({ ...base, ...phase, kind: def.kind });
           break;
         }
@@ -152,9 +216,61 @@ export class MechanicsEngine {
     return carried ? carried.handleInput(p) : this.balls.some(ball => ball.handleInput(p));
   }
 
+  playerEnv(p: Player, markSteered = false): MechanicForces {
+    if (markSteered) this.steeredThisTick.add(p.id);
+    if (!p.body?.isEnabled() || this.match.isDead(p)) {
+      return { windVel: [0, 0], tractionMul: 1, submerged: false, submergeRatio: 0 };
+    }
+    let wx = 0, wz = 0, tractionMul = 1, submerged = false, submergeRatio = 0;
+    const feet = this.feet(p);
+    const cover = this.supportMap().boxes;
+    const storm = this.boundary;
+    if (storm?.hazard === 'snow' && Math.hypot(feet.x - storm.center[0], feet.z - storm.center[1]) > storm.radius) tractionMul = 0.14;
+    if (this.boundary?.hazard === 'water' && feet.y < this.boundary.height) {
+      submerged = true;
+      tractionMul = 0.55;
+    }
+    for (const def of this.defs) {
+      const state = this.states.find(s => s.id === def.id);
+      if (!state || state.phase !== 'active') continue;
+      if (def.kind === 'wind_gust') {
+        const dir = def.dir, len = Math.hypot(dir[0], dir[1]);
+        if (len > 1e-6 && !inWindShadow(this.match.pos(p), dir, cover)) {
+          const speed = def.windSpeed ?? def.force * 0.48;
+          wx += (dir[0] / len) * speed;
+          wz += (dir[1] / len) * speed;
+        }
+      } else if (def.kind === 'ice_cycle') {
+        if (!def.boxIndices || def.boxIndices.some(i => !this.broken.has(i) && this.match.map.boxes[i] && onMechanicSurface(feet, this.match.map.boxes[i]))) {
+          tractionMul = Math.min(tractionMul, Math.max(0.05, def.frictionMul));
+        }
+      } else if (def.kind === 'tide_submerge' && state.kind === 'tide_submerge') {
+        if (feet.y < state.waterY && feet.y < def.safeY) {
+          submerged = true;
+          tractionMul = Math.min(tractionMul, 0.55);
+          const drownSec = def.drownSec ?? 2.5;
+          submergeRatio = Math.max(submergeRatio, Math.min(1, (this.submergeSec.get(p.id) ?? 0) / drownSec));
+          wx += def.pushForce * 0.25;
+        }
+      }
+    }
+    if (this.boundary && this.match.hasMutator('slippery_floor')) tractionMul = Math.max(.75, tractionMul);
+    return { windVel: [wx, wz], tractionMul, submerged, submergeRatio };
+  }
+
   beforePhysics(dt: number) {
     for (const index of this.broken) if (this.surfaceByIndex[index]?.isEnabled()) this.surfaceByIndex[index]!.setEnabled(false);
     const live = this.live();
+    const submergedNow = new Set<string>();
+    if (this.boundary?.hazard === 'water') {
+      for (const p of live) {
+        const depth = this.boundary.height - this.feet(p).y;
+        if (depth <= 0) continue;
+        const v = p.body!.linvel();
+        const y = v.y * Math.max(0, 1 - dt * 4.5) + Math.min(2.2, depth * 1.15) * dt;
+        p.body!.setLinvel({ x: v.x, y, z: v.z }, true);
+      }
+    }
     for (const def of this.defs) {
       const state = this.states.find(s => s.id === def.id);
       if (state?.phase !== 'active') continue;
@@ -162,6 +278,8 @@ export class MechanicsEngine {
       const cover = def.kind === 'wind_gust' ? this.supportMap().boxes : [];
       for (const p of live) {
         if (def.kind === 'wind_gust') {
+          // Only apply direct impulse when player did not already receive steering windVel this tick
+          if (this.steeredThisTick.has(p.id)) continue;
           const dir = def.dir, length = Math.hypot(...dir);
           if (!length || inWindShadow(this.match.pos(p), dir, cover)) continue;
           const impulse = def.force * dt * p.body!.mass() / length;
@@ -169,17 +287,88 @@ export class MechanicsEngine {
         } else if (def.kind === 'tide_submerge' && state.kind === 'tide_submerge') {
           const feet = this.feet(p);
           if (feet.y >= def.safeY || feet.y >= state.waterY) continue;
-          p.body!.applyImpulse({ x: def.pushForce * dt * p.body!.mass(), y: 0, z: 0 }, true);
+          submergedNow.add(p.id);
+          // Vertical water drag + gentle buoyancy damping while wading/submerged
+          const v = p.body!.linvel();
+          const depth = state.waterY - feet.y;
+          const buoyancy = Math.min(2.2, depth * 1.15);
+          const dampedY = v.y * Math.max(0, 1 - dt * 4.5) + buoyancy * dt;
+          p.body!.setLinvel({ x: v.x, y: dampedY, z: v.z }, true);
+          if (!this.steeredThisTick.has(p.id) && def.pushForce) {
+            p.body!.applyImpulse({ x: def.pushForce * dt * p.body!.mass(), y: 0, z: 0 }, true);
+          }
+          // Accumulate submersion timer (2x faster when standing head is > 1.0m underwater)
+          const headY = feet.y + 1.55 * p.colliderScale;
+          const rate = state.waterY - headY > 1.0 ? 2.0 : 1.0;
+          const drownSec = def.drownSec ?? 2.5;
+          const next = (this.submergeSec.get(p.id) ?? 0) + dt * rate;
+          this.submergeSec.set(p.id, next);
+          if (next >= drownSec && !this.drowned.has(p.id)) {
+            this.drowned.add(p.id);
+            this.match.handleDrown(p);
+          }
         }
       }
     }
+    // Recover breath quickly when above water or sheltered on high ground
+    for (const [id, sec] of this.submergeSec) {
+      if (submergedNow.has(id)) continue;
+      const next = sec - dt * 2.5;
+      if (next <= 0) this.submergeSec.delete(id);
+      else this.submergeSec.set(id, next);
+    }
+    this.steeredThisTick.clear();
     for (const ball of this.balls) ball.beforePhysics(dt);
   }
 
+  knockedOut(id: string) {
+    return (this.exposures.get(id)?.ticks ?? 0) >= exposureTicks;
+  }
+
+  exposureSnapshot(id: string) {
+    const state = this.exposures.get(id);
+    if (!state) return undefined;
+    return { exposure: Math.min(1, state.ticks / exposureTicks), hazardKO: this.knockedOut(id) };
+  }
+
+  private updateExposure(p: Player, boundary: Boundary, lethalWater: boolean) {
+    const feet = this.feet(p);
+    const headY = feet.y + 1.55 * p.colliderScale;
+    // Rapier translations use float32. Count exact surface contact despite rounding.
+    if (lethalWater && boundary.hazard === 'water' && headY <= boundary.height + 1e-6) {
+      this.exposures.delete(p.id);
+      this.match.handleDrown(p);
+      return;
+    }
+    const outside = boundary.hazard === 'snow'
+      ? Math.hypot(feet.x - boundary.center[0], feet.z - boundary.center[1]) > boundary.radius
+      : headY < boundary.height;
+    const state = this.exposures.get(p.id);
+    if (!outside && !this.knockedOut(p.id)) {
+      if (state && ++state.safe >= recoveryTicks) this.exposures.delete(p.id);
+      return;
+    }
+    const progress = state ?? { ticks: 0, safe: 0 };
+    progress.safe = 0;
+    progress.ticks++;
+    this.exposures.set(p.id, progress);
+    if (progress.ticks >= exposureTicks + knockoutTicks) {
+      this.exposures.delete(p.id);
+      this.match.handleDrown(p);
+    }
+  }
+
   afterPhysics() {
+    if (this.boundary) {
+      const live = this.live();
+      // Freeze eligibility for the tick so simultaneous contacts resolve equally.
+      const lethalWater = this.match.gameMode === 'last_stand' && this.boundary.hazard === 'water'
+        && this.boundary.phaseLeft === 0 && new Set(live.map(p => p.team)).size > 2;
+      for (const p of live) this.updateExposure(p, this.boundary, lethalWater);
+    }
     for (const ball of this.balls) ball.afterPhysics(this.round);
     for (const p of this.live()) {
-      if (p.treasure == null) continue;
+      if (p.treasure == null || this.knockedOut(p.id)) continue;
       const at = this.feet(p);
       for (const state of this.states) {
         if (state.kind !== 'escape_gate' || !state.open) continue;
@@ -194,15 +383,7 @@ export class MechanicsEngine {
   }
 
   traction(p: Player) {
-    if (!p.body?.isEnabled()) return 1;
-    let multiplier = 1;
-    for (const def of this.defs) {
-      if (def.kind !== 'ice_cycle' || this.states.find(s => s.id === def.id)?.phase !== 'active') continue;
-      if (!def.boxIndices || def.boxIndices.some(i => !this.broken.has(i) && this.match.map.boxes[i] && onMechanicSurface(this.feet(p), this.match.map.boxes[i]))) {
-        multiplier = Math.min(multiplier, Math.max(0.05, def.frictionMul));
-      }
-    }
-    return multiplier;
+    return this.playerEnv(p, false).tractionMul;
   }
 
   snapshot(): MechanicSnapshot[] {
@@ -241,6 +422,70 @@ export class MechanicsEngine {
 
   botTarget(p: Player): { pos: V3; grab?: boolean; punch?: boolean; interact?: boolean } | undefined {
     const at = this.match.pos(p);
+    const feet = this.feet(p);
+    const boxes = this.supportMap().boxes;
+    const storm = this.boundary;
+    if (storm?.hazard === 'snow' && Math.hypot(at.x - storm.center[0], at.z - storm.center[1]) > storm.radius - 2)
+      return { pos: [storm.center[0], 0, storm.center[1]] };
+    if (this.boundary?.hazard === 'water' && this.match.map.id === 'cam_ranh_sub'
+      && this.boundary.height > -0.4 && feet.y < 2.35) {
+      if (Math.abs(at.z) > 1.7 && feet.y < 0.2) return { pos: [Math.sign(at.x || 1) * 9.7, 0, 0] };
+      return { pos: [0, 2.4, 0] };
+    }
+    if (this.boundary?.hazard === 'water' && this.boundary.height > -0.4) {
+      if (this.match.map.id === 'cai_rang_market') {
+        const side = Math.sign(at.z || 1);
+        if (Math.abs(at.x) > 9) return { pos: [0, 0, side * 7] };
+        if (Math.abs(at.x) > 3) return { pos: [0, 0, side * 9.2] };
+        if (feet.y < 2.25) return { pos: [0, 2.3, 0] };
+      }
+      if (this.match.map.id === 'ha_long_bay' && feet.y < 2.25) {
+        if (Math.abs(at.x) > 9 && Math.abs(at.z - 7) > 1) return { pos: [Math.sign(at.x) * 12, 0, 7] };
+        if (Math.abs(at.x) > 3) return { pos: [0, 0, 7.5] };
+        return { pos: [0, 2.3, 0] };
+      }
+      if (this.match.map.id === 'hoi_an_lantern' && this.match.gameMode !== 'heist_rush' && feet.y < 3.05) {
+        if (Math.abs(at.x) > 3.5) return { pos: [0, 1.4, at.z < 0 ? -8 : 8] };
+        return { pos: [0, 3.1, 0] };
+      }
+    }
+    if (this.boundary?.hazard === 'gas' && this.boundary.height > feet.y + .65 && Math.abs(at.x) > 3)
+      return { pos: [0, 1.25, 3] };
+    // B10 — Priority 1: Evacuate low deck to safeY high ground during tide_submerge warning/active
+    for (const def of this.defs) {
+      if (def.kind !== 'tide_submerge' || this.boundary) continue;
+      const st = this.states.find(s => s.id === def.id);
+      if (st?.phase !== 'warning' && st?.phase !== 'active') continue;
+      if (feet.y >= def.safeY - 0.05) continue;
+      let best: V3 | undefined;
+      let bestD = Infinity;
+      for (const b of boxes) {
+        if (b.hidden || (b.kind !== 'platform' && b.kind !== 'floor' && b.kind !== 'dock')) continue;
+        const topY = b.pos[1] + b.size[1] / 2;
+        if (topY < def.safeY - 0.05) continue;
+        const d = Math.hypot(b.pos[0] - at.x, b.pos[2] - at.z);
+        if (d < bestD) { bestD = d; best = [b.pos[0], topY, b.pos[2]]; }
+      }
+      if (best) return { pos: best };
+    }
+    // B10 — Priority 2: Seek shelter behind cover:true pillar during wind_gust warning/active
+    for (const def of this.defs) {
+      if (def.kind !== 'wind_gust') continue;
+      const st = this.states.find(s => s.id === def.id);
+      if (st?.phase !== 'warning' && st?.phase !== 'active') continue;
+      const len = Math.hypot(def.dir[0], def.dir[1]) || 1;
+      const dx = def.dir[0] / len, dz = def.dir[1] / len;
+      let best: V3 | undefined;
+      let bestD = Infinity;
+      for (const b of boxes) {
+        if (!b.cover) continue;
+        const sx = b.pos[0] + dx * (b.size[0] / 2 + 0.85);
+        const sz = b.pos[2] + dz * (b.size[2] / 2 + 0.85);
+        const d = Math.hypot(sx - at.x, sz - at.z);
+        if (d < bestD) { bestD = d; best = [sx, b.pos[1], sz]; }
+      }
+      if (best) return { pos: best };
+    }
     if (this.match.gameMode === 'team_score') {
       const ball = this.balls[0];
       if (ball) {
@@ -263,7 +508,7 @@ export class MechanicsEngine {
     }
     for (const def of this.defs) {
       const state = this.states.find(s => s.id === def.id);
-      if (state?.phase === 'idle') continue;
+      if (!state || state.phase === 'idle') continue;
       if (def.kind === 'wind_gust') {
         const cover = this.match.map.boxes.find(b => b.cover);
         const length = Math.hypot(...def.dir);
@@ -272,7 +517,7 @@ export class MechanicsEngine {
           return { pos: [cover.pos[0] + def.dir[0] / length * offset, cover.pos[1], cover.pos[2] + def.dir[1] / length * offset] };
         }
       }
-      if (def.kind === 'tide_submerge') {
+      if (def.kind === 'tide_submerge' && !this.boundary) {
         const safe = this.match.map.spawns.find(s => s[1] - 0.95 >= def.safeY);
         if (safe) return { pos: safe };
         const shelter = this.match.map.boxes.find(b =>

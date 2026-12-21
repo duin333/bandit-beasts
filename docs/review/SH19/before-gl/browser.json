@@ -1,0 +1,175 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "captured",
+      "renderer": {
+        "drawCalls": 56,
+        "triangles": 457697,
+        "backend": "webgl2",
+        "stats": "calls 114 · tri 458k · PR 0.85 · CPU 0.9ms (vẽ 0.0) · GPU n/a · geo 61 tex 16"
+      },
+      "frames": {
+        "p50": 16.700000000000728,
+        "p95": 16.799999999999272,
+        "seed": {
+          "commit": "a88a8e0fe558dd60924d167b8ee1aaefd07a64b6cff54128e9d426aff67faa43",
+          "sweeper": 1064757134
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 4.7,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 282,
+            "phase": "active",
+            "phaseLeft": 145.3000030517578,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.167228937149048
+          }
+        ]
+      },
+      "changes": [
+        {
+          "name": "medium",
+          "calls": 66,
+          "triangles": 607876,
+          "frame": 234,
+          "p50": 16.69999999999709,
+          "p95": 16.700000000000728,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "medium"
+        },
+        {
+          "name": "high",
+          "calls": 75,
+          "triangles": 678566,
+          "frame": 319,
+          "p50": 16.60000000000582,
+          "p95": 16.799999999995634,
+          "post": {
+            "tier": "high",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "high"
+        },
+        {
+          "name": "ultra",
+          "calls": 75,
+          "triangles": 678566,
+          "frame": 421,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "post": {
+            "tier": "ultra",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "ultra"
+        },
+        {
+          "name": "low",
+          "calls": 54,
+          "triangles": 459279,
+          "frame": 509,
+          "p50": 16.69999999999709,
+          "p95": 16.80000000000291,
+          "post": {
+            "tier": "low",
+            "bloom": false,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "low"
+        },
+        {
+          "name": "medium-again",
+          "calls": 67,
+          "triangles": 610512,
+          "frame": 601,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "medium"
+        },
+        {
+          "name": "shadow",
+          "calls": 67,
+          "triangles": 610512,
+          "frame": 710,
+          "p50": 16.69999999999709,
+          "p95": 16.80000000000291,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "custom"
+        },
+        {
+          "name": "water",
+          "calls": 67,
+          "triangles": 610512,
+          "frame": 812,
+          "p50": 16.60000000000582,
+          "p95": 16.80000000000291,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgl2",
+          "quality": "custom"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry.",
+    "AttributeNode: Vertex attribute \"uv\" not found on geometry."
+  ]
+}

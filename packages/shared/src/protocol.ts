@@ -63,7 +63,7 @@ export interface RoomInfo extends ModeRoomOptions {
 
 /** Trận đang diễn ra cho màn "Xem trận" (không chứa snapshot, chỉ số liệu tóm tắt) */
 export interface LiveInfo {
-  code: string; name: string; host: string; map: MapId; mode: ModeId;
+  code: string; name: string; host: string; map: MapId; mode: ModeId; teamFormat?: TeamFormat;
   timeLeft: number; banks: number[]; viewers: number; hype: number; hypeMax: number;
   donate: boolean; region: string; humans: number; locked: boolean;
 }
@@ -159,6 +159,7 @@ export type C2S = import('./contacts').ContactsC2S
   | { t: "setTeam"; playerId: string; team: number }
   | { t: "ready"; on: boolean }
   | { t: "pickAnimal"; animal: AnimalId }
+  | { t: "practiceLook"; animal: AnimalId; skin?: SkinId; reset?: boolean }
   | { t: 'pickSkin'; skin: EquipSkin | null }
   | { t: "likeMap"; id: string }
   | { t: "startMapVote" }
@@ -258,6 +259,9 @@ export interface PlayerSnap {
   pw?: PowerWeaponSnap;
   bombT?: number; // seconds remaining on an attached Hot Potato
   decoy?: boolean; // S17 bản sao giả (chỉ server biết là giả, client hiển thị như thường)
+  submergeRatio?: number; // 0..1 drowning progress during active tide_submerge
+  exposure?: number; // 0..1 across water, gas and snow
+  hazardKO?: boolean; // committed KO animation, before removal
 }
 
 export type PredKind = "winner" | "nextSold" | "vaultRaid" | "event";

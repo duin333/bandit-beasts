@@ -67,6 +67,8 @@ export interface Player {
   punchCd: number;
   punchAnimUntil: number;
   diveCd: number;
+  dodgeUntil?: number;
+  skillRush?: { until: number; x: number; z: number; hits: Set<string> };
   diveUntil: number;
   diveHit: Set<string>;
   jumpsUsed: number;
@@ -112,7 +114,7 @@ export interface Player {
   equippedItem?: EquippedLootVisual;
 }
 
-export interface Decoy { id: string; src: Player; x: number; y: number; z: number; until: number }
+export interface Decoy { facing?: number; id: string; src: Player; x: number; y: number; z: number; until: number }
 export interface HazardState extends Hazard { heading?: number; born: number; team?: number; exUntil?: number }
 
 export interface Coin { id: number; p: [number, number, number]; v: number }

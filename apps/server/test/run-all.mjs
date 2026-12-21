@@ -8,9 +8,9 @@ FAST.push('preview-queue','boat-audio','b-ui-i18n','objective-cues');
 FAST.push('friends-store');
 FAST.push('contacts-hub');
 FAST.push('contacts-ws');
-FAST.push('room-voice');
+FAST.push('room-voice', 'skills-and-stream');
 FAST.push('palette-batch','moving-batch','end-result');
-const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "arena-mechanics", "vietnam-maps", "daze-lifecycle", "ragdoll-locomotion", "tidewright-systems"];
+const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "mode-contract-matrix", "arena-mechanics", "map-collider-parity", "mechanics-lethality", "vietnam-maps", "daze-lifecycle", "ragdoll-locomotion", "tidewright-systems"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {
   const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true, env: name === "smoke" ? process.env : { ...process.env, NO_START_AUG: "1" } });

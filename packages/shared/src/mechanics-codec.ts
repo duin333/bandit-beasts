@@ -1,6 +1,7 @@
 import type { MechanicSnapshot } from './mechanics';
 
-const kinds = ['tide_submerge', 'wind_gust', 'break_floor', 'ice_cycle', 'floating_boats', 'score_ball', 'escape_gate'] as const;
+const kinds = ['tide_submerge', 'wind_gust', 'break_floor', 'ice_cycle', 'floating_boats', 'score_ball', 'escape_gate', 'survival'] as const;
+const hazards = ['water', 'gas', 'snow'] as const;
 const phases = ['idle', 'warning', 'active'] as const;
 const TAG = 0x4d;
 export const MECHANICS_MAX_BYTES = 199;
@@ -31,6 +32,13 @@ export function encodeMechanics(states: readonly MechanicSnapshot[], roster: rea
     u8(kinds.indexOf(state.kind) | (phases.indexOf(state.phase) << 3) | (warningMask ? 32 : 0));
     f32(state.phaseLeft);
     switch (state.kind) {
+      case 'survival':
+        u8(hazards.indexOf(state.hazard));
+        if (state.hazard === 'snow') {
+          point(state.center);
+          f32(state.radius);
+        } else f32(state.height);
+        break;
       case 'tide_submerge': f32(state.waterY); break;
       case 'break_floor':
         u32(state.brokenMask);
@@ -73,6 +81,13 @@ export function decodeMechanics(buffer: ArrayBuffer, offset: number, roster: rea
     if (!kind || !phase) throw Error('Unknown mechanic kind or phase');
     const base = { id, round, tick, phase, phaseLeft: f32() };
     switch (kind) {
+      case 'survival': {
+        const hazard = hazards[u8()];
+        if (!hazard) throw Error('Unknown survival hazard');
+        if (hazard === 'snow') states.push({ ...base, kind, hazard, center: [cm(), cm()], radius: f32() });
+        else states.push({ ...base, kind, hazard, height: f32() });
+        break;
+      }
       case 'tide_submerge': states.push({ ...base, kind, waterY: f32() }); break;
       case 'break_floor': states.push({ ...base, kind, brokenMask: u32(), ...(flags & 32 ? { warningMask: u32() } : {}) }); break;
       case 'floating_boats': states.push({ ...base, kind, positions: Array.from({ length: u8() }, point) }); break;

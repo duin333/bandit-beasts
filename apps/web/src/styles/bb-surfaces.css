@@ -1,0 +1,452 @@
+/* ==========================================================================
+   BANDIT BEASTS — FROSTED CRYSTAL GLASS SURFACES & CONTROLS
+   100% bespoke Frosted Crystal Glass surfaces with 100% bespoke bb-ui styling.
+   ========================================================================== */
+
+@layer components {
+  /* ---- Typography & Helpers ---- */
+  .tnum { font-variant-numeric: tabular-nums; }
+  .small { font-size: 12px; color: var(--bb-ink-muted); }
+  .sub { color: var(--bb-ink-muted); margin: 4px 0 12px; }
+  .gh { margin-top: 10px; margin-bottom: 2px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; color: var(--bb-ink-muted); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+
+  /* ---- Legacy .ic compatibility + new .bb-ic ---- */
+  .ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    vertical-align: -0.18em;
+    color: currentColor;
+  }
+  .ic svg { width: 100%; height: 100%; display: block; }
+  img.key { vertical-align: middle; }
+  img.medal, .bb-medal { display: block; margin: 0 auto 6px; position: relative; }
+
+  /* ---- Frosted Crystal Panels (.flow, .modal-box, .k-panel) ---- */
+  .flow, .modal-box, #eventVote, #walletBox #shop, .k-panel {
+    color: var(--bb-ink);
+    color-scheme: light;
+    background: var(--bb-crystal-light-strong);
+    backdrop-filter: var(--bb-blur-lg);
+    -webkit-backdrop-filter: var(--bb-blur-lg);
+    border: 1px solid var(--bb-crystal-light-rim);
+    border-radius: var(--bb-r-lg);
+    box-shadow: var(--bb-shadow-panel);
+  }
+  .k-panel a { color: var(--paper-link); }
+  .k-panel .muted { color: var(--paper-muted); }
+  .k-panel table { width: 100%; color: var(--paper-ink); border-collapse: collapse; }
+  .k-panel th, .k-panel td { padding: 7px 10px; }
+  .k-panel th { background: rgba(15, 23, 42, 0.06); font-weight: 800; }
+  .k-panel tbody tr + tr { border-top: 1px solid rgba(15, 23, 42, 0.1); }
+
+  /* ---- Dark Obsidian Crystal HUD Surface ---- */
+  .bb-hud-glass {
+    color: var(--bb-ink-inv);
+    background: var(--bb-crystal-dark);
+    backdrop-filter: var(--bb-blur-md);
+    -webkit-backdrop-filter: var(--bb-blur-md);
+    border: 1px solid var(--bb-crystal-dark-rim);
+    border-radius: var(--bb-r-md);
+    box-shadow: var(--bb-shadow-hud);
+  }
+
+  /* ---- Tactile Crystal Buttons (Default + 5 Semantic Variants) ---- */
+  button, .bb-btn, .k-action {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--bb-ink);
+    background: var(--bb-crystal-light);
+    backdrop-filter: var(--bb-blur-sm);
+    -webkit-backdrop-filter: var(--bb-blur-sm);
+    border: 1.5px solid var(--bb-crystal-light-rim);
+    border-radius: var(--bb-r-btn);
+    box-shadow: var(--bb-shadow-btn);
+    transition:
+      transform var(--bb-dur-hover) var(--bb-ease-pop),
+      box-shadow var(--bb-dur-hover) ease,
+      filter var(--bb-dur-hover) ease,
+      background-color var(--bb-dur-hover) ease;
+  }
+
+  /* Diagonal specular sheen overlay on hover */
+  button::after, .bb-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: translateX(-160%) skewX(-24deg);
+    pointer-events: none;
+  }
+  button:hover:not(:disabled)::after, .bb-btn:hover:not(:disabled)::after {
+    animation: bbGlint 520ms ease-out;
+  }
+  button:hover:not(:disabled), .bb-btn:hover:not(:disabled) {
+    transform: translateY(-1.5px) scale(1.015);
+    filter: brightness(1.04);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+  }
+  button:active:not(:disabled), .bb-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.955, 0.93);
+    filter: brightness(0.96);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16), inset 0 2px 4px rgba(15, 23, 42, 0.12);
+    transition-duration: var(--bb-dur-press);
+  }
+  button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .card3d:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  h2.flow-title { margin: 0; }
+  #game, button { touch-action: manipulation; }
+  button:disabled {
+    opacity: 0.48;
+    cursor: default;
+    filter: grayscale(55%);
+    transform: none !important;
+  }
+
+  /* Semantic Variants */
+  button.primary, .gbtn.main, .bb-btn--sky {
+    color: var(--bb-sky-ink);
+    background: var(--bb-sky-bg);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 20px var(--bb-sky-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+  }
+  button.ok, #btnReady.on, .seg button.on, .bb-btn--mint {
+    color: var(--bb-mint-ink);
+    background: var(--bb-mint-bg);
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 8px 22px var(--bb-mint-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+  }
+  button.gold, .k-action, .bb-btn--gold {
+    color: var(--bb-gold-ink);
+    background: var(--bb-gold-bg);
+    border-color: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 20px var(--bb-gold-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.75);
+  }
+  button.danger, .hctl button[data-kick], .bb-btn--coral {
+    color: var(--bb-coral-ink);
+    background: var(--bb-coral-bg);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 8px 20px var(--bb-coral-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  }
+  .bb-btn--berry {
+    color: var(--bb-berry-ink);
+    background: var(--bb-berry-bg);
+    border-color: rgba(255, 255, 255, 0.48);
+    box-shadow: 0 8px 20px var(--bb-berry-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+  }
+  button.back { min-width: 44px; padding: 0 14px; }
+
+  /* ---- Tabs & Segmented Controls ---- */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    overflow-x: auto;
+  }
+  .tabs button {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    border-radius: 8px;
+    color: var(--bb-ink-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    flex: none;
+  }
+  .tabs button.on {
+    color: var(--bb-sky-ink);
+    background: var(--bb-sky-bg);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 12px var(--bb-sky-glow);
+  }
+
+  .seg { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .seg button { flex: 1; min-height: 38px; font-size: 13px; border-radius: var(--bb-r-sm); }
+  .seg.wide2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .seg.wide2 button { min-height: 48px; justify-content: center; }
+
+  .code {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--bb-ink);
+    padding: 3px 12px;
+    border-radius: 10px;
+    letter-spacing: 3.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+
+  /* ---- Crystal Inputs, Selects, Sliders & Toggle Checkboxes ---- */
+  input, select, .k-control {
+    color: var(--bb-ink);
+    color-scheme: light;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1.5px solid rgba(15, 23, 42, 0.14);
+    border-radius: var(--bb-r-sm);
+    padding: 9px 14px;
+    font: inherit;
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+  input:focus, select:focus {
+    background: #ffffff;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder { color: var(--bb-ink-muted); opacity: 0.78; }
+
+  input[type="range"] {
+    padding: 0;
+    border: 0;
+    height: 28px;
+    appearance: none;
+    background: transparent;
+    box-shadow: none;
+    --p: 50%;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #0284c7 var(--p), rgba(15, 23, 42, 0.16) var(--p));
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff, #e2e8f0);
+    border: 2px solid #0284c7;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.24);
+    cursor: pointer;
+    transition: transform 140ms var(--bb-ease-pop);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+  input[type="range"]::-moz-range-track {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.16);
+  }
+  input[type="range"]::-moz-range-progress { height: 8px; border-radius: 99px; background: #0284c7; }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #0284c7;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.24);
+  }
+
+  /* Tactile Pill Toggle Checkbox (zero external PNG dependency) */
+  input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    padding: 0;
+    margin: 0 !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 24px !important;
+    border-radius: 999px;
+    border: 1.5px solid rgba(15, 23, 42, 0.16);
+    background: rgba(15, 23, 42, 0.16);
+    cursor: pointer;
+    flex: none;
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+    transition: transform 200ms var(--bb-ease-pop);
+  }
+  input[type="checkbox"]:checked {
+    background: #10b981;
+    border-color: #059669;
+  }
+  input[type="checkbox"]:checked::after {
+    transform: translateX(20px);
+  }
+
+  .chk { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; margin: 6px 0; cursor: pointer; font-weight: 600; }
+  .toggle-row { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 10px; align-items: center; margin: 8px 0; }
+
+  /* ---- Game Stepper ---- */
+  .gstep-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0; flex-wrap: wrap; }
+  .gstep-lbl { font-weight: 600; font-size: 14px; color: var(--bb-ink); }
+  .gstep { display: inline-flex; align-items: center; gap: 6px; min-width: 210px; }
+  .gstep-btn {
+    width: 36px;
+    height: 36px;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .gstep-val {
+    flex: 1;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--bb-ink);
+    padding: 6px 14px;
+    white-space: nowrap;
+    border-radius: var(--bb-r-sm);
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+  }
+
+  /* ---- 3D Mechanical Keycaps (.bb-key & legacy .kc) — NEVER overflows ---- */
+  .bb-key, .kc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 26px;
+    min-width: 26px;
+    padding: 0 8px;
+    margin: 0 2px;
+    border-radius: var(--bb-r-key);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(226, 232, 240, 0.92));
+    color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 3px 0 rgba(100, 116, 139, 0.72), 0 4px 10px rgba(15, 23, 42, 0.22);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    vertical-align: middle;
+    transition: transform 70ms ease, box-shadow 70ms ease, background 90ms ease;
+  }
+  .kc b { font-weight: 800; white-space: nowrap; }
+  .bb-key.is-pressed, .kc.is-pressed {
+    transform: translateY(2px);
+    background: var(--bb-gold-bg);
+    color: var(--bb-gold-ink);
+    box-shadow: 0 1px 0 rgba(146, 64, 14, 0.72);
+  }
+  .bb-key--mouse { padding: 0 7px; }
+  .bb-key--mouse svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ---- Crystal Selection Cards (.card3d) ---- */
+  .card3d {
+    position: relative;
+    color: var(--bb-ink);
+    padding: 8px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--bb-r-md);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: var(--bb-blur-sm);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 #fff;
+    transition: transform 180ms var(--bb-ease-pop), box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .card3d:hover {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18), inset 0 1px 0 #fff;
+  }
+  .card3d.sel {
+    background: rgba(224, 242, 254, 0.92);
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .card3d.sel::before, .skin.on::before {
+    content: "✓";
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bb-sky-bg);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    line-height: 24px;
+    text-align: center;
+    z-index: 4;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.35);
+  }
+  .card3d .thumb { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #1e293b; pointer-events: none; }
+  .card3d b { font-size: 14.5px; margin-top: 4px; }
+  .card3d small { color: var(--bb-ink-muted); font-size: 12px; }
+
+  /* ---- Pick FX ---- */
+  .fx-pop { animation: pkPop 0.36s var(--bb-ease-pop); }
+  @keyframes pkPop { 0% { transform: scale(0.93); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+  .pk-ring { position: absolute; inset: -4px; border: 2.5px solid #38bdf8; border-radius: 18px; pointer-events: none; z-index: 5; animation: pkRing 0.46s ease-out forwards; }
+  @keyframes pkRing { from { opacity: 0.95; transform: scale(0.96); } to { opacity: 0; transform: scale(1.16); } }
+  .pk-burst { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 9999; }
+  .pk-burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; animation: pkSpark 0.55s ease-out forwards; }
+  @keyframes pkSpark { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+
+  /* ---- Pill Badges ---- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--bb-r-pill);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--bb-ink);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    line-height: 1.35;
+  }
+  .pill.ok { background: rgba(16, 185, 129, 0.16); color: #065f46; border-color: rgba(16, 185, 129, 0.32); }
+}

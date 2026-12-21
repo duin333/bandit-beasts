@@ -1,0 +1,82 @@
+{
+  "mapId": "golden_bridge",
+  "anchorName": "Cầu Vàng, Bà Nà Hills (Đà Nẵng)",
+  "lat0": 15.9951,
+  "lon0": 107.9964,
+  "scale": 0.28,
+  "bbox": [
+    15.9871,
+    107.9884,
+    16.0031,
+    108.0044
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 27,
+    "midgroundRadius": 80,
+    "backgroundRadius": 250
+  },
+  "features": [
+    {
+      "id": "bridge_arc",
+      "role": "playable_bridge",
+      "kind": "line",
+      "coords": [
+        [
+          -17.98,
+          3.1
+        ],
+        [
+          0,
+          -3.1
+        ],
+        [
+          17.98,
+          3.1
+        ]
+      ]
+    },
+    {
+      "id": "stone_hand_l",
+      "role": "midground_landmark",
+      "kind": "point",
+      "coords": [
+        [
+          -14.98,
+          3.1
+        ]
+      ]
+    },
+    {
+      "id": "stone_hand_r",
+      "role": "midground_landmark",
+      "kind": "point",
+      "coords": [
+        [
+          14.98,
+          3.1
+        ]
+      ]
+    },
+    {
+      "id": "bana_ridge",
+      "role": "background_ridge",
+      "kind": "line",
+      "coords": [
+        [
+          -176.78,
+          -145.47
+        ],
+        [
+          0,
+          -170.23
+        ],
+        [
+          173.78,
+          -136.19
+        ]
+      ]
+    }
+  ]
+}

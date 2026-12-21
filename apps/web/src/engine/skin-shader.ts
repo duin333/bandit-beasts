@@ -143,6 +143,8 @@ const shaderBoost: Record<SkinShader, string> = {
 
 export function applySkinShader(mat: THREE.MeshToonMaterial, skin: SkinDef, time: { value: number }) {
   const [lo, hi] = (mat.map?.userData.lum as [number, number] | undefined) ?? [0.1, 0.9];
+  mat.userData.bbSkin = skin;
+  mat.userData.bbLum = [lo, hi];
   const pat: SkinPattern = skin.pattern ?? "wave";
   const uniforms = {
     bbLow: { value: new THREE.Color(skin.ramp[0]) },

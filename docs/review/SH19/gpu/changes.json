@@ -1,0 +1,19 @@
+[
+  {
+    "name": "ultra",
+    "litFraction": 0.03819444444444445,
+    "calls": 100,
+    "triangles": 868795,
+    "frame": 413,
+    "p50": 16.69999999999709,
+    "p95": 16.700000000000728,
+    "post": {
+      "tier": "ultra",
+      "bloom": true,
+      "ssr": true,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "ultra"
+  }
+]

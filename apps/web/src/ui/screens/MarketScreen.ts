@@ -44,6 +44,21 @@ let rarFilter: LootRarity | "all" = "all";
 let searchQuery = "";
 let actions: MarketActions | null = null;
 let countdownTimer: number | null = null;
+let mountBodyId = "marketBody";
+let mountTabsId = "marketTabs";
+
+export function setMarketMount(bodyId = "marketBody", tabsId = "marketTabs") {
+  mountBodyId = bodyId;
+  mountTabsId = tabsId;
+}
+
+function isMarketVisible(): boolean {
+  const mScr = document.getElementById("marketScr");
+  if (mScr && !mScr.classList.contains("hidden")) return true;
+  const sScr = document.getElementById("shopScr");
+  const wrap = document.getElementById("shopMarketWrap");
+  return !!(sScr && !sScr.classList.contains("hidden") && wrap && !wrap.classList.contains("hidden"));
+}
 
 export function initMarket(a: MarketActions) {
   actions = a;
@@ -51,17 +66,17 @@ export function initMarket(a: MarketActions) {
 
 export function setMarketListings(list: MarketListingView[]) {
   listings = list;
-  if (!$("marketScr")?.classList.contains("hidden")) renderMarket();
+  if (isMarketVisible()) renderMarket();
 }
 
 export function setMarketOffers(list: MarketOfferView[]) {
   offers = list;
-  if (!$("marketScr")?.classList.contains("hidden")) renderMarket();
+  if (isMarketVisible()) renderMarket();
 }
 
 export function setMarketHistory(h: MarketHistoryState) {
   historyState = h;
-  if (!$("marketScr")?.classList.contains("hidden")) renderMarket();
+  if (isMarketVisible()) renderMarket();
 }
 
 export function setMarketTab(t: "fixed" | "auction" | "offers" | "mine") {
@@ -95,12 +110,12 @@ function renderSparkline(trades: MarketTradeView[]): string {
 function ensureCountdownTicker() {
   if (countdownTimer !== null) return;
   countdownTimer = window.setInterval(() => {
-    const scr = $("marketScr");
-    if (!scr || scr.classList.contains("hidden")) {
+    if (!isMarketVisible()) {
       if (countdownTimer !== null) { clearInterval(countdownTimer); countdownTimer = null; }
       return;
     }
-    scr.querySelectorAll<HTMLElement>("[data-mends]").forEach((el) => {
+    const host = document.getElementById(mountBodyId);
+    host?.querySelectorAll<HTMLElement>("[data-mends]").forEach((el) => {
       const endsAt = Number(el.dataset.mends);
       if (Number.isFinite(endsAt) && endsAt > 0) el.textContent = remFmt(endsAt);
     });
@@ -108,11 +123,11 @@ function ensureCountdownTicker() {
 }
 
 export function renderMarket() {
-  const host = $("marketBody");
+  const host = document.getElementById(mountBodyId);
   if (!host) return;
   ensureCountdownTicker();
 
-  const tabsEl = $("marketTabs");
+  const tabsEl = document.getElementById(mountTabsId);
   if (tabsEl && !tabsEl.querySelector('[data-mtab="offers"]')) {
     const btn = document.createElement("button");
     btn.type = "button";

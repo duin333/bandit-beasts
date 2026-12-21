@@ -1,5 +1,6 @@
 import { isLegacyMapId, type LegacyMapId, type MapDef, type MapId } from "../mapkit";
-import { isVietnamMap, VIETNAM_IDS, VIETNAM_MAPS } from "./vietnam-development";
+import { isVietnamMap, vietnamMapsForMode, VIETNAM_IDS, VIETNAM_MAPS } from "./vietnam-development";
+import type { GameModeId } from "../modes";
 import { buildCustomMap, isCustomMapId, validateCustomSpec, type CustomMapSpec } from "./custom";
 import { HARBOR } from "./harbor";
 import { SKY } from "./sky";
@@ -22,13 +23,15 @@ export const RAW_MAPS: Record<LegacyMapId, MapDef> = {
   harbor_sunset: fenced(HARBOR), sky_bank: fenced(SKY), pirate_isle: fenced(PIRATE), factory: fenced(FACTORY), fairy_town: fenced(FAIRY), suburb: fenced(SUBURB),
   rail_yard: fenced(RAIL), moon_base: fenced(MOON), wild_forest: fenced(FOREST), toy_room: fenced(TOY), foam_range: fenced(FOAM),
 };
-/** A5.1 — Explicit read-only legacy archive for old `.bbr.gz` replay playback (separate from official Vietnam catalog). */
+/** The Classic map catalog also resolves historical replay headers. */
 export const LEGACY_MAPS: Readonly<Record<LegacyMapId, MapDef>> = Object.freeze({ ...RAW_MAPS });
 export const MAP_IDS = Object.keys(RAW_MAPS) as MapId[];
 export const MAPS = RAW_MAPS as Record<MapId, MapDef>;
-// Explicit match and preview lookup, with legacy catalog enumeration until A5.2 cutover.
+// Preserve legacy enumeration for older clients. Matchmaking uses mapsForGameMode.
 for (const id of VIETNAM_IDS) Object.defineProperty(MAPS, id, { value: VIETNAM_MAPS[id] });
 export const HARBOR_MAP = MAPS.harbor_sunset, SKY_MAP = MAPS.sky_bank;
+export const mapsForGameMode = (mode: GameModeId): MapId[] =>
+  mode === "classic" ? [...MAP_IDS] : vietnamMapsForMode(mode);
 
 export type ReplayMapResolution =
   | { ok: true; map: MapDef; source: "vietnam" | "custom" | "legacy_archive" }

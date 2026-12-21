@@ -1,0 +1,86 @@
+{
+  "mapId": "cam_ranh_sub",
+  "anchorName": "Cam Ranh Naval Bay (Khánh Hòa)",
+  "lat0": 11.9082,
+  "lon0": 109.1894,
+  "scale": 0.14,
+  "bbox": [
+    11.9002,
+    109.1814,
+    11.9162,
+    109.1974
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 27,
+    "midgroundRadius": 72,
+    "backgroundRadius": 220
+  },
+  "features": [
+    {
+      "id": "pier_main",
+      "role": "playable_deck",
+      "kind": "polygon",
+      "coords": [
+        [
+          -19.82,
+          -6.19
+        ],
+        [
+          19.82,
+          -6.19
+        ],
+        [
+          19.82,
+          6.19
+        ],
+        [
+          -19.82,
+          6.19
+        ]
+      ]
+    },
+    {
+      "id": "conning_tower",
+      "role": "high_ground",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "bay_peninsula_n",
+      "role": "background_ridge",
+      "kind": "line",
+      "coords": [
+        [
+          -112.85,
+          -97.5
+        ],
+        [
+          0,
+          -123.8
+        ],
+        [
+          112.85,
+          -92.85
+        ]
+      ]
+    },
+    {
+      "id": "lighthouse_pt",
+      "role": "midground_landmark",
+      "kind": "point",
+      "coords": [
+        [
+          -38.12,
+          -34.05
+        ]
+      ]
+    }
+  ]
+}
