@@ -45,6 +45,9 @@ export class CreatorPanel {
           <form data-policy-numbers><div class="cp-providers"><label for="cp-min-alert">${tr("Ngưỡng Alert")} <span class="bb-tip" tabindex="0" data-tip="${tr("Mức USD tối thiểu để hiện Alert")}">${icon("info", 13)}</span><input class="cp-input" type="number" id="cp-min-alert" min="0" max="10000" step="0.1" value="0.5"/></label><label for="cp-drop-hype">${tr("Ngưỡng Hype")} <span class="bb-tip" tabindex="0" data-tip="${tr("Điểm Hype cần đạt để thả rương")}">${icon("info", 13)}</span><input class="cp-input" type="number" id="cp-drop-hype" min="10" max="100" step="1" value="100"/></label></div><button type="submit">${tr("Lưu")}</button></form></fieldset>
         </div></section><p data-stream-error role="alert"></p>`;
     document.body.append(this.trigger, this.dialog);
+    for (const id of ["lineupStudio", "msetStudio"]) {
+      document.getElementById(id)!.onclick = () => this.trigger.click();
+    }
     this.trigger.onclick = () => { if (!this.dialog.open) { this.dialog.showModal(); onOpenChange(true); this.send({ t: "streamGetStatus" }); if (this.authenticated) this.send({ t: "creatorGetDashboard" }); } };
     this.dialog.addEventListener("close", () => onOpenChange(false));
     this.dialog.querySelector<HTMLButtonElement>("[data-creator-close]")!.onclick = () => this.dialog.close();
@@ -99,10 +102,12 @@ export class CreatorPanel {
   get isOpen() { return this.dialog.open; }
   setHost(host: boolean) {
     this.trigger.hidden = !host;
+    document.getElementById("lineupStudio")!.hidden = !host;
+    document.getElementById("msetStudio")!.hidden = !host;
     if (!host) {
       this.connectedPlatforms.clear();
       this.showVote(null);
-      this.trigger.querySelector("span")!.textContent = tr("Studio streamer");
+      this.trigger.querySelector("#creator-open-label")!.textContent = tr("Studio streamer");
       if (this.dialog.open) this.dialog.close();
     }
     this.updateVoteButton();
@@ -155,7 +160,7 @@ export class CreatorPanel {
       }
     } else if (message.t === "streamStatus") {
       if (message.state === "connected") this.connectedPlatforms.add(message.platform); else this.connectedPlatforms.delete(message.platform);
-      this.trigger.querySelector("span")!.textContent = this.connectedPlatforms.size ? tr("LIVE · Studio streamer") : tr("Studio streamer");
+      this.trigger.querySelector("#creator-open-label")!.textContent = this.connectedPlatforms.size ? tr("LIVE · Studio streamer") : tr("Studio streamer");
       const target = this.dialog.querySelector(`[data-stream-state="${message.platform}"]`);
       const labels = { connecting: "Đang kết nối…", connected: "Đã kết nối", disconnected: "Chưa kết nối", error: "Không kết nối được" };
       if (target) target.textContent = tr(message.message ?? labels[message.state]);

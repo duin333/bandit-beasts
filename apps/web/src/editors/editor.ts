@@ -211,7 +211,7 @@ function setMode(m: "translate" | "rotate" | "scale") {
 }
 $("m-translate").onclick = () => setMode("translate"); $("m-rotate").onclick = () => setMode("rotate"); $("m-scale").onclick = () => setMode("scale");
 const tSpace = $("t-space"); tSpace.onclick = () => toggleSpace();
-function toggleSpace() { opt.local = !opt.local; tSpace.querySelector<HTMLElement>("i.ic")!.style.setProperty("--i", `url(/assets/icons/${opt.local ? "ed-local" : "target"}.png)`); tSpace.classList.toggle("on", !opt.local); applyOptions(); }
+function toggleSpace() { opt.local = !opt.local; const spIc = tSpace.querySelector(".bb-ic, i.ic"); if (spIc) spIc.outerHTML = icon(opt.local ? "ed-local" : "target", 20); tSpace.classList.toggle("on", !opt.local); applyOptions(); }
 const bind = (id: string, key: keyof typeof opt, cls = true) => { const el = $(id); el.onclick = () => { (opt[key] as boolean) = !opt[key]; if (cls) el.classList.toggle("on", opt[key] as boolean); applyOptions(); }; };
 bind("t-snap", "snap"); bind("t-mirror", "mirror");
 for (const [id, key] of [["o-ghost", "ghost"], ["o-wire", "wire"], ["o-pivot", "pivot"], ["o-grid", "grid"], ["o-ref", "ref"]] as const) bind(id, key);
@@ -610,7 +610,7 @@ function tickAnim() {
 (async function init() {
   initI18n(false);
   hydrateIcons(document);
-  document.querySelectorAll<HTMLElement>("i[data-i]").forEach((el) => { el.style.setProperty("--i", `url(/assets/icons/${el.dataset.i}.png)`); el.style.width = el.style.height = "20px"; el.style.color = "#6c6f8c"; });
+  document.querySelectorAll<HTMLElement>("i[data-i]").forEach((el) => { el.outerHTML = icon(el.dataset.i!, 20); });
   try { rig = (await fetch(`/assets/animals/rig.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {}))) as RigData; } catch { rig = {}; }
   savedStr = JSON.stringify(cleaned(rig));
   try { tune = (await fetch(`/assets/animals/anim.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {}))) as AnimTuneData; } catch { tune = {}; }

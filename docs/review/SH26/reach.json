@@ -1,0 +1,1302 @@
+{
+  "before": [
+    {
+      "animal": "bear",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3,
+      "allyReach": 0
+    },
+    {
+      "animal": "cat",
+      "idle": {
+        "z": 7.57,
+        "side": 0,
+        "height": 0.61,
+        "burst": 5
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 18.79,
+        "side": 0,
+        "height": 0.61,
+        "burst": 5
+      },
+      "gain": 2.33,
+      "reach": 6,
+      "allyReach": 0
+    },
+    {
+      "animal": "rabbit",
+      "idle": {
+        "z": 2.1,
+        "side": 0,
+        "height": 3,
+        "burst": 1.03
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.69,
+        "side": 0,
+        "height": 3,
+        "burst": 1.03
+      },
+      "gain": -0.77,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "pig",
+      "idle": {
+        "z": 6.49,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.54
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.82,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.54
+      },
+      "gain": 2.91,
+      "reach": 6.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "bull",
+      "idle": {
+        "z": 5.32,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.56
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.68,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.56
+      },
+      "gain": 1.92,
+      "reach": 5.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "fox",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 17.31,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 20.4,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 3.09,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "panda",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 6
+    },
+    {
+      "animal": "tiger",
+      "idle": {
+        "z": 6.26,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.23
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.8,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.23
+      },
+      "gain": 2.89,
+      "reach": 6.25,
+      "allyReach": 0
+    },
+    {
+      "animal": "teddy",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 4
+    },
+    {
+      "animal": "sheep",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 2.5,
+      "allyReach": 0
+    },
+    {
+      "animal": "raccoon",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "zebra",
+      "idle": {
+        "z": 0,
+        "side": 1.44,
+        "height": 0.06,
+        "burst": 0
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.76,
+        "side": 1.72,
+        "height": 0.06,
+        "burst": 0
+      },
+      "gain": 0.3,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "dog",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 17.78,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 17.78,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 4.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "bulldog",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 2.25,
+      "allyReach": 0
+    },
+    {
+      "animal": "lion",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 4,
+      "allyReach": 0
+    },
+    {
+      "animal": "cow",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3,
+      "allyReach": 3.05
+    },
+    {
+      "animal": "monkey",
+      "idle": {
+        "z": 2.97,
+        "side": 0,
+        "height": 1.21,
+        "burst": 1.28
+      },
+      "base": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.27,
+        "side": 0,
+        "height": 1.21,
+        "burst": 1.28
+      },
+      "gain": -0.34,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "moose",
+      "idle": {
+        "z": 3.99,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.56
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.9,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.56
+      },
+      "gain": 0.99,
+      "reach": 4.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "elephant",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 11.35,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 11.35,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 5,
+      "allyReach": 0
+    },
+    {
+      "animal": "koala",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.67,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": -0.38,
+      "reach": 3.5,
+      "allyReach": 0
+    },
+    {
+      "animal": "unicorn",
+      "idle": {
+        "z": 2.65,
+        "side": 0,
+        "height": 1.58,
+        "burst": 1.19
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 17.64,
+        "side": 0,
+        "height": 1.58,
+        "burst": 1.19
+      },
+      "gain": 1.18,
+      "reach": 0,
+      "allyReach": 4
+    },
+    {
+      "animal": "hippo",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 5,
+      "allyReach": 0
+    },
+    {
+      "animal": "horse",
+      "idle": {
+        "z": 5.79,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.89
+      },
+      "base": {
+        "z": 19.04,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 22.15,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.89
+      },
+      "gain": 3.11,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "rhino",
+      "idle": {
+        "z": 4.43,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.89
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.58,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.89
+      },
+      "gain": 1.53,
+      "reach": 5,
+      "allyReach": 0
+    },
+    {
+      "animal": "squirrel",
+      "idle": {
+        "z": -3.12,
+        "side": 0,
+        "height": 0.74,
+        "burst": -1.38
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 10.89,
+        "side": 0,
+        "height": 0.74,
+        "burst": -1.38
+      },
+      "gain": -5.57,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "deer",
+      "idle": {
+        "z": 7.43,
+        "side": 0,
+        "height": 1.39,
+        "burst": 2.38
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 19.45,
+        "side": 0,
+        "height": 1.39,
+        "burst": 2.38
+      },
+      "gain": 2.99,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "donkey",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 2.75,
+      "allyReach": 0
+    }
+  ],
+  "after": [
+    {
+      "animal": "bear",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3.5,
+      "allyReach": 0
+    },
+    {
+      "animal": "cat",
+      "idle": {
+        "z": 7.57,
+        "side": 0,
+        "height": 0.61,
+        "burst": 5
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 18.79,
+        "side": 0,
+        "height": 0.61,
+        "burst": 5
+      },
+      "gain": 2.33,
+      "reach": 6,
+      "allyReach": 0
+    },
+    {
+      "animal": "rabbit",
+      "idle": {
+        "z": 4.63,
+        "side": 0,
+        "height": 3,
+        "burst": 2.12
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.48,
+        "side": 0,
+        "height": 3,
+        "burst": 2.29
+      },
+      "gain": 0.02,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "pig",
+      "idle": {
+        "z": 6.49,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.54
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.82,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.54
+      },
+      "gain": 2.91,
+      "reach": 6.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "bull",
+      "idle": {
+        "z": 6.01,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.13
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 17.25,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.36
+      },
+      "gain": 2.49,
+      "reach": 6.25,
+      "allyReach": 0
+    },
+    {
+      "animal": "fox",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 17.31,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 20.4,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 3.09,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "panda",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 6
+    },
+    {
+      "animal": "tiger",
+      "idle": {
+        "z": 6.26,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.23
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.8,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.23
+      },
+      "gain": 2.89,
+      "reach": 6.25,
+      "allyReach": 0
+    },
+    {
+      "animal": "teddy",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 5
+    },
+    {
+      "animal": "sheep",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3,
+      "allyReach": 0
+    },
+    {
+      "animal": "raccoon",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "zebra",
+      "idle": {
+        "z": 4.26,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.46
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 20.49,
+        "side": 0,
+        "height": 0.06,
+        "burst": 3.46
+      },
+      "gain": 4.03,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "dog",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 17.78,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 17.78,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 5,
+      "allyReach": 0
+    },
+    {
+      "animal": "bulldog",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3,
+      "allyReach": 0
+    },
+    {
+      "animal": "lion",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 14.76,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 4.5,
+      "allyReach": 0
+    },
+    {
+      "animal": "cow",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3.5,
+      "allyReach": 3.65
+    },
+    {
+      "animal": "monkey",
+      "idle": {
+        "z": 5.97,
+        "side": 0,
+        "height": 1.21,
+        "burst": 2.8
+      },
+      "base": {
+        "z": 15.61,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 16.12,
+        "side": 0,
+        "height": 1.21,
+        "burst": 2.8
+      },
+      "gain": 0.51,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "moose",
+      "idle": {
+        "z": 5.3,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.6
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.97,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.81
+      },
+      "gain": 2.06,
+      "reach": 5.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "elephant",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 11.35,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 11.35,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 5,
+      "allyReach": 0
+    },
+    {
+      "animal": "koala",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.67,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": -0.38,
+      "reach": 4.25,
+      "allyReach": 0
+    },
+    {
+      "animal": "unicorn",
+      "idle": {
+        "z": 4.48,
+        "side": 0,
+        "height": 1.58,
+        "burst": 1.98
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 18.23,
+        "side": 0,
+        "height": 1.58,
+        "burst": 2.14
+      },
+      "gain": 1.77,
+      "reach": 0,
+      "allyReach": 4.75
+    },
+    {
+      "animal": "hippo",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 12.2,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 5.75,
+      "allyReach": 0
+    },
+    {
+      "animal": "horse",
+      "idle": {
+        "z": 7,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.91
+      },
+      "base": {
+        "z": 19.04,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 22.79,
+        "side": 0,
+        "height": 0.06,
+        "burst": 5.91
+      },
+      "gain": 3.75,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "rhino",
+      "idle": {
+        "z": 5.53,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.78
+      },
+      "base": {
+        "z": 13.05,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 15.53,
+        "side": 0,
+        "height": 0.06,
+        "burst": 4.99
+      },
+      "gain": 2.48,
+      "reach": 6,
+      "allyReach": 0
+    },
+    {
+      "animal": "squirrel",
+      "idle": {
+        "z": -4.03,
+        "side": 0,
+        "height": 0.74,
+        "burst": -1.8
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 9.61,
+        "side": 0,
+        "height": 0.74,
+        "burst": -1.95
+      },
+      "gain": -6.85,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "deer",
+      "idle": {
+        "z": 7.43,
+        "side": 0,
+        "height": 1.39,
+        "burst": 2.38
+      },
+      "base": {
+        "z": 16.46,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 19.45,
+        "side": 0,
+        "height": 1.39,
+        "burst": 2.38
+      },
+      "gain": 2.99,
+      "reach": 0,
+      "allyReach": 0
+    },
+    {
+      "animal": "donkey",
+      "idle": {
+        "z": 0,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "base": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "run": {
+        "z": 13.91,
+        "side": 0,
+        "height": 0,
+        "burst": 0
+      },
+      "gain": 0,
+      "reach": 3.25,
+      "allyReach": 0
+    }
+  ]
+}

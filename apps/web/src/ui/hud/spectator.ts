@@ -1,7 +1,7 @@
 import { tr } from "../../i18n/i18n";
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
-import { CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, RARITY_META, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent } from "@bb/shared";
+import { activeEscapeGate, CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, RARITY_META, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent, type V3 } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "../../engine/scene";
 import { esc } from "../dom";
@@ -11,11 +11,12 @@ const PACK_ICON: Record<DonatePack, string> = { fireworks: "star", call: "vote",
 type Mode = "follow" | "free" | "director";
 
 /** Điểm "hấp dẫn" của một người chơi cho camera đạo diễn: ôm rương, đang bán/cướp, gần két địch, đông người xung quanh */
-export function interestScore(s: Snapshot, id: string, vaults: [number, number, number][]): number {
+export function interestScore(s: Snapshot, id: string, vaults: V3[], gate?: V3): number {
   const me = s.players.find((p) => p.id === id);
   if (!me || me.dead) return -1;
   let sc = 0;
   if (me.treasure) sc += 6;
+  if (me.treasure && gate) sc += Math.max(0, 12 - Math.hypot(me.p[0] - gate[0], me.p[2] - gate[2])) / 2;
   if (me.stealing > 0) sc += 5 + me.stealing * 3;
   const t = s.treasures.find((x) => x.carrier === id);
   if (t && t.state === "selling") sc += 8 + t.sellProgress * 4;
@@ -263,9 +264,10 @@ export class Spectator {
   }
 
   private directorPick() {
-    const s = this.last!, v = this.vaults();
+    const s = this.last!, v = this.gs.showSellVaults ? this.vaults() : [];
+    const gate = activeEscapeGate(this.gs.mapDef, s.mechanics ?? [])?.pos;
     let best = "", bs = -1e9;
-    for (const p of s.players) { if (p.id.startsWith("decoy")) continue; const sc = interestScore(s, p.id, v) + (p.id === this.gs.followOverride ? 1.5 : 0); if (sc > bs) { bs = sc; best = p.id; } }
+    for (const p of s.players) { if (p.id.startsWith("decoy")) continue; const sc = interestScore(s, p.id, v, gate) + (p.id === this.gs.followOverride ? 1.5 : 0); if (sc > bs) { bs = sc; best = p.id; } }
     if (best) { this.gs.followOverride = best; this.renderFollowName(); }
   }
 
@@ -453,9 +455,21 @@ export class Spectator {
   }
 
   private renderInfo(s: Snapshot) {
-    const carriers = s.players.filter((p) => p.treasure).map((p) => `<span style="color:${TEAM_COLORS[p.team]}">${p.name}</span>`).join(", ");
+    const info = this.root.querySelector<HTMLElement>("[data-info]")!;
+    const mode = s.modeState?.mode;
+    if (mode === "last_stand" || mode === "chaos_lab" || mode === "team_score") {
+      info.textContent = tr(mode === "team_score" ? "Đưa vật ghi điểm vào mục tiêu" : "Sống sót để thắng vòng");
+      return;
+    }
+    const carriers = s.players.filter((p) => p.treasure).map((p) => `<span style="color:${TEAM_COLORS[p.team]}">${esc(p.name)}</span>`).join(", ");
+    if (mode === "heist_rush") {
+      const gate = activeEscapeGate(this.gs.mapDef, s.mechanics ?? []);
+      const objective = gate ? tr("Mang rương tới bến đang mở") + " · " + tr(gate.label) : tr("Chờ bến thoát mở");
+      info.innerHTML = `${esc(objective)} · ${carriers || "—"}`;
+      return;
+    }
     const sell = s.treasures.find((t) => t.state === "selling");
-    this.root.querySelector<HTMLElement>("[data-info]")!.innerHTML =
+    info.innerHTML =
       `<span>${tr("Đang ôm rương")}</span>: ${carriers || "—"}${sell ? ` · <span>${tr("Đang bán")}</span> ${Math.round(sell.sellProgress * 100)}%` : ""}`;
   }
 }

@@ -79,7 +79,10 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 /** Thanh điều khiển replay trên màn hình; trả hàm thoát */
 export function openReplay(gs: GameScene, data: ReplayData, onExit: () => void): () => void {
   const arena = mapForMode(MAPS[data.mapId], data.snaps[0]?.vaults.length === 2 ? "squad" : "duo");
-  if (gs.mapDef.id !== data.mapId || gs.mapDef.vaults.length !== arena.vaults.length) gs.buildMap(arena);
+  const gameMode = data.snaps[0]?.modeState?.mode;
+  if (gs.mapDef.id !== data.mapId || gs.mapDef.vaults.length !== arena.vaults.length || gs.gameMode !== gameMode) {
+    gs.buildMap(arena, gameMode);
+  }
   gs.reset(); gs.setNight(data.night);
   const savedId = gs.myId; gs.myId = ""; // chế độ xem: camera bám người được chọn (Tab đổi)
   const pl = new ReplayPlayer(gs, data.snaps);

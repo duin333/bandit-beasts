@@ -1,0 +1,63 @@
+{
+  "mapId": "hoi_an_lantern",
+  "anchorName": "Phố cổ Hội An & sông Hoài (Quảng Nam)",
+  "lat0": 15.8771,
+  "lon0": 108.3261,
+  "scale": 0.25,
+  "bbox": [
+    15.8691,
+    108.3181,
+    15.8851,
+    108.3341
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 28,
+    "midgroundRadius": 76,
+    "backgroundRadius": 210
+  },
+  "features": [
+    {
+      "id": "chua_cau",
+      "role": "landmark_bridge",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          -2.76
+        ]
+      ]
+    },
+    {
+      "id": "bach_dang_quay",
+      "role": "playable_quay",
+      "kind": "line",
+      "coords": [
+        [
+          -18.74,
+          0
+        ],
+        [
+          18.74,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "hoai_river",
+      "role": "waterway",
+      "kind": "line",
+      "coords": [
+        [
+          -42.83,
+          16.58
+        ],
+        [
+          45.51,
+          16.58
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "custom_practice",
+      "bots": 4,
+      "drawCalls": 53,
+      "triangles": 60264,
+      "p50": 16.60000000000582,
+      "p95": 16.80000000000291,
+      "stations": 12,
+      "loaded": 12
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

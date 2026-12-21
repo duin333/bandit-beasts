@@ -1,0 +1,56 @@
+{
+  "mapId": "ben_thanh_hall",
+  "anchorName": "Chợ Bến Thành (TP.HCM)",
+  "lat0": 10.7725,
+  "lon0": 106.698,
+  "scale": 0.3,
+  "bbox": [
+    10.7645,
+    106.69,
+    10.7805,
+    106.706
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 29,
+    "midgroundRadius": 76,
+    "backgroundRadius": 220
+  },
+  "features": [
+    {
+      "id": "market_hall",
+      "role": "playable_hall",
+      "kind": "polygon",
+      "coords": [
+        [
+          -19.68,
+          -19.9
+        ],
+        [
+          19.68,
+          -19.9
+        ],
+        [
+          19.68,
+          19.9
+        ],
+        [
+          -19.68,
+          19.9
+        ]
+      ]
+    },
+    {
+      "id": "south_clock_tower",
+      "role": "landmark_tower",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          23.21
+        ]
+      ]
+    }
+  ]
+}

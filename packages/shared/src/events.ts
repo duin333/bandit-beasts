@@ -34,7 +34,7 @@ export const DONATE_EVENTS: readonly EventId[] = [
 ] as const;
 
 /** Súng xốp (mục 6.5) */
-export const FOAM = { ammo: 6, cooldown: 0.6, holdSec: 25, speed: 30, gravity: 2.5, rangeSec: 0.7, headStun: 0.5, bodyImpulse: 5, pickupRadius: 1.6, maxGuns: 4 } as const;
+export const FOAM = { ammo: 6, cooldown: 0.6, holdSec: 25, speed: 30, gravity: 2.5, rangeSec: 0.7, headStun: 2.5, bodyStun: 1.8, bodyImpulse: 5, pickupRadius: 1.6, maxGuns: 4 } as const;
 
 export const EVENT_TIMES_SEC = [120, 300, 480];
 export const EVENT_VOTE_SEC = 20;

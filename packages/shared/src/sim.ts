@@ -36,6 +36,7 @@ export function stepHorizontalVel(
   grounded: boolean,
   slippery: boolean,
   dt: number,
+  traction = 1,
 ): [number, number] {
   const dx = tvx - vx;
   const dz = tvz - vz;
@@ -54,6 +55,7 @@ export function stepHorizontalVel(
     maxDelta = accel * dt;
   }
 
+  if (grounded) maxDelta *= traction;
   if (dist <= maxDelta) return [tvx, tvz];
   const s = maxDelta / dist;
   return [vx + dx * s, vz + dz * s];
@@ -68,7 +70,7 @@ export function findLedge(boxes: BoxDef[], x: number, y: number, z: number, scal
   const handY = y + 0.5 * scale;
   let best: (LedgeHold & { d: number }) | null = null;
   for (const b of boxes) {
-    if (b.ghost || b.kind === "bridge") continue;
+    if (b.ghost || b.terrain || b.kind === "bridge") continue;
     const top = b.pos[1] + b.size[1] / 2;
     if (top < handY - LEDGE.handBelow * scale || top > handY + LEDGE.handAbove * scale) continue;
     const cx = Math.max(b.pos[0] - b.size[0] / 2, Math.min(x, b.pos[0] + b.size[0] / 2));
@@ -154,7 +156,7 @@ export function predictStep(
   dt: number,
   inp: { mx: number; mz: number; jump: boolean; run: boolean; grab?: boolean; yaw?: number },
   prevJump: boolean,
-  p: { animal: AnimalId; stats: MoveStats; carry: number; gravity: number; slippery: boolean; boxes: BoxDef[]; /** hộp động (sàn di chuyển/cần gạt): duyệt thẳng, không qua lưới */ extra?: BoxDef[]; scale: number; burden?: Burden; grabbing?: boolean; others?: [number, number, number][]; zones?: ZoneDef[]; ride?: { p0: [number, number, number]; p1: [number, number, number]; size: [number, number, number] }[] },
+  p: { animal: AnimalId; stats: MoveStats; carry: number; gravity: number; slippery: boolean; traction?: number; boxes: BoxDef[]; /** hộp động (sàn di chuyển/cần gạt): duyệt thẳng, không qua lưới */ extra?: BoxDef[]; scale: number; burden?: Burden; grabbing?: boolean; others?: [number, number, number][]; zones?: ZoneDef[]; ride?: { p0: [number, number, number]; p1: [number, number, number]; size: [number, number, number] }[] },
 ) {
   const hh0 = HALF_H * p.scale;
   // ---- Leo bám mép (V4 §3.5): cùng luật với server ----
@@ -175,7 +177,7 @@ export function predictStep(
   const ze = p.zones?.length ? zoneEffect(p.zones, s.x, s.y - hh0, s.z) : null;
   const speed = moveSpeed(p.animal, p.stats, p.carry, inp.run && !!(inp.mx || inp.mz), 1, p.burden ?? false);
   const hasInput = Math.abs(inp.mx) + Math.abs(inp.mz) > 0.01;
-  const [nvx, nvz] = stepHorizontalVel(s.vx, s.vz, inp.mx * speed + (ze ? ze.px : 0), inp.mz * speed + (ze ? ze.pz : 0), hasInput, s.grounded, p.slippery, dt);
+  const [nvx, nvz] = stepHorizontalVel(s.vx, s.vz, inp.mx * speed + (ze ? ze.px : 0), inp.mz * speed + (ze ? ze.pz : 0), hasInput, s.grounded, p.slippery, dt, p.traction);
   s.vx = nvx;
   s.vz = nvz;
   s.coy = s.grounded ? 0 : (s.coy ?? 9) + dt;

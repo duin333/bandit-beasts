@@ -7,13 +7,13 @@ const FLOOR: BoxDef["kind"][] = ["dock", "island", "bridge", "platform", "floor"
 const SOLID: BoxDef["kind"][] = ["crate", "wall", "block"];
 
 /** Độ cao mặt sàn tại (x,z): sàn/bục/thùng đều tính (vật thả đứng được trên thùng). null = vực */
-export function groundY(map: MapDef, x: number, z: number): number | null {
+export function groundY(map: MapDef, x: number, z: number, maxTop = Infinity): number | null {
   let top: number | null = null;
   for (const b of map.boxes) {
     if (b.kind === "wall" || b.ghost) continue;
     if (Math.abs(x - b.pos[0]) <= b.size[0] / 2 && Math.abs(z - b.pos[2]) <= b.size[2] / 2) {
       const t = b.pos[1] + b.size[1] / 2;
-      if (top === null || t > top) top = t;
+      if (t <= maxTop && (top === null || t > top)) top = t;
     }
   }
   return top;

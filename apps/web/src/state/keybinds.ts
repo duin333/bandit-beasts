@@ -96,22 +96,28 @@ export function resetKeybinds() {
 
 export const mouseCode = (button: number) => `Mouse${button}`;
 
-// Ánh xạ đúng các phím có sẵn ảnh PNG Kenney trong /assets/keys/
-const KENNEY_KEY_PNG: Record<string, string> = {
+// Ánh xạ phím chuẩn sang keycap cơ 3D của bộ bb-ui (không dùng ảnh PNG Kenney)
+const BB_KEY_TOKEN: Record<string, string> = {
   KeyW: "keyboard_w",
   KeyA: "keyboard_a",
   KeyS: "keyboard_s",
   KeyD: "keyboard_d",
   KeyE: "keyboard_e",
+  KeyF: "keyboard_f",
+  KeyG: "keyboard_g",
   KeyJ: "keyboard_j",
   KeyK: "keyboard_k",
   KeyC: "keyboard_c",
   KeyM: "keyboard_m",
+  KeyQ: "keyboard_q",
+  KeyV: "keyboard_v",
+  KeyO: "keyboard_o",
   Space: "keyboard_space",
   ShiftLeft: "keyboard_shift",
   ShiftRight: "keyboard_shift",
   ControlLeft: "keyboard_ctrl",
   ControlRight: "keyboard_ctrl",
+  Tab: "keyboard_tab",
   Escape: "keyboard_escape",
   F3: "keyboard_f3",
   F4: "keyboard_f4",
@@ -123,22 +129,22 @@ const KENNEY_KEY_PNG: Record<string, string> = {
 };
 
 const SPECIAL_LABEL: Record<string, string> = {
-  Mouse0: "Chuột trái",
-  Mouse1: "Chuột giữa",
-  Mouse2: "Chuột phải",
-  Mouse3: "Chuột 4",
-  Mouse4: "Chuột 5",
-  Space: "Space",
-  ShiftLeft: "Shift",
-  ShiftRight: "R-Shift",
-  ControlLeft: "Ctrl",
-  ControlRight: "R-Ctrl",
-  AltLeft: "Alt",
-  AltRight: "R-Alt",
-  Tab: "Tab",
-  Enter: "Enter",
-  Backspace: "Bksp",
-  CapsLock: "Caps",
+  Mouse0: "LMB",
+  Mouse1: "MMB",
+  Mouse2: "RMB",
+  Mouse3: "M4",
+  Mouse4: "M5",
+  Space: "SPACE",
+  ShiftLeft: "SHIFT",
+  ShiftRight: "R-SHIFT",
+  ControlLeft: "CTRL",
+  ControlRight: "R-CTRL",
+  AltLeft: "ALT",
+  AltRight: "R-ALT",
+  Tab: "TAB",
+  Enter: "ENTER",
+  Backspace: "BKSP",
+  CapsLock: "CAPS",
   ArrowUp: "↑",
   ArrowDown: "↓",
   ArrowLeft: "←",
@@ -160,14 +166,15 @@ export function keyLabel(code: string): string {
   if (SPECIAL_LABEL[code]) return SPECIAL_LABEL[code];
   if (code.startsWith("Key")) return code.slice(3);
   if (code.startsWith("Digit")) return code.slice(5);
-  if (code.startsWith("Numpad")) return `Num ${code.slice(6)}`;
+  if (code.startsWith("Numpad")) return `NUM ${code.slice(6)}`;
   return code;
 }
 
-/** Dựng UI phím thống nhất cho MỌI phím: ưu tiên ảnh Kenney PNG nếu có, còn lại dựng keycap Kenney CSS (không bao giờ vỡ ảnh). */
+/** Dựng keycap cơ 3D bb-ui thống nhất cho MỌI phím (tự co giãn, không tràn chữ). */
 export function renderKeycap(code: string, size = 26): string {
-  const png = KENNEY_KEY_PNG[code];
-  if (png) return key(png, size);
+  const tok = BB_KEY_TOKEN[code];
+  if (tok) return key(tok, size);
   const lbl = keyLabel(code).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-  return `<kbd class="kc"><b>${lbl}</b></kbd>`;
+  const fontSize = Math.max(10, Math.round(size * 0.44));
+  return `<kbd class="bb-key" data-bb-key="${code}" style="height:${size}px;min-width:${size}px;font-size:${fontSize}px">${lbl}</kbd>`;
 }

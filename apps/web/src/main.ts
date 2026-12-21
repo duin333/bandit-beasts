@@ -1,4 +1,10 @@
+import { stepperHtml, wireStepper } from "./ui/components/Stepper";
 import { FX_SLOTS, type FxSlot } from "@bb/shared";
+import {staticPreview} from './engine/preview-manifest';
+import {RoomVoice} from './services/room-voice';
+import {resultWon,resultSlotName} from './ui/end-result';
+import {FriendsPanel} from './ui/components/FriendsPanel';
+import {getLobby} from './ui/screens/LobbyScreen';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
 import { initRagdoll } from "./engine/ragdoll";
 import { initI18n } from "./i18n/i18n";
@@ -6,6 +12,7 @@ import { MOBILE_EVENT_HINTS } from "./i18n/mobile-copy";
 import { MAPS as MAPS_DBG_X } from "@bb/shared";
 import "./styles/index.css";
 import { CreatorPanel } from "./ui/screens/CreatorPanel";
+import { setCapturingKey } from "./state/keybinds";
 
 // Tách chế độ giao diện Desktop (body.ui-desktop) và Mobile (body.ui-mobile) hoàn toàn độc lập
 function syncDeviceUi() {
@@ -16,12 +23,9 @@ function syncDeviceUi() {
   const hudOn = !document.getElementById("hud")?.classList.contains("hidden");
   if (hudOn) {
     document.getElementById("touch")?.classList.toggle("hidden", !mobile || spectator);
-    document.getElementById("clickToPlay")?.classList.toggle("hidden", mobile || spectator || document.pointerLockElement === document.getElementById("game"));
+    input.syncPointerLockHint();
   }
 }
-syncDeviceUi();
-addEventListener("resize", syncDeviceUi);
-addEventListener("orientationchange", syncDeviceUi);
 // Chặn bôi đen & sao chép ngoài ô nhập liệu (tránh bôi đen nhầm khi kéo xoay thú / chơi game)
 document.addEventListener("selectstart", (e) => {
   const el = e.target as HTMLElement | null;
@@ -50,16 +54,19 @@ import { mountGuide } from "./i18n/guide/guide";
 import { tr } from "./i18n/i18n";
 import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
+import { isLegacyRendererRequested, mountR3fGameCanvas } from "./r3f/GameCanvas";
+import {modeScoreMarkup,renderModeStatus} from './ui/hud/mode-hud';
+import './styles/shop-showcase.css';
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
 import { applyMatchStats, mergeServerProg, renderAlbum, renderChallenges } from "./ui/screens/challenges";
 import { cancelWheelSpin, initInventory, playCsgoUnbox, playWheelSpin, renderInventory, setInvTab, setInventoryData, type InventoryTab } from "./ui/screens/InventoryScreen";
-import { initMarket, renderMarket, setMarketHistory, setMarketListings, setMarketOffers, setMarketTab } from "./ui/screens/MarketScreen";
+import { initMarket, renderMarket, setMarketHistory, setMarketListings, setMarketMount, setMarketOffers, setMarketTab } from "./ui/screens/MarketScreen";
 import { renderFunAwards } from "./ui/screens/FunAwards";
 import { addPing, clearBounty, clearPings, drawBounty, drawPings, initPing, qcText, setBounty } from "./ui/hud/ping";
 import {
-  mapForMode, withMatchSweepers, MODES, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
-  type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C,
+  PRACTICE_MAP, activeEscapeGate, mapForMode, withMatchSweepers, ANIMALS, ANIMAL_PRICES, AUGMENTS, CRATE_BY_ID, ITEM_BY_ID, RARITY_META, SOLANA_KEYS, itemSocket, keyBuyMemo, marketBuyMemo, cosUnlock, cosMemo, type CosKind, EMOTES, EMOTE_EXTRA, emoteFrames, EVENTS, FRAMES, FX, frameCss, type FrameId, type FxId, type EmoteId, type EquippedLootVisual, type LootRarity, MAPS, OBJECTIVE, SKINS, skinMemo, type EquipSkin, type SkinId, TEAM_COLORS, TEAM_NAMES, quadraticCost,
+  type AnimalId, type CardView, type EventId, type FeatureProfile, type MapId, type ModeId, type S2C, type TeamFormat,
 } from "@bb/shared";
 import { GameScene } from "./engine/scene";
 import { animalThumb } from "./engine/thumbs";
@@ -84,20 +91,34 @@ const show = (id: string, on = true) => $(id).classList.toggle("hidden", !on);
 const screens = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "invScr", "marketScr", "settings", "guide", "lobby", "hud", "end", "touch"];
 let endRevealTimer = 0;
 const only = (...ids: string[]) => {
+  if (ids.includes("hud")) document.body.classList.remove("bb-menu-2d-bg");
   window.clearTimeout(endRevealTimer);
   if (ids.includes("hud") !== !$("hud").classList.contains("hidden")) $("toasts").replaceChildren();
   screens.forEach((s) => show(s, ids.includes(s)));
+  if(!ids.includes('lobby'))gs.setLobbyPlayers(null);
+  document.dispatchEvent(new CustomEvent('bb:screens',{detail:ids}));
 };
 
-const gs = new GameScene($("game") as HTMLCanvasElement);
-void gs.loadMenu();
+const useLegacyRenderer = isLegacyRendererRequested();
+const gameCanvasEl = $("game") as HTMLCanvasElement;
+const gs = new GameScene(gameCanvasEl, !useLegacyRenderer);
+if (useLegacyRenderer) {
+  window.__BB_RENDER_INFO = { backend: "legacy", reactRenders: 0, contextSwitches: 0, ready: true };
+} else {
+  mountR3fGameCanvas(gameCanvasEl, gs);
+}
+if (location.search.includes("menuedit")) void gs.loadMenu();
 (window as any).__gs = gs; (window as any).__MAPS = MAPS_DBG_X; (window as any).__getMissingMapModels = getMissingMapModels;
-addEventListener("bb:mset", (e) => { input.enabled = !(e as CustomEvent<boolean>).detail && playing && !spectator && !creatorPanel.isOpen; });
-const input = new Input($("game") as HTMLCanvasElement, gs, (on) => show("clickToPlay", on));
+const input = new Input($("game"), gs, (on) => show("clickToPlay", on));
+function syncMatchInput() {
+  input.enabled = playing && !spectator && !aug && !creatorPanel.isOpen && $("mset").classList.contains("hidden");
+}
+addEventListener("bb:mset", syncMatchInput);
+$("clickToPlay").addEventListener("click", () => void input.requestLook());
 addEventListener("orientationchange", () => input.clearTouch());
 $("skillBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); input.triggerSkill(); });
 const net = new Net();
-const creatorPanel = new CreatorPanel(m => net.send(m), open => { input.enabled = playing && !spectator && !open; }, () => { if (wallet) net.send({ t: "siwsNonce" }); else void walletAction(); });
+const creatorPanel = new CreatorPanel(m => net.send(m), syncMatchInput, () => { if (wallet) net.send({ t: "siwsNonce" }); else void walletAction(); });
 const pred = new Predictor();
 document.addEventListener("visibilitychange", () => { // tab ẩn: dừng âm thanh; quay lại: bỏ bộ đệm cũ để không giật
   setAudioPaused(document.hidden);
@@ -258,6 +279,7 @@ $("btnReplay").addEventListener("click", async () => {
 let playing = false;
 let target = 1000;
 let duration = 600;
+let matchTeamFormat: TeamFormat = "squad";
 let seedCommit = "";
 let myTeam = 0;
 let aug: { cards: CardView[]; endsAt: number; totalMs: number; phase: number; tier: string; pick?: string; tally: Record<string, number> } | null = null;
@@ -417,14 +439,16 @@ function cosBtn(kind: CosKind, id: string, on: boolean, onLabel = "Đang dùng",
 }
 /** Hàng nút của thẻ: Xem thử + hành động chính */
 const cosRow = (kind: CosKind, id: string, on: boolean) => `<div class="brow"><button class="pv sq" data-pv="${kind}:${id}" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button>${cosBtn(kind, id, on)}</div>`;
-const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") =>
-  `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+const cosCard = (kind: CosKind, id: string, on: boolean, prev: string, name: string, rar: string, extra = "") => {
+  const image = kind === "emote" ? staticPreview('shop', kind + '-' + id) : undefined;
+  return `<div class="skin ${on ? "on" : ""} ${cosSel === id ? "prev" : ""} ${isUnlocked(kind, id) ? "" : "lockedc"}" data-${kind}="${id}"><div class="sw cosprev" ${extra}>${image ? `<img class="bb-shop-thumb" src="${image}" alt="" loading="lazy">` : prev}</div><b><i class="rd" style="background:${RAR[rar] ?? "#9fb2c8"}"></i>${name}</b><small>${stText(kind, id)}</small>${cosRow(kind, id, on)}</div>`;
+};
 /** Nội dung các tab mỹ phẩm (khung tên / hiệu ứng / emote) */
 function cosHtml(): string {
   if (shopTab === "frame") return `<div class="skin ${!loadout.frame ? "on" : ""} ${cosSel === "" ? "prev" : ""}" data-frame=""><div class="sw cosprev"></div><b>${tr("Không khung")}</b><small>${tr("Mặc định")}</small><div class="brow"><button class="pv sq" data-pv="frame:" title="${tr("Xem thử")}" aria-label="${tr("Xem thử")}">${icon("eye", 16)}</button><button data-use="frame:" ${!loadout.frame ? "disabled" : ""}>${!loadout.frame ? "Đang dùng" : "Dùng"}</button></div></div>` + Object.values(FRAMES).map((f) => cosCard("frame", f.id, loadout.frame === f.id, `<span style="${frameCss(f.id)};color:#fff;font-weight:800">Bandit</span>`, f.name, f.rarity)).join("");
   if (shopTab === "trail") {
     const selected = loadout.fxSlots[shopFxSlot];
-    const tabs = FX_SLOTS.map(slot => `<button type="button" class="${slot === shopFxSlot ? "on" : ""}" data-fxslot="${slot}">${icon(FX_SLOT_INFO[slot].icon, 15)} <span>${tr(FX_SLOT_INFO[slot].label)}</span></button>`).join("");
+    const tabs = FX_SLOTS.map(slot => `<button type="button" class="${slot === shopFxSlot ? "on" : ""}" data-fxslot="${slot}">${icon(FX_SLOT_INFO[slot].icon, 15)} <span>${tr(FX_SLOT_INFO[slot].label)}</span>${loadout.fxSlots[slot] ? '<i class="fx-active-dot" aria-hidden="true"></i>' : ""}</button>`).join("");
     const cards = Object.values(FX).filter(f => f.slot === shopFxSlot).map(f => {
       const th = f.theme ? SKINS[f.theme] : undefined;
       const c0 = f.colors[0], c1 = f.colors[1] ?? c0, c2 = f.colors[2] ?? c1;
@@ -446,18 +470,20 @@ function cosHtml(): string {
   const sel = cosSel && all.includes(cosSel) ? cosSel : undefined;
   const emoteLabel = (id: string) =>
     id.startsWith("bunny") ? `Thỏ #${id.slice(5)}` : id.startsWith("fox") ? `Cáo #${id.slice(3)}` : id.startsWith("viral") ? `Viral #${id.slice(5)}` : ({ dots: "Suy nghĩ…", drop: "Mồ hôi", sleep: "Buồn ngủ" }[id] ?? id);
-  const info = sel ? `<div class="emsel"><b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
+  const preview=sel?staticPreview('shop','emote-'+sel):undefined;
+  const info = sel ? `<div class="emsel">${preview?`<img class="bb-shop-thumb" src="${preview}" alt="">`:''}<b>${emoteLabel(sel)}</b><small>${stText("emote", sel)}</small><button class="pv" data-pv="emote:${sel}">${icon("eye", 14)} ${tr("Xem thử")}</button>${cosBtn("emote", sel, (loadout.emotes as string[]).includes(sel), "Bỏ khỏi thanh", "Thêm vào thanh")}</div>` : `<div class="emsel"><small>${tr("Chạm một emote để xem thử")}</small></div>`;
   return `<div class="small" style="grid-column:1/-1">${tr("Thanh nhanh:")} ${loadout.emotes.length}/10</div><div class="emgrid">${tiles}</div>${info}`;
 }
 function previewCos(kind: CosKind, id: string) {
   cosSel = id;
   if (kind === "frame") gs.setRoomFrame((id || undefined) as FrameId | undefined);
-  else if (kind === "fx") gs.roomFxSlots = { ...loadout.fxSlots, [shopFxSlot]: (id || undefined) as FxId | undefined };
+  else if (kind === "fx") gs.roomFxSlots = id ? { [shopFxSlot]: id as FxId } : {};
   else gs.previewEmote(id as EmoteId);
   renderShop();
 }
 function bindCos() {
   const grid = $("skins");
+  grid.querySelectorAll<HTMLImageElement>('.bb-shop-thumb').forEach(image=>image.onerror=()=>{image.onerror=null;image.src='/icon.svg';});
   grid.querySelectorAll<HTMLButtonElement>("[data-fxslot]").forEach(b => b.onclick = () => { shopFxSlot = b.dataset.fxslot as FxSlot; cosSel = undefined; gs.roomFxSlots = loadout.fxSlots; renderShop(); });
   grid.querySelectorAll<HTMLElement>("[data-frame],[data-fx],[data-emote]").forEach((c) => c.onclick = () => { const k = c.hasAttribute("data-frame") ? "frame" : c.hasAttribute("data-fx") ? "fx" : "emote"; previewCos(k, c.getAttribute(`data-${k}`) ?? ""); });
   grid.querySelectorAll<HTMLButtonElement>("[data-pv]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const [k, id] = b.dataset.pv!.split(":") as [CosKind, string]; previewCos(k, id); });
@@ -518,9 +544,10 @@ function renderShopBeastInfo() {
     </div>
     <div class="sbi-stats">${rows.map(([l, v]) => `<div class="sbi-s"><span>${l}</span><div class="sbi-bar"><i style="width:${v * 10}%"></i></div><b>${v}</b></div>`).join("")}</div>
     <div class="sbi-sec"><small>${tr("Nội tại")}</small><p>${a.passive}</p></div>
-    <div class="sbi-sec sbi-sk"><small>${tr("Kỹ năng đặc trưng")} · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${tr(sk.name)}:</b> ${tr(sk.desc)}</p></div>`;
+    <div class="sbi-sec sbi-sk"><small>${tr("Kỹ năng đặc trưng")} · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${tr(sk.name)}:</b> ${skillDetails(sk)}</p></div>`;
 }
 function renderShop() {
+  document.getElementById('shopScr')?.classList.toggle('bb-shop-featured',shopTab==='beast');
   renderShopBeastInfo();
   const mine = owned();
   const canBuy = !!profile?.shop.paid;
@@ -529,7 +556,7 @@ function renderShop() {
   const bar = document.querySelector<HTMLElement>(".shop-animal-bar");
   if (bar) bar.style.display = shopTab === "skin" ? "" : "none";
   if (shopTab === "beast") {
-    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).map((id) => {
+    $("skins").innerHTML = (Object.keys(ANIMALS) as AnimalId[]).sort((a,b)=>Number(b===shopAnimal)-Number(a===shopAnimal)).map((id) => {
       const a = ANIMALS[id];
       const un = isAnimalUnlocked(id);
       const on = draft.animal === id;
@@ -538,7 +565,7 @@ function renderShop() {
         ? `<button data-pickbeast="${id}" ${on ? "disabled" : ""}>${on ? "Đang dùng" : "Chọn thú"}</button>`
         : `<button data-buybeast="${id}" class="${prog.coins >= price ? "primary" : ""}">${icon("coin", 14)} ${tr(`${price} Xu`)}</button>`;
       return `<div class="skin ${on ? "on" : ""} ${shopAnimal === id ? "prev" : ""} ${un ? "" : "lockedc"}" data-pbeast="${id}">
-        <div class="sw cosprev beast-sw"><img src="${animalThumb(id, 0)}" alt="${a.name}" draggable="false" /></div>
+        <div class="sw cosprev beast-sw"><img src="${animalThumb(id, 0, !un)}" alt="${a.name}" draggable="false" /></div>
         <b>${a.name}</b>
         <small>${tr(un ? `${a.role} · ${price === 0 ? "Mặc định" : "Đã sở hữu"}` : `${a.role} · Mở khóa ${price} Xu`)}</small>
         <div class="brow">${btn}</div>
@@ -631,7 +658,8 @@ function renderChal() {
 }
 $("chalTabs").querySelectorAll<HTMLElement>("button").forEach((b) => b.addEventListener("click", () => { chalTab = b.dataset.tab as "ch" | "album"; renderChal(); }));
 $("invTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setInvTab(b.dataset.itab as InventoryTab)));
-$("marketTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setMarketTab(b.dataset.mtab as "fixed" | "auction" | "mine")));
+$("marketTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setMarketTab(b.dataset.mtab as "fixed" | "auction" | "offers" | "mine")));
+$("shopMarketTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => setMarketTab(b.dataset.mtab as "fixed" | "auction" | "offers" | "mine")));
 
 initInventory({
   onGoFx: () => { ui.go("shopScr"); $("shopTabs").querySelector<HTMLButtonElement>('[data-tab="trail"]')?.click(); },
@@ -747,12 +775,42 @@ document.addEventListener("bb:questKey", (e) => {
 
 document.addEventListener("bb:screen", (e) => {
   const id = (e as CustomEvent<string>).detail;
+  if (id !== "profileScr") gs.roomCentered = false;
   if (id === "chalScr") renderChal();
   if (id === "invScr") { renderInventory(); net.send({ t: "getInv", fid }); }
-  if (id === "marketScr") { renderMarket(); net.send({ t: "getMarket" }); }
-  if (id === "shopScr") { shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear"); shopPreview = equipped ?? undefined; renderShop(); gs.setRoom(true, shopAnimal, shopPreview); net.send({ t: "getInv", fid }); }
-  else gs.setRoom(false);
+  if (id === "marketScr") { setMarketMount("marketBody", "marketTabs"); renderMarket(); net.send({ t: "getMarket" }); }
+  if (id === "shopScr") {
+    gs.roomSide = "right";
+    shopAnimal = ((localStorage.getItem("bb.animal") as AnimalId | null) ?? "bear");
+    shopPreview = equipped ?? undefined;
+    renderShop();
+    gs.setRoom(true, shopAnimal, shopPreview);
+    net.send({ t: "getInv", fid });
+  } else if (id === "profileScr") {
+    gs.roomSide = "left";
+    gs.roomCentered = false;
+    gs.roomFxSlots = loadout.fxSlots;
+    gs.setRoom(true, draft.animal, equipped ?? undefined);
+  } else {
+    gs.roomSide = "right";
+    gs.roomFxSlots = undefined;
+    gs.setRoom(false);
+  }
 });
+document.addEventListener('bb:profile-tab', () => {
+  if (ui.currentScreen() !== 'profileScr') return;
+  gs.roomSide = "left";
+  gs.roomCentered = false;
+  gs.roomFxSlots = loadout.fxSlots;
+  gs.setRoom(true, draft.animal, equipped ?? undefined);
+});
+document.addEventListener("bb:animal-loaded", (e) => {
+  const loadedId = (e as CustomEvent<string>).detail as AnimalId;
+  const scr = ui.currentScreen();
+  if (scr === "shopScr" && loadedId === shopAnimal) gs.setRoom(true, shopAnimal, shopPreview ?? equipped ?? undefined);
+  else if (scr === "profileScr" && loadedId === draft.animal) gs.setRoom(true, draft.animal, equipped ?? undefined);
+});
+document.addEventListener('bb:open-emotes',()=>{ui.go('shopScr');document.querySelector<HTMLButtonElement>('#shopTabs [data-tab="emote"]')?.click();});
 
 const walletAction = async () => {
   try {
@@ -772,16 +830,19 @@ const walletAction = async () => {
 };
 const walletDisconnect = async () => {
   await disconnectWallet();
+  net.send({t:'siwsLogout'});friendsPanel.clear();
   wallet = null;
   localStorage.removeItem("bb.token");
-  $("walletInfo").textContent = "";
-  $("btnWallet").textContent = tr("Ví Solana");
+  const wi = document.getElementById("walletInfo"); if (wi) wi.textContent = "";
+  const bw = document.getElementById("btnWallet"); if (bw) bw.textContent = tr("Ví Solana");
   renderShop();
   ui.refreshHub();
   toast(tr("Đã ngắt kết nối ví — bạn có thể chọn ví khác"), "info");
 };
 
-$("btnWallet").onclick = walletAction; $("btnWallet2").onclick = walletAction;
+const btnWalletEl = document.getElementById("btnWallet");
+if (btnWalletEl) btnWalletEl.onclick = walletAction;
+$("btnWallet2").onclick = walletAction;
 
 // ---------- Network ----------
 let nonceWaiters: ((n: string) => void)[] = [];
@@ -804,7 +865,13 @@ function getDonateQuote(matchId: string, d: { pack: DonatePack; msg: string; eve
     net.send({ t: "donateQuote", requestId, matchId, pack: d.pack, msg: d.msg.slice(0, DONATE.msgMax), event: d.event });
   });
 }
+const socialChanged=()=>document.dispatchEvent(new Event('bb:social'));
+const roomVoice=new RoomVoice(message=>net.send(message),socialChanged,message=>toast(tr(message),'warn'),()=>net.open&&!spectator&&Boolean(getLobby()?.players.some(player=>player.id===myId)));
+const friendsPanel=new FriendsPanel(message=>net.send(message),()=>wallet,()=>{void walletAction();},socialChanged,message=>toast(message,'info'));
+document.addEventListener('bb:connection',()=>{if(!net.open){roomVoice.stop(false);friendsPanel.clear();}});
 net.on(async (m: S2C) => {
+  if(m.t==='left')roomVoice.stop(false);
+  if(roomVoice.receive(m)||friendsPanel.receive(m))return;
   creatorPanel.onMsg(m);
   switch (m.t) {
     case "resumeToken": saveResume({ code: m.code, token: m.token }); break;
@@ -821,15 +888,16 @@ net.on(async (m: S2C) => {
       profile = m.profile;
       treasury = m.treasury;
       cluster = m.explorerCluster;
-      show("walletBox", m.profile.wallet.connect);
+      const wb = document.getElementById("walletBox");
+      if (wb) wb.classList.toggle("hidden", !m.profile.wallet.connect);
       awaitingMatchResume = !!resumeInfo;
       if (!awaitingMatchResume) clearReconnecting();
       // Tự khôi phục phiên ví đã lưu trên máy (không cần ký lại SIWS mỗi lần F5)
       const saved = getSavedWallet();
       if (saved && m.profile.wallet.siws) {
         wallet = saved.address;
-        $("walletInfo").textContent = `${saved.address.slice(0, 4)}…${saved.address.slice(-4)}`;
-        $("btnWallet").textContent = tr("Nhận SOL devnet");
+        const wi = document.getElementById("walletInfo"); if (wi) wi.textContent = `${saved.address.slice(0, 4)}…${saved.address.slice(-4)}`;
+        const bw = document.getElementById("btnWallet"); if (bw) bw.textContent = tr("Nhận SOL devnet");
         void trySilentConnect();
         net.send({ t: "siwsResume", token: saved.token, fid: fid || undefined });
       }
@@ -848,18 +916,25 @@ net.on(async (m: S2C) => {
       break;
     }
     case "lobby": {
+      awaitingMatchResume = false;
+      clearReconnecting();
       if (ui.currentScreen() === "end") gs.reset();
       playing = false;
+      syncMatchInput();
       if (m.room.customMap) { registerCustomMap(m.room.customMap); cmap.show(m.room.customMap); }
-      gs.setNight(!!m.room.night);
       lobbyIsHost = m.host === myId;
       creatorPanel.setHost(lobbyIsHost);
       spectator = !m.players.some((p) => p.id === myId); // người bị loại ở Đại tiệc (hoặc khán giả) không nằm trong danh sách người chơi
       myTeam = m.players.find((p) => p.id === myId)?.team ?? 0;
       pred.animal = m.players.find((p) => p.id === myId)?.animal ?? pred.animal;
+      const lobbyMe=m.players.find(player=>player.id===myId);
+      if(lobbyMe){equipped=lobbyMe.skin??null;localStorage.setItem('bb.equip',equipped??'');}
       gs.myTeam = myTeam;
       ui.showLobby(m);
-      history.replaceState(null, "", `?room=${m.code}${isAdminMode ? "&admin" : ""}`);
+      gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId);
+      const roomUrl = new URL(location.href);
+      roomUrl.searchParams.set("room", m.code);
+      history.replaceState(null, "", roomUrl);
       break;
     }
     case "rooms": ui.setRooms(m); break;
@@ -909,7 +984,7 @@ net.on(async (m: S2C) => {
     case "qc": { const text = qcText(m.code); addChat({ t: "chat", from: m.from, name: m.name, team: m.team, text }); gs.showChat(m.from, text); break; }
     case "nextMatch": ui.nextMatchSoon(); $("btnReplay").classList.add("hidden"); break;
     case "foam": {
-      gs.setFoam(m.guns, m.proj);
+      gs.setFoam(m.guns, m.proj, m.held);
       const mine = m.held.find((h) => h.id === myId);
       const ch = $("crosshair");
       ch.classList.toggle("hidden", !mine);
@@ -946,26 +1021,46 @@ net.on(async (m: S2C) => {
       document.getElementById("foamHud")?.remove();
       if (m.customMap) registerCustomMap(m.customMap);
       lastCustomId = m.customMap ? m.mapId : "";
+      const practice = m.mapId === PRACTICE_MAP.id;
+      if (practice) MAPS[m.mapId] = PRACTICE_MAP;
+      show("practicePanel", practice && !spectator);
+      practiceInitialized = false;
       const baseArena = mapForMode(MAPS[m.mapId], m.mode);
       const matchArena = m.sweeperSeed !== undefined ? withMatchSweepers(baseArena, m.sweeperSeed) : baseArena;
-      gs.buildMap(matchArena);
+      gs.buildMap(matchArena, m.gameMode);
       gs.setNight(!!m.night);
       pred.reset(); input.clearLocks();
       pred.mapId = m.mapId;
+      awaitingMatchResume = false;
+      clearReconnecting();
+      setCapturingKey(false);
+      if (!$("mset").classList.contains("hidden")) $("msetClose").click();
       playing = true;
+      aug = null;
+      show("vote", false);
       spec.setActive(spectator);
-      if (tut.armed && !spectator) tut.start(); else tut.stop();
-      input.enabled = !spectator && !creatorPanel.isOpen;
+      tut.stop();
+      syncMatchInput();
+      if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
       target = m.target;
       duration = m.durationSec;
+      matchTeamFormat = m.teamFormat ?? m.mode;
       seedCommit = m.seedCommit;
       only("hud", ...(input.isTouch && !spectator ? ["touch"] : []));
-      show("clickToPlay", !input.isTouch && !spectator);
+      input.syncPointerLockHint();
       const base = gs.mapDef.vaults[myTeam] ?? gs.mapDef.vaults[0];
       gs.camYaw = Math.atan2(-base[0], -base[2]); // nhìn từ két về tâm map
-      if (!input.isTouch) toast(spectator ? "Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn!" : "Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
+      if (!input.isTouch && spectator) toast("Bạn đang xem trận. Có thể vote Sự kiện Hỗn loạn!", "good");
+      if (!input.isTouch && !spectator && gs.showSellVaults) toast("Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
       break;
     case "snap": {
+      if (!practiceInitialized && gs.mapDef.id === PRACTICE_MAP.id) {
+        const local = m.players.find(p => p.id === myId);
+        if (local) {
+          initPracticeOptions(local.animal, local.skin);
+          practiceInitialized = true;
+        }
+      }
       if (!spectator) { pred.onSnapshot(m, myId); tut.onSnapshot(m, myId, myTeam); } else spec.onSnapshot(m);
       // Killcam: giữ ~6s snapshot gần nhất; khi mình rơi khỏi map thì phát lại 4s cuối từ góc kẻ tấn công (không cần server)
       kcBuf.push(m); while (kcBuf.length && m.time - kcBuf[0].time > 6) kcBuf.shift();
@@ -981,8 +1076,7 @@ net.on(async (m: S2C) => {
     case "augVote":
       aug = { cards: m.cards, endsAt: performance.now() + m.endsAt * 1000, totalMs: Math.max(1000, m.endsAt * 1000), phase: m.phase, tier: m.tier, tally: { ...(m.tally ?? {}) } };
       if (!spectator) {
-        input.enabled = false;
-        show("clickToPlay", false);
+        syncMatchInput();
         if (document.pointerLockElement) try { document.exitPointerLock(); } catch { /* bỏ qua */ }
       }
       sfx.ui.open();
@@ -1000,16 +1094,7 @@ net.on(async (m: S2C) => {
     case "augResult": {
       aug = null;
       show("vote", false);
-      if (!spectator && playing) {
-        input.enabled = !creatorPanel.isOpen;
-        if (!input.isTouch && document.pointerLockElement !== $("game")) {
-          try {
-            const cv = $("game") as HTMLCanvasElement;
-            const pr = (cv.requestPointerLock as unknown as (o?: { unadjustedMovement?: boolean }) => Promise<void> | void)?.({ unadjustedMovement: true });
-            if (pr && typeof (pr as Promise<void>).catch === "function") (pr as Promise<void>).catch(() => show("clickToPlay", true));
-          } catch { show("clickToPlay", true); }
-        }
-      }
+      syncMatchInput();
       const mine = m.teamPicks[myTeam];
       const all = [mine, m.mapPick].filter((x): x is string => !!x);
       const findA = (id: string | null) => AUGMENTS.find((a) => a.id === id);
@@ -1053,6 +1138,9 @@ net.on(async (m: S2C) => {
     case "end": {
       tut.stop(); sendTelemetry();
       playing = false;
+      aug = null;
+      show("vote", false);
+      if (!$("mset").classList.contains("hidden")) $("msetClose").click();
       clearEventFx();
       input.enabled = false;
       spec.setActive(false);
@@ -1066,7 +1154,8 @@ net.on(async (m: S2C) => {
       $("mapVote").classList.add("hidden");
       $("endBody").scrollTop = 0;
       const isDraw = m.winner < 0;
-      const win = !isDraw && m.winner === myTeam && !spectator;
+      const win = resultWon(m,myId,myTeam,spectator);
+      const isFfa=matchTeamFormat==='ffa'||Boolean(m.winnerId);
       let rewardHtml = "";
       if (!spectator && !m.partyMid) {
         addStat("matches");
@@ -1093,9 +1182,9 @@ net.on(async (m: S2C) => {
       (win ? sfx.win : sfx.lose)();
       $("btnLike").classList.toggle("hidden", !lastCustomId);
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
-      const title = isDraw ? "Hòa trận!" : win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
+      const title = isDraw ? "Hòa trận!" : isFfa?tr('{name} thắng').replace('{name}',gs.latest?.players.find(player=>player.id===m.winnerId)?.name??m.winnerId??resultSlotName(gs.latest,m.winner)):win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
       $("endTitle").innerHTML = medal(isDraw ? 2 : win ? 1 : 3, 84) + `<span>${esc(tr(title))}</span>`;
-      $("endBanks").innerHTML = rewardHtml + m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join("");
+      $("endBanks").innerHTML = rewardHtml + (!gs.showSellVaults ? m.banks.map((score, i) => '<div class="team"><b>' + esc(isFfa?resultSlotName(gs.latest,i):tr(TEAM_NAMES[i % TEAM_NAMES.length])) + '</b><div>' + score + '</div></div>').join("") : m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join(""));
       renderFunAwards(m.awards);
       ($("endVerification") as HTMLDetailsElement).open = false;
       $("endSeed").replaceChildren();
@@ -1117,10 +1206,11 @@ net.on(async (m: S2C) => {
       break;
     }
     case "siwsOk":
+      net.send({t:'friendsGet'});
       bindSavedReferral();
       wallet = m.pubkey;
-      $("walletInfo").textContent = `${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`;
-      $("btnWallet").textContent = tr("Nhận SOL devnet");
+      { const wi = document.getElementById("walletInfo"); if (wi) wi.textContent = `${m.pubkey.slice(0, 4)}…${m.pubkey.slice(-4)}`; }
+      { const bw = document.getElementById("btnWallet"); if (bw) bw.textContent = tr("Nhận SOL devnet"); }
       localStorage.setItem("bb.token", m.token);
       localStorage.setItem("bb.wallet", m.pubkey);
       renderShop();
@@ -1212,11 +1302,12 @@ net.on(async (m: S2C) => {
         resetToTitle();
       }
       if (m.code === "SIWS_EXPIRED" || (m.code === "NEED_WALLET" && wallet)) {
+        friendsPanel.clear();
         wallet = null;
         localStorage.removeItem("bb.token");
         localStorage.removeItem("bb.wallet");
-        $("walletInfo").textContent = tr("Chưa liên kết ví");
-        $("btnWallet").textContent = tr("Kết nối ví");
+        { const wi = document.getElementById("walletInfo"); if (wi) wi.textContent = tr("Chưa liên kết ví"); }
+        { const bw = document.getElementById("btnWallet"); if (bw) bw.textContent = tr("Kết nối ví"); }
         ui.refreshHub();
         renderShop();
         spec.renderDonate();
@@ -1241,19 +1332,25 @@ function drawMinimap(s: NonNullable<typeof gs.latest>) {
   if (now - hudCache.mini < 90) return;
   hudCache.mini = now;
   const def = gs.mapDef, W = cv.width, k = W / (def.half * 2 + 4), c = (v: number) => W / 2 + v * k;
-  if (miniMap !== def.id + def.vaults.length || !miniBg) {
-    miniMap = def.id + def.vaults.length;
+  const miniKey = [def.id, def.vaults.length, gs.showSellVaults].join(':');
+  if (miniMap !== miniKey || !miniBg) {
+    miniMap = miniKey;
     miniBg = document.createElement("canvas"); miniBg.width = miniBg.height = W;
     const g = miniBg.getContext("2d")!;
     g.fillStyle = def.theme.water ?? "#bfe3ff"; g.globalAlpha = 0.55; g.fillRect(0, 0, W, W); g.globalAlpha = 1;
     const col = def.theme.colors as Record<string, string>;
-    for (const b of def.boxes) { if (b.hidden) continue; g.fillStyle = col[b.kind] ?? "#999"; g.globalAlpha = b.kind === "dock" || b.kind === "island" ? 0.8 : 1; g.fillRect(c(b.pos[0] - b.size[0] / 2), c(b.pos[2] - b.size[2] / 2), b.size[0] * k, b.size[2] * k); }
+    for (const b of def.boxes) { if (b.hidden && !b.terrain) continue; g.fillStyle = col[b.kind] ?? "#999"; g.globalAlpha = b.kind === "dock" || b.kind === "island" ? 0.8 : 1; g.fillRect(c(b.pos[0] - b.size[0] / 2), c(b.pos[2] - b.size[2] / 2), b.size[0] * k, b.size[2] * k); }
     g.globalAlpha = 1;
-    def.vaults.forEach((v, t) => { g.fillStyle = TEAM_COLORS[t]; g.fillRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); g.strokeStyle = "#000"; g.strokeRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); });
+    if (gs.showSellVaults) def.vaults.forEach((v, t) => { g.fillStyle = TEAM_COLORS[t]; g.fillRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); g.strokeStyle = "#000"; g.strokeRect(c(v[0]) - 5, c(v[2]) - 5, 10, 10); });
   }
   const g = cv.getContext("2d")!;
   g.clearRect(0, 0, W, W);
   g.drawImage(miniBg, 0, 0);
+  const gate = activeEscapeGate(def, s.mechanics ?? []);
+  if (gate) {
+    g.strokeStyle = "#62f7aa";
+    g.beginPath(); g.arc(c(gate.pos[0]), c(gate.pos[2]), Math.max(4, gate.radius * k), 0, Math.PI * 2); g.stroke();
+  }
   for (const t of s.treasures) {
     g.fillStyle = t.state === "incoming" ? "#ff3344" : "#ffd23f";
     g.beginPath(); g.moveTo(c(t.p[0]), c(t.p[2]) - 6); g.lineTo(c(t.p[0]) + 6, c(t.p[2])); g.lineTo(c(t.p[0]), c(t.p[2]) + 6); g.lineTo(c(t.p[0]) - 6, c(t.p[2])); g.fill();
@@ -1278,8 +1375,9 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
   const tg: Tgt[] = [];
   for (const t of s.treasures) if (t.state !== "thrown") tg.push({ id: t.id, p: t.p, color: t.state === "incoming" ? "#ff5a5f" : t.kind === "cursed" ? "#b05aff" : t.stolenFrom >= 0 ? "#4cd97b" : "#ffd23f" }); // quy ước màu T3: nguy hiểm đỏ cam, phần thưởng vàng, rương nguyền tím
   // C5: đang ôm rương → mũi tên chỉ về két của đội mình
-  const v = meSnap?.treasure ? gs.mapDef.vaults[meSnap.team] : undefined;
-  if (v) tg.push({ id: -1, p: [v[0], 0, v[2]], color: "#6fd3ff" });
+  const gate = activeEscapeGate(gs.mapDef, s.mechanics ?? []);
+  const destination = gs.showSellVaults && meSnap?.treasure ? gs.mapDef.vaults[meSnap.team] : gate?.pos;
+  if (destination && meSnap?.treasure) tg.push({ id: -1, p: destination, color: gate ? "#62f7aa" : "#6fd3ff" });
   for (const t of tg) {
     seen.add(t.id);
     const st = gs.project(t.p[0], t.p[1] + 1, t.p[2]);
@@ -1306,11 +1404,14 @@ function drawArrows(s: NonNullable<typeof gs.latest>) {
 function renderHud() {
   const s = gs.latest;
   if (!s) return;
-  const leftSec = duration > 0 ? Math.max(0, duration - s.time) : s.time;
+  renderModeStatus(s, spectator ? undefined : myId, settings.quality === 'low' || settings.reduceMotion);
+  const mode = s.modeState;
+  const leftSec = mode?.phaseLeft ?? (duration > 0 ? Math.max(0, duration - s.time) : s.time);
   const timerEl = $("timer");
-  timerEl.textContent = duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
+  timerEl.classList.toggle("hidden", mode?.mode === "last_stand");
+  timerEl.textContent = mode || duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
-  const scoresHtml = s.vaults.map((v) =>
+  const scoresHtml = mode ? modeScoreMarkup(s, matchTeamFormat === "ffa") : s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
       <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
       <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
@@ -1322,15 +1423,20 @@ function renderHud() {
     const mineT = s.treasures.find((t) => t.carrier === myId);
     const carryMode = me.dead || me.dazed || me.bombT !== undefined ? "warn" : mineT ? "gold" : "";
     carryEl.dataset.state = carryMode;
-    const carryHtml = me.dead ? `${icon("warn", 16)} Đang hồi sinh…`
+    const carryHtml = me.dead ? `${icon("warn", 16)} ${tr(gs.gameMode === "last_stand" || gs.gameMode === "chaos_lab" ? "Đang xem" : "Đang hồi sinh…")}`
       : me.bombT !== undefined ? `${icon("warn", 16)} <b>${me.bombT.toFixed(1)}s</b> · ${tr("Chạm hoặc đấm để chuyền bom")}`
       : me.dazed ? `${icon("warn", 16)} Choáng!`
+      : gs.gameMode === "heist_rush" ? icon("chest", 16) + " " + tr(mineT
+        ? activeEscapeGate(gs.mapDef, s.mechanics ?? []) ? "Mang rương tới bến đang mở" : "Chờ bến thoát mở"
+        : "Nhặt rương để đưa tới bến")
+      : gs.gameMode === "last_stand" || gs.gameMode === "chaos_lab" ? tr("Sống sót để thắng vòng")
+      : gs.gameMode === "team_score" ? tr("Đưa vật ghi điểm vào mục tiêu")
       : mineT ? (mineT.state === "selling" ? `${icon("coin", 16)} Đang bán… ${Math.round(mineT.sellProgress * 100)}% · giữ trong vòng bán` : mineT.sellProgress > 0 ? `${icon("coin", 16)} Đã bán ${Math.round(mineT.sellProgress * 100)}% · về vòng bán tiếp` : `${icon("chest", 16)} Mang về vòng bán · ${renderKeycap(keybinds.grab, 22)} chuyền`)
       : me.pw ? `${icon(me.pw.kind === "rocket" ? "target" : "power", 16)} <b>${tr(powerNames[me.pw.kind])} · ×${me.pw.ammo}</b>${me.pw.kind === "rocket" ? ` · ${tr("Ngắm xuống để bật lên")}` : ""}`
       : input.isTouch ? `${icon("chest", 16)} ${tr("Giành Kho Báu")}`
       : `${icon("chest", 16)} Giành Kho Báu · giữ ${renderKeycap(keybinds.interact, 22)} ở két địch để cướp`;
     if (carryHtml !== hudCache.carry) { hudCache.carry = carryHtml; carryEl.innerHTML = carryHtml; }
-    show("steal", me.stealing > 0);
+    show("steal", gs.showSellVaults && me.stealing > 0);
     (($("steal").querySelector("i")) as HTMLElement).style.width = `${me.stealing * 100}%`;
   } else {
     carryEl.dataset.state = "";
@@ -1338,7 +1444,7 @@ function renderHud() {
     hudCache.carry = "";
   }
   // thanh bán kho báu cho mọi người thấy → lao vào phá
-  const sell = s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0];
+  const sell = gs.showSellVaults ? s.treasures.filter((t) => t.sellTeam >= 0).sort((a, b) => b.sellProgress - a.sellProgress)[0] : undefined;
   const sellHtml = sell ? `${tr("Đội")} ${tr(TEAM_NAMES[sell.sellTeam])} ${tr(sell.state === "selling" ? "đang bán" : "bán dở")} ${tr("Kho Báu")} · ${Math.round(sell.sellProgress * 100)}%<div class="bar"><i style="width:${sell.sellProgress * 100}%;background:${TEAM_COLORS[sell.sellTeam]}"></i></div>` : "";
   if (sellHtml !== hudCache.sell) { hudCache.sell = sellHtml; $("sellbar").innerHTML = sellHtml; show("sellbar", !!sell); }
   const fxList = [...activeEffects.values()];
@@ -1374,12 +1480,14 @@ function renderHud() {
   if (meSk && playing) {
     skBtn.classList.remove("hidden");
     const sk = ANIMAL_SKILLS[meSk.animal];
+    const skillLabel = meSk.invis ? tr("Đang ẩn thân") : tr(sk.name);
+    if ($("skName").textContent !== skillLabel) $("skName").textContent = skillLabel;
     if (skillAnimal !== meSk.animal) {
       skillAnimal = meSk.animal;
       skBtn.style.setProperty("--sk-c", sk.color);
-      skBtn.title = `${tr(sk.name)}: ${tr(sk.desc)} (${sk.cd}s)`;
+      skBtn.title = `${tr(sk.name)}: ${skillDetails(sk)} (${sk.cd}s)`;
       $("skIcon").innerHTML = skillIcon(sk.kind, 34);
-      $("skName").textContent = tr(sk.name);
+
     }
     $("skKey").textContent = keyLabel(keybinds.skill);
     const rem = Math.max(0, skillReadyAt - s.time);
@@ -1395,6 +1503,17 @@ function renderHud() {
   } else {
     skBtn.classList.add("hidden");
   }
+}
+
+function skillDetails(sk: (typeof ANIMAL_SKILLS)[AnimalId]) {
+  const details = [tr(sk.desc)];
+  if (sk.radius && !sk.inner) {
+    const label = sk.force && sk.dashSpeed ? tr("Vùng va chạm") : tr("Tầm");
+    details.push(label + " " + sk.radius + " m");
+  }
+  if (sk.daze) details.push(tr("Choáng") + " " + sk.daze + "s");
+  if (sk.kind === "heal") details.push(tr("Miễn choáng") + " " + sk.dur + "s");
+  return details.join(" · ");
 }
 
 function renderVote() {
@@ -1420,10 +1539,10 @@ function renderVote() {
         const on = aug!.pick === c.id;
         const cnt = aug!.tally[c.id] ?? 0;
         return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}" aria-pressed="${on}">
-          <span class="vc-top-gem" aria-hidden="true"><img src="/assets/ui/star.png" alt="" draggable="false" /></span>
+          <span class="vc-top-gem" aria-hidden="true">${icon("star", 18, "glint")}</span>
           <span class="vc-crest">${icon(c.icon || "diamond", 46)}</span>
           <b class="vc-title">${esc(tr(c.name))}</b>
-          <img class="vc-div" src="/assets/ui/divider.png" alt="" draggable="false" />
+          <span class="vc-div" aria-hidden="true" style="display:block;height:1px;width:100%;background:rgba(255,255,255,0.22)"></span>
           <span class="desc">${esc(tr(c.desc))}</span>
           <span class="vc-foot">
             <kbd class="vk-num">${i + 1}</kbd>
@@ -1503,26 +1622,30 @@ addEventListener("keydown", (e) => {
 let appPaused = false;
 function frame(now: number) {
   if (appPaused) return;
-  if (settings.fpsCap > 0 && now - last < 1000 / settings.fpsCap - 1.5) { requestAnimationFrame(frame); return; }
+  requestAnimationFrame(frame);
+  if (settings.fpsCap > 0 && now - last < 1000 / settings.fpsCap - 1.5) return;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (playing && input.enabled && net.open && !awaitingMatchResume) {
-    // mỗi bước 1/60s: đọc input, dự đoán, rồi gửi cả lô bước của frame này (server tiêu thụ 1 bước/tick → hai bên mô phỏng cùng chuỗi input)
-    const steps = pred.step(dt, () => { const i = input.read(); const vt = gs.serverTime(); if (vt > 0) i.vt = +vt.toFixed(3); tut.onInput(i); return i; }); // vt: thời điểm server mà client đang nhìn thấy (lag compensation)
-    if (steps.length) net.send({ t: "inputs", l: steps });
-  }
-  // F3: thông số mạng để kiểm tra
-  if (netStatsOn) {
-    netFrames++;
-    if (now - netLast > 1000) {
-      $("netstats").textContent = `FPS ${netFrames} · ${gs.stats()} · ping ~${Math.round(pred.rtt)}ms · tải xuống ${((net.bytesIn - netBytes) * 8 / 1000).toFixed(0)} kbps · dự đoán ${pred.enabled ? (pred.active ? "BẬT" : "chờ") : "TẮT"} (lệch ${pred.lastError.toFixed(2)}m)`;
-      netBytes = net.bytesIn; netLast = now; netFrames = 0;
+  try {
+    if (playing && input.enabled && net.open && !awaitingMatchResume) {
+      // mỗi bước 1/60s: đọc input, dự đoán, rồi gửi cả lô bước của frame này (server tiêu thụ 1 bước/tick → hai bên mô phỏng cùng chuỗi input)
+      const steps = pred.step(dt, () => { const i = input.read(); const vt = gs.serverTime(); if (vt > 0) i.vt = +vt.toFixed(3); tut.onInput(i); return i; }); // vt: thời điểm server mà client đang nhìn thấy (lag compensation)
+      if (steps.length) net.send({ t: "inputs", l: steps });
     }
+    // F3: thông số mạng để kiểm tra
+    if (netStatsOn) {
+      netFrames++;
+      if (now - netLast > 1000) {
+        $("netstats").textContent = `FPS ${netFrames} · ${gs.stats()} · ping ~${Math.round(pred.rtt)}ms · tải xuống ${((net.bytesIn - netBytes) * 8 / 1000).toFixed(0)} kbps · dự đoán ${pred.enabled ? (pred.active ? "BẬT" : "chờ") : "TẮT"} (lệch ${pred.lastError.toFixed(2)}m)`;
+        netBytes = net.bytesIn; netLast = now; netFrames = 0;
+      }
+    }
+    if (playing && !spectator) { telN++; telSum += dt; telMax = Math.max(telMax, dt); }
+    if (now - pingAt > 1000) { pingAt = now; ui.setPing(pred.rtt); }
+    if (useLegacyRenderer) gs.render(dt);
+  } catch (err) {
+    console.error("[frame]", err);
   }
-  if (playing && !spectator) { telN++; telSum += dt; telMax = Math.max(telMax, dt); }
-  if (now - pingAt > 1000) { pingAt = now; ui.setPing(pred.rtt); }
-  gs.render(dt);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -1531,15 +1654,41 @@ requestAnimationFrame(frame);
 let telN = 0, telSum = 0, telMax = 0;
 function sendTelemetry() {
   if (!settings.telemetry || telN < 120) { telN = telSum = telMax = 0; return; }
-  const body = { fps: Math.round(telN / telSum), worstMs: Math.round(telMax * 1000), ping: Math.round(pred.rtt), quality: settings.quality, touch: input.isTouch, w: innerWidth, h: innerHeight, pr: +devicePixelRatio.toFixed(2), mapId: gs.mapDef.id, calls: gs.renderer.info.render.calls };
+  const body = { fps: Math.round(telN / telSum), worstMs: Math.round(telMax * 1000), ping: Math.round(pred.rtt), quality: settings.quality, touch: input.isTouch, w: innerWidth, h: innerHeight, pr: +devicePixelRatio.toFixed(2), mapId: gs.mapDef.id, calls: (gs.renderer as { info?: { render?: { calls?: number } } } | null)?.info?.render?.calls ?? 0 };
   telN = telSum = telMax = 0;
   try { void fetch("/api/telemetry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true }); } catch { /* bỏ qua */ }
 }
+let practiceInitialized = false;
+function initPracticeOptions(animal: AnimalId, skin?: SkinId) {
+  const root = $("practiceOptions");
+  const animals = Object.keys(ANIMALS).map(id => [id, tr(ANIMALS[id as AnimalId].name)] as [AnimalId, string]);
+  const skins: [SkinId | undefined, string][] = [[undefined, tr("Mặc định")]];
+  for (const item of Object.values(SKINS)) skins.push([item.id, tr(item.name)]);
+  root.innerHTML = stepperHtml("practiceAnimal", tr("Thú"), tr(ANIMALS[animal].name))
+    + stepperHtml("practiceSkin", tr("Skin"), skin ? tr(SKINS[skin].name) : skins[0][1]);
+  let pending: number | undefined;
+  function apply(reset = false) {
+    window.clearTimeout(pending);
+    pending = window.setTimeout(() => {
+      if (!playing || gs.mapDef.id !== PRACTICE_MAP.id) return;
+      net.send({ t: "practiceLook", animal, skin, reset });
+      if (reset) gs.camYaw = 0;
+    }, 160);
+  }
+  wireStepper(root, "practiceAnimal", animals, animal, value => { animal = value; apply(); });
+  wireStepper(root, "practiceSkin", skins, skin, value => { skin = value; apply(); });
+  $("practiceReset").onclick = () => apply(true);
+}
+
 function resetToTitle() {
+  show("practicePanel", false);
   saveResume(null);
   awaitingMatchResume = false;
   tut.stop();
   playing = false;
+  aug = null;
+  show("vote", false);
+  if (!$("mset").classList.contains("hidden")) $("msetClose").click();
   creatorPanel.setHost(false);
   clearEventFx();
   spec.setActive(false); gs.setCrowd(0, [0, 0, 0, 0]);
@@ -1547,7 +1696,9 @@ function resetToTitle() {
   input.enabled = false;
   document.exitPointerLock?.();
   gs.reset(); clearChat(); clearPings(); clearBounty(); toggleEmoteBar(false);
-  history.replaceState(null, "", location.pathname + (isAdminMode ? "?admin" : ""));
+  const roomUrl = new URL(location.href);
+  roomUrl.searchParams.delete("room");
+  history.replaceState(null, "", roomUrl);
   ui.afterLeft();
 }
 
@@ -1579,30 +1730,36 @@ ui.initUI({
     // skin NFT đã xác minh gắn kèm khi tạo/vào phòng
     if (m.t === "spectate" || m.t === "quick" || m.t === "create" || m.t === "join" || m.t === "practice") (m as { fid?: string }).fid = fid;
     if (m.t === "quick") (m as { region?: string }).region = regionOfTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    if (m.t === "practice") tut.armed = true;
+
     if (m.t === "create" || m.t === "join" || m.t === "quick" || m.t === "practice") { m.skin = equipSkin(); m.frame = loadout.frame; m.fxSlots = loadout.fxSlots; m.fx = Object.values(loadout.fxSlots)[0]; m.avatar = getUserAvatar(); }
     net.send(m);
   },
   toast,
   only,
   myId: () => myId,
-  applyMap: (id, mode) => { if (gs.mapDef.id !== id || gs.mapDef.vaults.length !== MODES[mode].teamCount) gs.buildMap(mapForMode(MAPS[id], mode)); },
   setSpectator: (v) => { spectator = v; },
   setShowcase: (on) => gs.setShowcase(on),
   leaveRoom: () => { net.send({ t: "leaveRoom" }); resetToTitle(); },
+  connected:()=>net.open,
+  voiceAction:()=>{void roomVoice.start();},friendsAction:()=>{if(net.open)friendsPanel.open();else toast(tr('Mất kết nối'),'warn');},
+  socialState:()=>({voiceActive:roomVoice.active,voicePending:roomVoice.pending,voicePeers:roomVoice.connected,friendsOnline:friendsPanel.online,friendRequests:friendsPanel.requests}),
   walletState: () => ({ address: wallet, enabled: !!profile?.wallet.connect, cluster }),
+  lobbySkins:()=>{const items=(isAdminMode||wallet)?owned():[];return Array.isArray(items)?items.filter(skin=>skin&&typeof skin.asset==='string'&&Object.hasOwn(SKINS,skin.id)):[];},
   walletAction: () => { void walletAction(); },
   walletDisconnect: () => { void walletDisconnect(); },
 });
+syncDeviceUi();
+addEventListener("resize", syncDeviceUi);
+addEventListener("orientationchange", syncDeviceUi);
 gs.setShowcase(true);
 show("hud", false);
-initI18n();
+initI18n(false);
 initMobileRuntime(
   () => {
     const modal = $("modal");
     if (modal && !modal.classList.contains("hidden")) { modal.classList.add("hidden"); return; }
     const mset = $("mset");
-    if (mset && !mset.classList.contains("hidden")) { mset.classList.add("hidden"); return; }
+    if (mset && !mset.classList.contains("hidden")) { $("msetClose").click(); return; }
     if (!$("end").classList.contains("hidden")) { $("btnAgain").click(); return; }
     if (!playing && ui.currentScreen() !== "title") ui.back();
   },

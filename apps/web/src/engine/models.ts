@@ -4,7 +4,8 @@
 // { "bear": { "file": "bear.glb", "scale": 1, "rotY": 0, "anims": { "idle": "Idle", "run": "Run" } } }
 // Model sẽ được tự co về cao ~1.9m, đặt chân chạm đất, mặt hướng +Z (chỉnh rotY nếu ngược).
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createGameGltfLoader } from "./gltf-loader";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { animTune, loadAnimTune, restPositions, tuneClips, tuneSkeleton } from "./animtune";
 import { isMobilePlatform } from "../state/settings";
@@ -17,7 +18,7 @@ export interface ModelEntry { file: string; scale?: number; rotY?: number; anims
 const loaded = new Map<string, { gltf: GLTF; entry: ModelEntry; fit: number; offsetY: number; clips: THREE.AnimationClip[] }>();
 const inFlight = new Map<string, Promise<void>>();
 let manifestCache: Record<string, ModelEntry> | null = null;
-const sharedLoader = new GLTFLoader();
+const sharedLoader = createGameGltfLoader();
 
 async function ensureManifest(): Promise<Record<string, ModelEntry>> {
   if (manifestCache) return manifestCache;
@@ -145,6 +146,36 @@ export function finishRigPose(inst: ModelInstance, lean: number, headPitch: numb
     euler.setFromQuaternion(shoulder.quaternion);
     euler.set(clamp(euler.x, -2.48, 1.35), clamp(euler.y, -1.1, 1.1), clamp(euler.z, -1.25, 1.25));
     shoulder.quaternion.setFromEuler(euler);
+  }
+}
+
+const dazeQuat = new THREE.Quaternion();
+const dazeEuler = new THREE.Euler(0, 0, 0, "YXZ");
+/** Apply procedural active-daze & directional get-up pose onto a glTF rig (C2/C4). */
+export function applyDazeRigPose(
+  inst: ModelInstance,
+  pose: { blend: number; spinePitch: number; spineRoll: number; headPitch: number; headRoll: number; armRPitch: number; armLPitch: number; armOut: number },
+) {
+  const rig = inst.rig;
+  if (!rig || pose.blend <= 0.001) return;
+  const w = clamp(pose.blend, 0, 1);
+  dazeEuler.set(clamp(pose.spinePitch, -1.35, 1.35), 0, clamp(pose.spineRoll, -0.85, 0.85), "YXZ");
+  dazeQuat.setFromEuler(dazeEuler);
+  rig.spine.quaternion.slerp(dazeQuat, w);
+
+  dazeEuler.set(clamp(pose.headPitch, -0.95, 0.95), 0, clamp(pose.headRoll, -0.75, 0.75), "YXZ");
+  dazeQuat.setFromEuler(dazeEuler);
+  rig.head.quaternion.slerp(dazeQuat, w);
+
+  if (rig.shoulders[0]) {
+    dazeEuler.set(clamp(pose.armRPitch, -2.2, 1.2), 0, clamp(-pose.armOut, -1.4, 1.4), "YXZ");
+    dazeQuat.setFromEuler(dazeEuler);
+    rig.shoulders[0].quaternion.slerp(dazeQuat, w);
+  }
+  if (rig.shoulders[1]) {
+    dazeEuler.set(clamp(pose.armLPitch, -2.2, 1.2), 0, clamp(pose.armOut, -1.4, 1.4), "YXZ");
+    dazeQuat.setFromEuler(dazeEuler);
+    rig.shoulders[1].quaternion.slerp(dazeQuat, w);
   }
 }
 

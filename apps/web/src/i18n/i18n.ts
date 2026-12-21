@@ -215,7 +215,7 @@ function trSlow(vi: string, i: number): string {
 }
 
 const textState = new WeakMap<Text, { orig: string; out: string }>();
-const ATTRS = ["placeholder", "title", "alt", "aria-label"];
+const ATTRS = ["placeholder", "title", "alt", "aria-label", "data-tip"];
 const attrState = new WeakMap<Element, Record<string, { orig: string; out: string }>>();
 const SKIP = new Set(["SCRIPT", "STYLE", "CANVAS", "TEXTAREA"]);
 

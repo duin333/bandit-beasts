@@ -1,0 +1,90 @@
+{
+  "mapId": "fansipan_peak",
+  "anchorName": "Đỉnh Fansipan (Lào Cai)",
+  "lat0": 22.3033,
+  "lon0": 103.775,
+  "scale": 0.26,
+  "bbox": [
+    22.2953,
+    103.767,
+    22.3113,
+    103.783
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 29,
+    "midgroundRadius": 82,
+    "backgroundRadius": 260
+  },
+  "features": [
+    {
+      "id": "summit_terrace",
+      "role": "playable_deck",
+      "kind": "polygon",
+      "coords": [
+        [
+          -18.74,
+          -14.37
+        ],
+        [
+          18.74,
+          -14.37
+        ],
+        [
+          18.74,
+          14.37
+        ],
+        [
+          -18.74,
+          14.37
+        ]
+      ]
+    },
+    {
+      "id": "summit_pyramid",
+      "role": "landmark_3143",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          -11.5
+        ]
+      ]
+    },
+    {
+      "id": "cable_line",
+      "role": "sweeper_corridor",
+      "kind": "line",
+      "coords": [
+        [
+          -18.74,
+          -5.75
+        ],
+        [
+          18.74,
+          -5.75
+        ]
+      ]
+    },
+    {
+      "id": "hoang_lien_ridge",
+      "role": "background_ridge",
+      "kind": "line",
+      "coords": [
+        [
+          -200.83,
+          -178.19
+        ],
+        [
+          0,
+          -206.93
+        ],
+        [
+          200.83,
+          -169.57
+        ]
+      ]
+    }
+  ]
+}

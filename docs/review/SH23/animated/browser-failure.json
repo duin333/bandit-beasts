@@ -1,0 +1,1727 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: menu buttons at 568",
+  "results": [
+    {
+      "screen": "menu",
+      "width": 1920,
+      "height": 1080,
+      "buttons": [
+        {
+          "x": 120,
+          "y": 449.046875,
+          "width": 440,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 518.859375,
+          "width": 440,
+          "height": 72,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 608.671875,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 348.90625,
+          "y": 608.671875,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 668.484375,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 348.90625,
+          "y": 668.484375,
+          "width": 211.09375,
+          "height": 42,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 120,
+          "y": 728.296875,
+          "width": 440,
+          "height": 64,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 1020,
+        "width": 1920,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 48,
+      "triangles": 220707,
+      "p50": 16.69999999999709,
+      "p95": 17.100000000002183
+    },
+    {
+      "screen": "menu",
+      "width": 1680,
+      "height": 720,
+      "buttons": [
+        {
+          "x": 105,
+          "y": 256.34375,
+          "width": 440,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 320.21875,
+          "width": 440,
+          "height": 53.265625,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 385.359375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 330.9375,
+          "y": 385.359375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 439.234375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 330.9375,
+          "y": 439.234375,
+          "width": 214.0625,
+          "height": 42,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 105,
+          "y": 493.109375,
+          "width": 440,
+          "height": 46.796875,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 660,
+        "width": 1680,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 52,
+      "triangles": 220907,
+      "p50": 16.700000000000728,
+      "p95": 17.099999999998545
+    },
+    {
+      "screen": "menu",
+      "width": 1024,
+      "height": 768,
+      "buttons": [
+        {
+          "x": 30.71875,
+          "y": 271.046875,
+          "width": 348.15625,
+          "height": 52,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 335.71875,
+          "width": 348.15625,
+          "height": 56.828125,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 405.21875,
+          "width": 167.734375,
+          "height": 42,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 211.125,
+          "y": 405.21875,
+          "width": 167.75,
+          "height": 42,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 459.890625,
+          "width": 167.734375,
+          "height": 42,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 211.125,
+          "y": 459.890625,
+          "width": 167.75,
+          "height": 42,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 30.71875,
+          "y": 514.5625,
+          "width": 348.15625,
+          "height": 49.90625,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 708,
+        "width": 1024,
+        "height": 60
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": false,
+      "drawCalls": 48,
+      "triangles": 220723,
+      "p50": 16.600000000002183,
+      "p95": 16.900000000001455
+    },
+    {
+      "screen": "menu",
+      "width": 844,
+      "height": 390,
+      "buttons": [
+        {
+          "x": 33.75,
+          "y": 63.296875,
+          "width": 286.953125,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 113.296875,
+          "width": 286.953125,
+          "height": 36,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 157.296875,
+          "width": 139.46875,
+          "height": 36,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 181.21875,
+          "y": 157.296875,
+          "width": 139.484375,
+          "height": 36,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 201.296875,
+          "width": 139.46875,
+          "height": 36,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 181.21875,
+          "y": 201.296875,
+          "width": 139.484375,
+          "height": 36,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 33.75,
+          "y": 245.296875,
+          "width": 286.953125,
+          "height": 36,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 340,
+        "width": 844,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 60,
+      "triangles": 221879,
+      "p50": 16.600000000002183,
+      "p95": 16.899999999997817
+    },
+    {
+      "screen": "menu",
+      "width": 667,
+      "height": 375,
+      "buttons": [
+        {
+          "x": 26.671875,
+          "y": 54.640625,
+          "width": 245,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 104.640625,
+          "width": 245,
+          "height": 36,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 148.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 153.171875,
+          "y": 148.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 192.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 153.171875,
+          "y": 192.640625,
+          "width": 118.5,
+          "height": 36,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 26.671875,
+          "y": 236.640625,
+          "width": 245,
+          "height": 36,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 325,
+        "width": 667,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 56,
+      "triangles": 221711,
+      "p50": 16.700000000000728,
+      "p95": 16.80000000000291
+    },
+    {
+      "screen": "menu",
+      "width": 568,
+      "height": 320,
+      "buttons": [
+        {
+          "x": 22.71875,
+          "y": 38.671875,
+          "width": 238.546875,
+          "height": 42,
+          "label": "CHƠI NGAY",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 86.671875,
+          "width": 238.546875,
+          "height": 36,
+          "label": "Phòng chơi",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 128.671875,
+          "width": 116.265625,
+          "height": 36,
+          "label": "Luyện tập",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 144.984375,
+          "y": 128.671875,
+          "width": 116.28125,
+          "height": 36,
+          "label": "Xem trận",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 170.671875,
+          "width": 116.265625,
+          "height": 36,
+          "label": "Thành tựu",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 144.984375,
+          "y": 170.671875,
+          "width": 116.28125,
+          "height": 36,
+          "label": "Kho đồ",
+          "shared": true,
+          "clipped": false,
+          "reachable": true
+        },
+        {
+          "x": 22.71875,
+          "y": 212.671875,
+          "width": 238.546875,
+          "height": 36,
+          "label": "Cài đặt",
+          "shared": true,
+          "clipped": false,
+          "reachable": false
+        }
+      ],
+      "footerOverflow": [
+        0,
+        0
+      ],
+      "footer": {
+        "x": 0,
+        "y": 270,
+        "width": 568,
+        "height": 50
+      },
+      "background": "url(\"http://127.0.0.1:51532/assets/menu/treasure-night-1920x1080.jpg\")",
+      "mobile": true,
+      "drawCalls": 55,
+      "triangles": 221695,
+      "p50": 16.700000000000728,
+      "p95": 16.799999999999272
+    }
+  ],
+  "screen": "Đang tải…\nZ\nO\nO\nZ\nD\nA\nY\nS\nCHƠI NGAY\nPhòng chơi\nLuyện tập\nXem trận\nThành tựu\nKho đồ\nCài đặt\nCài ZoozDays\nCài ứng dụng\nCửa hàng\nChợ Solana\n0\nXu\n— SOL\nFlow browser\nBạn bè 0",
+  "transitions": [
+    {
+      "type": "welcome"
+    }
+  ],
+  "reloadTrace": [
+    {
+      "type": "welcome",
+      "direction": "received"
+    }
+  ],
+  "console": [
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "rendering",
+          "level": "warning",
+          "text": "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+          "timestamp": 1797596673613.335,
+          "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+          "lineNumber": 4208,
+          "stackTrace": {
+            "callFrames": [
+              {
+                "functionName": "init",
+                "scriptId": "13",
+                "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+                "lineNumber": 4208,
+                "columnNumber": 18769
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "warning",
+        "args": [
+          {
+            "type": "string",
+            "value": "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596674466.433,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3843,
+              "columnNumber": 25411
+            },
+            {
+              "functionName": "call",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 19650
+            },
+            {
+              "functionName": "setupOutput",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 19921
+            },
+            {
+              "functionName": "getOutputNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 19795
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 19845
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9708
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 87515
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 87515
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 87454
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9802
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3843,
+              "columnNumber": 517
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 3829
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9708
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 87454
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3856,
+              "columnNumber": 785
+            },
+            {
+              "functionName": "getForRender",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3857,
+              "columnNumber": 8089
+            },
+            {
+              "functionName": "getNodeBuilderState",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 65211
+            },
+            {
+              "functionName": "getMonitor",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3849,
+              "columnNumber": 65286
+            },
+            {
+              "functionName": "needsRefresh",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3857,
+              "columnNumber": 12593
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3860,
+              "columnNumber": 15035
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:51532/assets/three-Baft1uax.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 420,
+              "columnNumber": 34845
+            },
+            {
+              "functionName": "renderFrame",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 420,
+              "columnNumber": 52254
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 420,
+              "columnNumber": 127194
+            },
+            {
+              "functionName": "",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 527,
+              "columnNumber": 52058
+            },
+            {
+              "functionName": "a1",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 420,
+              "columnNumber": 14055
+            },
+            {
+              "functionName": "H3",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:51532/assets/main-Bs6XBAew.js",
+              "lineNumber": 420,
+              "columnNumber": 14522
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "other",
+          "level": "info",
+          "text": "Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.",
+          "timestamp": 1797596682242.451,
+          "url": "http://127.0.0.1:51532/?server=ws%3A%2F%2F127.0.0.1%3A51530%2Fws"
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bear ← bear.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682369.823,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bull ← bull.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682434.613,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] cat ← cat.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682460.073,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bulldog ← bulldog.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682478.839,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] cow ← cow.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682528.053,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] deer ← deer.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682575.158,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] dog ← dog.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682591.563,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] elephant ← elephant.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682696.38,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] donkey ← donkey.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682837.223,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] fox ← fox.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682942.294,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] hippo ← hippo.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596682966.964,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] horse ← horse.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683011.626,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] koala ← koala.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683029.734,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] lion ← lion.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683089.272,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] monkey ← monkey.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683110.959,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] moose ← moose.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683167.321,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] panda ← panda.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683183.573,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] pig ← pig.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683233.507,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] rabbit ← rabbit.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683252.252,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] raccoon ← raccoon.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683297.639,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] rhino ← rhino.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683318.667,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] sheep ← sheep.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683365.409,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] squirrel ← squirrel.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683379.671,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] teddy ← teddy.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683434.282,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] unicorn ← unicorn.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683450.154,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] tiger ← tiger.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683465.425,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] zebra ← zebra.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797596683498.352,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:51532/assets/chaos-visuals-oFvjO2Z3.js",
+              "lineNumber": 300,
+              "columnNumber": 5892
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "server": ""
+}

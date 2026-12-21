@@ -158,7 +158,7 @@ export async function listOwnedSkins(owner: string): Promise<{ skin: SkinId; ass
   const u = getUmi();
   if (!u) return [];
   try {
-    const r = await rpc<{ items: { id: string; content?: { json_uri?: string }; ownership?: { owner?: string }; authorities?: { address: string }[] }[] }>("getAssetsByOwner", [{ ownerAddress: owner, page: 1, limit: 200 }]);
+    const r = await rpc<{ items: { id: string; content?: { json_uri?: string }; ownership?: { owner?: string }; authorities?: { address: string }[] }[] }>("getAssetsByOwner", { ownerAddress: owner, page: 1, limit: 200 });
     const me = u.identity.publicKey.toString(), out: { skin: SkinId; asset: string }[] = [];
     for (const a of r.items ?? []) {
       const m = /\/meta\/skin\/([a-z0-9_]+)\.json$/i.exec(a.content?.json_uri ?? "");

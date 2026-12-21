@@ -1,0 +1,114 @@
+[
+  {
+    "name": "medium",
+    "calls": 66,
+    "triangles": 607876,
+    "frame": 210,
+    "p50": 16.600000000002183,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "medium"
+  },
+  {
+    "name": "high",
+    "calls": 75,
+    "triangles": 678566,
+    "frame": 274,
+    "p50": 16.69999999999709,
+    "p95": 16.799999999999272,
+    "post": {
+      "tier": "high",
+      "bloom": true,
+      "ssr": true,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "high"
+  },
+  {
+    "name": "ultra",
+    "calls": 75,
+    "triangles": 678566,
+    "frame": 386,
+    "p50": 16.69999999999709,
+    "p95": 17,
+    "post": {
+      "tier": "ultra",
+      "bloom": true,
+      "ssr": true,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "ultra"
+  },
+  {
+    "name": "low",
+    "calls": 54,
+    "triangles": 459279,
+    "frame": 469,
+    "p50": 16.60000000000582,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "low",
+      "bloom": false,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "low"
+  },
+  {
+    "name": "medium-again",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 526,
+    "p50": 16.60000000000582,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "medium"
+  },
+  {
+    "name": "shadow",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 647,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "custom"
+  },
+  {
+    "name": "water",
+    "calls": 67,
+    "triangles": 610512,
+    "frame": 756,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgpu",
+    "quality": "custom"
+  }
+]

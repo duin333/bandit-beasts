@@ -1,6 +1,6 @@
 # Plan Big Update V1 — 4 chế độ, 12 map Việt Nam, thú bông và Kenney UI
 
-Cập nhật **30/11/2026 (Asia/Saigon)**. A0–A3 đã có triển khai và bằng chứng kỹ thuật. Bản sửa này mở thêm việc cho A3/A4 và bổ sung hai nhánh C/D.
+Cập nhật **01/12/2026 (Asia/Saigon)**. A0–A3, C1–C5, D1–D7 (gồm tái thiết 6 map Wave 1 bằng Blender 5.3 + Polyfork và hệ thống sóng Gerstner / thuyền tự hành / âm thanh procedural học từ Tidewright) đã hoàn tất và có bằng chứng kiểm thử. Tài liệu khóa chuẩn kỹ thuật áp dụng chung cho A3 và A4.
 
 Nguồn yêu cầu: [capability-map](../spec/capability-map.md), [core-modes](../spec/SPEC-core-modes.md), [arena-mechanics](../spec/SPEC-arena-mechanics.md), [vietnam-maps](../spec/SPEC-vietnam-maps.md), [fluffy-beasts](../spec/SPEC-fluffy-beasts.md), [mode-map-ui](../spec/SPEC-mode-map-ui.md).
 
@@ -157,18 +157,24 @@ Wave 1 đã có 21 GLB với [manifest Polyfork](../docs/reviews/bigupdate/wave1
 
 | Map | Hình dáng cần đọc được từ camera gameplay | Thay đổi đường đi hoặc mặt sàn cần thử |
 |---|---|---|
-| Cam Ranh | Vịnh có sườn núi, thân tàu thuôn, tháp chỉ huy và bến neo cách điệu [R22] | Bo mũi và đuôi, thêm lối dọc hông, giữ hai dốc thoát nước dẫn lên tháp |
-| Hạ Long | Karst đá vôi mọc thẳng từ nước, các lớp đảo và eo nước [R13] | Bãi đá ba cao độ, lối cầu gãy và mép đá vòng sang đảo khác |
-| Cầu Vàng | Vòng cung vàng trên sườn núi, hai tay đá có ngón và lòng bàn tay đọc rõ [R14] | Mặt cầu cong liên tục, hai đầu mở vai né gió. Tự dựng tay trong Blender theo hình khối công trình |
-| Fansipan | Sống núi, nhà ga và đường cabin dễ thấy trong cùng khung [R18] | Sân ga, bậc đá thấp và đường hiên chắn gió; vùng băng và cabin tránh spawn |
-| Cái Răng | Ghe bán hàng thành cụm, mũi ghe, sào treo hàng và luồng sông [R17] | Lối bến qua hai cụm ghe, sàn ghe và bến lệch nhẹ độ cao. Test gap khi drift cực đại có thể gặp trong trận |
-| Hội An | Dãy nhà gỗ mái ngói mở ra phố hẹp, ngõ ngang nối bờ sông, đèn lồng [R15] | Tách phố chính và ngõ xuống bến, có cầu thang và đường khô dự phòng tới cả hai bến |
-| Bến Thành | Khối cổng tháp đồng hồ và nhịp mái/sạp của nhà lồng [R16] | Mở ba trục sạp, bậc ở ngoại vi, mục tiêu thấy từ hành lang trung tâm |
-| Ga Hà Nội | Biển tên ga, nhịp mái sân ga, đường ray và sân đón [R20] | Đường giữa sân ga và lối sang ray có bậc thoải, tầm nhìn tàu sớm |
-| Mỹ Đình | Nhịp khán đài và ngữ cảnh sân thể thao Mỹ Đình [R23] | Mặt sân bóng sạch, mở vành chạy ở ngoại vi, xuống cao độ sân bằng dốc |
-| Huế | Trục cổng–sân–điện, mái cung đình và bậc đá [R19] | Bậc rộng giữa sân, hai lối đi ngang đến mục tiêu và gate |
-| Bến Tre | Dừa và quy trình nấu, cắt, gói kẹo thể hiện qua bố cục xưởng [R21] | Ramp giữa hai cao độ và lối quanh băng chuyền, test đường mang candy cả hai chiều |
-| Landmark 81 | Khối giật cấp, sảnh kính và skyline Sài Gòn [R24] | Mở lối vòng cạnh kính vỡ, giữ đường tiếp cận elevator và gate sau khi mất panel |
+| Cam Ranh | Vịnh có sườn núi, thân tàu ngầm Kilo liền khối, tháp chỉ huy, hải đăng & cần cẩu cảng [R22] | Bo mũi và đuôi phẳng đỉnh (`y=-0.05`), giữ hai dốc thoát nước dẫn lên tháp (`safeY=2.4`, `peakY=1.32`); tàu tuần tra tự hành né thân tàu |
+| Hạ Long | Karst đá vôi nhiều lớp, thuyền buồm đỏ & tàu cá Polyfork trên sóng Gerstner [R13] | Bãi đá ba cao độ, lối cầu gãy và mép đá vòng sang đảo khác; thuyền bối cảnh tự hành né đảo/karst và định kỳ lướt ngang đảo |
+| Cầu Vàng | Dải cầu vàng uốn lượn 88m đồng bộ sàn gỗ, 2 bàn tay đá ôm vừa khít (lòng bàn tay, 4 ngón ngoài vực, ngón cái bên cẳng tay hướng núi), 5 trụ thép xanh & rừng núi Bà Nà nhiều lớp [R14] | Mặt cầu cong liên tục (`z=5.2-x²/105`), hai đầu mở vai né gió, 2 tay đặt cách nhau 33m tiếp tuyến đường cong |
+| Fansipan | Đỉnh núi ngoài trời (không lồng kính), sân đá granite có lan can, tầng nhà ga kính bên dưới, chóp inox 3.143m, cờ Tổ quốc ngôi sao 5 cánh chuẩn, chùa & tháp chuông Polyfork, trụ cáp treo Polyfork (`lift-pylon-4e4385`) + biển mây trắng [R18] | Sân quan sát ngoài trời + bậc đá lên đài ngắm; dây cáp đôi đi xuyên ròng rọc ở `y=5.20m` khớp khít móc cabin |
+| Cái Răng | Ghe bầu cây bẹo, ghe gỗ & nhà sàn/nhà gỗ Polyfork (`minka-farmhouse`) trên bờ sông uốn lượn [R17] | Lối bến qua cụm sà lan nổi; thuyền bối cảnh tự hành trong hành lang sông, né sà lan/bờ và định kỳ ghé sát chợ |
+| Hội An | Phố cổ tường vàng đèn lồng bao quanh 4 mặt, Chùa Cầu, hoa đăng và thuyền sông Thu Bồn [R15] | Tách phố chính và ngõ xuống bến, hai bến thoát hợp lệ khi lũ (`tide_submerge`), thuyền gỗ tự hành dọc kênh |
+| Bến Thành | Khối cổng tháp đồng hồ và nhịp mái/sạp của nhà lồng [R16] | Mở ba trục sạp, bậc ở ngoại vi, mục tiêu thấy từ hành lang trung tâm; áp chuẩn grounding `bbox.min.y` & âm thanh chợ/đô thị procedural |
+| Ga Hà Nội | Biển tên ga, nhịp mái sân ga, đường ray và sân đón [R20] | Đường giữa sân ga và lối sang ray có bậc thoải, tầm nhìn tàu sớm; dùng Polyfork cho kiến trúc/đạo cụ + Blender cho mặt tiền ga |
+| Mỹ Đình | Nhịp khán đài và ngữ cảnh sân thể thao Mỹ Đình [R23] | Mặt sân bóng sạch, mở vành chạy ở ngoại vi, xuống cao độ sân bằng dốc; chân trời đô thị thấp không bít bầu trời |
+| Huế | Trục cổng–sân–điện, mái cung đình và bậc đá [R19] | Bậc rộng giữa sân, hai lối đi ngang đến mục tiêu và gate; kết hợp kiến trúc Á Đông Polyfork + Ngọ Môn Blender |
+| Bến Tre | Dừa và quy trình nấu, cắt, gói kẹo thể hiện qua bố cục xưởng [R21] | Ramp giữa hai cao độ và lối quanh băng chuyền, test đường mang candy cả hai chiều; nối âm thanh nền sông nước miền Tây |
+| Landmark 81 | Khối giật cấp, sảnh kính và skyline Sài Gòn [R24] | Mở lối vòng cạnh kính vỡ, giữ đường tiếp cận elevator và gate sau khi mất panel; hậu cảnh sông Sài Gòn có thuyền tự hành & mây/gió tầng cao |
+
+**Chuẩn kỹ thuật khóa cho A3 & A4 (Blender + Polyfork + Môi trường):**
+1. **Quy tắc căn cao độ `bbox.min.y`:** `scene.ts` luôn đặt đáy `bbox.min.y` của prop tại `p[1]`. Mọi GLB Blender có phần chân/cọc/thung lũng đi xuống âm (`min_y < 0`) bắt buộc in `min_y` khi export và đặt `p[1] = targetY + min_y * scale` để tuyệt đối không lơ lửng hay cắt sàn.
+2. **Ưu tiên Polyfork cho kiến trúc/phương tiện/cây cối, Blender `bmesh` cho landmark đặc thù:** Dùng Polyfork MCP (`polyfork-bounds.ts`, hiện 199 assets) cho trụ cáp treo, chùa, tháp chuông, nhà gỗ, thuyền cá, dừa, hải đăng; dùng `scripts/build-wave1-terrain.py` (smooth-shaded `bmesh`) cho landmark không có sẵn (đôi tay Cầu Vàng, tàu ngầm Kilo, chóp 3.143m & cờ sao 5 cánh, biển mây/dãy núi).
+3. **Chân trời tự nhiên & gộp lưới:** Đường chân trời hậu cảnh luôn giữ thấp hơn đỉnh khung hình để lộ bầu trời; mọi đạo cụ tĩnh gộp qua `mergeStatic`, riêng từng phương tiện di động (`boats.ts`) gộp lưới nội bộ trước khi gắn vào pivot động để kiểm soát draw calls.
+4. **Áp dụng đồng bộ cho Wave 2 (A4.0–A4.6):** Trước khi mở art Wave 2, mỗi map A4 phải khai báo bảng vật cản (nếu có nước/phương tiện động), cấu hình khí hậu (`environmentWeather`), và ánh xạ âm thanh/nhạc nền phù hợp trong `soundscape.ts`.
 
 Mỗi map có bảng ảnh tham khảo đã đọc, tác giả/URL và dấu hiệu nhận diện dự định dùng. Bến Thành, Ga Hà Nội và Mỹ Đình cần thêm ảnh cận chính diện/góc chéo từ cơ quan quản lý hoặc tác giả công trình trước art cuối vì nguồn hiện có chủ yếu xác nhận bối cảnh. B nhận ảnh từ góc chơi cố định và overview của cả hai wave. Nghiệm thu theo vòng review chọn đúng địa danh trong 12 lựa chọn khi ẩn tên, thấy ít nhất hai dấu hiệu từ góc chơi và đọc được hazard ở Low lẫn High. Ngưỡng review đề xuất là ít nhất 2/3 người chọn đúng trên từng map.
 
@@ -221,18 +227,33 @@ Manifest gồm 4 mode card, 12 map 16:9, tất cả beast portrait, shop hero v�
 
 Lineup và Locker dùng thú thật: tối đa tám slot side-by-side, nhãn tên/YOU/ready, chọn beast/skin đồng bộ server; countdown 10s theo deadline server. A/D, W/S, Space và thao tác touch tương đương; focus vào chat/input không kích hoạt hotkey. Locker thú dead-center, kéo xoay 360°, không idle bounce. Rời stage phải ngừng render/listener và giải phóng phần tài nguyên riêng.
 
-### B4 — Menu shell và UI đủ phạm vi spec
+### B4 — Menu shell, kiến trúc layout clean và luồng vào trận 5 bước
+
+**Nguyên tắc thiết kế UI (chỉ học kiến trúc layout gọn/trực quan, KHÔNG copy visual style vàng):**
+- Giữ nguyên bộ **GUI + HUD + Icons riêng của Bandit Beasts**; tuyệt đối không dồn nhiều thanh/nút trùng lặp như màn Home cũ.
+- Mỗi màn hình/modal chỉ **focus đúng 1 mục đích chính**, khoảng thở rộng, trực quan bằng thẻ hình ảnh.
+- **Dọn gọn Home & gom cụm điều hướng:**
+  - Xóa toàn bộ pill/nút bị lặp (không lặp avatar/xu ở góc trên trái khi đã có trên bottom bar; không để nút `Đổi thú`, `Nhận SOL devnet`, mã ví nổi lơ lửng ngay trên bottom bar; không dồn 7 nút dài ở góc trên phải).
+  - **Ngôn ngữ (`vi/en/zh/ja/ko`)** và **Hướng dẫn (`Guide`)** gộp hẳn vào trong **Cài đặt (`Settings`)**.
+  - **Gộp các hub liên quan:** **Cửa hàng + Chợ Solana** gom chung thành 1 hub (các tab con bên trong; riêng **tab Hiệu ứng & tab Khung** giữ cách hiển thị hiệu ứng/khung trực quan như bản cũ, không dùng ảnh chú gấu tĩnh giống nhau); **Hồ sơ (`Profile`) + Thử thách/Thành tựu (`Achievements/Challenges`) + Album** gom thành 1 modal 3 tab mở từ avatar trên bottom bar; **Kho đồ / Đổi thú (`Locker`)** là sân khấu 3D trung tâm riêng gọn gàng.
+- **Luồng vào trận 5 bước tuần tự (mỗi step chỉ làm đúng 1 việc):**
+  1. **Step 1 — Chọn chế độ (`Select Mode`):** Modal trung tâm gọn, chỉ hiện 4 card chế độ (`Last Stand`, `Team Score`, `Heist Rush`, `Chaos Lab`).
+  2. **Step 2 — Tạo phòng / Cài đặt phòng (`Room Setup & Lobby`):** Tập trung toàn bộ setting phòng tại đây (format đội, công khai/riêng tư, mật khẩu, mời/slot, cài đặt luật phòng).
+  3. **Step 3 — Chọn thú (`Beast Lineup` — đếm ngược 90s):** Toàn màn hình sân khấu 3D chọn thú & skin; hết **90s** hoặc khi tất cả người chơi chọn/Ready xong thì tự chuyển bước ngay.
+  4. **Step 4 — Vote bản đồ (`Map Vote` — đếm ngược 40s):** Màn hình riêng hiện grid thẻ ảnh các map hợp lệ của chế độ đã chọn để người chơi **vote bản đồ** trong **40s** (bản đồ là **vote**, không phải checkbox pick đơn thuần).
+  5. **Step 5 — Vào chơi (`In-Match`):** Vào thẳng trận với map thắng vote.
 
 | Slice | Hành vi nghiệm thu |
 |---|---|
-| Persistent bottom bar | Có trên Home, wizard, profile, locker, shop; Shop/dot/Coins/SOL/Keys bên trái, avatar/name/XP/audio/mic/friends bên phải; số dư thật, không nhân bản WebSocket/listener |
-| Play Wizard | Play mở thẳng bốn mode card → sáu map 3×2; format chỉ hiện lựa chọn hợp lệ; All/None, Cancel/Back, Find Lobby/Create; None vô hiệu hai CTA kèm lý do dịch đủ |
-| Lobby | Mode/format/pool rõ; host đổi mode thì server validate lại pool/readiness; client cũ/reconnect theo contract A |
-| Profile | Ba tab Profile/Achievements/Album; banner/masked ID/status, emote shortcut, XP/reward/pinned 3 achievements; filter/sort + progress; album/empty state thật |
-| Locker | Thú giữa sân khấu, info phải, Change Skin/Favorite/Pin, carousel avatar tròn; nối Inventory/loadout hiện có, giữ ba slot VFX |
-| Shop showcase | Năm tab Featured/Skins/Effects/Emotes/Frames, hero+grid bên trái, 3D preview bên phải; không đổi quy tắc mua/sở hữu/market |
+| Persistent bottom bar & Clean Home | Duy nhất 1 bottom bar trên Home/modal/locker/shop (`Cửa hàng`, `Xu`, `SOL`, `Chìa khóa` bên trái; `Avatar/Tên/XP`, âm thanh, mic, bạn bè bên phải); Home sạch, không lặp nút, Ngôn ngữ & Hướng dẫn nằm trong Cài đặt |
+| Step 1 → Step 2 (Mode & Room Setup) | Play mở modal chọn 4 mode card gọn → tạo/tìm phòng có toàn bộ setting phòng tập trung tại 1 chỗ; không nhồi checkbox pick map vào bước này |
+| Step 3 (Lineup 90s) | Sân khấu 3D chọn thú/skin cho tối đa 8 người, đếm ngược **90s** theo server, tất cả chọn xong tự chuyển sang Vote map |
+| Step 4 (Map Vote 40s) | Grid thẻ ảnh map trực quan thuộc chế độ đã chọn, mọi người chơi **vote bản đồ** trong **40s** (đủ lượt hoặc hết giờ → vào trận) |
+| Profile / Achievements / Album | Modal 3 tab gom Hồ sơ + Thử thách/Thành tựu + Album, mở trực tiếp từ avatar trên bottom bar |
+| Locker (Kho đồ & Đổi thú) | Thú đứng chính giữa sân khấu 3D, info & nút đổi skin/Favorite/Pin bên phải, carousel avatar tròn phía dưới, giữ đủ 3 slot VFX |
+| Shop + Market Hub | Gộp Cửa hàng & Chợ Solana vào 1 hub gọn (Featured / Skins / Effects / Emotes / Frames / Market), hero+grid bên trái, preview 3D bên phải; **tab Hiệu ứng & tab Khung hiển thị trực quan như bản cũ** |
 | HUD/telegraph | LS sao/alive/fog; TS score/target/overtime; HR R1/3 + loot/gate timer; CL standings/eliminated/mutators; chỉ đọc snapshot; OBS/Minimap không chồng nút |
-| Five-language + input | `vi/en/zh/ja/ko`; tooltip/focus/keyboard/touch, text dài không tràn ở 1280×720 và 844×390 landscape; không select/scrollbar trong picker |
+| Five-language + input | `vi/en/zh/ja/ko` chỉnh trong Cài đặt; tooltip/focus/keyboard/touch, text dài không tràn ở 1280×720 và 844×390 landscape |
 
 Mỗi slice nối fixture trước rồi snapshot/API thật sau. `MapDef`, i18n key và image manifest là nguồn ID dùng chung, không duy trì danh sách 12 map khác trong UI.
 
@@ -289,6 +310,25 @@ Chạy test tập trung sau slice và typecheck theo spec; full suite/build tạ
 **D1–D6.** Chốt baseline WebGL2 theo phần cứng, pass hiện có và ảnh hash/seed cố định. Build lần lượt môi trường + bầu trời, nước, mây/thời tiết, rồi thay hậu kỳ và nâng preset. Dùng depth/color của opaque cho nước ở mức hỗ trợ. Lập thứ tự composite trong cảnh có vật thể trong suốt để tránh mây hoặc fog phủ sai độ sâu. Giữ tương thích hook skin/fur, highlight mechanic và accessibility. Thời tiết hình ảnh có thể phát lại theo seed/clock. Mực nước, ice, gió tác động gameplay, cầu gãy và gate dùng dữ liệu server. Không gắn displacement shader vào collider hay tự đổi gameplay khi đổi preset.
 
 **Tiêu chí nghiệm thu D.** Dựng cảnh Cam Ranh nước và lũ, Hạ Long hoặc Fansipan có mây, Hội An ban đêm và một cảnh mưa/tuyết. So sánh bốn preset với cùng camera, seed, pose và timeline. Chạy tám thú, fur, nước và VFX thật. Theo dõi draw calls, GPU/CPU frame time p50/p95, bộ nhớ render target, shader compile hitch và resize/context loss. Chốt thiết bị và ngân sách sau D1. Mốc thử là Low/Medium p95 ≤33,3 ms trên thiết bị phổ thông được chọn và High p95 ≤16,7 ms trên desktop tham chiếu. Ultra High chỉ chốt khi công bố cấu hình, độ phân giải và số đo. Khi thiếu tính năng GPU, hạ pass có fallback và giữ cue hazard. Test chuyển preset trong trận, reconnect, replay, thermal mode, tắt motion blur/flash và khả năng đọc UI. B chốt D sau khi có terrain mới và phép đo tích hợp C/D.
+
+### D7 — Tích hợp kỹ thuật Tidewright: Sóng Gerstner, Thuyền tự hành, Thời tiết động & Âm thanh Procedural
+
+Học hỏi từ mã nguồn tham khảo cục bộ `tidewright/` (đã đưa vào `.gitignore`, không commit vào repo) và triển khai tối ưu cho ngân sách FPS của Bandit Beasts (Three.js WebGL2):
+
+- **Sóng Gerstner đồng nhất CPU/GPU (`apps/web/src/engine/waves.ts` + `water.ts`):**
+  - Tổng 4 thành phần sóng Gerstner dùng chung công thức toán học cho cả vertex shader và CPU (`sampleWave`, `sampleSeaHeight` đảo dịch ngang 2 vòng lặp), chia biên độ theo đặc trưng từng map (`cam_ranh_sub`, `ha_long_bay`, `cai_rang_market`, `hoi_an_lantern`).
+  - Tính **Jacobian** giải tích để sinh bọt sóng trắng trên đỉnh sóng dốc, kết hợp **SSS ngọc lục bảo ngược sáng**, **dải lấp lánh trăng/nắng kéo dài**, phản chiếu tia chớp và **vệt nước chữ V (Kelvin wake góc ~19.5°)** + bóng tiếp xúc thân tàu cho tối đa 8 thuyền đang di chuyển ngay trong fragment shader (`0` draw call phát sinh).
+- **Thuyền bối cảnh tự hành né vật cản (`apps/web/src/engine/boats.ts` + `scene.ts`):**
+  - Tự động trích xuất vùng cấm từ `map.boxes`, `map.movers` và các prop lớn (karst, bờ sông, mũi đất, Chùa Cầu) cộng tách khoảng cách giữa các thuyền.
+  - Bắn **3 tia dò phía trước (`0°, ±28°`)** để né đảo/đá/thuyền khác, kết hợp **vật lý đi buồm theo góc gió** (chậm khi ngược gió, nhanh nhất ở *broad reach*) và **nhấp nhô lò xo giảm chấn (heave/pitch/roll)** đồng bộ với `sampleSeaHeight`.
+  - Chu kỳ **`roam` ↔ `flyby`**: thuyền đi theo lộ trình ngẫu nhiên trong hành lang nước an toàn và định kỳ bắt buộc chọn điểm **lướt ngang ven đảo** trong khung hình camera để không trôi mất hút. Các sà lan chơi được (`movers`) vẫn giữ server-authoritative trên Rapier.
+- **Bầu trời bão, Chớp, Mưa xiên & Hậu kỳ Tranh sơn dầu tùy chọn (`environment.ts`, `fx.ts`, `settings.ts`, `SettingsScreen.ts`):**
+  - Bổ sung tầng mây thấp **parallax scud** trôi theo gió, **chớp lóe trong mây** đồng bộ với phản xạ mặt nước và tiếng sấm trễ, **mưa xiên theo vector gió**, và chuyển sắc bình minh hồng đào mượt.
+  - Bổ sung bộ lọc hậu kỳ **Tranh sơn dầu (`painterly`: Kuwahara 4-quadrant + vân vải canvas)** dạng tùy chọn **tắt mặc định** trong Settings để bảo toàn độ rõ và FPS khi giao tranh.
+- **Âm thanh & Nhạc nền Procedural 100% Web Audio API (`apps/web/src/engine/soundscape.ts` + `audio.ts`):**
+  - Không thêm bất kỳ file âm thanh nào: tổng hợp gió (rít theo `wind_gust` / tuyết Fansipan), sóng biển/nước sông, mưa, sấm rền trễ theo tia chớp, tiếng rẽ nước khi thuyền lướt ngang gần camera, và tín hiệu cảnh báo từng cơ chế map (`tide_warn`, `wind_warn`, `ice_freeze`, `bridge_crack`).
+  - Nhạc nền 6/8 tự thích ứng chuyển mượt giữa **ngũ cung Việt Nam** (buổi sáng êm), **D Dorian** (bão/đêm/căng thẳng) và **D Major** (bình minh), qua chuỗi `HPF 28Hz → Compressor → Reverb` kèm ducking tự động.
+  - Kiểm chứng tự động bằng `apps/server/test/tidewright-systems.test.ts` (mô phỏng 1.200 tick không va chạm + kiểm tra flyby trên cả 4 map nước) và benchmark phần cứng RTX 3050.
 
 ## Nguồn đã tham khảo qua MCP Firecrawl
 

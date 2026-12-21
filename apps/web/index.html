@@ -2,91 +2,69 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ff8a3d" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Bandit Beasts" />
+    <meta name="apple-mobile-web-app-title" content="ZoozDays" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="preload" href="/assets/fonts/BeVietnamPro-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="description" content="Chơi Bandit Beasts trên trình duyệt. Chọn thú với nội tại riêng, lập đội 4v4 hoặc Duo, giành kho báu và bán đủ 3 rương để chiến thắng." />
+    <link rel="preload" href="/assets/fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/menu/treasure-night-1920x1080.jpg" as="image" />
+    <meta name="description" content="Chơi ZoozDays trên trình duyệt. Chọn thú với nội tại riêng, lập đội 4v4 hoặc Duo, giành kho báu và bán đủ 3 rương để chiến thắng." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Bandit Beasts" />
-    <meta property="og:title" content="Bandit Beasts – Game thú tranh kho báu online" />
+    <meta property="og:site_name" content="ZoozDays" />
+    <meta property="og:title" content="ZoozDays – Game thú tranh kho báu online" />
     <meta property="og:description" content="Lập đội, chọn thú và tranh kho báu. Đội đầu tiên bán đủ 3 rương chiến thắng." />
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Bandit Beasts – Game thú tranh kho báu online" />
+    <meta name="twitter:title" content="ZoozDays – Game thú tranh kho báu online" />
     <meta name="twitter:description" content="Chọn thú, lập đội 4v4 hoặc Duo và giành kho báu trên trình duyệt." />
-    <title>Bandit Beasts – Game thú tranh kho báu online 4v4</title>
+    <title>ZoozDays – Game thú tranh kho báu online 4v4</title>
   </head>
   <body>
-    <noscript><p>Bandit Beasts cần JavaScript và WebGL để chơi. <a href="/huong-dan.html">Đọc hướng dẫn chơi và luật tranh kho báu.</a></p></noscript>
+    <noscript><p>ZoozDays cần JavaScript và WebGL để chơi. <a href="/huong-dan.html">Đọc hướng dẫn chơi và luật tranh kho báu.</a></p></noscript>
     <canvas id="game"></canvas>
     <div id="banner" class="hidden"></div>
 
     <!-- LOADING -->
     <div id="loadbar"><i></i><span>Đang tải…</span></div>
 
-    <!-- HOME HUB (Phương án A — Game Hub kiểu Party Animals / Fall Guys) -->
+    <!-- Home menu -->
     <section id="title" class="screen scr-hub hidden">
       <header class="hub-top">
-        <button id="hubProfile" type="button" class="hub-prof" data-go="profileScr" aria-label="Hồ sơ người chơi">
-          <img id="hubAvatar" class="hub-av" src="" alt="" draggable="false" />
-          <div class="hub-pinfo">
-            <b id="hubName"><span id="hubNameText">Người chơi</span></b>
-            <div class="hub-prog-row"><span id="hubLv" class="hub-lv">Lv.1</span><span id="hubCoins" class="hub-coins">0 Xu</span></div>
-          </div>
-          <span class="hub-pedit" data-icon="user" data-icon-size="16"></span>
-        </button>
-
-        <nav class="hub-utils" aria-label="Tiện ích">
-          <button type="button" class="hub-ubtn" data-go="invScr" data-icon="chest" data-icon-size="18"><span>Kho đồ</span></button>
-          <button type="button" class="hub-ubtn" data-go="marketScr" data-icon="coin" data-icon-size="18"><span>Chợ Solana</span></button>
-          <button type="button" class="hub-ubtn" data-go="shopScr" data-icon="shirt" data-icon-size="18"><span>Cửa hàng</span></button>
-          <button type="button" class="hub-ubtn" data-go="chalScr" data-icon="star" data-icon-size="18"><span>Thử thách</span></button>
-          <button type="button" class="hub-ubtn" data-go="guide" data-icon="book" data-icon-size="18"><span>Hướng dẫn</span></button>
-          <button type="button" class="hub-ubtn" data-go="settings" data-icon="sliders" data-icon-size="18"><span>Cài đặt</span></button>
-          <div id="hubLangSlot"></div>
-          <span id="pingLbl" class="hub-ping" title="Ping mạng" hidden>–</span>
-        </nav>
+        <span id="pingLbl" class="hub-ping" title="Ping mạng" hidden>–</span>
       </header>
 
-      <div class="hub-brand">
-        <div class="logo-aura" aria-hidden="true"></div>
-        <h1 class="logo" aria-label="BANDIT BEASTS">
-          <span class="logo-top" aria-hidden="true"><span class="lch" style="--i:0">B</span><span class="lch" style="--i:1">A</span><span class="lch" style="--i:2">N</span><span class="lch" style="--i:3">D</span><span class="lch" style="--i:4">I</span><span class="lch" style="--i:5">T</span></span>
-          <span class="logo-bot" aria-hidden="true"><span class="lch" style="--i:5">B</span><span class="lch" style="--i:4">E</span><span class="lch" style="--i:3">A</span><span class="lch" style="--i:2">S</span><span class="lch" style="--i:1">T</span><span class="lch" style="--i:0">S</span></span>
-        </h1>
-        <div class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hub-stage">
+        <nav id="titleMenu" class="hub-left-menu" aria-label="Menu chính">
+          <div class="hub-brand">
+            <div class="logo-aura" aria-hidden="true"></div>
+            <h1 class="logo" aria-label="ZOOZDAYS">
+              <span class="logo-top" aria-hidden="true"><span class="lch" style="--i:0">Z</span><span class="lch" style="--i:1">O</span><span class="lch" style="--i:2">O</span><span class="lch" style="--i:3">Z</span></span>
+              <span class="logo-bot" aria-hidden="true"><span class="lch" style="--i:3">D</span><span class="lch" style="--i:2">A</span><span class="lch" style="--i:1">Y</span><span class="lch" style="--i:0">S</span></span>
+            </h1>
+            <div class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="hub-menu-primary">
+            <button type="button" class="bb-btn hub-mbtn hub-play-btn gold" data-quick data-icon="play" data-icon-size="22">CHƠI NGAY</button>
+            <button type="button" class="bb-btn hub-mbtn hub-room-btn primary" data-go="find" data-icon="users" data-icon-size="18">Phòng chơi</button>
+          </div>
+          <div class="hub-menu-secondary">
+            <button type="button" class="bb-btn hub-mbtn hub-sbtn" data-practice data-icon="fist" data-icon-size="16">Luyện tập</button>
+            <button type="button" class="bb-btn hub-mbtn hub-sbtn" data-go="live" data-icon="eye" data-icon-size="16">Xem trận</button>
+            <button type="button" class="bb-btn hub-mbtn hub-sbtn" data-go="profileScr" data-ptab="achievements" data-icon="trophy" data-icon-size="16">Thành tựu</button>
+            <button type="button" class="bb-btn hub-mbtn hub-sbtn" data-go="invScr" data-icon="chest" data-icon-size="16">Kho đồ</button>
+            <button type="button" class="bb-btn hub-mbtn hub-settings" data-go="settings" data-icon="sliders" data-icon-size="16">Cài đặt</button>
+          </div>
+        </nav>
       </div>
 
       <div id="pwaBanner" class="k-panel hidden" role="status"></div>
-      <footer class="hub-bottom">
-        <div class="hub-left-dock">
-          <button id="hubBeastBtn" type="button" class="hub-beast-chip" data-go="profileScr" data-ptab="beast">
-            <span data-icon="skin" data-icon-size="18"></span>
-            <span>Đổi thú:</span> <b id="hubBeastName">Gấu</b>
-          </button>
-          <div id="walletBox" class="hub-wallet hidden">
-            <button id="btnWallet" type="button" data-icon="wallet" data-icon-size="16">Ví Solana</button>
-            <span id="walletInfo"></span>
-          </div>
-        </div>
-
-        <nav id="titleMenu" class="hub-dock" aria-label="Chế độ chơi">
-          <div class="hub-sub-actions">
-            <button type="button" class="hub-sbtn" data-go="find" data-icon="users" data-icon-size="18">Phòng chơi</button>
-            <button type="button" class="hub-sbtn" data-practice data-icon="fist" data-icon-size="18">Luyện tập</button>
-            <button type="button" class="hub-sbtn" data-go="live" data-icon="eye" data-icon-size="18">Xem trận</button>
-          </div>
-          <button type="button" class="hub-play-btn" data-quick data-icon="play" data-icon-size="24">CHƠI NGAY</button>
-        </nav>
-      </footer>
     </section>
 
     <!-- VÀO CHƠI STEP-BY-STEP (Bước 1: Chế độ → Bước 2: Chọn Thú → Phòng chờ) -->
@@ -96,7 +74,7 @@
           <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
           <div class="play-head-mid">
             <div id="stepDots" class="dots"></div>
-            <div class="flow-title center-title" id="stepTitle"></div>
+            <h2 class="flow-title center-title" id="stepTitle"></h2>
           </div>
           <div class="head-spacer"></div>
         </header>
@@ -108,35 +86,44 @@
       </div>
     </section>
 
-    <!-- VOTE BẢN ĐỒ TRƯỚC TRẬN (60s đếm ngược) -->
+    <!-- VOTE BẢN ĐỒ TRƯỚC TRẬN (40s đếm ngược) -->
     <section id="mapVoteScr" class="screen scr-flow hidden">
       <div class="flow wide">
         <header class="flow-head">
           <button class="back" id="mvLeave" data-icon="back" data-icon-size="18">Rời phòng</button>
-          <div class="flow-title center-title">Vote Bản Đồ</div>
-          <div id="mvClock" class="mv-clock">60s</div>
+          <h2 class="flow-title center-title">Vote Bản Đồ</h2>
+          <div id="mvClock" class="mv-clock">40s</div>
         </header>
         <div class="vbar mv-bar"><i id="mvBarFill" style="width:100%"></i></div>
         <div id="mvGrid" class="flow-body mv-grid"></div>
         <footer class="flow-foot mv-foot">
-          <span id="mvStatus" class="small">Chọn bản đồ bạn muốn chơi — đủ phiếu sẽ vào trận ngay, hết 60s chọn bản đồ nhiều phiếu nhất.</span>
+          <span id="mvStatus" class="small">Chọn bản đồ bạn muốn chơi — đủ phiếu sẽ vào trận ngay, hết 40s chọn bản đồ nhiều phiếu nhất.</span>
         </footer>
       </div>
     </section>
 
-    <!-- HỒ SƠ & TÀI KHOẢN (DB-Ready) -->
-    <section id="profileScr" class="screen scr-flow hidden">
-      <div class="flow wide">
-        <header class="flow-head">
-          <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
-          <div class="tabs" id="profileTabs">
-            <button data-tab="overview" class="on" data-icon="trophy" data-icon-size="16">Tổng quan</button>
-            <button data-tab="beast" data-icon="skin" data-icon-size="16">Tủ Thú</button>
-            <button data-tab="account" data-icon="user" data-icon-size="16">Tài khoản & Ví</button>
-          </div>
-          <div class="flow-title">Hồ sơ</div>
-        </header>
-        <div id="profileBody" class="flow-body"></div>
+    <!-- HỒ SƠ GAME THỦ (2-Column Gamer Passport: Sân khấu Thú 3D trái + Bảng chỉ số/Showcase phải) -->
+    <section id="profileScr" class="screen scr-profile hidden">
+      <h2 class="sr-only">Hồ sơ người chơi</h2>
+      <header class="prof-topbar">
+        <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
+        <div class="tabs" id="profileTabs">
+          <button data-tab="overview" class="on" data-icon="user" data-icon-size="16">Hồ sơ</button>
+          <button data-tab="beast" data-icon="paw" data-icon-size="16">Tủ thú</button>
+          <button data-tab="achievements" data-icon="trophy" data-icon-size="16">Thành tựu</button>
+          <button data-tab="history" data-icon="bars" data-icon-size="16">Lịch sử</button>
+          <button data-tab="account" data-icon="wallet" data-icon-size="16">Tài khoản</button>
+        </div>
+        <div class="prof-top-right" id="profTopMeta"></div>
+      </header>
+      <div class="prof-layout">
+        <aside class="prof-stage-col">
+          <div class="prof-stage-hint" aria-hidden="true">Kéo để xoay 360°</div>
+          <div id="profPassport" class="prof-passport"></div>
+        </aside>
+        <main class="prof-right-panel">
+          <div id="profileBody" class="flow-body"></div>
+        </main>
       </div>
     </section>
 
@@ -150,7 +137,7 @@
             <button data-tab="create" data-icon="plus" data-icon-size="16">Tạo phòng</button>
             <button data-tab="code" data-icon="key" data-icon-size="16">Nhập mã</button>
           </div>
-          <div class="flow-title">Phòng chơi</div>
+          <h2 class="flow-title">Phòng chơi</h2>
         </header>
         <div id="findBody" class="flow-body"></div>
         <footer id="findFoot" class="flow-foot hidden"></footer>
@@ -167,7 +154,7 @@
             <button data-tab="don" data-icon="coin" data-icon-size="16">Có donate</button>
             <button data-tab="end" data-icon="flag" data-icon-size="16">Sắp kết thúc</button>
           </div>
-          <div class="flow-title">Xem trận</div>
+          <h2 class="flow-title">Xem trận</h2>
         </header>
         <div id="liveBody" class="flow-body"></div>
       </div>
@@ -178,7 +165,7 @@
       <div class="flow shopflow">
         <header class="flow-head shop-head">
           <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
-          <div class="flow-title center-title">Cửa hàng</div>
+          <h2 class="flow-title center-title">Cửa hàng</h2>
           <span id="shopCoins" class="shop-coins">0 Xu</span>
         </header>
         <div class="shop-wallet-bar">
@@ -186,16 +173,16 @@
           <button id="btnWallet2" type="button" data-icon="wallet" data-icon-size="14">Kết nối ví</button>
         </div>
         <div class="tabs shop-tabs" id="shopTabs">
-          <button data-tab="beast" class="on" data-icon="users" data-icon-size="14">Thú</button>
+          <button data-tab="beast" class="on" data-icon="users" data-icon-size="14">Nổi bật</button>
           <button data-tab="skin" data-icon="skin" data-icon-size="14">Skin</button>
+          <button data-tab="trail" data-icon="diamond" data-icon-size="14">Hiệu ứng</button>
           <button data-tab="emote" data-icon="star" data-icon-size="14">Emote</button>
           <button data-tab="frame" data-icon="trophy" data-icon-size="14">Khung</button>
-          <button data-tab="trail" data-icon="diamond" data-icon-size="14">Hiệu ứng</button>
         </div>
         <div class="shop-animal-bar">
-          <button type="button" id="saPrev" class="gstep-btn" aria-label="Thú trước"><img src="/assets/ui/arrow-left.png" alt="" draggable="false" /></button>
+          <button type="button" id="saPrev" class="gstep-btn" aria-label="Thú trước"><span class="ic bb-ic" data-icon="arrow-left" data-icon-size="16"></span></button>
           <div id="shopAnimals" class="shop-animals"></div>
-          <button type="button" id="saNext" class="gstep-btn" aria-label="Thú sau"><img src="/assets/ui/arrow-right.png" alt="" draggable="false" /></button>
+          <button type="button" id="saNext" class="gstep-btn" aria-label="Thú sau"><span class="ic bb-ic" data-icon="arrow-right" data-icon-size="16"></span></button>
         </div>
         <div class="flow-body">
           <div id="skins" class="skins"></div>
@@ -214,7 +201,7 @@
             <button data-tab="ch" class="on" data-icon="star" data-icon-size="16">Thử thách</button>
             <button data-tab="album" data-icon="book" data-icon-size="16">Album thú</button>
           </div>
-          <div class="flow-title">Thử thách</div>
+          <h2 class="flow-title">Thử thách</h2>
         </header>
         <div id="chalBody" class="flow-body"></div>
       </div>
@@ -231,7 +218,7 @@
             <button data-itab="items" data-icon="diamond" data-icon-size="16">Vật phẩm</button>
             <button data-itab="wheel" data-icon="star" data-icon-size="16">Vòng quay</button>
           </div>
-          <div class="flow-title">Kho đồ</div>
+          <h2 class="flow-title">Kho đồ</h2>
         </header>
         <div id="invSummary" class="inv-summary"></div>
         <div id="invBody" class="flow-body"></div>
@@ -248,7 +235,7 @@
             <button data-mtab="auction" data-icon="trophy" data-icon-size="16">Đấu giá</button>
             <button data-mtab="mine" data-icon="user" data-icon-size="16">Tin của tôi</button>
           </div>
-          <div class="flow-title">Chợ Solana</div>
+          <h2 class="flow-title">Chợ Solana</h2>
         </header>
         <div id="marketBody" class="flow-body"></div>
       </div>
@@ -268,7 +255,7 @@
             <button data-tab="ctrl" data-icon="gamepad" data-icon-size="16">Điều khiển</button>
             <button data-tab="disp" data-icon="bars" data-icon-size="16">Hiển thị</button>
           </div>
-          <div class="flow-title">Cài đặt</div>
+          <h2 class="flow-title">Cài đặt</h2>
         </header>
         <div id="setBody" class="flow-body"></div>
       </div>
@@ -284,7 +271,8 @@
             <span id="lobbyName" class="lobby-rname" data-no-i18n></span>
             <span id="lobbyLock"></span>
           </div>
-          <div class="flow-title">Phòng chờ</div>
+          <h2 class="flow-title">Phòng chờ</h2>
+          <button type="button" id="lineupStudio" data-icon="ed-film" data-icon-size="16" hidden>Studio streamer</button>
         </header>
         <div id="lobbyBody" class="lobby-grid">
           <div class="lcol">
@@ -307,6 +295,15 @@
     <section id="hud" class="hidden">
       <div id="crosshair" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
       <div id="hudLeft">
+        <div id="practicePanel" class="k-panel hidden">
+          <strong><span class="ic bb-ic" data-icon="fist" data-icon-size="18"></span> Sân luyện tập</strong>
+          <div id="practiceOptions"></div>
+          <div class="row">
+            <button id="practiceReset" class="primary">Đặt lại</button>
+            <button class="back" data-icon="back" data-icon-size="16" data-tut-exit>Thoát</button>
+          </div>
+          <small class="small">Bước lên bục để lấy vũ khí. Quay lại để nạp đầy.</small>
+        </div>
         <div id="scores"></div>
         <div id="effects"></div>
         <div id="chat"></div>
@@ -331,7 +328,7 @@
       </button>
       <div id="arrows"></div>
       <div id="pings"></div>
-      <div id="clickToPlay" class="hidden">Bấm để điều khiển camera</div>
+      <button id="clickToPlay" type="button" class="hidden">Bấm để điều khiển camera</button>
       <button id="hudSet" title="Cài đặt (O)" data-icon="sliders" data-icon-size="20"></button>
     </section>
 
@@ -349,13 +346,15 @@
       <div class="flow">
         <header class="flow-head">
           <button class="back" id="msetClose" data-icon="back" data-icon-size="18">Tiếp tục trận</button>
+          <h2 class="flow-title">Cài đặt</h2>
+          <button type="button" id="msetStudio" data-icon="ed-film" data-icon-size="16" hidden>Studio streamer</button>
+          <button type="button" class="mset-leave" id="msetLeave" data-icon="back" data-icon-size="16">Thoát trận</button>
           <div class="tabs" id="mTabs">
             <button data-tab="audio" data-icon="volume" data-icon-size="16">Âm thanh</button>
             <button data-tab="gfx" class="on" data-icon="monitor" data-icon-size="16">Đồ hoạ</button>
             <button data-tab="ctrl" data-icon="gamepad" data-icon-size="16">Điều khiển</button>
             <button data-tab="disp" data-icon="bars" data-icon-size="16">Hiển thị</button>
           </div>
-          <div class="flow-title">Cài đặt</div>
         </header>
         <div id="mBody" class="flow-body"></div>
       </div>

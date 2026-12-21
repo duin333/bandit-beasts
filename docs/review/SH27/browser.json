@@ -1,0 +1,71 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "passed",
+      "lobby": {
+        "buildMap": 0,
+        "renderFrame": 0,
+        "animateMap": 0,
+        "art": true,
+        "studioButtons": [
+          "lbStudio"
+        ]
+      },
+      "renderer": {
+        "drawCalls": 67,
+        "triangles": 462613,
+        "backend": "webgpu",
+        "stats": "calls 54 · tri 463k · PR 0.85 · CPU 2.9ms (vẽ 0.0) · GPU n/a · geo 65 tex 16"
+      },
+      "frames": {
+        "p50": 16.69999999999709,
+        "p95": 16.80000000000291,
+        "seed": {
+          "commit": "adbcefcd0260deca7f60e533d919256c935962a087ce151595ab41aef2be925b",
+          "sweeper": 1961577865
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 9.35,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 561,
+            "phase": "active",
+            "phaseLeft": 140.64999389648438,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.074934959411621
+          }
+        ]
+      },
+      "studio": "Studio streamer"
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

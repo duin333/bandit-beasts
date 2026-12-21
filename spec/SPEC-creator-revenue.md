@@ -1,5 +1,7 @@
 # Spec: `creator-revenue` — Streamer Revenue Sharing, Affiliate Codes, VIP Donors & Control Panel — V1
 
+> [Đề xuất TapPlay](SPEC-tapplay.md) bổ sung doanh thu micro-USDC theo phiên livestream, theo dõi riêng với SOL và chi phí tài trợ giao dịch.
+
 ## Objective
 Tạo động lực tài chính và công cụ kiểm soát chuyên nghiệp để **Streamer TikTok & Twitch chủ động chọn Bandit Beasts làm game stream hằng ngày**:
 1. **Hai nguồn doanh thu cho Streamer:**

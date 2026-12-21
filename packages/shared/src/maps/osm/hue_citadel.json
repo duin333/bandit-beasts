@@ -1,0 +1,59 @@
+{
+  "mapId": "hue_citadel",
+  "anchorName": "Ngọ Môn — Kinh thành Huế",
+  "lat0": 16.4674,
+  "lon0": 107.5786,
+  "scale": 0.22,
+  "bbox": [
+    16.4594,
+    107.5706,
+    16.4754,
+    107.5866
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 32,
+    "midgroundRadius": 82,
+    "backgroundRadius": 240
+  },
+  "features": [
+    {
+      "id": "ngo_mon_gate",
+      "role": "landmark_gate",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          -9.73
+        ]
+      ]
+    },
+    {
+      "id": "lotus_moat",
+      "role": "waterway",
+      "kind": "line",
+      "coords": [
+        [
+          -25.83,
+          14.59
+        ],
+        [
+          25.83,
+          14.59
+        ]
+      ]
+    },
+    {
+      "id": "ky_dai_flag",
+      "role": "background_landmark",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          46.21
+        ]
+      ]
+    }
+  ]
+}

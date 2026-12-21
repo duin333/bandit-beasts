@@ -2,6 +2,7 @@
 import type { S2C } from "@bb/shared";
 import { menuMusic, setVolumes, sfx } from "../engine/audio";
 import { initPickFx } from "../engine/pickfx";
+import {initGlobalBottomBar,refreshGlobalBottomBar} from './components/GlobalBottomBar';
 import { capturingKey } from "../state/keybinds";
 import { settings } from "../state/settings";
 import { $, onDraftSaved, setUiHost, uiHost, type Host, type Lobby } from "./dom";
@@ -9,7 +10,9 @@ import { hydrateIcons } from "./icons";
 import { openWalletPicker } from "./components/Modal";
 import { refreshHub, setOnHubRefresh, setPing } from "./screens/HomeHub";
 import { nextPlayStep, prevPlayStep, renderPlayStep, resetPlayStep, startQuick } from "./screens/PlayWizard";
-import { renderProfile, setProfileTab, type ProfileTab } from "./screens/ProfileScreen";
+import type { ProfileTab } from "./screens/ProfileScreen";
+let profileMod: Promise<typeof import("./screens/ProfileScreen")> | null = null;
+const loadProfile = () => (profileMod ??= import("./screens/ProfileScreen"));
 import { fromLive, openFind, openLive, renderFind, renderLive, setFindTab, setFromLive, setLive as setLiveData, setLiveTab, setRooms as setRoomsData, stopRoomPolling, type FindTab } from "./screens/RoomsHub";
 import { renderSettings, setSettingsTab, setSettingsTarget } from "./screens/SettingsScreen";
 import { clearLobbyState, endVote, getLobby, nextMatchSoon, renderMapVote, setLobbyData } from "./screens/LobbyScreen";
@@ -30,12 +33,14 @@ export function go(id: string, push = true) {
   uiHost().only(id);
   stopRoomPolling();
   const menu = ["title", "play", "mapVoteScr", "profileScr", "find", "live", "shopScr", "chalScr", "invScr", "marketScr", "settings", "guide", "lobby"].includes(id);
+  const menu2d = ["title", "play", "mapVoteScr", "find", "live", "chalScr", "invScr", "marketScr", "settings", "guide", "lobby"].includes(id);
+  document.body.classList.toggle("bb-menu-2d-bg", menu2d);
   uiHost().setShowcase(menu);
   menuMusic(menu);
   document.dispatchEvent(new CustomEvent("bb:screen", { detail: id }));
   if (id === "title") { stack = ["title"]; refreshHub(); }
   if (id === "play") renderPlayStep();
-  if (id === "profileScr") renderProfile();
+  if (id === "profileScr") void loadProfile().then((m) => { if (current === "profileScr") m.renderProfile(); });
   if (id === "find") openFind();
   if (id === "live") openLive();
   if (id === "settings") renderSettings();
@@ -52,7 +57,7 @@ export function setRooms(m: Extract<S2C, { t: "rooms" }>) { setRoomsData(m, curr
 export function setLive(m: Extract<S2C, { t: "live" }>) { setLiveData(m, current); }
 
 export function showLobby(m: Lobby) {
-  if (current !== "lobby") {
+  if ($("lobby").classList.contains("hidden") && $("mapVoteScr").classList.contains("hidden")) {
     stack = ["title"];
     current = "lobby";
     uiHost().only("lobby");
@@ -60,20 +65,29 @@ export function showLobby(m: Lobby) {
     menuMusic(true);
     stopRoomPolling();
   }
+  if (current === "lobby") document.body.classList.toggle("bb-menu-2d-bg", !m.room.lineupEndsAt);
   setLobbyData(m);
 }
 
 export function showMapVote(m: Extract<S2C, { t: "mapVote" }>) {
+  if (!m.auto && m.options.length === 0 && current === "mapVoteScr") {
+    endVote();
+    go("lobby", false);
+    return;
+  }
   renderMapVote(m, current, () => {
     current = "mapVoteScr";
+    document.body.classList.add("bb-menu-2d-bg");
     uiHost().only("mapVoteScr");
   });
 }
 
 export function initUI(h: Host) {
   setUiHost(h);
+  initGlobalBottomBar();
+  onDraftSaved(refreshGlobalBottomBar);
   onDraftSaved(refreshHub);
-  setOnHubRefresh(() => { if (current === "profileScr") renderProfile(); });
+  setOnHubRefresh(() => { refreshGlobalBottomBar(); if (current === "profileScr") void loadProfile().then((m) => { if (current === "profileScr") m.renderProfile(); }); });
   setVolumes(settings.master, settings.sfx, settings.music);
   hydrateIcons();
   initPickFx();
@@ -93,14 +107,17 @@ export function initUI(h: Host) {
     const goBtn = t.closest<HTMLElement>("[data-go]");
     if (goBtn) {
       const dest = goBtn.dataset.go!;
-      if (dest === "profileScr" && goBtn.dataset.ptab) setProfileTab(goBtn.dataset.ptab as ProfileTab);
+      if (dest === "profileScr" && goBtn.dataset.ptab) {
+        const tab = goBtn.dataset.ptab as ProfileTab;
+        void loadProfile().then((m) => { m.setProfileTab(tab); if (current === "profileScr") m.renderProfile(); });
+      }
       go(dest, dest !== "title");
       return;
     }
     if (t.closest("[data-back]")) back();
   });
 
-  $("profileTabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) { setProfileTab(b.dataset.tab as ProfileTab); renderProfile(); } });
+  $("profileTabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) void loadProfile().then((m) => { m.setProfileTab(b.dataset.tab as ProfileTab); m.renderProfile(); }); });
   $("findTabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) { setFindTab(b.dataset.tab as FindTab); renderFind(); } });
   document.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("#liveTabs [data-tab]"); if (b) { setLiveTab(b.dataset.tab as "all" | "don" | "end"); renderLive(); } });
   $("lobbyCode").addEventListener("click", () => {
@@ -113,6 +130,7 @@ export function initUI(h: Host) {
   const closeM = () => { mset.classList.add("hidden"); setSettingsTarget("setTabs", "setBody"); dispatchEvent(new CustomEvent("bb:mset", { detail: false })); };
   $("hudSet").addEventListener("click", (e) => { e.stopPropagation(); openM(); });
   $("msetClose").addEventListener("click", closeM);
+  $("msetLeave").addEventListener("click", () => { closeM(); h.leaveRoom(); });
   $("mTabs").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (b) { setSettingsTab(b.dataset.tab!); renderSettings(); } });
   addEventListener("keydown", (e) => {
     const t = e.target as HTMLElement;

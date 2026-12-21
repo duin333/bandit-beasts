@@ -36,7 +36,11 @@ export function unlockText(kind: CosKind, id: string): string {
 }
 export const loadout = {
   frame: read<FrameId>(K.frame, isFrame),
-  fxSlots: resolveFxSlots(jr(K.fxSlots, undefined), read<FxId>(K.fx, isFx), id => isUnlocked("fx", id)),
+  fxSlots: (() => {
+    const resolved = resolveFxSlots(jr(K.fxSlots, undefined), read<FxId>(K.fx, isFx), id => isUnlocked("fx", id));
+    const first = (Object.entries(resolved) as [FxSlot, FxId][])[0];
+    return first ? ({ [first[0]]: first[1] } as Partial<Record<FxSlot, FxId>>) : ({} as Partial<Record<FxSlot, FxId>>);
+  })(),
   emotes: (() => { try { const a = JSON.parse(localStorage.getItem(K.emotes) ?? "null"); if (Array.isArray(a)) return (a as string[]).filter((x) => (EMOTES as readonly string[]).includes(x) || (EMOTE_EXTRA as readonly string[]).includes(x)).slice(0, 10) as EmoteId[]; } catch { /* mặc định */ } return [...EMOTES] as EmoteId[]; })(),
 };
 if (loadout.frame && !isUnlocked("frame", loadout.frame)) loadout.frame = undefined;
@@ -44,7 +48,9 @@ const emit = () => dispatchEvent(new CustomEvent("bb:loadout"));
 export function setFrame(f: FrameId | undefined) { if (f && !isUnlocked("frame", f)) return; loadout.frame = f; try { f ? localStorage.setItem(K.frame, f) : localStorage.removeItem(K.frame); } catch { /* riêng tư */ } emit(); }
 export function setFx(slot: FxSlot, id?: FxId) {
   if (id && (FX[id].slot !== slot || !isUnlocked("fx", id))) return;
-  if (id) loadout.fxSlots[slot] = id; else delete loadout.fxSlots[slot];
+  // Chỉ cho phép trang bị 1 hiệu ứng duy nhất trong 3 nhóm (Tay & thân / Dấu chân / Đầu)
+  for (const k of Object.keys(loadout.fxSlots) as FxSlot[]) delete loadout.fxSlots[k];
+  if (id) loadout.fxSlots[slot] = id;
   try {
     localStorage.setItem(K.fxSlots, JSON.stringify(loadout.fxSlots));
     localStorage.removeItem(K.fx);

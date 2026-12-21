@@ -3,8 +3,14 @@ import { spawn } from "node:child_process";
 const SLOW = process.argv.includes("--slow");
 const LIMITS = { "drops": 900, "stress": 300, "bot-edge": 240 }; // giây; còn lại mặc định 120
 const FAST = ["smoke", "predict", "treasure", "fence", "rooms", "paystore", "input", "resume", "grid", "cosstore", "profstore", "i18n-coverage", "social", "treasure-kinds", "ledge", "weapons", "challenges", "party", "replay", "custommap", "fold", "bot-edge", "crowd", "v4fixes", "server-proc", "quick", "badnet", "donate", "kvdb", "delta", "matchmaking", "live", "polyfork", "polyfork-a3", "polyfork-a4", "foam", "stress", "db-schema", "draw-and-crates", "b1-loot-drops"];
-FAST.push("director", "stream", "stream-adapters", "stream-room", "stream-remote", "stream-handoff", "stream-policy");
-const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay"];
+FAST.push("director", "stream", "stream-adapters", "stream-room", "stream-remote", "stream-handoff", "stream-policy", "preview-b0", "predict-reset", "mechanic-cues", "mode-options", "indoor-camera", "lobby-skin");
+FAST.push('preview-queue','boat-audio','b-ui-i18n','objective-cues');
+FAST.push('friends-store');
+FAST.push('contacts-hub');
+FAST.push('contacts-ws');
+FAST.push('room-voice', 'skills-and-stream');
+FAST.push('palette-batch','moving-batch','end-result');
+const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "mode-contract-matrix", "arena-mechanics", "map-collider-parity", "mechanics-lethality", "vietnam-maps", "daze-lifecycle", "ragdoll-locomotion", "tidewright-systems"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {
   const p = spawn(process.execPath, ["--import", "tsx", `test/${name}.test.ts`], { stdio: "inherit", detached: true, env: name === "smoke" ? process.env : { ...process.env, NO_START_AUG: "1" } });

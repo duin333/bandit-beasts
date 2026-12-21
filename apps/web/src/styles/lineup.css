@@ -1,0 +1,216 @@
+/* Step 3: Bright Polyfork Lineup / Beast Pick Room (90s) */
+#lobby.bb-lineup-active{
+  background:transparent !important;
+}
+#lobby:not(.bb-lineup-active) #lineupStudio,
+#lineupStudio[hidden], #msetStudio[hidden],
+#lobby.bb-lineup-active .flow-head:has(#lineupStudio:not([hidden])) .flow-title { display:none !important; }
+#lineupStudio { padding-inline: 10px; font-size: 12px; white-space: nowrap; }
+#lobby.bb-lineup-active .flow{
+  background:transparent !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border:0 !important;
+  border-image:none !important;
+  box-shadow:none !important;
+  pointer-events:none;
+}
+#lobby.bb-lineup-active #lobbyBody,
+#lobby.bb-lineup-active .flow-foot{
+  display:none !important;
+}
+#lobby.bb-lineup-active .flow-head{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  background:var(--bb-crystal-light-strong,rgba(255,255,255,.84));
+  backdrop-filter:var(--bb-blur-md,blur(18px));
+  border:1px solid var(--bb-crystal-light-rim,rgba(255,255,255,.85));
+  border-radius:var(--bb-r-md,14px);
+  padding:8px 16px;
+  box-shadow:var(--bb-shadow-panel);
+  pointer-events:auto;
+}
+#lobby.bb-lineup-active .flow-head > :first-child{justify-self:start}
+#lobby.bb-lineup-active .flow-head > :last-child{justify-self:end}
+
+/* Inline countdown pill inside header (NEVER overlaps room code) */
+#lineupCountdown{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:54px;
+  height:32px;
+  padding:0 12px;
+  margin-left:8px;
+  font-size:15px;
+  font-weight:900;
+  color:#7a4b00;
+  background:linear-gradient(180deg,#fff3b0 0%,#ffd859 100%);
+  border:2px solid #d49b1a;
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+#lineupCountdown[hidden]{display:none}
+
+/* Right-side flex column: rectangular player pick cards (below Streamer Studio) */
+#lineupRoster{
+  position:absolute;
+  top:116px;
+  right:18px;
+  bottom:164px;
+  z-index:6;
+  width:248px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  overflow-y:auto;
+  padding:2px;
+  pointer-events:auto;
+}
+#lineupRoster[hidden]{display:none}
+.bb-pick-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  background:var(--bb-crystal-light-strong,rgba(255,255,255,.84));
+  backdrop-filter:var(--bb-blur-sm,blur(12px));
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:16px;
+  box-shadow:0 8px 20px rgba(15,23,42,.12);
+  color:var(--bb-ink,#0f172a);
+  transition:border-color .14s,background .14s,transform .14s;
+}
+.bb-pick-card.is-me{border-color:#38bdf8}
+.bb-pick-card.is-picked{border-color:#10b981;background:rgba(236,253,245,.92)}
+.bb-pick-av{
+  width:42px;height:42px;flex:none;
+  border-radius:50%;
+  background:linear-gradient(180deg,#e4f1ff 0%,#cce2fb 100%);
+  border:2px solid #9ab4d8;
+  overflow:hidden;
+  display:grid;place-items:center;
+}
+.bb-pick-card.is-picked .bb-pick-av{border-color:#34c759}
+.bb-pick-av img{width:100%;height:100%;object-fit:contain;padding:2px}
+.bb-pick-meta{
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;gap:2px;
+}
+.bb-pick-meta b{
+  font-size:13px;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bb-pick-meta b em{font-style:normal;font-weight:700;color:#2563eb;font-size:11px}
+.bb-pick-meta small{
+  font-size:11.5px;font-weight:700;color:#556b8c;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bb-pick-state{
+  flex:none;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;
+  font-weight:900;font-size:13px;
+  background:#e2e8f0;color:#64748b;
+}
+.bb-pick-card.is-picked .bb-pick-state{background:#22c55e;color:#fff}
+
+/* Unified bottom dock: Kenney arrow carousel + skin switch + Pick button */
+#lineupDock{
+  position:absolute;
+  left:50%;
+  bottom:34px;
+  transform:translateX(-50%);
+  z-index:6;
+  max-width:min(92vw,920px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  pointer-events:none;
+}
+#lineupDock[hidden]{display:none}
+.bb-lineup-bar{
+  max-width:100%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 12px;
+  background:var(--bb-crystal-light-strong,rgba(255,255,255,.84));
+  backdrop-filter:var(--bb-blur-md,blur(18px));
+  border:1px solid rgba(255,255,255,.88);
+  border-radius:var(--bb-r-md,14px);
+  box-shadow:var(--bb-shadow-panel);
+  pointer-events:auto;
+}
+.bb-lineup-bar .gstep-btn{flex:none}
+#lineupAnimals{
+  flex:1;
+  min-width:0;
+  max-width:min(76vw,780px);
+  display:flex;
+  align-items:center;
+  gap:7px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 4px;
+  cursor:grab;
+  touch-action:pan-x;
+}
+#lineupAnimals::-webkit-scrollbar{display:none}
+#lineupAnimals:active{cursor:grabbing}
+#lineupAnimals button{
+  flex:none;
+  padding:3px;
+  border-radius:50%;
+  border:3px solid #a6b8d1;
+  border-image:none !important;
+  background:#fff;
+  width:48px;height:48px;min-width:48px;min-height:48px;
+  display:grid;place-items:center;
+  cursor:pointer;
+  transition:transform .12s,border-color .12s;
+}
+#lineupAnimals button:hover{transform:translateY(-2px);border-color:#3b82f6}
+#lineupAnimals button[aria-pressed="true"]{border-color:#22c55e;background:#e9f8dd;box-shadow:0 0 0 2px rgba(34,197,94,.3)}
+#lineupAnimals img{width:38px;height:38px;object-fit:contain;border-radius:50%;pointer-events:none}
+
+.bb-lineup-actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  pointer-events:auto;
+}
+.bb-lineup-skin{
+  height:42px;min-height:42px;padding:0 14px;
+  font-size:13px;font-weight:800;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.bb-arr-ic{width:14px;height:14px;object-fit:contain}
+.bb-lineup-pick{
+  height:44px;min-height:44px;min-width:180px;padding:0 22px;
+  font-size:15px;font-weight:900;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 6px 18px rgba(18,36,72,.22);
+}
+.bb-lineup-pick.is-picked{
+  background:var(--bb-mint-bg) !important;
+  border-color:rgba(255,255,255,.65) !important;
+  color:var(--bb-mint-ink) !important;
+  box-shadow:0 8px 22px var(--bb-mint-glow) !important;
+}
+
+@media(max-width:900px),(max-height:500px){
+  #lineupRoster{top:68px;right:10px;bottom:112px;width:176px;gap:5px}
+  .bb-pick-card{padding:5px 7px;gap:7px}
+  .bb-pick-av{width:32px;height:32px}
+  .bb-pick-meta b{font-size:11.5px}
+  .bb-pick-meta small{font-size:10px}
+  #lineupDock{bottom:10px;gap:6px}
+  #lineupAnimals{padding:5px 8px;gap:5px}
+  #lineupAnimals button{width:38px;height:38px;min-width:38px;min-height:38px}
+  #lineupAnimals img{width:30px;height:30px}
+  .bb-lineup-skin{height:34px;min-height:34px;font-size:11.5px;padding:0 10px}
+  .bb-lineup-pick{height:36px;min-height:36px;min-width:140px;font-size:13px}
+}

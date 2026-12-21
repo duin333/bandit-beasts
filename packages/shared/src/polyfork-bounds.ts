@@ -1663,6 +1663,40 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
       }
     }
   },
+  "pf/lineup/locker-bank": {
+    "size": [
+      1,
+      1.8,
+      0.5
+    ],
+    "min": [
+      -0.5,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.5,
+      1.8,
+      0.25
+    ]
+  },
+  "pf/lineup/stage-deck": {
+    "size": [
+      2,
+      0.6,
+      1
+    ],
+    "min": [
+      -1,
+      0,
+      -0.5
+    ],
+    "max": [
+      1,
+      0.6,
+      0.5
+    ]
+  },
   "pf/medieval-village-kit-ca0b43/barrel-aadc94": {
     "size": [
       0.8876,
@@ -3475,6 +3509,2083 @@ export const POLYFORK_BOUNDS: Record<string, PolyforkBound> = {
         "albedo": "#ede9e5"
       }
     }
+  },
+  "pf/vietnam-maps/ben_thanh_hall/clock-tower-752081": {
+    "size": [
+      3,
+      12.8,
+      3
+    ],
+    "min": [
+      -1.5,
+      0,
+      -1.5
+    ],
+    "max": [
+      1.5,
+      12.8,
+      1.5
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/corrugated-awning-e758eb": {
+    "size": [
+      4,
+      2.3716,
+      1.3799
+    ],
+    "min": [
+      -2,
+      0,
+      -0.625
+    ],
+    "max": [
+      2,
+      2.3716,
+      0.7549
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/fabric-awning-4d6acc": {
+    "size": [
+      4,
+      1.3278,
+      1.2
+    ],
+    "min": [
+      -2,
+      0,
+      -0.6
+    ],
+    "max": [
+      2,
+      1.3278,
+      0.6
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/fish-crate-3c3f7b": {
+    "size": [
+      0.4,
+      0.2593,
+      0.6382
+    ],
+    "min": [
+      -0.2,
+      0,
+      -0.3191
+    ],
+    "max": [
+      0.2,
+      0.2593,
+      0.3191
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/market-stall-9d0b29": {
+    "size": [
+      4,
+      3.9577,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      3.9577,
+      2
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/three-storey-shophouse-2f6378": {
+    "size": [
+      4,
+      9.4,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      9.4,
+      2
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/town-welcome-arch-d2af7d": {
+    "size": [
+      8,
+      6.85,
+      2
+    ],
+    "min": [
+      -4,
+      0,
+      -1
+    ],
+    "max": [
+      4,
+      6.85,
+      1
+    ]
+  },
+  "pf/vietnam-maps/ben_thanh_hall/wide-shophouse-089f20": {
+    "size": [
+      8,
+      8.285,
+      4
+    ],
+    "min": [
+      -4,
+      0,
+      -2
+    ],
+    "max": [
+      4,
+      8.285,
+      2
+    ],
+    "night": {
+      "shopWindow": {
+        "color": "#ffbe55",
+        "intensity": 1.4,
+        "albedo": "#1b1d20"
+      },
+      "upperWindow": {
+        "color": "#ffd078",
+        "intensity": 1.35,
+        "albedo": "#3c4145"
+      }
+    }
+  },
+  "pf/vietnam-maps/ben_thanh_hall/wooden-barrel-6afab0": {
+    "size": [
+      0.6413,
+      0.9713,
+      0.7888
+    ],
+    "min": [
+      -0.3207,
+      0,
+      -0.4681
+    ],
+    "max": [
+      0.3207,
+      0.9713,
+      0.3207
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/brick-depot-warehouse-3dd642": {
+    "size": [
+      12,
+      7.23,
+      8
+    ],
+    "min": [
+      -6,
+      0,
+      -4
+    ],
+    "max": [
+      6,
+      7.23,
+      4
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/bronze-tripod-cauldron-7ee4ba": {
+    "size": [
+      1.1297,
+      1.615,
+      1
+    ],
+    "min": [
+      -0.5648,
+      0,
+      -0.5
+    ],
+    "max": [
+      0.5648,
+      1.615,
+      0.5
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/candy-shop-39a917": {
+    "size": [
+      4,
+      5.8476,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      5.8476,
+      2
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/pile-of-wrapped-candy-7fe300": {
+    "size": [
+      0.3936,
+      0.0918,
+      0.3729
+    ],
+    "min": [
+      -0.1968,
+      0,
+      -0.1865
+    ],
+    "max": [
+      0.1968,
+      0.0918,
+      0.1865
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/please-take-one-candy-2eed38": {
+    "size": [
+      0.4,
+      0.3344,
+      0.3315
+    ],
+    "min": [
+      -0.2,
+      0,
+      -0.1657
+    ],
+    "max": [
+      0.2,
+      0.3344,
+      0.1657
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/regolith-conveyor-b8a9fa": {
+    "size": [
+      4,
+      2.5504,
+      1.59
+    ],
+    "min": [
+      -2,
+      0,
+      -0.795
+    ],
+    "max": [
+      2,
+      2.5504,
+      0.795
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/rooftop-water-tank-5c6c16": {
+    "size": [
+      1,
+      1.315,
+      1.5
+    ],
+    "min": [
+      -0.5,
+      0,
+      -0.75
+    ],
+    "max": [
+      0.5,
+      1.315,
+      0.75
+    ]
+  },
+  "pf/vietnam-maps/ben_tre_factory/x-ray-baggage-conveyor-b3d1cc": {
+    "size": [
+      7.5,
+      1.5,
+      1.24
+    ],
+    "min": [
+      -3.75,
+      0,
+      -0.62
+    ],
+    "max": [
+      3.75,
+      1.5,
+      0.62
+    ]
+  },
+  "pf/vietnam-maps/cai_rang_market/basket-of-produce-7420cf": {
+    "size": [
+      0.5,
+      0.53,
+      0.5
+    ],
+    "min": [
+      -0.25,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.25,
+      0.53,
+      0.25
+    ]
+  },
+  "pf/vietnam-maps/cai_rang_market/dock-cargo-barge-69dc4b": {
+    "size": [
+      2.7998,
+      1.5265,
+      7.0318
+    ],
+    "min": [
+      -1.3999,
+      0,
+      -3.5159
+    ],
+    "max": [
+      1.3999,
+      1.5265,
+      3.5159
+    ]
+  },
+  "pf/vietnam-maps/cai_rang_market/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/admiralty-anchor-bd6882": {
+    "size": [
+      2.04,
+      2.3577,
+      0.7072
+    ],
+    "min": [
+      -1.02,
+      0,
+      -0.3536
+    ],
+    "max": [
+      1.02,
+      2.3577,
+      0.3536
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/dive-marker-buoy-21beb7": {
+    "size": [
+      0.34,
+      3,
+      0.38
+    ],
+    "min": [
+      -0.17,
+      0,
+      -0.19
+    ],
+    "max": [
+      0.17,
+      3,
+      0.19
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/one-person-submarine-0b9d14": {
+    "size": [
+      2.2088,
+      1.9345,
+      2.5952
+    ],
+    "min": [
+      -1.1044,
+      0,
+      -1.2976
+    ],
+    "max": [
+      1.1044,
+      1.9345,
+      1.2976
+    ]
+  },
+  "pf/vietnam-maps/cam_ranh_sub/small-fishing-boat-4ac0e3": {
+    "size": [
+      2.3641,
+      2.8536,
+      6.8428
+    ],
+    "min": [
+      -1.1554,
+      0,
+      -3.4231
+    ],
+    "max": [
+      1.2088,
+      2.8536,
+      3.4198
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/chinese-octagonal-pagoda-e8d7aa": {
+    "size": [
+      9.3182,
+      20.65,
+      9.3182
+    ],
+    "min": [
+      -4.6591,
+      0,
+      -4.6591
+    ],
+    "max": [
+      4.6591,
+      20.65,
+      4.6591
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/gondola-cabin-c05230": {
+    "size": [
+      1.6,
+      4.55,
+      1.6254
+    ],
+    "min": [
+      -0.8,
+      3.6,
+      -0.8254
+    ],
+    "max": [
+      0.8,
+      8.15,
+      0.8
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/lift-pylon-4e4385": {
+    "size": [
+      3.96,
+      9.6796,
+      2
+    ],
+    "min": [
+      -1.98,
+      0,
+      -1
+    ],
+    "max": [
+      1.98,
+      9.6796,
+      1
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/lift-top-station-46d313": {
+    "size": [
+      8,
+      11.0555,
+      10.0014
+    ],
+    "min": [
+      -4,
+      0,
+      -5
+    ],
+    "max": [
+      4,
+      11.0555,
+      5.0014
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/rock-outcrop-158ac3": {
+    "size": [
+      2.5,
+      2.0468,
+      2.5
+    ],
+    "min": [
+      -1.25,
+      0,
+      -1.25
+    ],
+    "max": [
+      1.25,
+      2.0468,
+      1.25
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/wall-lantern-abf2b1": {
+    "size": [
+      0.2801,
+      0.7004,
+      0.47
+    ],
+    "min": [
+      -0.1401,
+      1.8946,
+      0
+    ],
+    "max": [
+      0.1401,
+      2.5951,
+      0.47
+    ]
+  },
+  "pf/vietnam-maps/fansipan_peak/window-panel-37ba8e": {
+    "size": [
+      0.78,
+      0.5,
+      0.0081
+    ],
+    "min": [
+      -0.39,
+      -0.25,
+      0
+    ],
+    "max": [
+      0.39,
+      0.25,
+      0.0081
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/base-hand-e3398a": {
+    "size": [
+      0.1712,
+      0.0477,
+      0.2157
+    ],
+    "min": [
+      -0.0895,
+      0.0028,
+      -0.021
+    ],
+    "max": [
+      0.0817,
+      0.0505,
+      0.1947
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/broken-stone-column-c91287": {
+    "size": [
+      2.1652,
+      2.5066,
+      1.6456
+    ],
+    "min": [
+      -1.0157,
+      -0.012,
+      -0.835
+    ],
+    "max": [
+      1.1495,
+      2.4946,
+      0.8106
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/castle-round-tower-cde2e6": {
+    "size": [
+      5.2,
+      14.58,
+      5.2
+    ],
+    "min": [
+      -2.6,
+      0,
+      -2.6
+    ],
+    "max": [
+      2.6,
+      14.58,
+      2.6
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/open-hand-sculpture-6cea11": {
+    "size": [
+      0.4938,
+      0.8974,
+      0.4938
+    ],
+    "min": [
+      -0.2469,
+      0,
+      -0.2469
+    ],
+    "max": [
+      0.2469,
+      0.8974,
+      0.2469
+    ]
+  },
+  "pf/vietnam-maps/golden_bridge/sea-stack-369791": {
+    "size": [
+      1.8,
+      4.5,
+      1.7786
+    ],
+    "min": [
+      -0.9,
+      0,
+      -0.8893
+    ],
+    "max": [
+      0.9,
+      4.5,
+      0.8893
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/covered-wooden-bridge-eaca64": {
+    "size": [
+      6.5082,
+      8.1127,
+      17.82
+    ],
+    "min": [
+      -3.2541,
+      0,
+      -8.91
+    ],
+    "max": [
+      3.2541,
+      8.1127,
+      8.91
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/sea-stack-369791": {
+    "size": [
+      1.8,
+      4.5,
+      1.7786
+    ],
+    "min": [
+      -0.9,
+      0,
+      -0.8893
+    ],
+    "max": [
+      0.9,
+      4.5,
+      0.8893
+    ]
+  },
+  "pf/vietnam-maps/ha_long_bay/wooden-rowboat-916981": {
+    "size": [
+      1.1975,
+      0.818,
+      3.4
+    ],
+    "min": [
+      -0.5988,
+      0,
+      -1.7
+    ],
+    "max": [
+      0.5988,
+      0.818,
+      1.7
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/buffer-stop-4871fc": {
+    "size": [
+      4,
+      1.7685,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      0
+    ],
+    "max": [
+      2,
+      1.7685,
+      4
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/country-station-building-2d8f5e": {
+    "size": [
+      8.44,
+      10.6091,
+      15.9897
+    ],
+    "min": [
+      5.56,
+      0,
+      0.0103
+    ],
+    "max": [
+      14,
+      10.6091,
+      16
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/luggage-trolley-0bb740": {
+    "size": [
+      1.03,
+      1.22,
+      3.5074
+    ],
+    "min": [
+      -0.515,
+      0,
+      -1.22
+    ],
+    "max": [
+      0.515,
+      1.22,
+      2.2874
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/platform-canopy-run-bc2275": {
+    "size": [
+      4,
+      5.1847,
+      4
+    ],
+    "min": [
+      2,
+      0,
+      0
+    ],
+    "max": [
+      6,
+      5.1847,
+      4
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/station-bench-5f56b4": {
+    "size": [
+      1.5,
+      0.9525,
+      0.7406
+    ],
+    "min": [
+      -0.75,
+      0,
+      -0.3703
+    ],
+    "max": [
+      0.75,
+      0.9525,
+      0.3703
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/tank-steam-locomotive-314bb1": {
+    "size": [
+      2.62,
+      4.155,
+      9
+    ],
+    "min": [
+      -1.31,
+      0.265,
+      -4.5
+    ],
+    "max": [
+      1.31,
+      4.42,
+      4.5
+    ]
+  },
+  "pf/vietnam-maps/hanoi_station/tank-wagon-d860fa": {
+    "size": [
+      2.62,
+      3.795,
+      6.2
+    ],
+    "min": [
+      -1.31,
+      0.27,
+      -3.1
+    ],
+    "max": [
+      1.31,
+      4.065,
+      3.1
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/covered-wooden-bridge-eaca64": {
+    "size": [
+      6.5082,
+      8.1127,
+      17.82
+    ],
+    "min": [
+      -3.2541,
+      0,
+      -8.91
+    ],
+    "max": [
+      3.2541,
+      8.1127,
+      8.91
+    ],
+    "night": {
+      "window": {
+        "color": "#ffb44d",
+        "intensity": 1.5,
+        "albedo": "#455b67"
+      }
+    }
+  },
+  "pf/vietnam-maps/hoi_an_lantern/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/paper-lantern-3387e9": {
+    "size": [
+      0.3471,
+      0.4996,
+      0.3526
+    ],
+    "min": [
+      -0.1736,
+      0,
+      -0.1736
+    ],
+    "max": [
+      0.1736,
+      0.4996,
+      0.179
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/tiled-roof-section-6f1121": {
+    "size": [
+      4,
+      2.0446,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      2.0446,
+      2
+    ]
+  },
+  "pf/vietnam-maps/hoi_an_lantern/village-shopfront-d3088e": {
+    "size": [
+      4,
+      3,
+      4.39
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      3,
+      2.39
+    ],
+    "night": {
+      "window": {
+        "color": "#ffc05c",
+        "intensity": 1.4,
+        "albedo": "#34322d"
+      }
+    }
+  },
+  "pf/vietnam-maps/hue_citadel/andon-floor-lantern-b1b7ea": {
+    "size": [
+      0.5,
+      0.87,
+      0.5
+    ],
+    "min": [
+      -0.25,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.25,
+      0.87,
+      0.25
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/arched-stone-bridge-9474cf": {
+    "size": [
+      12,
+      4.98,
+      4
+    ],
+    "min": [
+      -6,
+      0,
+      -2
+    ],
+    "max": [
+      6,
+      4.98,
+      2
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/city-gate-77d012": {
+    "size": [
+      12,
+      13.9039,
+      8
+    ],
+    "min": [
+      -6,
+      0,
+      -4
+    ],
+    "max": [
+      6,
+      13.9039,
+      4
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/city-wall-run-1f4c31": {
+    "size": [
+      4,
+      7.2,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      7.2,
+      2
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/coiled-dragon-pillar-7d526a": {
+    "size": [
+      7.001,
+      9,
+      2.2
+    ],
+    "min": [
+      -3.5005,
+      0,
+      -1.1
+    ],
+    "max": [
+      3.5005,
+      9,
+      1.1
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/crystal-chandelier-55d279": {
+    "size": [
+      1.5957,
+      1.7281,
+      1.4088
+    ],
+    "min": [
+      -0.7979,
+      2.2719,
+      -0.7044
+    ],
+    "max": [
+      0.7979,
+      4,
+      0.7044
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/deck-cannon-17849e": {
+    "size": [
+      0.85,
+      0.656,
+      1.8
+    ],
+    "min": [
+      -0.425,
+      0,
+      -0.9
+    ],
+    "max": [
+      0.425,
+      0.656,
+      0.9
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/que-pillar-tower-40d7f3": {
+    "size": [
+      4,
+      9.1628,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      9.1628,
+      2
+    ]
+  },
+  "pf/vietnam-maps/hue_citadel/wall-corner-tower-524c61": {
+    "size": [
+      8,
+      12.435,
+      8
+    ],
+    "min": [
+      -4,
+      0,
+      -4
+    ],
+    "max": [
+      4,
+      12.435,
+      4
+    ]
+  },
+  "pf/vietnam-maps/landmark_81/art-deco-setback-tower-b3a788": {
+    "size": [
+      16,
+      60,
+      16
+    ],
+    "min": [
+      -8,
+      0,
+      -8
+    ],
+    "max": [
+      8,
+      60,
+      8
+    ],
+    "night": {
+      "glass": {
+        "color": "#ffcf7d",
+        "intensity": 1.15,
+        "albedo": "#252b38"
+      }
+    }
+  },
+  "pf/vietnam-maps/landmark_81/capsule-residential-tower-80300b": {
+    "size": [
+      8,
+      30.57,
+      7.96
+    ],
+    "min": [
+      -4,
+      0,
+      -3.98
+    ],
+    "max": [
+      4,
+      30.57,
+      3.98
+    ],
+    "night": {
+      "accent": {
+        "color": "#7ce8ff",
+        "intensity": 1.25,
+        "albedo": "#a8f0e2"
+      },
+      "glass": {
+        "color": "#ffdba0",
+        "intensity": 0.95,
+        "albedo": "#2a323d"
+      }
+    }
+  },
+  "pf/vietnam-maps/landmark_81/grand-front-desk-run-84d70a": {
+    "size": [
+      2,
+      1.1,
+      0.9
+    ],
+    "min": [
+      -1,
+      0,
+      -0.45
+    ],
+    "max": [
+      1,
+      1.1,
+      0.45
+    ]
+  },
+  "pf/vietnam-maps/landmark_81/monolith-office-tower-422420": {
+    "size": [
+      16,
+      40.9,
+      16
+    ],
+    "min": [
+      -8,
+      0,
+      -8
+    ],
+    "max": [
+      8,
+      40.9,
+      8
+    ],
+    "night": {
+      "crown": {
+        "color": "#9bb8ff",
+        "intensity": 1.35,
+        "albedo": "#b7a6f5"
+      },
+      "glass": {
+        "color": "#ffe0a3",
+        "intensity": 1,
+        "albedo": "#5d6b7c"
+      }
+    }
+  },
+  "pf/vietnam-maps/landmark_81/office-tower-1538cc": {
+    "size": [
+      8,
+      28.03,
+      8
+    ],
+    "min": [
+      -4,
+      0,
+      -4
+    ],
+    "max": [
+      4,
+      28.03,
+      4
+    ],
+    "night": {
+      "glass": {
+        "color": "#ffd58a",
+        "intensity": 1.15,
+        "albedo": "#2f3f52"
+      }
+    }
+  },
+  "pf/vietnam-maps/landmark_81/planter-trough-divider-1b0ead": {
+    "size": [
+      2,
+      0.6396,
+      0.34
+    ],
+    "min": [
+      -1,
+      0,
+      -0.17
+    ],
+    "max": [
+      1,
+      0.6396,
+      0.17
+    ]
+  },
+  "pf/vietnam-maps/landmark_81/vertical-farm-tower-77d887": {
+    "size": [
+      8,
+      21,
+      8
+    ],
+    "min": [
+      -4,
+      0,
+      -4
+    ],
+    "max": [
+      4,
+      21,
+      4
+    ]
+  },
+  "pf/vietnam-maps/landmark_81/walk-through-security-arch-5c2a43": {
+    "size": [
+      1.7,
+      2.315,
+      1.6
+    ],
+    "min": [
+      -0.85,
+      0,
+      -0.8
+    ],
+    "max": [
+      0.85,
+      2.315,
+      0.8
+    ]
+  },
+  "pf/vietnam-maps/my_dinh_arena/bleacher-stand-run-1627c2": {
+    "size": [
+      1,
+      3,
+      4
+    ],
+    "min": [
+      -0.5,
+      0,
+      -2
+    ],
+    "max": [
+      0.5,
+      3,
+      2
+    ]
+  },
+  "pf/vietnam-maps/my_dinh_arena/floodlight-mast-4482be": {
+    "size": [
+      4,
+      16,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      16,
+      2
+    ],
+    "night": {
+      "lens": {
+        "color": "#f5f9ff",
+        "intensity": 1.8,
+        "albedo": "#edf5ff"
+      }
+    }
+  },
+  "pf/vietnam-maps/my_dinh_arena/match-goal-a98b60": {
+    "size": [
+      7.56,
+      2.56,
+      2
+    ],
+    "min": [
+      -3.78,
+      0,
+      -1
+    ],
+    "max": [
+      3.78,
+      2.56,
+      1
+    ]
+  },
+  "pf/vietnam-maps/my_dinh_arena/refreshment-kiosk-406f65": {
+    "size": [
+      3,
+      3.16,
+      2.965
+    ],
+    "min": [
+      -1.5,
+      0,
+      -1.4825
+    ],
+    "max": [
+      1.5,
+      3.16,
+      1.4825
+    ]
+  },
+  "pf/vietnam-maps/my_dinh_arena/stadium-clock-post-4d1ce8": {
+    "size": [
+      1.2,
+      4,
+      0.6
+    ],
+    "min": [
+      -0.6,
+      0,
+      -0.3
+    ],
+    "max": [
+      0.6,
+      4,
+      0.3
+    ]
+  },
+  "pf/vietnam-maps/my_dinh_arena/substitutes-bench-ea0ef7": {
+    "size": [
+      2,
+      0.6234,
+      0.5
+    ],
+    "min": [
+      -1,
+      0,
+      -0.25
+    ],
+    "max": [
+      1,
+      0.6234,
+      0.25
+    ]
+  },
+  "pf/vietnam-maps/shared/area-railing-a771da": {
+    "size": [
+      4,
+      0.9,
+      0.124
+    ],
+    "min": [
+      -2,
+      0,
+      -0.062
+    ],
+    "max": [
+      2,
+      0.9,
+      0.062
+    ]
+  },
+  "pf/vietnam-maps/shared/baggage-handler-0823f5": {
+    "size": [
+      1.6512,
+      1.7515,
+      0.3969
+    ],
+    "min": [
+      -0.8256,
+      0,
+      -0.193
+    ],
+    "max": [
+      0.8256,
+      1.7515,
+      0.2039
+    ]
+  },
+  "pf/vietnam-maps/shared/blue-linckia-starfish-e07dd3": {
+    "size": [
+      0.18,
+      0.049,
+      0.1835
+    ],
+    "min": [
+      -0.09,
+      0,
+      -0.0917
+    ],
+    "max": [
+      0.09,
+      0.049,
+      0.0917
+    ]
+  },
+  "pf/vietnam-maps/shared/buddhist-temple-hall-f0aa09": {
+    "size": [
+      10,
+      8.34,
+      8
+    ],
+    "min": [
+      -5,
+      0,
+      -4
+    ],
+    "max": [
+      5,
+      8.34,
+      4
+    ]
+  },
+  "pf/vietnam-maps/shared/caique-fishing-boat-262c24": {
+    "size": [
+      2.6881,
+      4.91,
+      7.3195
+    ],
+    "min": [
+      -1.344,
+      -0.45,
+      -3.6597
+    ],
+    "max": [
+      1.344,
+      4.46,
+      3.6597
+    ]
+  },
+  "pf/vietnam-maps/shared/chinese-scholar-tree-059fce": {
+    "size": [
+      8.2718,
+      6.527,
+      8.1554
+    ],
+    "min": [
+      -3.9394,
+      0,
+      -4.0473
+    ],
+    "max": [
+      4.3324,
+      6.527,
+      4.1081
+    ]
+  },
+  "pf/vietnam-maps/shared/clownfish-base": {
+    "size": [
+      0.1542,
+      0.176,
+      0.3058
+    ],
+    "min": [
+      -0.0771,
+      0,
+      -0.1529
+    ],
+    "max": [
+      0.0771,
+      0.176,
+      0.1529
+    ]
+  },
+  "pf/vietnam-maps/shared/coral-bommie-772b22": {
+    "size": [
+      3.2448,
+      3,
+      2.0131
+    ],
+    "min": [
+      -1.6224,
+      0,
+      -1.0066
+    ],
+    "max": [
+      1.6224,
+      3,
+      1.0066
+    ]
+  },
+  "pf/vietnam-maps/shared/delivery-moped-1aa2ce": {
+    "size": [
+      0.664,
+      1.33,
+      1.795
+    ],
+    "min": [
+      -0.332,
+      0,
+      -0.908
+    ],
+    "max": [
+      0.332,
+      1.33,
+      0.887
+    ]
+  },
+  "pf/vietnam-maps/shared/dock-cargo-crane-ccd97f": {
+    "size": [
+      3.8052,
+      6.6232,
+      4.2301
+    ],
+    "min": [
+      -2.3052,
+      0,
+      -1.5
+    ],
+    "max": [
+      1.5,
+      6.6232,
+      2.7301
+    ]
+  },
+  "pf/vietnam-maps/shared/dock-warehouse-bf0967": {
+    "size": [
+      6.0041,
+      5.2262,
+      8
+    ],
+    "min": [
+      -3.002,
+      0,
+      -4
+    ],
+    "max": [
+      3.002,
+      5.2262,
+      4
+    ]
+  },
+  "pf/vietnam-maps/shared/encrusted-reef-boulder-972d95": {
+    "size": [
+      2.6633,
+      1.6162,
+      2.4286
+    ],
+    "min": [
+      -1.3316,
+      0,
+      -1.2143
+    ],
+    "max": [
+      1.3316,
+      1.6162,
+      1.2143
+    ]
+  },
+  "pf/vietnam-maps/shared/family-minivan-924de0": {
+    "size": [
+      2.4144,
+      1.84,
+      4.99
+    ],
+    "min": [
+      -1.2072,
+      0,
+      -2.49
+    ],
+    "max": [
+      1.2072,
+      1.84,
+      2.5
+    ]
+  },
+  "pf/vietnam-maps/shared/family-traveller-9af47e": {
+    "size": [
+      1.713,
+      1.7468,
+      0.5598
+    ],
+    "min": [
+      -0.896,
+      0,
+      -0.3559
+    ],
+    "max": [
+      0.8169,
+      1.7468,
+      0.2039
+    ]
+  },
+  "pf/vietnam-maps/shared/fern-covered-boulder-2e0375": {
+    "size": [
+      2,
+      1.2742,
+      1.5
+    ],
+    "min": [
+      -1,
+      0,
+      -0.75
+    ],
+    "max": [
+      1,
+      1.2742,
+      0.75
+    ]
+  },
+  "pf/vietnam-maps/shared/firefish-goby-18d0dd": {
+    "size": [
+      0.0959,
+      0.2428,
+      0.357
+    ],
+    "min": [
+      -0.0479,
+      -0.0028,
+      -0.1785
+    ],
+    "max": [
+      0.0479,
+      0.24,
+      0.1785
+    ]
+  },
+  "pf/vietnam-maps/shared/flame-angelfish-ce502b": {
+    "size": [
+      0.2284,
+      0.3164,
+      0.3493
+    ],
+    "min": [
+      -0.1142,
+      -0.0001,
+      -0.1747
+    ],
+    "max": [
+      0.1142,
+      0.3164,
+      0.1747
+    ]
+  },
+  "pf/vietnam-maps/shared/flat-river-boat-6bac37": {
+    "size": [
+      1.5,
+      0.74,
+      6
+    ],
+    "min": [
+      -0.75,
+      0,
+      -3
+    ],
+    "max": [
+      0.75,
+      0.74,
+      3
+    ]
+  },
+  "pf/vietnam-maps/shared/foxface-rabbitfish-6a7006": {
+    "size": [
+      0.1518,
+      0.4117,
+      0.4871
+    ],
+    "min": [
+      -0.0759,
+      0,
+      -0.2436
+    ],
+    "max": [
+      0.0759,
+      0.4117,
+      0.2436
+    ]
+  },
+  "pf/vietnam-maps/shared/koi-base": {
+    "size": [
+      0.3055,
+      0.3367,
+      0.7438
+    ],
+    "min": [
+      -0.1528,
+      0.0022,
+      -0.3719
+    ],
+    "max": [
+      0.1528,
+      0.339,
+      0.3719
+    ]
+  },
+  "pf/vietnam-maps/shared/lettuce-coral-e16e43": {
+    "size": [
+      1.193,
+      0.6442,
+      1.1902
+    ],
+    "min": [
+      -0.5965,
+      0,
+      -0.5951
+    ],
+    "max": [
+      0.5965,
+      0.6442,
+      0.5951
+    ]
+  },
+  "pf/vietnam-maps/shared/lily-pad-cluster-457382": {
+    "size": [
+      2,
+      0.4705,
+      2
+    ],
+    "min": [
+      -1,
+      0,
+      -1
+    ],
+    "max": [
+      1,
+      0.4705,
+      1
+    ]
+  },
+  "pf/vietnam-maps/shared/lotus-flower-cluster-bc129a": {
+    "size": [
+      1.5,
+      1.3926,
+      1.5
+    ],
+    "min": [
+      -0.75,
+      0,
+      -0.75
+    ],
+    "max": [
+      0.75,
+      1.3926,
+      0.75
+    ]
+  },
+  "pf/vietnam-maps/shared/machiya-townhouse-8ef64e": {
+    "size": [
+      8,
+      7.66,
+      4
+    ],
+    "min": [
+      -4,
+      0,
+      -2
+    ],
+    "max": [
+      4,
+      7.66,
+      2
+    ]
+  },
+  "pf/vietnam-maps/shared/minka-farmhouse-680475": {
+    "size": [
+      8,
+      7.27,
+      6
+    ],
+    "min": [
+      -4,
+      0,
+      -3
+    ],
+    "max": [
+      4,
+      7.27,
+      3
+    ]
+  },
+  "pf/vietnam-maps/shared/old-lighthouse-48ca6c": {
+    "size": [
+      8.8544,
+      13.88,
+      10.6587
+    ],
+    "min": [
+      -4.4272,
+      0,
+      -5.3294
+    ],
+    "max": [
+      4.4272,
+      13.88,
+      5.3294
+    ]
+  },
+  "pf/vietnam-maps/shared/palm-tree-a307da": {
+    "size": [
+      4.2891,
+      5.9692,
+      4.0657
+    ],
+    "min": [
+      -2.1445,
+      0,
+      -2.0329
+    ],
+    "max": [
+      2.1445,
+      5.9692,
+      2.0329
+    ]
+  },
+  "pf/vietnam-maps/shared/pier-deck-section-7047d7": {
+    "size": [
+      4,
+      1.56,
+      3
+    ],
+    "min": [
+      -2,
+      0,
+      -1.5
+    ],
+    "max": [
+      2,
+      1.56,
+      1.5
+    ]
+  },
+  "pf/vietnam-maps/shared/pillar-coral-b6deba": {
+    "size": [
+      0.8708,
+      1.8,
+      0.8203
+    ],
+    "min": [
+      -0.4354,
+      0,
+      -0.4102
+    ],
+    "max": [
+      0.4354,
+      1.8,
+      0.4102
+    ]
+  },
+  "pf/vietnam-maps/shared/reed-bed-bbbefb": {
+    "size": [
+      2.8492,
+      0.6347,
+      1.3904
+    ],
+    "min": [
+      -1.4246,
+      0,
+      -0.6952
+    ],
+    "max": [
+      1.4246,
+      0.6347,
+      0.6952
+    ]
+  },
+  "pf/vietnam-maps/shared/reef-fish-base": {
+    "size": [
+      0.298,
+      0.6667,
+      0.7902
+    ],
+    "min": [
+      -0.149,
+      0,
+      -0.3951
+    ],
+    "max": [
+      0.149,
+      0.6667,
+      0.3951
+    ]
+  },
+  "pf/vietnam-maps/shared/rental-scooter-031ee2": {
+    "size": [
+      0.6846,
+      1.4458,
+      1.8721
+    ],
+    "min": [
+      -0.3423,
+      0,
+      -0.898
+    ],
+    "max": [
+      0.3423,
+      1.4458,
+      0.9741
+    ]
+  },
+  "pf/vietnam-maps/shared/salaryman-commuter-4170c1": {
+    "size": [
+      1.6335,
+      1.714,
+      0.3457
+    ],
+    "min": [
+      -0.8168,
+      0,
+      -0.1418
+    ],
+    "max": [
+      0.8168,
+      1.714,
+      0.2039
+    ]
+  },
+  "pf/vietnam-maps/shared/seagrass-tuft-862cc5": {
+    "size": [
+      0.3954,
+      0.4962,
+      0.1741
+    ],
+    "min": [
+      -0.1977,
+      0,
+      -0.0871
+    ],
+    "max": [
+      0.1977,
+      0.4962,
+      0.0871
+    ]
+  },
+  "pf/vietnam-maps/shared/seaweed-drift-line-6566c3": {
+    "size": [
+      1.952,
+      0.0995,
+      0.4908
+    ],
+    "min": [
+      -0.976,
+      0.0005,
+      -0.2032
+    ],
+    "max": [
+      0.976,
+      0.1,
+      0.2876
+    ]
+  },
+  "pf/vietnam-maps/shared/small-fishing-boat-4ac0e3": {
+    "size": [
+      2.3641,
+      2.8536,
+      6.8428
+    ],
+    "min": [
+      -1.1554,
+      0,
+      -3.4231
+    ],
+    "max": [
+      1.2088,
+      2.8536,
+      3.4198
+    ]
+  },
+  "pf/vietnam-maps/shared/staghorn-coral-422d23": {
+    "size": [
+      1.2672,
+      1.4098,
+      0.8523
+    ],
+    "min": [
+      -0.6336,
+      0,
+      -0.4261
+    ],
+    "max": [
+      0.6336,
+      1.4098,
+      0.4261
+    ]
+  },
+  "pf/vietnam-maps/shared/stone-lantern-d56d0a": {
+    "size": [
+      0.56,
+      1.4,
+      0.56
+    ],
+    "min": [
+      -0.28,
+      0,
+      -0.28
+    ],
+    "max": [
+      0.28,
+      1.4,
+      0.28
+    ]
+  },
+  "pf/vietnam-maps/shared/table-coral-193fa6": {
+    "size": [
+      1.5918,
+      0.6898,
+      1.6
+    ],
+    "min": [
+      -0.7959,
+      0,
+      -0.8
+    ],
+    "max": [
+      0.7959,
+      0.6898,
+      0.8
+    ]
+  },
+  "pf/vietnam-maps/shared/tall-pine-tree-ab4108": {
+    "size": [
+      3.6665,
+      9,
+      3.5635
+    ],
+    "min": [
+      -1.8333,
+      0,
+      -1.7985
+    ],
+    "max": [
+      1.8333,
+      9,
+      1.765
+    ]
+  },
+  "pf/vietnam-maps/shared/temple-bell-tower-745387": {
+    "size": [
+      4,
+      6.8,
+      4
+    ],
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      6.8,
+      2
+    ]
+  },
+  "pf/vietnam-maps/shared/traveller-92f20c": {
+    "size": [
+      2.3342,
+      1.7468,
+      0.9217
+    ],
+    "min": [
+      -0.8369,
+      0,
+      -0.7177
+    ],
+    "max": [
+      1.4972,
+      1.7468,
+      0.2039
+    ]
+  },
+  "pf/vietnam-maps/shared/twisted-pine-on-a-525dc7": {
+    "size": [
+      4.016,
+      5.0246,
+      2.7032
+    ],
+    "min": [
+      -2.008,
+      0,
+      -1.3516
+    ],
+    "max": [
+      2.008,
+      5.0246,
+      1.3516
+    ]
+  },
+  "pf/vietnam-maps/shared/wrought-iron-cemetery-fence-f1a113": {
+    "size": [
+      4,
+      1.5,
+      0.4
+    ],
+    "min": [
+      -2,
+      0,
+      -0.2
+    ],
+    "max": [
+      2,
+      1.5,
+      0.2
+    ]
   },
   "pf/warehouse-and-logistics-activity-f7e79d/ibc-tote-88385a": {
     "size": [

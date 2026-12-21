@@ -1,7 +1,61 @@
-// Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án), phát qua WebAudio.
+// Âm thanh: file .ogg trong public/assets/audio (Kenney + nhạc menu của chủ dự án) + soundscape WebAudio procedural.
+import { ProceduralSoundscape, type SoundscapeFrame, type MechanicAudioCue } from './soundscape';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
+let ambientGain: GainNode | null = null;
+let soundscape: ProceduralSoundscape | null = null;
+let soundscapeMap: string | null = null;
+
+export function stopSoundscape() {
+  soundscape?.dispose(); soundscape = null; soundscapeMap = null;
+}
+export function updateSoundscape(frame: SoundscapeFrame) {
+  if (!frame.inMatch) { stopSoundscape(); return; }
+  if (!ctx || !ambientGain || !musicGain) return;
+  if (soundscapeMap !== frame.mapId) stopSoundscape();
+  if (!soundscape) {
+    soundscape = new ProceduralSoundscape(ctx, ambientGain, musicGain);
+    soundscapeMap = frame.mapId;
+  }
+  soundscape.update(frame);
+}
+export function triggerThunderAudio(delaySec = 0.65, intensity = 0.85) {
+  if (!document.hidden && ctx?.state === 'running') soundscape?.triggerThunder(delaySec, intensity);
+}
+export function triggerMechanicAudio(cue: MechanicAudioCue) {
+  if (!document.hidden && ctx?.state === 'running') soundscape?.triggerMechanicCue(cue);
+}
+export function playExposureCue(kind: 'water' | 'snow' | 'gas', intensity: number) {
+  if (!ctx || !ambientGain || document.hidden || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  const envelope = ctx.createGain();
+  envelope.gain.setValueAtTime(0, t);
+  envelope.gain.linearRampToValueAtTime(0.06 + intensity * 0.08, t + 0.06);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  envelope.connect(ambientGain);
+  if (kind === 'gas') {
+    const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.45), ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const breath = ctx.createBufferSource();
+    breath.buffer = noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, t);
+    filter.frequency.exponentialRampToValueAtTime(420, t + 0.35);
+    breath.connect(filter).connect(envelope);
+    breath.start(t);
+    return;
+  }
+  const tone = ctx.createOscillator();
+  tone.frequency.setValueAtTime(kind === 'snow' ? 1280 : 125, t);
+  tone.frequency.exponentialRampToValueAtTime(kind === 'snow' ? 1820 : 48, t + 0.26);
+  tone.connect(envelope);
+  tone.start(t);
+  tone.stop(t + 0.46);
+}
+
 let muted = localStorage.getItem("bb.mute") === "1";
 let volumes = { master: 0.8, sfx: 0.9, music: 0.6 };
 const buffers = new Map<string, AudioBuffer>();
@@ -12,6 +66,7 @@ export function setVolumes(m: number, s: number, mu?: number) {
   volumes = { master: m, sfx: s, music: mu ?? volumes.music };
   if (master) master.gain.value = muted ? 0 : volumes.master;
   if (musicGain) musicGain.gain.value = volumes.music * 0.55;
+  if (ambientGain) ambientGain.gain.value = volumes.sfx;
 }
 
 function load(name: string): Promise<AudioBuffer | null> {
@@ -43,6 +98,7 @@ export function unlockAudio() {
   musicGain = ctx.createGain();
   musicGain.gain.value = volumes.music * 0.55;
   musicGain.connect(master);
+  ambientGain = ctx.createGain(); ambientGain.gain.value = volumes.sfx; ambientGain.connect(master);
   NAMES.forEach((n) => void load(n));
   if (wantMusic) startMusic();
 }
@@ -53,6 +109,7 @@ export function toggleMute() {
   muted = !muted;
   localStorage.setItem("bb.mute", muted ? "1" : "0");
   if (master) master.gain.value = muted ? 0 : volumes.master;
+  dispatchEvent(new Event('bb:mute'));
   return muted;
 }
 

@@ -1,0 +1,1734 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: ultra has visible gameplay",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "high",
+        "renderScale": 1,
+        "shadowQ": "medium",
+        "water": "high",
+        "bloom": true,
+        "grading": true,
+        "rim": true,
+        "outline": true,
+        "particles": 1.25,
+        "ambient": true,
+        "viewDist": 0.85,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "running",
+      "renderer": {
+        "drawCalls": 74,
+        "triangles": 806201,
+        "backend": "webgpu",
+        "stats": "calls 645 · tri 806k · PR 1.00 · CPU 2.7ms (vẽ 0.0) · GPU n/a · geo 58 tex 17"
+      },
+      "frames": {
+        "p50": 16.700000000000728,
+        "p95": 16.799999999999272,
+        "seed": {
+          "commit": "1008140b563349dc52f112365048212ddabd6874cfe3962c24be7c87f4e9d0be",
+          "sweeper": 651189391
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 10,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 600,
+            "phase": "active",
+            "phaseLeft": 140,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.0576817989349365
+          }
+        ]
+      },
+      "changes": [
+        {
+          "name": "ultra",
+          "litFraction": 0.03819444444444445,
+          "calls": 100,
+          "triangles": 868795,
+          "frame": 413,
+          "p50": 16.69999999999709,
+          "p95": 16.700000000000728,
+          "post": {
+            "tier": "ultra",
+            "bloom": true,
+            "ssr": true,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "ultra"
+        }
+      ]
+    }
+  ],
+  "screen": "Đang tải…\nĐỏ\n☆☆☆\nXanh\n☆☆☆\nVàng\n☆☆☆\nLục\n☆☆☆\nSống sót để thắng vòng\nF\nĐập Đất\nBấm để điều khiển camera\nCòn sống: 4\nStudio streamer",
+  "transitions": [
+    {
+      "type": "welcome"
+    },
+    {
+      "type": "start",
+      "map": "cam_ranh_sub",
+      "mode": "last_stand"
+    }
+  ],
+  "reloadTrace": [
+    {
+      "type": "welcome",
+      "direction": "received"
+    },
+    {
+      "type": "resumeToken",
+      "direction": "received"
+    },
+    {
+      "type": "start",
+      "direction": "received"
+    }
+  ],
+  "console": [
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "rendering",
+          "level": "warning",
+          "text": "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+          "timestamp": 1797595061364.578,
+          "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+          "lineNumber": 4208,
+          "stackTrace": {
+            "callFrames": [
+              {
+                "functionName": "init",
+                "scriptId": "13",
+                "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+                "lineNumber": 4208,
+                "columnNumber": 18769
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "other",
+          "level": "info",
+          "text": "Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.",
+          "timestamp": 1797595061377.421,
+          "url": "http://127.0.0.1:54569/?server=ws%3A%2F%2F127.0.0.1%3A54556%2Fws"
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bull ← bull.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061470.33,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bulldog ← bulldog.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061488.712,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] bear ← bear.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061501.822,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] cat ← cat.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061521.228,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] deer ← deer.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061575.301,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] dog ← dog.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061588.954,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] cow ← cow.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061604.422,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] donkey ← donkey.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061638.286,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] elephant ← elephant.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061701.801,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] hippo ← hippo.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061724.941,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] fox ← fox.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061743.922,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] horse ← horse.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061768.177,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] koala ← koala.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061788.753,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] lion ← lion.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595061847.168,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "warning",
+        "args": [
+          {
+            "type": "string",
+            "value": "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595062528.421,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3843,
+              "columnNumber": 25411
+            },
+            {
+              "functionName": "call",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 19650
+            },
+            {
+              "functionName": "setupOutput",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 19921
+            },
+            {
+              "functionName": "getOutputNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 19795
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 19845
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9708
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 87515
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 87515
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 87454
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9802
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3843,
+              "columnNumber": 517
+            },
+            {
+              "functionName": "setup",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 3829
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9708
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9788
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 87454
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3856,
+              "columnNumber": 785
+            },
+            {
+              "functionName": "getForRender",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 8089
+            },
+            {
+              "functionName": "getNodeBuilderState",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 65211
+            },
+            {
+              "functionName": "getMonitor",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 65286
+            },
+            {
+              "functionName": "needsRefresh",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 12593
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15035
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "updateBefore",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 115829
+            },
+            {
+              "functionName": "updateBeforeNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 690
+            },
+            {
+              "functionName": "updateBefore",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 12135
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15067
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 98311
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 4208,
+              "columnNumber": 38559
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 34678
+            },
+            {
+              "functionName": "renderFrame",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 52254
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 120046
+            },
+            {
+              "functionName": "",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 527,
+              "columnNumber": 52058
+            },
+            {
+              "functionName": "Jy",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 14055
+            },
+            {
+              "functionName": "_3",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 14522
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "warning",
+        "args": [
+          {
+            "type": "string",
+            "value": "AttributeNode: Vertex attribute \"uv\" not found on geometry."
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595062943.154,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3843,
+              "columnNumber": 12247
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10002
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 13181
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 29492
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 13985
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "generateUV",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3843,
+              "columnNumber": 15367
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3843,
+              "columnNumber": 16020
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9283
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 29492
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 9283
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "generate",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 26572
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 10162
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3830,
+              "columnNumber": 12798
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 87454
+            },
+            {
+              "functionName": "flowChildNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3854,
+              "columnNumber": 1319
+            },
+            {
+              "functionName": "flowNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3854,
+              "columnNumber": 260
+            },
+            {
+              "functionName": "build",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3856,
+              "columnNumber": 771
+            },
+            {
+              "functionName": "getForRender",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 8089
+            },
+            {
+              "functionName": "getNodeBuilderState",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 65211
+            },
+            {
+              "functionName": "getMonitor",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 65286
+            },
+            {
+              "functionName": "needsRefresh",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 12593
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15035
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderTransparents",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13698
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4588
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "updateBefore",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 115829
+            },
+            {
+              "functionName": "updateBeforeNode",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 690
+            },
+            {
+              "functionName": "updateBefore",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3857,
+              "columnNumber": 12135
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15067
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 98311
+            },
+            {
+              "functionName": "render",
+              "scriptId": "13",
+              "url": "http://127.0.0.1:54569/assets/three-CoEUpPYB.js",
+              "lineNumber": 4208,
+              "columnNumber": 38559
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 34678
+            },
+            {
+              "functionName": "renderFrame",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 52254
+            },
+            {
+              "functionName": "render",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 120046
+            },
+            {
+              "functionName": "",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 527,
+              "columnNumber": 52058
+            },
+            {
+              "functionName": "Jy",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 14055
+            },
+            {
+              "functionName": "_3",
+              "scriptId": "5",
+              "url": "http://127.0.0.1:54569/assets/main-DZzisXAH.js",
+              "lineNumber": 420,
+              "columnNumber": 14522
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] moose ← moose.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063040.21,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] panda ← panda.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063057.087,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] monkey ← monkey.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063078.23,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] pig ← pig.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063139.247,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] rabbit ← rabbit.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063234.136,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] raccoon ← raccoon.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063259.176,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] rhino ← rhino.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063309.198,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] sheep ← sheep.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063346.007,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] teddy ← teddy.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063418.175,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] squirrel ← squirrel.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063434.407,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] tiger ← tiger.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063531.306,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] unicorn ← unicorn.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063612.322,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "info",
+        "args": [
+          {
+            "type": "string",
+            "value": "[models] zebra ← zebra.glb"
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797595063724.102,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "16",
+              "url": "http://127.0.0.1:54569/assets/chaos-visuals-DQ_cjiE_.js",
+              "lineNumber": 300,
+              "columnNumber": 5902
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "rendering",
+          "level": "warning",
+          "text": "Destroyed texture [Texture (unlabeled 2048x2048 px, TextureFormat::RGBA8Unorm)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n",
+          "timestamp": 1797595087139.283,
+          "url": "http://127.0.0.1:54569/?server=ws%3A%2F%2F127.0.0.1%3A54556%2Fws&room=EU6ZJV"
+        }
+      }
+    },
+    {
+      "method": "Log.entryAdded",
+      "params": {
+        "entry": {
+          "source": "rendering",
+          "level": "warning",
+          "text": "Destroyed texture [Texture (unlabeled 2048x2048 px, TextureFormat::Depth24Plus)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n",
+          "timestamp": 1797595087219.359,
+          "url": "http://127.0.0.1:54569/?server=ws%3A%2F%2F127.0.0.1%3A54556%2Fws&room=EU6ZJV"
+        }
+      }
+    }
+  ],
+  "server": ""
+}

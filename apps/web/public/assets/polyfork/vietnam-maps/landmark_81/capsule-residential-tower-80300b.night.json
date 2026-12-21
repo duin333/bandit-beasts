@@ -1,0 +1,12 @@
+{
+  "accent": {
+    "color": "#7ce8ff",
+    "intensity": 1.25,
+    "albedo": "#a8f0e2"
+  },
+  "glass": {
+    "color": "#ffdba0",
+    "intensity": 0.95,
+    "albedo": "#2a323d"
+  }
+}

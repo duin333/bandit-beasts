@@ -1,0 +1,3200 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "captured",
+      "renderer": {
+        "drawCalls": 51,
+        "triangles": 448957,
+        "backend": "webgpu",
+        "stats": "calls 90 · tri 449k · PR 0.85 · CPU 2.7ms (vẽ 0.0) · GPU n/a · geo 56 tex 13"
+      },
+      "frames": {
+        "p50": 16.69999999999709,
+        "p95": 16.799999999999272,
+        "seed": {
+          "commit": "eefb9feb972338b242bbdc730ea99de09d378bb452dfe6c6704f464248f29603",
+          "sweeper": 835766504
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 5,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 300,
+            "phase": "active",
+            "phaseLeft": 145,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.162997245788574
+          }
+        ]
+      },
+      "punch": [
+        {
+          "ms": 0.19999999925494194,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06243025793164928,
+            -0.05395408390069573
+          ],
+          "spine": 0.012916683967801578,
+          "da": false
+        },
+        {
+          "ms": 169.30000000074506,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05253577210639945,
+            -0.0377372464044369
+          ],
+          "spine": 0.017763785110858472,
+          "da": false
+        },
+        {
+          "ms": 175.80000000074506,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.044091888841030095,
+            -0.027882530829563754
+          ],
+          "spine": 0.019095671827446075,
+          "da": false
+        },
+        {
+          "ms": 185.89999999850988,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04240435540941758,
+            -0.02612520250641717
+          ],
+          "spine": 0.01919358482979696,
+          "da": false
+        },
+        {
+          "ms": 200,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.012199999999254942,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.022857201854885215,
+            0.060039252480620295
+          ],
+          "spine": -0.0054245229258607485,
+          "da": false
+        },
+        {
+          "ms": 214.89999999850988,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.029100000001490118,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.0041058336729678764,
+            0.17978748125292612
+          ],
+          "spine": -0.03947839581073902,
+          "da": false
+        },
+        {
+          "ms": 232.30000000074506,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.04619999999925495,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.03128206311232091,
+            0.30114371354045133
+          ],
+          "spine": -0.07416989058961852,
+          "da": false
+        },
+        {
+          "ms": 248.89999999850988,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.06210000000149012,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.056440537596535514,
+            0.4142011727572886
+          ],
+          "spine": -0.10650689379564134,
+          "da": false
+        },
+        {
+          "ms": 264.8999999985099,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.07930000000074507,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.03756736349175678,
+            0.3112724276511488
+          ],
+          "spine": -0.07468298820759907,
+          "da": false
+        },
+        {
+          "ms": 282,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.09630000000074507,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.1766564385461675,
+            -0.8040771860789232
+          ],
+          "spine": 0.2351989368475048,
+          "da": false
+        },
+        {
+          "ms": 298.19999999925494,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.11210000000149012,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.38465236219440735,
+            -1.4560187123797506
+          ],
+          "spine": 0.530681773654691,
+          "da": false
+        },
+        {
+          "ms": 316.80000000074506,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.1306000000014901,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.3937353554905904,
+            -1.4247963190409965
+          ],
+          "spine": 0.5472746649957937,
+          "da": false
+        },
+        {
+          "ms": 332.5,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.14619999999925493,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.37839131194250963,
+            -1.4494921310777038
+          ],
+          "spine": 0.5284857472672615,
+          "da": false
+        },
+        {
+          "ms": 349.30000000074506,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.1621000000014901,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.3628901600412435,
+            -1.4705287380829415
+          ],
+          "spine": 0.5093063794302639,
+          "da": false
+        },
+        {
+          "ms": 366,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:L",
+          "t": 0.17910000000149012,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.32198623595841713,
+            -1.5103211124922582
+          ],
+          "spine": 0.45458276223466076,
+          "da": false
+        },
+        {
+          "ms": 382.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.19680000000074507,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.2526692929063217,
+            -1.2100165927992055
+          ],
+          "spine": 0.35915170003985314,
+          "da": false
+        },
+        {
+          "ms": 399.80000000074506,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.2124000000022352,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.1926688844165496,
+            -0.9304199973680475
+          ],
+          "spine": 0.2758556119604797,
+          "da": false
+        },
+        {
+          "ms": 417,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.23060000000149014,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.12376868327800437,
+            -0.5967056157451475
+          ],
+          "spine": 0.17947728428718993,
+          "da": false
+        },
+        {
+          "ms": 432,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.2464000000022352,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06521665896424407,
+            -0.30465372533980073
+          ],
+          "spine": 0.09616986338189028,
+          "da": false
+        },
+        {
+          "ms": 448.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.2625,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0063863900492172705,
+            -0.009769812970280936
+          ],
+          "spine": 0.0115026849941276,
+          "da": false
+        },
+        {
+          "ms": 465.30000000074506,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.27980000000074506,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.03210340838895982,
+            0.17898092870827617
+          ],
+          "spine": -0.04410809041718363,
+          "da": false
+        },
+        {
+          "ms": 482.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.296,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.027289926196066537,
+            0.15016728987477393
+          ],
+          "spine": -0.03705910838934771,
+          "da": false
+        },
+        {
+          "ms": 497.69999999925494,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.3121999999992549,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.022350107043789282,
+            0.12124449537814083
+          ],
+          "spine": -0.0300257423119973,
+          "da": false
+        },
+        {
+          "ms": 514.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.32899999999999996,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.017229507599563557,
+            0.09128727382932031
+          ],
+          "spine": -0.022726906218368897,
+          "da": false
+        },
+        {
+          "ms": 534.1999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.34560000000149005,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.011676053702246652,
+            0.061235651415418424
+          ],
+          "spine": -0.01551955805916388,
+          "da": false
+        },
+        {
+          "ms": 548.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.3629000000022351,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.0056598717246406525,
+            0.029733547311584948
+          ],
+          "spine": -0.008007113535583137,
+          "da": false
+        },
+        {
+          "ms": 565.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.378800000000745,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.0001309136154663651,
+            0.0008227257039980609
+          ],
+          "spine": -0.0010973186069679565,
+          "da": false
+        },
+        {
+          "ms": 581.8000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.000582331142302608,
+            -0.0026998958446678837
+          ],
+          "spine": -0.001860731713126133,
+          "da": false
+        },
+        {
+          "ms": 597.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0010355412927252976,
+            -0.004178670342554265
+          ],
+          "spine": -0.0031243531633176093,
+          "da": false
+        },
+        {
+          "ms": 615.8000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0015580090675417415,
+            -0.005880697824419008
+          ],
+          "spine": -0.004578709770085521,
+          "da": false
+        },
+        {
+          "ms": 631.8000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0026007485954177225,
+            -0.007802820273304111
+          ],
+          "spine": -0.005733014079636512,
+          "da": false
+        },
+        {
+          "ms": 648.6999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.003834767268313941,
+            -0.009869806098200514
+          ],
+          "spine": -0.006851790817807612,
+          "da": false
+        },
+        {
+          "ms": 664.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.005130974222647015,
+            -0.012041769798846351
+          ],
+          "spine": -0.008026857942076823,
+          "da": false
+        },
+        {
+          "ms": 681.3000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.006867210242090446,
+            -0.014480188947929296
+          ],
+          "spine": -0.009092325068486883,
+          "da": false
+        },
+        {
+          "ms": 698.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.008854146700476254,
+            -0.01710102595037451
+          ],
+          "spine": -0.010126491930664757,
+          "da": false
+        },
+        {
+          "ms": 714.1999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.010648024015019268,
+            -0.019469369774549494
+          ],
+          "spine": -0.011060196508738485,
+          "da": false
+        },
+        {
+          "ms": 733.1999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.012845578575523906,
+            -0.022040800159448082
+          ],
+          "spine": -0.011805184290212507,
+          "da": false
+        },
+        {
+          "ms": 748.6999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.015345862778691894,
+            -0.02483460992940816
+          ],
+          "spine": -0.012490391772847782,
+          "da": false
+        },
+        {
+          "ms": 766.3000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.017788616259102094,
+            -0.02756776177376206
+          ],
+          "spine": -0.013159756042271917,
+          "da": false
+        },
+        {
+          "ms": 782.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.020295438564731542,
+            -0.030201104129813503
+          ],
+          "spine": -0.0135578535827312,
+          "da": false
+        },
+        {
+          "ms": 799.3000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.023074593398760387,
+            -0.03305472689500388
+          ],
+          "spine": -0.013883537396071446,
+          "da": false
+        },
+        {
+          "ms": 814.8000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02544848773676707,
+            -0.03549583994279178
+          ],
+          "spine": -0.014161649425465633,
+          "da": false
+        },
+        {
+          "ms": 830.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02802233840402393,
+            -0.037980251911434025
+          ],
+          "spine": -0.01412608502922794,
+          "da": false
+        },
+        {
+          "ms": 849.3000000007451,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03062698533313824,
+            -0.0404209204703368
+          ],
+          "spine": -0.013932914887175457,
+          "da": false
+        },
+        {
+          "ms": 866.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.033451656821221455,
+            -0.04307236350037824
+          ],
+          "spine": -0.013723550931473276,
+          "da": false
+        },
+        {
+          "ms": 882.1999999992549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03575467749182869,
+            -0.04511766762776745
+          ],
+          "spine": -0.013294751570376344,
+          "da": false
+        },
+        {
+          "ms": 897.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03823816260117536,
+            -0.04728032631062068
+          ],
+          "spine": -0.012732683922302753,
+          "da": false
+        },
+        {
+          "ms": 916,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04081298356783952,
+            -0.049526481782180144
+          ],
+          "spine": -0.012150421968376774,
+          "da": false
+        },
+        {
+          "ms": 932.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04313986504901642,
+            -0.05140208194107469
+          ],
+          "spine": -0.011318278982392392,
+          "da": false
+        },
+        {
+          "ms": 949.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.045497315754044615,
+            -0.053238977204774336
+          ],
+          "spine": -0.010346709492323204,
+          "da": false
+        },
+        {
+          "ms": 966.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04776300070062703,
+            -0.05500752676510604
+          ],
+          "spine": -0.009414002257557577,
+          "da": false
+        },
+        {
+          "ms": 982.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04970388765736945,
+            -0.05638805267377278
+          ],
+          "spine": -0.008376043685239209,
+          "da": false
+        },
+        {
+          "ms": 1000.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05172395195294283,
+            -0.05778142756867944
+          ],
+          "spine": -0.007216889916891017,
+          "da": false
+        },
+        {
+          "ms": 1017.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05383050309572645,
+            -0.059237037557404
+          ],
+          "spine": -0.006009723474444829,
+          "da": false
+        },
+        {
+          "ms": 1033.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05542743368227896,
+            -0.0601347681219214
+          ],
+          "spine": -0.004773984488151166,
+          "da": false
+        },
+        {
+          "ms": 1049.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.056955991423840294,
+            -0.06093278350532408
+          ],
+          "spine": -0.003495726487160017,
+          "da": false
+        },
+        {
+          "ms": 1065.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05850587697189974,
+            -0.06174338742283099
+          ],
+          "spine": -0.002201589365831473,
+          "da": false
+        },
+        {
+          "ms": 1082.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.059813143939282214,
+            -0.062218439511089366
+          ],
+          "spine": -0.0008171573644592991,
+          "da": false
+        },
+        {
+          "ms": 1098.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.060948755500987606,
+            -0.06253424459321039
+          ],
+          "spine": 0.0005206243848495159,
+          "da": false
+        },
+        {
+          "ms": 1116.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06215751030234618,
+            -0.0628714934739422
+          ],
+          "spine": 0.0019420172660213374,
+          "da": false
+        },
+        {
+          "ms": 1133.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06300424340865723,
+            -0.06265769968969481
+          ],
+          "spine": 0.003527222485249948,
+          "da": false
+        },
+        {
+          "ms": 1149.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06354538278579899,
+            -0.062313456782174696
+          ],
+          "spine": 0.004811085475409277,
+          "da": false
+        },
+        {
+          "ms": 1168,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06412311993426818,
+            -0.06194732787205661
+          ],
+          "spine": 0.006178315618793612,
+          "da": false
+        },
+        {
+          "ms": 1189.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06429913637729966,
+            -0.060959605654777614
+          ],
+          "spine": 0.0077094653567606345,
+          "da": false
+        },
+        {
+          "ms": 1202,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06432582361229815,
+            -0.06012516488140825
+          ],
+          "spine": 0.008811736381035575,
+          "da": false
+        },
+        {
+          "ms": 1217,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06435658434531882,
+            -0.05918939051072239
+          ],
+          "spine": 0.010047853688702323,
+          "da": false
+        },
+        {
+          "ms": 1232.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06379697022167059,
+            -0.05748751403830066
+          ],
+          "spine": 0.011341695318559625,
+          "da": false
+        },
+        {
+          "ms": 1249.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06306478274399833,
+            -0.0557073290327628
+          ],
+          "spine": 0.012467729274914286,
+          "da": false
+        },
+        {
+          "ms": 1266.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06239864866120622,
+            -0.054087294917996825
+          ],
+          "spine": 0.01349262143199116,
+          "da": false
+        },
+        {
+          "ms": 1281.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.061239301014190506,
+            -0.05195609194720847
+          ],
+          "spine": 0.014480430228979834,
+          "da": false
+        },
+        {
+          "ms": 1298.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.059903431127086966,
+            -0.049690917330491
+          ],
+          "spine": 0.01539954363900064,
+          "da": false
+        },
+        {
+          "ms": 1316,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05847956260039957,
+            -0.04727786170935959
+          ],
+          "spine": 0.01637919669265814,
+          "da": false
+        },
+        {
+          "ms": 1332,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05664509606379823,
+            -0.04479461435331905
+          ],
+          "spine": 0.01707023119383359,
+          "da": false
+        },
+        {
+          "ms": 1348.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.054682628536134335,
+            -0.042272944255144856
+          ],
+          "spine": 0.017688145097673604,
+          "da": false
+        },
+        {
+          "ms": 1364.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05265847236929971,
+            -0.03967452550784629
+          ],
+          "spine": 0.01832549016057736,
+          "da": false
+        },
+        {
+          "ms": 1382.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0501812243373923,
+            -0.03681431663242104
+          ],
+          "spine": 0.0188239835348816,
+          "da": false
+        },
+        {
+          "ms": 1399,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04771591199363126,
+            -0.03408423215373441
+          ],
+          "spine": 0.01921960869662772,
+          "da": false
+        },
+        {
+          "ms": 1417.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04519126678159643,
+            -0.03129185620541504
+          ],
+          "spine": 0.019624824800054924,
+          "da": false
+        },
+        {
+          "ms": 1432.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.042545200561157716,
+            -0.02863859195626812
+          ],
+          "spine": 0.01976034210180427,
+          "da": false
+        },
+        {
+          "ms": 1449.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03976185071338899,
+            -0.0259452465237677
+          ],
+          "spine": 0.019802369100166483,
+          "da": false
+        },
+        {
+          "ms": 1466.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03709558849640498,
+            -0.023368835239666444
+          ],
+          "spine": 0.019842644959634007,
+          "da": false
+        },
+        {
+          "ms": 1482.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03431596775100452,
+            -0.02085760707851808
+          ],
+          "spine": 0.019654926115167747,
+          "da": false
+        },
+        {
+          "ms": 1499.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.031406494316078774,
+            -0.018311304155371536
+          ],
+          "spine": 0.019353351026547873,
+          "da": false
+        },
+        {
+          "ms": 1516.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.028763274295881405,
+            -0.01600171161456233
+          ],
+          "spine": 0.01907919187168528,
+          "da": false
+        },
+        {
+          "ms": 1533.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.025984024397504798,
+            -0.013794209969688418
+          ],
+          "spine": 0.0184582359793608,
+          "da": false
+        },
+        {
+          "ms": 1550.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02324942297477061,
+            -0.011708989536365554
+          ],
+          "spine": 0.01771979534294221,
+          "da": false
+        },
+        {
+          "ms": 1565,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02111263359128957,
+            -0.010082419815228017
+          ],
+          "spine": 0.0171422437444576,
+          "da": false
+        },
+        {
+          "ms": 1581.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.018744441493063865,
+            -0.008435300983994934
+          ],
+          "spine": 0.016269992505034914,
+          "da": false
+        },
+        {
+          "ms": 1598.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.016468976080406508,
+            -0.00692544451265617
+          ],
+          "spine": 0.015325093047270645,
+          "da": false
+        },
+        {
+          "ms": 1615.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.014196322476839328,
+            -0.005420477931005132
+          ],
+          "spine": 0.014380192652123128,
+          "da": false
+        },
+        {
+          "ms": 1631.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.012248319785030848,
+            -0.004316909049390423
+          ],
+          "spine": 0.013288507600113103,
+          "da": false
+        },
+        {
+          "ms": 1648.6000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:L",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.010330699048015311,
+            -0.0033341226546565214
+          ],
+          "spine": 0.012057810312221693,
+          "da": false
+        },
+        {
+          "ms": 1669.6000000014901,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.0175,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.11184434600526998,
+            0.022444850668525668
+          ],
+          "spine": -0.02476529513649141,
+          "da": false
+        },
+        {
+          "ms": 1684,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.03280000000074506,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.21897280529673552,
+            0.04454471707151646
+          ],
+          "spine": -0.05699255085064804,
+          "da": false
+        },
+        {
+          "ms": 1698.800000000745,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.05030000000074506,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.341976581739902,
+            0.06956231906216705
+          ],
+          "spine": -0.09384089770638546,
+          "da": false
+        },
+        {
+          "ms": 1715.8999999985099,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.067,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.45979230691025397,
+            0.09331687188599404
+          ],
+          "spine": -0.12896818367391788,
+          "da": false
+        },
+        {
+          "ms": 1731.8999999985099,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.08319999999925495,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.07095247110849243,
+            0.01677254268779071
+          ],
+          "spine": -0.01708727856917936,
+          "da": false
+        },
+        {
+          "ms": 1748.3999999985099,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.10040000000223519,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.0665946831743558,
+            -0.20150914521615373
+          ],
+          "spine": 0.297306327582407,
+          "da": false
+        },
+        {
+          "ms": 1766.199999999255,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.11719999999925496,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.3988765206066438,
+            -0.379326168286742
+          ],
+          "spine": 0.5491239441806423,
+          "da": false
+        },
+        {
+          "ms": 1781.6000000014901,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.13310000000149014,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.4254702969314732,
+            -0.3668603785200219
+          ],
+          "spine": 0.5292732894225111,
+          "da": false
+        },
+        {
+          "ms": 1798.300000000745,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.1498000000007451,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.44993528502206,
+            -0.35401006012291963
+          ],
+          "spine": 0.5084761795755237,
+          "da": false
+        },
+        {
+          "ms": 1816.1000000014901,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.1674000000022352,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.4701568919258672,
+            -0.34053451837170723
+          ],
+          "spine": 0.4866127094797922,
+          "da": false
+        },
+        {
+          "ms": 1831.6000000014901,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.1833000000007451,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.443448745946449,
+            -0.2894781151919009
+          ],
+          "spine": 0.4169031557079927,
+          "da": false
+        },
+        {
+          "ms": 1848.199999999255,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.20000000000000004,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -1.153158525573312,
+            -0.22938597095728294
+          ],
+          "spine": 0.326662738823513,
+          "da": false
+        },
+        {
+          "ms": 1864.6000000014901,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.21610000000149016,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.8658562578539603,
+            -0.17225859884598896
+          ],
+          "spine": 0.2405262890309644,
+          "da": false
+        },
+        {
+          "ms": 1883.3999999985099,
+          "animal": "bear",
+          "punch": true,
+          "clip": "Idle_Loop",
+          "prev": true,
+          "attack": "bite_lunge:R",
+          "t": 0.23350000000000004,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.5481681258993518,
+            -0.11168613365030905
+          ],
+          "spine": 0.14825918018825812,
+          "da": false
+        },
+        {
+          "ms": 1898.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.2506000000014902,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.23342657202011527,
+            -0.05298500472344809
+          ],
+          "spine": 0.05814604762225888,
+          "da": false
+        },
+        {
+          "ms": 1915.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.26700000000000007,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.0647397350560434,
+            0.002815737377856824
+          ],
+          "spine": -0.02801185728678318,
+          "da": false
+        },
+        {
+          "ms": 1932.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.28340000000223525,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.16408843491254899,
+            0.0200123432072776
+          ],
+          "spine": -0.05815920978226179,
+          "da": false
+        },
+        {
+          "ms": 1951.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.301699999999255,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.12958608626898435,
+            0.01046850618196907
+          ],
+          "spine": -0.04979774048299354,
+          "da": false
+        },
+        {
+          "ms": 1966.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.3166000000014902,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.10152296680071388,
+            0.002680585805760029
+          ],
+          "spine": -0.04298888774687396,
+          "da": false
+        },
+        {
+          "ms": 1983.1000000014901,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.33419999999925504,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.06807790860511573,
+            -0.006642005590682472
+          ],
+          "spine": -0.03475431152091021,
+          "da": false
+        },
+        {
+          "ms": 2000.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.3516000000014902,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.03492123506699422,
+            -0.015923588129722346
+          ],
+          "spine": -0.02653658432066397,
+          "da": false
+        },
+        {
+          "ms": 2014.3999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.3665000000000001,
+          "rig": true,
+          "model": true,
+          "arms": [
+            0.006560618011843797,
+            -0.02389151307719855
+          ],
+          "spine": -0.019497821923050277,
+          "da": false
+        },
+        {
+          "ms": 2032.8999999985099,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.019865016707990072,
+            -0.031766115497564015
+          ],
+          "spine": -0.012979318519022006,
+          "da": false
+        },
+        {
+          "ms": 2050,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02240665450350273,
+            -0.034528227588677934
+          ],
+          "spine": -0.013283782161542539,
+          "da": false
+        },
+        {
+          "ms": 2065.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.025091007203127822,
+            -0.03745008164382827
+          ],
+          "spine": -0.013605265410403031,
+          "da": false
+        },
+        {
+          "ms": 2081.89999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.027762356013529336,
+            -0.040186491230406185
+          ],
+          "spine": -0.013647280902029657,
+          "da": false
+        },
+        {
+          "ms": 2099.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.030361842094332188,
+            -0.042789655353860395
+          ],
+          "spine": -0.013587192810277081,
+          "da": false
+        },
+        {
+          "ms": 2115.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.033090130689013855,
+            -0.04552640460707092
+          ],
+          "spine": -0.013524155605091523,
+          "da": false
+        },
+        {
+          "ms": 2131.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03557876372583615,
+            -0.04783367018726041
+          ],
+          "spine": -0.013134616208871828,
+          "da": false
+        },
+        {
+          "ms": 2148.39999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03802724692436517,
+            -0.05003267839798422
+          ],
+          "spine": -0.0126232621774753,
+          "da": false
+        },
+        {
+          "ms": 2165.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04064293195958748,
+            -0.05238587693055556
+          ],
+          "spine": -0.012077399271359009,
+          "da": false
+        },
+        {
+          "ms": 2183.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04303638468545303,
+            -0.05438163931451954
+          ],
+          "spine": -0.01132299438589379,
+          "da": false
+        },
+        {
+          "ms": 2198.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04528255784366799,
+            -0.05619980398899256
+          ],
+          "spine": -0.010524177806250368,
+          "da": false
+        },
+        {
+          "ms": 2216.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04769749797956314,
+            -0.05815780000008588
+          ],
+          "spine": -0.009666189055917797,
+          "da": false
+        },
+        {
+          "ms": 2231.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0496518064355423,
+            -0.05953834571896324
+          ],
+          "spine": -0.008686029174062037,
+          "da": false
+        },
+        {
+          "ms": 2248.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05164837907940185,
+            -0.060869970547053946
+          ],
+          "spine": -0.007573766929478541,
+          "da": false
+        },
+        {
+          "ms": 2265.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.053540349077948676,
+            -0.06213374200205012
+          ],
+          "spine": -0.006521089718972679,
+          "da": false
+        },
+        {
+          "ms": 2282.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05532893771089957,
+            -0.06313704825013758
+          ],
+          "spine": -0.005290171594569796,
+          "da": false
+        },
+        {
+          "ms": 2300.39999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.057039562926628096,
+            -0.06399442483997078
+          ],
+          "spine": -0.003987593278319092,
+          "da": false
+        },
+        {
+          "ms": 2315.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05865375328131926,
+            -0.06480479332426575
+          ],
+          "spine": -0.0027603082926711694,
+          "da": false
+        },
+        {
+          "ms": 2332.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.059925823691702906,
+            -0.06513084423728767
+          ],
+          "spine": -0.0014496868132716988,
+          "da": false
+        },
+        {
+          "ms": 2347.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06105058230660083,
+            -0.06525444908410699
+          ],
+          "spine": -0.00011105397252155825,
+          "da": false
+        },
+        {
+          "ms": 2366.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06217745753593731,
+            -0.06537921741942324
+          ],
+          "spine": 0.0012275787305580604,
+          "da": false
+        },
+        {
+          "ms": 2382.89999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0630170005635481,
+            -0.06505572368724576
+          ],
+          "spine": 0.002650350934950322,
+          "da": false
+        },
+        {
+          "ms": 2398.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06367160617028801,
+            -0.06455799493815878
+          ],
+          "spine": 0.00400932970706253,
+          "da": false
+        },
+        {
+          "ms": 2415.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06429645269733361,
+            -0.0640844148610032
+          ],
+          "spine": 0.005303207091703369,
+          "da": false
+        },
+        {
+          "ms": 2432.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06446850713051747,
+            -0.06300424535964501
+          ],
+          "spine": 0.00660208643302558,
+          "da": false
+        },
+        {
+          "ms": 2448.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06442169537436569,
+            -0.06165239946861446
+          ],
+          "spine": 0.007881405057059494,
+          "da": false
+        },
+        {
+          "ms": 2464.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06437618296149801,
+            -0.06030857114868031
+          ],
+          "spine": 0.009153107819114678,
+          "da": false
+        },
+        {
+          "ms": 2481,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06392365338207136,
+            -0.05855225812854587
+          ],
+          "spine": 0.01030390586359347,
+          "da": false
+        },
+        {
+          "ms": 2500.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06328464085956313,
+            -0.056581103138027
+          ],
+          "spine": 0.01142520478596379,
+          "da": false
+        },
+        {
+          "ms": 2516.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06261531410572083,
+            -0.05451546806696028
+          ],
+          "spine": 0.012600541327862688,
+          "da": false
+        },
+        {
+          "ms": 2531.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.061472083063340115,
+            -0.052154545086766396
+          ],
+          "spine": 0.013551034725782483,
+          "da": false
+        },
+        {
+          "ms": 2549,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.06008802197311689,
+            -0.04955678124937262
+          ],
+          "spine": 0.014467318709342196,
+          "da": false
+        },
+        {
+          "ms": 2564.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05875306386642753,
+            -0.04705300152391034
+          ],
+          "spine": 0.015351071392196037,
+          "da": false
+        },
+        {
+          "ms": 2582.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.056964974692874676,
+            -0.04425263022772535
+          ],
+          "spine": 0.016131258860618006,
+          "da": false
+        },
+        {
+          "ms": 2599.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05507656863056425,
+            -0.04147088601173994
+          ],
+          "spine": 0.016828594020566114,
+          "da": false
+        },
+        {
+          "ms": 2615.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05314171213060127,
+            -0.03862389723619654
+          ],
+          "spine": 0.017543041119092405,
+          "da": false
+        },
+        {
+          "ms": 2631.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.05088208421681462,
+            -0.035778104389937046
+          ],
+          "spine": 0.018045326030565214,
+          "da": false
+        },
+        {
+          "ms": 2649.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04832663411306028,
+            -0.03275416000501657
+          ],
+          "spine": 0.018480434294875246,
+          "da": false
+        },
+        {
+          "ms": 2665.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04577148882136085,
+            -0.029734843211115136
+          ],
+          "spine": 0.018915542020140293,
+          "da": false
+        },
+        {
+          "ms": 2681.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04316535983983548,
+            -0.026917479009676542
+          ],
+          "spine": 0.01914942799588982,
+          "da": false
+        },
+        {
+          "ms": 2698.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.04032020260711588,
+            -0.023957104680583503
+          ],
+          "spine": 0.019314536070508287,
+          "da": false
+        },
+        {
+          "ms": 2714.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.037641306190622725,
+            -0.02117395635007962
+          ],
+          "spine": 0.019470044619304606,
+          "da": false
+        },
+        {
+          "ms": 2732.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.03484920413666564,
+            -0.018531750697169495
+          ],
+          "spine": 0.019368667147792503,
+          "da": false
+        },
+        {
+          "ms": 2748.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.032044063597491804,
+            -0.01599822863591709
+          ],
+          "spine": 0.019145629554882186,
+          "da": false
+        },
+        {
+          "ms": 2767.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02892175720503252,
+            -0.013183151808735898
+          ],
+          "spine": 0.01889721627434102,
+          "da": false
+        },
+        {
+          "ms": 2781.89999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02658046142296759,
+            -0.011259950485375054
+          ],
+          "spine": 0.018479196136429808,
+          "da": false
+        },
+        {
+          "ms": 2800.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02370358002668389,
+            -0.008970946336055646
+          ],
+          "spine": 0.017876910212839693,
+          "da": false
+        },
+        {
+          "ms": 2814.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.02130298555655433,
+            -0.0070642517177527085
+          ],
+          "spine": 0.0173739019025979,
+          "da": false
+        },
+        {
+          "ms": 2832.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.018752172134286624,
+            -0.005283654956378748
+          ],
+          "spine": 0.016530928465604836,
+          "da": false
+        },
+        {
+          "ms": 2849,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.016556355309583663,
+            -0.003855394993382426
+          ],
+          "spine": 0.01567491496515928,
+          "da": false
+        },
+        {
+          "ms": 2865.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.01428034175600852,
+            -0.002377749632501714
+          ],
+          "spine": 0.014786598292523179,
+          "da": false
+        },
+        {
+          "ms": 2881.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0122166931112218,
+            -0.001231612235996462
+          ],
+          "spine": 0.013742362333379925,
+          "da": false
+        },
+        {
+          "ms": 2898.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.01027487692797458,
+            -0.00025113333842184644
+          ],
+          "spine": 0.01263913863407531,
+          "da": false
+        },
+        {
+          "ms": 2914.39999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.008300927460965385,
+            0.0007432866942447731
+          ],
+          "spine": 0.01151597613769058,
+          "da": false
+        },
+        {
+          "ms": 2930.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.006757847298858673,
+            0.0012543857748807132
+          ],
+          "spine": 0.01031056228527672,
+          "da": false
+        },
+        {
+          "ms": 2948.699999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.005324935496788279,
+            0.0015779300698506168
+          ],
+          "spine": 0.009004748609175899,
+          "da": false
+        },
+        {
+          "ms": 2967.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.003700366636993376,
+            0.0019427102700482215
+          ],
+          "spine": 0.007521219314384861,
+          "da": false
+        },
+        {
+          "ms": 2983.39999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0028502319449577413,
+            0.0018276362968406635
+          ],
+          "spine": 0.006369942485059371,
+          "da": false
+        },
+        {
+          "ms": 2998.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0019499774306606342,
+            0.0015916750971664239
+          ],
+          "spine": 0.005009912254070961,
+          "da": false
+        },
+        {
+          "ms": 3015.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.001035741511912753,
+            0.0013503298731318838
+          ],
+          "spine": 0.003625302378207191,
+          "da": false
+        },
+        {
+          "ms": 3032.300000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0006379982517445881,
+            0.0005619108619902358
+          ],
+          "spine": 0.0021891352036848962,
+          "da": false
+        },
+        {
+          "ms": 3048.89999999851,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0004635540773060376,
+            -0.0003862524510675015
+          ],
+          "spine": 0.0008233147984539929,
+          "da": false
+        },
+        {
+          "ms": 3067.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0002863504682281829,
+            -0.001357513672822203
+          ],
+          "spine": -0.0005756166814985097,
+          "da": false
+        },
+        {
+          "ms": 3084.60000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.000588027643598687,
+            -0.0027184965714473035
+          ],
+          "spine": -0.001876626322724382,
+          "da": false
+        },
+        {
+          "ms": 3101.800000000745,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0010811852996043187,
+            -0.004327479709914728
+          ],
+          "spine": -0.003251510034079362,
+          "da": false
+        },
+        {
+          "ms": 3116.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0015294354499849148,
+            -0.005787689708825761
+          ],
+          "spine": -0.004499236738785397,
+          "da": false
+        },
+        {
+          "ms": 3132.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0025929877620970683,
+            -0.007789823237312866
+          ],
+          "spine": -0.005725977747180876,
+          "da": false
+        },
+        {
+          "ms": 3149.5,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0038968586895994084,
+            -0.009973829395826467
+          ],
+          "spine": -0.00690808146529198,
+          "da": false
+        },
+        {
+          "ms": 3165,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.0051464982786228455,
+            -0.012067787417984218
+          ],
+          "spine": -0.008040930600538346,
+          "da": false
+        },
+        {
+          "ms": 3183.10000000149,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.006912626484022104,
+            -0.014540066487698584
+          ],
+          "spine": -0.009115963172708609,
+          "da": false
+        },
+        {
+          "ms": 3199.199999999255,
+          "animal": "bear",
+          "punch": false,
+          "clip": "Idle_Loop",
+          "prev": false,
+          "attack": "bite_lunge:R",
+          "t": 0.38,
+          "rig": true,
+          "model": true,
+          "arms": [
+            -0.008865500481329563,
+            -0.017116009191722716
+          ],
+          "spine": -0.010132401454511239,
+          "da": false
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

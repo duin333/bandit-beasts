@@ -157,6 +157,9 @@ assert.equal(styles.length, 4);
 for (const style of styles) for (const left of [false, true]) {
   const attack = speciesAttackClip(style, left);
   const scale = attack.tracks.find(t => t.name.endsWith(".scale"))!;
+  const arm = attack.tracks.find(t => t.name === (left ? "shoulderL" : "shoulderR") + ".position")!;
+  assert.ok(arm.values[8] > 0.14);
+  assert.ok(arm.values.slice(-3).every(value => value === 0));
   assert.equal(attack.duration, ATTACK_SECONDS);
   near(scale.times[1] / ATTACK_SECONDS, 0.2);
   near(scale.times[3] / ATTACK_SECONDS, 0.45);

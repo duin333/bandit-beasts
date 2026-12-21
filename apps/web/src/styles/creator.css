@@ -1,5 +1,5 @@
 .cp-open { position: fixed; top: 56px; right: 14px; z-index: 35; font-size: 12px; }
-body:has(#lobbyScr:not(.hidden)) .cp-open { display: none !important; }
+body:has(#lobby:not(.hidden)) .cp-open { display: none !important; }
 .cp-open[hidden] { display: none !important; }
 .creator-panel { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; margin: auto; padding: 18px; }
 .creator-panel::backdrop { background: #111827aa; }
@@ -23,7 +23,7 @@ body:has(#lobbyScr:not(.hidden)) .cp-open { display: none !important; }
 .cp-creator label { display: block; margin-top: 10px; font-size: 14px; }
 .cp-policy { border: 0; padding: 0; margin: 16px 0 0; }
 .cp-policy legend { font-weight: 800; margin-bottom: 8px; }
-.cp-policy button[aria-pressed="true"] { border-image-source: url(/assets/ui/btn-yellow.png); }
+.cp-policy button[aria-pressed="true"] { background: var(--bb-gold-bg); color: var(--bb-gold-ink); border-color: rgba(255, 255, 255, 0.72); }
 @media (max-width: 640px) {
   .cp-providers { grid-template-columns: 1fr; gap: 12px; }
   .cp-open { top: 48px; right: 10px; font-size: 11px; }

@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 process.env.REPLAY_DIR = mkdtempSync(join(tmpdir(), "rpl-"));
-import { PROFILES, decodeSnapshot, type S2C } from "@bb/shared";
+import { PROFILES, decodeSnapshot, encodeSnapshot, type S2C } from "@bb/shared";
+import { snapshotFixture } from "./fixtures/vietnam-contracts.ts";
 const { Match } = await import("../src/game/match.ts");
-const { sweepReplays, replayExists, REPLAY_TTL_MS } = await import("../src/game/replay.ts");
+const { sweepReplays, replayExists, REPLAY_TTL_MS, ReplayRecorder } = await import("../src/game/replay.ts");
 
 const got: S2C[] = [];
 const m = new Match("RPL1", "duo", "h0", false, PROFILES.hackathon_full, () => {});
@@ -42,5 +43,36 @@ const f = join(process.env.REPLAY_DIR!, `${m.id}.bbr.gz`);
 assert.equal(sweepReplays(), 0);
 const old = (Date.now() - REPLAY_TTL_MS - 60_000) / 1000; utimesSync(f, old, old);
 assert.equal(sweepReplays(), 1); assert.ok(!existsSync(f));
+const mixed = new ReplayRecorder({ ...header, id: "round-profile", mapId: "cam_ranh_sub" });
+const recorded = [
+  { id: "cam_tide", kind: "tide_submerge", waterY: -1, round: 1, tick: 60 },
+  { id: "zone", kind: "survival", hazard: "water", height: 2.25, round: 1, tick: 9000 },
+  { id: "zone", kind: "survival", hazard: "water", height: -2, round: 2, tick: 0 },
+] as const;
+const live = got.find(msg => msg.t === 'snap');
+assert.ok(live?.t === 'snap' && live.players.length);
+const actors = live.players;
+for (const [index, entry] of recorded.entries()) {
+  const players = actors.map(p => index === 1 ? {...p,exposure:.6,hazardKO:false} : p);
+  mixed.snap(encodeSnapshot({ ...snapshotFixture, players, mechanics: [{ ...entry, phase: "active", phaseLeft: 0 }] }, actors));
+}
+const mixedPath = mixed.save()!;
+await replayPending.get("round-profile");
+const archive = gunzipSync(readFileSync(mixedPath));
+let offset = 8 + archive.readUInt32LE(4);
+const frames: Uint8Array[] = [];
+for (const entry of recorded) {
+  const length = archive.readUInt32LE(offset + 1);
+  offset += 5;
+  const frame = Uint8Array.from(archive.subarray(offset, offset + length));
+  frames.push(frame);
+  assert.deepEqual(decodeSnapshot(frame.buffer, actors).mechanics, [{ ...entry, phase: "active", phaseLeft: 0 }]);
+  offset += length;
+}
+for (const index of [2,1,0,1,2]) {
+  const restored = decodeSnapshot(frames[index].slice().buffer, actors);
+  assert.equal(restored.players[0].exposure, index === 1 ? .6 : 0);
+  assert.equal(restored.mechanics?.[0].tick, recorded[index].tick);
+}
 console.log(`✅ replay: ${nS} snapshot, ${marks.length} điểm nhấn, dọn 48h`);
 process.exit(0);

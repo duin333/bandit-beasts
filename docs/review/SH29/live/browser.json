@@ -1,0 +1,91 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "low",
+        "renderScale": 0.85,
+        "shadowQ": "off",
+        "water": "simple",
+        "bloom": false,
+        "grading": false,
+        "rim": false,
+        "outline": true,
+        "particles": 0.5,
+        "ambient": false,
+        "viewDist": 1.2,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "passed",
+      "renderer": {
+        "drawCalls": 55,
+        "triangles": 457809,
+        "backend": "webgpu",
+        "stats": "calls 32 · tri 458k · PR 0.85 · CPU 2.3ms (vẽ 0.0) · GPU n/a · geo 62 tex 15"
+      },
+      "frames": {
+        "p50": 16.700000000000728,
+        "p95": 16.899999999997817,
+        "seed": {
+          "commit": "59d24addb9866302b898b254dc097fa8bd97b1e6be7f4b0e67e1fb43dae2307e",
+          "sweeper": 1545862509
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 6.15,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 369,
+            "phase": "active",
+            "phaseLeft": 143.85000610351562,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.1445138454437256
+          }
+        ]
+      },
+      "samples": [
+        {
+          "boundary": {
+            "id": "zone",
+            "round": 1,
+            "tick": 8999,
+            "phase": "active",
+            "phaseLeft": 0.01666666753590107,
+            "kind": "survival",
+            "hazard": "water",
+            "height": 2.319999933242798
+          },
+          "dead": false,
+          "alive": 4
+        },
+        {
+          "boundary": {
+            "id": "zone",
+            "round": 1,
+            "tick": 9000,
+            "phase": "active",
+            "phaseLeft": 0,
+            "kind": "survival",
+            "hazard": "water",
+            "height": 2.319999933242798
+          },
+          "dead": true,
+          "alive": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry."
+  ]
+}

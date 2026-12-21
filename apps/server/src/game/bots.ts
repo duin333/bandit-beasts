@@ -1,6 +1,6 @@
 // Bot cho luật Kho Báu: tới điểm rơi (2 người gần nhất của đội) → ôm về base và bán → đồng đội hộ tống/giữ base →
 // đội khác đang ôm thì đuổi đánh; không có kho thì thỉnh thoảng đi cướp két.
-import { OBJECTIVE, type InputState, type MapDef } from "@bb/shared";
+import { groundY, ANIMAL_SKILLS, LEVER_RANGE, OBJECTIVE, type InputState, type MapDef } from "@bb/shared";
 import { EMPTY_INPUT, type Match, type Player } from "./match.js";
 import { botPolicy } from "./bot-policy.js";
 
@@ -10,11 +10,13 @@ export function botThink(m: Match, p: Player): InputState {
   const mem = p.botMem as Mem;
   const policy = botPolicy(m, p.team);
   mem.tick = (mem.tick ?? 0) + 1;
-  if (!p.body || m.isDead(p) || m.isDazed(p) || p.grabbedBy) return { ...EMPTY_INPUT };
+  if (!p.body?.isEnabled() || m.isDead(p) || m.isDazed(p) || m.mechanics?.knockedOut(p.id)) return { ...EMPTY_INPUT };
+  if (p.grabbedBy) return { ...EMPTY_INPUT, skill: p.animal === "teddy" && m.time >= p.skillCdUntil };
   const t = m.pos(p);
   const inp: InputState = { ...EMPTY_INPUT, seq: mem.tick };
   const [bx, , bz] = m.map.vaults[p.team];
   const carrying = p.treasure != null;
+  const mechanic = m.mechanics?.botTarget(p);
   const d2 = (x: number, z: number) => (x - t.x) ** 2 + (z - t.z) ** 2;
 
   if (!mem.until || m.time > mem.until) {
@@ -27,7 +29,7 @@ export function botThink(m: Match, p: Player): InputState {
   let enemy: Player | null = null;
   let ed = 2.2 ** 2;
   for (const o of m.players.values()) {
-    if (o.team === p.team || !o.body || m.isDead(o) || m.isDazed(o)) continue;
+    if (m.allied(o, p) || !o.body?.isEnabled() || o.invisUntil > m.time || m.isDead(o) || m.isDazed(o)) continue;
     const ot = m.pos(o);
     const d = d2(ot.x, ot.z);
     if (d < ed) { ed = d; enemy = o; }
@@ -37,7 +39,12 @@ export function botThink(m: Match, p: Player): InputState {
   let interact = false;
   let hold = false; // đứng yên (bán / hộ vệ)
 
-  if (carrying) {
+  if (mechanic) {
+    goal = { x: mechanic.pos[0], z: mechanic.pos[2] };
+    inp.grab = mechanic.grab ?? false;
+    inp.punch = !!mechanic.punch && mem.tick % 15 < 3;
+    interact = mechanic.interact ?? false;
+  } else if (carrying) {
     goal = { x: bx, z: bz };
     if (d2(bx, bz) < (OBJECTIVE.sellRadius - 0.8) ** 2) { interact = true; hold = true; }
   } else if (enemy && (!policy.navigation || enemy.treasure != null) && m.botRand() < policy.fight) {
@@ -82,28 +89,29 @@ export function botThink(m: Match, p: Player): InputState {
   // Súng xốp: nhặt súng gần nhất khi không ôm kho; cầm súng thì bắn kẻ địch gần (ưu tiên người ôm kho)
   const fm = m as unknown as { guns: { x: number; z: number }[]; holders: Map<string, unknown> };
   const holding = fm.holders.has(p.id);
-  if (!carrying && !holding && fm.guns.length) {
+  if (!mechanic && !carrying && !holding && fm.guns.length) {
     const g = fm.guns.map((q) => ({ q, d: d2(q.x, q.z) })).sort((a, b) => a.d - b.d)[0];
     if (g.d < 30 * 30) goal = { x: g.q.x, z: g.q.z };
   }
   if (!goal) goal = { x: 0, z: 0 };
 
-  goal = route(m.map, t, goal, !!policy.navigation);
+  const destination = goal;
+  goal = route(m.mechanics?.botMap() ?? m.map, t, goal, !!policy.navigation || !!m.mechanics, !!m.mechanics);
   const dx = goal.x - t.x, dz = goal.z - t.z;
   const len = Math.hypot(dx, dz);
-  inp.yaw = Math.atan2(dx, dz);
+  inp.yaw = mechanic && (inp.grab || inp.punch) ? Math.atan2(destination.x - t.x, destination.z - t.z) : Math.atan2(dx, dz);
   inp.run = !carrying && p.stamina > policy.sprint && len > 6;
   if (holding) {
-    const foes = [...m.players.values()].filter((o) => o.team !== p.team && o.body && !m.isDead(o)).map((o) => { const op = m.pos(o); return { o, d: d2(op.x, op.z), x: op.x, z: op.z }; }).filter((f) => f.d < 15 * 15).sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
+    const foes = [...m.players.values()].filter((o) => !m.allied(o, p) && o.body?.isEnabled() && o.invisUntil <= m.time && !m.isDead(o)).map((o) => { const op = m.pos(o); return { o, d: d2(op.x, op.z), x: op.x, z: op.z }; }).filter((f) => f.d < 15 * 15).sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
     if (foes.length) { inp.yaw = Math.atan2(foes[0].x - t.x, foes[0].z - t.z); inp.punch = mem.tick % 18 === 0; }
   }
   // Bot dùng Power Weapon (Rocket / Bom / Máy thổi gió) & vũ khí cận chiến chủ động
   const pw = m.chaos.weapon(p);
-  if (!carrying && (pw || p.weaponHits > 0)) {
+  if (!mechanic && !carrying && (pw || p.weaponHits > 0)) {
     const maxRange = pw?.kind === "blower" ? 6.2 : pw ? 18 : 2.8;
     const minRange = pw?.kind === "rocket" ? 3.5 : 0;
     const foes = [...m.players.values()]
-      .filter((o) => o.team !== p.team && o.body && !m.isDead(o))
+      .filter((o) => !m.allied(o, p) && o.body?.isEnabled() && o.invisUntil <= m.time && !m.isDead(o))
       .map((o) => { const op = m.pos(o); return { o, d: Math.hypot(op.x - t.x, op.z - t.z), x: op.x, y: op.y, z: op.z }; })
       .filter((f) => f.d >= minRange && f.d <= maxRange)
       .sort((a, b) => (b.o.treasure != null ? 1 : 0) - (a.o.treasure != null ? 1 : 0) || a.d - b.d);
@@ -119,18 +127,83 @@ export function botThink(m: Match, p: Player): InputState {
     }
   }
   if (interact) inp.interact = true;
+  if (m.mechanics && len < 0.6 && d2(destination.x, destination.z) > 4) {
+    const lever = m.map.levers.find((lv, i) => !(m.arenaLeverMask & (1 << (lv.link ?? i))) &&
+      lv.shut.length > lv.open.length && Math.abs(lv.pos[1] - t.y) < 3 && d2(lv.pos[0], lv.pos[2]) < LEVER_RANGE ** 2);
+    if (lever) inp.interact = mem.tick % 12 < 3;
+  }
   if (!hold && len > 0.6) {
     inp.mx = dx / len;
     inp.mz = dz / len;
     if (goal.x === 0 && goal.z === 0 && len < 7) inp.jump = mem.tick % 30 === 0; // nhảy lên bục giữa
   }
   // Ôm rương, đồng đội gần phía trước và đang bị địch dí → chuyền
-  if (carrying && enemy && m.botRand() < 0.02) inp.grab = true;
+  if (!mechanic && carrying && enemy && m.botRand() < 0.02) inp.grab = true;
   // Kẹt (đứng yên dù muốn chạy) → nhảy
   if (mem.tick % 20 === 0) {
     const lp = mem.lastPos;
     if (lp && Math.hypot(lp[0] - t.x, lp[1] - t.z) < 0.15 && len > 1.5 && !hold) inp.jump = true;
     mem.lastPos = [t.x, t.z];
+  }
+  // Keep navigation and aiming separate. Don't abandon a rescue, objective or hazard route.
+  if (p.invisUntil > m.time && !carrying && (!enemy || p.invisUntil - m.time > 0.95)) inp.punch = false;
+  if (p.animal === "monkey" && !p.jumpsUsed && p.body.linvel().y < -2 && p.groundedAt < 0) inp.jump = true;
+  if (!carrying && !p.grabTarget && !inp.interact && !inp.grab && p.invisUntil <= m.time &&
+      !holding && !pw && m.time >= p.skillCdUntil && mem.tick % 9 === 0) {
+    const sk = ANIMAL_SKILLS[p.animal];
+    let closest = Infinity, aim = inp.yaw, rescue = false;
+    for (const other of m.players.values()) {
+      if (other === p || !other.body?.isEnabled() || m.isDead(other) || m.mechanics?.knockedOut(other.id)) continue;
+      const q = m.pos(other), dist = Math.hypot(q.x - t.x, q.z - t.z);
+      if (Math.abs(q.y - t.y) > 2) continue;
+      if (m.allied(other, p)) {
+        if (dist <= (sk.radius ?? 0) && (p.animal === "panda" && m.isDazed(other) ||
+            p.animal === "teddy" && other.grabbedBy || p.animal === "cow" && other.stamina < 40)) rescue = true;
+        continue;
+      }
+      if (other.invisUntil > m.time || m.isDazed(other) || dist >= closest || dist < (sk.inner ?? 0)) continue;
+      closest = dist;
+      aim = Math.atan2(q.x - t.x, q.z - t.z);
+    }
+    let use = rescue || closest <= (sk.force && !sk.dashSpeed ? sk.radius! : 2.5);
+    if (p.animal === "koala") use = closest > 1.55 && closest <= sk.radius!;
+    if (sk.dashSpeed) {
+      const dodge = sk.dashSpeed < 0 || p.animal === "zebra";
+      use = !mechanic && (dodge ? closest < 2.1 : closest > 1.7 && closest < (sk.force ? 4.2 : 6.5));
+      if (use) {
+        const map = m.mechanics?.botMap() ?? m.map;
+        const grid = navGrid(map, true);
+        const travel = sk.dashSpeed * (sk.rushSec ? sk.rushSec + 0.09 : sk.leapY ? 0.46 : 0.38);
+        // Check the actual landing footprint. A clamped edge cell can hide open water.
+        const safe = (heading: number) => {
+          for (const part of [0.5, 1, 1.2]) {
+            const x = t.x + Math.sin(heading)*travel*part, z = t.z + Math.cos(heading)*travel*part;
+            const k = cellOf(grid, x, z);
+            if (!grid.ok[k] || Math.abs(grid.y[k] - t.y + 0.95) > 1.6) return false;
+            const margin = dodge ? 1.3 : 0.65;
+            for (const [dx,dz] of [[margin,0],[-margin,0],[0,margin],[0,-margin]]) {
+              const floor = groundY(map,x+dx,z+dz,t.y+0.7);
+              if (floor === null || floor < t.y-2.55) return false;
+            }
+          }
+          return true;
+        };
+        if (p.animal === "zebra") {
+          const side = safe(aim + Math.PI/2) ? 1 : safe(aim - Math.PI/2) ? -1 : 0;
+          use = !!side;
+          if (use) { inp.mx = Math.cos(aim)*side; inp.mz = -Math.sin(aim)*side; }
+        } else if (sk.dashSpeed < 0) {
+          const angle = [aim, aim+0.9, aim-0.9].find(safe);
+          use = angle !== undefined;
+          aim = angle ?? aim;
+        } else use = safe(aim);
+      }
+    }
+    if (use) {
+      inp.skill = true;
+      inp.by = aim + (sk.rear ? Math.PI : 0);
+      inp.jump = inp.punch = false;
+    }
   }
   return inp;
 }
@@ -155,7 +228,12 @@ function navGrid(map: MapDef, improved = false): NavGrid {
       const solid = b.kind === "crate" || b.kind === "wall" || b.kind === "block";
       const m = solid ? 0.6 : 0;
       if (Math.abs(x - b.pos[0]) > b.size[0] / 2 + m || Math.abs(z - b.pos[2]) > b.size[2] / 2 + m) continue;
-      if (solid) { blocked = true; break; }
+      if (solid) {
+        // The roof of an enclosed map can cover the whole grid in XZ.
+        if (improved && map.ceilingY !== undefined && b.pos[1] - b.size[1] / 2 >= map.ceilingY - 0.01) continue;
+        blocked = true;
+        break;
+      }
       const t = b.pos[1] + b.size[1] / 2;
       if (top === null || t > top) top = t;
     }
@@ -207,14 +285,15 @@ function field(g: NavGrid, goal: number) {
 }
 
 /** Đi theo lưới đi bộ thay vì đi thẳng (tránh vực, tường, bục cao): trả điểm kế tiếp ~3 ô phía trước. */
-export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }, improved = false) {
+export function route(map: MapDef, from: { x: number; z: number }, goal: { x: number; z: number }, improved = false, requireSupport = false) {
   const g = navGrid(map, improved);
   const a = cellOf(g, from.x, from.z), b = cellOf(g, goal.x, goal.z);
-  if (a === b) return goal;
+  if (a === b) return requireSupport && !g.ok[a] ? from : goal;
   const f = field(g, b);
   const { n } = g;
   let cur = a;
   if (f[a] < 0) {
+    if (requireSupport && g.ok[a]) return from;
     // đang đứng ô không đi được (sát mép/khối) → bước vào ô đi được gần nhất trong 2 ô
     let bd = Infinity;
     const ai = a % n, aj = (a / n) | 0;
@@ -226,7 +305,7 @@ export function route(map: MapDef, from: { x: number; z: number }, goal: { x: nu
       const d = di * di + dj * dj + f[v] * 0.01;
       if (d < bd) { bd = d; cur = v; }
     }
-    if (cur === a) return goal; // không tới được → đi thẳng (kẹt thì nhảy)
+    if (cur === a) return requireSupport ? from : goal;
     return { x: g.ox + (cur % n) * NAV_STEP, z: g.ox + ((cur / n) | 0) * NAV_STEP };
   }
   for (let step = 0; step < (improved ? 1 : 3) && f[cur] > 0; step++) {

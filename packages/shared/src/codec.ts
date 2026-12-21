@@ -5,6 +5,8 @@ import type { SkinId } from "./skins";
 import type { FrameId, FxId, FxSlots } from "./cosmetics";
 import { TREASURE_KINDS, WEAPON_KINDS, type EquippedLootVisual, type MimicState, type PlayerSnap, type PowerWeaponSnap, type Snapshot, type TreasureSnap, type TreasureState } from "./protocol";
 
+import { decodeMechanics, encodeMechanics } from "./mechanics-codec";
+
 const TSTATES: TreasureState[] = ["incoming", "ground", "carried", "selling", "thrown"];
 
 export interface RosterEntry { id: string; name: string; team: number; animal: AnimalId; bot: boolean; skin?: SkinId; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; equippedItem?: EquippedLootVisual | null; vipRank?: 1 | 2 | 3 }
@@ -19,7 +21,10 @@ const qv = (v: number) => Math.max(-32767, Math.min(32767, Math.round(v * 512)))
 const dv = (v: number) => v / 512;
 export const SNAP_HZ_TICKS = 60; // thời gian snapshot gửi dạng số tick nguyên (60/s): không tích lũy sai số float32
 const F = { dazed: 1, dead: 2, punching: 4, marked: 8, invis: 16, weapon: 32, bot: 64, treasure: 128 };
+const F2_SUBMERGE = 32; // optional uint8 quantized submergeRatio (0..255) immediately after stam
 export const SNAP_TAG = 0x53; // 'S'
+const F2_EXPOSURE = 64;
+const F2_HAZARD_KO = 128;
 
 export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   const idx = new Map(roster.map((r, i) => [r.id, i]));
@@ -33,10 +38,13 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   for (const t of s.treasures) if (t.isMimic) mimics.push([t.id, t.mimicState ?? "idle", t.mimicYaw ?? 0]);
   const tail = new TextEncoder().encode(JSON.stringify({
     sold, fx: s.fx, hazards: s.hazards, zone: s.zone, collapsed: s.collapsed,
-    powerPads: s.powerPads, projectiles: s.projectiles,
+    powerPads: s.powerPads, projectiles: s.projectiles, modeState: s.modeState,
     power: power.length ? power : undefined, mimics: mimics.length ? mimics : undefined,
   }));
-  const size = 1 + 4 + 4 + 1 + s.players.length * 29 + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length;
+  const mechanics = s.mechanics && encodeMechanics(s.mechanics, roster);
+  const playerBytes = s.players.reduce((sum, p) =>
+    sum + 29 + Number((p.submergeRatio ?? 0) > 0) + Number((p.exposure ?? 0) > 0), 0);
+  const size = 1 + 4 + 4 + 1 + playerBytes + 2 + s.coins.length * 12 + 4 * 5 + 1 + s.treasures.length * 19 + 4 + tail.length + (mechanics?.length ?? 0);
   const buf = new ArrayBuffer(size);
   const v = new DataView(buf);
   let o = 0;
@@ -55,8 +63,15 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
     v.setUint8(o, p.grabbing ? idx.get(p.grabbing) ?? 255 : 255); o += 1;
     v.setUint8(o, Math.round(p.stealing * 255)); o += 1;
     v.setUint8(o, Math.round(p.scale * 50)); o += 1;
-    v.setUint8(o, (p.hang ? 1 : 0) | (Math.max(0, WEAPON_KINDS.indexOf(p.wk ?? "fish")) << 1) | (p.diving ? 16 : 0)); o += 1; // bám mép + loại vũ khí + nhào lộn
+    const hasSubmerge = (p.submergeRatio ?? 0) > 0;
+    const exposure = Math.min(1, p.exposure ?? 0);
+    const extraFlags = (p.hang ? 1 : 0) | (Math.max(0, WEAPON_KINDS.indexOf(p.wk ?? "fish")) << 1)
+      | (p.diving ? 16 : 0) | (hasSubmerge ? F2_SUBMERGE : 0)
+      | (exposure > 0 ? F2_EXPOSURE : 0) | (p.hazardKO ? F2_HAZARD_KO : 0);
+    v.setUint8(o++, extraFlags);
     v.setUint8(o, Math.max(0, Math.min(255, Math.round(p.stam ?? 0)))); o += 1;
+    if (hasSubmerge) { v.setUint8(o, Math.max(1, Math.min(255, Math.round(Math.min(1, p.submergeRatio!) * 255)))); o += 1; }
+    if (exposure > 0) v.setUint8(o++, Math.max(1, Math.round(exposure * 255)));
   }
   v.setUint16(o, s.coins.length, true); o += 2;
   for (const c of s.coins) {
@@ -83,6 +98,7 @@ export function encodeSnapshot(s: Snapshot, roster: RosterEntry[]): Uint8Array {
   }
   v.setUint32(o, tail.length, true); o += 4;
   new Uint8Array(buf, o).set(tail);
+  if (mechanics) new Uint8Array(buf, o + tail.length).set(mechanics);
   return new Uint8Array(buf);
 }
 
@@ -161,12 +177,15 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     const scale = v.getUint8(o) / 50; o += 1;
     const f2 = v.getUint8(o); o += 1;
     const stam = v.getUint8(o); o += 1;
+    const submergeRatio = (f2 & F2_SUBMERGE) ? v.getUint8(o++) / 255 : 0;
+    const exposure = (f2 & F2_EXPOSURE) ? v.getUint8(o++) / 255 : 0;
     if (!r) continue;
     players.push({
       id: r.id, name: r.name, team: r.team, animal: r.animal, skin: r.skin, frame: r.frame, fx: r.fx, fxSlots: r.fxSlots, avatar: r.avatar, equippedItem: r.equippedItem, ...(r.vipRank !== undefined ? { vipRank: r.vipRank } : {}), p, q, v: vel, carry,
       dazed: !!(f & F.dazed), dead: !!(f & F.dead), punching: !!(f & F.punching), marked: !!(f & F.marked),
       invis: !!(f & F.invis), weapon: !!(f & F.weapon), bot: !!(f & F.bot), treasure: !!(f & F.treasure),
-      grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), diving: !!(f2 & 16), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish",
+      grabbing: g === 255 ? null : roster[g]?.id ?? null, stealing, scale, hang: !!(f2 & 1), diving: !!(f2 & 16), stam, wk: WEAPON_KINDS[(f2 >> 1) & 7] ?? "fish", submergeRatio,
+      exposure, hazardKO: Boolean(f2 & F2_HAZARD_KO),
     });
   }
   const nc = v.getUint16(o, true); o += 2;
@@ -209,5 +228,7 @@ export function decodeSnapshot(buf: ArrayBuffer, roster: RosterEntry[]): Snapsho
     t: "snap", time, players, coins, vaults, treasures, ackSeq, fx: tail.fx, hazards: tail.hazards, zone: tail.zone, collapsed: tail.collapsed,
     ...(tail.powerPads ? { powerPads: tail.powerPads } : {}),
     ...(tail.projectiles ? { projectiles: tail.projectiles } : {}),
+    ...(tail.modeState ? { modeState: tail.modeState } : {}),
+    ...(o + len < buf.byteLength ? { mechanics: decodeMechanics(buf, o + len, roster) } : tail.mechanics ? { mechanics: tail.mechanics } : {}),
   };
 }

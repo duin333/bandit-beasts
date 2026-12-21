@@ -1,0 +1,661 @@
+{
+  "capture": "live match",
+  "results": [
+    {
+      "map": "cam_ranh_sub",
+      "mode": "last_stand",
+      "format": "1x4",
+      "graphics": {
+        "quality": "high",
+        "renderScale": 1,
+        "shadowQ": "medium",
+        "water": "high",
+        "bloom": true,
+        "grading": true,
+        "rim": true,
+        "outline": true,
+        "particles": 1.25,
+        "ambient": true,
+        "viewDist": 0.85,
+        "dynamicRes": false,
+        "reduceMotion": false
+      },
+      "status": "captured",
+      "renderer": {
+        "drawCalls": 82,
+        "triangles": 860635,
+        "backend": "webgpu",
+        "stats": "calls 84 · tri 861k · PR 1.00 · CPU 2.1ms (vẽ 0.0) · GPU n/a · geo 58 tex 17"
+      },
+      "frames": {
+        "p50": 16.69999999999891,
+        "p95": 16.80000000000109,
+        "seed": {
+          "commit": "3d3200a9f68c59e86dcecddbf40c0b09668e2cad3c3659170924174b8501f3ab",
+          "sweeper": 961830727
+        },
+        "gpu": "",
+        "vendor": "nvidia",
+        "time": 7.1,
+        "mechanics": [
+          {
+            "id": "zone",
+            "round": 1,
+            "tick": 426,
+            "phase": "active",
+            "phaseLeft": 142.89999389648438,
+            "kind": "survival",
+            "hazard": "water",
+            "height": -2.1265928745269775
+          }
+        ]
+      },
+      "changes": [
+        {
+          "name": "medium",
+          "calls": 100,
+          "triangles": 868795,
+          "frame": 189,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999999272,
+          "post": {
+            "tier": "ultra",
+            "bloom": true,
+            "ssr": true,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "ultra"
+        },
+        {
+          "name": "high",
+          "calls": 65,
+          "triangles": 460963,
+          "frame": 223,
+          "p50": 16.700000000000728,
+          "p95": 16.799999999999272,
+          "post": {
+            "tier": "low",
+            "bloom": false,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "low"
+        },
+        {
+          "name": "ultra",
+          "calls": 78,
+          "triangles": 612196,
+          "frame": 255,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999999272,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "medium"
+        },
+        {
+          "name": "low",
+          "calls": 87,
+          "triangles": 682886,
+          "frame": 286,
+          "p50": 16.69999999999709,
+          "p95": 16.900000000001455,
+          "post": {
+            "tier": "high",
+            "bloom": true,
+            "ssr": true,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "high"
+        },
+        {
+          "name": "medium-again",
+          "calls": 87,
+          "triangles": 682886,
+          "frame": 376,
+          "p50": 16.69999999999709,
+          "p95": 16.80000000000291,
+          "post": {
+            "tier": "ultra",
+            "bloom": true,
+            "ssr": true,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "ultra"
+        },
+        {
+          "name": "shadow",
+          "calls": 79,
+          "triangles": 614832,
+          "frame": 408,
+          "p50": 16.700000000000728,
+          "p95": 16.700000000000728,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "custom"
+        },
+        {
+          "name": "water",
+          "calls": 79,
+          "triangles": 565680,
+          "frame": 490,
+          "p50": 16.69999999999709,
+          "p95": 16.80000000000291,
+          "post": {
+            "tier": "medium",
+            "bloom": true,
+            "ssr": false,
+            "grading": true
+          },
+          "backend": "webgpu",
+          "quality": "custom"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "error",
+        "args": [
+          {
+            "type": "string",
+            "value": "Bindings._update: binding should be available:"
+          },
+          {
+            "type": "object",
+            "className": "Ep",
+            "description": "Ep",
+            "objectId": "1156374535339390479.2.1",
+            "preview": {
+              "type": "object",
+              "description": "Ep",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": "nodeUniform16"
+                },
+                {
+                  "name": "visibility",
+                  "type": "number",
+                  "value": "2"
+                },
+                {
+                  "name": "id",
+                  "type": "number",
+                  "value": "1"
+                },
+                {
+                  "name": "texture",
+                  "type": "object",
+                  "value": "Qt"
+                },
+                {
+                  "name": "version",
+                  "type": "number",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "value": false
+          },
+          {
+            "type": "object",
+            "className": "Qt",
+            "description": "Qt",
+            "objectId": "1156374535339390479.2.2",
+            "preview": {
+              "type": "object",
+              "description": "Qt",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "isTexture",
+                  "type": "boolean",
+                  "value": "true"
+                },
+                {
+                  "name": "uuid",
+                  "type": "string",
+                  "value": "bd8f3742-aea9-49c1-8cf7-9f2b6e1d4141"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": ""
+                },
+                {
+                  "name": "source",
+                  "type": "object",
+                  "value": "Kr"
+                },
+                {
+                  "name": "mipmaps",
+                  "type": "object",
+                  "value": "Array(0)",
+                  "subtype": "array"
+                }
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "className": "Qt",
+            "description": "Qt",
+            "objectId": "1156374535339390479.2.3",
+            "preview": {
+              "type": "object",
+              "description": "Qt",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "isTexture",
+                  "type": "boolean",
+                  "value": "true"
+                },
+                {
+                  "name": "uuid",
+                  "type": "string",
+                  "value": "bd8f3742-aea9-49c1-8cf7-9f2b6e1d4141"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": ""
+                },
+                {
+                  "name": "source",
+                  "type": "object",
+                  "value": "Kr"
+                },
+                {
+                  "name": "mipmaps",
+                  "type": "object",
+                  "value": "Array(0)",
+                  "subtype": "array"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "value": true
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797594994891.5,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "_update",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 78841
+            },
+            {
+              "functionName": "_updateBindings",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 77885
+            },
+            {
+              "functionName": "updateForRender",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 77806
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15165
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "render",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 34641
+            },
+            {
+              "functionName": "renderFrame",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 52030
+            },
+            {
+              "functionName": "render",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 126246
+            },
+            {
+              "functionName": "",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 527,
+              "columnNumber": 52058
+            },
+            {
+              "functionName": "Jy",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 14055
+            },
+            {
+              "functionName": "_3",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 14522
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "Runtime.consoleAPICalled",
+      "params": {
+        "type": "error",
+        "args": [
+          {
+            "type": "string",
+            "value": "Bindings._update: binding should be available:"
+          },
+          {
+            "type": "object",
+            "className": "Ep",
+            "description": "Ep",
+            "objectId": "1156374535339390479.2.4",
+            "preview": {
+              "type": "object",
+              "description": "Ep",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": "nodeUniform21"
+                },
+                {
+                  "name": "visibility",
+                  "type": "number",
+                  "value": "2"
+                },
+                {
+                  "name": "id",
+                  "type": "number",
+                  "value": "2"
+                },
+                {
+                  "name": "texture",
+                  "type": "object",
+                  "value": "Is"
+                },
+                {
+                  "name": "version",
+                  "type": "number",
+                  "value": "4"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "value": false
+          },
+          {
+            "type": "object",
+            "className": "Is",
+            "description": "Is",
+            "objectId": "1156374535339390479.2.5",
+            "preview": {
+              "type": "object",
+              "description": "Is",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "isTexture",
+                  "type": "boolean",
+                  "value": "true"
+                },
+                {
+                  "name": "uuid",
+                  "type": "string",
+                  "value": "fc8e893c-ef04-46fc-aae8-963a9d71e5b5"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": ""
+                },
+                {
+                  "name": "source",
+                  "type": "object",
+                  "value": "Kr"
+                },
+                {
+                  "name": "mipmaps",
+                  "type": "object",
+                  "value": "Array(0)",
+                  "subtype": "array"
+                }
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "className": "Is",
+            "description": "Is",
+            "objectId": "1156374535339390479.2.6",
+            "preview": {
+              "type": "object",
+              "description": "Is",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "isTexture",
+                  "type": "boolean",
+                  "value": "true"
+                },
+                {
+                  "name": "uuid",
+                  "type": "string",
+                  "value": "fc8e893c-ef04-46fc-aae8-963a9d71e5b5"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "value": ""
+                },
+                {
+                  "name": "source",
+                  "type": "object",
+                  "value": "Kr"
+                },
+                {
+                  "name": "mipmaps",
+                  "type": "object",
+                  "value": "Array(0)",
+                  "subtype": "array"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "value": true
+          }
+        ],
+        "executionContextId": 2,
+        "timestamp": 1797594994892.01,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "_update",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 78841
+            },
+            {
+              "functionName": "_updateBindings",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 77885
+            },
+            {
+              "functionName": "updateForRender",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3849,
+              "columnNumber": 77806
+            },
+            {
+              "functionName": "_renderObjectDirect",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 15165
+            },
+            {
+              "functionName": "renderObject",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 14658
+            },
+            {
+              "functionName": "_renderObjects",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 13859
+            },
+            {
+              "functionName": "_renderScene",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 4524
+            },
+            {
+              "functionName": "render",
+              "scriptId": "14",
+              "url": "http://127.0.0.1:62518/assets/three-CoEUpPYB.js",
+              "lineNumber": 3860,
+              "columnNumber": 1062
+            },
+            {
+              "functionName": "render",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 34641
+            },
+            {
+              "functionName": "renderFrame",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 52030
+            },
+            {
+              "functionName": "render",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 126246
+            },
+            {
+              "functionName": "",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 527,
+              "columnNumber": 52058
+            },
+            {
+              "functionName": "Jy",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 14055
+            },
+            {
+              "functionName": "_3",
+              "scriptId": "6",
+              "url": "http://127.0.0.1:62518/assets/main-Db-t3V5M.js",
+              "lineNumber": 420,
+              "columnNumber": 14522
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "networkErrors": [],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "TSL.NormalNode: Vertex attribute \"normal\" not found on geometry.",
+    "AttributeNode: Vertex attribute \"uv\" not found on geometry.",
+    "Destroyed texture [Texture (unlabeled 2048x2048 px, TextureFormat::RGBA8Unorm)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n",
+    "Destroyed texture [Texture (unlabeled 2048x2048 px, TextureFormat::Depth24Plus)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n",
+    "Destroyed texture [Texture (unlabeled 4096x4096 px, TextureFormat::Depth24Plus)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n",
+    "Destroyed texture [Texture (unlabeled 4096x4096 px, TextureFormat::RGBA8Unorm)] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer from CommandEncoder \"renderContext_1\"]])\n"
+  ]
+}

@@ -13,12 +13,17 @@ import type { SkinId } from "./skins";
 import type { FrameId, FxId, FxSlots, StatId } from "./cosmetics";
 import type { EmoteId } from "./emotes";
 import type { ChaosQueueView, StreamTriggerEvent, StreamStatusSnap, StreamerPolicy, CreatorDashboardSnap, StreamPlatform, StreamVoteView } from "./stream";
+import type { GameModeId, ModeSnapshot, TeamFormat } from "./modes";
+import type { MechanicSnapshot } from "./mechanics";
 
 export type Visibility = "public" | "private";
 export type MapMode = "random" | "pick";
 
+export interface ModeRoomOptions { gameMode?: GameModeId; teamFormat?: TeamFormat; mapPool?: MapId[] }
+
 /** Cài đặt phòng (không bao giờ chứa mật khẩu) */
-export interface RoomSettings {
+export interface RoomSettings extends ModeRoomOptions {
+  lineupEndsAt?: number;
   name: string;
   visibility: Visibility;
   mapMode: MapMode;
@@ -43,7 +48,7 @@ export interface RoomSettings {
   donateMsg?: boolean;
 }
 
-export interface RoomInfo {
+export interface RoomInfo extends ModeRoomOptions {
   code: string;
   name: string;
   host: string;
@@ -58,7 +63,7 @@ export interface RoomInfo {
 
 /** Trận đang diễn ra cho màn "Xem trận" (không chứa snapshot, chỉ số liệu tóm tắt) */
 export interface LiveInfo {
-  code: string; name: string; host: string; map: MapId; mode: ModeId;
+  code: string; name: string; host: string; map: MapId; mode: ModeId; teamFormat?: TeamFormat;
   timeLeft: number; banks: number[]; viewers: number; hype: number; hypeMax: number;
   donate: boolean; region: string; humans: number; locked: boolean;
 }
@@ -143,17 +148,19 @@ export interface InputState {
 }
 
 // ===== Client → Server =====
-export type C2S =
-  | { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string }
-  | { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string }
-  | { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } }
-  | { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; password?: string }
+export type C2S = import('./contacts').ContactsC2S
+  | (ModeRoomOptions & { t: "quick"; name: string; animal: AnimalId; region?: string; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string })
+  | (ModeRoomOptions & { t: "practice"; name: string; animal: AnimalId; fid?: string; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string })
+  | (ModeRoomOptions & { t: "create"; name: string; animal: AnimalId; mode: ModeId; bots: boolean; map?: MapId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; room?: { name?: string; visibility?: Visibility; password?: string; mapMode?: MapMode; maps?: MapId[]; postMatchVote?: boolean; night?: boolean; durationSec?: number } })
+  | (ModeRoomOptions & { t: "join"; code: string; name: string; animal: AnimalId; skin?: EquipSkin; frame?: FrameId; fx?: FxId; fxSlots?: FxSlots; avatar?: string; password?: string })
   | { t: "listRooms" }
   | { t: "setRoom"; patch: Partial<RoomSettings> & { password?: string | null } }
   | { t: "kick"; playerId: string }
   | { t: "setTeam"; playerId: string; team: number }
   | { t: "ready"; on: boolean }
   | { t: "pickAnimal"; animal: AnimalId }
+  | { t: "practiceLook"; animal: AnimalId; skin?: SkinId; reset?: boolean }
+  | { t: 'pickSkin'; skin: EquipSkin | null }
   | { t: "likeMap"; id: string }
   | { t: "startMapVote" }
   | { t: "voteMap"; map: MapId }
@@ -252,6 +259,9 @@ export interface PlayerSnap {
   pw?: PowerWeaponSnap;
   bombT?: number; // seconds remaining on an attached Hot Potato
   decoy?: boolean; // S17 bản sao giả (chỉ server biết là giả, client hiển thị như thường)
+  submergeRatio?: number; // 0..1 drowning progress during active tide_submerge
+  exposure?: number; // 0..1 across water, gas and snow
+  hazardKO?: boolean; // committed KO animation, before removal
 }
 
 export type PredKind = "winner" | "nextSold" | "vaultRaid" | "event";
@@ -269,6 +279,8 @@ export const FUN_AWARD_IDS = ["friendlyHits", "ringOuts", "bombsPassed", "bowlin
 export interface FunAward { id: typeof FUN_AWARD_IDS[number]; playerName: string; count: number }
 
 export interface Snapshot {
+  modeState?: ModeSnapshot;
+  mechanics?: MechanicSnapshot[];
   t: "snap";
   time: number; // giây trận đã trôi
   players: PlayerSnap[];
@@ -293,7 +305,7 @@ export interface CardView {
   desc: string;
 }
 
-export type S2C =
+export type S2C = import('./contacts').ContactsS2C
   | { t: "welcome"; id: string; profile: FeatureProfile; treasury: string | null; explorerCluster: string }
   | { t: "lobby"; code: string; mode: ModeId; map: MapId; host: string; players: LobbyPlayer[]; room: RoomSettings; locked: boolean; spectators: number }
   | { t: "rooms"; public: RoomInfo[]; lan: RoomInfo[] }
@@ -313,7 +325,7 @@ export type S2C =
   | { t: "ping"; from: string; name: string; team: number; k: PingKind; p: [number, number, number] }
   | { t: "qc"; from: string; name: string; team: number; code: QuickChatId }
   | { t: "treasureEvent"; e: TreasureEvent }
-  | { t: "start"; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec; sweeperSeed?: number }
+  | { t: "start"; gameMode?: GameModeId; teamFormat?: TeamFormat; mode: ModeId; target: number; durationSec: number; seedCommit: string; mapId: MapId; night?: boolean; customMap?: CustomMapSpec; sweeperSeed?: number }
   | Snapshot
   | { t: "roster"; entries: RosterEntry[] }
   | { t: "augVote"; phase: number; tier: string; cards: CardView[]; endsAt: number; tally?: Record<string, number> }
@@ -333,7 +345,7 @@ export type S2C =
   | { t: "eventResult"; window: number; option: EventId; tally: Record<string, number> }
   | { t: "eventEnd"; option: EventId }
   | { t: "toast"; msg: string; kind?: "info" | "warn" | "good" }
-  | { t: "end"; replayId?: string; partyMid?: boolean; winner: number; banks: number[]; seedReveal: string; telemetry?: { drops: number; sold: number[]; stolen: number }; awards?: FunAward[] }
+  | { t: "end"; winnerId?: string; replayId?: string; partyMid?: boolean; winner: number; banks: number[]; seedReveal: string; telemetry?: { drops: number; sold: number[]; stolen: number }; awards?: FunAward[] }
   | { t: "siwsNonce"; nonce: string; message: string }
   | { t: "siwsOk"; pubkey: string; token: string }
   | { t: "resumeToken"; code: string; token: string }

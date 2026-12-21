@@ -1,0 +1,63 @@
+{
+  "mapId": "hanoi_station",
+  "anchorName": "Ga Hà Nội (Hà Nội)",
+  "lat0": 21.0245,
+  "lon0": 105.8412,
+  "scale": 0.26,
+  "bbox": [
+    21.0165,
+    105.8332,
+    21.0325,
+    105.8492
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "extractedAt": "2026-12-06T00:00:00Z",
+  "zones": {
+    "playableRadius": 30,
+    "midgroundRadius": 78,
+    "backgroundRadius": 220
+  },
+  "features": [
+    {
+      "id": "rail_axis_n",
+      "role": "track_corridor",
+      "kind": "line",
+      "coords": [
+        [
+          -27.02,
+          -5.75
+        ],
+        [
+          27.02,
+          -5.75
+        ]
+      ]
+    },
+    {
+      "id": "rail_axis_s",
+      "role": "track_corridor",
+      "kind": "line",
+      "coords": [
+        [
+          -27.02,
+          5.75
+        ],
+        [
+          27.02,
+          5.75
+        ]
+      ]
+    },
+    {
+      "id": "station_facade",
+      "role": "landmark_facade",
+      "kind": "point",
+      "coords": [
+        [
+          0,
+          -20.12
+        ]
+      ]
+    }
+  ]
+}

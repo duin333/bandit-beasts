@@ -218,6 +218,7 @@ export interface IsolatedServer {
   stdout: () => string;
   stderr: () => string;
   close: () => Promise<void>;
+  control: (command: Record<string, unknown>) => Promise<Record<string, unknown>>;
 }
 
 async function killProcessTree(pid: number | undefined): Promise<void> {
@@ -240,14 +241,14 @@ async function killProcessTree(pid: number | undefined): Promise<void> {
   }
 }
 
-async function attemptSpawnServer(extraEnv?: Record<string, string>): Promise<IsolatedServer> {
+async function attemptSpawnServer(extraEnv?: Record<string, string>, bootstrap?: URL): Promise<IsolatedServer> {
   const iso = await createIsolatedEnv();
   const onWindows = process.platform === "win32";
-  const entry = onWindows
+  const entry = onWindows || bootstrap
     ? [
         "--input-type=module",
         "-e",
-        'process.once("message", () => process.emit("SIGTERM")); await import("./src/index.ts")',
+        `process.on("message", message => { if (message === "shutdown") process.emit("SIGTERM"); }); await import(${JSON.stringify(bootstrap?.href ?? './src/index.ts')})`,
       ]
     : ["src/index.ts"];
 
@@ -349,15 +350,26 @@ async function attemptSpawnServer(extraEnv?: Record<string, string>): Promise<Is
     stdout: () => stdoutBuf,
     stderr: () => stderrBuf,
     close,
+    control: (command) => new Promise((resolve, reject) => {
+      if (!bootstrap) { reject(new Error('Test controls require an explicit test bootstrap')); return; }
+      const requestId = randomBytes(8).toString('hex');
+      const receive = (message: any) => {
+        if (message?.requestId !== requestId) return;
+        clearTimeout(timer); child.off('message', receive);
+        if (message.error) reject(new Error(message.error)); else resolve(message.result);
+      };
+      const timer = setTimeout(() => { child.off('message', receive); reject(new Error('Test control timed out')); }, 20000);
+      child.on('message', receive); child.send({scope:'b5-test',requestId,command});
+    }),
   };
 }
 
-export async function spawnIsolatedServer(extraEnv?: Record<string, string>): Promise<IsolatedServer> {
+export async function spawnIsolatedServer(extraEnv?: Record<string, string>, bootstrap?: URL): Promise<IsolatedServer> {
   try {
-    return await attemptSpawnServer(extraEnv);
+    return await attemptSpawnServer(extraEnv, bootstrap);
   } catch (err) {
     if ((err as Error & { isAddrInUse?: boolean }).isAddrInUse) {
-      return await attemptSpawnServer(extraEnv);
+      return await attemptSpawnServer(extraEnv, bootstrap);
     }
     throw err;
   }

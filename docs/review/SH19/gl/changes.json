@@ -1,0 +1,121 @@
+[
+  {
+    "name": "ultra",
+    "litFraction": 0.9977213541666666,
+    "calls": 100,
+    "triangles": 869107,
+    "frame": 352,
+    "p50": 16.60000000000582,
+    "p95": 16.89999999999418,
+    "post": {
+      "tier": "ultra",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "ultra"
+  },
+  {
+    "name": "low",
+    "litFraction": 0.998046875,
+    "calls": 66,
+    "triangles": 463755,
+    "frame": 440,
+    "p50": 16.69999999999709,
+    "p95": 16.900000000001455,
+    "post": {
+      "tier": "low",
+      "bloom": false,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "low"
+  },
+  {
+    "name": "medium",
+    "litFraction": 0.9978298611111112,
+    "calls": 93,
+    "triangles": 803689,
+    "frame": 529,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "medium"
+  },
+  {
+    "name": "high",
+    "litFraction": 0.9979383680555556,
+    "calls": 101,
+    "triangles": 871743,
+    "frame": 617,
+    "p50": 16.69999999999709,
+    "p95": 16.89999999999418,
+    "post": {
+      "tier": "high",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "high"
+  },
+  {
+    "name": "ultra-again",
+    "litFraction": 0.9976128472222222,
+    "calls": 102,
+    "triangles": 874742,
+    "frame": 725,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "post": {
+      "tier": "ultra",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "ultra"
+  },
+  {
+    "name": "shadow",
+    "litFraction": 0.9975043402777778,
+    "calls": 79,
+    "triangles": 614988,
+    "frame": 843,
+    "p50": 16.69999999999709,
+    "p95": 16.90000000000873,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "custom"
+  },
+  {
+    "name": "water",
+    "litFraction": 0.9976128472222222,
+    "calls": 79,
+    "triangles": 565836,
+    "frame": 992,
+    "p50": 16.60000000000582,
+    "p95": 16.89999999999418,
+    "post": {
+      "tier": "medium",
+      "bloom": true,
+      "ssr": false,
+      "grading": true
+    },
+    "backend": "webgl2",
+    "quality": "custom"
+  }
+]

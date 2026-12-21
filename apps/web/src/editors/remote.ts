@@ -2,7 +2,9 @@ import { CRATE_BY_ID, CROWD, DONATE, FREE_CHAOS, TEAM_NAMES, type C2S, type Dona
 import { getServerHttpUrl, getServerWsUrl } from "../services/mobile";
 import { getLang, initI18n, setLang, tr } from "../i18n/i18n";
 import { hydrateIcons } from "../ui/icons";
-import "../styles/kenney-surfaces.css";
+import "../styles/bb-tokens.css";
+import "../styles/bb-motion.css";
+import "../styles/bb-surfaces.css";
 import "../styles/remote.css";
 
 initI18n(false);

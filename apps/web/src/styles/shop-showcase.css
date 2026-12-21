@@ -1,0 +1,92 @@
+#shopScr .shopflow{
+  width:min(52vw,680px);
+  min-width:0;
+  max-width:680px;
+  max-height:calc(100dvh - var(--bb-bottom-height,64px) - 24px);
+  margin-left:var(--bb-edge,24px);
+  margin-right:auto;
+  transform:none;
+}
+#shopScr .shop-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.08)}
+#shopScr .shop-tabs button{min-width:0;font-size:12.5px;padding:6px 6px;white-space:nowrap;border-radius:8px}
+#shopScr .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+#shopScr .skin{
+  min-width:0;
+  display:flex;flex-direction:column;justify-content:space-between;gap:7px;
+  padding:10px;
+  border-radius:14px;
+  background:var(--bb-crystal-light-strong,rgba(255,255,255,.88));
+  backdrop-filter:var(--bb-blur-sm);
+  border:1.5px solid var(--bb-crystal-light-rim,rgba(255,255,255,.85));
+  border-image:none !important;
+  box-shadow:0 6px 18px rgba(15,23,42,.08),inset 0 1px 0 #fff;
+  transition:border-color .16s,transform .16s var(--bb-ease-pop),box-shadow .16s;
+}
+#shopScr .skin:hover{border-color:#38bdf8;transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,23,42,.13)}
+#shopScr .skin.on{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.28),0 8px 18px rgba(16,185,129,.16)}
+#shopScr .skin.prev{border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.28)}
+#shopScr .skin b{font-size:14px;line-height:1.2}
+#shopScr .skin small{font-size:11.5px;line-height:1.25;opacity:.82}
+#shopScr .skin button{min-width:0;max-width:100%;white-space:nowrap;min-height:36px;font-size:12.5px;border-radius:var(--bb-r-btn,10px)}
+
+/* Full 1:1 portrait frame for Beast cards so the entire beast image is displayed uncropped */
+#shopScr .beast-sw{
+  width:100%;
+  aspect-ratio:1 / 1;
+  height:auto !important;
+  border-radius:12px;
+  background:radial-gradient(circle at 50% 42%,#f8fcff 0%,#e0f2fe 65%,#bae6fd 100%) !important;
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 2px 8px rgba(14,165,233,.12);
+  display:grid;place-items:center;
+  overflow:hidden;
+  padding:0;
+}
+#shopScr .beast-sw img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain;
+  padding:2px;
+  filter:drop-shadow(0 6px 10px rgba(15,23,42,.16));
+}
+
+#shopScr .cosprev .bb-shop-thumb{width:100%;height:100%;object-fit:cover;border-radius:8px}
+#shopScr .emsel>.bb-shop-thumb{width:96px;height:96px;object-fit:cover;border-radius:8px}
+#shopScr .shop-beast-info{
+  right:var(--bb-edge,24px);
+  width:min(316px,34vw);
+  max-width:316px;
+  bottom:calc(var(--bb-bottom-height,64px) + 12px);
+  border-radius:16px !important;
+  background:var(--bb-crystal-light-strong,rgba(255,255,255,.88));
+  backdrop-filter:var(--bb-blur-lg);
+  -webkit-backdrop-filter:var(--bb-blur-lg);
+  border:1.5px solid var(--bb-crystal-light-rim,rgba(255,255,255,.88));
+  box-shadow:var(--bb-shadow-panel);
+  padding:10px 14px 12px;
+}
+#shopScr .shop-beast-info .sbi-stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 12px;
+}
+#shopScr .shop-beast-info .sbi-s{
+  grid-template-columns:42px 1fr 16px;
+  gap:6px;
+  font-size:11.5px;
+}
+.fx-active-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-left:5px;vertical-align:middle}
+
+@media(max-width:900px){
+  #shopScr .shopflow{width:54vw;margin-left:12px}
+  #shopScr .shop-tabs button{font-size:10.5px;padding:5px 2px}
+  #shopScr .skins{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #shopScr .shop-beast-info{max-width:210px;font-size:11px;bottom:calc(var(--bb-bottom-height,52px) + 8px);padding:8px 10px}
+  #shopScr .shop-beast-info .sbi-stats{grid-template-columns:1fr}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #shopScr .shopflow{width:94vw;margin:28vh auto 0;max-height:58vh}
+  #shopScr .shop-beast-info{display:none}
+}
+body.bb-has-bottom-bar #shopScr .shop-beast-info{bottom:calc(var(--bb-bottom-height,64px) + 12px)}
+body.bb-has-bottom-bar #shopScr .shopflow{height:calc(100dvh - var(--bb-bottom-height,64px) - 20px);max-height:calc(100dvh - var(--bb-bottom-height,64px) - 20px)}

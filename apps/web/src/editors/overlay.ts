@@ -6,7 +6,9 @@ import { OverlaySpeech } from "./overlay-speech";
 import { getServerWsUrl } from "../services/mobile";
 import { initI18n, tr } from "../i18n/i18n";
 import { hydrateIcons, icon } from "../ui/icons";
-import "../styles/kenney-surfaces.css";
+import "../styles/bb-tokens.css";
+import "../styles/bb-motion.css";
+import "../styles/bb-surfaces.css";
 
 initI18n(false);
 hydrateIcons();

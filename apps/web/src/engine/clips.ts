@@ -21,9 +21,9 @@ export const clipNames = (): ClipName[] => Object.keys(clips ?? {}) as ClipName[
 export const clipDuration = (n: ClipName) => clips?.[n]?.dur ?? 0;
 
 // Anticipation → impact and smear → recovery with a small overshoot.
-export const ATTACK_SECONDS = 0.34;
+export const ATTACK_SECONDS = 0.38;
 const beat = [0, 0.2, 0.30, 0.45, 0.72, 1];
-const strength = [0, -0.28, 1, 0.68, -0.10, 0];
+const strength = [0, -0.28, 1, 0.88, -0.10, 0];
 
 type AttackPose = {
   spine: readonly [number, number, number]; head: readonly [number, number, number];
@@ -31,10 +31,10 @@ type AttackPose = {
   advance: number; lift: number; kick: number; smear: string;
 };
 const attackPose: Record<AttackStyle, AttackPose> = {
-  headbutt: { spine: [0.33, 0, 0], head: [0.49, 0, 0], shoulder: [-0.32, 0, 0.24], offhand: [-0.32, 0, -0.24], advance: 0.24, lift: 0.03, kick: 0, smear: "head" },
-  bite_lunge: { spine: [0.55, -0.22, 0.06], head: [-0.42, 0.25, 0], shoulder: [-0.86, 0.14, 0.26], offhand: [-0.38, -0.2, -0.12], advance: 0.31, lift: 0.06, kick: 0, smear: "head" },
-  paw_swipe: { spine: [0.19, -0.49, 0.12], head: [-0.14, 0.29, 0.07], shoulder: [-1.28, 0.17, -0.71], offhand: [-0.54, -0.16, 0.27], advance: 0.12, lift: 0.04, kick: 0, smear: "shoulderR" },
-  wing_kick: { spine: [-0.34, 0.36, 0.18], head: [0.18, -0.12, -0.12], shoulder: [-0.44, 0.48, 0.91], offhand: [-0.42, -0.48, -0.89], advance: -0.08, lift: 0.12, kick: 0.28, smear: "footR" },
+  headbutt: { spine: [0.33, 0, 0], head: [0.49, 0, 0], shoulder: [-1.63, 0.18, -0.56], offhand: [-0.32, 0, -0.24], advance: 0.24, lift: 0.03, kick: 0, smear: "head" },
+  bite_lunge: { spine: [0.55, -0.22, 0.06], head: [-0.42, 0.25, 0], shoulder: [-1.88, 0.22, -0.68], offhand: [-0.38, -0.2, -0.12], advance: 0.31, lift: 0.06, kick: 0, smear: "head" },
+  paw_swipe: { spine: [0.19, -0.49, 0.12], head: [-0.14, 0.29, 0.07], shoulder: [-1.56, 0.17, -0.82], offhand: [-0.54, -0.16, 0.27], advance: 0.12, lift: 0.04, kick: 0, smear: "shoulderR" },
+  wing_kick: { spine: [-0.34, 0.36, 0.18], head: [0.18, -0.12, -0.12], shoulder: [-1.28, 0.48, -0.72], offhand: [-0.42, -0.48, -0.89], advance: -0.08, lift: 0.12, kick: 0.28, smear: "footR" },
 };
 
 const attackCache = new Map<string, THREE.AnimationClip>();
@@ -54,6 +54,10 @@ export function speciesAttackClip(style: AttackStyle, left: boolean) {
   }
   tracks.push(new THREE.VectorKeyframeTrack("hips.position", times, strength.flatMap(w => [0, Math.max(0, w) * pose.lift, w * pose.advance])));
   if (pose.kick) tracks.push(new THREE.VectorKeyframeTrack(foot + ".position", times, strength.flatMap(w => [side * w * 0.035, Math.max(0, w) * 0.16, -w * pose.kick])));
+  // Open the elbow on the wind-up so the striking paw clears the body silhouette.
+  const reach = [0, 0.14, 0.09, 0.06, 0, 0];
+  tracks.push(new THREE.VectorKeyframeTrack(main + ".position", times,
+    strength.flatMap((w, i) => [-side * reach[i], 0.045 * w, 0.16 * w])));
   const stretch = [0, 0, 0.35, 0.16, 0, 0];
   tracks.push(new THREE.VectorKeyframeTrack(smear + ".scale", times, stretch.flatMap(s => smear === "head" ? [-s * 0.25, 0, s] : [0, s, 0])));
   const clip = new THREE.AnimationClip(key, ATTACK_SECONDS, tracks, THREE.AdditiveAnimationBlendMode);

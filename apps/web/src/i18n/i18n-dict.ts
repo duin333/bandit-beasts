@@ -1,6 +1,13 @@
 // Từ điển giao diện: khoá = câu tiếng Việt gốc (đúng như trong code/HTML); cột: en | zh | ja | ko.
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
+Kệ trưng bày | Display shelf | 展示架 | 展示棚 | 진열대
+Bấm ô trống để ghim danh hiệu | Tap an empty slot to pin a title | 点击空位固定称号 | 空き枠を押して称号を固定 | 빈칸을 눌러 칭호 고정
+Bấm để gỡ | Tap to remove | 点击移除 | 押して外す | 눌러서 해제
+Đã ghim · Bấm gỡ | Pinned · Tap to unpin | 已固定 · 点击取消 | 固定中 · 押して解除 | 고정됨 · 눌러서 해제
+Ghim danh hiệu | Pin title | 固定称号 | 称号を固定 | 칭호 고정
+Ô trống | Empty slot | 空位 | 空き枠 | 빈칸
+Mở thêm danh hiệu | Unlock more titles | 解锁更多称号 | 称号をもっと解放 | 칭호 더 잠금 해제
 Đã gộp vật phẩm & rương từ phiên xem vào ví! | Items and crates from your viewing session have been merged into your wallet! | 观看期间的物品和宝箱已合并到你的钱包！ | 視聴セッションのアイテムとクレートをウォレットに統合しました！ | 시청 세션의 아이템과 상자가 지갑에 통합되었습니다!
 Vào chơi | Play | 开始游戏 | プレイ | 플레이
 Chưa đăng ký Creator | Creator registration required | 请先注册创作者 | クリエイター登録が必要です | 크리에이터 등록이 필요합니다
@@ -26,8 +33,8 @@ Animation | Animation | 动画 | アニメーション | 애니메이션
 Áp | Apply | 应用 | 適用 | 적용
 Áp dụng | Apply | 应用 | 適用 | 적용
 Bản gốc (khung dây) | Original (wireframe) | 原始（线框） | オリジナル（ワイヤーフレーム） | 원본 (와이어프레임)
-Bandit Beasts | Bandit Beasts | Bandit Beasts | Bandit Beasts | Bandit Beasts
-Bandit Beasts cần JavaScript và WebGL để chơi. | Bandit Beasts requires JavaScript and WebGL. | Bandit Beasts 需要 JavaScript 和 WebGL 才能游玩。 | Bandit BeastsのプレイにはJavaScriptとWebGLが必要です。 | Bandit Beasts는 JavaScript와 WebGL이 필요합니다.
+ZoozDays | ZoozDays | ZoozDays | ZoozDays | ZoozDays
+ZoozDays cần JavaScript và WebGL để chơi. | ZoozDays requires JavaScript and WebGL. | ZoozDays 需要 JavaScript 和 WebGL 才能游玩。 | ZoozDaysのプレイにはJavaScriptとWebGLが必要です。 | ZoozDays는 JavaScript와 WebGL이 필요합니다.
 Bỏ | Remove | 移除 | 削除 | 제거
 Bỏ chọn | Deselect | 取消选择 | 選択解除 | 선택 해제
 Bộ phận (chọn để dời / xoay) | Part (select to move or rotate) | 部件（选择以移动/旋转） | パーツ（選択して移動・回転） | 부위 (선택하여 이동/회전)
@@ -659,6 +666,11 @@ Nhập sai nhiều lần, thử lại sau 30 giây | Too many wrong attempts, tr
 Hãy kết nối ví (SIWS) trước | Connect your wallet (SIWS) first | 请先连接钱包 (SIWS) | 先にウォレット (SIWS) を接続してください | 먼저 지갑(SIWS)을 연결하세요
 Chữ ký không hợp lệ | Invalid signature | 签名无效 | 署名が無効です | 서명이 올바르지 않습니다
 Chọn ít nhất 1 bản đồ | Pick at least 1 map | 至少选择 1 张地图 | マップを1つ以上選んでください | 맵을 1개 이상 선택하세요
+Chế độ, đội hoặc bản đồ không hợp lệ | Invalid mode, team format, or map | 模式、组队形式或地图无效 | モード、チーム形式、またはマップが無効です | 모드, 팀 형식 또는 맵이 올바르지 않습니다
+Phòng không khớp lựa chọn | This room does not match your selection | 房间与所选条件不匹配 | この部屋は選択した条件に合いません | 이 방은 선택한 조건과 일치하지 않습니다
+Chưa đủ người hoặc đội để bắt đầu | More players or teams are needed to start | 玩家或队伍数量不足，无法开始 | 開始するにはプレイヤーまたはチームが足りません | 시작하려면 플레이어 또는 팀이 더 필요합니다
+Không đổi luật trong lúc chuẩn bị | Room rules are locked during the lineup | 准备期间无法更改房间规则 | 準備中は部屋のルールを変更できません | 준비 중에는 방 규칙을 변경할 수 없습니다
+Bản đồ không hợp lệ | Invalid map | 地图无效 | 無効なマップです | 올바르지 않은 맵입니다
 Phòng private cần mật khẩu | Private rooms need a password | 私人房间需要密码 | プライベートルームにはパスワードが必要です | 비공개 방은 비밀번호가 필요합니다
 Mint skin thất bại, thử lại sau | Minting the skin failed, try again later | 皮肤铸造失败,请稍后重试 | スキンのミントに失敗。後で再試行してください | 스킨 민팅 실패, 나중에 다시 시도하세요
 Không xác minh được skin NFT trong ví | Couldn't verify the skin NFT in your wallet | 无法验证钱包中的皮肤 NFT | ウォレット内のスキンNFTを確認できません | 지갑의 스킨 NFT를 확인할 수 없습니다
@@ -684,6 +696,7 @@ Phát sáng (bloom) | Bloom | 泛光 (Bloom) | ブルーム | 블룸
 Mờ chuyển động (motion blur) | Motion blur | 动态模糊 | モーションブラー | 모션 블러
 Cường độ motion blur | Motion blur strength | 动态模糊强度 | モーションブラーの強さ | 모션 블러 강도
 Tiếp tục trận | Resume match | 继续比赛 | 試合に戻る | 경기 계속
+Thoát trận | Leave match | 退出比赛 | 試合を抜ける | 경기 나가기
 Cài đặt (O) | Settings (O) | 设置 (O) | 設定 (O) | 설정 (O)
 Chỉnh màu & vignette | Color grading & vignette | 调色与暗角 | カラーグレーディングとビネット | 색보정 및 비네트
 Bụi / đom đóm trong không khí | Floating dust / fireflies | 空气中的灰尘 / 萤火虫 | 空気中の塵 / 蛍 | 공기 중 먼지 / 반딧불
@@ -702,6 +715,8 @@ Nước biển | Water quality | 海水质量 | 海の品質 | 바다 품질
 Mờ chuyển động | Motion blur | 动态模糊 | モーションブラー | 모션 블러
 Độ mờ | Motion blur strength | 动态模糊强度 | モーションブラーの強さ | 모션 블러 강도
 Phát sáng | Bloom | 泛光 | ブルーム | 블룸
+Tranh sơn dầu | Painterly | 油画风格 | 油絵風 | 유화 스타일
+Hậu kỳ Kuwahara + vân vải canvas kiểu tranh vẽ (tắt mặc định để tối đa FPS) | Kuwahara oil-painting filter and canvas grain (off by default for max FPS) | Kuwahara 油画滤镜与画布纹理（默认关闭以保持最高帧率） | クワハラ油絵フィルターとキャンバス質感（高FPS維持のため初期オフ） | 쿠와하라 유화 필터 및 캔버스 질감 (최대 FPS를 위해 기본 꺼짐)
 Viền sáng | Rim light | 边缘光 | リムライト | 림 라이트
 Viền đen | Black outlines | 物体黑色描边 | オブジェクトの黒い輪郭 | 오브젝트 검은 외곽선
 Góc nhìn | Field of view | 视野 | 視野角 | 시야각
@@ -1013,7 +1028,7 @@ Kho Báu đã bán | Treasures sold | 已售宝藏 | 売却した宝物 | 판매
 Thử thách xong | Challenges done | 已完成挑战 | 達成チャレンジ | 완료한 도전
 Huy hiệu vô địch | Champion badges | 冠军徽章 | チャンピオンバッジ | 챔피언 배지
 Tuỳ biến thêm | Customize more | 更多装扮 | さらにカスタマイズ | 더 꾸미기
-Tài khoản Bandit Beasts | Bandit Beasts Account | Bandit Beasts 账号 | Bandit Beasts アカウント | Bandit Beasts 계정
+Tài khoản ZoozDays | ZoozDays Account | ZoozDays 账号 | ZoozDays アカウント | ZoozDays 계정
 Đăng nhập | Log in | 登录 | ログイン | 로그인
 Tạo tài khoản | Create account | 创建账号 | アカウント作成 | 계정 만들기
 Đăng ký | Sign up | 注册 | 登録 | 가입
@@ -1199,6 +1214,10 @@ Siêu Bật | Super Bounce | 超级弹跳 | スーパーバウンス | 슈퍼 �
 Lăn Ủi | Rolling Charge | 翻滚冲撞 | ローリングチャージ | 구르기 돌진
 Húc Điên Cuồng | Raging Bull | 狂暴冲锋 | レイジングブル | 광란의 돌진
 Ảo Ảnh | Shadow Veil | 幻影潜行 | シャドウベール | 그림자 은신
+Đang ẩn thân | Hidden | 隐身中 | 隠れ中 | 은신 중
+Vùng va chạm | Contact radius | 碰撞半径 | 接触半径 | 충돌 반경
+Tầm | Range | 范围 | 範囲 | 범위
+Miễn choáng | Stun immunity | 免疫眩晕 | 気絶無効 | 기절 면역
 Hào Quang Trúc | Bamboo Aura | 竹林光环 | バンブーオーラ | 대나무 오라
 Vồ Mồi | Predator Leap | 猛虎扑食 | プレデターリープ | 맹수 도약
 Ôm Giáp | Bear Hug Shield | 护盾抱抱 | ベアハグシールド | 포옹 방패
@@ -1212,7 +1231,7 @@ Tiếng Gầm Sư Tử | Lion's Roar | 狮王怒吼 | ライオンロア | 사�
 Đu Xà | Vine Swing | 飞跃荡跃 | バインスイング | 덩굴 도약
 Húc Sừng | Antler Ram | 巨角顶撞 | アントラーラム | 뿔 박치기
 Dậm Chấn Động | Quake Stomp | 地震践踏 | クエイクストンプ | 지진 밟기
-Bám Vững | Firm Anchor | 稳固锚定 | ファームアンカー | 단단한 고정
+Kéo Ghì | Hook and Brake | 抓拉急停 | 引き寄せブレーキ | 멈춰서 당기기
 Nhảy Cầu Vồng | Rainbow Leap | 彩虹飞跃 | レインボーリープ | 무지개 도약
 Sóng Hà Mã | Hippo Wave | 河马震波 | ヒッポウェーブ | 하마 파동
 Phi Nước Đại | Gallop Dash | 疾驰飞奔 | ギャロップダッシュ | 질주 대시
@@ -1221,32 +1240,32 @@ Bật Đuôi | Tail Spring | 尾弹簧跳 | テールスプリング | 꼬리 �
 Vọt Rừng | Forest Bound | 林间飞跃 | フォレストバウンド | 숲의 도약
 Đá Hậu | Mule Kick | 强力后踢 | ミュールキック | 뒤발차기
 Nện xuống đất hất văng địch xung quanh | Slams the ground, blasting nearby enemies away | 重击地面，震飞周围敌人 | 地面を叩き周囲の敵を吹き飛ばす | 지면을 강타해 주변 적을 날려버립니다
-Vồ xa về trước hất địch, tăng tốc & hồi lực | Leaps forward knocking foes back, boosts speed & stamina | 向前猛扑击退敌人，加速并恢复体力 | 前方へ飛びかかり敵を弾き、加速＆スタミナ回復 | 앞으로 덮쳐 적을 밀치고 속도·스태미나 회복
+Vồ mục tiêu đầu tiên và hồi ít thể lực | Pounce on the first foe and regain some stamina | 扑击首个敌人并恢复少量体力 | 最初の敵に飛びつきスタミナを少し回復 | 첫 적에게 뛰어들며 스태미나 소량 회복
 Nhảy bật cực cao vượt mọi chướng ngại | Super high leap clearing any obstacle | 超高弹跳越过所有障碍 | あらゆる障害物を越える超高ジャンプ | 모든 장애물을 넘는 초고도 점프
-Lăn tròn tốc độ cao húc văng địch phía trước | High-speed roll ramming enemies ahead | 高速翻滚撞飞前方敌人 | 高速ローリングで前方の敵を吹き飛ばす | 고속 구르기로 전방의 적을 들이받습니다
-Lao thẳng húc choáng mọi địch cản đường | Charges forward stunning enemies in path | 直线冲撞并击晕挡路敌人 | 直進突進で進路の敵を気絶させる | 직선 돌진으로 앞을 막는 적을 기절시킵니다
-Tàng hình 2.5s và tăng tốc lẻn cướp két | Stealth for 2.5s with speed boost for vault raids | 隐身 2.5 秒并加速潜行偷金库 | 2.5秒透明化＆加速で金庫に忍び込む | 2.5초 은신 및 가속으로 금고에 침투합니다
-Hồi đầy thể lực & giải choáng cho đồng đội | Restores full stamina & cleanses stun for allies | 为队友回满体力并解除眩晕 | 味方のスタミナ全回復＆気絶解除 | 아군 스태미나 완전 회복 및 기절 해제
-Lao vồ cực nhanh phía trước và hất mạnh địch | Blazing forward pounce with heavy knockback | 极速前扑并强力击飞敌人 | 超高速の前方突進で敵を強く吹き飛ばす | 초고속 전방 덮치기로 적을 강하게 날립니다
-Bật khiên miễn choáng 2.5s & hồi thể lực | 2.5s stun-immune shield & stamina restore | 开启 2.5 秒免晕护盾并恢复体力 | 2.5秒気絶無効シールド＆スタミナ回復 | 2.5초 기절 면역 보호막 및 스태미나 회복
+Lăn tới, gạt địch sang hai bên | Roll forward, pushing foes sideways | 翻滚向前，将敌人推向两侧 | 転がって敵を左右に押しのける | 굴러서 적을 양옆으로 밀침
+Húc rồi dừng, choáng ngắn mục tiêu đầu tiên | Stop at the first foe and briefly stun them | 撞停并短暂击晕首个敌人 | 最初の敵にぶつかって止まり短時間気絶させる | 첫 적과 충돌 후 멈추며 잠시 기절시킴
+Ẩn thân và tăng tốc trong 1,8 giây | Hide and sprint for 1.8s | 隐身加速1.8秒 | 1.8秒間透明化して加速 | 1.8초간 은신 및 가속
+Giải choáng và hồi 30 thể lực cho nhóm ở gần | Cleanse stuns and restore 30 stamina to nearby teammates | 为附近队友解除眩晕并恢复30体力 | 近くの味方の気絶を解除しスタミナを30回復 | 주변 아군 기절 해제 및 스태미나 30 회복
+Lao xuyên, đẩy mạnh mục tiêu đầu tiên về trước | Rush through, driving the first foe forward | 突进猛推首个敌人 | 突進し最初の敵を前に押し飛ばす | 돌진해 첫 적을 앞으로 밀침
+Thoát tóm và chống choáng cho mình cùng đồng đội gần nhất | Break grabs and block stuns for yourself and the nearest ally | 自己和最近的队友挣脱抓取并免晕 | 自分と最も近い味方のつかみを解除し気絶を防ぐ | 자신과 가장 가까운 아군의 잡기를 풀고 기절 방지
 Bật lớp len đẩy văng địch áp sát & miễn choáng | Wool barrier knocks back nearby foes & grants stun immunity | 展开羊毛护盾震飞近身敌人并免疫眩晕 | 羊毛バリアで敵を弾き気絶無効 | 양털 방벽으로 적을 밀치고 기절 면역
-Tàng hình 2.2s và tăng tốc thoát thân | Stealth 2.2s with speed burst to escape | 隐身 2.2 秒并加速脱身 | 2.2秒透明化＆加速で脱出 | 2.2초 은신 및 가속으로 탈출합니다
-Bứt tốc cực nhanh trong 2.5s & hồi thể lực | High-speed sprint for 2.5s & stamina restore | 2.5 秒极速冲刺并恢复体力 | 2.5秒間超加速＆スタミナ回復 | 2.5초 초고속 질주 및 스태미나 회복
-Sủa vang đẩy lùi địch gần & tăng tốc ngắn | Loud bark pushes nearby foes & brief speed boost | 狂吠击退近敌并短暂加速 | 吠えて周囲の敵を押し出し短時間加速 | 짖기로 주변 적을 밀고 잠시 가속합니다
-Giậm mạnh làm choáng & hất văng địch quanh | Heavy stomp stunning & knocking away nearby foes | 重踏击晕并震飞周围敌人 | 強い踏みつけで周囲の敵を気絶＆吹き飛ばし | 강한 밟기로 주변 적을 기절시키고 날립니다
-Gầm vang gây choáng diện rộng quanh thân | Mighty roar stunning enemies in a wide radius | 震耳咆哮造成大范围眩晕 | 雄叫びで広範囲の敵を気絶させる | 거대한 포효로 넓은 범위의 적을 기절시킵니다
-Dậm đất đẩy địch ra xa & hồi đầy thể lực | Ground stomp pushing foes & full stamina refill | 震地击退敌人并回满体力 | 地団駄で敵を押し出しスタミナ全回復 | 땅을 밟아 적을 밀치고 스태미나 완전 회복
-Bật nhảy cao & vọt tới trước cực xa | High leap launching far forward | 高跳并向前大幅飞跃 | 高く跳んで前方へ大きく飛ぶ | 높이 뛰어 앞으로 멀리 도약합니다
-Húc sừng cực nặng đẩy bay địch cản đường | Heavy antler ram blasting enemies away | 重角顶撞击飞沿途敌人 | 強烈な角突進で進路の敵を吹き飛ばす | 강력한 뿔 박치기로 앞의 적을 날려버립니다
-Dậm đất cực mạnh hất tung địch phạm vi rộng | Massive stomp launching foes in a huge area | 强力震地大范围击飞敌人 | 超強力な踏みつけで広範囲の敵を打ち上げ | 강력한 지진 밟기로 넓은 범위 적을 띄웁니다
-Khóa trọng tâm miễn choáng 3s & hồi thể lực | Anchors down: 3s stun immunity & stamina restore | 锁定重心 3 秒免疫眩晕并回体力 | 3秒間気絶無効＆スタミナ回復 | 3초간 기절 면역 및 스태미나 회복
-Bay vọt lên cao kèm sóng đẩy địch xung quanh | Soars upward with a shockwave pushing nearby foes | 腾空飞跃并释放震波击退周围敌人 | 衝撃波で周囲を弾きつつ高く飛ぶ | 충격파로 적을 밀며 높이 날아오릅니다
-Tạo sóng lực cực nặng hất văng địch xung quanh | Heavy shockwave blasting all nearby foes | 释放重型震波震飞周围敌人 | 重い衝撃波で周囲の敵を吹き飛ばす | 무거운 파동으로 주변 적을 모두 날립니다
-Phi vọt tốc độ cao trong 2.8s | High-speed gallop boost for 2.8s | 2.8 秒高速飞驰 | 2.8秒間高速ギャロップ | 2.8초간 고속 질주
-Xung phong miễn choáng húc bay & làm choáng | Stun-immune charge that rams & stuns foes | 免晕冲锋撞飞并击晕敌人 | 気絶無効の突進で吹き飛ばし＆気絶 | 기절 면역 돌진으로 적을 날리고 기절시킵니다
-Nhảy bật siêu nhanh & hồi thể lực tức thì | Lightning-fast hop & instant stamina refill | 极速弹跳并瞬间回体力 | 超速ホップ＆即座にスタミナ回復 | 초고속 점프 및 즉시 스태미나 회복
+Để lại bản sao và ẩn thân thoáng chốc | Leave a decoy and briefly vanish | 留下分身并短暂隐身 | 分身を残して姿を消す | 분신을 남기고 잠시 은신
+Lướt theo hướng di chuyển, tăng tốc 20% trong 2 giây và hồi 35 thể lực | Dash in your movement direction, gain 20% speed for 2s and restore 35 stamina | 沿移动方向冲刺，提速20%持续2秒，恢复35体力 | 移動方向にダッシュし、2秒間20%加速してスタミナを35回復 | 이동 방향으로 돌진하고 2초간 속도 20% 증가, 스태미나 35 회복
+Sủa đẩy lùi và làm lộ địch ẩn thân phía trước | Bark to push back and reveal hidden foes ahead | 吠叫击退前方敌人并破隐 | 吠えて前方の敵を押し戻し透明化を解除 | 짖어서 앞의 적을 밀치고 은신 해제
+Nện choáng một địch gần nhất phía trước | Stun the closest foe in front | 击晕前方最近的敌人 | 正面の最も近い敵を気絶させる | 전방 가장 가까운 적 기절
+Gầm gây choáng ngắn theo hình quạt rộng | Briefly stun foes in a wide cone | 短暂击晕前方扇形区域的敌人 | 前方広範囲の敵を短時間気絶させる | 전방 부채꼴 범위의 적을 잠시 기절시킴
+Đẩy nhẹ địch và hồi 45 thể lực cho nhóm ở gần | Nudge foes and restore 45 stamina to nearby teammates | 推开敌人并为附近队友恢复45体力 | 敵を押し近くの味方のスタミナを45回復 | 적을 밀고 주변 아군 스태미나 45 회복
+Đu tới và có thể nhảy thêm một lần trên không | Swing forward and gain another midair jump | 向前摆荡后可再空中跳跃一次 | 前に跳び空中でもう一度ジャンプ可能 | 앞으로 뛰고 공중에서 한 번 더 점프
+Dùng sừng hất tung địch trên đường lao | Lift foes along your charge with your antlers | 用鹿角挑飞沿途敌人 | 角で進路上の敵を打ち上げる | 돌진 경로의 적을 뿔로 띄움
+Chấn động đẩy địch trong vành đai 2–5 m | Shockwave pushes foes in a 2–5 m ring | 震波推开2至5米环内的敌人 | 衝撃波で2〜5mの敵を押し戻す | 2~5m 고리 안의 적을 밀침
+Hãm đà và kéo một địch phía trước lại gần | Brake and pull one foe in front closer | 急停并拉近前方一个敌人 | 急停止して前方の敵1体を引き寄せる | 급정지하고 전방의 적 하나를 끌어당김
+Nhảy lên và tăng tốc cho nhóm ở gần | Leap and speed up nearby teammates | 跳跃并为附近队友加速 | 跳んで近くの味方を加速 | 도약하며 주변 아군 가속
+Sóng hẹp đẩy cả hàng địch thẳng về trước | Drive a line of foes forward with a narrow wave | 窄浪直推前方一排敌人 | 細い波で敵をまとめて前方へ押す | 좁은 파도로 적들을 앞으로 밀침
+Phi thẳng rồi tăng tốc chạy trong chốc lát | Gallop forward, then run faster briefly | 冲刺后短暂加速 | 突進後しばらく加速 | 돌진 후 잠시 가속
+Chống choáng khi lao mở đường đẩy địch | Charge through foes with stun protection | 免晕冲锋推开敌人 | 気絶を防ぎながら敵を押しのける | 기절을 막으며 돌진해 적을 밀침
+Bật lùi, né một đòn tay trong 0,4 giây và hồi 30 thể lực | Hop back, dodge one unarmed hit within 0.4s and recover 30 stamina | 后跳，0.4秒内闪避一次徒手攻击并恢复30体力 | 後ろに跳び0.4秒間に素手の攻撃を1回かわしスタミナを30回復 | 뒤로 뛰며 0.4초 내 맨손 공격 한 번 회피 및 스태미나 30 회복
 Bật nhảy thanh thoát & tăng tốc nhẹ | Graceful leap with a light speed boost | 轻盈飞跃并小幅加速 | 軽やかな跳躍＆軽い加速 | 가볍게 도약하며 이동 속도 증가
-Tung cú đá cực mạnh hất bay địch gần & hồi lực | Powerful kick blasting nearby foes & restoring stamina | 强力后踢击飞近敌并回体力 | 強烈なキックで周囲を弾きスタミナ回復 | 강력한 뒤발차기로 적을 날리고 스태미나 회복
+Đá văng địch bám sát sau lưng | Kick away foes close behind you | 踢飞身后的近敌 | 背後に迫る敵を蹴り飛ばす | 등 뒤 가까운 적을 걷어참
 Đầu To Khổng Lồ | Giant Heads | 超级大头 | 巨大ヘッド | 초대형 머리
 Mưa Súng Xốp | Foam Gun Rain | 泡沫枪雨 | フォームガン雨 | 폼건 비
 Sàn Băng Trơn | Slippery Ice | 极滑冰面 | ツルツル氷床 | 미끄러운 얼음
@@ -1366,7 +1385,7 @@ Tự động đồng bộ tiến trình thử thách, skin NFT và nhận Huy hi
 Chưa liên kết ví Web3 | No Web3 wallet linked | 未绑定 Web3 钱包 | Web3ウォレット未連携 | Web3 지갑 미연결
 Hỗ trợ Phantom, Solflare, Backpack, OKX… Kết nối ví (Devnet) để sở hữu skin NFT & nhận huy hiệu vô địch. | Supports Phantom, Solflare, Backpack, OKX… Connect (Devnet) for NFT skins & badges. | 支持 Phantom、Solflare、Backpack、OKX… 连接 Devnet 钱包获取 NFT 皮肤与徽章。 | Phantom・Solflare・Backpack・OKX対応。Devnet接続でNFTスキン＆バッジ取得。 | Phantom, Solflare, Backpack, OKX 지원. Devnet 연결로 NFT 스킨 및 배지 획득.
 Vừa xong | Just now | 刚刚 | たった今 | 방금 전
-Tạo tài khoản Bandit Beasts | Create Bandit Beasts Account | 创建 Bandit Beasts 账号 | Bandit Beastsアカウント作成 | Bandit Beasts 계정 만들기
+Tạo tài khoản ZoozDays | Create ZoozDays Account | 创建 ZoozDays 账号 | ZoozDaysアカウント作成 | ZoozDays 계정 만들기
 Đăng nhập tài khoản | Log in to Account | 登录账号 | アカウントにログイン | 계정 로그인
 3–20 ký tự (chữ, số, _) | 3–20 chars (letters, numbers, _) | 3–20 个字符（字母、数字、_） | 3〜20文字（英数字・_） | 3~20자 (영문, 숫자, _)
 Tối thiểu 6 ký tự | At least 6 characters | 至少 6 个字符 | 6文字以上 | 최소 6자
@@ -1525,6 +1544,13 @@ Chọn Thú | Choose Beast | 选择动物 | どうぶつ選択 | 동물 선택
 Đổi mật khẩu phòng | Change room password | 修改房间密码 | パスワード変更 | 방 비밀번호 변경
 Trước | Back | 上一步 | 前へ | 이전
 Kỹ năng thú | Beast Skill | 动物技能 | 固有スキル | 동물 스킬
+Bến Tây | West pier | 西侧码头 | 西の桟橋 | 서쪽 선착장
+Bến Đông | East pier | 东侧码头 | 東の桟橋 | 동쪽 선착장
+Mang rương tới bến đang mở | Carry the chest to the open pier | 将宝箱带到开放的码头 | 宝箱を開いている桟橋へ運ぶ | 상자를 열린 선착장으로 옮기세요
+Chờ bến thoát mở | Wait for a pier to open | 等待撤离码头开放 | 脱出用の桟橋が開くのを待つ | 탈출 선착장이 열릴 때까지 기다리세요
+Nhặt rương để đưa tới bến | Pick up a chest to take to a pier | 拾取宝箱并送往码头 | 宝箱を拾って桟橋へ運ぶ | 상자를 주워 선착장으로 옮기세요
+Sống sót để thắng vòng | Survive to win the round | 存活以赢得本轮 | 生き残ってラウンドに勝つ | 살아남아 라운드에서 승리하세요
+Đưa vật ghi điểm vào mục tiêu | Bring the scoring item to the goal | 将得分物品送入目标 | 得点アイテムをゴールへ運ぶ | 점수 아이템을 목표로 가져가세요
 Giành Kho Báu | Capture Treasure | 争夺宝藏 | 宝物争奪 | 보물 쟁탈
 Bám theo từng người chơi (dùng ◀ ▶ hoặc Tab để đổi) | Follow a player (use ◀ ▶ or Tab to switch) | 跟随玩家视角（按 ◀ ▶ 或 Tab 切换） | プレイヤー追従（◀ ▶ または Tab で切替） | 플레이어 추적 (◀ ▶ 또는 Tab으로 전환)
 Bay tự do bằng WASD/Q/E, ẩn chuột để xoay góc nhìn | Fly freely with WASD/Q/E, click to lock mouse & look | WASD/Q/E 自由飞行，点击锁定鼠标旋转视角 | WASD/Q/Eで自由飛行、クリックで視点操作 | WASD/Q/E 자유 비행, 클릭하여 시점 회전
@@ -1628,7 +1654,7 @@ bạn | you | 你 | あなた | 나
 Còn | Remaining | 剩余 | 残り | 남음
 đã nhận | claimed | 已领取 | 受取済 | 수령함
 0 Xu | 0 Coins | 0 金币 | 0 コイン | 0 코인
-Bandit Beasts — Cổ vũ streamer | Bandit Beasts — Streamer Remote | Bandit Beasts — 直播互动遥控 | Bandit Beasts — 配信リモコン | Bandit Beasts — 스트리머 리모컨
+ZoozDays — Cổ vũ streamer | ZoozDays — Streamer Remote | ZoozDays — 直播互动遥控 | ZoozDays — 配信リモコン | ZoozDays — 스트리머 리모컨
 Bước 1/2 · Chọn chế độ chơi | Step 1/2 · Choose Game Mode | 步骤 1/2 · 选择游戏模式 | ステップ1/2・モード選択 | 1/2단계 · 게임 모드 선택
 Studio streamer | Streamer Studio | 主播工作室 | 配信スタジオ | 스트리머 스튜디오
 Kết nối livestream hoặc thử tương tác trước khi lên sóng. Các nút thử không tạo doanh thu. | Connect a livestream or test interactions before going live. Tests do not create earnings. | 连接直播或在开播前测试互动。测试不会产生收入。 | 配信に接続するか、配信前に連携をテストできます。テストでは収益は発生しません。 | 방송에 연결하거나 방송 전에 상호작용을 테스트하세요. 테스트는 수익을 만들지 않습니다.
@@ -1659,11 +1685,11 @@ Thử Quà | Test Gift | 测试礼物 | ギフトテスト | 선물 테스트
 Thử Bits | Test Bits | 测试 Bits | Bitsテスト | Bits 테스트
 Thử thả rương | Test Drop | 测试空投 | ドロップテスト | 상자 테스트
 Thử Rương | Test Drop | 测试空投 | ドロップテスト | 상자 테스트
-Cài Bandit Beasts làm ứng dụng toàn màn hình! | Install Bandit Beasts as a full-screen app! | 将 Bandit Beasts 安装为全屏应用！ | Bandit Beastsを全画面アプリとして追加！ | Bandit Beasts를 전체 화면 앱으로 설치하세요!
+Cài ZoozDays làm ứng dụng toàn màn hình! | Install ZoozDays as a full-screen app! | 将 ZoozDays 安装为全屏应用！ | ZoozDaysを全画面アプリとして追加！ | ZoozDays를 전체 화면 앱으로 설치하세요!
 Cài ứng dụng | Install app | 安装应用 | アプリをインストール | 앱 설치
-Cài Bandit Beasts | Install Bandit Beasts | 安装 Bandit Beasts | Bandit Beasts を追加 | Bandit Beasts 설치
+Cài ZoozDays | Install ZoozDays | 安装 ZoozDays | ZoozDays を追加 | ZoozDays 설치
 Chia sẻ → Thêm vào màn hình chính | Share → Add to Home Screen | 分享 → 添加到主屏幕 | 共有 → ホーム画面に追加 | 공유 → 홈 화면에 추가
-Để cài Bandit Beasts toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính. | To install Bandit Beasts as a full-screen app, choose Share, then Add to Home Screen. | 要全屏安装 Bandit Beasts，请点击分享并选择“添加到主屏幕”。 | 全画面で追加するには、共有から「ホーム画面に追加」を選択してください。 | 전체 화면으로 설치하려면 공유에서 홈 화면에 추가를 선택하세요.
+Để cài ZoozDays toàn màn hình, chọn Chia sẻ rồi chọn Thêm vào màn hình chính. | To install ZoozDays as a full-screen app, choose Share, then Add to Home Screen. | 要全屏安装 ZoozDays，请点击分享并选择“添加到主屏幕”。 | 全画面で追加するには、共有から「ホーム画面に追加」を選択してください。 | 전체 화면으로 설치하려면 공유에서 홈 화면에 추가를 선택하세요.
 Khán giả mua thêm phiếu (devnet) | Viewers can buy extra votes (Devnet) | 观众可购买额外票数（Devnet） | 観客は追加票を購入可能（Devnet） | 관전자는 추가 표를 구매할 수 있습니다 (Devnet)
 Nhập giá đề nghị (SOL) | Enter offer amount (SOL) | 输入报价（SOL） | オファー額を入力（SOL） | 제안 금액 입력 (SOL)
 Nhập giá đấu giá (SOL) | Enter bid amount (SOL) | 输入出价（SOL） | 入札額を入力（SOL） | 입찰 금액 입력 (SOL)
@@ -1728,4 +1754,158 @@ Vòng Anh Đào | Sakura Crown | 樱花光环 | 桜の冠 | 벚꽃 왕관
 Vương Miện Băng | Frost Crown | 冰霜王冠 | 氷の王冠 | 서리 왕관
 Vòng Cyber | Cyber Halo | 赛博光环 | サイバーハロー | 사이버 헤일로
 Vầng Cực Quang | Aurora Halo | 极光光环 | オーロラハロー | 오로라 헤일로
+Chọn chế độ | Select Mode | 选择模式 | モード選択 | 모드 선택
+Chọn bản đồ | Select Maps | 选择地图 | マップ選択 | 맵 선택
+Đội hình | Team Format | 队伍形式 | チーム形式 | 팀 구성
+Chọn chế độ và đội hình. | Choose a mode and team format. | 选择模式和队伍形式。 | モードとチーム形式を選択。 | 모드와 팀 구성을 선택하세요.
+Chọn bản đồ để tìm hoặc tạo phòng. | Select maps to find or create a lobby. | 选择地图以查找或创建房间。 | マップを選んでロビーを検索・作成。 | 맵을 선택해 방을 찾거나 만드세요.
+Chọn ít nhất một bản đồ. | Select at least one map. | 请至少选择一张地图。 | マップを1つ以上選択してください。 | 맵을 하나 이상 선택하세요.
+Chưa có bản đồ cho chế độ này. | Maps for this mode are not available yet. | 此模式暂无可用地图。 | このモードのマップはまだありません。 | 이 모드의 맵은 아직 없습니다.
+Cướp và thoát | Loot and Escape | 掠夺与逃脱 | 奪って脱出 | 약탈과 탈출
+Luật biến đổi | Changing Rules | 变化规则 | 変化するルール | 변화하는 규칙
+Ghi điểm | Score Points | 得分 | 得点 | 득점
+Sống sót | Survive | 生存 | 生き残れ | 생존
+Tạo phòng | Create Lobby | 创建房间 | ロビー作成 | 방 만들기
+Tìm phòng | Find Lobby | 查找房间 | ロビー検索 | 방 찾기
+Bỏ chọn | Select None | 全部取消 | 全解除 | 선택 해제
+Sống sót và giành ba sao để thắng. | Survive and earn three stars to win. | 生存并赢得三颗星以获胜。 | 生き残って星を3つ獲得すると勝利。 | 생존하고 별 세 개를 모아 승리하세요.
+Đưa vật ghi điểm vào mục tiêu của đội. | Deliver the scoring object to your team's goal. | 将得分物品送入己方目标。 | 得点アイテムをチームのゴールへ運ぶ。 | 득점 물체를 팀 목표 지점으로 운반하세요.
+Mang chiến lợi phẩm đến cổng thoát để ghi điểm. | Carry loot to an exit gate to score. | 将战利品带到出口得分。 | 戦利品を脱出口へ運んで得点。 | 전리품을 탈출구로 운반해 득점하세요.
+Sống sót qua các vòng với luật biến đổi. | Survive rounds with changing rules. | 在变化规则的回合中生存。 | 変化するルールの各ラウンドを生き残る。 | 변화하는 규칙 속에서 라운드를 생존하세요.
+Thành tựu | Achievements | 成就 | 実績 | 업적
+Album | Album | 图鉴 | アルバム | 앨범
+Micro | Microphone | 麦克风 | マイク | 마이크
+Bạn bè | Friends | 好友 | フレンド | 친구
+Âm thanh | Audio | 音频 | オーディオ | 오디오
+Khoảnh khắc | Moments | 精彩瞬间 | 思い出 | 순간
+Chưa có ảnh trong album. | No photos in this album yet. | 相册中暂无照片。 | アルバムにはまだ写真がありません。 | 아직 앨범에 사진이 없습니다.
+Lọc | Filter | 筛选 | フィルター | 필터
+Sắp xếp | Sort | 排序 | 並び替え | 정렬
+Hoàn thành | Completed | 已完成 | 完了 | 완료
+Chưa hoàn thành | Incomplete | 未完成 | 未完了 | 미완료
+Tiến độ | Progress | 进度 | 進捗 | 진행도
+Tên | Name | 名称 | 名前 | 이름
+Trưng bày thành tựu | Achievement showcase | 成就展示 | 実績ショーケース | 업적 전시
+Chưa ghim | Not pinned | 未置顶 | 未ピン留め | 고정되지 않음
+Ghim thành tựu | Pin achievement | 置顶成就 | 実績をピン留め | 업적 고정
+Ghim | Pin | 置顶 | ピン留め | 고정
+Nước đang dâng | Water Rising | 水位上涨 | 水位上昇 | 수위 상승
+Gió giật | Wind Gust | 阵风 | 突風 | 돌풍
+Sàn sắp vỡ | Floor Breaking | 地板即将破裂 | 床が崩れる | 바닥 붕괴 경고
+Sàn đóng băng | Floor Freezing | 地板结冰 | 床が凍結 | 바닥 결빙
+Sắp ngạt nước! | Drowning! | 即将溺水！ | 溺れそう！ | 익사 위험!
+Lên vùng cao ngay! | Get to High Ground! | 快去高处！ | 高台へ逃げろ！ | 높은 곳으로 대피!
+Ghe đang dịch chuyển | Boats Moving | 船只移动 | 船が移動中 | 배 이동 중
+Mục tiêu ghi điểm | Scoring Objective | 得分目标 | 得点目標 | 득점 목표
+Cổng thoát | Escape Gate | 逃生出口 | 脱出口 | 탈출구
+Vòng | Round | 回合 | ラウンド | 라운드
+Còn sống | Alive | 存活 | 生存 | 생존
+Sương độc | Toxic Fog | 毒雾 | 毒霧 | 독성 안개
+Hiệp phụ | Overtime | 加时赛 | 延長戦 | 연장전
+Cổng thoát đang mở | Escape Gate Open | 出口已开启 | 脱出口開放中 | 탈출구 열림
+Cổng thoát đang đóng | Escape Gate Closed | 出口已关闭 | 脱出口閉鎖中 | 탈출구 닫힘
+Trọng lực thấp | Low Gravity | 低重力 | 低重力 | 저중력
+Trọng lực còn 55%, nhảy và rơi chậm hơn | Gravity is 55%; slower jumps and falls | 重力降至55%，跳跃和下落更慢 | 重力55％、ジャンプと落下がゆっくり | 중력 55%, 점프와 낙하가 느려집니다
+Kích thước nhân vật tăng 20% | Character size increases by 20% | 角色体型增大20% | キャラクターの大きさが20％増加 | 캐릭터 크기가 20% 증가합니다
+Vũ khí rơi thêm trong vòng này | Extra weapons fall during this round | 本回合额外掉落武器 | このラウンド中に武器が追加で降る | 이번 라운드에 무기가 추가로 떨어집니다
+Sàn giảm bám khi đổi hướng và dừng | Less floor grip when turning and stopping | 转向和停止时地面抓地力降低 | 方向転換と停止時に床が滑りやすい | 방향 전환과 정지 시 바닥 접지력이 줄어듭니다
+Tốc độ di chuyển tăng 30% | Movement speed increases by 30% | 移动速度提高30% | 移動速度が30％増加 | 이동 속도가 30% 증가합니다
+Lực đẩy lùi tăng gấp đôi | Knockback force is doubled | 击退力加倍 | ノックバックの力が2倍 | 밀쳐내는 힘이 두 배가 됩니다
+Cổng sắp đóng | Gate closing | 出口即将关闭 | ゲートが閉じる | 출구가 곧 닫힙니다
+Đầu lớn | Big Head | 大头 | ビッグヘッド | 큰 머리
+Mưa vũ khí | Weapon Rain | 武器雨 | 武器の雨 | 무기 비
+Sàn trơn | Slippery Floor | 湿滑地面 | 滑る床 | 미끄러운 바닥
+Tăng tốc | Turbo Speed | 加速 | スピードアップ | 속도 증가
+Đẩy lùi gấp đôi | Double Knockback | 双倍击退 | 吹き飛ばし2倍 | 넉백 두 배
+Đổi skin | Change Skin | 更换皮肤 | スキン変更 | 스킨 변경
+Yêu thích | Favorite | 收藏 | お気に入り | 즐겨찾기
+Nổi bật | Featured | 精选 | おすすめ | 추천
+Hồ sơ người chơi | Player Profile | 玩家资料 | プレイヤープロフィール | 플레이어 프로필
+Emote nhanh | Quick Emotes | 快捷表情 | クイックエモート | 빠른 이모트
+Bỏ emote | Remove Emote | 移除表情 | エモートを外す | 이모트 제거
+Chọn emote | Choose Emotes | 选择表情 | エモートを選ぶ | 이모트 선택
+Ghe di động | Moving Boats | 移动船只 | 動く船 | 움직이는 배
+Phần thưởng | Rewards | 奖励 | 報酬 | 보상
+Menu | Menu | 菜单 | メニュー | 메뉴
+Last Stand | Last Stand | 最后生还 | ラストスタンド | 최후의 생존자
+Team Score | Team Score | 团队得分 | チームスコア | 팀 득점
+Heist Rush | Heist Rush | 劫掠突围 | ハイストラッシュ | 강탈 탈출
+Chaos Lab | Chaos Lab | 混沌实验室 | カオスラボ | 혼돈 실험실
+Cổ điển | Classic | 经典模式 | クラシック | 클래식
+Giành kho báu | Treasure Hunt | 争夺宝藏 | 宝の争奪 | 보물 쟁탈
+Bán kho báu tại két đội mình và cướp xu từ két đối thủ. | Sell treasure at your team vault and steal coins from rival vaults. | 在己方金库出售宝藏，并从对手金库偷取金币。 | 味方の金庫で宝を売り、敵の金庫からコインを奪おう。 | 아군 금고에서 보물을 팔고 상대 금고에서 코인을 훔치세요.
+Mất kết nối | Disconnected | 连接已断开 | 接続が切れました | 연결 끊김
+Tàu Ngầm Cam Ranh | Cam Ranh Submarine | 金兰湾潜艇 | カムラン潜水艦 | 깜라인 잠수함
+Vịnh Hạ Long | Ha Long Bay | 下龙湾 | ハロン湾 | 하롱베이
+Cầu Vàng Đà Nẵng | Da Nang Golden Bridge | 岘港金桥 | ダナン・ゴールデンブリッジ | 다낭 골든 브리지
+Đỉnh Fansipan | Fansipan Peak | 番西邦峰 | ファンシーパン山頂 | 판시판 정상
+Chợ Nổi Cái Răng | Cai Rang Floating Market | 丐让水上市场 | カイラン水上マーケット | 까이랑 수상시장
+Phố Cổ Hội An | Hoi An Old Town | 会安古城 | ホイアン旧市街 | 호이안 구시가지
+Chợ Bến Thành | Ben Thanh Market | 滨城市场 | ベンタイン市場 | 벤탄 시장
+Ga Hà Nội | Hanoi Station | 河内车站 | ハノイ駅 | 하노이역
+Nhà Thi Đấu Mỹ Đình | My Dinh Arena | 美亭体育馆 | ミーディン・アリーナ | 미딘 경기장
+Cố Đô Huế | Hue Imperial Hall | 顺化皇城 | フエ王宮 | 후에 황궁
+Xưởng Kẹo Dừa Bến Tre | Ben Tre Coconut Candy Factory | 槟椥椰子糖工厂 | ベンチェ・ココナッツ工場 | 벤째 코코넛 사탕 공장
+Sảnh Kính Landmark 81 | Landmark 81 Skyhall | 地标81玻璃大厅 | ランドマーク81スカイホール | 랜드마크 81 스카이홀
+Nước dâng · lên tháp | Rising water · reach the tower | 涨水 · 登上高塔 | 水位上昇・塔へ登ろう | 수위 상승 · 탑으로 이동
+Cầu gỗ sập theo nhịp | Collapsing wooden bridges | 定时坍塌的木桥 | 周期的に崩れる木の橋 | 주기적으로 무너지는 나무다리
+Gió giật · núp sau trụ | Wind gusts · shelter behind pillars | 阵风 · 躲到柱后 | 突風・柱の陰へ | 돌풍 · 기둥 뒤로 대피
+Sàn băng · biển mây 3.143m | Icy floor · sea of clouds at 3,143 m | 冰面 · 海拔3143米的云海 | 凍結床・標高3,143mの雲海 | 얼음 바닥 · 해발 3,143m 구름바다
+Ghe nổi bob · dạt ra xa | Bobbing boats · outward drift | 浮船起伏 · 向外漂移 | 揺れる船・外側へ漂流 | 흔들리는 배 · 바깥쪽으로 표류
+Nước lũ · bến thoát luân phiên | Floodwater · rotating escape docks | 洪水 · 轮换逃生码头 | 洪水・交代する脱出桟橋 | 홍수 · 번갈아 열리는 탈출 부두
+Bóng năng lượng · 5 bàn thắng | Energy ball · 5 goals | 能量球 · 5个进球 | エナジーボール・5ゴール | 에너지 공 · 5골
+Kiện than · 2 tàu hỏa · cửa ga | Coal crates · 2 trains · station exits | 煤箱 · 2列火车 · 车站出口 | 石炭の木箱・2本の列車・駅の出口 | 석탄 상자 · 열차 2대 · 역 출구
+4 cổng luân phiên · sạp chợ 3 trục | 4 rotating gates · market stalls on 3 axes | 4个轮换出口 · 三轴市场摊位 | 交代する4つの門・3軸の市場屋台 | 번갈아 열리는 문 4개 · 3축 시장 가판대
+Cầu lửa thần công · cổng Ngọ Môn | Cannon fireball · Meridian Gate | 火炮火球 · 午门 | 大砲の火球・午門 | 대포 화염구 · 응오몬
+Sàn kính vỡ · thang máy thoát hiểm | Breaking glass floors · escape elevators | 碎裂玻璃地板 · 逃生电梯 | 割れるガラス床・脱出エレベーター | 깨지는 유리 바닥 · 탈출 엘리베이터
+Kẹo dừa · băng chuyền 2 tầng · bến sông | Coconut candy · 2-level conveyors · river docks | 椰子糖 · 双层传送带 · 河岸码头 | ココナッツ飴・2階建てコンベヤー・川の桟橋 | 코코넛 사탕 · 2층 컨베이어 · 강 부두
+Vào phòng trước khi bật micro. | Join a room before enabling your microphone. | 请先加入房间再开启麦克风。 | マイクを有効にする前にルームに参加してください。 | 마이크를 켜기 전에 방에 입장하세요.
+Không mở được micro. Kiểm tra quyền trình duyệt. | Cannot open microphone. Check browser permissions. | 无法开启麦克风，请检查浏览器权限。 | マイクを開けません。ブラウザーの権限を確認してください。 | 마이크를 열 수 없습니다. 브라우저 권한을 확인하세요.
+Chạm màn hình để nghe voice. | Tap the screen to hear voice chat. | 点击屏幕收听语音。 | 画面をタップしてボイスチャットを再生してください。 | 화면을 눌러 음성 채팅을 들으세요.
+Không kết nối được voice. Thử tắt và bật lại micro. | Voice connection failed. Toggle the microphone to retry. | 语音连接失败，请关闭并重新开启麦克风。 | 音声接続に失敗しました。マイクをオフにして再度オンにしてください。 | 음성 연결에 실패했습니다. 마이크를 껐다 다시 켜세요.
+Kết nối và xác thực ví trước. | Connect and verify your wallet first. | 请先连接并验证钱包。 | 先にウォレットを接続して認証してください。 | 먼저 지갑을 연결하고 인증하세요.
+Yêu cầu bạn bè không hợp lệ. | Invalid friend request. | 好友请求无效。 | 無効なフレンド申請です。 | 잘못된 친구 요청입니다.
+Địa chỉ ví bạn bè | Friend wallet address | 好友钱包地址 | フレンドのウォレットアドレス | 친구 지갑 주소
+Gửi lời mời | Send request | 发送请求 | 申請を送る | 요청 보내기
+Chưa có bạn bè. | No friends yet. | 暂无好友。 | フレンドはまだいません。 | 아직 친구가 없습니다.
+Lời mời kết bạn | Friend requests | 好友请求 | フレンド申請 | 친구 요청
+Từ chối | Decline | 拒绝 | 拒否 | 거절
+Không hợp lệ | Invalid | 无效 | 無効 | 잘못된 요청
+Hãy kết nối ví (SIWS) trước | Connect your wallet (SIWS) first | 请先连接钱包（SIWS） | 先にウォレットを接続してください（SIWS） | 먼저 지갑을 연결하세요(SIWS)
+{name} thắng | {name} wins | {name}获胜 | {name}の勝利 | {name} 승리
+Đã chọn {map} — đủ người vote sẽ vào trận ngay! | Selected {map} — the match starts when everyone votes! | 已选择{map}，所有人投票后立即开始！ | {map}を選択しました。全員の投票後に開始します！ | {map} 선택 — 모두 투표하면 경기가 시작됩니다!
+Ngôn ngữ | Language | 语言 | 言語 | 언어
+Chọn chế độ chơi. | Choose a game mode. | 请选择游戏模式。 | ゲームモードを選択してください。 | 게임 모드를 선택하세요.
+Tuỳ chỉnh phòng rồi tạo hoặc tìm phòng. | Configure room settings, then create or find a lobby. | 配置房间设置，然后创建或寻找房间。 | ルーム設定を行い、作成または検索してください。 | 방 설정을 구성한 뒤 방을 만들거나 찾으세요.
+Chế độ phòng | Room visibility | 房间可见性 | ルーム公開設定 | 방 공개 설정
+Công khai | Public | 公开 | 公開 | 공개
+Riêng tư | Private | 私密 | 非公開 | 비공개
+Thời lượng | Duration | 时长 | 試合時間 | 경기 시간
+Thêm Bot lấp chỗ trống | Fill empty slots with bots | 用机器人填补空位 | 空き枠にボットを追加 | 빈 자리에 봇 채우기
+Ban đêm | Night | 夜间 | 夜間 | 야간
+Bước tiếp theo: Chọn thú (90s) → Vote bản đồ (40s) → Vào trận. | Next: Pick Beast (90s) → Map Vote (40s) → Match. | 下一步：选择猛兽（90秒）→ 地图投票（40秒）→ 开始比赛。 | 次へ：アニマル選択（90秒）→ マップ投票（40秒）→ 試合開始。 | 다음: 동물 선택(90초) → 맵 투표(40초) → 경기 시작.
+Bản đồ sẽ được bình chọn trong 40s sau bước Chọn thú. | Maps are voted on for 40s after Beast Select. | 选择猛兽后将进行40秒地图投票。 | アニマル選択後に40秒間のマップ投票を行います。 | 동물 선택 후 40초간 맵 투표를 진행합니다.
+Đã sẵn sàng | Ready | 已准备 | 準備完了 | 준비 완료
+Chọn bản đồ bạn muốn chơi — đủ phiếu sẽ vào trận ngay, hết 40s chọn bản đồ nhiều phiếu nhất. | Vote for a map — starts once all vote, or highest votes after 40s. | 选择想玩的地图 — 全员投票后立即开始，40秒后选择票数最高的地图。 | 遊びたいマップに投票 — 全員投票で即開始、40秒後に最多得票マップで開始。 | 플레이할 맵을 투표하세요 — 모두 투표하면 즉시 시작, 40초 후 최다 득표 맵 선택.
+Đấu trường Việt Nam | Vietnam Arenas | 越南竞技场 | ベトナムアリーナ | 베트남 아레나
+12 Bản đồ · 4 Chế độ | 12 Maps · 4 Modes | 12张地图 · 4种模式 | 12マップ・4モード | 12개 맵 · 4개 모드
+Skin · Hiệu ứng · Chợ Solana | Skins · Effects · Solana Market | 皮肤 · 特效 · Solana市场 | スキン・エフェクト・Solana市場 | 스킨 · 이펙트 · Solana 마켓
+Đấu đội 4v4 | 4v4 Team | 4v4 组队 | 4v4 チーム | 4v4 팀전
+Cặp đôi (2v2) | Duos (2v2) | 双人组队 (2v2) | デュオ (2v2) | 듀오 (2v2)
+Đấu đơn (Tự do) | Free-for-All | 自由混战 | フリーフォーオール | 개인전 (자유)
+2 người × 3 đội | 3 teams of 2 | 3 队，每队 2 人 | 2人 × 3チーム | 2명 × 3팀
+3 người × 2 đội | 2 teams of 3 | 2 队，每队 3 人 | 3人 × 2チーム | 3명 × 2팀
+2 người × 2 đội | 2 teams of 2 | 2 队，每队 2 人 | 2人 × 2チーム | 2명 × 2팀
+Cài đặt trận | Match Settings | 比赛设置 | 試合設定 | 경기 설정
+Thống kê | Stats & History | 统计与战绩 | 統計・履歴 | 통계 및 전적
+Lịch sử | History | 战绩 | 履歴 | 전적
+Đồ của tôi | My Items | 我的物品 | 所持アイテム | 내 아이템
+Danh mục | Catalog | 图鉴目录 | カタログ | 도감
+Tất cả rương | All Crates | 全部宝箱 | すべてのクレート | 모든 상자
+Chưa có | Unowned | 未拥有 | 未所持 | 미보유
+Bạn chưa sở hữu vật phẩm nào. | You don't own any items yet. | 您还没有任何物品。 | まだアイテムを所持していません。 | 아직 보유한 아이템이 없습니다.
+Mở rương ngay | Open Crates | 立即开箱 | クレートを開ける | 상자 열기
+Đã chọn | Picked | 已选择 | 選択済み | 선택 완료
+Nguồn dữ liệu & Ghi công | Credits & Map Data | 数据来源与致谢 | クレジット・地図データ | 출처 및 지도 데이터
+Dữ liệu bản đồ địa lý: | Map geographic data: | 地理地图数据： | 地図データ： | 지도 지리 데이터:
 `;
