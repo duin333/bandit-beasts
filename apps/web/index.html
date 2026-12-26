@@ -32,7 +32,15 @@
     <div id="banner" class="hidden"></div>
 
     <!-- LOADING -->
-    <div id="loadbar"><i></i><span>Đang tải…</span></div>
+    <div id="loadbar" role="status">
+      <div class="vault-top"><span id="vaultServer">Đang tải…</span><span id="vaultMode"></span></div>
+      <div class="vault-brand"><b data-no-i18n>ZOOZ <em>DAYS</em></b><span id="vaultCaption"></span></div>
+      <div class="vault-bottom">
+        <div class="vault-tip"><strong>Mẹo</strong><span>Đứng gần mép bục cao đánh địch đang leo lên — họ sẽ phải thả tay chống đỡ!</span></div>
+        <span class="vault-status">Đang nạp đấu trường &amp; mô hình thú…</span><b id="vaultPct">0%</b>
+        <div class="vault-track"><i></i></div>
+      </div>
+    </div>
 
     <!-- Home menu -->
     <section id="title" class="screen scr-hub hidden">
@@ -74,9 +82,8 @@
           <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
           <div class="play-head-mid">
             <div id="stepDots" class="dots"></div>
-            <h2 class="flow-title center-title" id="stepTitle"></h2>
           </div>
-          <div class="head-spacer"></div>
+          <h2 class="flow-title" id="stepTitle"></h2>
         </header>
         <div id="stepBody" class="flow-body"></div>
         <footer class="flow-foot play-foot">
@@ -91,7 +98,7 @@
       <div class="flow wide">
         <header class="flow-head">
           <button class="back" id="mvLeave" data-icon="back" data-icon-size="18">Rời phòng</button>
-          <h2 class="flow-title center-title">Vote Bản Đồ</h2>
+          <h2 class="flow-title center-title"><span>Bình chọn bản đồ</span><small id="mvCount"></small></h2>
           <div id="mvClock" class="mv-clock">40s</div>
         </header>
         <div class="vbar mv-bar"><i id="mvBarFill" style="width:100%"></i></div>
@@ -133,7 +140,7 @@
         <header class="flow-head">
           <button class="back" data-back data-icon="back" data-icon-size="18">Quay lại</button>
           <div class="tabs" id="findTabs">
-            <button data-tab="public" class="on" data-icon="globe" data-icon-size="16">Phòng mở</button>
+            <button data-tab="public" class="on" data-icon="globe" data-icon-size="16">Phòng đang mở</button>
             <button data-tab="create" data-icon="plus" data-icon-size="16">Tạo phòng</button>
             <button data-tab="code" data-icon="key" data-icon-size="16">Nhập mã</button>
           </div>
@@ -272,6 +279,7 @@
             <span id="lobbyLock"></span>
           </div>
           <h2 class="flow-title">Phòng chờ</h2>
+          <span id="lineupCount" class="warm-only"></span>
           <button type="button" id="lineupStudio" data-icon="ed-film" data-icon-size="16" hidden>Studio streamer</button>
         </header>
         <div id="lobbyBody" class="lobby-grid">
@@ -282,12 +290,22 @@
           <div class="rcol">
             <div id="lobbySide" class="side"></div>
             <div id="cmapPanel" class="cmap-host"></div>
+            <div id="roomPreview"></div>
+            <footer class="flow-foot lobby-foot">
+              <button id="btnReady">Sẵn sàng</button>
+              <button id="btnStart" class="primary hidden">Bắt đầu</button>
+            </footer>
           </div>
         </div>
-        <footer class="flow-foot lobby-foot">
-          <button id="btnReady" data-icon="check" data-icon-size="18">Sẵn sàng</button>
-          <button id="btnStart" class="primary hidden" data-icon="play" data-icon-size="18">Bắt đầu</button>
-        </footer>
+      </div>
+      <div id="lineupCountdown" class="warm-only"><span data-icon="clock" data-icon-size="20"></span><b></b></div>
+      <div id="lineupLabels" class="warm-only"></div>
+      <div id="lineupDock" class="warm-only"></div>
+      <div id="warmTouch" class="warm-only">
+        <div id="warmStick"><i></i></div>
+        <button data-warm="jump" data-icon="ed-under">Nhảy</button>
+        <button data-warm="grab" data-icon="ed-move">Nhặt</button>
+        <button data-warm="attack" data-icon="fist">Đánh</button>
       </div>
     </section>
 
@@ -296,7 +314,7 @@
       <div id="crosshair" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
       <div id="hudLeft">
         <div id="practicePanel" class="k-panel hidden">
-          <strong><span class="ic bb-ic" data-icon="fist" data-icon-size="18"></span> Sân luyện tập</strong>
+          <strong><span class="ic bb-ic" data-icon="target" data-icon-size="16"></span> Sân luyện tập</strong>
           <div id="practiceOptions"></div>
           <div class="row">
             <button id="practiceReset" class="primary">Đặt lại</button>
@@ -384,23 +402,34 @@
     </section>
 
     <!-- END -->
-    <section id="end" class="screen scr-flow hidden">
-      <div class="flow">
+    <section id="end" class="screen hidden">
+      <div class="podium-left">
         <h2 id="endTitle" class="end-title"></h2>
-        <div id="endBody" class="flow-body">
-          <div id="endBanks" class="teams"></div>
+        <div id="roundTrack"></div>
+        <div id="podiumStage"></div>
+        <div id="podiumActions">
+          <button type="button" data-pose="jump" data-icon="skill-leap">Nhảy</button>
+          <button type="button" data-pose="cheer" data-icon="star">Ăn mừng</button>
+          <button type="button" data-pose="five" data-icon="fist">Đập tay</button>
+          <button type="button" data-pose="photo" data-icon="ed-film">Chụp kỷ niệm</button>
+        </div>
+      </div>
+      <div class="results-panel">
+        <div id="endBody">
+          <div id="endBanks"></div>
           <section id="funAwards" class="hidden" aria-labelledby="funAwardsTitle">
             <h3 id="funAwardsTitle">Danh Hiệu Tấu Hài</h3>
             <ul></ul>
           </section>
           <p class="sub" id="endParty"></p>
+          <div id="endRewards"></div>
           <details class="sub end-verification" id="endVerification">
-            <summary>Kiểm tra kết quả</summary>
+            <summary>Kiểm tra kết quả <span id="endCheck"></span></summary>
             <div id="endSeed"></div>
           </details>
-          <div id="mapVote" class="mapvote hidden"></div>
         </div>
-        <footer class="flow-foot">
+        <footer class="result-actions">
+          <div id="mapVote" class="mapvote hidden"></div>
           <button id="btnLike" class="hidden" data-icon="star" data-icon-size="16">Bản đồ hay</button>
           <button id="btnReplay" class="hidden" data-icon="ed-film" data-icon-size="16">Xem lại trận</button>
           <button id="btnAgain" class="primary" data-icon="home" data-icon-size="16">Về trang chủ</button>

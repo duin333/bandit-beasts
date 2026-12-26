@@ -1,13 +1,15 @@
 import { tr } from "../../i18n/i18n";
 // Chế độ khán giả (V4 §2): cổ vũ, Thanh Hype, Điểm Fan, bảng dự đoán, camera tự do / đạo diễn, thanh thông tin.
 // Server là nguồn sự thật (apps/server/src/crowd.ts); file này chỉ hiển thị và gửi lệnh.
-import { activeEscapeGate, CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, RARITY_META, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent, type V3 } from "@bb/shared";
+import { activeEscapeGate, CRATE_BY_ID, CROWD, DONATE, DONATE_EVENTS, EVENTS, FREE_CHAOS, type DonatePack, type EventId, EVENT_TIMES_SEC, TEAM_COLORS, TEAM_NAMES, type C2S, type PredictionQ, type S2C, type Snapshot, type StreamDropEvent, type V3 } from "@bb/shared";
 import * as THREE from "three";
 import type { GameScene } from "../../engine/scene";
+import { hydrateLootThumbs } from "../../engine/loot-thumbs";
+import "../../styles/spectator.css";
 import { esc } from "../dom";
 import { icon } from "../icons";
 
-const PACK_ICON: Record<DonatePack, string> = { fireworks: "star", call: "vote", now: "bolt", bounty: "coin" };
+const PACK_ICON: Record<DonatePack, string> = { fireworks: "star", call: "bolt", now: "trophy", bounty: "coin" };
 type Mode = "follow" | "free" | "director";
 
 /** Điểm "hấp dẫn" của một người chơi cho camera đạo diễn: ôm rương, đang bán/cướp, gần két địch, đông người xung quanh */
@@ -68,6 +70,7 @@ export class Spectator {
   private dev: EventId | undefined;
   private freeEv: EventId = "big_head";
   private dBusy = false;
+  private cooldownUntil = 0;
   private activeDrop: { ev: StreamDropEvent; status: "open" | "claiming" | "claimed" | "exhausted" | "expired"; hideAt?: number } | null = null;
   voteOptions: EventId[] = [];
   walletOk = () => false;
@@ -83,8 +86,8 @@ export class Spectator {
         <div class="sp-hype" data-hypewrap title="${tr("Thanh Hype đạt 100% sẽ tự kích hoạt 1 Sự kiện Hỗn loạn trên sân! Bấm Cổ vũ hoặc Bơm Hype để tăng nhanh")}"><span>${tr("Hype")}</span><i><u data-hype></u></i><b data-hpct>0%</b><small class="sp-hype-hint">${tr("100% → Sự kiện")}</small></div>
         <div class="sp-info" data-info></div>
       </div>
-      <div class="sp-side">
-        <div class="sp-side-head"><h4>${icon("star", 15)}${tr("Dự đoán")}</h4><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div></div>
+      <div class="sp-side hidden">
+        <div class="sp-side-head"><h4>${icon("star", 15)}${tr("Dự đoán")}</h4><small data-lock></small><div class="sp-stake"><button data-st="10">10</button><button data-st="50" class="on">50</button><button data-st="100">100</button><button data-st="500">500</button></div></div>
         <div class="sp-qlist" data-qs></div>
       </div>
       <div class="sp-bottom">
@@ -103,14 +106,14 @@ export class Spectator {
             <span class="sp-fname" data-fname>—</span>
             <button type="button" data-fnext title="${tr("Người chơi kế tiếp")}">${icon("next", 16)}</button>
           </div>
-          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="${esc(tr(`Cổ vũ đội ${n} (+2 Hype, +3 Điểm Fan)`))}">${icon("flag", 14)}<span>${n}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
+          <div class="sp-cheer">${TEAM_NAMES.map((n, i) => `<button data-cheer="${i}" style="--c:${TEAM_COLORS[i]}" title="${esc(tr(`Cổ vũ đội ${n} (+2 Hype, +3 Điểm Fan)`))}">${icon("flag", 14)}<span>${tr(n)}</span><em data-cc="${i}">0</em></button>`).join("")}</div>
           <button data-chaostoggle class="chaos" title="${tr("Tác động vui nhộn miễn phí / bằng Điểm Fan")}">${icon("bolt", 15)}<span>${tr("Phá Sân")}</span></button>
           <button data-dontoggle class="don" title="${tr("Gửi Donate ủng hộ chủ phòng")}">${icon("coin", 15)}<span>${tr("Donate")}</span></button>
         </div>
       </div>`;
     document.body.appendChild(this.root);
     this.chip = document.createElement("div"); this.chip.id = "crowdChip"; this.chip.className = "hidden";
-    this.chip.innerHTML = `${icon("eye", 16)}<span>${tr("Khán giả")}</span> <b data-n>0</b>`;
+    this.chip.innerHTML = `<strong>● LIVE</strong>${icon("eye", 16)}<b data-n>0</b><span>${tr("khán giả")}</span>`;
     document.body.appendChild(this.chip);
     const q = <T extends Element>(s: string) => this.root.querySelector<T>(s)!;
     this.root.querySelectorAll<HTMLButtonElement>("[data-cheer]").forEach((b) => (b.onclick = () => this.cheer(Number(b.dataset.cheer), b)));
@@ -174,9 +177,21 @@ export class Spectator {
   /** Bật khi vào xem trận; tắt khi hết trận hoặc rời */
   setActive(on: boolean) {
     this.active = on;
+    document.getElementById("hud")?.classList.toggle("spectator-hud", on);
     this.root.classList.toggle("hidden", !on);
-    if (!on) { this.setMode("follow"); this.qs.clear(); this.bets.clear(); this.results.clear(); this.activeDrop = null; this.renderDrop(); this.render(); cancelAnimationFrame(this.raf); return; }
-    this.root.querySelectorAll<HTMLElement>("[data-cheer]").forEach(b => b.classList.toggle("hidden", Number(b.dataset.cheer) >= this.vaults().length));
+    if (!on) {
+      this.root.querySelectorAll("[data-chaos],[data-don]").forEach(panel => panel.classList.add("hidden"));
+      this.root.querySelector("[data-don]")!.replaceChildren();
+      this.chip.classList.add("hidden");
+      this.dcfg = null;
+      this.setMode("follow");
+      this.qs.clear(); this.bets.clear(); this.results.clear();
+      this.activeDrop = null;
+      this.renderDrop(); this.render();
+      cancelAnimationFrame(this.raf);
+      return;
+    }
+    this.setTeams(this.vaults().length);
     this.last = null; this.lastAct = 0; this.act(true);
     cancelAnimationFrame(this.raf); this.loopT = performance.now(); this.raf = requestAnimationFrame(this.loop);
   }
@@ -221,10 +236,11 @@ export class Spectator {
   }
   private predict(qid: string, option: number) {
     const q = this.qs.get(qid);
-    if (!q || q.state !== "open") return;
-    this.send({ t: "predict", qid, option, points: this.stake });
     const b = this.bets.get(qid);
+    if (!q || q.state !== "open" || !this.fan || (b && b.option !== option)) return;
+    this.send({ t: "predict", qid, option, points: this.stake });
     this.bets.set(qid, { option, stake: Math.min(CROWD.maxStake, (b?.stake ?? 0) + Math.min(this.stake, this.fan)) });
+    this.render();
   }
 
   setMode(m: Mode) {
@@ -260,7 +276,11 @@ export class Spectator {
       ? list.find((p) => p.id === this.gs.followOverride) ?? list[0]
       : list[((this.gs.spectateIdx % list.length) + list.length) % list.length];
     const idx = list.indexOf(cur) + 1;
-    el.innerHTML = `<i style="background:${TEAM_COLORS[cur.team]}"></i>${this.mode === "director" ? "Auto: " : `${idx}/${list.length} · `}${cur.name}`;
+    const label = (this.mode === "director" ? "Auto: " : `${idx}/${list.length} · `) + cur.name;
+    if (el.title !== label || !el.firstElementChild) {
+      el.title = label;
+      el.innerHTML = `<i style="background:${TEAM_COLORS[cur.team]}"></i>${esc(label)}`;
+    }
   }
 
   private directorPick() {
@@ -271,7 +291,15 @@ export class Spectator {
     if (best) { this.gs.followOverride = best; this.renderFollowName(); }
   }
 
+  private setTeams(count: number) {
+    this.root.classList.toggle("four", count === 4);
+    this.chip.classList.toggle("live-four", count === 4);
+    this.root.querySelectorAll<HTMLElement>("[data-cheer]").forEach(b =>
+      b.classList.toggle("hidden", Number(b.dataset.cheer) >= count));
+  }
+
   onSnapshot(s: Snapshot) {
+    if (this.active && this.last?.vaults.length !== s.vaults.length) this.setTeams(s.vaults.length);
     this.last = s;
     if (this.active) { this.renderInfo(s); this.renderFollowName(); }
   }
@@ -297,7 +325,12 @@ export class Spectator {
       return;
     }
     if (m.t === "fan") { this.fan = m.points; this.root.querySelector("[data-fan]")!.textContent = String(m.points); this.renderFreeChaos(); return; }
-    if (m.t === "donateCfg") { this.dcfg = m; this.renderDonate(); return; }
+    if (m.t === "donateCfg") {
+      this.dcfg = { ...m };
+      this.cooldownUntil = performance.now() + m.cdLeft * 1000;
+      this.renderDonate();
+      return;
+    }
     if (m.t === "prediction") { this.qs.set(m.q.id, m.q); this.render(); return; }
     if (m.t === "predResult") { this.results.set(m.qid, { payout: m.payout, stake: m.stake }); this.render(); return; }
     if (m.t === "streamDrop") {
@@ -351,7 +384,6 @@ export class Spectator {
     }
     const { ev, status } = this.activeDrop;
     const crate = CRATE_BY_ID[ev.crateId];
-    const rm = RARITY_META[ev.rarity];
     const leftSec = Math.max(0, Math.ceil((ev.expiresAt - Date.now()) / 1000));
     const slotsLeft = Math.max(0, ev.totalSlots - ev.claimedCount);
     const btnText = status === "claiming"
@@ -366,14 +398,16 @@ export class Spectator {
     const disabled = status !== "open" || leftSec <= 0 || slotsLeft <= 0;
     box.classList.remove("hidden");
     box.innerHTML = `
+      ${crate ? `<img data-glb="${crate.glb}" alt="">` : icon("chest", 24)}
       <div class="sp-drop-info">
-        <div class="sp-drop-title">${icon("chest", 15)} <b style="color:${rm.color}">${tr("Stream Drop")}: ${esc(crate?.name ?? ev.crateId)}</b></div>
+        <div class="sp-drop-title"><b>${tr("Stream Drop")}: ${esc(crate?.name ?? ev.crateId)}</b></div>
         <div class="sp-drop-meta">${tr("Bởi")} <b>${esc(ev.triggeredBy)}</b> · @${esc(ev.streamerTag)} · ${ev.claimedCount}/${ev.totalSlots} ${tr("đã nhận")}</div>
       </div>
       <div class="sp-drop-act">
         <span class="sp-drop-cd">${leftSec}s</span>
-        <button type="button" class="ok" data-drop-claim ${disabled ? "disabled" : ""}>${btnText}</button>
+        <button type="button" class="ok" data-drop-claim ${disabled ? "disabled" : ""}>${tr(btnText)}</button>
       </div>`;
+    hydrateLootThumbs(box);
   }
 
   /** Bảng Phá Sân MIỄN PHÍ / Điểm Fan — bất kỳ khán giả nào cũng tác động làm trận đấu điên hơn */
@@ -388,7 +422,7 @@ export class Spectator {
         <button type="button" data-fchaos="roulette" ${this.fan < FREE_CHAOS.rouletteFan ? "disabled" : ""} title="${tr("Quay ngẫu nhiên 2 sự kiện chồng nhau cùng lúc!")}"><b>${icon("trophy", 14)}${tr("Combo x2")}</b><i class="p">${FREE_CHAOS.rouletteFan} <span>${tr("Fan")}</span></i></button>
       </div>
       <div class="m">${tr("Điểm Fan:")} <b>${this.fan}</b> ${tr("· Chọn sự kiện rồi bấm")} <b>${tr("Gọi Sự Kiện")}</b> ${tr("hoặc thử vận may")} <b>${tr("Combo x2")}</b>!</div>
-      <div class="sp-evs">${DONATE_EVENTS.map((e) => `<button type="button" data-fev="${e}" class="${e === this.freeEv ? "on" : ""}" title="${EVENTS[e].desc}">${EVENTS[e].name}</button>`).join("")}</div>`;
+      <div class="sp-evs">${DONATE_EVENTS.map((e) => `<button type="button" data-fev="${e}" class="${e === this.freeEv ? "on" : ""}" title="${esc(tr(EVENTS[e].desc))}">${esc(tr(EVENTS[e].name))}</button>`).join("")}</div>`;
     box.querySelectorAll<HTMLButtonElement>("[data-fev]").forEach((b) => (b.onclick = () => {
       this.freeEv = b.dataset.fev as EventId;
       box.querySelectorAll("[data-fev]").forEach((x) => x.classList.toggle("on", x === b));
@@ -402,21 +436,22 @@ export class Spectator {
   /** Bảng gói donate: 4 tầng gói vui nhộn (Pháo Hoa, Gọi Hỗn Loạn 10 sự kiện, Treo Thưởng, Vòng Quay Combo 2 sự kiện) */
   renderDonate() {
     const box = this.root.querySelector<HTMLElement>("[data-don]")!; if (box.classList.contains("hidden")) return;
+    const draft = box.querySelector<HTMLInputElement>("[data-dmsg]");
     const c = this.dcfg;
-    if (!c || !c.open) { box.innerHTML = `<div class="m">${c ? "Phòng đang không nhận donate" : "Đang tải…"}</div>`; return; }
+    if (!c || !c.open) { box.innerHTML = `<div class="m">${tr(c ? "Phòng đang không nhận donate" : "Đang tải…")}</div>`; return; }
     const need: readonly EventId[] = this.dpack === "call" ? DONATE_EVENTS : [];
     const curEv = need.includes(this.dev as EventId) ? this.dev : need[0];
     if (curEv) this.dev = curEv;
     const evSel = need.length
-      ? `<div class="sp-evs">${need.map((e) => `<button type="button" data-dev-btn="${e}" class="${e === curEv ? "on" : ""}" title="${EVENTS[e].desc}">${EVENTS[e].name}</button>`).join("")}</div>`
+      ? `<div class="sp-evs">${need.map((e) => `<button type="button" data-dev-btn="${e}" class="${e === curEv ? "on" : ""}" title="${esc(tr(EVENTS[e].desc))}">${esc(tr(EVENTS[e].name))}</button>`).join("")}</div>`
       : "";
     const split = c.hasHost ? `${c.hostPct}% cho chủ phòng · ${100 - c.hostPct}% dự án` : "100% cho dự án";
-    const needCd = (this.dpack === "now" || this.dpack === "call") && c.cdLeft > 0;
     const packDesc = DONATE.packs[this.dpack].desc;
-    const btnLbl = !this.walletOk() ? "Kết nối ví" : this.dBusy ? "Đang gửi…" : needCd ? `Hồi ${c.cdLeft}s` : "Gửi";
-    box.innerHTML = `<div class="sp-packs">${(Object.keys(DONATE.packs) as DonatePack[]).map((k) => `<button data-dpack="${k}" class="${k === this.dpack ? "on" : ""}" title="${DONATE.packs[k].desc}"><b>${icon(PACK_ICON[k], 14)}${DONATE.packs[k].name}</b><i class="p">${DONATE.packs[k].lamports / 1e9} SOL</i></button>`).join("")}</div>`
-      + `<div class="m"><b>${packDesc}</b> · ${split}${this.dpack === "now" || this.dpack === "call" ? ` · ${tr("Hồi")} <b>${c.cdLeft}</b>s` : ""}</div>`
-      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="${tr("Tin nhắn nổi bật trên stream (tuỳ chọn)")}" /><button data-dsend class="primary" data-x ${this.dBusy || (this.walletOk() && needCd) ? "disabled" : ""}>${btnLbl}</button></div>`;
+    box.innerHTML = `<div class="sp-packs">${(Object.keys(DONATE.packs) as DonatePack[]).map((k) => `<button data-dpack="${k}" class="${k === this.dpack ? "on" : ""}" title="${DONATE.packs[k].desc}"><b>${icon(PACK_ICON[k], 14)}${esc(tr(DONATE.packs[k].name))}</b><i class="p">${DONATE.packs[k].lamports / 1e9} SOL</i></button>`).join("")}</div>`
+      + `<div class="m"><b>${esc(tr(packDesc))}</b> · ${split}${this.dpack === "now" || this.dpack === "call" ? ` · ${tr("Hồi")} <b data-cooldown>${c.cdLeft}</b>s` : ""}</div>`
+      + `<div class="sp-donform">${evSel}<input data-dmsg maxlength="${DONATE.msgMax}" placeholder="${tr("Tin nhắn nổi bật trên stream (tuỳ chọn)")}" /><button data-dsend class="primary" data-x></button></div>`;
+    this.updateSendButton();
+    if (draft) box.querySelector<HTMLInputElement>("[data-dmsg]")!.value = draft.value;
     box.querySelectorAll<HTMLButtonElement>("[data-dev-btn]").forEach((b) => b.onclick = () => {
       this.dev = b.dataset.devBtn as EventId;
       box.querySelectorAll("[data-dev-btn]").forEach((x) => x.classList.toggle("on", x === b));
@@ -424,15 +459,33 @@ export class Spectator {
     box.querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (e) => e.stopPropagation()));
   }
 
+  private updateSendButton() {
+    const button = this.root.querySelector<HTMLButtonElement>("[data-dsend]");
+    if (!button || !this.dcfg) return;
+    const remaining = this.dcfg.cdLeft;
+    const cooldown = this.root.querySelector("[data-cooldown]");
+    if (cooldown) cooldown.textContent = String(remaining);
+    const needsWait = !!cooldown && remaining > 0;
+    button.disabled = this.dBusy || (this.walletOk() && needsWait);
+    button.textContent = !this.walletOk() ? tr("Kết nối ví") : this.dBusy ? tr("Đang gửi…")
+      : needsWait ? tr("Hồi") + " " + remaining + "s" : tr("Gửi");
+  }
+
   private render() {
     const box = this.root.querySelector<HTMLElement>("[data-qs]")!;
     box.innerHTML = "";
-    for (const q of [...this.qs.values()].slice(-2)) {
+    const recent = [...this.qs.values()].slice(-2).reverse();
+    this.root.querySelector(".sp-side")!.classList.toggle("hidden", !recent.length);
+    this.root.querySelector("[data-lock]")!.textContent = "";
+    for (const q of recent) {
       const el = document.createElement("div"); el.className = `sp-q ${q.state}`;
       const total = q.pool.reduce((a, b) => a + b, 0) || 1;
       const bet = this.bets.get(q.id), res = this.results.get(q.id);
-      el.innerHTML = `<div class="t">${q.title}</div>` + q.options.map((o, i) => `<button data-q="${q.id}" data-opt="${i}" ${q.state !== "open" ? "disabled" : ""} class="${bet?.option === i ? "mine" : ""} ${q.state === "resolved" && q.result === i ? "win" : ""}"><span>${o}</span><i style="width:${Math.round((q.pool[i] / total) * 100)}%"></i><b>${q.pool[i]}</b></button>`).join("")
-        + `<div class="m">${q.state === "open" ? `<span>${tr("Khoá sau")}</span> <b>${Math.ceil(q.lockIn)}</b>s` : q.state === "locked" ? "Đã khoá" : q.state === "void" ? "Hoàn điểm" : ""}${bet ? ` · <span>${tr("Đã đặt")}</span> <b>${bet.stake}</b>` : ""}${res ? ` · ${res.payout > 0 ? `<span>${tr("Bạn đúng!")}</span> +` + res.payout : `<span>${tr("Chưa đúng")}</span>`}` : ""}</div>`;
+      const status = q.state === "open" ? `${tr("Khoá sau")} ${Math.ceil(q.lockIn)}s`
+        : q.state === "locked" ? tr("Đã khoá") : q.state === "void" ? tr("Hoàn điểm") : "";
+      if (q === recent[0]) this.root.querySelector("[data-lock]")!.textContent = status;
+      el.innerHTML = `<div class="t">${esc(tr(q.title))}</div><div class="sp-options ${q.options.length === 4 ? "quad" : ""}">` + q.options.map((o, i) => `<button data-q="${esc(q.id)}" data-opt="${i}" ${q.state !== "open" ? "disabled" : ""} class="${bet?.option === i ? "mine" : ""} ${q.state === "resolved" && q.result === i ? "win" : ""}"><span>${esc(tr(o))}</span><i style="width:${Math.round((q.pool[i] / total) * 100)}%"></i><b>${q.pool[i]}</b></button>`).join("")
+        + `</div><div class="m">${q !== recent[0] ? `<span data-lock>${status}</span>` : ""}${bet ? ` · <span>${tr("Đã đặt")}</span> <b>${bet.stake}</b>` : ""}${res ? ` · ${res.payout > 0 ? `<span>${tr("Bạn đúng!")}</span> +` + res.payout : `<span>${tr("Chưa đúng")}</span>`}` : ""}</div>`;
       box.appendChild(el);
     }
   }
@@ -440,7 +493,17 @@ export class Spectator {
   tickSecond() {
     if (!this.active) return;
     for (const q of this.qs.values()) if (q.state === "open") q.lockIn = Math.max(0, q.lockIn - 1);
-    this.render();
+    if (this.dcfg && this.dcfg.cdLeft > 0) {
+      // The server sends a fresh duration when a donation changes the cooldown.
+      this.dcfg.cdLeft = Math.max(0, Math.ceil((this.cooldownUntil - performance.now()) / 1000));
+      this.updateSendButton();
+    }
+    // Keep buttons mounted while the pointer is down, even on a slow frame.
+    const recent = [...this.qs.values()].slice(-2).reverse();
+    this.root.querySelectorAll<HTMLElement>("[data-lock]").forEach((label, i) => {
+      const q = recent[i];
+      if (q?.state === "open") label.textContent = tr("Khoá sau") + " " + Math.ceil(q.lockIn) + "s";
+    });
     if (this.activeDrop) {
       const now = Date.now();
       if (this.activeDrop.status === "open" && now >= this.activeDrop.ev.expiresAt) {
@@ -450,7 +513,10 @@ export class Spectator {
       if (this.activeDrop.hideAt && now >= this.activeDrop.hideAt) {
         this.activeDrop = null;
       }
-      this.renderDrop();
+      const countdown = this.root.querySelector(".sp-drop-cd");
+      if (this.activeDrop && now < this.activeDrop.ev.expiresAt && countdown) {
+        countdown.textContent = Math.max(0, Math.ceil((this.activeDrop.ev.expiresAt - now) / 1000)) + "s";
+      } else this.renderDrop();
     }
   }
 

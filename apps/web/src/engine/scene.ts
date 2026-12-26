@@ -20,6 +20,7 @@ import {ObjectiveCueTracker} from './objective-cues';
 import {constrainIndoorCamera,indoorRayLimit} from './indoor-camera';
 import {addIndoorFixtures} from './indoor-lighting';
 import {LineupStage} from './lineup-stage';
+import type { VaultStage } from './vault-stage';
 import type {LobbyPlayer} from '@bb/shared';
 import { groundMaterial, groundTime, groundWetness, type GroundStyle } from "./groundmat";
 import { clipsReady, sampleClip, blendPose, newPose, clipDuration, type ClipName, type ClipPose } from "./clips";
@@ -54,10 +55,12 @@ export { applyMenuXf, makeMenuObject, makeAnimal, mergeStatic, toon } from "./sc
 const COINS_PER_BATCH = 700;
 
 export class GameScene {
+  podium: import("./podium-stage").PodiumStage | null = null;
   private lobbyStage:LineupStage|null=null;
-  setLobbyPlayers(players:readonly LobbyPlayer[]|null,myId=''){
+  loadingStage: VaultStage | null = null;
+  setLobbyPlayers(players:readonly LobbyPlayer[]|null,myId='',bots=false){
     if(!players){this.lobbyStage?.dispose();this.lobbyStage=null;return;}
-    this.lobbyStage??=new LineupStage();void this.lobbyStage.sync(players,myId);
+    this.lobbyStage??=new LineupStage();void this.lobbyStage.sync(players,myId,bots);
   }
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
@@ -1685,7 +1688,7 @@ export class GameScene {
       new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false }),
     );
     disc.rotation.x = -Math.PI / 2;
-    disc.position.set(0, 0.14, 0.2);
+    disc.position.set(0, 0.085, 0.2);
     g.add(disc);
     const key = new THREE.PointLight("#fff5e4", 22, 14, 1.5);
     key.position.set(1.5, 4.4, 3.2);
@@ -1718,6 +1721,10 @@ export class GameScene {
     // thảm tròn
     const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.06, 48), mat("#e9657a")); rug.position.y = 0.03; rug.receiveShadow = true; g.add(rug);
     const rug2 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.08, 48), mat("#fff1d6")); rug2.position.y = 0.04; g.add(rug2);
+    for (const layer of [rug, rug2]) {
+      layer.scale.set(.53, 1, .53);
+      layer.position.z = .2;
+    }
     // kệ sách + sách
     box(3.2, 0.2, 0.9, "#9b6b3c", 3.8, 2.2, -5.2);
     ["#e9657a", "#ffd23f", "#4aa3df", "#5be08a", "#b07cd6", "#ff9a2e"].forEach((c, i) => box(0.28, 0.7 + (i % 3) * 0.12, 0.6, c, 2.5 + i * 0.5, 2.65 + (i % 3) * 0.06, -5.2));
@@ -1800,6 +1807,7 @@ export class GameScene {
   private roomOff = false;
   roomCentered = false;
   roomSide: "right" | "left" = "right";
+  private readonly roomAnchor = new THREE.Vector3();
   private drawRoom(time: number, dt: number) {
     const r = this.room!; if (!r.view) return;
     if (!r.view.model && hasModel(r.animal)) {
@@ -1831,11 +1839,13 @@ export class GameScene {
     }
     this.tickEmote(v);
     const portrait = innerWidth < 600 && innerHeight > innerWidth; // mobile: bảng cửa hàng che nửa dưới → đẩy thú lên và vào giữa
-    const widePreview = innerWidth > innerHeight && innerHeight <= 620 && (!!r.skin || !!this.roomFxSlots);
     const isLeft = this.roomSide === "left";
     const useShop2dBg = !isLeft && !this.roomCentered;
     r.g.visible = !useShop2dBg;
-    r.shopG.visible = useShop2dBg;
+    // Keep the contact shadow on the rug, but use the extra lights only in the locker.
+    for (const child of r.shopG.children) {
+      if (child instanceof THREE.Light) child.visible = useShop2dBg;
+    }
     if (useShop2dBg) {
       const bg = this.getShopBgTex();
       const img = bg.image as HTMLImageElement | undefined;
@@ -1857,11 +1867,27 @@ export class GameScene {
     } else {
       this.scene.background = new THREE.Color("#cfe9ee");
     }
-    const focusX = this.roomCentered ? 0 : portrait ? 1.0 : isLeft ? 2.75 : (widePreview ? -1.55 : -1.42);
-    const focusY = this.roomCentered ? 1.15 : portrait ? 1.2 : (isLeft ? 0.50 : 1.32);
-    const camX = this.roomCentered ? 0 : portrait ? 1.0 : isLeft ? 1.65 : -0.82;
-    const camZ = portrait ? 10 : (useShop2dBg ? 4.15 : 6.2);
-    this.camera.position.set(camX, useShop2dBg ? 1.68 : 2.05, camZ); this.camera.lookAt(focusX, focusY, 0.2);
+    if (!portrait && !this.roomCentered) {
+      // Project the floor contact point into the free space reserved by the panels.
+      const w = innerWidth, h = innerHeight;
+      const compact = w < 960 || h <= 480;
+      const targetX = isLeft ? (compact ? 206/844 : 274/1280) : (compact ? 530/844 : 791/1280);
+      const targetY = isLeft ? (compact ? 187/390 : 401/720) : (compact ? 305/390 : 587/720);
+      const distance = (isLeft ? 3.68 : compact ? 2.74 : 3.82) * Math.max(1, (compact ? 2.05 : 1.7) / (w / h));
+      const angle = isLeft ? .32 : 0;
+      this.camera.position.set(distance * Math.sin(angle), isLeft ? 1.95 : 1.65, distance * Math.cos(angle) + .2);
+      v.root.rotation.y += angle;
+      this.camera.lookAt(0, 1, .2);
+      this.camera.updateMatrixWorld();
+      this.camera.clearViewOffset();
+      const anchor = this.roomAnchor.set(0, isLeft ? .08 : .14, .2).project(this.camera);
+      this.camera.setViewOffset(w, h, ((1 + anchor.x) / 2 - targetX) * w, ((1 - anchor.y) / 2 - targetY) * h, w, h);
+      this.roomOff = true;
+      return;
+    }
+    const camX = this.roomCentered ? 0 : 1;
+    this.camera.position.set(camX, useShop2dBg ? 1.68 : 2.05, portrait ? 10 : 6.2);
+    this.camera.lookAt(camX, this.roomCentered ? 1.15 : 1.2, .2);
     if (portrait && !this.roomCentered) { const w = innerWidth, h = innerHeight; this.camera.setViewOffset(w, h, 0, h * 0.2, w, h); this.roomOff = true; }
     else if (this.roomOff) { this.camera.clearViewOffset(); this.roomOff = false; }
   }
@@ -1953,6 +1979,7 @@ export class GameScene {
   /** Camera bám một người cụ thể (replay/killcam) */
   followOverride: string | null = null;
   private eliminationFollowId: string | null = null;
+  get watchedPlayerId() { return this.eliminationFollowId; }
   followName: string | null = null;
   /** Camera tự do khi xem replay: điểm nhìn do người xem điều khiển (null = bám thú) */
   freeCam: THREE.Vector3 | null = null;
@@ -2543,6 +2570,24 @@ export class GameScene {
       ...this.boatAudio.nearest(this.camFocus),
     });
     if (this.ctxLost || !this.renderer) return;
+    if (this.podium) {
+      if (this.podium.needsBackdrop) {
+        const visible = [...this.animals.values()].filter(v=>v.root.visible);
+        visible.forEach(v=>v.root.visible=false);
+        try { this.renderFrame(); }
+        finally { visible.forEach(v=>v.root.visible=true); }
+      }
+      this.renderer.info?.reset?.();
+      this.podium.render(this.renderer,dt);
+      return;
+    }
+    if (this.loadingStage?.ready) {
+      this.renderer.info?.reset?.();
+      this.loadingStage.render(this.renderer, dt);
+      const bar = document.getElementById('loadbar');
+      if (bar && !bar.classList.contains('vault-live')) bar.classList.add('vault-live');
+      return;
+    }
     // Static menu art covers the canvas. Avoid animating and submitting a hidden arena.
     if (this.orbit && !this.viewerHook && !this.stage && !this.room && document.body.classList.contains("bb-menu-2d-bg")) return;
     if(this.lobbyStage&&this.orbit){this.renderer.info?.reset?.();const t=performance.now()/1000;skinTimeU.value=t;setSkinTimeTSL(t);this.lobbyStage.render(this.renderer,dt);return;}
@@ -2703,13 +2748,16 @@ export class GameScene {
     );
     const fx = this.camFocus;
     // C1: bắn tia từ điểm nhìn ra vị trí camera mong muốn; trúng vật chắn thì kéo camera lại gần mượt mà, nới ra từ từ
-    const want = 7.5 * this.camZoomCur;
+    const training = this.mapDef.id === PRACTICE_MAP.id;
+    const want = (training ? THREE.MathUtils.clamp(10.55 / this.camera.aspect, 5.15, 7.5) : 7.5) * this.camZoomCur;
     const hitT = this.camRayLimit(fx.x, fx.y + 1.4, fx.z, off.x, off.y, off.z, want + 0.4);
     const goal = Math.max(0.05, Math.min(want, hitT - 0.35));
     // Pull in immediately: damping through an occluder exposes its far side for several frames.
     this.camLen = goal < this.camLen ? goal : this.camLen + (goal - this.camLen) * (1 - Math.exp(-dt * 5));
     this.camera.position.set(fx.x + off.x * this.camLen, fx.y + 1.4 + off.y * this.camLen, fx.z + off.z * this.camLen);
-    this.camera.lookAt(fx.x, fx.y + 1.2, fx.z);
+    // Keep the first weapon labels below the training card in short landscape windows.
+    const aimHeight = training ? (innerHeight <= 540 ? 1.83 : 1.42) : 1.2;
+    this.camera.lookAt(fx.x, fx.y + aimHeight, fx.z);
     this.updateMotionBlur(dt);
     if (this.vfx.shake > 0) {
       // C3: rung mượt theo thời gian (tổng sin lệch pha), biên độ ∝ trauma² → không phụ thuộc FPS
@@ -2905,6 +2953,10 @@ export class GameScene {
     if (!v || v.labelText !== b.name || v.animal !== b.animal || v.skin !== b.skin || v.frame !== b.frame || v.avatar !== b.avatar || (!v.model && hasModel(b.animal))) {
       if (v) { if (v.rag) v.rag.dead = true; this.chaosVisuals.removeActor(v); disposeAnimalView(v); this.scene.remove(v.root); }
       v = makeAnimal(b.animal, b.team, b.name, b.skin, b.frame, b.fx, false, b.avatar);
+      if (this.mapDef.id === PRACTICE_MAP.id && b.id === this.myId) {
+        v.label.position.y = b.animal === "rabbit" ? 1.62 : 1.26;
+        v.label.scale.multiplyScalar(.7);
+      }
       this.animals.set(b.id, v);
       this.scene.add(v.root);
     }

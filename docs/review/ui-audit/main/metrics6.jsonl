@@ -1,0 +1,8 @@
+{"name":"14-live","w":844,"h":390,"controls":14,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"15-watch","w":844,"h":390,"controls":16,"flow":null,"issue":[],"overlap":[],"images":[],"draw":171,"tri":572067}
+{"name":"16-chaos","w":844,"h":390,"controls":30,"flow":null,"issue":[],"overlap":[],"images":[],"draw":59,"tri":530981}
+{"name":"26-donate","w":844,"h":390,"controls":27,"flow":null,"issue":[],"overlap":[],"images":[],"draw":54,"tri":121089}
+{"name":"14-live","w":1280,"h":720,"controls":14,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"15-watch","w":1280,"h":720,"controls":16,"flow":null,"issue":[],"overlap":[],"images":[],"draw":102,"tri":870406}
+{"name":"16-chaos","w":1280,"h":720,"controls":30,"flow":null,"issue":[],"overlap":[],"images":[],"draw":77,"tri":881128}
+{"name":"26-donate","w":1280,"h":720,"controls":27,"flow":null,"issue":[],"overlap":[],"images":[],"draw":61,"tri":202745}

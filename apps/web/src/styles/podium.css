@@ -1,0 +1,104 @@
+#end.screen:not(.hidden) {
+  --gap:clamp(12px,1.8vw,28px);
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:100%; gap:var(--gap);
+  padding:var(--gap); background:transparent; zoom:1; color:#fff;
+}
+#end .podium-left {
+  display:grid; justify-items:center; grid-template-rows:auto auto minmax(0,1fr) auto;
+  width:100%; height:100%; gap:9px; padding:2vh 0 0;
+}
+#end #endTitle { display:flex; align-items:center; justify-content:center; gap:10px; text-transform:uppercase; font:900 clamp(20px,2.4vw,38px)/1.15 var(--font-sans); margin:0; text-shadow:0 3px 10px #0065afab; overflow-wrap:anywhere }
+#end #endTitle .medal { width:34px!important; height:34px!important; margin:0 }
+#roundTrack,#podiumActions { display:flex; align-items:center; justify-content:center; gap:7px; border:1px solid #ffffff59; border-radius:28px; background:#0b172cc9; padding:7px 14px; max-width:100%; flex-wrap:wrap; font-size:13px; font-weight:800 }
+#roundTrack b { color:#ffc82c; text-transform:uppercase }
+#roundTrack i { background:#fff1; border:1px solid #fff6; display:grid; place-items:center; border-radius:50%; width:20px; height:20px; font:700 11px/1 var(--font-sans) }
+#roundTrack i.done { background:#087fc9 }
+#roundTrack i.current { background:#09a3ef; border:2px solid #ffcc19 }
+#podiumStage { position:relative; width:100%; height:100%; min-height:0; pointer-events:none }
+#podiumStage canvas { position:absolute; transform:translate(-50%,-50%); max-width:none; pointer-events:none }
+#podiumActions { padding:6px 9px }
+#end :is(#podiumActions,.result-actions) button {
+  padding:0 13px; height:38px; min-height:0; width:auto; border-radius:11px; background:#fff;
+  border:1px solid #ccdaec; box-shadow:0 3px 9px #0b16351a; color:#122442; font:800 13px/1.1 var(--font-sans);
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
+}
+#end :is(#podiumActions,.result-actions) button:after { display:none }
+#end :is(#podiumActions,.result-actions) button:hover { filter:brightness(1.08); transform:translateY(-1px) }
+#end #podiumActions button { border:0; height:30px; border-radius:20px }
+#end #podiumActions [data-pose=jump], #end .result-actions #btnAgain { background:linear-gradient(#20baff,#0584ca); color:white; border:none }
+#end #podiumActions [data-pose=cheer] { background:linear-gradient(#ffce40,#ee960b); color:#351a0a }
+#end #podiumActions [data-pose=five] { background:#f15063; color:white }
+#end #podiumActions .ic { width:14px!important; height:14px!important }
+#end .results-panel {
+  padding:20px; display:flex; flex-direction:column; gap:12px; width:100%; max-width:670px; max-height:calc(100% - 86px);
+  color:#132441; background:#f6f9fff5; border:1px solid white; border-radius:22px; backdrop-filter:blur(18px);
+  box-shadow:0 12px 42px #03082266; box-sizing:border-box; font-size:13px
+}
+#end #endBody { overflow:auto; min-height:0; scrollbar-width:thin; width:100%; overscroll-behavior:contain }
+#end #endBanks { display:grid; gap:7px; margin:0; grid-template-columns:1fr }
+#end h3 { color:#4d6078; font:900 12px/1.25 var(--font-sans); margin:0; text-transform:uppercase }
+#end .standing { display:flex; align-items:center; gap:8px; background:#fff; padding:8px 12px; border:1px solid #dce6f3; border-radius:12px; overflow-wrap:anywhere }
+#end .standing.won { background:#e5f7ff; border:2px solid #00a2ed }
+#end .standing .place { display:grid; place-items:center; flex:none; background:var(--team); color:#101931; width:28px; height:28px; border-radius:50% }
+#end .standing small { color:#ad2335; background:#ffebee; border-radius:9px; padding:2px 4px; font-weight:900 }
+#end .standing span { color:#556781; font-size:.87em }
+#end .standing b:last-child { margin-left:auto; text-align:right; white-space:nowrap; font-size:1.17em }
+#end .standing.won b:last-child { color:#007ec0 }
+#end .standing sub { display:block; font-size:.7em; bottom:auto; line-height:1.25 }
+#end #funAwards { margin:10px 0 0 }
+#end #funAwards ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:6px }
+#end #funAwards .fun-award {
+  padding:7px; display:flex; flex-direction:column; gap:2px; min-width:0;
+  background:white; border:1px solid #d9e5f5; border-radius:10px; color:#132340; box-shadow:none; font-size:11px;
+}
+#end .fun-award > span { color:#0072be; font-weight:800 }
+#end #funAwards .fun-award small { color:#455878; font-size:.94em }
+#end #endParty:empty, #endRewards:empty { display:none }
+#end #endParty { font-size:inherit; margin:5px 0 }
+#endRewards:not(:empty),#end #endVerification { border:1px solid #ffcb20; border-radius:14px; background:#fff9e2; margin:10px 0 0; padding:10px 12px; color:#293955 }
+#end #endRewards:not(:empty) { border-radius:14px 14px 0 0; border-bottom:0; padding-bottom:0 }
+#end #endRewards:not(:empty) + #endVerification { margin-top:0; border-top:0; border-radius:0 0 14px 14px }
+#end .end-reward { justify-content:flex-start; gap:5px; margin:0 }
+#end .rw-pill { padding:3px 8px; font-size:12px; gap:3px; border:none }
+#end progress { appearance:none; display:block; height:6px; width:100%; margin:7px 0 0; background:#efdca1; border-radius:8px; overflow:hidden; accent-color:#ffae08 }
+#end progress::-webkit-progress-bar { background:#efdca1 }
+#end progress::-webkit-progress-value { background:linear-gradient(90deg,#f99b16,#ffcb12) }
+#end #endVerification { font-size:11px; text-align:left }
+#end #endVerification summary { cursor:pointer; font-weight:700 }
+#end #endCheck { color:#007351; margin-left:5px }
+#end #endCheck.mismatch { color:#c6203b }
+#end .result-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; justify-content:flex-end }
+#end #mapVote { padding:4px 8px; border-radius:20px; width:auto; margin:0 auto 0 0; background:#e0f5ff }
+#end #mapVote h3 { color:#164069; text-transform:none; margin:0; font-size:11px }
+#end #mapVote b { color:#007abc }
+@media (max-height:560px), (max-width:980px) {
+  #end.screen:not(.hidden) { grid-template-columns:minmax(0,1fr) minmax(0,.97fr); padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left)); --gap:10px }
+  #end .podium-left { padding-top:6vh; gap:5px }
+  #end #endTitle { font-size:clamp(14px,2.45vw,22px); gap:6px }
+  #end #endTitle .medal { height:24px!important; width:24px!important }
+  #roundTrack { padding:3px 10px; gap:4px; font-size:10px }
+  #roundTrack i { width:15px; height:15px; font-size:9px }
+  #podiumActions { gap:4px; padding:4px 6px }
+  #end :is(#podiumActions,.result-actions) button { font-size:10px; padding:0 8px; height:31px; gap:3px; border-radius:9px }
+  #end #podiumActions button { padding:0 7px; height:24px }
+  #end :is(.results-panel,#podiumActions) .ic { width:11px!important; height:11px!important }
+  #end .results-panel { padding:8px 10px; gap:5px; font-size:11px; max-height:calc(100% - 30px); margin-top:28px; border-radius:16px }
+  #end #endRewards:not(:empty) + #endVerification { padding:3px 8px }
+  #end #endBanks { gap:4px }
+  #end .standing { padding:2px 7px; gap:5px; border-radius:9px }
+  #end .standing .place { width:21px; height:21px }
+  #end h3, #end #mapVote h3 { font-size:10px }
+  #end #funAwards { margin-top:5px }
+  #end #funAwards ul { margin-top:3px; gap:3px }
+  #end #funAwards .fun-award { font-size:9px; padding:3px; line-height:1.12; gap:1px }
+  #end #funAwards .fun-award small { display:inline; font-size:8px }
+  #end #funAwards b { gap:2px }
+  #end #endRewards:not(:empty), #end #endVerification { padding:4px 8px 0; font-size:9px; margin-top:5px }
+  #end .rw-pill { font-size:10px; padding:2px 5px }
+  #end progress { height:4px; margin-top:4px }
+  #end .result-actions { gap:4px }
+}
+@media(max-width:770px) {
+  #end :is(.result-actions,#podiumActions) button .ic { display:none }
+  #end #podiumActions button { font-size:9px; padding:0 5px }
+}

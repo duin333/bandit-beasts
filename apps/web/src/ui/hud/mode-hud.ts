@@ -4,16 +4,22 @@ import {tr} from '../../i18n/i18n';
 import {esc} from '../dom';
 import {resultSlotName} from '../end-result';
 import '../../styles/mode-hud.css';
+import '../../styles/player-hud.css';
+import {icon} from '../icons';
 import { playExposureCue } from '../../engine/audio';
 const mechanicNames={tide_submerge:'Nước đang dâng',wind_gust:'Gió giật',break_floor:'Sàn sắp vỡ',ice_cycle:'Sàn đóng băng',floating_boats:'Ghe đang dịch chuyển',score_ball:'Mục tiêu ghi điểm',escape_gate:'Cổng thoát'} as const;
 const mutatorNames={low_gravity:'Trọng lực thấp',big_head:'Đầu lớn',weapon_rain:'Mưa vũ khí',slippery_floor:'Sàn trơn',turbo_speed:'Tăng tốc',double_knockback:'Đẩy lùi gấp đôi'} as const;
 const mutatorDetails={low_gravity:'Trọng lực còn 55%, nhảy và rơi chậm hơn',big_head:'Kích thước nhân vật tăng 20%',weapon_rain:'Vũ khí rơi thêm trong vòng này',slippery_floor:'Sàn giảm bám khi đổi hướng và dừng',turbo_speed:'Tốc độ di chuyển tăng 30%',double_knockback:'Lực đẩy lùi tăng gấp đôi'} as const;
-export function modeScoreMarkup(snapshot:Snapshot, freeForAll:boolean){
+export function modeScoreMarkup(snapshot:Snapshot, freeForAll:boolean, localId?:string){
   const mode=snapshot.modeState;if(!mode)return '';
+  const group=freeForAll ? mode.slots?.find(slot=>slot.id===localId)?.group : snapshot.players.find(p=>p.id===localId)?.team;
   return mode.scores.map((score,index)=>{
     const label=freeForAll?resultSlotName(snapshot,index):tr(TEAM_NAMES[index%TEAM_NAMES.length]);
     const value=mode.mode==='last_stand'?'★'.repeat(Math.max(0,Math.min(3,score)))+'☆'.repeat(Math.max(0,3-Math.min(3,score))):String(score)+(mode.mode==='team_score'?' / '+mode.target:'');
-    return `<div class="score ${mode.eliminatedTeams.includes(index)?'bb-eliminated':''}" style="--c:${TEAM_COLORS[index%TEAM_COLORS.length]};background:var(--c)"><b>${esc(label)}</b><span class="n">${esc(value)}</span></div>`;
+    const out=mode.eliminatedTeams.includes(index);
+    return `<div class="score ${out?'bb-eliminated':''} ${index===group?'me':''}" style="--c:${TEAM_COLORS[index%TEAM_COLORS.length]}">
+      <b><span>${esc(label)}</span>${out?`<small>${tr("LOẠI")}</small>`:index===group?`<small>${tr("BẠN")}</small>`:''}</b>
+      <span class="n">${esc(value)}</span></div>`;
   }).join('');
 }
 export function renderModeStatus(snapshot:Snapshot,localPlayerId?:string,staticFx=false){
@@ -73,7 +79,7 @@ export function renderModeStatus(snapshot:Snapshot,localPlayerId?:string,staticF
     const isDanger=state.phase==='active'&&(state.kind==='tide_submerge'||state.kind==='wind_gust'||state.kind==='ice_cycle');
     const label=state.kind==='escape_gate'&&state.open?'Cổng sắp đóng':state.kind==='tide_submerge'&&state.phase==='active'?'Lên vùng cao ngay!':mechanicNames[state.kind];
     const time = mode.mode === 'last_stand' ? '' : ' · ' + Math.max(0,Math.ceil(state.phaseLeft)) + 's';
-    return `<span class="bb-mechanic-alert${isDanger?' bb-mechanic-danger':''}">${esc(tr(label))}${time}</span>`;
+    return `<span class="bb-mechanic-alert${isDanger?' bb-mechanic-danger':''}">${icon('bolt',13)} ${esc(tr(label))}${time}</span>`;
   }).join('')??'';
   const markup=pills.map(pill=>`<span>${esc(pill)}</span>`).join('')+mutators+warnings;
   if(node.innerHTML!==markup)node.innerHTML=markup;

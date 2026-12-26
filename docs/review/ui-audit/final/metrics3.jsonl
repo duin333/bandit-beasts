@@ -1,0 +1,24 @@
+{"name":"03-mode","w":844,"h":390,"controls":9,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"03-mode","w":1280,"h":720,"controls":9,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"03-setup","w":844,"h":390,"controls":18,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"03-setup","w":1280,"h":720,"controls":18,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"10-create","w":844,"h":390,"controls":21,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"10-create","w":1280,"h":720,"controls":21,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"10-private","w":844,"h":390,"controls":22,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"10-private","w":1280,"h":720,"controls":22,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"05-host","w":844,"h":390,"controls":13,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"05-host","w":1280,"h":720,"controls":13,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"05-editor","w":844,"h":390,"controls":22,"flow":[772,304],"issue":[["covered","btnLeave","Bản đồ tự tạo"],["covered","lobbyMessage","Về map gốc Dùng ch"],["covered","lbRoomCfg","Bục Tường Khối Thù"],["covered","lbStudio","Bục Tường Khối Thù"],["covered","Bản đồ tự tạo","Bục Tường Khối Thù"],["covered","btnStart","Về map gốc"]],"overlap":[["btnStart","Về map gốc"],["btnStart","Dùng cho phòng"]],"images":[],"draw":0,"tri":0}
+{"name":"05-editor","w":1280,"h":720,"controls":20,"flow":[960,500],"issue":[["covered","btnLeave","Bản đồ tự tạo"],["covered","lobbyMessage","Về map gốc Dùng ch"],["covered","lbRoomCfg",""],["covered","lbStudio",""],["covered","Bản đồ tự tạo",""],["covered","btnStart","Về map gốc"]],"overlap":[["btnStart","Về map gốc"],["btnStart","Dùng cho phòng"]],"images":[],"draw":0,"tri":0}
+{"name":"09-open","w":844,"h":390,"controls":21,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"09-open","w":1280,"h":720,"controls":23,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"11-code","w":844,"h":390,"controls":13,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"11-code","w":1280,"h":720,"controls":13,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"13-spectator","w":844,"h":390,"controls":10,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"13-spectator","w":1280,"h":720,"controls":10,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"13-guest","w":844,"h":390,"controls":11,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"13-guest","w":1280,"h":720,"controls":11,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"08-vote","w":844,"h":390,"controls":7,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"08-vote","w":1280,"h":720,"controls":7,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"19-chaos","w":844,"h":390,"controls":13,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"19-chaos","w":1280,"h":720,"controls":13,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}

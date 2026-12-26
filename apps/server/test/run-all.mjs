@@ -10,6 +10,7 @@ FAST.push('contacts-hub');
 FAST.push('contacts-ws');
 FAST.push('room-voice', 'skills-and-stream');
 FAST.push('palette-batch','moving-batch','end-result');
+FAST.push('wheel-rewards');
 const list = SLOW ? ["drops"] : [...FAST, "chaos-physics", "chaos-gameplay", "modes", "modes-codec", "mode-contract-matrix", "arena-mechanics", "map-collider-parity", "mechanics-lethality", "vietnam-maps", "daze-lifecycle", "ragdoll-locomotion", "tidewright-systems"];
 let failed = 0;
 const runOne = (name, limit) => new Promise((res) => {

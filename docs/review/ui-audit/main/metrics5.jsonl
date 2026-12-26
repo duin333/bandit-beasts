@@ -1,0 +1,10 @@
+{"name":"24-alive","w":844,"h":390,"controls":11,"flow":null,"issue":[["overflow","skillBtn",9,20]],"overlap":[],"images":[],"draw":191,"tri":171675}
+{"name":"25-out","w":844,"h":390,"controls":3,"flow":null,"issue":[["overflow","skillBtn",4,20]],"overlap":[],"images":[],"draw":50,"tri":105135}
+{"name":"07-core","w":844,"h":390,"controls":4,"flow":null,"issue":[],"overlap":[],"images":[],"draw":77,"tri":130565}
+{"name":"18-series","w":844,"h":390,"controls":8,"flow":null,"issue":[],"overlap":[],"images":[],"draw":18,"tri":33345}
+{"name":"06-teams","w":844,"h":390,"controls":8,"flow":null,"issue":[],"overlap":[],"images":[],"draw":18,"tri":32633}
+{"name":"24-alive","w":1280,"h":720,"controls":4,"flow":null,"issue":[["overflow","skillBtn",5,24]],"overlap":[],"images":[],"draw":182,"tri":230874}
+{"name":"25-out","w":1280,"h":720,"controls":3,"flow":null,"issue":[["overflow","skillBtn",4,24]],"overlap":[],"images":[],"draw":105,"tri":177398}
+{"name":"07-core","w":1280,"h":720,"controls":4,"flow":null,"issue":[],"overlap":[],"images":[],"draw":110,"tri":217391}
+{"name":"18-series","w":1280,"h":720,"controls":8,"flow":null,"issue":[],"overlap":[],"images":[],"draw":18,"tri":33345}
+{"name":"06-teams","w":1280,"h":720,"controls":8,"flow":null,"issue":[],"overlap":[],"images":[],"draw":18,"tri":32633}

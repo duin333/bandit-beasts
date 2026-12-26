@@ -1,10 +1,11 @@
 import { tr } from '../../i18n/i18n';
 import '../../styles/mode-wizard.css';
-import { GAME_MODES, modeForTeamFormat, type GameModeId, type TeamFormat } from '@bb/shared';
-import { $, draft, DURS, esc, saveDraft, uiHost } from '../dom';
-import { modeMaps, modeFormats, modeNames as names, teamFormatLabel } from '../mode-options';
+import { GAME_MODES, modeForTeamFormat, type GameModeId } from '@bb/shared';
+import { $, draft, esc, saveDraft, uiHost } from '../dom';
+import { modeMaps, modeFormats, modeNames as names, shortFormat } from '../mode-options';
 import { ensureName } from '../components/Modal';
-import { stepperHtml, wireStepper } from '../components/Stepper';
+import { matchTime, renderRoomSetup } from '../components/RoomSetup';
+import { icon } from '../icons';
 import { go } from '../ui';
 
 const rules: Record<GameModeId, string> = {
@@ -15,8 +16,7 @@ const rules: Record<GameModeId, string> = {
   classic: 'Bán kho báu tại két đội mình và cướp xu từ két đối thủ.',
 };
 let step = 1;
-let roomVisibility: 'public' | 'private' = 'public';
-let roomPassword = '';
+const privacy: Pick<typeof draft, 'visibility' | 'password'> = { visibility: 'public', password: '' };
 
 export const getPlayStep = () => step;
 export function resetPlayStep() { step = 1; }
@@ -25,8 +25,7 @@ export function prevPlayStep() { if (step > 1) { step--; renderPlayStep(); retur
 export function renderPlayStep() {
   const body = $('stepBody'), next = $<HTMLButtonElement>('stepNext');
   const flow = body.closest<HTMLElement>('.flow');
-  flow?.classList.add('bb-wiz-compact');
-  body.classList.add('bb-mode-wizard');
+  flow?.classList.toggle('mode-picker', step === 1);
 
   let actions = next.parentElement!.querySelector<HTMLElement>('.bb-wizard-actions');
   if (!actions) {
@@ -42,94 +41,56 @@ export function renderPlayStep() {
   actions.innerHTML = step === 2
     ? `<button type="button" data-cancel>${tr('Hủy')}</button><button type="button" data-find ${maps.length ? '' : 'disabled'}>${tr('Tìm phòng')}</button>`
     : '';
-  $('stepHint').hidden = true;
-  $('stepDots').innerHTML = [1, 2].map(i => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('');
-  $('stepTitle').textContent = tr(step === 1 ? 'Chọn chế độ' : 'Tạo phòng');
-  next.textContent = tr(step === 1 ? 'Tiếp tục' : 'Tạo phòng');
+  const mode = draft.gameMode;
+  const modes = Object.keys(GAME_MODES) as GameModeId[];
+  const formats = (id: GameModeId) => modeFormats(id).map(shortFormat).join(' · ');
+  $('stepDots').innerHTML = `<span class="${step === 1 ? 'active' : ''}">1 · ${tr('Chọn chế độ')}</span><i></i><span class="${step === 2 ? 'active' : ''}">2 · ${tr('Tạo phòng')}</span>`;
+  $('stepTitle').textContent = step === 1 ? `${modes.length} ${tr('chế độ chơi')}` : tr(names[mode]);
+  next.innerHTML = step === 1 ? tr('Tiếp tục') + icon('arrow-right', 16) : icon('home',16) + tr('Tạo phòng ngay');
   next.disabled = step === 2 && !maps.length;
 
   if (step === 1) {
-    body.innerHTML = `<div class="bb-mode-cards">${(Object.keys(GAME_MODES) as GameModeId[]).map(mode => `
-      <button type="button" class="bb-mode-card ${mode === draft.gameMode ? 'sel' : ''}" data-game-mode="${mode}" aria-pressed="${mode === draft.gameMode}" aria-label="${esc(tr(names[mode]))}" title="${esc(`${tr(names[mode])} — ${tr(rules[mode])}`)}">
-        <img src="/assets/mode-thumbs/${mode}.jpg" alt="${esc(tr(names[mode]))}" draggable="false">
+    const meta = GAME_MODES[mode];
+    const tag = { classic: 'Kho báu', last_stand: 'Sinh tồn', team_score: 'Đấu đội', heist_rush: 'Cướp kho báu', chaos_lab: 'Hỗn loạn' };
+    const goal = 'target' in meta && meta.target ? `${meta.target} ${tr(mode === 'last_stand' ? 'sao' : 'điểm')}` : '';
+    const image = (id: GameModeId) => `<img src="/assets/mode-thumbs/${id}.jpg" alt="" draggable="false">`;
+    $('stepHint').textContent = tr('Bước 2 · Chọn đội hình và tạo phòng');
+    body.innerHTML = `<article class="mode-hero">
+      <div class="mode-art">${image(mode)}
+        <span>${icon('check',14)}${tr('Đang chọn')}</span>
+        <span>${shortFormat(draft.teamFormat)}</span>
+      </div>
+      <div class="mode-info">
+        <h3>${tr(names[mode])}<small>${tr(tag[mode])}</small></h3>
+        <p>${tr(rules[mode])}</p>
+        <div class="mode-facts">
+          <span>${icon('users',13)}${formats(mode)}</span>
+          <span>${icon('clock',13)}${matchTime(mode, draft.durationSec)}</span>
+          ${goal ? `<span>${icon('trophy',13)}${goal}</span>` : ''}
+        </div>
+      </div>
+    </article>
+    <div class="bb-mode-cards">${modes.map(id => `
+      <button type="button" class="bb-mode-card ${id === mode ? 'sel' : ''}" data-game-mode="${id}" aria-pressed="${id === mode}" title="${esc(tr(rules[id]))}">
+        ${image(id)}<span><b>${esc(tr(names[id]))}</b> <em>${formats(id)}</em><small>${tr(rules[id])}</small></span>
+        ${mode === id ? icon('check', 16) : ''}
       </button>`).join('')}</div>`;
-    body.querySelectorAll<HTMLImageElement>('img').forEach(img => { img.onerror = () => { img.onerror = null; img.src = '/icon.svg'; }; });
     body.querySelectorAll<HTMLButtonElement>('[data-game-mode]').forEach(b => {
       b.onclick = () => {
-        const mode = b.dataset.gameMode as GameModeId;
-        if (mode !== draft.gameMode) {
-          draft.gameMode = mode;
-          draft.teamFormat = GAME_MODES[mode].defaultFormat;
-          draft.mapPool = modeMaps(mode);
-        }
+        const selected = b.dataset.gameMode as GameModeId;
+        if (selected === draft.gameMode) return;
+        draft.gameMode = selected;
+        draft.teamFormat = GAME_MODES[selected].defaultFormat;
+        draft.mapPool = modeMaps(selected);
         saveDraft();
         renderPlayStep();
+        body.querySelector<HTMLButtonElement>('.sel')?.focus({ preventScroll: true });
       };
     });
     return;
   }
 
-  const formats = modeFormats(draft.gameMode);
-  if (!formats.includes(draft.teamFormat)) {
-    draft.teamFormat = GAME_MODES[draft.gameMode].defaultFormat;
-    saveDraft();
-  }
-  const durOpts: [number, string][] = DURS.map(([sec, lbl]) => [sec, tr(lbl)]);
-  const durLbl = durOpts.find(([v]) => v === draft.durationSec)?.[1] ?? tr('10 phút');
-
-  body.innerHTML = `<div class="bb-room-setup">
-    <div class="bb-setup-row">
-      <label class="bb-setup-lbl">${tr('Đội hình')}</label>
-      <div class="bb-format-row" role="group" aria-label="${tr('Đội hình')}">
-        ${formats.map(f => `<button type="button" data-format="${f}" aria-pressed="${f === draft.teamFormat}" class="${f === draft.teamFormat ? 'primary' : ''}">${esc(tr(teamFormatLabel(f)))}</button>`).join('')}
-      </div>
-    </div>
-    <div class="bb-setup-row">
-      <label class="bb-setup-lbl" for="wizRoomName">${tr('Tên phòng')}</label>
-      <input id="wizRoomName" type="text" maxlength="28" value="${esc(draft.roomName)}" placeholder="${esc(tr(names[draft.gameMode]))}" />
-    </div>
-    <div class="bb-setup-row">
-      <label class="bb-setup-lbl">${tr('Chế độ phòng')}</label>
-      <div class="seg bb-vis-seg" role="group">
-        <button type="button" data-vis="public" class="${roomVisibility === 'public' ? 'on' : ''}">${tr('Công khai')}</button>
-        <button type="button" data-vis="private" class="${roomVisibility === 'private' ? 'on' : ''}">${tr('Riêng tư')}</button>
-      </div>
-    </div>
-    ${roomVisibility === 'private' ? `<div class="bb-setup-row">
-      <label class="bb-setup-lbl" for="wizRoomPw">${tr('Mật khẩu')}</label>
-      <input id="wizRoomPw" type="password" maxlength="20" value="${esc(roomPassword)}" placeholder="${esc(tr('Mật khẩu (4–20 ký tự)'))}" />
-    </div>` : ''}
-    ${draft.gameMode === 'classic' ? stepperHtml('wizDur', tr('Thời lượng'), durLbl) : ''}
-    <div class="bb-setup-row bb-setup-checks">
-      <label class="chk"><input type="checkbox" data-opt="bots" ${draft.bots ? 'checked' : ''} /><span>${tr('Thêm Bot lấp chỗ trống')}</span></label>
-      <label class="chk"><input type="checkbox" data-opt="night" ${draft.night ? 'checked' : ''} /><span>${tr('Ban đêm')}</span></label>
-    </div>
-  </div>`;
-
-  wireStepper(body, 'wizDur', durOpts, draft.durationSec, (v) => {
-    draft.durationSec = v;
-    saveDraft();
-    renderPlayStep();
-  });
-  body.querySelectorAll<HTMLButtonElement>('[data-format]').forEach(b => {
-    b.onclick = () => { draft.teamFormat = b.dataset.format as TeamFormat; saveDraft(); renderPlayStep(); };
-  });
-  body.querySelector<HTMLInputElement>('#wizRoomName')?.addEventListener('input', e => {
-    draft.roomName = (e.target as HTMLInputElement).value; saveDraft();
-  });
-  body.querySelector<HTMLInputElement>('#wizRoomPw')?.addEventListener('input', e => {
-    roomPassword = (e.target as HTMLInputElement).value;
-  });
-  body.querySelectorAll<HTMLButtonElement>('[data-vis]').forEach(b => {
-    b.onclick = () => { roomVisibility = b.dataset.vis as 'public' | 'private'; renderPlayStep(); };
-  });
-  body.querySelectorAll<HTMLInputElement>('[data-opt]').forEach(inp => {
-    inp.onchange = () => {
-      if (inp.dataset.opt === 'bots') draft.bots = inp.checked;
-      else if (inp.dataset.opt === 'night') draft.night = inp.checked;
-      saveDraft();
-    };
-  });
+  renderRoomSetup(body, $('stepHint'), privacy, true);
   actions.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick = () => { resetPlayStep(); go('title'); };
   actions.querySelector<HTMLButtonElement>('[data-find]')!.onclick = () => { void startQuick('quick'); };
 }
@@ -138,7 +99,7 @@ export async function nextPlayStep() {
   if (step === 1) { draft.mapPool = modeMaps(draft.gameMode); saveDraft(); step = 2; renderPlayStep(); return; }
   const maps = modeMaps(draft.gameMode);
   if (!maps.length) return;
-  if (roomVisibility === 'private' && (roomPassword.trim().length < 4 || roomPassword.trim().length > 20)) {
+  if (privacy.visibility === 'private' && (privacy.password.trim().length < 4 || privacy.password.trim().length > 20)) {
     uiHost().toast(tr('Mật khẩu (4–20 ký tự)'), 'warn');
     return;
   }
@@ -157,8 +118,8 @@ export async function nextPlayStep() {
     mapPool: [...maps],
     room: {
       name: draft.roomName.trim() || undefined,
-      visibility: roomVisibility,
-      password: roomVisibility === 'private' ? roomPassword.trim() : undefined,
+      visibility: privacy.visibility,
+      password: privacy.visibility === 'private' ? privacy.password.trim() : undefined,
       night: draft.night,
       durationSec: draft.gameMode === 'classic' ? draft.durationSec : undefined,
     },

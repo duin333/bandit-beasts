@@ -1,0 +1,18 @@
+{"name":"shop","w":844,"h":390,"controls":18,"flow":null,"issue":[],"overlap":[],"images":[],"draw":7,"tri":11307}
+{"name":"details","w":844,"h":390,"controls":18,"flow":null,"issue":[],"overlap":[],"images":[],"draw":7,"tri":11307}
+{"name":"skin","w":844,"h":390,"controls":40,"flow":null,"issue":[["overflow","saPrev",21,0]],"overlap":[["saNext",""],["saNext",""]],"images":[],"draw":7,"tri":11307}
+{"name":"profile","w":844,"h":390,"controls":22,"flow":null,"issue":[],"overlap":[],"images":[],"draw":33,"tri":10001}
+{"name":"scroll","w":844,"h":390,"controls":22,"flow":null,"issue":[],"overlap":[],"images":[],"draw":33,"tri":10001}
+{"name":"settings","w":844,"h":390,"controls":15,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"marketScr","w":844,"h":390,"controls":21,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"invScr","w":844,"h":390,"controls":20,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"find","w":844,"h":390,"controls":16,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"live","w":844,"h":390,"controls":11,"flow":[772,304],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"shop","w":1280,"h":720,"controls":20,"flow":null,"issue":[["overflow","Cửa hàng",49,0]],"overlap":[],"images":[],"draw":8,"tri":11307}
+{"name":"skin","w":1280,"h":720,"controls":46,"flow":null,"issue":[["overflow","saPrev",27,0],["off",""],["covered","0.05 SOL","Cửa hàng"],["covered","0.05 SOL","Cửa hàng Chợ Solan"],["covered","0.05 SOL","— SOL"]],"overlap":[["saNext",""],["saNext",""],["Cửa hàng","0.05 SOL"],["Chợ Solana","0.05 SOL"],["Chợ Solana","0.05 SOL"],["— SOL","0.05 SOL"]],"images":[],"draw":8,"tri":11307}
+{"name":"profile","w":1280,"h":720,"controls":22,"flow":null,"issue":[],"overlap":[],"images":[],"draw":58,"tri":19573}
+{"name":"settings","w":1280,"h":720,"controls":15,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"marketScr","w":1280,"h":720,"controls":21,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"invScr","w":1280,"h":720,"controls":32,"flow":[960,500],"issue":[["covered","15 món","Chợ Solana"],["covered","15 món","— SOL"]],"overlap":[["Chợ Solana","15 món"],["— SOL","15 món"]],"images":[],"draw":0,"tri":0}
+{"name":"find","w":1280,"h":720,"controls":16,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}
+{"name":"live","w":1280,"h":720,"controls":11,"flow":[960,500],"issue":[],"overlap":[],"images":[],"draw":0,"tri":0}

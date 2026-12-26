@@ -39,6 +39,7 @@ function detect(): Lang {
 }
 let lang: Lang = detect();
 export const getLang = () => lang;
+export const englishName = (name: string) => DICT.get(name)?.[0] || name;
 
 // Chuỗi có tham số: regex trên bản gốc → mẫu theo ngôn ngữ ({1} = nhóm bắt đã dịch)
 const PATTERNS: [RegExp, [string, string, string, string]][] = [

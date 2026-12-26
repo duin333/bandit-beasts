@@ -8,6 +8,10 @@ const teamFormatLabels: Record<TeamFormat, string> = {
   '1x4': '1vs3', '2x3': '2 người × 3 đội', '3x2': '3 người × 2 đội', '2x2': '2 người × 2 đội',
 };
 export const teamFormatLabel = (format: TeamFormat): string => teamFormatLabels[format];
+const shortFormats: Record<TeamFormat, string> = {
+  squad: '4v4', duo: '2v2', ffa: 'FFA', '1x4': '1v3', '2x3': '2 × 3', '3x2': '3v3', '2x2': '2v2',
+};
+export const shortFormat = (format: TeamFormat): string => shortFormats[format];
 export function normalizeModePool(mode: GameModeId, pool: readonly MapId[]): MapId[] {
   const allowed = new Set(modeMaps(mode));
   return [...new Set(pool)].filter(id => allowed.has(id));

@@ -297,7 +297,7 @@
   .beast-power { @apply col-span-full self-start grid gap-0.5 border-t border-[#d5d9e5] pt-1.5 text-[12px] leading-snug font-normal; }
   .beast-power strong { @apply font-bold text-ink2 text-[11px]; }
 
-  /* ---- 60s Pre-Match Map Vote (#mapVoteScr) — Flex tối đa 3 cột/hàng ---- */
+  /* ---- Pre-Match Map Vote (#mapVoteScr) ---- */
   .mv-clock {
     @apply font-display text-[20px] font-extrabold text-white px-3.5 py-1 min-w-[78px] text-center flex-none;
     border: 1.5px solid rgba(255, 255, 255, 0.55);
@@ -305,10 +305,6 @@
     box-shadow: 0 6px 16px var(--bb-sky-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
   }
   .mv-clock.urgent { background: var(--bb-coral-bg); color: var(--bb-coral-ink); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 6px 16px var(--bb-coral-glow); }
-  .mv-bar { @apply mb-3 h-2.5; }
-  .mv-grid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 14px; padding: 6px; }
-  .card3d.mv-card { flex: 0 1 calc((100% - 28px) / 3); max-width: calc((100% - 28px) / 3); min-width: 220px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; height: auto; min-height: 0; padding: 9px; gap: 6px; text-align: left; overflow: hidden; border-radius: 14px; }
-  .card3d.mv-card.sel { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28); }
   .mv-thumb { @apply relative w-full overflow-hidden rounded-[10px] bg-[#23263d] flex-none; aspect-ratio: 16 / 10; }
   .mv-thumb img { @apply w-full h-full object-cover block; }
   .mv-tally { @apply absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-green text-ink text-[12.5px] font-extrabold shadow-md; }
@@ -383,28 +379,6 @@
   .arena-meta { @apply flex flex-col gap-1 items-start min-w-0; }
   .arena-meta b { @apply text-[16px]; }
 
-  .lsum { @apply flex gap-3.5 mx-1 mb-2 font-bold text-ink2; }
-  .lsum span { @apply inline-flex gap-1.5 items-center; }
-  .lgrid { @apply grid gap-2.5; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .lcard { @apply flex flex-col text-ink; background: rgba(255, 255, 255, 0.80); border: 1px solid rgba(15, 23, 42, 0.10); border-radius: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
-  .lcard.feat { @apply col-span-full flex-row gap-3; border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.30); }
-  .lthumb { @apply relative flex-none; }
-  .lthumb img { @apply block w-full aspect-[4/3] max-h-[140px] object-cover rounded-md; }
-  .lcard.feat .lthumb { @apply w-[220px]; }
-  .lcard.feat .lthumb img { @apply max-h-[165px] h-full; }
-  .ltime, .lbadge { @apply absolute top-1 inline-flex gap-1 items-center px-2 rounded-full text-[12px] font-bold text-white bg-[#1b1d33]/80; }
-  .ltime { @apply right-1; }
-  .lbadge { @apply left-1 bg-[#e0a800]; }
-  .lbody { @apply flex flex-col gap-1 flex-1 min-w-0 pt-1.5; }
-  .lname { @apply flex gap-1 items-center text-[16px]; }
-  .lmeta { @apply text-ink2 overflow-hidden text-ellipsis whitespace-nowrap; }
-  .lscore { @apply flex gap-1.5; }
-  .lscore span { @apply inline-flex gap-1 items-center text-[12px] font-bold text-white rounded-full px-2; background: var(--c); }
-  .lhype { @apply h-2 rounded-md bg-black/20 overflow-hidden; }
-  .lhype i { @apply block h-full bg-[#ffb703]; }
-  .lfoot { @apply flex gap-2 items-center mt-auto; }
-  .lfoot .cnt { @apply inline-flex gap-1 items-center font-bold; }
-  .lfoot button { @apply ml-auto; }
 
   /* ---- Lobby (#lobby) ---- */
   .lobby-head-mid { @apply flex items-center gap-2 min-w-0; }
@@ -623,15 +597,6 @@
     box-shadow: var(--bb-shadow-panel);
   }
   body:has(#netstats:not(.hidden)) .shop-beast-info { bottom: 30px; }
-  @media (orientation: landscape) and (max-height: 620px) {
-    .scr-shop:has(#shopTabs :is([data-tab="skin"], [data-tab="trail"]).on) .shop-beast-info > :not(.sbi-head) {
-      display: none;
-    }
-    .scr-shop:has(#shopTabs :is([data-tab="skin"], [data-tab="trail"]).on) .sbi-head {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-  }
   .sbi-head { @apply flex items-center justify-between gap-2 pb-1.5 border-b-2 border-[#c6c8da]; }
   .sbi-head > div { @apply flex items-center gap-2; }
   .sbi-head b { @apply font-display text-[17px] leading-none text-ink font-extrabold; }
@@ -913,29 +878,8 @@
   .unbox-res { @apply flex flex-col items-center gap-1 pt-1; }
   .unbox-res h4 { @apply text-[19px] font-extrabold text-ink m-0; }
 
-  /* Vòng Quay May Mắn — Căn chính giữa, vòng tròn lớn 10 múi tách bạch */
-  .wheel-wrap { @apply w-full flex flex-col items-center justify-center gap-4 py-2; }
-  .wheel-stage { @apply relative w-[460px] h-[460px] max-w-[82vw] max-h-[82vw] grid place-items-center shrink-0; }
-  .wheel-ptr { @apply absolute -top-3 left-1/2 -translate-x-1/2 rotate-90 text-brand-red z-[6] pointer-events-none; filter: drop-shadow(0 3px 5px #0008); }
-  .wheel-disc {
-    @apply relative w-[440px] h-[440px] rounded-full border-[7px] border-white grid place-items-center overflow-hidden;
-    box-shadow: 0 12px 32px rgba(15, 16, 32, 0.35);
-  }
-  .wheel-spoke {
-    @apply absolute left-1/2 bottom-1/2 w-[2.5px] h-1/2 -ml-[1.25px] bg-white/85 pointer-events-none z-[1];
-    transform-origin: bottom center;
-  }
-  .wheel-item {
-    @apply absolute left-1/2 top-1/2 -ml-[30px] -mt-[30px] w-[60px] h-[60px] rounded-full bg-white/95 grid place-items-center p-1.5 border-2 border-[#3b3d57] z-[2];
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-  }
-  .wheel-item img { @apply w-full h-full object-contain; }
   .wheel-coin-ic { @apply flex flex-col items-center justify-center leading-none text-ink font-black text-[11px]; }
   .wheel-coin-ic .ic { @apply text-[#d97706]; }
-  .wheel-hub { @apply relative z-[4] w-[72px] h-[72px] rounded-full bg-white text-brand-yellow grid place-items-center border-4 border-[#3b3d57]; }
-  .wheel-side { @apply flex flex-col items-center gap-2; }
-  .wheel-side button { @apply min-h-[48px] px-7 pb-1 text-[16px]; }
-  .wheel-res { @apply min-h-[28px]; }
 
   /* Chợ Solana & Modal Đăng bán */
   .mkt-bar { @apply flex flex-col items-stretch gap-2 mb-3; }
@@ -1012,16 +956,4 @@
     border: 8px solid transparent;
     background: rgba(254, 249, 195, 0.86); border: 1.5px solid #f59e0b; border-radius: 16px;
   }
-  .sp-drop {
-    @apply pointer-events-auto flex items-center justify-between gap-3 w-[min(520px,92vw)] px-3.5 py-2 text-ink;
-    background: rgba(254, 249, 195, 0.86); border: 1.5px solid #f59e0b; border-radius: 16px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  }
-  .sp-drop.hidden { display: none !important; }
-  .sp-drop-info { @apply flex flex-col gap-0.5 min-w-0; }
-  .sp-drop-title { @apply text-[13px] font-extrabold truncate; }
-  .sp-drop-meta { @apply text-[11px] text-ink2 font-semibold truncate; }
-  .sp-drop-act { @apply flex items-center gap-2 shrink-0; }
-  .sp-drop-cd { @apply text-[12px] font-black tabular-nums text-[#c1121f]; }
-  .sp-drop-act button { @apply min-h-[34px] text-[12px] px-3 pb-0.5; }
 }

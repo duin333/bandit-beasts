@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PRACTICE_RACK, type PracticeWeapon } from "@bb/shared";
+import { PRACTICE_MAP, PRACTICE_RACK, type PracticeWeapon } from "@bb/shared";
 import { makeLabel } from "./scene-kit";
 import { chaosModels, loadChaosModel, mapModels } from "./assets";
 
@@ -16,6 +16,13 @@ export function loadPracticeRack() {
 }
 
 export function addPracticeRack(group: THREE.Group) {
+  const side = PRACTICE_MAP.half * 2;
+  const grid = new THREE.GridHelper(side, side, 0xffffff, 0xffffff);
+  grid.position.y = .012;
+  grid.material.transparent = true;
+  grid.material.opacity = .12;
+  grid.material.depthWrite = false;
+  group.add(grid);
   const displays: THREE.Group[] = [];
   for (const {weapon,x,z} of PRACTICE_RACK) {
     const station = new THREE.Group();
@@ -23,7 +30,10 @@ export function addPracticeRack(group: THREE.Group) {
     station.name = "practice-" + weapon;
     const pad = chaosModels.get("power-pad")?.clone(true);
     const item = (weapon === "foam" ? mapModels.get("blaster/blaster-a") : chaosModels.get(weapon))?.clone(true);
-    if (pad) station.add(pad);
+    if (pad) {
+      pad.position.y += .055;
+      station.add(pad);
+    }
     group.add(station);
     if (!item) continue;
     const size = new THREE.Box3().setFromObject(item).getSize(new THREE.Vector3());

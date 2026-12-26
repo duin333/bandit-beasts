@@ -1,92 +1,168 @@
-#shopScr .shopflow{
-  width:min(52vw,680px);
-  min-width:0;
-  max-width:680px;
-  max-height:calc(100dvh - var(--bb-bottom-height,64px) - 24px);
-  margin-left:var(--bb-edge,24px);
-  margin-right:auto;
-  transform:none;
+/* Shop occupies the space above the live bottom bar. Only the catalogue scrolls. */
+body #shopScr.scr-shop.screen {
+  --edge-x: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge-y: 24px;
+  --card-gap: 12px;
+  --card-pad: 9px;
+  --portrait: 124px;
+  --action: 30px;
+  --tab: 28px;
+  --shop-text: 12px;
+  padding: var(--edge-y) var(--edge-x);
+  background: transparent;
+  grid-template-rows: minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr);
 }
-#shopScr .shop-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.08)}
-#shopScr .shop-tabs button{min-width:0;font-size:12.5px;padding:6px 6px;white-space:nowrap;border-radius:8px}
-#shopScr .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
-#shopScr .skin{
-  min-width:0;
-  display:flex;flex-direction:column;justify-content:space-between;gap:7px;
-  padding:10px;
-  border-radius:14px;
-  background:var(--bb-crystal-light-strong,rgba(255,255,255,.88));
-  backdrop-filter:var(--bb-blur-sm);
-  border:1.5px solid var(--bb-crystal-light-rim,rgba(255,255,255,.85));
-  border-image:none !important;
-  box-shadow:0 6px 18px rgba(15,23,42,.08),inset 0 1px 0 #fff;
-  transition:border-color .16s,transform .16s var(--bb-ease-pop),box-shadow .16s;
+#shopScr .shopflow {
+  zoom: 1;
+  width: min(552px, 43.125vw);
+  min-width: 0;
+  height: 100%;
+  max-height: 800px;
+  padding: 16px;
+  gap: 10px;
 }
-#shopScr .skin:hover{border-color:#38bdf8;transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,23,42,.13)}
-#shopScr .skin.on{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.28),0 8px 18px rgba(16,185,129,.16)}
-#shopScr .skin.prev{border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.28)}
-#shopScr .skin b{font-size:14px;line-height:1.2}
-#shopScr .skin small{font-size:11.5px;line-height:1.25;opacity:.82}
-#shopScr .skin button{min-width:0;max-width:100%;white-space:nowrap;min-height:36px;font-size:12.5px;border-radius:var(--bb-r-btn,10px)}
+#shopScr :is(.shop-head,.shop-wallet-bar,.shop-tabs,.shop-animal-bar) { margin: 0; flex: none; }
+#shopScr .shop-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; }
+#shopScr .shop-head .back { justify-self: start; min-height: 34px; padding: 0 12px; font-size: 13px; }
+#shopScr .shop-coins { justify-self: end; line-height: 1.25; }
+#shopScr .flow-title.center-title { font-size: 19px; }
+#shopScr .shop-wallet-bar { padding: 3px 7px 3px 12px; border-radius: 11px; background: rgb(15 23 42 / 6%); }
+#shopScr .shop-wallet-bar button { min-height: 28px; padding: 0 12px; font-size: 11.5px; }
+#shopTabs.shop-tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; padding: 4px; }
+#shopScr #shopTabs button { min-width: 0; min-height: var(--tab); padding: 0; font-size: var(--shop-text); gap: 5px; white-space: nowrap; }
+#shopScr .flow-body { padding: 0; }
+#shopScr .skins { grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--card-gap); padding: 0; }
+#shopScr .skin {
+  min-width: 0;
+  padding: var(--card-pad);
+  gap: 2px;
+  border: 1.5px solid var(--bb-crystal-light-rim);
+  background: var(--bb-crystal-light-strong);
+  border-radius: 14px;
+  box-shadow: 0 5px 14px rgb(15 23 42 / 8%);
+}
+#shopScr .skin.prev, #shopScr .skin.on { border-color: #0ea5e9; box-shadow: inset 0 0 0 1px #0ea5e9; }
+#shopScr .skin .beast-sw {
+  height: var(--portrait);
+  border: 0;
+  border-radius: 10px;
+  margin-bottom: 3px;
+}
+#shopScr .beast-sw img { width: 100%; height: 100%; object-fit: cover; }
+#shopScr .lockedc .beast-sw { filter: saturate(.8) brightness(.72); }
+#shopScr .skin.on::before { top: var(--card-pad); left: var(--card-pad); width: 1.6em; height: 1.6em; font-size: var(--shop-text); line-height: 1.35; }
+#shopScr .skin > b { font-size: calc(var(--shop-text) + 1px); line-height: 1.2; }
+#shopScr .skin > :is(small,.small) { min-height: 0; font-size: calc(var(--shop-text) - 1px); line-height: 1.25; color: var(--bb-ink-muted); }
+#shopScr .brow { margin-top: auto; padding-top: 2px; gap: 3px; }
+#shopScr .skin button { min-height: var(--action); font-size: var(--shop-text); padding: 0 4px; border-radius: 8px; }
+#shopScr .skin [data-buybeast]:not(.primary) { background: #fef3c7; border-color: #ffb020; color: #92400e; }
+#shopScr .skin button:disabled { opacity: 1; color: #64748b; background: #e8edf4; box-shadow: none; }
+#shopScr .skin .sq { width: var(--action); }
+/* Fit whole portraits between the fixed arrows, even after a swipe. */
+#shopScr .shop-animals {
+  --slots: 8;
+  --gutter: 6px;
+  gap: var(--gutter);
+  padding: 2px 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+#shopScr .shop-animals::-webkit-scrollbar { display: none; }
+#shopScr .shop-animals button {
+  flex: 0 0 calc((100% + var(--gutter)) / var(--slots) - var(--gutter));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 1180px) { #shopScr .shop-animals { --slots: 7; } }
+@media (max-width: 1060px) { #shopScr .shop-animals { --slots: 6; } }
+#shopAnimals button { padding: 2px; overflow: hidden; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+#shopScr .shop-animal-bar .gstep-btn { min-width: 0; padding: 0; }
+#shopScr .cosprev .bb-shop-thumb { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+#shopScr .emsel>.bb-shop-thumb { width:96px; height:96px; object-fit:cover; border-radius:8px; }
+.fx-active-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-left:5px; vertical-align:middle; }
 
-/* Full 1:1 portrait frame for Beast cards so the entire beast image is displayed uncropped */
-#shopScr .beast-sw{
-  width:100%;
-  aspect-ratio:1 / 1;
-  height:auto !important;
-  border-radius:12px;
-  background:radial-gradient(circle at 50% 42%,#f8fcff 0%,#e0f2fe 65%,#bae6fd 100%) !important;
-  border:1.5px solid rgba(255,255,255,.92);
-  box-shadow:inset 0 2px 8px rgba(14,165,233,.12);
-  display:grid;place-items:center;
-  overflow:hidden;
-  padding:0;
+#shopScr #shopBeastInfo {
+  position: absolute;
+  bottom: var(--edge-y);
+  right: var(--edge-x);
+  width: min(276px,22vw);
+  max-height: calc(100% - 2 * var(--edge-y));
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 10px 14px;
+  gap: 6px;
 }
-#shopScr .beast-sw img{
-  width:100% !important;
-  height:100% !important;
-  object-fit:contain;
-  padding:2px;
-  filter:drop-shadow(0 6px 10px rgba(15,23,42,.16));
+#shopScr .sbi-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 10px; }
+#shopScr .sbi-s { grid-template-columns: 39px 1fr 13px; gap: 5px; font-size: 11px; line-height: 14px; }
+#shopScr .sbi-bar { height: 7px; }
+#shopScr .sbi-bar i, #profPassport .prof-lv-bar i { background: linear-gradient(90deg,#38bdf8,#0284c7); }
+#shopScr .sbi-head { padding-bottom: 9px; border-bottom: 1px solid #cbd5e1; }
+#shopScr .sbi-head b { font-size: 15px; }
+#shopScr .sbi-st.ok { background: var(--bb-mint-soft); color: var(--bb-mint-dark); }
+#shopScr .sbi-sec { padding: 5px 9px; background: var(--bb-crystal-light); border: 1px solid rgb(15 23 42 / 6%); border-radius: 10px; }
+#shopScr .sbi-sec p { font-size: 11px; line-height: 1.3; }
+#shopScr .sbi-sec small { font-size: 10px; }
+#shopScr .sbi-skic { float: left; width: 20px; height: 20px; }
+#shopScr .sbi-compact { display: none; }
+@media (max-width:959px), (max-height:480px) {
+  body #shopScr.scr-shop.screen {
+    --edge-x: max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --edge-y: 10px;
+    --card-gap: 6px;
+    --card-pad: 6px;
+    --portrait: 80px;
+    --action: 22px;
+    --tab: 21px;
+    --shop-text: 10px;
+  }
+  #shopScr .shopflow { width: min(396px,45.26vw); gap: 5px; padding: 9px 10px; border-radius: 14px; }
+  #shopScr .shop-head .back { min-height: 26px; padding: 0 9px; font-size: 10.5px; }
+  #shopScr .shop-coins { font-size: 11px; padding: 3px 9px; }
+  #shopScr .flow-title.center-title { font-size: 14px; }
+  #shopScr .shop-wallet-bar { padding: 1px 5px 1px 9px; }
+  #shopScr .shop-waddr { font-size: 10px; }
+  #shopScr .shop-wallet-bar button { min-height: 20px; font-size: 10px; padding: 0 8px; }
+  #shopTabs.shop-tabs { padding: 3px; gap: 1px; }
+  #shopScr #shopTabs button { gap: 3px; }
+  #shopTabs .bb-ic { width: 12px; height: 12px; }
+  #shopScr .skin { border-radius: 10px; gap: 1px; }
+  #shopScr .skin .beast-sw { margin-bottom: 2px; border-radius: 8px; }
+  #shopScr .skin .brow { padding-top: 1px; }
+  #shopScr .shop-animal-bar { gap: 3px; }
+  #shopScr .shop-animals { --slots: 8; --gutter: 4px; }
+  #shopScr .shop-animals button { width: 34px; height: 34px; min-height: 34px; }
+  body #shopScr .shop-animal-bar .gstep-btn { width: 32px; height: 36px; }
+  @layer components {
+    #shopScr .shop-animal-bar .gstep-btn { min-height: 36px !important; }
+  }
+  #shopScr #shopBeastInfo { width: min(168px,21vw); padding: 8px 10px; gap: 5px; border-radius: 13px; }
+  #shopScr .sbi-head, #shopScr .sbi-head > div { gap: 4px; }
+  #shopScr .sbi-head { padding-bottom: 5px; }
+  #shopScr .sbi-head b { font-size: 12px; }
+  #shopScr :is(.sbi-st,.sbi-role) { font-size: 8px; padding: 1px 5px; }
+  #shopScr .sbi-stats { grid-template-columns: 1fr; gap: 1px; }
+  #shopScr .sbi-s { font-size: 10px; line-height: 12px; }
+  #shopScr .sbi-compact { display: block; cursor: pointer; }
+  #shopScr .sbi-compact summary { display: flex; align-items: center; font-size: 9px; line-height: 1.3; padding: 4px; background: var(--bb-crystal-light); border-radius: 8px; }
+  #shopScr .sbi-compact ~ .sbi-sec { display: none; }
+  #shopScr .sbi-compact .sbi-sec { margin-top: 5px; }
+  #shopScr .sbi-compact[open] summary { background: #e0f2fe; }
+  #shopScr .sbi-compact summary::after { content: "⌄"; margin-left: auto; }
+  #shopScr .sbi-compact[open] summary::after { transform: rotate(180deg); }
+  #shopScr .skins:has([data-frame],[data-fx]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #shopScr .seg { overflow-x:auto; touch-action:pan-x; }
 }
-
-#shopScr .cosprev .bb-shop-thumb{width:100%;height:100%;object-fit:cover;border-radius:8px}
-#shopScr .emsel>.bb-shop-thumb{width:96px;height:96px;object-fit:cover;border-radius:8px}
-#shopScr .shop-beast-info{
-  right:var(--bb-edge,24px);
-  width:min(316px,34vw);
-  max-width:316px;
-  bottom:calc(var(--bb-bottom-height,64px) + 12px);
-  border-radius:16px !important;
-  background:var(--bb-crystal-light-strong,rgba(255,255,255,.88));
-  backdrop-filter:var(--bb-blur-lg);
-  -webkit-backdrop-filter:var(--bb-blur-lg);
-  border:1.5px solid var(--bb-crystal-light-rim,rgba(255,255,255,.88));
-  box-shadow:var(--bb-shadow-panel);
-  padding:10px 14px 12px;
+@media (max-width:800px) { #shopScr .shop-animals { --slots: 7; } }
+@media (max-width:740px) {
+  #shopScr .shop-animals { --slots: 6; }
+  #shopScr .skins { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #shopScr #shopTabs button { font-size: 9px; }
+  #shopScr #shopTabs .bb-ic { display: none; }
 }
-#shopScr .shop-beast-info .sbi-stats{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:4px 12px;
-}
-#shopScr .shop-beast-info .sbi-s{
-  grid-template-columns:42px 1fr 16px;
-  gap:6px;
-  font-size:11.5px;
-}
-.fx-active-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-left:5px;vertical-align:middle}
-
-@media(max-width:900px){
-  #shopScr .shopflow{width:54vw;margin-left:12px}
-  #shopScr .shop-tabs button{font-size:10.5px;padding:5px 2px}
-  #shopScr .skins{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #shopScr .shop-beast-info{max-width:210px;font-size:11px;bottom:calc(var(--bb-bottom-height,52px) + 8px);padding:8px 10px}
-  #shopScr .shop-beast-info .sbi-stats{grid-template-columns:1fr}
-}
+@media (max-width:680px) { #shopScr .shop-animals { --slots: 5; } }
 @media(max-width:600px) and (orientation:portrait){
   #shopScr .shopflow{width:94vw;margin:28vh auto 0;max-height:58vh}
   #shopScr .shop-beast-info{display:none}
 }
-body.bb-has-bottom-bar #shopScr .shop-beast-info{bottom:calc(var(--bb-bottom-height,64px) + 12px)}
-body.bb-has-bottom-bar #shopScr .shopflow{height:calc(100dvh - var(--bb-bottom-height,64px) - 20px);max-height:calc(100dvh - var(--bb-bottom-height,64px) - 20px)}

@@ -3,6 +3,7 @@ import { FX_SLOTS, type FxSlot } from "@bb/shared";
 import {staticPreview} from './engine/preview-manifest';
 import {RoomVoice} from './services/room-voice';
 import {resultWon,resultSlotName} from './ui/end-result';
+import {setupPodium} from './ui/screens/Podium';
 import {FriendsPanel} from './ui/components/FriendsPanel';
 import {getLobby} from './ui/screens/LobbyScreen';
 import { FX_SLOT_INFO } from "./ui/components/FxSlots";
@@ -56,6 +57,7 @@ import { fetchReplay, openReplay, startKillcam } from "./net/replay";
 import { Spectator } from "./ui/hud/spectator";
 import { isLegacyRendererRequested, mountR3fGameCanvas } from "./r3f/GameCanvas";
 import {modeScoreMarkup,renderModeStatus} from './ui/hud/mode-hud';
+import {englishName} from './i18n/i18n';
 import './styles/shop-showcase.css';
 import { ANIMAL_SKILLS, DONATE, regionOfTz, donateMemo, donateSplit, registerCustomMap, type DonatePack, type Snapshot } from "@bb/shared";
 import { mountCustomMapPanel } from "./ui/hud/custommap-ui";
@@ -74,6 +76,8 @@ import { Input } from "./state/input";
 import { Net } from "./net/net";
 import { sfx, toggleMute, menuMusic, setAudioPaused } from "./engine/audio";
 import { loadModels } from "./engine/models";
+import { VaultStage } from "./engine/vault-stage";
+import { modeNames, shortFormat } from "./ui/mode-options";
 import { getMissingMapModels, loadAssets } from "./engine/assets";
 import { icon, key, medal, skillIcon } from "./ui/icons";
 import { capturingKey, keybinds, keyLabel, onKeybinds, renderKeycap } from "./state/keybinds";
@@ -96,12 +100,14 @@ const only = (...ids: string[]) => {
   if (ids.includes("hud") !== !$("hud").classList.contains("hidden")) $("toasts").replaceChildren();
   screens.forEach((s) => show(s, ids.includes(s)));
   if(!ids.includes('lobby'))gs.setLobbyPlayers(null);
+  if (!ids.includes('hud')) finishMatchLoad?.();
   document.dispatchEvent(new CustomEvent('bb:screens',{detail:ids}));
 };
 
 const useLegacyRenderer = isLegacyRendererRequested();
 const gameCanvasEl = $("game") as HTMLCanvasElement;
 const gs = new GameScene(gameCanvasEl, !useLegacyRenderer);
+const renderPodium = setupPodium(gs);
 if (useLegacyRenderer) {
   window.__BB_RENDER_INFO = { backend: "legacy", reactRenders: 0, contextSwitches: 0, ready: true };
 } else {
@@ -134,7 +140,14 @@ function showOverlayLink(code: string, key: string) {
 // T7: máy nóng/quá tải kéo dài → tự bật chế độ chống nóng (một lần mỗi phiên) + dùng Compute Pressure API nếu trình duyệt có
 {
   let hotAsked = false;
-  const hot = () => { if (hotAsked || settings.thermal || !matchMedia("(pointer:coarse)").matches) return; hotAsked = true; setThermal(true); toast(tr("Máy có vẻ đang nóng hoặc quá tải: đã bật Chế độ chống nóng (có thể tắt trong Cài đặt)"), "warn"); };
+  const hot = () => {
+    if (hotAsked || settings.thermal || !matchMedia("(pointer:coarse)").matches) return;
+    hotAsked = true;
+    setThermal(true);
+    const notify = () => toast(tr("Máy có vẻ đang nóng hoặc quá tải: đã bật Chế độ chống nóng (có thể tắt trong Cài đặt)"), "warn");
+    if ($("loadbar").classList.contains("done")) notify();
+    else document.addEventListener("bb:vault-closed", notify, { once: true });
+  };
   gs.onHot = hot;
   const PO = (globalThis as unknown as { PressureObserver?: new (cb: (r: { state: string }[]) => void) => { observe(src: string): Promise<void> } }).PressureObserver;
   try { if (PO) void new PO((rs) => { if (rs.some((r) => r.state === "serious" || r.state === "critical")) hot(); }).observe("cpu").catch(() => {}); } catch { /* không hỗ trợ */ }
@@ -543,6 +556,10 @@ function renderShopBeastInfo() {
       <span class="sbi-st ${un ? "ok" : ""}">${un ? (price === 0 ? "Mặc định" : "Đã sở hữu") : `${icon("coin", 12)} ${tr(`${price} Xu`)}`}</span>
     </div>
     <div class="sbi-stats">${rows.map(([l, v]) => `<div class="sbi-s"><span>${l}</span><div class="sbi-bar"><i style="width:${v * 10}%"></i></div><b>${v}</b></div>`).join("")}</div>
+    <details class="sbi-compact">
+      <summary><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 12)}</span><span><b>${tr(sk.name)} (${sk.cd}s)</b><br>${tr(a.passive)}</span></summary>
+      <div class="sbi-sec"><small>${tr("Kỹ năng đặc trưng")}</small><p>${skillDetails(sk)}</p></div>
+    </details>
     <div class="sbi-sec"><small>${tr("Nội tại")}</small><p>${a.passive}</p></div>
     <div class="sbi-sec sbi-sk"><small>${tr("Kỹ năng đặc trưng")} · ${sk.cd}s</small><p><span class="sbi-skic" style="background:${sk.color}">${skillIcon(sk.kind, 15)}</span><b>${tr(sk.name)}:</b> ${skillDetails(sk)}</p></div>`;
 }
@@ -565,7 +582,7 @@ function renderShop() {
         ? `<button data-pickbeast="${id}" ${on ? "disabled" : ""}>${on ? "Đang dùng" : "Chọn thú"}</button>`
         : `<button data-buybeast="${id}" class="${prog.coins >= price ? "primary" : ""}">${icon("coin", 14)} ${tr(`${price} Xu`)}</button>`;
       return `<div class="skin ${on ? "on" : ""} ${shopAnimal === id ? "prev" : ""} ${un ? "" : "lockedc"}" data-pbeast="${id}">
-        <div class="sw cosprev beast-sw"><img src="${animalThumb(id, 0, !un)}" alt="${a.name}" draggable="false" /></div>
+        <div class="sw cosprev beast-sw"><img src="${animalThumb(id)}" alt="${a.name}" draggable="false" /></div>
         <b>${a.name}</b>
         <small>${tr(un ? `${a.role} · ${price === 0 ? "Mặc định" : "Đã sở hữu"}` : `${a.role} · Mở khóa ${price} Xu`)}</small>
         <div class="brow">${btn}</div>
@@ -931,7 +948,7 @@ net.on(async (m: S2C) => {
       if(lobbyMe){equipped=lobbyMe.skin??null;localStorage.setItem('bb.equip',equipped??'');}
       gs.myTeam = myTeam;
       ui.showLobby(m);
-      gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId);
+      gs.setLobbyPlayers(m.room.lineupEndsAt?m.players:null,myId,m.room.bots);
       const roomUrl = new URL(location.href);
       roomUrl.searchParams.set("room", m.code);
       history.replaceState(null, "", roomUrl);
@@ -1010,6 +1027,8 @@ net.on(async (m: S2C) => {
     case "skillFx": gs.playSkillFx(m.id, m.animal, m.at, m.dir); break;
     case "treasureEvent": gs.treasureEvent(m.e); break;
     case "start":
+      $("endParty").textContent = "";
+      $("hud").classList.remove("player-hud","is-out","has-vaults");
       closePlayers();
       ui.endVote();
       gs.setShowcase(false); menuMusic(false);
@@ -1047,6 +1066,23 @@ net.on(async (m: S2C) => {
       matchTeamFormat = m.teamFormat ?? m.mode;
       seedCommit = m.seedCommit;
       only("hud", ...(input.isTouch && !spectator ? ["touch"] : []));
+      if (!practice && !spectator) {
+        finishMatchLoad?.();
+        // Avoid flashing the loading screen on cached maps. Never obscure a live round.
+        let close: (() => void) | undefined;
+        const delay = setTimeout(() => {
+          const title = [m.gameMode && tr(modeNames[m.gameMode]), tr(matchArena.name)].filter(Boolean).join(' · ');
+          close = startVault(title, true).close;
+        }, 120);
+        const finish = () => {
+          clearTimeout(delay);
+          close?.();
+          if (finishMatchLoad === finish) finishMatchLoad = undefined;
+        };
+        finishMatchLoad = finish;
+        void gs.mapAssetsReady.then(finish, finish);
+        setTimeout(finish, 1500);
+      }
       input.syncPointerLockHint();
       const base = gs.mapDef.vaults[myTeam] ?? gs.mapDef.vaults[0];
       gs.camYaw = Math.atan2(-base[0], -base[2]); // nhìn từ két về tâm map
@@ -1054,6 +1090,7 @@ net.on(async (m: S2C) => {
       if (!input.isTouch && !spectator && gs.showSellVaults) toast("Gom xu → mang về két. Giữ E ở két địch để cướp!", "good");
       break;
     case "snap": {
+      finishMatchLoad?.();
       if (!practiceInitialized && gs.mapDef.id === PRACTICE_MAP.id) {
         const local = m.players.find(p => p.id === myId);
         if (local) {
@@ -1085,10 +1122,7 @@ net.on(async (m: S2C) => {
     case "augTally":
       if (aug) {
         aug.tally = { ...m.tally };
-        for (const [cid, cnt] of Object.entries(m.tally)) {
-          const el = $("vote").querySelector<HTMLElement>(`.vcard[data-id="${cid}"] .vcount`);
-          if (el) { el.classList.toggle("has", cnt > 0); el.innerHTML = `${icon("users", 12)}<b>${cnt}</b>`; }
-        }
+        updateTallies();
       }
       break;
     case "augResult": {
@@ -1184,13 +1218,21 @@ net.on(async (m: S2C) => {
       lastReplayId = m.replayId ?? ""; $("btnReplay").classList.toggle("hidden", !lastReplayId);
       const title = isDraw ? "Hòa trận!" : isFfa?tr('{name} thắng').replace('{name}',gs.latest?.players.find(player=>player.id===m.winnerId)?.name??m.winnerId??resultSlotName(gs.latest,m.winner)):win ? "Đội bạn thắng" : `Đội ${TEAM_NAMES[m.winner]} thắng`;
       $("endTitle").innerHTML = medal(isDraw ? 2 : win ? 1 : 3, 84) + `<span>${esc(tr(title))}</span>`;
-      $("endBanks").innerHTML = rewardHtml + (!gs.showSellVaults ? m.banks.map((score, i) => '<div class="team"><b>' + esc(isFfa?resultSlotName(gs.latest,i):tr(TEAM_NAMES[i % TEAM_NAMES.length])) + '</b><div>' + score + '</div></div>').join("") : m.banks.map((b, t) => `<div class="team ${t === m.winner ? "win" : ""}" style="--c:${TEAM_COLORS[t]}"><b>${TEAM_NAMES[t]}</b><div>${icon("coin", 16)} ${m.telemetry?.sold[t] ?? b} / ${OBJECTIVE.winCount}</div><small><span>${tr("Két")}</span> · ${b}</small></div>`).join(""));
+      $("endRewards").innerHTML = rewardHtml;
+      if (rewardHtml) {
+        const lv = getLevelInfo();
+        $("endRewards").innerHTML += `<progress value="${lv.xpInLevel}" max="${lv.xpNeed}"></progress>`;
+      }
+      renderPodium(m,gs.latest,isFfa,spectator ? "" : myId);
+      $("endCheck").textContent = "";
       renderFunAwards(m.awards);
       ($("endVerification") as HTMLDetailsElement).open = false;
       $("endSeed").replaceChildren();
       const expectedSeed = seedCommit;
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m.seedReveal)))).map((x) => x.toString(16).padStart(2, "0")).join("");
       if (seedCommit === expectedSeed) {
+        $("endCheck").textContent = tr(hash === expectedSeed ? "Mã xác minh khớp" : "Mã xác minh không khớp");
+        $("endCheck").classList.toggle("mismatch", hash !== expectedSeed);
         $("endSeed").innerHTML = `<span>${tr(hash === expectedSeed ? "Mã xác minh khớp" : "Mã xác minh không khớp")}</span>
           <code data-no-i18n>${esc(expectedSeed.slice(0, 12))}…</code>${m.telemetry ?
           `<div>${m.telemetry.drops} <span>${tr("lần thả rương")}</span> · ${m.telemetry.stolen} <span>${tr("lần cướp két")}</span></div>` : ""}`;
@@ -1408,22 +1450,29 @@ function renderHud() {
   const mode = s.modeState;
   const leftSec = mode?.phaseLeft ?? (duration > 0 ? Math.max(0, duration - s.time) : s.time);
   const timerEl = $("timer");
-  timerEl.classList.toggle("hidden", mode?.mode === "last_stand");
+  timerEl.classList.toggle("hidden", mode?.mode === "last_stand" && (spectator || !leftSec));
   timerEl.textContent = mode || duration > 0 ? fmt(leftSec) : `∞ ${fmt(s.time)}`;
   timerEl.classList.toggle("urgent", duration > 0 && leftSec <= 30 && leftSec > 0);
-  const scoresHtml = mode ? modeScoreMarkup(s, matchTeamFormat === "ffa") : s.vaults.map((v) =>
+  const scoresHtml = mode ? modeScoreMarkup(s, matchTeamFormat === "ffa", spectator ? undefined : myId) : s.vaults.map((v) =>
     `<div class="score ${v.team === myTeam && !spectator ? "me" : ""} ${v.cracked ? "cracked" : ""}" style="--c:${TEAM_COLORS[v.team]}">
-      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span></b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
+      <b>${settings.teamSymbols ? `<i class="sym">${TEAM_SYMBOLS[v.team]}</i> ` : ""}<span>${TEAM_NAMES[v.team]}</span>${v.team === myTeam && !spectator ? `<small>${tr("BẠN")}</small>` : ""}</b><span class="n">${icon("coin", 16)}${v.bank} / ${OBJECTIVE.winCount}</span>
       <div class="bar"><i style="width:${Math.min(100, (v.bank / OBJECTIVE.winCount) * 100)}%;background:${TEAM_COLORS[v.team]}"></i></div></div>`).join("");
   if (scoresHtml !== hudCache.scores) { hudCache.scores = scoresHtml; $("scores").innerHTML = scoresHtml; } // P8: chỉ ghi DOM khi đổi
   const me = s.players.find((p) => p.id === myId);
   const carryEl = $("carry");
+  const playerHud = !!me && !spectator && gs.mapDef.id !== PRACTICE_MAP.id;
+  const eliminated = playerHud && me.dead && (gs.gameMode === "last_stand" || gs.gameMode === "chaos_lab");
+  $("hud").classList.toggle("player-hud", playerHud);
+  $("hud").classList.toggle("is-out", eliminated);
+  $("hud").classList.toggle("has-vaults", gs.showSellVaults);
   if (me) {
     carryEl.classList.remove("hidden");
     const mineT = s.treasures.find((t) => t.carrier === myId);
     const carryMode = me.dead || me.dazed || me.bombT !== undefined ? "warn" : mineT ? "gold" : "";
     carryEl.dataset.state = carryMode;
-    const carryHtml = me.dead ? `${icon("warn", 16)} ${tr(gs.gameMode === "last_stand" || gs.gameMode === "chaos_lab" ? "Đang xem" : "Đang hồi sinh…")}`
+    const watched = eliminated && s.players.find(p => p.id === gs.watchedPlayerId && !p.dead);
+    const carryHtml = eliminated ? `<b>${icon("warn", 14)} ${tr("Đang xem")}</b> <span>${watched ? tr("Đang theo dõi") + " " + esc(watched.name) + " · " : ""}${tr("Chờ vòng tiếp theo")}</span>`
+      : me.dead ? `${icon("warn", 16)} ${tr("Đang hồi sinh…")}`
       : me.bombT !== undefined ? `${icon("warn", 16)} <b>${me.bombT.toFixed(1)}s</b> · ${tr("Chạm hoặc đấm để chuyền bom")}`
       : me.dazed ? `${icon("warn", 16)} Choáng!`
       : gs.gameMode === "heist_rush" ? icon("chest", 16) + " " + tr(mineT
@@ -1454,14 +1503,6 @@ function renderHud() {
     + (extra > 0 ? `<span class="fx-chip fx-more" title="${fxList.map((x) => x.name).join(" · ")}">+${extra}</span>` : "");
   if (fxHtml !== hudCache.effects) { hudCache.effects = fxHtml; $("effects").innerHTML = fxHtml; }
   const nowMs = performance.now();
-  if (aug) {
-    const rem = Math.max(0, aug.endsAt - nowMs);
-    const cdA = $("vote").querySelector(".cd");
-    const barA = $("vote").querySelector<HTMLElement>(".vbar i");
-    if (cdA) cdA.textContent = `${Math.ceil(rem / 1000)}s`;
-    if (barA) barA.style.width = `${Math.max(0, Math.min(100, (rem / aug.totalMs) * 100))}%`;
-    $("vote").classList.toggle("urgent", rem <= 5000 && !aug.pick);
-  }
   if (ev) {
     const rem = Math.max(0, ev.endsAt - nowMs);
     const cdE = $("eventVote").querySelector(".cd");
@@ -1480,7 +1521,8 @@ function renderHud() {
   if (meSk && playing) {
     skBtn.classList.remove("hidden");
     const sk = ANIMAL_SKILLS[meSk.animal];
-    const skillLabel = meSk.invis ? tr("Đang ẩn thân") : tr(sk.name);
+    (skBtn as HTMLButtonElement).disabled = meSk.dead;
+    const skillLabel = eliminated ? tr("Đã loại") : meSk.invis ? tr("Đang ẩn thân") : tr(sk.name);
     if ($("skName").textContent !== skillLabel) $("skName").textContent = skillLabel;
     if (skillAnimal !== meSk.animal) {
       skillAnimal = meSk.animal;
@@ -1516,6 +1558,33 @@ function skillDetails(sk: (typeof ANIMAL_SKILLS)[AnimalId]) {
   return details.join(" · ");
 }
 
+// The simulation can stop sending snapshots during a core vote.
+function tickCoreVote(now: number) {
+  if (!aug || spectator) return;
+  const rem = Math.max(0, aug.endsAt - now);
+  const clock = $("vote").querySelector(".cd");
+  const bar = $("vote").querySelector<HTMLElement>(".vbar i");
+  const time = `${Math.ceil(rem / 1000)}s`;
+  if (clock && clock.textContent !== time) clock.textContent = time;
+  if (bar) bar.style.width = `${Math.min(100, rem / aug.totalMs * 100)}%`;
+  $("vote").classList.toggle("urgent", rem <= 5000 && !aug.pick);
+}
+
+function updateTallies() {
+  if (!aug) return;
+  const counts = aug.cards.slice(0, 3).map(card => aug!.tally[card.id] ?? 0);
+  const high = Math.max(...counts);
+  const unique = high > 0 && counts.filter(n => n === high).length === 1;
+  $("vote").querySelectorAll<HTMLElement>(".vcard").forEach((card, index) => {
+    const count = counts[index];
+    const lead = unique && count === high;
+    card.classList.toggle("leading", lead);
+    const chip = card.querySelector<HTMLElement>(".vcount")!;
+    chip.classList.toggle("has", count > 0);
+    chip.innerHTML = `${icon("users", 12)}<b>${count}${lead ? " · " + tr("Dẫn đầu") : ""}</b>`;
+  });
+}
+
 function renderVote() {
   if (!aug || spectator) return;
   show("vote");
@@ -1529,7 +1598,7 @@ function renderVote() {
       <div class="vhead">
         <span class="vtitle">${icon(tierIcon[aug.tier] ?? "diamond", 20)} <b>${tr("CHỌN LÕI")} <span class="vround">${aug.phase}</span></b> <em class="vtier-pill">${tr(tierName[aug.tier] ?? aug.tier)}</em></span>
         <span class="vhead-r">
-          ${picked ? `<span class="vpick-st">${icon("check", 14)} ${tr("Đã chọn")}</span>` : ""}
+          ${picked ? `<span class="vpick-st">${icon("check", 14)} ${tr("Đã chọn")}</span>` : tr("Chọn 1/3 lõi")}
           <span class="cd">${rem}s</span>
         </span>
       </div>
@@ -1537,21 +1606,20 @@ function renderVote() {
       <div class="vcards">` +
       aug.cards.slice(0, 3).map((c, i) => {
         const on = aug!.pick === c.id;
-        const cnt = aug!.tally[c.id] ?? 0;
         return `<button type="button" class="card vcard tier-${c.tier} ${on ? "on" : ""}" data-id="${c.id}" aria-pressed="${on}">
-          <span class="vc-top-gem" aria-hidden="true">${icon("star", 18, "glint")}</span>
           <span class="vc-crest">${icon(c.icon || "diamond", 46)}</span>
           <b class="vc-title">${esc(tr(c.name))}</b>
-          <span class="vc-div" aria-hidden="true" style="display:block;height:1px;width:100%;background:rgba(255,255,255,0.22)"></span>
+          ${englishName(c.name) !== tr(c.name) ? `<small data-no-i18n>${esc(englishName(c.name))}</small>` : ""}
           <span class="desc">${esc(tr(c.desc))}</span>
           <span class="vc-foot">
             <kbd class="vk-num">${i + 1}</kbd>
-            <span class="vcount ${cnt > 0 ? "has" : ""}">${icon("users", 13)}<b>${cnt}</b></span>
+            <span class="vcount"></span>
           </span>
           ${on ? `<span class="vpicked-tag">${icon("check", 13)} ${tr("Đã chọn")}</span>` : ""}
         </button>`;
       }).join("") + `</div>
     </div>`;
+  updateTallies();
   $("vote").querySelectorAll<HTMLElement>(".card").forEach((el) => el.onclick = () => voteCard(el.dataset.id!));
 }
 function voteCard(id?: string) {
@@ -1623,6 +1691,7 @@ let appPaused = false;
 function frame(now: number) {
   if (appPaused) return;
   requestAnimationFrame(frame);
+  if (aug) tickCoreVote(now);
   if (settings.fpsCap > 0 && now - last < 1000 / settings.fpsCap - 1.5) return;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -1703,9 +1772,48 @@ function resetToTitle() {
 }
 
 probeEmotes();
-document.addEventListener("bb:load", (e) => { const p = (e as CustomEvent<number>).detail; const bar = document.getElementById("loadbar"); if (!bar) return; (bar.querySelector("i") as HTMLElement).style.width = `${Math.round(p * 100)}%`; if (p >= 1) setTimeout(() => bar.classList.add("done"), 300); });
-await loadAssets();
-document.getElementById("loadbar")?.classList.add("done");
+let finishMatchLoad: (() => void) | undefined;
+function startVault(mode: string, match = false) {
+  finishMatchLoad?.();
+  const bar = $("loadbar");
+  $("vaultServer").textContent = match ? tr("Máy chủ · Đã kết nối") : tr("Máy chủ · Đang khởi động");
+  $("vaultMode").textContent = mode;
+  $("vaultCaption").textContent = tr("Đội thú đang lao về Két Kho Báu");
+  const light = settings.reduceMotion || settings.quality === "low" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = light ? null : new VaultStage();
+  gs.loadingStage = stage;
+  const prepared = stage?.prepare().catch(e => console.warn("[vault]", e));
+  bar.classList.remove("done");
+  const progress = (fraction: number) => {
+    const value = Math.round(fraction * 100) + "%";
+    bar.style.setProperty("--loaded", value);
+    $("vaultPct").textContent = value;
+  };
+  const tick = (e: Event) => progress((e as CustomEvent<number>).detail * (stage ? .9 : 1));
+  bar.classList.toggle("waiting-snap", match);
+  progress(0);
+  if (!match) document.addEventListener("bb:load", tick);
+  let closed = false;
+  const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+  const intro = stage && !match ? Promise.race([wait(1800), prepared!.then(async () => {
+    if (stage.ready) await wait(1050);
+  })]) : Promise.resolve();
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener("bb:load", tick);
+    progress(1);
+    bar.classList.add("done");
+    bar.classList.remove("vault-live");
+    gs.loadingStage = null;
+    stage?.dispose();
+    document.dispatchEvent(new Event("bb:vault-closed"));
+  };
+  return { close, intro };
+}
+const boot = startVault([tr(modeNames[draft.gameMode]), shortFormat(draft.teamFormat), tr(MAPS[draft.map]?.name ?? "")].join(" · "));
+await Promise.all([loadAssets(), boot.intro]);
+boot.close();
 // Rapier phía client (~1.6 MB gzip) chỉ để ragdoll hình ảnh: bỏ qua trên mạng tiết kiệm dữ liệu, điện thoại và mức đồ hoạ Thấp (dùng ragdoll lò xo sẵn có)
 const lowData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 const wantRapier = () => !lowData && !matchMedia("(pointer:coarse)").matches && settings.quality !== "low";

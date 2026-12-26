@@ -75,3 +75,7 @@ body.ready canvas#game { @apply opacity-100; }
 @import "./hud.css";
 @import "./desktop.css";
 @import "./mobile.css";
+@import "./modal-shell.css";
+@import "./inventory.css";
+@import "./rooms.css";
+@import "./lobby.css";

@@ -22,7 +22,6 @@ function getRenderer() {
     rr.setPixelRatio(1);
     rr.outputColorSpace = THREE.SRGBColorSpace;
     rr.toneMapping = THREE.ACESFilmicToneMapping;
-    rr.toneMappingExposure = 1.35;
     const pmrem = new THREE.PMREMGenerator(rr);
     envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
@@ -47,6 +46,9 @@ export function lootThumb(glbUrl: string): Promise<string> {
       (gltf) => {
         try {
           const { r, env } = getRenderer();
+          // The wood and painted crate surfaces need less exposure than polished metal.
+          const crate = glbUrl.includes("/loot/crates/");
+          r.toneMappingExposure = crate ? .52 : 1.35;
           const scene = new THREE.Scene();
           if (env) scene.environment = env;
           scene.add(new THREE.HemisphereLight("#ffffff", "#cfd8f0", 2.2));
@@ -73,6 +75,8 @@ export function lootThumb(glbUrl: string): Promise<string> {
             }
           });
 
+          // Measure crates after rotation so protruding lids and feet remain in the frame.
+          if (crate) obj.rotation.set(0.32, -0.58, 0);
           const box = new THREE.Box3().setFromObject(obj);
           const size = new THREE.Vector3();
           const center = new THREE.Vector3();
@@ -82,7 +86,7 @@ export function lootThumb(glbUrl: string): Promise<string> {
           const scale = 1.75 / maxDim;
           obj.scale.setScalar(scale);
           obj.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-          obj.rotation.set(0.32, -0.58, 0);
+          if (!crate) obj.rotation.set(0.32, -0.58, 0);
           scene.add(obj);
 
           const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 50);

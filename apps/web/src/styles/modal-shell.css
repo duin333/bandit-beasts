@@ -1,0 +1,32 @@
+/* The menu screens already exclude the measured bottom bar. */
+:root {
+  --shell-width: min(960px, 100vw - 64px);
+  --shell-height: min(500px, 100dvh - 88px);
+  --shell-radius: 20px;
+}
+@media (max-width: 959px), (max-height: 480px) {
+  :root {
+    --shell-width: min(772px, 100vw - 32px);
+    --shell-height: min(304px, 100dvh - 86px);
+    --shell-radius: 16px;
+  }
+}
+body :is(.scr-flow, #mset):not(.bb-lineup-active) > .flow,
+body #creator-panel.creator-panel,
+body #modal .modal-box:has([data-friends-panel]) {
+  zoom: 1;
+  width: var(--shell-width);
+  height: var(--shell-height);
+  max-width: calc(100vw - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)));
+  max-height: calc(100dvh - var(--shell-bar, 0px) - 24px);
+  border: 1.5px solid rgba(255,255,255,.9);
+  border-radius: var(--shell-radius);
+  background: var(--bb-crystal-light-strong);
+  -webkit-backdrop-filter: var(--bb-blur-lg);
+  backdrop-filter: var(--bb-blur-lg);
+  box-shadow: var(--bb-shadow-panel);
+}
+body.bb-has-bottom-bar { --shell-bar: var(--bb-bottom-height,56px); }
+body #modal .modal-box:has([data-friends-panel]),
+body #creator-panel[open] { translate: 0 calc(var(--shell-bar,0px) / -2); }
+.flow-body, [data-friends-panel], #creator-panel { touch-action: pan-y; overscroll-behavior: contain; }

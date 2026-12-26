@@ -1,0 +1,112 @@
+.room-settings { height: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--pre-gap); }
+.setup-card, .room-code-panel, #find .room {
+  background: white; border: 1px solid var(--pre-border); border-radius: var(--pre-radius);
+}
+.setup-card {
+  display: flex; flex-direction: column; padding: 22px 20px; gap: 22px;
+  overflow-y: auto; touch-action: pan-y; color: var(--bb-ink-muted); font-weight: 600;
+}
+.setup-card:has(input[type=password]:not([hidden])) { gap: 11px; }
+.setup-card > * { flex: none; }
+.setup-card h4 { display: flex; align-items: center; gap: 7px; font-size: 1.12em; color: var(--bb-ink); margin: 0 0 4px; }
+.setup-field { display: grid; gap: 5px; font-size: .95em; }
+.setup-options, .round-time, .room-switch { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+:is(#play,#find) .setup-card :is(input:not([type=checkbox]), .setup-options button, .gstep-val) {
+  min-width: 0; width: 100%; padding: 0 10px; font-size: var(--pre-font); height: var(--pre-btn); min-height: var(--pre-btn);
+  color: var(--bb-ink); border-radius: 9px; background: #f8fafc; border: 1px solid var(--pre-border); box-shadow: none;
+}
+:is(#play,#find) .setup-card .setup-options button[aria-pressed=true] { background: var(--pre-green); color: white; border-color: transparent; }
+.setup-card .setup-options button:hover { outline: 1px solid var(--pre-green); }
+.setup-card .gstep-row { margin: 0; justify-content: space-between; }
+.setup-card .gstep-lbl { font-size: var(--pre-font); }
+:is(#play,#find) .setup-card .gstep { min-width: 0; width: 48%; gap: 7px; }
+:is(#play,#find) .setup-card .gstep-btn { background: #f1f5f9; border: 1px solid var(--pre-border); height: var(--step-size); width: var(--step-size); border-radius: 50%; padding: 0; box-shadow: none; }
+:is(#play,#find) .setup-card .gstep-val, .round-time b { display: flex; justify-content: center; align-items: center; min-height: 32px; height: 32px; gap: 5px; line-height: 1.1; padding: 0 3px; }
+.room-switch { padding: 9px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; color: var(--bb-ink); }
+.room-switch small { display: block; font-size: var(--pre-small); color: var(--pre-muted); font-weight: 400; }
+#find .room [data-join], #find #fJoin, #find #btnDoCreate { box-shadow: 0 3px 8px #0284c728; }
+#find #btnDoCreate { width: 21%; }
+#findBody[data-view=public] { display: flex; flex-direction: column; gap: var(--pre-gap); }
+.room-scopes { display: flex; align-items: center; gap: 8px; }
+#find .room-scopes button, #find .room [data-spec] {
+  border-radius: 30px; border: 1px solid var(--pre-border); font-size: .95em;
+  background: white; min-height: 29px; padding: 0 14px; box-shadow: none;
+}
+#find .room-scopes [aria-pressed=true], #find #goCreateShortcut { color: white; background: var(--pre-green); border: none; box-shadow: none; }
+#find .room-scopes #refreshRooms { padding: 0 11px; border-radius: 9px; }
+.room-scopes small { margin-left: auto; color: var(--pre-muted); font-size: var(--pre-small); }
+.room-results { overflow-y: auto; display: flex; flex-direction: column; gap: 9px; touch-action: pan-y; flex: 1; }
+#find .room { display: flex; flex: none; align-items: center; height: 70px; margin: 0; padding: 7px 14px 7px 10px; gap: 11px; box-shadow: none; }
+#find .room .mini { width: 95px; height: 100%; object-fit: cover; border-radius: 10px; flex: none; }
+#find .rinfo { flex: 1; min-width: 0; }
+#find .rinfo b { display: flex; align-items: center; gap: 6px; font-size: 1.12em; color: var(--bb-ink); }
+#find .rinfo b span, #find .rinfo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#find .rinfo em, #mvCount { font-style: normal; background: #e0f2fe; color: #0369a1; border-radius: 6px; font-size: var(--pre-small); padding: 2px 6px; }
+#find .rinfo small { display: block; color: var(--pre-muted); margin-top: 4px; font-size: var(--pre-small); }
+#find .rinfo strong { color: #0284c7; }
+#find .rinfo small span { color: #05865f; }
+#find .room .cnt { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 20px; background: #f1f5f9; font-size: .95em; }
+#find .room [data-spec], #find .room [data-join] { min-height: var(--pre-btn); border-radius: 10px; font-size: 1em; padding: 0 14px; flex: none; }
+#find .room [data-spec] { background: #f8fafc; }
+#find .empty-box { margin: auto; display: grid; justify-items: center; gap: 12px; }
+#find .empty-box p { margin: 0; padding: 0; color: var(--pre-muted); }
+#find #goCreateShortcut { min-height: var(--pre-btn); font-size: 1em; }
+#findFoot > span:not(.setup-summary) { font-size: var(--pre-small); }
+.room-code-panel { display: flex; height: 100%; min-height: 210px; flex-direction: column; align-items: center; justify-content: center; }
+.room-code-panel > .bb-ic { color: var(--pre-muted); background: #e0f2fe; border-radius: 50%; border: 1px solid #7dd3fc; box-sizing: content-box; padding: 12px; }
+.room-code-panel h3 { font-size: 1.7em; margin: 5px 0; }
+.room-code-panel p, .room-code-panel small { color: var(--pre-muted); }
+.room-code-panel small { margin-top: 20px; font-size: .93em; }
+.room-digits, .room-code-actions { display: flex; gap: 12px; }
+.room-digits { position: relative; margin: 20px 0; }
+.room-digits span {
+  display: grid; place-items: center; width: 64px; height: 68px; font-weight: 800; font-size: 28px;
+  background: #f8fafc; border: 1px solid #7dd3fc; border-radius: var(--pre-radius);
+}
+.room-digits:focus-within span.current { background: #eff8ff; border: 2px solid #0284c7; }
+.room-digits:focus-within span.current:empty::after { content: ""; background: #0284c7; width: 2px; height: 50%; }
+#find #fCode { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 24px; letter-spacing: 2em; }
+#find .room-code-actions button { min-height: 46px; font-size: 1.12em; padding: 0 28px; }
+#find #fSpec { background: white; border: 1.5px solid var(--pre-border); box-shadow: none; }
+/* Keep size overrides in the same layer as bb-surfaces.css. */
+@layer components {
+  .setup-card .gstep-btn { --step-size: 32px; min-height: var(--step-size) !important; }
+  @media (max-width:1100px), (max-height:600px) {
+    .setup-card .gstep-btn { --step-size: 24px; }
+    .setup-card .room-switch input { width: 34px !important; min-width: 34px !important; height: 19px !important; }
+  }
+}
+@media (max-width:1100px), (max-height:600px) {
+  .setup-card { padding: 13px 14px; gap: 11px; }
+  .setup-card:has(input[type=password]:not([hidden])) { padding-block: 7px; gap: 5px; }
+  .setup-card h4 { margin: 0; }
+  .setup-field { gap: 3px; }
+  .room-switch { padding: 6px 9px; }
+  .room-switch small { display: none; }
+  .setup-card .room-switch input::after { width: 13px; height: 13px; }
+  .setup-card .room-switch input:checked::after { transform: translateX(15px); }
+  :is(#play,#find) .setup-card .gstep { width: max(142px,42%); gap: 5px; }
+  :is(#play,#find) .setup-card .gstep-val, .round-time b { min-height: 24px; height: 24px; }
+  #find .room-scopes button { min-height: 22px; padding: 0 10px; }
+  #findBody[data-view=public] { gap: 9px; }
+  .room-results { max-height: max(162px, 100% - 54px); }
+  #find .room { height: 48px; padding: 4px 9px 4px 5px; gap: 7px; }
+  #find .room .mini { width: 65px; border-radius: 7px; }
+  #find .rinfo small { margin-top: 1px; }
+  #find .room .cnt, #find .room [data-spec], #find .room [data-join] { padding: 0 8px; border-radius: 8px; }
+  #find .room .cnt { min-height: 18px; }
+  #find .room [data-spec] span:not(.ic), .room-code-panel > .bb-ic { display: none; }
+  .room-code-panel h3 { margin: 0 0 3px; font-size: 15px; }
+  .room-digits { gap: 10px; margin: 12px 0; }
+  .room-digits span { width: 51px; height: 54px; font-size: 21px; }
+  .room-code-panel small { margin-top: 12px; }
+  #find .room-code-actions button { min-height: 36px; padding: 0 22px; }
+}
+@media (max-width:740px), (max-height:355px) {
+  .room-scopes small, #findFoot > span:not(.setup-summary) { display: none; }
+  #refreshRooms,#goCreateShortcut { margin-left: auto; }
+  #find #btnDoCreate { width: auto; }
+  .setup-card { padding: 6px; gap: 5px; }
+  .room-digits span { width: 40px; height: 42px; }
+  #play .play-foot #stepHint { display: none; }
+}

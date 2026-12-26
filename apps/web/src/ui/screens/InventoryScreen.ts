@@ -1,6 +1,5 @@
 import { tr } from "../../i18n/i18n";
-// Kho đồ (10 loại Rương, 5 bậc Chìa khóa, 15 Vật phẩm độc quyền Solana), Mở rương CS:GO & Vòng Quay May Mắn.
-// 100% khung/nút/icon dùng bộ Kenney GUI + HUD + Icons có sẵn; hình 3D lấy trực tiếp từ 3 gói .glb mới.
+import { wheelRewards } from "./wheel-rewards";
 import {
   AUCTION_DURATIONS_SEC,
   CATEGORY_LABEL,
@@ -17,6 +16,7 @@ import {
   SOLANA_KEYS,
   formatSol,
   type InvItemView,
+  type WheelSlot,
   type LootRarity,
   type SolanaItemDef,
 } from "@bb/shared";
@@ -123,9 +123,54 @@ export function setInvTab(t: InventoryTab) {
 
 const SLOT_ICON: Record<string, string> = { coins: "coin", key: "key", crate: "chest", item: "diamond" };
 
+function wheelPrize(s: WheelSlot) {
+  if (s.kind === "item") return itemImgHtml(ITEM_BY_ID[s.refId]);
+  const glb = s.kind === "crate" ? CRATE_BY_ID[s.refId]?.glb
+    : s.kind === "key" ? SOLANA_KEYS[s.refId as LootRarity]?.glb : undefined;
+  return glb ? `<img data-glb="${glb}" alt="${esc(tr(s.label))}" draggable="false" />`
+    : `<span class="wheel-coin-ic">${icon("coin", 14)}<b>${s.qty}</b></span>`;
+}
+
+function wheelLegend() {
+  return `<aside class="wheel-legend">
+    <header><b>${tr("Phần thưởng nổi bật")}</b><span>${tr("Tỷ lệ gốc")} · ${LUCKY_WHEEL_SLOTS.length} ${tr("ô thưởng")}</span></header>
+    <ul>${wheelRewards(LUCKY_WHEEL_SLOTS).map(({ rarity, prizes, percent }) => `
+      <li class="rar-${rarity}" style="--rarity:${RARITY_META[rarity].color}">
+        <div class="wheel-art" aria-hidden="true">${wheelPrize(prizes[0])}</div>
+        <div><b>${prizes.map(s => esc(tr(s.label))).join(" · ")}</b>
+          <small class="rar-tag">${tr(RARITY_META[rarity].name)}</small></div>
+        <strong>${percent}%</strong>
+      </li>`).join("")}</ul>
+    <footer>${icon("star", 12)}${tr("Dùng 1 Vé quay / lượt · Nhận Vé khi mở Rương kho báu")}</footer>
+  </aside>`;
+}
+
+// The inventory sorts owned crates first. Only describe the rows still below the viewport.
+function watchCrateRows(host: HTMLElement) {
+  const grid = host.querySelector<HTMLElement>(".inv-crates")!;
+  const hint = host.querySelector<HTMLElement>(".inv-scroll-hint")!;
+  const cards = Array.from(grid.children) as HTMLElement[];
+  const update = () => {
+    const bottom = grid.getBoundingClientRect().bottom;
+    const below = cards.filter(card => card.getBoundingClientRect().bottom > bottom + 1);
+    const labels = below.map(card => card.querySelector(below.length <= 2 ? ".inv-name" : ".rar-tag")!.textContent);
+    const text = below.length ? `${tr("Cuộn xuống xem thêm")} ${below.length} ${tr("Rương")} (${[...new Set(labels)].join(" · ")})` : tr("Cuộn lên");
+    if (hint.textContent !== text) hint.textContent = text;
+  };
+  const observer = new ResizeObserver(update);
+  observer.observe(grid);
+  grid.onscroll = update;
+  update();
+  return () => observer.disconnect();
+}
+
+let stopWatchingRows: (() => void) | undefined;
 export function renderInventory() {
   const host = $("invBody");
   if (!host) return;
+  stopWatchingRows?.();
+  stopWatchingRows = undefined;
+  host.dataset.tab = invTab;
   $("invTabs")?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.classList.toggle("on", b.dataset.itab === invTab));
   const totalCrates = Object.values(invData.crates).reduce((s, n) => s + n, 0);
   const totalKeys = Object.values(invData.keys).reduce((s, n) => s + n, 0);
@@ -151,15 +196,15 @@ export function renderInventory() {
     const ownedIds = SOLANA_CRATES.filter((c) => (invData.crates[c.id] ?? 0) > 0);
     const allList = ownedIds.length ? [...ownedIds, ...SOLANA_CRATES.filter((c) => !(invData.crates[c.id] ?? 0))] : [...SOLANA_CRATES];
     host.innerHTML = `
-      <div class="inv-grid">${allList.map((c) => {
+      <div class="inv-grid inv-crates">${allList.map((c) => {
         const qty = invData.crates[c.id] ?? 0;
         const kqty = invData.keys[c.rarity] ?? 0;
         const rm = RARITY_META[c.rarity];
         return `<div class="inv-card rar-${c.rarity} ${qty > 0 ? "has" : "empty"}">
-          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${tr(rm.name)}</span><b class="inv-qty">×${qty}</b></div>
           <div class="inv-thumb"><img data-glb="${c.glb}" alt="${esc(c.name)}" draggable="false" /></div>
-          <b class="inv-name">${esc(c.name)}</b>
-          <div class="inv-meta">${icon("key", 12)} ${rm.name}: ${kqty} · ${icon("star", 12)} ${Math.round(c.spinChance * 100)}%</div>
+          <b class="inv-name">${esc(tr(c.name))}</b>
+          <div class="inv-meta">${tr(rm.name)}: ${kqty} · ${Math.round(c.spinChance * 100)}%</div>
           <div class="inv-act-row">
             <button type="button" data-inspect-crate="${c.id}">${icon("eye", 13)} ${tr("15 món")}</button>
             ${qty > 0 && kqty > 0
@@ -169,7 +214,8 @@ export function renderInventory() {
                 : `<button type="button" disabled>×0</button>`}
           </div>
         </div>`;
-      }).join("")}</div>`;
+      }).join("")}</div><div class="inv-scroll-hint"></div>`;
+    stopWatchingRows = watchCrateRows(host);
     host.querySelectorAll<HTMLButtonElement>("[data-inspect-crate]").forEach((b) => (b.onclick = () => openCrateInspect(b.dataset.inspectCrate!)));
     host.querySelectorAll<HTMLButtonElement>("[data-open-crate]").forEach((b) => (b.onclick = () => actions?.onOpenCrate(b.dataset.openCrate!)));
     host.querySelectorAll<HTMLButtonElement>("[data-buy-key]").forEach((b) => (b.onclick = () => actions?.onBuyKey(b.dataset.buyKey as LootRarity)));
@@ -180,15 +226,17 @@ export function renderInventory() {
         const rm = RARITY_META[r];
         const qty = invData.keys[r] ?? 0;
         return `<div class="inv-card rar-${r} ${qty > 0 ? "has" : ""}">
-          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${rm.name}</span><b class="inv-qty">×${qty}</b></div>
+          <div class="inv-card-top"><span class="rar-tag" style="--rarity:${rm.color}">${tr(rm.name)}</span><b class="inv-qty">×${qty}</b></div>
           <div class="inv-thumb"><img data-glb="${k.glb}" alt="${esc(k.name)}" draggable="false" /></div>
-          <b class="inv-name">${esc(k.name)}</b>
-          <small class="inv-desc">${esc(k.questHint)}</small>
+          <div class="key-copy"><b class="inv-name">${esc(tr(k.name))}</b>
+            <small class="inv-desc">${esc(tr(k.questHint))}</small></div>
           <div class="inv-act">
             <button type="button" class="primary" data-buy-key="${r}">${icon("wallet", 14)} ${formatSol(k.lamports)}</button>
           </div>
         </div>`;
-      }).join("")}</div>`;
+      }).join("")}</div>
+      <div class="inv-tip"><span>${tr("Mẹo: Hoàn thành Thử thách Ngày & Tuần để nhận Chìa khóa miễn phí, hoặc mua nhanh bằng SOL.")}</span>
+        <b>${RARITY_ORDER.length} ${tr("bậc độ hiếm")}</b></div>`;
     host.querySelectorAll<HTMLButtonElement>("[data-buy-key]").forEach((b) => (b.onclick = () => actions?.onBuyKey(b.dataset.buyKey as LootRarity)));
   } else if (invTab === "items") {
     const crateOpts: [string, string][] = [["all", tr("Tất cả rương")], ...SOLANA_CRATES.map((c): [string, string] => [c.id, tr(c.name)])];
@@ -228,7 +276,12 @@ export function renderInventory() {
               </div>
             </div>`;
           }).join("")}</div>`
-        : `<div class="inv-empty-owned"><p>${tr("Bạn chưa sở hữu vật phẩm nào.")}</p><button type="button" class="primary" data-go-crates>${icon("chest", 15)} ${tr("Mở rương ngay")}</button></div>`;
+        : `<div class="inv-empty-owned">
+            <div class="inv-showcase" aria-hidden="true">${["classic", "crystal", "magic"].map(id =>
+              `<img data-glb="${CRATE_BY_ID[id].glb}" alt="" draggable="false" />`).join("")}</div>
+            <div><b>${tr("Bạn chưa sở hữu vật phẩm nào.")}</b>
+              <p>${tr("Mở Rương kho báu hoặc quay Vòng quay may mắn để sưu tầm {count} vật phẩm độc quyền.").replace("{count}", String(SOLANA_ITEMS.length))}</p></div>
+            <button type="button" class="primary" data-go-crates>${icon("chest", 15)} ${tr("Mở rương ngay")}</button></div>`;
     } else {
       const pool = itemCrateFilter === "all" ? [...SOLANA_ITEMS] : (ITEMS_BY_CRATE[itemCrateFilter] ?? []);
       contentHtml = `<div class="inv-grid compact">${pool.map((def) => {
@@ -261,37 +314,30 @@ export function renderInventory() {
     host.querySelectorAll<HTMLButtonElement>("[data-sell]").forEach((b) => (b.onclick = () => openSellModal(b.dataset.sell!)));
     host.querySelectorAll<HTMLButtonElement>("[data-go-mkt]").forEach((b) => (b.onclick = () => actions?.onGoMarket()));
   } else {
-    // Vòng Quay May Mắn — Căn giữa, vòng tròn lớn 10 múi tách bạch rõ ràng với hình item/NFT
     const segDeg = 360 / LUCKY_WHEEL_SLOTS.length;
     const grad = LUCKY_WHEEL_SLOTS.map((s, i) => `${RARITY_META[s.rarity].color} ${i * segDeg}deg ${(i + 1) * segDeg}deg`).join(", ");
     const spokes = LUCKY_WHEEL_SLOTS.map((_, i) => `<i class="wheel-spoke" style="transform:rotate(${i * segDeg}deg)"></i>`).join("");
     host.innerHTML = `
       <div class="wheel-wrap">
-        <div class="wheel-stage">
-          <div class="wheel-ptr" aria-hidden="true">${icon("next", 32)}</div>
-          <div id="luckyWheel" class="wheel-disc" style="background:conic-gradient(${grad});transform:rotate(${wheelDeg}deg)">
-            ${spokes}
-            ${LUCKY_WHEEL_SLOTS.map((s, i) => {
-              const ang = i * segDeg + segDeg / 2;
-              const itemDef = s.kind === "item" ? ITEM_BY_ID[s.refId] : undefined;
-              const glb = itemDef?.glb
-                ?? (s.kind === "crate" ? CRATE_BY_ID[s.refId]?.glb
-                : s.kind === "key" ? SOLANA_KEYS[s.refId as LootRarity]?.glb
-                : undefined);
-              const vis = itemDef?.img
-                ? `<img src="${itemDef.img}" alt="${esc(s.label)}" draggable="false" />`
-                : glb
-                  ? `<img data-glb="${glb}" alt="${esc(s.label)}" draggable="false" />`
-                  : `<span class="wheel-coin-ic">${icon(SLOT_ICON[s.kind] ?? "coin", 26)}<b>${s.qty}</b></span>`;
-              return `<div class="wheel-item" title="${esc(s.label)}" style="transform:rotate(${ang}deg) translateY(var(--wrad,-156px)) rotate(${-ang}deg)">${vis}</div>`;
-            }).join("")}
-            <div class="wheel-hub">${icon("star", 32)}</div>
+        <div class="wheel-left">
+          <div class="wheel-stage">
+            <div class="wheel-ptr" aria-hidden="true"></div>
+            <div class="wheel-lights" aria-hidden="true">${Array.from({length: 20}, (_, i) => `<i style="transform: rotate(${18*i}deg)"></i>`).join("")}</div>
+            <div id="luckyWheel" class="wheel-disc" style="background:conic-gradient(${grad});transform:rotate(${wheelDeg}deg)">
+              ${spokes}
+              ${LUCKY_WHEEL_SLOTS.map((s, i) => {
+                const ang = i * segDeg + segDeg / 2;
+                return `<div class="wheel-item" title="${esc(tr(s.label))}" style="transform:rotate(${ang}deg) translateY(-270%) rotate(${-ang}deg)">${wheelPrize(s)}</div>`;
+              }).join("")}
+              <div class="wheel-hub">${icon("star", 32)}</div>
+            </div>
+          </div>
+          <div class="wheel-side">
+            <button id="btnSpinWheel" type="button" class="ok" ${invData.spinTickets < 1 || wheelSpinning ? "disabled" : ""}>${icon("play", 18)} <span>${tr("Quay ngay")}</span> (1)</button>
           </div>
         </div>
-        <div class="wheel-side">
-          <button id="btnSpinWheel" type="button" class="ok" ${invData.spinTickets < 1 || wheelSpinning ? "disabled" : ""}>${icon("play", 18)} <span>${tr("Quay ngay")}</span> (1)</button>
-          <div id="wheelRes" class="wheel-res"></div>
-        </div>
+        ${wheelLegend()}
+        <div id="wheelRes" class="wheel-res" role="status"></div>
       </div>`;
     const btn = document.getElementById("btnSpinWheel");
     if (btn) btn.onclick = () => {

@@ -1,0 +1,285 @@
+/* Live browser · the shared .flow owns the outer shell. */
+#live .flow { padding:20px; gap:14px; display:flex; flex-direction:column; color:#14213a }
+#live .flow-head { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0; margin:0; min-height:0; border:0; background:none }
+#live .flow-title { font:900 16px/1.2 var(--font-sans); margin:0; flex:none }
+#liveTabs { display:flex; gap:4px; background:#e1eaf5; border-radius:10px; padding:2px }
+#live button, #specHud button {
+  align-items:center; justify-content:center; display:inline-flex; gap:5px;
+  min-width:0; min-height:0; height:auto; padding:0 12px; border-radius:9px;
+  border:1px solid #d4e0f0; color:inherit; background:#fff; box-shadow:none;
+  font:800 12px/1.15 var(--font-sans); text-transform:none; letter-spacing:0; text-shadow:none;
+}
+#live button { height:32px; white-space:nowrap }
+#liveTabs button { height:28px; color:#556a8d; background:none; border:0 }
+#live :is(button.on,[data-watch]), #specHud [data-dsend] { background:var(--bb-sky-bg); border:0; color:white }
+#live [data-watch] { margin-left:auto; min-width:60px }
+#liveBody { padding:0; display:flex; flex-direction:column; gap:12px; min-height:0; flex:1 }
+.lsum, .lsum span, .lfoot, .lfoot .cnt, .ltime, .lbadge, .lscore { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800 }
+.lsum { gap:14px }
+.lgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; grid-auto-rows:100%; flex:1; min-height:0; overflow-y:auto; scroll-snap-type:y proximity }
+.lcard { display:flex; flex-direction:column; background:white; border:1.5px solid #d6e4f4; border-radius:16px; overflow:hidden; scroll-snap-align:start }
+.lcard.feat { border-color:#03a6ed }
+.lthumb { position:relative; flex:1; min-height:0 }
+.lthumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.ltime, .lbadge { position:absolute; top:8px; border-radius:20px; padding:3px 8px; font-size:11px }
+.ltime { right:7px; background:#0d1934dc; color:white }
+.lbadge { left:7px; background:var(--bb-gold-bg); color:#241907 }
+.lbody { display:flex; flex-direction:column; padding:12px 14px; gap:5px; height:56% }
+.lname { font-size:15px; line-height:1.2; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.lmeta { color:#526586; font-size:11px; line-height:1.3; height:2.6em; overflow:auto; overflow-wrap:anywhere }
+.lscore { margin:auto 0 0 }
+.lscore span { padding:2px 9px; border-radius:20px; background:var(--c); color:white; line-height:1.25 }
+.lscore span:nth-child(3) { color:#14213a }
+.lhype { height:5px; border-radius:20px; background:#dee8f6; overflow:hidden }
+.lhype i { display:block; height:100%; background:var(--bb-mint-bg); border-radius:inherit }
+.lhype.hot i { background:var(--bb-gold-bg) }
+.lfoot { margin-top:auto }
+.lstate { padding:3px 8px; font-size:10px; line-height:1.2; border-radius:20px; color:#53658a; background:#eff5fc }
+.lstate.enabled { color:white; background:#059e77 }
+
+/* Broadcast HUD. Reserve the right column for predictions and minimap. */
+#specHud, #hud.spectator-hud, #crowdChip {
+  --sp-x:max(18px,env(safe-area-inset-right));
+  --sp-y:max(14px,env(safe-area-inset-top));
+  --sp-map:116px;
+  --sp-panel:#f6f9fdf7;
+  --sp-side:244px;
+  --sp-b:max(16px,env(safe-area-inset-bottom));
+}
+#hud.spectator-hud { background:linear-gradient(#09183950,transparent 24%,transparent 78%,#050e2360) }
+#hud.spectator-hud #hudCenter { display:contents }
+#hud.spectator-hud #timer { top:var(--sp-y)!important; position:absolute; left:50%!important; transform:translateX(-50%); font-size:21px; padding:5px 16px }
+#hud.spectator-hud:has(#modeStatus:not([hidden]) > span) #timer { left:calc(50% - 128px)!important }
+body #hud.spectator-hud #modeStatus { top:calc(var(--sp-y) + 4px); left:calc(50% - 80px); transform:none; justify-content:start; max-width:calc(50% - var(--sp-side) + 32px) }
+#hud.spectator-hud #sellbar { top:104px!important }
+#hud.spectator-hud #minimap {
+  top:auto!important; bottom:var(--sp-b)!important; right:var(--sp-x)!important;
+  width:var(--sp-map)!important; height:var(--sp-map)!important; border:2px solid #f0f5ff; border-radius:14px;
+}
+#hud.spectator-hud #hudSet { top:var(--sp-y); right:var(--sp-x); background:var(--sp-panel); border-radius:10px; padding:0; box-shadow:none; color:#15213c }
+@layer components {
+  #hud.spectator-hud #hudSet { width:34px!important; height:34px!important }
+}
+#crowdChip .ic { flex:none; display:block; width:14px; height:14px }
+#crowdChip { min-width:46px; width:max-content; background:var(--sp-panel); color:#16213a; border-radius:30px }
+#crowdChip strong, body:has(#hud.spectator-hud) #crowdChip:not(.live-four) span:not(.ic) { display:none }
+body:has(#hud.spectator-hud) #crowdChip { top:var(--sp-y); right:calc(var(--sp-x) + 43px); height:32px; font-size:12px; font-weight:800 }
+body:has(#hud.spectator-hud) #crowdChip.live-four strong { display:block; font-size:11px; color:#ea3446 }
+#specHud {
+  position:fixed; inset:0; z-index:8; pointer-events:none;
+  font:700 12px/1.25 var(--font-sans); color:#122039; font-variant-numeric:tabular-nums;
+}
+#specHud :is(button,input,.sp-don,.sp-drop,.sp-side,.sp-dock) { pointer-events:auto }
+#specHud button { font-size:inherit; padding:5px 9px; white-space:normal }
+#specHud button:disabled { opacity:.63 }
+#specHud button:is(.on,.win,[data-drop-claim],.chaos) { color:white; background:var(--bb-mint-bg); border-color:transparent }
+#specHud :is(.sp-top,.sp-side,.sp-don,.sp-drop,.sp-dock) {
+  background:var(--sp-panel); border:1.5px solid white; border-radius:16px; box-shadow:0 5px 18px #07163029;
+}
+#specHud :is(.sp-top,.sp-fan,.sp-hype,.sp-dock,.sp-cam,.sp-follow,.sp-cheer,.sp-drop,.sp-drop-act,.sp-donform,.sp-packs b,h4) { display:flex; align-items:center; gap:5px }
+#specHud .sp-top {
+  position:absolute; left:50%; transform:translateX(-50%); top:calc(var(--sp-y) + 46px);
+  width:max-content; max-width:calc(100% - 2 * (var(--sp-side) + var(--sp-x) + 12px));
+  padding:6px 14px; gap:12px; border-radius:30px; white-space:nowrap;
+}
+.sp-fan span, #specHud .m, .sp-hype-hint, .sp-drop-meta, [data-lock] { color:#526889; font-weight:600 }
+.sp-fan .ic, .sp-side h4 .ic, [data-fchaos=hype] .ic { color:#029bdc }
+.sp-hype, .sp-info { padding-left:12px; border-left:1px solid #d6dfed }
+.sp-hype i { width:84px; height:8px; border-radius:8px; background:#dfe8f4; overflow:hidden }
+.sp-hype u { display:block; height:100%; border-radius:inherit; background:linear-gradient(95deg,#ffbd18,#f63d58); transition:width .3s }
+.sp-hype b { color:#e6344a }
+.sp-info { min-width:0; overflow:hidden; text-overflow:ellipsis }
+.sp-info:empty { display:none }
+.sp-side {
+  position:absolute; right:var(--sp-x); top:calc(var(--sp-y) + 44px); width:var(--sp-side);
+  max-height:calc(100% - var(--sp-y) - var(--sp-map) - var(--sp-b) - 62px);
+  padding:12px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.sp-side-head { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px }
+#specHud h4 { font-size:13px; margin:0; font-weight:900 }
+.sp-stake,.sp-options,.sp-packs,.sp-evs { display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.sp-stake { grid-column:1/-1 }
+.sp-options { grid-template-columns:minmax(0,1fr) }
+.sp-q { margin-top:9px; border-top:1px solid #dbe5f1; padding-top:8px }
+.sp-q .t { margin-bottom:7px; overflow-wrap:anywhere }
+#specHud .sp-side button, #specHud [data-dpack] { background:#f1f6fc; border-radius:7px; padding:4px 6px }
+#specHud .sp-stake button.on { background:var(--bb-mint-bg); color:white }
+#specHud .sp-options button { position:relative; overflow:hidden; min-height:27px; justify-content:space-between; text-align:left; padding:4px 9px }
+#specHud .sp-options button.mine { border-color:#00a4eb; background:white }
+.sp-options span { overflow-wrap:anywhere }
+.sp-options span:before { content:""; display:inline-block; width:7px; height:7px; background:#fa4f50; border-radius:50%; margin-right:5px }
+.sp-options button:nth-child(2) span:before { background:#17a3f2 }
+.sp-options button:nth-child(3) span:before { background:#fdb30e }
+.sp-options button:nth-child(4) span:before { background:#0ac98b }
+.sp-options i { position:absolute; bottom:0; left:0; height:2px; background:#13a6ec60 }
+.sp-options b { opacity:.76 }
+.sp-q .m:not(:empty) { margin-top:4px }
+
+/* Keep interactive surfaces above the camera controls, with a separate scroll budget. */
+.sp-bottom {
+  position:absolute; bottom:var(--sp-b); left:max(12px,env(safe-area-inset-left)); right:var(--sp-x);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  --dock-room:calc(100% - 2 * var(--sp-map) - 20px);
+}
+#specHud .sp-dock {
+  border-color:#ffffff3b; background:#101a30f0; padding:6px 9px; gap:8px; border-radius:14px;
+  max-width:var(--dock-room); overflow:auto; scrollbar-width:thin;
+}
+#specHud .sp-dock button { white-space:nowrap; flex:none; min-height:32px; background-color:#f4f7fc }
+#specHud .sp-dock button:is([data-chaostoggle],[data-dontoggle]) { outline-offset:-2px }
+@media (min-width:1091px) and (min-height:541px) {
+  #specHud.four .sp-dock { gap:6px }
+  #specHud.four .sp-cheer button { font-size:11px; gap:3px }
+  #specHud.four .sp-fname { max-width:120px; font-size:11px }
+  #specHud.four .sp-bottom { right:calc(var(--sp-x) + var(--sp-map)); --dock-room:calc(100% - 12px) }
+}
+#specHud:has([data-don]:not(.hidden)) .don, #specHud:has([data-chaos]:not(.hidden)) .chaos { outline:2px solid white }
+#specHud .sp-dock .don { background:var(--bb-gold-bg); color:#27190e; border:0 }
+.sp-cam,.sp-follow,.sp-cheer { padding-right:8px; border-right:1px solid #ffffff32; flex:none }
+#specHud .sp-follow button { padding:0; width:27px; min-height:27px; border-radius:50% }
+#specHud .sp-follow.dir button { display:none }
+#specHud .sp-fname { display:block; line-height:1.45; color:white; max-width:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0 6px }
+.sp-fname i { display:inline-block; border-radius:50%; width:7px; height:7px; margin-right:5px }
+#specHud .sp-cheer button { padding:5px 6px; color:white; background:var(--c); border:0; overflow:visible; position:relative }
+#specHud .sp-cheer [data-cheer="2"] { color:#221709 }
+.sp-cheer em { padding:1px 6px; background:#0b142b47; border-radius:12px; color:white; font-style:normal; font-size:.92em }
+.sp-cheer button.cd { opacity:.68; cursor:wait }
+.sp-cam-hint { padding:5px 10px; border-radius:20px; color:#ffedba; background:#101a30ed }
+#specHud .sp-don, #specHud .sp-drop {
+  width:min(620px,var(--dock-room)); padding:12px; max-height:calc(100dvh - 200px);
+  overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#specHud [data-chaos] { width:min(668px,var(--dock-room)) }
+.sp-packs { gap:8px }
+#specHud .sp-packs button { flex-direction:column; padding:7px 3px; gap:3px }
+#specHud .sp-packs b { font-weight:900; justify-content:center }
+.sp-packs .p { font-style:normal; font-size:.9em; color:#516787 }
+[data-chaos] .p { padding:1px 6px; border-radius:12px; background:#edf3fa; color:#13213f }
+[data-fchaos=hype] .p { background:#d7fbee; color:#008456 }
+[data-fchaos=event] .p { background:#e3f5ff; color:#0078c1 }
+[data-fchaos=roulette] .p { background:#fff4cf; color:#a35b00 }
+#specHud .sp-don .m { font-size:11px; margin:9px 0 }
+.sp-evs { grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; width:100% }
+#specHud .sp-evs button { min-height:30px; font-size:11px; padding:3px; overflow-wrap:anywhere }
+#specHud [data-dpack].on { background:var(--bb-sky-bg); color:white }
+[data-dpack].on .p { color:white }
+.sp-donform { flex-wrap:wrap }
+.sp-donform input { flex:1; min-width:0; font-size:inherit; border-radius:9px; border:1px solid #d3dfef; color:#14213a; background:#f0f5fc; height:32px; padding:0 10px }
+#specHud [data-dsend] { min-height:32px; min-width:60px }
+#specHud .sp-drop { background:#fff9e8; border:1px solid #ffbb1a; border-radius:12px; gap:10px; padding:8px 12px }
+.sp-drop img { width:34px; height:34px; object-fit:contain }
+.sp-drop-info { flex:1; min-width:0 }
+.sp-drop-title { color:#d84213; font-size:13px }
+.sp-drop-title,.sp-drop-meta { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sp-drop-meta { font-size:11px }
+.sp-drop-cd { color:#de5400; font-weight:900 }
+#specHud [data-drop-claim] { min-height:30px }
+body:has(#hud.spectator-hud:not(.hidden)) #notices {
+  top:104px; bottom:auto; left:25%; right:25%;
+}
+body:has(#hud.spectator-hud:not(.hidden)) #notices .toast {
+  white-space:normal; max-width:100%; text-align:center;
+  background:#12213eef; color:white; border:1px solid #ffffff47;
+}
+#specHud .sp-bottom:has(.sp-don:not(.hidden)) .sp-cam-hint { display:none }
+
+@media (max-width:1090px), (max-height:540px) {
+  #specHud, #hud.spectator-hud, #crowdChip {
+    --sp-x:max(12px,env(safe-area-inset-right)); --sp-y:max(8px,env(safe-area-inset-top));
+    --sp-b:max(10px,env(safe-area-inset-bottom)); --sp-map:72px; --sp-side:194px;
+  }
+  body.ui-mobile #hud.spectator-hud #scores { width:124px; gap:4px }
+  body #hud.spectator-hud #timer { font-size:16px; padding:3px 13px }
+  #hud.spectator-hud:has(#modeStatus:not([hidden]) > span) #timer { left:calc(50% - 100px)!important }
+  body #hud.spectator-hud #modeStatus { left:calc(50% - 64px); top:calc(var(--sp-y) + 3px); gap:4px; max-width:calc(50% - 68px - var(--sp-x)) }
+  body #hud.spectator-hud #modeStatus > span { padding:3px 7px; font-size:9px }
+  @layer components { body.ui-mobile #hud.spectator-hud #hudSet { width:28px!important; height:28px!important } }
+  #hud.spectator-hud #hudSet .ic { width:15px; height:15px }
+  body:has(#hud.spectator-hud) #crowdChip { right:calc(var(--sp-x) + 35px); font-size:10px; height:26px; padding:0 8px; gap:4px }
+  body:has(#hud.spectator-hud) #crowdChip span:not(.ic) { display:none }
+  #specHud { font-size:10px }
+  body:has(#hud.spectator-hud:not(.hidden)) #notices {
+    top:calc(64px + max(8px,env(safe-area-inset-top)));
+    left:calc(134px + max(12px,env(safe-area-inset-left)));
+    right:calc(202px + max(12px,env(safe-area-inset-right)));
+  }
+  body:has(#hud.spectator-hud:not(.hidden)) #notices .toast { font-size:10px; padding:4px 8px }
+  #specHud .sp-top { top:calc(var(--sp-y) + 30px); gap:6px; padding:4px 9px; left:47%; max-width:calc(94% - 2 * (var(--sp-side) - 14px)) }
+  #specHud.four .sp-top { left:50% }
+  .sp-hype,.sp-info { padding-left:5px; font-size:9px }
+  .sp-hype i { width:47px; height:6px }
+  .four :is(.sp-info,.sp-hype-hint) { display:none }
+  #specHud .sp-side { top:calc(var(--sp-y) + 30px); padding:8px; border-radius:12px; max-height:calc(100dvh - var(--sp-y) - var(--sp-b) - 113px) }
+  #specHud:has(.sp-don:not(.hidden)) .sp-side { max-height:calc(100dvh - var(--sp-y) - var(--sp-b) - 224px) }
+  #specHud h4 { font-size:11px }
+  #specHud .ic { width:12px; height:12px }
+  .sp-q { margin-top:5px; padding-top:5px }
+  .sp-q .t { margin-bottom:4px }
+  .sp-side-head,.sp-stake,.sp-options { gap:4px }
+  .sp-options.quad { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #specHud .sp-side button { padding:3px 5px; min-height:21px }
+  #specHud .sp-options button { min-height:22px }
+  #specHud .sp-bottom { right:calc(var(--sp-x) + var(--sp-map) + 6px); gap:6px; --dock-room:100% }
+  #specHud.four .sp-bottom { align-items:flex-start }
+  #specHud .sp-dock { padding:4px 6px; border-radius:12px; gap:5px }
+  #specHud :is(.sp-follow,.sp-cam,.sp-cheer) { gap:3px; padding-right:5px }
+  #specHud .sp-fname { margin:0 2px; max-width:96px; font-size:9px }
+  #specHud .sp-dock button { padding:4px 7px; gap:3px; min-height:26px; border-radius:7px }
+  #specHud .sp-follow button { min-height:22px; width:22px; border-radius:50%; padding:0 }
+  #specHud.four .sp-cheer button span:not(.sp-cheer-pop,.ic) { display:none }
+  #specHud.four .sp-cheer button { padding:4px 6px }
+  .sp-cheer em { padding:1px 4px }
+  #specHud .sp-don { padding:8px; width:min(560px,100%); border-radius:12px; max-height:calc(100dvh - 204px - var(--sp-b) - var(--sp-y)) }
+  #specHud [data-chaos] { width:min(592px,100%) }
+  #specHud:has([data-drop]:not(.hidden)) .sp-don { max-height:calc(100dvh - 248px - var(--sp-b) - var(--sp-y)) }
+  #specHud .sp-drop { width:min(560px,100%); padding:4px 8px; gap:7px; border-radius:9px }
+  .sp-drop img { height:25px; width:25px }
+  .sp-drop-title { font-size:10.5px }
+  .sp-drop-meta { font-size:9px }
+  .sp-packs,.sp-evs { gap:5px }
+  #specHud .sp-packs button { gap:2px; padding:4px 2px }
+  #specHud .sp-packs b { gap:2px; font-size:9.5px }
+  #specHud .sp-don .m { font-size:9.5px; margin:5px 0 }
+  #specHud .sp-evs button { font-size:9px; min-height:23px; padding:2px }
+  #specHud [data-dsend], #specHud [data-drop-claim], .sp-donform input { min-height:24px; height:24px; font-size:10px }
+}
+@media (max-width:959px), (max-height:480px) {
+  #live .flow { padding:10px 12px; gap:8px }
+  #live .flow-title { font-size:12px }
+  #live button { font-size:10px; height:24px; padding:0 9px }
+  #liveTabs button { height:22px }
+  #liveBody { gap:7px }
+  #live [data-watch] { min-width:52px }
+  #live .ic { width:11px; height:11px }
+  .lgrid { gap:10px }
+  .lcard { border-radius:12px }
+  .lbody { height:59%; padding:7px 9px; gap:3px }
+  .lsum span,.lname,.lscore span,.lfoot .cnt { font-size:10px }
+  .lname { font-size:12px }
+  .lmeta,.lstate,.ltime,.lbadge { font-size:9px }
+  .lhype { height:4px }
+}
+@media (max-width:790px), (max-height:368px) {
+  #specHud .sp-top { left:45%; max-width:40vw }
+  .sp-hype-hint,.sp-info { display:none }
+  /* Reserve the prediction column for the panels only. The dock sits below it. */
+  #specHud .sp-bottom { align-items:flex-start }
+  #specHud .sp-bottom :is(.sp-drop,.sp-don,[data-chaos]) { max-width:calc(100% - var(--sp-side) + var(--sp-map)) }
+  #specHud .sp-dock { gap:3px; padding-inline:4px; touch-action:pan-x }
+  #specHud .sp-dock .sp-follow { flex:0 1 auto; min-width:0 }
+  #specHud .sp-dock .sp-fname { min-width:0 }
+  #specHud .sp-dock button { padding-inline:4px }
+  #specHud .sp-fname { max-width:62px }
+  #specHud .sp-cheer button span:not(.sp-cheer-pop,.ic) { display:none }
+  #specHud:has(.sp-don:not(.hidden)) .sp-side { max-height:calc(100dvh - 135px) }
+  #specHud .sp-don { max-height:calc(100dvh - 178px) }
+  #live .lgrid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(192px,100%) }
+}
+@media (max-width:790px) {
+  #specHud .sp-dock :is(.chaos,.don) .ic { display:none }
+  #specHud .sp-dock .sp-cheer button { padding-inline:3px }
+}
+@media (max-width:720px) {
+  #specHud .sp-dock :is(.sp-cam,.sp-follow,.sp-cheer) { padding-right:2px; gap:2px }
+  #specHud .sp-fname { max-width:44px }
+}

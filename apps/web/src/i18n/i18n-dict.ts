@@ -1,6 +1,65 @@
 // Từ điển giao diện: khoá = câu tiếng Việt gốc (đúng như trong code/HTML); cột: en | zh | ja | ko.
 // Thêm chuỗi mới: thêm một dòng "vi | en | zh | ja | ko". Chuỗi không có trong từ điển giữ nguyên tiếng Việt.
 export const RAW = `
+BẠN | YOU | 你 | あなた | 나
+LOẠI | OUT | 淘汰 | 脱落 | 탈락
+Đã loại | Out | 已淘汰 | 脱落 | 탈락
+Đang theo dõi | Following | 正在观战 | 観戦中 | 관전 중
+Chờ vòng tiếp theo | Waiting for the next round | 等待下一轮 | 次のラウンドを待機中 | 다음 라운드 대기 중
+Dẫn đầu | Leading | 领先 | リード | 선두
+Chọn 1/3 lõi | Pick one of three | 三选一 | 3つから選択 | 셋 중 하나 선택
+Đập tay | High five | 击掌 | ハイタッチ | 하이파이브
+Ăn mừng | Celebrate | 庆祝 | お祝い | 축하
+Chụp kỷ niệm | Take photo | 拍照 | 記念撮影 | 사진 찍기
+Bảng xếp hạng | Standings | 排名 | 順位 | 순위
+Trận | Match | 比赛 | 試合 | 경기
+Mẹo | Tip | 提示 | ヒント | 팁
+Máy chủ · Đang khởi động | Server · Starting | 服务器 · 启动中 | サーバー · 起動中 | 서버 · 시작 중
+Máy chủ · Đã kết nối | Server · Connected | 服务器 · 已连接 | サーバー · 接続済み | 서버 · 연결됨
+Đội thú đang lao về Két Kho Báu | The beasts are racing to the vault | 萌兽正在冲向宝库 | 動物たちが宝庫へ急行中 | 동물들이 금고로 달려갑니다
+Đứng gần mép bục cao đánh địch đang leo lên — họ sẽ phải thả tay chống đỡ! | Hit a climbing opponent from the ledge to break their grip! | 从平台边缘攻击正在攀爬的对手，让他们松手！ | 段差の端から登ってくる相手を攻撃して手を離させよう！ | 가장자리에서 올라오는 상대를 공격해 손을 놓게 하세요!
+Đang nạp đấu trường & mô hình thú… | Loading arena and beasts… | 正在加载竞技场和动物… | ステージと動物を読み込み中… | 경기장 및 동물 불러오는 중…
+Đang khởi động | Warming up | 热身中 | ウォームアップ中 | 준비 운동 중
+Nhặt | Pick up | 拾取 | 拾う | 줍기
+Đánh | Attack | 攻击 | 攻撃 | 공격
+WASD Chạy · Space Nhảy · Click Đấm · E Nhặt | WASD Move · Space Jump · Click Punch · E Pick up | WASD 移动 · 空格 跳跃 · 点击 出拳 · E 拾取 | WASD 移動 · Space ジャンプ · クリック パンチ · E 拾う | WASD 이동 · Space 점프 · 클릭 펀치 · E 줍기
+chế độ chơi | game modes | 游戏模式 | ゲームモード | 게임 모드
+Bước 2 · Chọn đội hình và tạo phòng | Step 2 · Pick teams and create a room | 第 2 步 · 设置队伍并创建房间 | 手順 2 · チームを選んでルームを作成 | 2단계 · 팀 구성 및 방 만들기
+Vào phòng ngay | Join now | 立即加入 | 今すぐ参加 | 바로 입장
+Xem trực tiếp | Watch live | 观看直播 | ライブ観戦 | 실시간 관전
+Mẹo: Bạn có thể dán nhanh mã 6 ký tự từ khay nhớ tạm. | Tip: Paste the 6-character code from your clipboard. | 提示：可粘贴剪贴板中的 6 位房间码。 | ヒント：6 文字のコードを貼り付けられます。 | 팁: 클립보드에서 6자리 코드를 붙여넣으세요.
+Tự cập nhật mỗi 3 giây | Refreshes every 3 seconds | 每 3 秒刷新 | 3 秒ごとに更新 | 3초마다 갱신
+Chưa tìm thấy phòng phù hợp? Tạo phòng mới và mời bạn bè bằng mã 6 ký tự! | No suitable room? Create one and invite friends with a 6-character code! | 没有合适的房间？创建房间，用 6 位代码邀请好友！ | ルームが見つからない？新しく作って 6 文字のコードで友達を招待しよう！ | 원하는 방이 없나요? 방을 만들고 6자리 코드로 친구를 초대하세요!
+Tạo phòng mới | New room | 新建房间 | 新規ルーム | 새 방 만들기
+Cài đặt trận đấu | Match settings | 比赛设置 | 試合設定 | 경기 설정
+Tự động thêm Bot | Auto-fill with bots | 自动添加机器人 | ボットを自動追加 | 봇 자동 추가
+Tự lấp các ô trống để bắt đầu ngay | Fill empty slots to start right away | 填满空位即可开局 | 空き枠を埋めて今すぐ開始 | 빈자리를 채워 바로 시작
+Chế độ Ban đêm | Night mode | 夜间模式 | 夜間モード | 야간 모드
+Đấu trường ban đêm kèm hiệu ứng đèn | Night arena with lighting effects | 带灯光效果的夜间竞技场 | 照明付きの夜のアリーナ | 조명 효과가 있는 야간 경기장
+Có Bot | With bots | 有机器人 | ボットあり | 봇 포함
+Đang chờ sẵn sàng… | Waiting for ready… | 等待准备… | 準備待ち… | 준비 대기 중…
+Bình chọn bản đồ yêu thích — trận đấu bắt đầu ngay khi mọi người bầu xong hoặc hết giờ. | Pick a map. The match starts when everyone votes or time runs out. | 选择地图。全员投票或倒计时结束后开局。 | マップを選択。全員の投票完了か時間切れで試合開始。 | 맵을 선택하세요. 모두 투표하거나 시간이 끝나면 경기가 시작됩니다.
+đã bầu | voted | 已投票 | 投票済み | 투표 완료
+Trò chuyện phòng chờ | Lobby chat | 大厅聊天 | ロビーチャット | 대기실 채팅
+Tóm tắt | Summary | 概览 | 概要 | 요약
+Phòng đang mở | Open rooms | 开放房间 | 募集中 | 열린 방
+Bình chọn bản đồ | Map vote | 地图投票 | マップ投票 | 맵 투표
+Kho báu | Treasure | 宝藏 | 宝物 | 보물
+Sinh tồn | Survival | 生存 | サバイバル | 생존
+Đấu đội | Team play | 团队战 | チーム戦 | 팀전
+Cướp kho báu | Heist | 夺宝 | 宝物争奪 | 보물 쟁탈
+Hỗn loạn | Chaos | 混战 | カオス | 혼돈
+sao | stars | 星 | つ星 | 별
+điểm | points | 分 | ポイント | 점
+Cuộn xuống xem thêm | Scroll down for more | 下滑查看更多 | 下にスクロール | 아래로 스크롤
+Cuộn lên | Scroll up | 向上滚动 | 上にスクロール | 위로 스크롤
+Mẹo: Hoàn thành Thử thách Ngày & Tuần để nhận Chìa khóa miễn phí, hoặc mua nhanh bằng SOL. | Tip: Earn free keys from daily and weekly challenges or buy them with SOL. | 提示：完成每日和每周挑战以免费获得钥匙，或用 SOL 购买。 | ヒント：デイリー・週間挑戦で鍵を獲得するか、SOL で購入できます。 | 팁: 일일 및 주간 도전으로 열쇠를 얻거나 SOL로 구매하세요.
+bậc độ hiếm | rarity tiers | 种稀有度 | 段階のレア度 | 등급
+Mở Rương kho báu hoặc quay Vòng quay may mắn để sưu tầm {count} vật phẩm độc quyền. | Open treasure chests or spin the Lucky Wheel to collect {count} exclusive items. | 开宝箱或转动幸运转盘，收集 {count} 件专属物品。 | 宝箱やルーレットで限定アイテムを{count}種類集めよう。 | 보물 상자나 행운의 룰렛으로 한정 아이템 {count}종을 모으세요.
+Phần thưởng nổi bật | Featured rewards | 精选奖励 | 注目の報酬 | 주요 보상
+ô thưởng | prizes | 个奖格 | 枠 | 보상 칸
+Tỷ lệ gốc | Base odds | 基础概率 | 基本確率 | 기본 확률
+Dùng 1 Vé quay / lượt · Nhận Vé khi mở Rương kho báu | 1 ticket per spin · Find tickets in treasure chests | 每次消耗1张抽奖券 · 开宝箱可得 | 1回につきチケット1枚 · 宝箱から入手 | 1회당 티켓 1장 · 보물 상자에서 획득
 Kệ trưng bày | Display shelf | 展示架 | 展示棚 | 진열대
 Bấm ô trống để ghim danh hiệu | Tap an empty slot to pin a title | 点击空位固定称号 | 空き枠を押して称号を固定 | 빈칸을 눌러 칭호 고정
 Bấm để gỡ | Tap to remove | 点击移除 | 押して外す | 눌러서 해제

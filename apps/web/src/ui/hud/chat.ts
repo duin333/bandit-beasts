@@ -72,7 +72,7 @@ export function initChat(s: (m: C2S) => void, getCtx: () => { inMatch: boolean }
   // phòng chờ
   const lc = $("lobbyChat");
   if (lc) {
-    lc.innerHTML = `<div class="log"></div><input maxlength="${CHAT_MAX}" placeholder="${tr("Chat")}" autocomplete="off" />`;
+    lc.innerHTML = `<label for="lobbyMessage">${tr("Trò chuyện phòng chờ")}</label><div class="log"></div><input id="lobbyMessage" maxlength="${CHAT_MAX}" placeholder="${tr("Chat")}" autocomplete="off" />`;
     const i = lc.querySelector("input")!;
     i.addEventListener("keydown", (e) => {
       e.stopPropagation();

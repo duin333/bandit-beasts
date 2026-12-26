@@ -1,6 +1,6 @@
-// Kiểm thử hệ thống 50 Lõi mới, đóng băng trận 20s, vote 5 thẻ cùng bậc realtime, và quy tắc 1 rương drop nghiêm ngặt.
+// Kiểm thử hệ thống 50 Lõi mới, đóng băng trận 20s, vote 3 thẻ cùng bậc realtime, và quy tắc 1 rương drop nghiêm ngặt.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { AUGMENTS, AUGMENT_CARDS_PER_ROUND, AUGMENT_MAX_ROUNDS, AUGMENT_VOTE_SEC, OBJECTIVE, PROFILES, type S2C } from "@bb/shared";
 import { Match } from "../src/game/match.js";
@@ -11,19 +11,18 @@ const step = (m: Match, n: number) => {
 };
 const stopLoop = (m: Match) => clearInterval((m as unknown as { loop?: NodeJS.Timeout }).loop);
 
-// 1. Đủ 50 lõi (10 Map + 15 Bạc + 15 Vàng + 10 Kim Cương), mọi icon đều tồn tại trong pack /assets/icons/
+// Check the same sprite that ui/icons.ts uses for the in-match cards.
 {
   assert.equal(AUGMENTS.length, 50);
-  const iconDir = resolve(import.meta.dirname, "../../web/public/assets/icons");
-  const alias: Record<string, string> = { shield: "lock" };
+  const sprite = readFileSync(resolve(import.meta.dirname, "../../web/public/assets/bb-ui/icons/bb-icons.svg"), "utf8");
   for (const a of AUGMENTS) {
-    const file = `${alias[a.icon] ?? a.icon}.png`;
-    assert.ok(existsSync(resolve(iconDir, file)), `Lõi ${a.id} thiếu icon ${file} trong pack`);
+    const id = `bb-ic-${a.icon === "arrow" ? "next" : a.icon}`;
+    assert.ok(sprite.includes(`<symbol id="${id}"`), `Lõi ${a.id} thiếu icon ${id} trong sprite`);
   }
   console.log("✅ 50/50 lõi mới (10 Map + 15 Bạc + 15 Vàng + 10 Kim Cương), 100% icon từ pack sẵn");
 }
 
-// 2. Đợt 1 mở ngay lúc bắt đầu trận (5 lõi Map), đóng băng hoàn toàn trận 20s, đếm vote realtime
+// 2. Đợt 1 mở ngay lúc bắt đầu trận (3 lõi Map), đóng băng hoàn toàn trận 20s, đếm vote realtime
 {
   const m = new Match("AUG01", "squad", "p1", false, PROFILES.hackathon_full, () => {}, "rail_yard");
   const msgs: S2C[] = [];
@@ -60,13 +59,13 @@ const stopLoop = (m: Match) => clearInterval((m as unknown as { loop?: NodeJS.Ti
   step(m, 60);
   assert.ok(m.time > 0.9, "Trận phải chạy lại ngay sau khi đóng bảng chọn lõi");
 
-  // 3. Bán rương → mở đợt vote tiếp theo (5 lõi cùng bậc Bạc/Vàng/Kim Cương), không vượt quá 9 đợt
+  // 3. Bán rương → mở đợt vote tiếp theo (3 lõi cùng bậc Bạc/Vàng/Kim Cương), không vượt quá 9 đợt
   msgs.length = 0;
   m.onTreasureSold();
   const v2 = msgs.find((x): x is Extract<S2C, { t: "augVote" }> => x.t === "augVote");
   assert.ok(v2 && v2.phase === 2 && v2.cards.length === AUGMENT_CARDS_PER_ROUND, "Sau khi bán rương phải mở đợt vote 3 lõi");
   assert.ok(["silver", "gold", "diamond"].includes(v2.tier), "Đợt 2+ phải là Bạc/Vàng/Kim Cương");
-  assert.ok(v2.cards.every((c) => c.tier === v2.tier), "Cả 5 lõi trong đợt phải cùng bậc");
+  assert.ok(v2.cards.every((c) => c.tier === v2.tier), "Tất cả lõi trong đợt phải cùng bậc");
 
   // Hết đúng 20s tự chốt mà thời gian trận vẫn đứng yên
   const frozenAt = m.time;
@@ -82,7 +81,7 @@ const stopLoop = (m: Match) => clearInterval((m as unknown as { loop?: NodeJS.Ti
     step(m, AUGMENT_VOTE_SEC * 60 + 5);
   }
   m.destroy();
-  console.log("✅ Đóng băng trận 20s + 5 lõi cùng bậc + augTally realtime + tối đa 9 đợt");
+  console.log(`✅ Đóng băng trận ${AUGMENT_VOTE_SEC}s + ${AUGMENT_CARDS_PER_ROUND} lõi cùng bậc + augTally realtime + tối đa ${AUGMENT_MAX_ROUNDS} đợt`);
 }
 
 // 4. Quy tắc rương drop nghiêm ngặt: chỉ 1 rương drop tới khi bán xong; cướp két thì mới có 2 rương

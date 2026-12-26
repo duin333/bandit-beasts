@@ -5,6 +5,9 @@
 
 :root {
   /* ---- Equal Safe-Edge Insets (tasteskill symmetric grid) ---- */
+  --bb-mint-dark: #065f46;
+  --bb-mint-soft: rgba(220, 252, 231, .96);
+  --bb-legendary: linear-gradient(135deg, #ffb020, #ef4444);
   --bb-edge: 24px;
   --bb-edge-sm: 14px;
 
@@ -30,11 +33,11 @@
   --bb-ink-inv-muted: #cbd5e1;
 
   /* ---- Frosted Crystal Surfaces (Light Lobby/Modal + Dark In-Match HUD) ---- */
-  --bb-crystal-light: rgba(255, 255, 255, 0.74);
+  --bb-crystal-light: rgba(255, 255, 255, 0.78);
   --bb-crystal-light-strong: rgba(255, 255, 255, 0.88);
-  --bb-crystal-light-rim: rgba(255, 255, 255, 0.84);
+  --bb-crystal-light-rim: rgba(255, 255, 255, 0.88);
   --bb-crystal-dark: rgba(15, 23, 42, 0.52);
-  --bb-crystal-dark-strong: rgba(15, 23, 42, 0.74);
+  --bb-crystal-dark-strong: rgba(15, 23, 42, 0.82);
   --bb-crystal-dark-rim: rgba(255, 255, 255, 0.28);
 
   --bb-blur-sm: blur(12px) saturate(1.25);
@@ -42,23 +45,23 @@
   --bb-blur-lg: blur(22px) saturate(1.4);
 
   /* ---- 6 Semantic Game Accents (high-contrast ≥ 4.5:1) ---- */
-  --bb-mint-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.94));
+  --bb-mint-bg: linear-gradient(135deg, #10b981, #1bb976);
   --bb-mint-ink: #ffffff;
   --bb-mint-glow: rgba(16, 185, 129, 0.34);
 
-  --bb-gold-bg: linear-gradient(135deg, rgba(253, 224, 71, 0.95), rgba(245, 158, 11, 0.95));
+  --bb-gold-bg: linear-gradient(135deg, #ffd23f, #f59e0b);
   --bb-gold-ink: #451a03;
   --bb-gold-glow: rgba(245, 158, 11, 0.36);
 
-  --bb-sky-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.92), rgba(2, 132, 199, 0.94));
+  --bb-sky-bg: linear-gradient(135deg, #1e9bd7, #0284c7);
   --bb-sky-ink: #ffffff;
   --bb-sky-glow: rgba(14, 165, 233, 0.34);
 
-  --bb-coral-bg: linear-gradient(135deg, rgba(251, 113, 133, 0.92), rgba(225, 29, 72, 0.94));
+  --bb-coral-bg: linear-gradient(135deg, #ef4444, #e11d48);
   --bb-coral-ink: #ffffff;
   --bb-coral-glow: rgba(244, 63, 94, 0.34);
 
-  --bb-berry-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.92), rgba(124, 58, 237, 0.94));
+  --bb-berry-bg: #7c3aed;
   --bb-berry-ink: #ffffff;
   --bb-berry-glow: rgba(139, 92, 246, 0.34);
 
